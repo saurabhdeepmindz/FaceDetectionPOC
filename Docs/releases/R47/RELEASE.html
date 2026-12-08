@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R47 - Admin application, part 19 (EPIC-TEN-05): API keys console</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R47 - Admin application, part 19 (EPIC-TEN-05): API keys console</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R47 as you recommend". The device side already checked keys; the console to make them was not built. Integrators need keys before anything else.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN05-001</td>
+<td>List the keys of the tenant</td>
+<td>S93, S94</td>
+</tr>
+<tr>
+<td>US-TEN05-002</td>
+<td>Make a key (the whole key shown once)</td>
+<td>S93, S94</td>
+</tr>
+<tr>
+<td>US-TEN05-003</td>
+<td>Revoke a key</td>
+<td>S93, S94</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S93</td>
+<td>Repository list, console service, schema, three routes, composition, migration 0019, journey</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3129, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S94</td>
+<td>Readers, service, hook, page and route, page file, browser tests, gates</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 756, Playwright 144)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li>The tenant Administrator opens <strong>API Keys</strong> in the menu and sees the label, key id, what the key may do (Enrolment, Recognition), state, when it was made and last used.</li>
+<li><strong>Make key</strong> takes a label and what the key may do. The page then shows the whole key <strong>once</strong>, with Copy and a warning; after "I have saved it" or a reload it is gone. The server keeps only the key id and a hash.</li>
+<li><strong>Revoke</strong> asks first, then ends the key for good. A device node that held it stops accepting it within a minute (cache time).</li>
+<li>Only a tenant Administrator may do this, only for their own tenant (taken from the session). A viewer or a platform person gets 403; another tenant's key and an unknown key give the same 403.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>The key console shares one cache with the sign-in side, so a revoke drops the key from the cache the device nodes read; <code>AuthComposition</code> got a public <code>cache</code> for that.</li>
+<li>The platform pool had only SELECT on <code>api_keys</code>; migration 0019 adds INSERT and UPDATE (no DELETE).</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 13: make a key, copy it, close the panel and check it cannot be shown again, then revoke it and check the row reads Revoked.</p>
+<h2>Open points</h2>
+<ul>
+<li>Mail provider settings (<code>SMTP_*</code>, <code>CONSOLE_BASE_URL</code>): Deepmindz IT will supply them; until set, every invite, send again and approval answers 503.</li>
+<li>A requests-a-minute figure per key (TEN05-008) is deferred: there is no such column yet.</li>
+<li>Removal of an account that has signed in, and the action log of platform administrators.</li>
+<li>Inviting a further tenant Administrator from the platform side.</li>
+<li>The tenant state is read from the database on every request of a tenant person; a short cache is possible if load shows the need.</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>The limits are stored; reading them into the limiter and the monthly counter is the platform settings release.</li>
+<li>The cache is in memory in one API process; two error shapes; audit written after the commit.</li>
+<li>Wording <code>[S]</code> of the new page still goes to ABC for confirmation.</li>
+<li>Next in the suggested order: sites and groups (EPIC-TEN-04). The remaining work is in <code>Docs/releases/planned/REMAINING-WORK-2026-12-08.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3129 passed, 0 skipped, 3 xfailed; Vitest 756)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 144 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; tenant Administrator only, tenant from the session, key shown once, only a hash kept, no key in the audit, same 403 for another tenant's key)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes make, list, revoke)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

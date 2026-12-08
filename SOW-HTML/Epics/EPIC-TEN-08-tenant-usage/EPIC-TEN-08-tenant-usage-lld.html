@@ -1,0 +1,2142 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-TEN-08 Tenant usage</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-TEN-08 Tenant usage</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end'>4.1 Back end</a></li><li><a href='#42-status'>4.2 Status</a></li><li><a href='#43-front-end-folders'>4.3 Front end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-thin-shared-foundation-listed-once'>6.0 Thin shared foundation (listed once)</a></li><li><a href='#61-s1-read-the-tenant-usage-back-end-tenant-usage-read-guards-period-figures-reply'>6.1 S1 Read the tenant usage (back end) - Tenant usage read: guards, period, figures, reply</a></li><li><a href='#62-s2-export-the-usage-as-csv-back-end-csv-of-a-chosen-period-no-store-audited-rate-limited'>6.2 S2 Export the usage as CSV (back end) - CSV of a chosen period, no-store, audited, rate limited</a></li><li><a href='#63-s3-tenant-usage-page-meter-daily-table-empty-state-front-end-ten-15-main-view-and-no-usage-yet'>6.3 S3 Tenant Usage page: meter, daily table, empty state (front end) - TEN-15 main view and No usage yet</a></li><li><a href='#64-s4-export-csv-button-front-end-export-csv-button-and-the-wait-after-a-limit'>6.4 S4 Export CSV button (front end) - Export CSV button and the wait after a limit</a></li><li><a href='#65-s5-read-only-view-refusals-and-end-of-session-front-end-viewer-notice-platform-user-message-session-end-plain-errors'>6.5 S5 Read-only view, refusals and end of session (front end) - Viewer notice, platform user message, session end, plain errors</a></li><li><a href='#66-s6-equality-with-the-platform-report-and-the-epic-test-pack-integration-same-counts-as-the-platform-usage-report-isolation-role-and-build-checks'>6.6 S6 Equality with the platform report and the epic test pack (integration) - Same counts as the platform usage report; isolation, role and build checks</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a><ul><li><a href='#7a-owasp-control-table'>7a. OWASP control table</a></li></ul></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-ports-and-stand-ins-tbd-future-and-customer-inputs'>8.2 Ports and stand-ins (TBD-Future and customer inputs)</a></li><li><a href='#83-what-other-epics-need-from-this-epic'>8.3 What other epics need from this epic</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points-with-a-suggested-answer'>11. Open points with a suggested answer</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-ten-08-tenant-usage">LLD EPIC-TEN-08 Tenant usage</h1>
+<p><span class="blue">Draft v0.1. Blue text is Suggested (to confirm); black text is stated in the epic, the stories, the HLD or the structure document.</span></p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-TEN-08 Tenant usage</strong> (module M002, Tenant Admin console). One screen, <strong>TEN-15 Tenant Usage</strong>, shows how many checks the tenant has used this month against its allowance, the checks and photos per day, and lets the Tenant Administrator or Viewer export the figures as CSV. The numbers are the same as the platform usage report (FR-010.2).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User stories</td>
+<td>8 (2 back end, 4 front end, 2 integration)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>2 (C-TEN08-01 usage JSON, C-TEN08-02 usage CSV); both owned here; the platform scope of the same path is EPIC-PLT-03 (C-PLT03-01)</td>
+</tr>
+<tr>
+<td>Screens and states</td>
+<td>1 screen (TEN-15), 2 HF states (main, no usage yet)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>6 (S1 and S2 back end, S3 to S5 front end, S6 integration tests) over a thin foundation (6.0)</td>
+</tr>
+<tr>
+<td>File rows / classes / sub-tasks</td>
+<td>61 file rows / about 94 named classes and functions / 61 reserved sub-tasks (ST-TEN08-nnn-BE|FE|IN-nn)</td>
+</tr>
+<tr>
+<td>OWASP control table (7a)</td>
+<td>14 rows: 11 controls for the 11 <code>AC-SEC-TEN-15</code> criteria, 3 N/A with a reason (A07, A08, A10)</td>
+</tr>
+<tr>
+<td>Test cases taken from the stories</td>
+<td>71 (J 19, P 10, E 11, C 7, S 24); plus 2 UX cases and 1 IT journey from this LLD</td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>Epic v0.1, stories v0.1, HLD v0.9 (and Annex C, D, E, G), secure coding baseline v0.1, project structure v0.2, HF mock-up of 5 Dec 2026</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review. Pass 1 only: the LLD document; pseudo-code files follow after acceptance.</td>
+</tr>
+</tbody>
+</table>
+<p>Not in scope: the platform usage report (EPIC-PLT-03), changing the allowance (EPIC-PLT-02), a chart of usage over time, invoices (epic section 16).</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The route file <code>usage_router.py</code> and the library <code>libs/usage</code> already exist as empty skeletons; they are extended, not replaced. Counting (<code>UsageCounterService</code>) and the tables belong to EPIC-API-02 and EPIC-PLT-03; this epic only reads them.</li>
+<li><strong>Thin router.</strong> One route for JSON and CSV (<code>GET /admin/v1/usage</code>, <code>format=csv</code>): guards, query shape, one service call, presenter. No repository and no SQL in the router (B4).</li>
+<li><strong>Small classes.</strong> Period rules, figures and export are three services; none passes 250 lines, no method passes 30 lines.</li>
+<li><strong>One owner per contract.</strong> C-TEN08-01 is owned by US-TEN08-001 and C-TEN08-02 by US-TEN08-002. The front end only calls them.</li>
+<li><strong>The tenant comes from the session, never from the request.</strong> Every query is limited to that tenant; row-level security is the second lock.</li>
+<li><strong>One day rule.</strong> The IST day is decided by one helper shared with the platform report, so both reports show the same days (Appendix B point 5).</li>
+<li><strong>Assume, never block.</strong> The 80 percent warning (EPIC-PLT-02) and the platform report (EPIC-PLT-03) are reached through ports with stand-ins (section 8).</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>State today is read from the repository (<code>source-code</code>) with <code>ls</code> on 5 Dec 2026. Platform = shared by all epics; domain = specific to usage.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>State today (seen)</th>
+<th>Action</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/usage/usage_router.py</code></td>
+<td>Domain</td>
+<td>Exists, skeleton (empty <code>APIRouter</code>)</td>
+<td>Extend</td>
+<td>Add <code>read_usage</code>, <code>refuse_write</code>, <code>_csv_reply</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/__init__.py</code></td>
+<td>Domain</td>
+<td>Exists, empty <code>__all__</code></td>
+<td>Extend</td>
+<td>Public door; export the services and ports</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/index.ts</code> and its folders</td>
+<td>Domain</td>
+<td>Exists, <code>export {}</code>, subfolders with .gitkeep</td>
+<td>Extend</td>
+<td>Add components, hooks, services, schemas, types; delete the .gitkeep files (G5)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Platform</td>
+<td>Exists, <code>create_app</code> raises NotImplementedError</td>
+<td>Extend</td>
+<td>One <code>include_router</code> line; the app wiring is built by the platform work</td>
+</tr>
+<tr>
+<td><code>UsageCounterService</code>, usage models, write side of the repositories</td>
+<td>Domain (other epic)</td>
+<td>Not in the repo (only the <code>libs/usage</code> door)</td>
+<td>Keep (EPIC-API-02, EPIC-PLT-03 build it)</td>
+<td>This epic reads through the repository contracts; stand-in <code>FakeUsageDailyRepository</code></td>
+</tr>
+<tr>
+<td><code>tenant_limits</code> reader (allowance)</td>
+<td>Domain (other epic)</td>
+<td>Not in the repo (<code>libs/tenants</code> has only the door)</td>
+<td>Reuse (EPIC-PLT-02)</td>
+<td>Through <code>AllowanceReaderPort</code>; stand-in <code>FixedAllowanceReader</code></td>
+</tr>
+<tr>
+<td>IST day helper</td>
+<td>Platform</td>
+<td>Not in the repo (<code>libs/common</code> has only the door)</td>
+<td>New, shared</td>
+<td><code>IstDayService</code>; one rule for both usage reports</td>
+</tr>
+<tr>
+<td>Guards, tenant scope, audit, rate limit, standard error, header middleware</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Not in the repo</td>
+<td>Reuse</td>
+<td>Named in 7a and in section 8.1; never redesigned here</td>
+</tr>
+<tr>
+<td>Console shell, ui kit, <code>EmptyState</code>, <code>ConfirmWithReason</code></td>
+<td>Platform (shell work, EPIC-SEC-01 for the console pieces)</td>
+<td>Not in the repo (<code>components/</code> has only .gitkeep)</td>
+<td>Reuse</td>
+<td>Section 6.0 and Open point D-3</td>
+</tr>
+<tr>
+<td><code>AllowanceMeter</code></td>
+<td>Domain</td>
+<td>Not in the repo</td>
+<td>New here, shared</td>
+<td>EPIC-TEN-01 US-TEN01-016 reuses it from <code>features/usage</code></td>
+</tr>
+<tr>
+<td><code>ReadOnlyNotice</code>, <code>RequestErrorNotice</code></td>
+<td>Platform (console pieces)</td>
+<td>Not in the repo</td>
+<td>New, shared</td>
+<td>Needed by every screen; Open point D-4 (EPIC-TEN-01 calls the first <code>ViewerNote</code>)</td>
+</tr>
+<tr>
+<td>Usage query service, period service, export service, CSV presenter, schemas, dependencies</td>
+<td>Domain</td>
+<td>Not in the repo</td>
+<td>New</td>
+<td>S1, S2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end">4.1 Back end</h3>
+<pre class="mermaid">flowchart LR
+  B[Console browser] --&gt; API[admin_api: usage_router]
+  API --&gt; DEP[dependencies: tenant scope, query check, export limit]
+  DEP --&gt; SCH[schemas: UsageQuerySchema]
+  API --&gt; SVC[libs/usage: UsageQueryService, UsageExportService]
+  SVC --&gt; PER[UsagePeriodService]
+  PER --&gt; DAY[libs/common: IstDayService]
+  SVC --&gt; REP[repositories: usage_daily, usage_monthly]
+  SVC --&gt; AP[ports: AllowanceReaderPort, AllowanceWarningPort]
+  AP -.-&gt; TEN[libs/tenants: tenant_limits]
+  REP --&gt; PG[(PostgreSQL 16, row-level security)]
+  API --&gt; PRE[presenters: TenantUsagePresenter, UsageCsvPresenter]
+  DEP --&gt; AUD[libs/audit: AuditService]
+  DEP --&gt; CACHE[libs/cache: RateLimitService]
+</pre>
+<p>Direction of imports (B3): <code>apps/admin_api</code> imports <code>libs/usage</code>, <code>libs/common</code>, <code>libs/audit</code>, <code>libs/cache</code>, <code>libs/access</code>; <code>libs/usage</code> imports <code>libs/common</code> and (through its door) <code>libs/tenants</code>; nothing imports upward. <code>libs/usage</code> and <code>libs/tenants</code> are in the same layer of <code>structure.config.json</code>; only the one-way import usage to tenants is used (Open point D-2).</p>
+<h3 id="42-status">4.2 Status</h3>
+<p>This epic has no stored lifecycle. The only states are the request states and the page states: see the status diagram in S3 (6.3).</p>
+<h3 id="43-front-end-folders">4.3 Front end folders</h3>
+<pre><code class="language-text">frontend/src/
+  app/(tenant)/monitoring/tenantusage/page.tsx     route, thin
+  constants/addressMap.ts                           ROUTES.tenantUsage
+  components/console/ReadOnlyNotice, RequestErrorNotice
+  features/usage/
+    components/TenantUsagePage, AllowanceMeter, DailyUsageTable,
+               NoUsageYetState, UsagePeriodPicker, UsageExportButton
+    hooks/useTenantUsage.ts, useUsageExport.ts, usage.keys.ts
+    services/tenantUsage.service.ts
+    schemas/tenantUsageSchema.ts      types/tenantUsage.types.ts
+    index.ts
+</code></pre>
+<h2 id="5-data">5. Data</h2>
+<p>The data model is in HLD Annex C (C.2 keys, C.3 row-level security, C.5 retention). <strong>This epic creates no table and no migration.</strong> Tables <code>usage_daily</code>, <code>usage_monthly</code> and <code>tenant_limits</code> come from migrations 0001 and 0005 (EPIC-PLT-02, EPIC-PLT-03, EPIC-API-02).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Tables and access (from the story)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN08-001</td>
+<td>usage_daily (tenant_id, day: checks, photos) read only; usage_monthly (tenant_id, month) read only; tenant_limits (allowance) read only; admin_audit_log (refused or cross-tenant attempt) append only</td>
+</tr>
+<tr>
+<td>US-TEN08-002</td>
+<td>usage_daily read only; admin_audit_log (export and refusal entries) append only</td>
+</tr>
+<tr>
+<td>US-TEN08-003</td>
+<td>None written by this screen; the data is read or changed only through C-TEN08-01 (tables are described in the owner story).</td>
+</tr>
+<tr>
+<td>US-TEN08-004</td>
+<td>None written by this screen; the data is read or changed only through C-TEN08-01 (tables are described in the owner story).</td>
+</tr>
+<tr>
+<td>US-TEN08-005</td>
+<td>None written by this screen; the data is read or changed only through C-TEN08-02 (tables are described in the owner story).</td>
+</tr>
+<tr>
+<td>US-TEN08-006</td>
+<td>None written by this screen; the data is read or changed only through C-TEN08-01, C-TEN08-02 (tables are described in the owner story).</td>
+</tr>
+<tr>
+<td>US-TEN08-007</td>
+<td>usage_daily, usage_monthly read by both reports</td>
+</tr>
+<tr>
+<td>US-TEN08-008</td>
+<td>Test data of two tenants; admin_audit_log read to confirm the entries</td>
+</tr>
+</tbody>
+</table>
+<p>Retention: <code>usage_daily</code> is dropped with the 3-month log, <code>usage_monthly</code> is kept 24 months (Annex C.5; Appendix B point 8). <span class="blue">Suggested: the day-level window comes from <code>UsageSettings.day_retention_months</code> (default 3), so it changes with the decision and not with the code.</span></p>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-thin-shared-foundation-listed-once">6.0 Thin shared foundation (listed once)</h3>
+<p>The front end of every Tenant Admin screen shares the same frame and the same ported stylesheet. They are named here once and reused by every slice. This epic does not build them; it reserves no sub-task for them (Open point D-3).</p>
+<table>
+<thead>
+<tr>
+<th>Foundation piece</th>
+<th>Where</th>
+<th>State today</th>
+<th>Used by this epic for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ported stylesheet: <code>hf-tokens.css</code> (colours, sizes) and <code>hf-ui.css</code> (<code>.page-head</code>, <code>.card</code>, <code>.card-head</code>, <code>.card-body</code>, <code>.table-wrap</code>, <code>.tbl</code>, <code>.alert</code>, <code>.btn</code>, <code>.crumbs</code>)</td>
+<td>HF source <code>Docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/assets/</code>; target: brand tokens in <code>frontend/tokens/</code> and Tailwind classes in <code>frontend/src/styles/</code> (F11, no <code>.module.css</code>)</td>
+<td><code>tokens/</code> and <code>styles/</code> exist but are empty</td>
+<td>Every HF block of TEN-15</td>
+</tr>
+<tr>
+<td><code>TenantShell</code>, <code>SideMenu</code>, <code>TopBar</code>, <code>Breadcrumbs</code></td>
+<td><code>frontend/src/components/layout/</code> and <code>app/(tenant)/layout.tsx</code></td>
+<td>Not in the repo</td>
+<td>Frame around <code>TenantUsagePage</code>; menu entry Usage for Administrator and Viewer</td>
+</tr>
+<tr>
+<td><code>Button</code>, <code>Card</code>, <code>Table</code>, <code>Alert</code>, <code>PageHeader</code></td>
+<td><code>frontend/src/components/ui/</code> (and <code>layout/</code> for <code>PageHeader</code>)</td>
+<td>Not in the repo</td>
+<td>Export button, the two cards, the daily table</td>
+</tr>
+<tr>
+<td><code>EmptyState</code></td>
+<td><code>frontend/src/components/console/</code></td>
+<td>Not in the repo</td>
+<td>No usage yet</td>
+</tr>
+<tr>
+<td>Shared HTTP client <code>api-client.ts</code>, errors <code>errors.ts</code></td>
+<td><code>frontend/src/lib/</code></td>
+<td><code>lib/</code> has only .gitkeep</td>
+<td>All calls (F8); 401 handling</td>
+</tr>
+<tr>
+<td>Session store (role, tenant)</td>
+<td><code>frontend/src/store/</code></td>
+<td>Not in the repo</td>
+<td>Role for the Viewer notice</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-s1-read-the-tenant-usage-back-end-tenant-usage-read-guards-period-figures-reply">6.1 S1 Read the tenant usage (back end) - Tenant usage read: guards, period, figures, reply</h3>
+<p>One read-only route. The router checks the guards, takes the query shape and makes one service call. The tenant comes from the session only.</p>
+<p><strong>Stories:</strong> US-TEN08-001</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path)</th>
+<th>State today</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/usage/usage_router.py</code></td>
+<td>Extend (exists, skeleton). Skeleton has <code>router = APIRouter(prefix="/usage")</code> only; keep the prefix</td>
+<td><code>usage_router</code>: <code>read_usage</code> (GET, JSON), <code>refuse_write</code> (POST, PUT, PATCH, DELETE answer the guard then 405)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/tenant_usage_scope_dependency.py</code></td>
+<td>New. folder has only .gitkeep (delete it)</td>
+<td><code>tenant_usage_scope_dependency</code>: <code>require_tenant_scope</code> [security]</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/usage_query_dependency.py</code></td>
+<td>New</td>
+<td><code>usage_query_dependency</code>: <code>parse_usage_query</code> [security]</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/usage/usage_query_schema.py</code></td>
+<td>New. folder <code>schemas/</code> has only .gitkeep</td>
+<td><code>UsageQuerySchema</code>: <code>check_month</code>, <code>check_range</code>, <code>drop_unknown</code> [security]</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/usage/usage_reply_schema.py</code></td>
+<td>New</td>
+<td><code>UsageReplySchema</code>, <code>UsageMonthItem</code>, <code>UsageDayItem</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/tenant_usage_presenter.py</code></td>
+<td>New</td>
+<td><code>TenantUsagePresenter</code>: <code>present</code> (dates and counts only) [security]</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/usage_period_service.py</code></td>
+<td>New</td>
+<td><code>UsagePeriodService</code>: <code>resolve</code>, <code>oldest_day</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/usage_query_service.py</code></td>
+<td>New. Shares the counting with <code>UsageCounterService</code> (EPIC-API-02, EPIC-PLT-03; not in the repo yet)</td>
+<td><code>UsageQueryService</code>: <code>read_usage</code>, <code>list_days</code>, <code>_fill_gaps</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/ports/allowance_reader_port.py</code></td>
+<td>New. Port for the allowance of EPIC-PLT-02</td>
+<td><code>AllowanceReaderPort</code>: <code>allowance_for(tenant_id)</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/tenant_limits_allowance_service.py</code></td>
+<td>New</td>
+<td><code>TenantLimitsAllowanceService</code>: <code>allowance_for</code> (reads <code>tenant_limits</code> through <code>libs.tenants</code>)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/ports/allowance_warning_port.py</code></td>
+<td>New</td>
+<td><code>AllowanceWarningPort</code>: <code>is_warning(used, allowance)</code> (TBD-Future EPIC-PLT-02)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/null_allowance_warning_service.py</code></td>
+<td>New</td>
+<td><code>NullAllowanceWarningService</code>: <code>is_warning</code> returns <code>None</code> until PLT-02 exists</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-12</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/repositories/usage_daily/contract.py</code></td>
+<td>New. Read side only; the write side belongs to EPIC-PLT-03 US-PLT03-001 (same folder)</td>
+<td><code>UsageDailyRepository</code> (Protocol): <code>list_days</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-13</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/repositories/usage_daily/database.py</code></td>
+<td>New</td>
+<td><code>DatabaseUsageDailyRepository</code>: <code>list_days</code> (parameterised, tenant filter)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-14</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/repositories/usage_monthly/contract.py</code></td>
+<td>New</td>
+<td><code>UsageMonthlyRepository</code> (Protocol): <code>get_month</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-15</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/repositories/usage_monthly/database.py</code></td>
+<td>New</td>
+<td><code>DatabaseUsageMonthlyRepository</code>: <code>get_month</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-16</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/errors/invalid_period_exception.py</code></td>
+<td>New</td>
+<td><code>InvalidPeriodException</code> (field, reason, oldest day)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-17</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/services/ist_day_service.py</code></td>
+<td>New. Shared with EPIC-PLT-03 and EPIC-API-02: one day rule; the first LLD to be built creates it</td>
+<td><code>IstDayService</code>: <code>today</code>, <code>day_of</code>, <code>first_day_of_month</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-18</td>
+</tr>
+<tr>
+<td><code>backend/config/usage.py</code></td>
+<td>New. <code>config/</code> has only .gitkeep</td>
+<td><code>UsageSettings</code>: <code>day_retention_months</code>, <code>export_per_minute</code>, <code>max_export_days</code></td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-19</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/__init__.py</code></td>
+<td>Extend (exists, skeleton)</td>
+<td>export <code>UsageQueryService</code>, <code>UsageExportService</code>, <code>UsagePeriodService</code>, ports (public door, B17)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-20</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Extend (exists, skeleton). <code>create_app</code> raises NotImplementedError today; the wiring is shared by all epics</td>
+<td><code>create_app</code>: include <code>usage_router</code> (one line)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-21</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/test_usage_period_service.py</code></td>
+<td>New</td>
+<td><code>TestUsagePeriodService</code> (clock at the IST day edge, retention edge, bad ranges)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-22</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/test_usage_query_service.py</code></td>
+<td>New</td>
+<td><code>TestUsageQueryService</code> (62 percent, empty, limit reached, allowance changed, gaps)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-23</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/usage/test_usage_query_schema.py</code></td>
+<td>New</td>
+<td><code>TestUsageQuerySchema</code> (formats, hostile strings, unknown names)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-24</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/ports/usage_fakes.py</code></td>
+<td>New. Location to confirm with <code>check_structure.py</code> (Open point D-5)</td>
+<td><code>FakeUsageDailyRepository</code>, <code>FakeUsageMonthlyRepository</code>, <code>FixedAllowanceReader</code>, <code>FixedWarning</code> (test stand-ins)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-25</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/usage/test_tenant_usage_api.py</code></td>
+<td>New</td>
+<td><code>TestTenantUsageApi</code> (P: figures, days, month, range, empty, errors)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-26</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/usage/test_usage_read_security.py</code></td>
+<td>New</td>
+<td><code>TestUsageReadSecurity</code> (S: tenant swap, no session, Viewer write, platform user, hostile strings, failure body)</td>
+<td>US-TEN08-001</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-001-BE-27</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>usage_router.read_usage</code> (thin, C-TEN08-01)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guards run before the handler: valid session, role allowed to read tenant usage, tenant taken from the session; a platform user, a missing or ended session is refused here and the refusal is audited (control A01).</td>
+<td><code>require_tenant_scope</code>, <code>SessionAuthenticationService.authenticate</code>, <code>RolePermissionPolicy.allows</code>, <code>TenantScopeService.tenant_for</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The query is parsed and checked: <code>month</code>, <code>from</code>, <code>to</code>, <code>format</code>; any other name is dropped and logged, never used; hostile text is only text (control A03).</td>
+<td><code>parse_usage_query</code>, <code>UsageQuerySchema</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>One service call with the tenant id and the period (JSON branch).</td>
+<td><code>UsageQueryService.read_usage</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>The reply is shaped by the presenter: dates and counts only, standard shape <code>request_id</code>, <code>outcome</code>, <code>data</code>, <code>error</code>.</td>
+<td><code>TenantUsagePresenter.present</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Any failure goes to the platform handler: standard failure body, no stack, query or path (control A05).</td>
+<td>Base exception and exception handler (EPIC-SEC-01)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>require_tenant_scope</code> [security]</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Authenticate the request; if the check itself fails, refuse (never allow).</td>
+<td><code>SessionAuthenticationService.authenticate</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ask whether the role may read the tenant usage; platform roles (10001, 10002) get FORBIDDEN, Viewer and Administrator get through for GET.</td>
+<td><code>RolePermissionPolicy.allows</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Take the tenant from the session; a tenant id found in the path, query or body is ignored and the attempt is recorded.</td>
+<td><code>TenantScopeService.tenant_for</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Return the tenant context to the router.</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>UsageQueryService.read_usage</code> (max 30 lines per method; helpers split out)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Resolve the period (default: the current IST month); refuse a bad period with the field name.</td>
+<td><code>UsagePeriodService.resolve</code>, <code>IstDayService.today</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the allowance of the tenant (a change by the platform administrator shows at the next call).</td>
+<td><code>AllowanceReaderPort.allowance_for</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Read the month row and the day rows of the tenant only (row-level security is the second lock).</td>
+<td><code>UsageMonthlyRepository.get_month</code>, <code>UsageDailyRepository.list_days</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="blue">Fill days with no check with zeros so the table has no gaps (Suggested; epic 9d to be decided).</span></td>
+<td><code>UsageQueryService._fill_gaps</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Compute <code>share_percent</code> (whole percent, 62 for 186,400 of 300,000), <code>limit_reached</code> (true at or above the allowance, share shown as 100) and <code>empty</code> (no row at all).</td>
+<td><code>UsageQueryService.read_usage</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ask the warning port; the stand-in answers none until EPIC-PLT-02 exists.</td>
+<td><code>AllowanceWarningPort.is_warning</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Return the view (dates and counts only).</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>UsagePeriodService.resolve</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>month</code> and a range (<code>from</code>, <code>to</code>) are not sent together; a range needs both; <code>from</code> is not after <code>to</code>.</td>
+<td><code>UsageQuerySchema.check_range</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The month is real, not in the future and not older than the day-level data kept (3 months, Annex C.5).</td>
+<td><code>UsagePeriodService.oldest_day</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The span is not longer than the data kept; otherwise INVALID_REQUEST naming the field, with the oldest day available.</td>
+<td><code>InvalidPeriodException</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Default: the month of today by the one IST day rule.</td>
+<td><code>IstDayService.today</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sequence: tenant reads the usage (C-TEN08-01)</strong></p>
+<pre class="mermaid">sequenceDiagram
+  autonumber
+  participant P as TenantUsagePage
+  participant R as usage_router.read_usage
+  participant G as require_tenant_scope
+  participant Q as parse_usage_query
+  participant S as UsageQueryService
+  participant D as UsageDailyRepository
+  participant M as UsageMonthlyRepository
+  participant A as AllowanceReaderPort
+  participant AU as AuditService
+  P-&gt;&gt;R: GET /admin/v1/usage?month=2026-12
+  R-&gt;&gt;G: guards (session, role, tenant from session)
+  alt platform user, ended session or Viewer write
+    G-&gt;&gt;AU: record(refusal)
+    G--&gt;&gt;P: 401 or 403 standard error, nothing returned
+  end
+  R-&gt;&gt;Q: parse and check query
+  alt period breaks a rule
+    Q-&gt;&gt;AU: record(refusal)
+    Q--&gt;&gt;P: 400 INVALID_REQUEST names the field
+  end
+  R-&gt;&gt;S: read_usage(tenant_id, period)
+  S-&gt;&gt;A: allowance_for(tenant_id)
+  S-&gt;&gt;M: get_month(tenant_id, month)
+  S-&gt;&gt;D: list_days(tenant_id, from, to)
+  S--&gt;&gt;R: UsageView
+  R--&gt;&gt;P: 200 standard reply (allowance, month, days, empty)
+</pre>
+<h3 id="62-s2-export-the-usage-as-csv-back-end-csv-of-a-chosen-period-no-store-audited-rate-limited">6.2 S2 Export the usage as CSV (back end) - CSV of a chosen period, no-store, audited, rate limited</h3>
+<p>The same path with <code>format=csv</code>. It reuses the guards and the query service of S1; it adds the file, the rate limit and the audit entry.</p>
+<p><strong>Stories:</strong> US-TEN08-002</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path)</th>
+<th>State today</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/usage/usage_router.py</code></td>
+<td>Extend (exists, skeleton). Same file as ST of S1; method added</td>
+<td><code>usage_router</code>: <code>_csv_reply</code> (branch of <code>read_usage</code> when <code>format=csv</code>); same file as S1</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/usage_export_limit_dependency.py</code></td>
+<td>New</td>
+<td><code>usage_export_limit_dependency</code>: <code>limit_usage_export</code> [security]</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/usage_csv_presenter.py</code></td>
+<td>New</td>
+<td><code>UsageCsvPresenter</code>: <code>render</code>, <code>headers</code>, <code>_safe_cell</code> [security]</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/usage_export_service.py</code></td>
+<td>New</td>
+<td><code>UsageExportService</code>: <code>export_rows</code>, <code>record_export</code></td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/test_usage_export_service.py</code></td>
+<td>New</td>
+<td><code>TestUsageExportService</code> (rows equal the page totals, audit written)</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/test_usage_csv_presenter.py</code></td>
+<td>New</td>
+<td><code>TestUsageCsvPresenter</code> (header row, no total row, no-store, safe cells)</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/usage/test_usage_export_api.py</code></td>
+<td>New</td>
+<td><code>TestUsageExportApi</code> (P: file, attachment name, errors)</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/usage/test_usage_export_security.py</code></td>
+<td>New</td>
+<td><code>TestUsageExportSecurity</code> (S: period rules, hostile text, rate limit, only dates and counts, audit, failure body)</td>
+<td>US-TEN08-002</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-002-BE-08</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>usage_router._csv_reply</code> (C-TEN08-02)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Same guards as the JSON branch, then the rate limit of the export per user (429 with the wait time).</td>
+<td><code>require_tenant_scope</code>, <code>limit_usage_export</code>, <code>RateLimitService.hit</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>from</code>, <code>to</code> and <code>format=csv</code> are required; the same period rules as S1.</td>
+<td><code>UsageQuerySchema.check_range</code>, <code>UsagePeriodService.resolve</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Read the day rows for the period; no total row (the sum of the rows equals the page total).</td>
+<td><code>UsageExportService.export_rows</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Write the file: header <code>day,checks,photos</code>, one row per day; headers <code>Cache-Control: no-store</code> and <code>Content-Disposition: attachment</code>.</td>
+<td><code>UsageCsvPresenter.render</code>, <code>UsageCsvPresenter.headers</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Write the audit entry (who, period, when, result) for an allowed export; a refusal at the guard, the schema or the rate limit writes its own entry.</td>
+<td><code>UsageExportService.record_export</code>, <code>AuditService.record</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sequence: Export CSV (C-TEN08-02)</strong></p>
+<pre class="mermaid">sequenceDiagram
+  autonumber
+  participant B as UsageExportButton
+  participant R as usage_router._csv_reply
+  participant L as limit_usage_export
+  participant S as UsageExportService
+  participant C as UsageCsvPresenter
+  participant AU as AuditService
+  B-&gt;&gt;R: GET /admin/v1/usage?from=..&amp;to=..&amp;format=csv
+  R-&gt;&gt;L: rate limit per user
+  alt above the rate
+    L--&gt;&gt;B: 429 RATE_LIMITED + Retry-After
+  end
+  R-&gt;&gt;S: export_rows(tenant_id, period)
+  S--&gt;&gt;R: day rows
+  R-&gt;&gt;C: render(rows)
+  C--&gt;&gt;R: bytes + no-store + attachment
+  R-&gt;&gt;AU: record_export(who, period, result)
+  R--&gt;&gt;B: 200 text/csv
+</pre>
+<h3 id="63-s3-tenant-usage-page-meter-daily-table-empty-state-front-end-ten-15-main-view-and-no-usage-yet">6.3 S3 Tenant Usage page: meter, daily table, empty state (front end) - TEN-15 main view and No usage yet</h3>
+<p>One page, <code>TenantUsagePage</code>, drawn from the HF page <code>HF-TEN-15-tenant-usage.html</code>. Data through a hook and a service only (F8).</p>
+<p><strong>Stories:</strong> US-TEN08-003, US-TEN08-004</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path)</th>
+<th>State today</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/app/(tenant)/monitoring/tenantusage/page.tsx</code></td>
+<td>New. <code>src/app</code> has only .gitkeep</td>
+<td><code>page.tsx</code>: thin, renders <code>TenantUsagePage</code> (F1)</td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>New. <code>constants/</code> has only .gitkeep; the file is created by the first screen epic, this epic adds one entry</td>
+<td><code>ROUTES.tenantUsage = '/monitoring/tenantusage'</code> (one entry; F18)</td>
+<td>US-TEN08-003</td>
+<td>-</td>
+<td>ST-TEN08-003-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/components/TenantUsagePage/</code></td>
+<td>New. Folder <code>components/</code> has only .gitkeep (delete it)</td>
+<td><code>TenantUsagePage</code>: loads the usage, chooses the state (loading, ready, empty, refused, error)</td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/components/AllowanceMeter/</code></td>
+<td>New. Shared with EPIC-TEN-01 US-TEN01-016 (dashboard meter)</td>
+<td><code>AllowanceMeter</code>: bar, <code>checks_used</code>, share, allowance, full-meter words, optional <code>warning_80</code> line</td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/components/DailyUsageTable/</code></td>
+<td>New</td>
+<td><code>DailyUsageTable</code>: Day, Checks (billable), Photos received; month total row</td>
+<td>US-TEN08-004</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-004-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/components/NoUsageYetState/</code></td>
+<td>New</td>
+<td><code>NoUsageYetState</code>: No usage yet text and the allowance (uses shared <code>EmptyState</code>)</td>
+<td>US-TEN08-004</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-004-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/components/UsagePeriodPicker/</code></td>
+<td>New</td>
+<td><code>UsagePeriodPicker</code>: month choice, optional range (Suggested, Appendix B point 2)</td>
+<td>US-TEN08-004</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-004-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/services/tenantUsage.service.ts</code></td>
+<td>New. Named apart from PLT-03's <code>usage.service.ts</code> (same feature, F17)</td>
+<td><code>getTenantUsage(params)</code> (calls the shared HTTP client)</td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/hooks/useTenantUsage.ts</code></td>
+<td>New</td>
+<td><code>useTenantUsage(period)</code> (TanStack Query), keys in <code>usage.keys.ts</code></td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-06</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/hooks/usage.keys.ts</code></td>
+<td>New. Shared with EPIC-PLT-03</td>
+<td><code>usageKeys</code> (query keys; shared with the platform report)</td>
+<td>US-TEN08-003</td>
+<td>-</td>
+<td>ST-TEN08-003-FE-07</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/schemas/tenantUsageSchema.ts</code></td>
+<td>New</td>
+<td><code>tenantUsageReplySchema</code>, <code>usagePeriodSchema</code> (zod)</td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-08</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/types/tenantUsage.types.ts</code></td>
+<td>New</td>
+<td><code>TenantUsage</code>, <code>UsageDay</code>, <code>UsagePeriod</code></td>
+<td>US-TEN08-003</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-003-FE-09</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/index.ts</code></td>
+<td>Extend (exists, skeleton)</td>
+<td>export <code>TenantUsagePage</code>, <code>AllowanceMeter</code> (public door, F7)</td>
+<td>US-TEN08-003</td>
+<td>-</td>
+<td>ST-TEN08-003-FE-10</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-usage/meter-and-table.spec.ts</code></td>
+<td>New</td>
+<td>Playwright: meter 62 percent, days newest first, no usage yet, new allowance</td>
+<td>US-TEN08-004</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-004-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-usage.ux.spec.ts</code></td>
+<td>New</td>
+<td>Playwright and axe: one case per HF state (main, no usage yet); meter not by colour alone</td>
+<td>US-TEN08-004</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-004-FE-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>TenantUsagePage</code> states (stories US-TEN08-003, 004)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the period from the picker (default: current month) and call the hook.</td>
+<td><code>useTenantUsage</code>, <code>tenantUsage.service.getTenantUsage</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Parse the reply with the zod schema; a reply of the wrong shape is shown as the plain error.</td>
+<td><code>tenantUsageReplySchema</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>empty</code> true: show <code>NoUsageYetState</code> with the allowance; no table.</td>
+<td><code>NoUsageYetState</code>, <code>EmptyState</code> (console)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Otherwise: <code>AllowanceMeter</code> with the figures and <code>DailyUsageTable</code> newest first with the month total.</td>
+<td><code>AllowanceMeter</code>, <code>DailyUsageTable</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>limit_reached</code>: the meter is full and says so in words, not by colour alone; no statement about further checks (Appendix B point 7).</td>
+<td><code>AllowanceMeter</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>warning_80</code> present: show the optional line (blue until ABC says where the warning is shown).</td>
+<td><code>AllowanceMeter</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status: the usage page</strong></p>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Loading
+  Loading --&gt; Ready: figures with days
+  Loading --&gt; NoUsageYet: empty is true
+  Loading --&gt; Refused: 403 (platform user or write refused)
+  Loading --&gt; SessionEnded: 401 (15-minute idle limit)
+  Loading --&gt; Failed: 400, 429, 503
+  Ready --&gt; Loading: month or range changed
+  NoUsageYet --&gt; Loading: month changed
+  Refused --&gt; [*]
+  SessionEnded --&gt; [*]: go to sign-in
+  Failed --&gt; Loading: try again
+</pre>
+<p><strong>HF screen, states and the component that draws each block</strong> (<code>HF-TEN-15-tenant-usage.html</code>; pictures in <code>images/TEN-15-tenant-usage_main.png</code> and <code>_no-usage-yet.png</code>)</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>State</th>
+<th>Component</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Breadcrumb <code>Usage</code></td>
+<td>main</td>
+<td><code>Breadcrumbs</code> (console shell, section 6.0)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Page head: title Usage, text Checks against the monthly allowance</td>
+<td>main, no usage yet</td>
+<td><code>PageHeader</code> (shared layout piece, 6.0)</td>
+<td>US-TEN08-003</td>
+</tr>
+<tr>
+<td>Card Allowance this month: bar, 62%, 186,400 of 300,000 checks</td>
+<td>main</td>
+<td><code>AllowanceMeter</code> in <code>ui/Card</code></td>
+<td>US-TEN08-003</td>
+</tr>
+<tr>
+<td>Card Checks per day: table Day, Checks (billable), Photos received; note on three photos</td>
+<td>main</td>
+<td><code>DailyUsageTable</code> in <code>ui/Card</code>, <code>ui/Table</code></td>
+<td>US-TEN08-004</td>
+</tr>
+<tr>
+<td>Card No usage yet: text and allowance</td>
+<td>no usage yet</td>
+<td><code>NoUsageYetState</code> using <code>EmptyState</code></td>
+<td>US-TEN08-004</td>
+</tr>
+<tr>
+<td>Month choice and month total (not on the HF page)</td>
+<td>main</td>
+<td><code>UsagePeriodPicker</code> (Suggested, blue)</td>
+<td>US-TEN08-004</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-s4-export-csv-button-front-end-export-csv-button-and-the-wait-after-a-limit">6.4 S4 Export CSV button (front end) - Export CSV button and the wait after a limit</h3>
+<p>The button sits in the page head, as on the HF page. The period comes from the picker (default this month).</p>
+<p><strong>Stories:</strong> US-TEN08-005</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path)</th>
+<th>State today</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/features/usage/components/UsageExportButton/</code></td>
+<td>New</td>
+<td><code>UsageExportButton</code>: <code>onExport</code>, wait timer after 429, message for an invalid period</td>
+<td>US-TEN08-005</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-005-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/services/tenantUsage.service.ts</code></td>
+<td>New. Same file as the S3 service</td>
+<td><code>downloadUsageCsv(period)</code> (adds a method; same file as S3)</td>
+<td>US-TEN08-005</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-005-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/hooks/useUsageExport.ts</code></td>
+<td>New</td>
+<td><code>useUsageExport</code> (mutation; button off while it runs; <code>retryAfter</code> from the error)</td>
+<td>US-TEN08-005</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-005-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-usage/export.spec.ts</code></td>
+<td>New</td>
+<td>Playwright: file downloads, totals equal the page, invalid period message, limit message with the wait</td>
+<td>US-TEN08-005</td>
+<td>C-TEN08-02</td>
+<td>ST-TEN08-005-FE-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>UsageExportButton.onExport</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Press: the button goes off at once (one call only).</td>
+<td><code>useUsageExport</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Call the export with <code>from</code>, <code>to</code>, <code>format=csv</code>; save the file the server sent; the page keeps no copy.</td>
+<td><code>tenantUsage.service.downloadUsageCsv</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>400: show the message naming the field; download nothing.</td>
+<td><code>RequestErrorNotice</code> (console)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>429: show the standard message with the wait time; the button stays off until the wait ends.</td>
+<td><code>useUsageExport</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-s5-read-only-view-refusals-and-end-of-session-front-end-viewer-notice-platform-user-message-session-end-plain-errors">6.5 S5 Read-only view, refusals and end of session (front end) - Viewer notice, platform user message, session end, plain errors</h3>
+<p>No new data call. It decides what the page shows for a Viewer, a refused call and an ended session.</p>
+<p><strong>Stories:</strong> US-TEN08-006</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path)</th>
+<th>State today</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/components/console/ReadOnlyNotice/</code></td>
+<td>New. Shared console piece; EPIC-TEN-01 names the same block <code>ViewerNote</code>: Suggested one component (Open point D-4)</td>
+<td><code>ReadOnlyNotice</code>: the Viewer sentence (T-D9)</td>
+<td>US-TEN08-006</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-006-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/console/RequestErrorNotice/</code></td>
+<td>New. Shared console piece</td>
+<td><code>RequestErrorNotice</code>: plain message and request id only</td>
+<td>US-TEN08-006</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-006-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/usage/components/TenantUsagePage/</code></td>
+<td>New. Same folder as S3</td>
+<td><code>TenantUsagePage</code>: <code>renderRefusal</code>, <code>renderViewerNotice</code>, 401 handling (same folder as S3)</td>
+<td>US-TEN08-006</td>
+<td>C-TEN08-01, C-TEN08-02</td>
+<td>ST-TEN08-006-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-usage/viewer-and-refusals.spec.ts</code></td>
+<td>New</td>
+<td>Playwright: Viewer notice and no change control, platform user message, session end, plain error</td>
+<td>US-TEN08-006</td>
+<td>C-TEN08-01, C-TEN08-02</td>
+<td>ST-TEN08-006-FE-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>TenantUsagePage</code> refusal handling</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Role from the session store: Viewer sees <code>ReadOnlyNotice</code> and no control that changes data (there is none on this page).</td>
+<td><code>ReadOnlyNotice</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>403 from a platform user: plain message that the platform usage report is the place for all tenants; no tenant figure.</td>
+<td><code>RequestErrorNotice</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>401 or the 15-minute idle limit: go to sign-in; no figure stays on screen.</td>
+<td>api client 401 handler (EPIC-LGN-01 <code>SessionExpiredNotice</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Any other failure: only the plain message and <code>X-Request-Id</code>; never stack, query or path.</td>
+<td><code>RequestErrorNotice</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-s6-equality-with-the-platform-report-and-the-epic-test-pack-integration-same-counts-as-the-platform-usage-report-isolation-role-and-build-checks">6.6 S6 Equality with the platform report and the epic test pack (integration) - Same counts as the platform usage report; isolation, role and build checks</h3>
+<p>Test work only. No production class is added; the tests prove what the slices S1 to S5 build.</p>
+<p><strong>Stories:</strong> US-TEN08-007, US-TEN08-008</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path)</th>
+<th>State today</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/usage/test_usage_equals_platform_report_api.py</code></td>
+<td>New</td>
+<td><code>TestUsageEqualsPlatformReport</code> (P, S: same day rows, midnight IST edge, three-photo check, role split)</td>
+<td>US-TEN08-007</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-007-IN-01</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-usage/equals-platform-report.spec.ts</code></td>
+<td>New</td>
+<td>Playwright: tenant page equals platform report for the same period</td>
+<td>US-TEN08-007</td>
+<td>C-TEN08-01</td>
+<td>ST-TEN08-007-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/usage/test_tenant_usage_security.py</code></td>
+<td>New</td>
+<td><code>TestTenantIsolation</code>, <code>TestViewerWrites</code>, <code>TestUsageDependencyAudit</code> (two tenants, every write method, audit result)</td>
+<td>US-TEN08-008</td>
+<td>C-TEN08-01, C-TEN08-02</td>
+<td>ST-TEN08-008-IN-01</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: Epic test pack (US-TEN08-008)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Create two tenants with an Administrator and a Viewer each (shared test helpers of EPIC-SEC-01).</td>
+<td>Test data helpers (EPIC-SEC-01), <code>backend/tests/data/seed_test_data.py</code> (exists)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Try each usage call with the other tenant's parameters; expect the standard error and an audit entry.</td>
+<td><code>TestTenantIsolation</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Try POST, PUT, PATCH, DELETE as Viewer; both calls as platform users and with no session.</td>
+<td><code>TestViewerWrites</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Run the dependency audit; critical and high findings with a fix stop the build.</td>
+<td><code>TestUsageDependencyAudit</code>, Pipeline gates (EPIC-SEC-01)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Method and path</th>
+<th>Owner (story or epic)</th>
+<th>Used by (stories)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-TEN08-01</td>
+<td>GET <code>/admin/v1/usage</code></td>
+<td>US-TEN08-001</td>
+<td>US-TEN08-003, US-TEN08-004, US-TEN08-006</td>
+<td>Path from Annex D.4; parameters <code>month</code>, <code>from</code>, <code>to</code> and the field <code>warning_80</code> are Suggested (Appendix B points 3, 4). The platform scope of the same path is C-PLT03-01 (EPIC-PLT-03).</td>
+</tr>
+<tr>
+<td>C-TEN08-02</td>
+<td>GET <code>/admin/v1/usage?format=csv</code></td>
+<td>US-TEN08-002</td>
+<td>US-TEN08-005, US-TEN08-006</td>
+<td>Path and <code>format=csv</code> Suggested (Appendix B point 3). Served by the same route function as C-TEN08-01, branch <code>_csv_reply</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Every contract has one owner. No contract of this epic is reference-only. Contracts of other epics used here: none (the front end calls only its own two). C-TEN01-06 of EPIC-TEN-01 is reference-only and points to C-TEN08-01.</p>
+<h3 id="7a-owasp-control-table">7a. OWASP control table</h3>
+<p>Secure coding baseline rows for this epic. Codes A01 to A10 are an internal tag, not a claim of compliance. Platform controls are reused by name (EPIC-SEC-01), never rebuilt. <span class="blue">CR-baseline</span> applies to all rows (Appendix B point 9).</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A user of tenant A cannot reach tenant B: the tenant comes from the session, request identifiers are ignored and recorded</td>
+<td>US-TEN08-001, C-TEN08-01</td>
+<td>tenant_usage_scope_dependency.require_tenant_scope</td>
+<td>ST-TEN08-001-BE-02</td>
+<td>AC-SEC-TEN-15-01</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>No valid session or after the 15-minute idle limit: refused, nothing returned</td>
+<td>US-TEN08-001, 006</td>
+<td>tenant_usage_scope_dependency.require_tenant_scope</td>
+<td>ST-TEN08-001-BE-02</td>
+<td>AC-SEC-TEN-15-02</td>
+<td>Reuse SessionAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A Viewer may read and export; every write method is refused by the server and recorded</td>
+<td>US-TEN08-001, 008</td>
+<td>usage_router.refuse_write</td>
+<td>ST-TEN08-001-BE-01</td>
+<td>AC-SEC-TEN-15-03</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Platform Super Admin and Platform Support are refused on the tenant usage handler; they use the platform report</td>
+<td>US-TEN08-001, 007</td>
+<td>tenant_usage_scope_dependency.require_tenant_scope</td>
+<td>ST-TEN08-001-BE-02</td>
+<td>AC-SEC-TEN-15-04</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Reply and CSV hold only dates and counts; CSV carries no-store</td>
+<td>US-TEN08-002, C-TEN08-02</td>
+<td>UsageCsvPresenter.render</td>
+<td>ST-TEN08-002-BE-03</td>
+<td>AC-SEC-TEN-15-08</td>
+<td>New (epic-specific CSV presenter; header rule is Reuse of no-store middleware, EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Period is checked for type, real date, order and span; the error names the field</td>
+<td>US-TEN08-001, 002, 005</td>
+<td>UsageQuerySchema.check_range</td>
+<td>ST-TEN08-001-BE-04</td>
+<td>AC-SEC-TEN-15-05</td>
+<td>Reuse request-schema rule (EPIC-SEC-01); New schema for this route</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile text in the period is plain text and refused as invalid; queries are parameterised</td>
+<td>US-TEN08-001, 002</td>
+<td>DatabaseUsageDailyRepository.list_days</td>
+<td>ST-TEN08-001-BE-14</td>
+<td>AC-SEC-TEN-15-06</td>
+<td>Reuse repositories rule (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Repeated exports above the rate are limited with the wait time</td>
+<td>US-TEN08-002, 005</td>
+<td>limit_usage_export.limit_usage_export</td>
+<td>ST-TEN08-002-BE-02</td>
+<td>AC-SEC-TEN-15-07</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Any failure answers with the standard failure body, no stack, query or path</td>
+<td>US-TEN08-001, 002, 006</td>
+<td>usage_router.read_usage</td>
+<td>ST-TEN08-001-BE-01</td>
+<td>AC-SEC-TEN-15-10</td>
+<td>Reuse Base exception and exception handler (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Dependency audit stops the build on a critical or high finding with a fix; no new library in this epic</td>
+<td>US-TEN08-003, 008</td>
+<td>TestUsageDependencyAudit.test_audit_blocks_critical</td>
+<td>ST-TEN08-008-IN-01</td>
+<td>AC-SEC-TEN-15-11</td>
+<td>Reuse Pipeline gates (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Sign-in, second factor and session are the shared platform controls (EPIC-LGN-01, EPIC-SEC-01); this epic has no sign-in</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Read-only route: no upload, no update, no object accepted from the caller; the CSV is only produced</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>An export, a refused request and a cross-tenant attempt are audited (who, period, when, result)</td>
+<td>US-TEN08-002, C-TEN08-02</td>
+<td>UsageExportService.record_export</td>
+<td>ST-TEN08-002-BE-04</td>
+<td>AC-SEC-TEN-15-09</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No outside call in this epic (no address is fetched on a user's behalf)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usage figures written per check</td>
+<td>EPIC-API-02 (metering), EPIC-PLT-03 (<code>UsageCounterService</code>, tables)</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S1, S2</td>
+<td><code>UsageDailyRepository</code>, <code>UsageMonthlyRepository</code> contracts</td>
+<td><code>FakeUsageDailyRepository</code>, <code>FakeUsageMonthlyRepository</code></td>
+</tr>
+<tr>
+<td>Allowance of the tenant</td>
+<td>EPIC-PLT-02 (<code>tenant_limits</code>)</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S1</td>
+<td><code>AllowanceReaderPort</code></td>
+<td><code>FixedAllowanceReader</code> (300,000)</td>
+</tr>
+<tr>
+<td>80 percent warning flag</td>
+<td>EPIC-PLT-02 (<code>allowance_warning_task</code>)</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S1, S3</td>
+<td><code>AllowanceWarningPort.is_warning</code>; the reply field <code>warning_80</code></td>
+<td><code>NullAllowanceWarningService</code> (no warning; the page shows no line)</td>
+</tr>
+<tr>
+<td>Same counts as the platform report</td>
+<td>EPIC-PLT-03</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S6</td>
+<td>Shared <code>UsageDailyRepository</code> query shape and <code>IstDayService</code></td>
+<td>Test double of the platform report in <code>test_usage_equals_platform_report_api.py</code></td>
+</tr>
+<tr>
+<td>Guards, tenant scope, audit, rate limit, standard error, no-store header</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S1, S2, S5</td>
+<td>Platform classes below</td>
+<td>Test fakes of the guards (<code>FakePrincipal</code>) until the platform LLD is built</td>
+</tr>
+<tr>
+<td>Sign-in, session end, sign-in screen</td>
+<td>EPIC-LGN-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S5</td>
+<td>401 handling of the HTTP client</td>
+<td>A test that returns 401</td>
+</tr>
+<tr>
+<td>Viewer role</td>
+<td>EPIC-TEN-09</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S5</td>
+<td>Role in the session</td>
+<td>Test principal with role 20002</td>
+</tr>
+<tr>
+<td>Console shell, ui kit</td>
+<td>Shell work (Open point D-3)</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S3 to S5</td>
+<td>Components of 6.0</td>
+<td>Bare elements with the ported class names</td>
+</tr>
+</tbody>
+</table>
+<p>Assumed platform interfaces (names from EPIC-SEC-01 section 9c; methods assumed):</p>
+<p>The LLD of EPIC-SEC-01 is written in parallel. Until it exists, this LLD cites the platform classes by the names of <code>EPIC-SEC-01-security-baseline/epic.json</code> section 9c. <span class="blue">The method names in the second column are assumed (Suggested) and are confirmed or renamed when the platform LLD lands; no platform control is redesigned here.</span></p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Assumed method</th>
+<th>Used here for</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SessionAuthenticationService</td>
+<td><code>authenticate(request) -&gt; Principal</code> (user id, role, tenant id; platform users have no tenant)</td>
+<td>Valid session, 15-minute idle end; refuse when the check itself fails (AC-SEC-PLT-23)</td>
+<td>EPIC-SEC-01 US-SEC01-001, 015</td>
+</tr>
+<tr>
+<td>TenantScopeService</td>
+<td><code>tenant_for(principal) -&gt; tenant id</code></td>
+<td>The only source of the tenant filter; request identifiers are ignored (AC-SEC-PLT-02)</td>
+<td>EPIC-SEC-01 US-SEC01-002</td>
+</tr>
+<tr>
+<td>RolePermissionPolicy</td>
+<td><code>allows(principal, action) -&gt; bool</code></td>
+<td>Role rules for 10001, 10002, 20001, 20002; applied again on every direct call (AC-SEC-PLT-03)</td>
+<td>EPIC-SEC-01 US-SEC01-001, 003</td>
+</tr>
+<tr>
+<td>RateLimitService</td>
+<td><code>hit(key, rule)</code> raises the rate-limit exception with the wait time</td>
+<td>Per user or caller limits, 429 with Retry-After (AC-SEC-PLT-21)</td>
+<td>EPIC-SEC-01 US-SEC01-011</td>
+</tr>
+<tr>
+<td>AuditService</td>
+<td><code>record(entry)</code> (who, what, target, when, result)</td>
+<td>Append-only audit of actions and refusals (AC-SEC-PLT-45, 47)</td>
+<td>EPIC-SEC-01 US-SEC01-018</td>
+</tr>
+<tr>
+<td>Base exception and exception handler</td>
+<td><code>handle(exc) -&gt; standard failure body</code></td>
+<td>One failure body, no stack, query or path (AC-SEC-PLT-23, 28)</td>
+<td>EPIC-SEC-01 US-SEC01-026</td>
+</tr>
+<tr>
+<td>Header, CORS and no-store middleware</td>
+<td>applies headers to every reply</td>
+<td>No-store on sensitive routes, header set (AC-SEC-PLT-10, 25)</td>
+<td>EPIC-SEC-01 US-SEC01-021</td>
+</tr>
+<tr>
+<td>Request schemas rule and repositories rule</td>
+<td>parameterised queries only, tenant filter plus row-level security</td>
+<td>AC-SEC-PLT-12, 13, 16</td>
+<td>EPIC-SEC-01 US-SEC01-005, 006</td>
+</tr>
+<tr>
+<td>Pipeline gates</td>
+<td>dependency audit, secrets scan, lock-file install</td>
+<td>AC-SEC-PLT-31 to 35</td>
+<td>EPIC-SEC-01 US-SEC01-023</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-ports-and-stand-ins-tbd-future-and-customer-inputs">8.2 Ports and stand-ins (TBD-Future and customer inputs)</h3>
+<table>
+<thead>
+<tr>
+<th>Port (named interface)</th>
+<th>Methods</th>
+<th>Needed from</th>
+<th>Stand-in</th>
+<th>Resolution trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AllowanceWarningPort</code></td>
+<td><code>is_warning(used, allowance) -&gt; bool or None</code></td>
+<td>EPIC-PLT-02 (FR-003.4)</td>
+<td><code>NullAllowanceWarningService</code></td>
+<td>ABC says where the 80 percent warning is shown (Appendix B point 4)</td>
+</tr>
+<tr>
+<td><code>AllowanceReaderPort</code></td>
+<td><code>allowance_for(tenant_id) -&gt; int</code></td>
+<td>EPIC-PLT-02</td>
+<td><code>FixedAllowanceReader</code></td>
+<td>EPIC-PLT-02 builds <code>tenant_limits</code> reads</td>
+</tr>
+<tr>
+<td><code>UsageDailyRepository</code>, <code>UsageMonthlyRepository</code> (read)</td>
+<td><code>list_days</code>, <code>get_month</code></td>
+<td>EPIC-PLT-03, EPIC-API-02</td>
+<td>Fakes in <code>usage_fakes.py</code></td>
+<td>Tables and counter built</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TBD and open-point references of the stories, each with its resolution here:</strong></p>
+<table>
+<thead>
+<tr>
+<th>TBD or point (as in the stories)</th>
+<th>Stories</th>
+<th>Resolution in this LLD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-Future EPIC-PLT-02: where the 80 percent warning is shown (Appendix B point 4)</td>
+<td>US-TEN08-001</td>
+<td>Port <code>AllowanceWarningPort</code>, stand-in <code>NullAllowanceWarningService</code>; field <code>warning_80</code> omitted until the trigger.</td>
+</tr>
+<tr>
+<td>Appendix B points 1, 7, 8: meaning of one check, behaviour at 100 percent, retention of day-level usage</td>
+<td>US-TEN08-001</td>
+<td>Point 1: the page shows the counts as stored; point 7: no statement about further checks, <code>limit_reached</code> only; point 8: window from <code>UsageSettings.day_retention_months</code>.</td>
+</tr>
+<tr>
+<td>Appendix B point 3: <code>format=csv</code> not in Annex D.4 (path suggested)</td>
+<td>US-TEN08-002</td>
+<td>Path suggested and built as written; changed with Annex D.4.</td>
+</tr>
+<tr>
+<td>Appendix B point 8: retention of day-level usage</td>
+<td>US-TEN08-002</td>
+<td>Same setting as above; a longer period is refused with the oldest day available.</td>
+</tr>
+<tr>
+<td>TBD-Future EPIC-PLT-02: the place of the 80 percent warning (Appendix B point 4)</td>
+<td>US-TEN08-003</td>
+<td>Port <code>AllowanceWarningPort</code>, stand-in <code>NullAllowanceWarningService</code>; field <code>warning_80</code> omitted until the trigger.</td>
+</tr>
+<tr>
+<td>Appendix B point 2: period control, month history and chart are not on the HF page</td>
+<td>US-TEN08-004</td>
+<td>Month picker and range built as Suggested (blue) in <code>UsagePeriodPicker</code>; chart left out.</td>
+</tr>
+<tr>
+<td>Appendix B points 2 and 3: no period control on the HF page; <code>format=csv</code> not in Annex D.4</td>
+<td>US-TEN08-005</td>
+<td>Period default is this month; export path as above.</td>
+</tr>
+<tr>
+<td>Appendix B point 6: Viewer role missing from the HLD role table; platform roles on this screen not stated</td>
+<td>US-TEN08-006</td>
+<td>Viewer reads and exports; platform roles refused (suggested); Viewer added to the HLD by the architect.</td>
+</tr>
+<tr>
+<td>Appendix B point 5: one day rule (IST) and the same columns in both reports; EPIC-PLT-03 story set owns the platform call</td>
+<td>US-TEN08-007</td>
+<td><code>IstDayService</code> is the one day rule; same columns as the platform report.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-epic">8.3 What other epics need from this epic</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-TEN-01 Tenant dashboard</td>
+<td>The allowance figure of the month (C-TEN01-06 points to C-TEN08-01) and the <code>AllowanceMeter</code> component</td>
+<td>C-TEN08-01 (S1), <code>AllowanceMeter</code> (S3)</td>
+</tr>
+<tr>
+<td>EPIC-PLT-03 Platform usage</td>
+<td>One day rule and the same query shape</td>
+<td><code>IstDayService</code>, <code>UsageDailyRepository.list_days</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-09 Tenant users and roles</td>
+<td>A page that applies the Viewer rule</td>
+<td><code>ReadOnlyNotice</code> use (S5)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same path for two scopes (tenant here, all tenants in EPIC-PLT-03)</td>
+<td>A refusal rule and a dispatch rule can disagree</td>
+<td>Open point D-1; the tenant dependency refuses a platform session in every case</td>
+</tr>
+<tr>
+<td>Meaning of one check not settled (Appendix B point 1)</td>
+<td>Counts differ from the invoice</td>
+<td>Both checks and photos are shown</td>
+</tr>
+<tr>
+<td>Day boundary differs between reports</td>
+<td>Figures disagree</td>
+<td>One <code>IstDayService</code>, clock test at midnight IST</td>
+</tr>
+<tr>
+<td>Platform LLD names differ from the assumed ones</td>
+<td>Small renames</td>
+<td>Names are blue and confirmed when EPIC-SEC-01 LLD lands</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Needs</th>
+<th>Stories</th>
+<th>Stand-in used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>IstDayService</code>, <code>UsageSettings</code>, <code>InvalidPeriodException</code>, ports, repository read contracts and fakes</td>
+<td>Nothing</td>
+<td>US-TEN08-001</td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>UsagePeriodService</code>, <code>UsageQueryService</code> (unit tests first)</td>
+<td>Step 1</td>
+<td>US-TEN08-001</td>
+<td>Fakes for repositories, allowance, warning</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>UsageQuerySchema</code>, <code>parse_usage_query</code>, <code>require_tenant_scope</code>, <code>TenantUsagePresenter</code>, <code>read_usage</code>, <code>refuse_write</code></td>
+<td>Step 2, platform guards</td>
+<td>US-TEN08-001</td>
+<td>Test principals</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>UsageExportService</code>, <code>UsageCsvPresenter</code>, <code>limit_usage_export</code>, <code>_csv_reply</code></td>
+<td>Step 3</td>
+<td>US-TEN08-002</td>
+<td>-</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Front end foundation of this epic: route, address entry, service, schema, types, hook</td>
+<td>Step 3 (contract), shell (6.0)</td>
+<td>US-TEN08-003</td>
+<td>Mock server from the contract examples</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>AllowanceMeter</code>, <code>DailyUsageTable</code>, <code>NoUsageYetState</code>, <code>UsagePeriodPicker</code></td>
+<td>Step 5</td>
+<td>US-TEN08-003, 004</td>
+<td>-</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>UsageExportButton</code>, <code>useUsageExport</code></td>
+<td>Steps 4, 6</td>
+<td>US-TEN08-005</td>
+<td>-</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>ReadOnlyNotice</code>, <code>RequestErrorNotice</code>, refusal handling</td>
+<td>Step 6</td>
+<td>US-TEN08-006</td>
+<td>-</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Equality test with the platform report; epic test pack; dependency audit</td>
+<td>EPIC-PLT-03 report, all slices</td>
+<td>US-TEN08-007, 008</td>
+<td>Platform report double</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Test letters follow the stories' test plans: <strong>J</strong> unit (pytest for the back end, Vitest for the front end; the letter J is kept from the skill, where it stood for Jest), <strong>P</strong> API (pytest), <strong>E</strong> end to end (Playwright), <strong>C</strong> contract (pytest and Playwright), <strong>S</strong> security (pytest API or Playwright, one per <code>AC-SEC</code> criterion), <strong>UX</strong> one case per screen and state (Playwright, <code>tests/ux</code>, added by this LLD from the HF states).</p>
+<p>Counts are taken from the test plans of the stories (<code>STORIES-TEN-08-tenant-usage.html</code>): <strong>71 cases</strong> (J 19, P 10, E 11, C 7, S 24). Tools: pytest (back end), Vitest and Playwright (front end). Result folders as in the stories: <code>docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/&lt;tool&gt;/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Type</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>All</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN08-001</td>
+<td>BE</td>
+<td>7</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>7</td>
+<td>22</td>
+</tr>
+<tr>
+<td>US-TEN08-002</td>
+<td>BE</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>6</td>
+<td>11</td>
+</tr>
+<tr>
+<td>US-TEN08-003</td>
+<td>FE</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN08-004</td>
+<td>FE</td>
+<td>4</td>
+<td>0</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-TEN08-005</td>
+<td>FE</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN08-006</td>
+<td>FE</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN08-007</td>
+<td>INT</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-TEN08-008</td>
+<td>INT</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>19</td>
+<td>10</td>
+<td>11</td>
+<td>7</td>
+<td>24</td>
+<td>71</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Security (S).</strong> One case per <code>AC-SEC-TEN-15</code> criterion of every story that carries it (24 S cases in the stories), grouped by the code of 7a. The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed here by name once their skills exist.</p>
+<p><strong>UX per screen and state</strong> (added by this LLD from the HF states; Playwright with axe, <code>frontend/tests/ux/tenant-usage.ux.spec.ts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Screen and state</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UX-TEN15-01</td>
+<td>TEN-15 main</td>
+<td>Blocks of the HF page present: page head, Export CSV, meter card, table card; meter reads 62 percent in words; table columns and number alignment</td>
+</tr>
+<tr>
+<td>UX-TEN15-02</td>
+<td>TEN-15 no usage yet</td>
+<td>No usage yet text, allowance sentence, no table, no Export CSV</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Journeys.</strong> WF: W10 Review logs and usage, step 4 (check usage against the monthly allowance); the journey is run with the audit log (EPIC-TEN-07); this epic provides step 4, and its case is counted where the journey is owned. IT: <code>IT-TEN08-01</code> tenant page equals platform report (US-TEN08-007: 1 E, 1 P, 1 S).</p>
+<h2 id="11-open-points-with-a-suggested-answer">11. Open points with a suggested answer</h2>
+<p>Appendix B points of the epic (1 to 10) and design questions met while writing this LLD (D-1 to D-5). <span class="blue">Blue = Suggested, to confirm.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AB-1</td>
+<td>What counts as one billable check; checks or photos against 300,000 (OI-001, Q-001, Q-014)</td>
+<td><span class="blue">Keep the rule: every processed check once, three photos one check; show photos received.</span></td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>AB-2</td>
+<td>No period control, no month history on the HF page (FR-010.1, .3)</td>
+<td><span class="blue">Build the month picker and range as in S3; month total row; no chart in Phase 1.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>AB-3</td>
+<td>Annex D.4 gives usage no <code>format=csv</code>; size and period limits not stated</td>
+<td><span class="blue">Add <code>format=csv</code>; limit to the data kept; add <code>month</code>, <code>from</code>, <code>to</code> to Annex D.4.</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>AB-4</td>
+<td>Where the 80 percent warning is shown</td>
+<td><span class="blue">On the meter and on the dashboard; field <code>warning_80</code> on the reply.</span></td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>AB-5</td>
+<td>Day boundary (UTC stored, IST shown) and outcome split on the platform report</td>
+<td><span class="blue">One IST day rule in both reports; same columns; decide whether outcomes also show here.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>AB-6</td>
+<td>Viewer role not in the HLD role table; platform roles on this screen</td>
+<td><span class="blue">Add the Viewer to the HLD; platform roles use the platform report only.</span></td>
+<td>ABC / product owner</td>
+</tr>
+<tr>
+<td>AB-7</td>
+<td>What happens at 100 percent of the allowance</td>
+<td><span class="blue">State: refuse, allow with a warning, or bill beyond. The page says only that the meter is full.</span></td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>AB-8</td>
+<td>Day-level usage 3 months (Annex C.5) against 24 months monthly (HLD 19.8)</td>
+<td><span class="blue">Keep <code>usage_daily</code> 24 months, or state daily 3 and monthly 24. The window is a setting.</span></td>
+<td>ABC / architect</td>
+</tr>
+<tr>
+<td>AB-9</td>
+<td>Secure coding baseline treated as change request (Q-018)</td>
+<td><span class="blue">Keep the criteria; list as CR-baseline on a later invoice.</span></td>
+<td>Project owner</td>
+</tr>
+<tr>
+<td>AB-10</td>
+<td>TLS 1.3 (FR-044.2) against TLS 1.2 or higher (HLD 11, Annex G)</td>
+<td><span class="blue">Align the wording.</span></td>
+<td>Deepmindz</td>
+</tr>
+<tr>
+<td>D-1</td>
+<td>Two scopes on one path: AC-SEC-TEN-15-04 refuses a platform user on the tenant route; EPIC-PLT-03 serves platform users on the same path (<code>contract-overlaps.md</code>)</td>
+<td><span class="blue">Keep one path. A small dispatch by role sends platform sessions to the PLT-03 handler and tenant sessions to this one; this epic's <code>require_tenant_scope</code> refuses a platform session whenever it is reached. Settle the dispatch file when the PLT-03 LLD lands.</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>D-2</td>
+<td><code>libs/usage</code> imports <code>libs/tenants</code> (same layer in <code>structure.config.json</code>)</td>
+<td><span class="blue">Allowed one way only; if <code>check_structure.py</code> refuses, wire <code>TenantLimitsAllowanceService</code> in an <code>admin_api</code> dependency instead.</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>D-3</td>
+<td>Who builds the console shell, ui kit and ported stylesheet (none exists in the repo)</td>
+<td><span class="blue">One shell sub-task before the first screen epic; this epic only uses it.</span></td>
+<td>Deepmindz</td>
+</tr>
+<tr>
+<td>D-4</td>
+<td><code>ReadOnlyNotice</code> here, <code>ViewerNote</code> in EPIC-TEN-01: the same block</td>
+<td><span class="blue">One component <code>ReadOnlyNotice</code> in <code>components/console</code>, built by whichever epic is built first.</span></td>
+<td>Deepmindz</td>
+</tr>
+<tr>
+<td>D-5</td>
+<td>Place of test fakes (<code>usage_fakes.py</code> under <code>libs/usage/ports/</code>) and of the day helper (<code>libs/common/services/</code>)</td>
+<td><span class="blue">Confirm with <code>check_structure.py</code>; move the fakes under <code>tests/</code> if needed.</span></td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First LLD (pass 1) for EPIC-TEN-08: 6 slices, 7a OWASP control table, ports and stand-ins, build order, test plan, open points.</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

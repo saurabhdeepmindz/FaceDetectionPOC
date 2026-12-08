@@ -1,0 +1,307 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EPIC-API-08 Deployment and tenancy</title><style>
+:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--blue:#1F4FBF;--line:#cfdede}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;opacity:.9}.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0;color:var(--teal);text-decoration:none;font-size:13px}
+h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:34px}
+h3{color:var(--teal);margin-top:26px}h4{color:var(--teal);margin-top:22px}h5{margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.hdr td:first-child{background:#e6f2f2;font-weight:600;width:200px}
+.blue{color:var(--blue)}code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12.5px}
+figure{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line)}figcaption{font-size:13px;color:#445;margin-top:6px;text-align:left}
+.note{font-style:italic;color:#445;margin:6px 0}.cn{font-size:13px;color:#445}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;margin-top:10px}
+@media print{header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.toc{display:none}}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid #cfdede;padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid #cfdede}
+nav.side a{display:block;color:#1c2b2b;text-decoration:none;padding:3px 8px;border-radius:4px}nav.side a:hover{background:#eef6f6}
+nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.layout nav.toc{display:none}.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;box-shadow:4px 0 16px #0004}
+nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px}}
+@media print{nav.side,.menubtn{display:none}.layout{display:block}}
+</style></head><body>
+<header class='top'><div class='wrap' style='padding:0 16px'><h1>EPIC-API-08 Deployment and tenancy</h1><p>FaceDetectAPI (FDAPI) - Phase 1 epic</p>
+<a class='btn' href='EPIC-API-08-deployment-and-tenancy.docx'>Download Word file</a>
+<a class='btn' href='../index.html'>All epics</a>
+</div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#0'>FRD Feature IDs</a></li><li><a href='#1'>Screens in this EPIC</a><ul><li><a href='#m1'>API contract pages</a></li></ul></li><li><a href='#2'>EPIC Definition</a></li><li><a href='#3'>Section 1 - EPIC Name</a></li><li><a href='#4'>Section 2 - Initiative Reference</a></li><li><a href='#5'>Section 3 - Summary</a></li><li><a href='#6'>Section 4 - Business Context</a></li><li><a href='#7'>Section 5 - Key Actors</a></li><li><a href='#8'>Section 6 - High-Level Flow</a></li><li><a href='#9'>Section 7 - Pre-requisites</a></li><li><a href='#10'>Section 8 - Trigger</a></li><li><a href='#11'>Section 9 - Scope</a></li><li><a href='#12'>Section 10 - Module / Package Name</a></li><li><a href='#13'>Section 11 - Integration Domains</a></li><li><a href='#14'>Section 12 - Acceptance Criteria</a></li><li><a href='#15'>Section 13 - NFRs</a></li><li><a href='#16'>Section 14 - Business Value</a></li><li><a href='#17'>Section 15 - Integration with Other EPICs</a></li><li><a href='#18'>Section 16 - Out of Scope</a></li><li><a href='#19'>Section 17 - Risks</a></li><li><a href='#20'>Appendix A - Traceability (RTM)</a></li><li><a href='#21'>Appendix B - Open Points</a></li></ul></nav><div class='wrap'>
+<p class='cn'>Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.</p>
+<nav class='toc'><b>Contents:</b> <a href='#0'>FRD Feature IDs</a> <a href='#1'>Screens in this EPIC</a> <a href='#2'>EPIC Definition</a> <a href='#3'>Section 1 - EPIC Name</a> <a href='#4'>Section 2 - Initiative Reference</a> <a href='#5'>Section 3 - Summary</a> <a href='#6'>Section 4 - Business Context</a> <a href='#7'>Section 5 - Key Actors</a> <a href='#8'>Section 6 - High-Level Flow</a> <a href='#9'>Section 7 - Pre-requisites</a> <a href='#10'>Section 8 - Trigger</a> <a href='#11'>Section 9 - Scope</a> <a href='#12'>Section 10 - Module / Package Name</a> <a href='#13'>Section 11 - Integration Domains</a> <a href='#14'>Section 12 - Acceptance Criteria</a> <a href='#15'>Section 13 - NFRs</a> <a href='#16'>Section 14 - Business Value</a> <a href='#17'>Section 15 - Integration with Other EPICs</a> <a href='#18'>Section 16 - Out of Scope</a> <a href='#19'>Section 17 - Risks</a> <a href='#20'>Appendix A - Traceability (RTM)</a> <a href='#21'>Appendix B - Open Points</a></nav>
+<table class='hdr'>
+<tr><td>Epic ID</td><td>EPIC-API-08</td></tr>
+<tr><td>Name</td><td>Deployment and tenancy</td></tr>
+<tr><td>Module</td><td>API - M011 Deployment and Tenancy Models (FR-039 to FR-041)</td></tr>
+<tr><td>IA / role</td><td>API only, no IA screen. Actors: operations team of Deepmindz (cloud) and ABC&#x27;s server team (on-premise); platform and tenant administrators are served by the result</td></tr>
+<tr><td>Map no.</td><td>E23</td></tr>
+<tr><td>Version</td><td>v0.1</td></tr>
+<tr><td>Date</td><td>5 December 2026</td></tr>
+<tr><td>Status</td><td>Draft for review</td></tr>
+<tr><td>Author</td><td>Deepmindz</td></tr>
+<tr><td>FRD baseline</td><td>FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026</td></tr>
+<tr><td>Requirements</td><td>8</td></tr>
+<tr><td>Screens</td><td>0 (API-only epic)</td></tr>
+</table>
+<h2 id='0'>FRD Feature IDs</h2>
+<p>This epic covers these FRD features: FR-039 Multi-Tenant Cloud-Hosted Delivery (SaaS), FR-040 On-Premise Delivery, FR-041 Configuration and Secrets. It describes how the one product runs in the cloud and on a customer server, and how its settings and secrets are supplied.</p>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Requirement</th><th>Status</th></tr>
+<tr><td>FR-039.1</td><td>The system shall run as a cloud-hosted multi-tenant service in a data centre in India, with every tenant&#x27;s data and requests separated.</td><td>black (stated)</td></tr>
+<tr><td>FR-039.2</td><td>The servers shall scale from about 2 (off-peak) to 6–8 (rush) based on load, with managed database and cache and secured access.</td><td>black (stated)</td></tr>
+<tr><td>FR-039.3</td><td><span class="blue">The hosting provider and exact region are to be confirmed (Q-011).</span></td><td>blue (suggested)</td></tr>
+<tr><td>FR-040.1</td><td>The product shall be deliverable as a self-contained package that installs with a single command on a customer server, with all recognition models included and no outside connection needed.</td><td>black (stated)</td></tr>
+<tr><td>FR-040.2</td><td>A single 8-core server (16 GB memory, optional GPU) shall be the reference for on-premise sizing.</td><td>black (stated)</td></tr>
+<tr><td>FR-040.3</td><td>Both delivery modes (cloud-hosted and on-premise) shall come from the same product, so features do not differ.</td><td>black (stated)</td></tr>
+<tr><td>FR-041.1</td><td>Thresholds and limits (recognition threshold, live-person pass mark, presence limits, request limit) shall be settable through configuration without a code change.</td><td>black (stated)</td></tr>
+<tr><td>FR-041.2</td><td>Secrets (database address, cache address, admin master key, certificates) shall be injected from the hosting provider&#x27;s secret store or equivalent and never stored in source code.</td><td>black (stated)</td></tr>
+</table></div>
+<p><b>Counts.</b> 8 requirements: 7 stated (black) and 1 suggested (blue). 0 screens.</p>
+<h2 id='1'>Screens in this EPIC</h2>
+<p>None. This epic is an API-only epic; the API contract pages below take the place of screen pictures.</p>
+<h3 id='m1'>API contract pages</h3>
+<p>Source: HLD v0.9 sections 5.5, 7 (deployment view), 12.3 (parameters), 14 (tenancy), Annex D (API contract outline), Annex F (capacity). The deployment itself has few API calls; the pages below give the probe and metrics calls, the two hosting modes and the settings that FR-041 makes configurable. Where the HLD is silent the gap is in Appendix B.</p>
+<h5>Health and metrics calls (Annex D.3)</h5>
+<div style='overflow-x:auto'><table><tr><th>Method and path</th><th>Caller</th><th>Request fields</th><th>Reply</th><th>Reason codes</th></tr>
+<tr><td><code>GET /health/live</code></td><td>Load balancer, container platform, operations</td><td>none</td><td>Status: the process is running</td><td>none (always answers when the process runs)</td></tr>
+<tr><td><code>GET /health/ready</code></td><td>Load balancer, container platform, operations</td><td>none</td><td>Status: the service can take checks (database, cache and models ready)</td><td><code>SERVICE_UNAVAILABLE</code> when a dependency is down (HTTP 503)</td></tr>
+<tr><td><code>GET /metrics</code></td><td>Prometheus scraper of the platform</td><td>none</td><td>Metrics in Prometheus format (latency per stage, errors, queue length, spoof counters)</td><td><code>UNAUTHORIZED</code>, <code>FORBIDDEN</code> where a guard applies (Appendix B)</td></tr>
+</table></div>
+<h5>The two delivery modes (HLD 7.6)</h5>
+<div style='overflow-x:auto'><table><tr><th>Topic</th><th>Option A: cloud-hosted (FR-039)</th><th>Option B: on-premise (FR-040)</th></tr>
+<tr><td>Where</td><td>AWS, Mumbai region (ap-south-1), vendor production account; assumed until Q-011 and G.1-01 are answered (suggested, to confirm)</td><td>One customer server, reference 8 cores, 16 GB memory, optional GPU</td></tr>
+<tr><td>Compute</td><td>Containers on ECS Fargate: recognition_api 2 tasks of 4 vCPU and 8 GB scaling to 6; admin_api 2 tasks of 1 vCPU; console 2 tasks of 0.5 vCPU; worker 1 task of 2 vCPU scaling to 3 (HLD 7.11)</td><td>Same containers on Docker Compose or k3s on one server (HLD 7.6.2); recognition_api 4 cores, 6 GB (Annex F.3)</td></tr>
+<tr><td>Database and cache</td><td>RDS PostgreSQL 16 with pgvector, Multi-AZ; ElastiCache Redis with a replica</td><td>PostgreSQL 16 with pgvector on local encrypted disk; local Redis</td></tr>
+<tr><td>Edge</td><td>Route 53, WAF, load balancer; only the load balancer is public</td><td>Nginx reverse proxy with TLS</td></tr>
+<tr><td>Secrets and keys</td><td>Secrets Manager and KMS</td><td>Not stated beyond &#x27;equivalent&#x27; (Appendix B)</td></tr>
+<tr><td>Updates</td><td>Pipeline: images, scans, migrations, promotion (HLD 7.9)</td><td>Signed update bundle installed by the customer; no outside connection needed</td></tr>
+<tr><td>Tenants</td><td>Pooled: one database, tenant column on every table, row-level security (HLD 14)</td><td>A single-tenant instance of the same product (HLD 14)</td></tr>
+</table></div>
+<h5>Settings that must change without a code change (FR-041.1; HLD 12.3 &#x27;Service limits&#x27; and parameters)</h5>
+<div style='overflow-x:auto'><table><tr><th>Setting</th><th>Default (Deepmindz standard)</th><th>Source</th></tr>
+<tr><td>Recognition (match) threshold</td><td>0.42 cosine similarity; per site (EPIC-TEN-06)</td><td>HLD 12.3</td></tr>
+<tr><td>Live-person pass mark and thresholds</td><td>Thresholds of HLD 12.2; challenge life 45 seconds</td><td>HLD 12.2, 12.3</td></tr>
+<tr><td>Presence limits</td><td>Detector confidence 0.72; face height 18% of the frame (20% at enrolment); centre zone 32%; head pose 22, 22, 20 degrees; foreground dominance 1.8</td><td>HLD 12.3</td></tr>
+<tr><td>Request limit per key</td><td>600 requests a minute; key cache 60 seconds</td><td>Annex D.1; HLD 12.3</td></tr>
+<tr><td>Bulk upload size</td><td>500 photos</td><td>HLD 12.3 (FRD assumption CQ-01)</td></tr>
+<tr><td>Secrets</td><td>Database address, cache address, admin master key, certificates</td><td>FR-041.2 (the admin master key is not defined elsewhere; Appendix B)</td></tr>
+</table></div>
+<h2 id='2'>EPIC Definition</h2>
+<h4 id='3'>Section 1 - EPIC Name</h4>
+<p>EPIC-API-08 Deployment and tenancy</p>
+<h4 id='4'>Section 2 - Initiative Reference</h4>
+<p>FaceDetectAPI (FDAPI) Phase 1: module M011. Requirements: FR-039.1 to FR-039.3, FR-040.1 to FR-040.3, FR-041.1, FR-041.2. No IA workflow is drawn for this module. Related queries: Q-011 (hosting country and cloud), Q-017 (availability), Q-003 / OI-004 (on-premise log retention).</p>
+<h4 id='5'>Section 3 - Summary</h4>
+<p>FDAPI is one product that ABC can have in two ways: as a cloud-hosted service in an Indian data centre shared by many customers (tenants) with every tenant kept apart, or as a self-contained package that the customer installs on its own server with a single command and that needs no outside connection. Both come from the same product, so features do not differ.</p>
+<p>The cloud service grows from about 2 servers in quiet hours to 6 or 8 in the morning rush. The numbers the service depends on (match threshold, pass marks, limits) can be changed through settings without a new release, and passwords, keys and certificates are never written in the code but supplied when the service starts.</p>
+<h4 id='6'>Section 4 - Business Context</h4>
+<p>ABC asked for a cloud-hosted multi-tenant service in India (FR-039) and, for customers who keep face data in their own building, an on-premise option (FR-040). Deepmindz runs the cloud service; in the on-premise option the customer runs it with vendor support (HLD 7.6.2). The Phase 1 sizing assumes 300,000 checks a month and peaks of 10 to 15 checks a second (FR-042, EPIC-API-09).</p>
+<p>The provider and region are not yet confirmed (Q-011); the HLD assumes AWS Mumbai. Platform administrators (IA 01) and tenant administrators (IA 02) work in the console on top of this set-up.</p>
+<h4 id='7'>Section 5 - Key Actors</h4>
+<div style='overflow-x:auto'><table><tr><th>Actor</th><th>Role code</th><th>What they do here</th></tr>
+<tr><td>Deepmindz operations</td><td>-</td><td>Builds, deploys and runs the cloud service; manages secrets and scaling.</td></tr>
+<tr><td>ABC server team</td><td>-</td><td>Installs and runs the on-premise package; provides hardware, backup and disk encryption (HLD 7.6.2); to confirm.</td></tr>
+<tr><td>Platform Super Admin</td><td>10001</td><td>Uses the platform console of the running service; not an actor of deployment.</td></tr>
+<tr><td>Tenant Admin</td><td>20001</td><td>Uses the tenant console; sees only own tenant.</td></tr>
+<tr><td>Terminal or integrator (API key)</td><td>-</td><td>Calls the device API; reaches only its own tenant.</td></tr>
+</table></div>
+<h4 id='8'>Section 6 - High-Level Flow</h4>
+<ol><li>Code is merged and the pipeline builds images, scans them and produces a software bill of materials (HLD 7.9).</li><li>Settings and secrets for the environment are supplied from the secret store; the service starts and checks them.</li><li>Cloud: tasks start behind the load balancer; the number of tasks follows the load between about 2 and 6 to 8.</li><li>On-premise: the customer runs the install command on the server; the models are inside the package; the service starts without an outside connection.</li><li>Every request carries a tenant taken from the key or the session; data and cache entries of tenants are kept apart.</li><li>Operations read health and metrics, change a setting through configuration when a limit must change, and promote or roll back an image.</li></ol>
+<h4 id='9'>Section 7 - Pre-requisites</h4>
+<ul><li>A hosting account and region are chosen (Q-011, G.1-01).</li><li>The security baseline controls are available (EPIC-SEC-01).</li><li>Models and their licences allow commercial and on-premise delivery (HLD G.2-07).</li><li>For on-premise: a server of the reference size (8 cores, 16 GB), customer backup storage and a mail relay if invitations are wanted (Appendix B).</li></ul>
+<h4 id='10'>Section 8 - Trigger</h4>
+<ul><li>A release is promoted to the cloud environment.</li><li>A customer receives the on-premise package or an update bundle.</li><li>Load rises and the number of servers must change.</li><li>A limit or threshold is changed in configuration.</li><li>A secret is rotated.</li></ul>
+<h4 id='11'>Section 9 - Scope</h4>
+<h5>9a - Module</h5>
+<p>API - platform and delivery: <code>backend/config</code> (typed settings), <code>Dockerfile</code> and <code>docker-compose.yml</code>, <code>backend/libs/database</code> (tenant filter and row-level security), <code>backend/libs/cache</code>, <code>backend/libs/observability</code> (health and metrics), the pipeline and Terraform. Project Structure v0.2 module M011: libraries <code>config</code>, <code>database</code>; all apps; no front-end feature. A <code>libs/deployment</code> library (on-premise licence and update checks) is named for later if needed.</p>
+<h5>9b - Features</h5>
+<ul><li>Cloud-hosted, multi-tenant service in an Indian region with data and requests of tenants separated (FR-039.1).</li><li>Scaling from about 2 to 6 or 8 servers by load, with managed database and cache and secured access (FR-039.2).</li><li>Hosting provider and region confirmed (FR-039.3, suggested).</li><li>Self-contained on-premise package, one command, all models inside, no outside connection (FR-040.1).</li><li>Reference on-premise server: 8 cores, 16 GB, optional GPU (FR-040.2).</li><li>Same product in both modes (FR-040.3).</li><li>Thresholds and limits through configuration (FR-041.1).</li><li>Secrets from a secret store or equivalent, never in code (FR-041.2).</li></ul>
+<h5>9c - Class and component inventory</h5>
+<p>Names are suggestions; the LLD fixes them. Locations follow the Project Structure v0.2. <code>[security]</code> marks a class that carries a security control and names the shared platform class or baseline criterion it reuses.</p>
+<div style='overflow-x:auto'><table><tr><th>Class or component</th><th>Layer</th><th>Plain-words purpose</th><th>Location</th><th>State</th></tr>
+<tr><td>Settings classes (app, auth, database, cache, models, limits) [security]</td><td>Back end</td><td>Typed settings read from the environment and checked on start; refuse to start when a required value or secret is missing (AC-SEC-PLT-27, 29).</td><td>backend/config/</td><td>New (POC has settings)</td></tr>
+<tr><td>.env.example</td><td>Back end</td><td>Names of the settings with empty values; never a real value.</td><td>repository root</td><td>New</td></tr>
+<tr><td>Dockerfile [security]</td><td>Delivery</td><td>Small headless container, python 3.12 slim, models baked in, runs as a non-root user (AC-SEC-PLT-30).</td><td>backend/Dockerfile</td><td>Existing (POC), to harden</td></tr>
+<tr><td>docker-compose.yml, on-premise package definition</td><td>Delivery</td><td>Starts the services on a laptop and, as the base of the single-command package, on a customer server.</td><td>repository root, deployment folder (to name)</td><td>New</td></tr>
+<tr><td>Terraform files</td><td>Delivery</td><td>Cloud network, tasks, database, cache, secret store, keys, with least-privilege roles (AC-SEC-PLT-30).</td><td>infrastructure folder (to name)</td><td>New</td></tr>
+<tr><td>Pipeline definition [security]</td><td>Delivery</td><td>Lint, structure check, tests, image and package scans, bill of materials, migrations, promote (AC-SEC-PLT-31..35).</td><td>Jenkinsfile (to name)</td><td>New</td></tr>
+<tr><td>Tenant filter and row-level security setting [security]</td><td>Back end</td><td>Adds the tenant to every query and sets it per transaction (AC-SEC-PLT-02).</td><td>backend/libs/database/, backend/libs/access/</td><td>New (shared, EPIC-SEC-01)</td></tr>
+<tr><td>Cache key builder</td><td>Back end</td><td>Every Redis key starts with the tenant.</td><td>backend/libs/cache/</td><td>New</td></tr>
+<tr><td>HealthRouter, HealthService, MetricsService [security]</td><td>Back end</td><td><code>/health/live</code>, <code>/health/ready</code>, <code>/metrics</code>; no version or setting detail in the reply (AC-SEC-PLT-28).</td><td>backend/apps/*/routers/health/, backend/libs/observability/services/</td><td>Existing (POC)</td></tr>
+<tr><td>Model fetch and hash check script [security]</td><td>Back end</td><td>Fetches models at build time and checks their hash at start (AC-SEC-PLT-34, 44).</td><td>backend/scripts/</td><td>New</td></tr>
+<tr><td>Update bundle signer and checker [security]</td><td>Delivery</td><td>Signs the on-premise bundle at release and checks the signature before install (Annex G.4).</td><td>to name; <code>libs/deployment</code> if needed</td><td>Planned</td></tr>
+<tr><td>Install and deployment tests</td><td>Tests</td><td>Install test on a clean server, scale test, tenant isolation test, configuration test.</td><td>backend/tests/</td><td>New</td></tr>
+</table></div>
+<h5>9d - Edge cases</h5>
+<ul><li>A required setting or secret is missing at start: the service stops with a clear message and does not use a default.</li><li>A changed limit must not need a new build; whether a restart is needed is open (Appendix B).</li><li>One instance stops during a rush: other instances carry on because no session state is kept on a server.</li><li>Cold start of a new container: models are baked in; the ready probe stays &#x27;not ready&#x27; until models are loaded (HLD 15.2 risk 5).</li><li>On-premise server has no internet: nothing at start-up may need an outside address (certificate checks, model fetch, time sync, mail).</li><li>On-premise single server is a single point of failure; a second server is a customer decision (HLD 7.6.2).</li><li>Tenant offboarding, suspension and limits are in EPIC-PLT-01 and EPIC-PLT-02, not here.</li></ul>
+<h4 id='12'>Section 10 - Module / Package Name</h4>
+<p>Back end and delivery: <code>backend/config</code>, <code>backend/libs/database</code>, <code>backend/libs/cache</code>, <code>backend/libs/observability</code>, <code>backend/Dockerfile</code>, <code>docker-compose.yml</code>, infrastructure and pipeline files. Later: <code>backend/libs/deployment</code>.</p>
+<h4 id='13'>Section 11 - Integration Domains</h4>
+<div style='overflow-x:auto'><table><tr><th>Integration</th><th>Status</th><th>Detail (other epic, assumed interface, resolution trigger)</th></tr>
+<tr><td>Security baseline (EPIC-SEC-01)</td><td>INTERNAL-CONFIRMED</td><td>Tenant filter, access guards, header set, standard error body, scans (AC-SEC-PLT-01..53).</td></tr>
+<tr><td>Tenant limits and features (EPIC-PLT-02) and match policy (EPIC-TEN-06)</td><td>INTERNAL-CONFIRMED</td><td>Per-tenant limits and per-site thresholds are stored data; the global defaults here are settings (split to be fixed, Appendix B).</td></tr>
+<tr><td>NFR and acceptance tests (EPIC-API-09)</td><td>INTERNAL-CONFIRMED</td><td>Load, security and install tests prove scaling, isolation and the on-premise package.</td></tr>
+<tr><td>Cloud hosting: AWS Mumbai (ECS, RDS, ElastiCache, S3, WAF, KMS, Secrets Manager)</td><td>EXTERNAL-CONFIRMED</td><td>Chosen as the primary option in HLD 7.6.1. The provider and region are an assumption until Q-011 and G.1-01 are answered (suggested, to confirm).</td></tr>
+<tr><td>Customer server, backup storage and mail relay (on-premise)</td><td>EXTERNAL-CONFIRMED</td><td>Provided by the customer under Option B (HLD 7.6.2); details to confirm with ABC.</td></tr>
+<tr><td>Preview and benchmark platforms (Railway, Modal)</td><td>EXTERNAL-CONFIRMED</td><td>Previews and benchmark runs only; never customer production data (HLD 7.6.3).</td></tr>
+<tr><td>Monitoring (Prometheus, CloudWatch, Grafana)</td><td>EXTERNAL-CONFIRMED</td><td>Metrics scraping and alerts (HLD 7.10).</td></tr>
+<tr><td>Identity provider (optional)</td><td>INTERNAL-TBD-Future</td><td>Needs EPIC-LGN-01 if ABC chooses single sign-on (Q-IAM-01). Assumed interface: OIDC or SAML. Resolution trigger: ABC&#x27;s answer. Does not block this epic.</td></tr>
+</table></div>
+<h4 id='14'>Section 12 - Acceptance Criteria</h4>
+<p>Each criterion is Given / When / Then with an ID and the FRD requirement it serves. This is an API-only epic, so criteria are grouped by endpoint or behaviour group instead of by screen. Text in blue is a suggestion for ABC to confirm. Error bodies, reason codes and status codes are those of Annex D (D.2, D.5).</p>
+<h5>Group A - Cloud-hosted multi-tenant service (FR-039): functional criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>FRD</th><th>Given / When / Then</th></tr>
+<tr><td>AC-API-08-01</td><td>FR-039.1</td><td><b>Tenants kept apart.</b> Given tenants A and B in the cloud service, when each calls the device and console APIs with its own credential, then each sees only its own employees, logs, keys and figures, and no call of A returns data of B.</td></tr>
+<tr><td>AC-API-08-02</td><td>FR-039.1</td><td><b>Data centre in India.</b> Given the production cloud service, when its configuration is inspected, then the application, database, cache and backups are all in a data centre in India; the exact region follows Q-011 (the HLD assumes Mumbai).</td></tr>
+<tr><td>AC-API-08-03</td><td>FR-039.2</td><td><b>Scale with load.</b> Given the service runs on about 2 instances, when load rises to the rush level in a load test, then more instances start (up to 6 or 8) and checks continue without failures, and when load falls the number returns to about 2.</td></tr>
+<tr><td>AC-API-08-04</td><td>FR-039.2</td><td><b>Managed database and cache, secured access.</b> Given the cloud set-up, when the database and cache are reached from outside the application network, then the connection is refused; only the application zone reaches them.</td></tr>
+<tr><td><span class="blue">AC-API-08-05</span></td><td><span class="blue">FR-039.3</span></td><td><span class="blue"><b>Provider and region confirmed.</b> Given the production go-live is planned, when ABC&#x27;s answer to Q-011 (country and preferred cloud) is on file, then the provider and region used equal that answer; otherwise the assumption is recorded as open.</span></td></tr>
+</table></div>
+<h5>Group A - Cloud-hosted multi-tenant service (FR-039): Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Serves (FRD or security NFR row)</th><th>Given / When / Then and OWASP tag</th><th>OWASP</th></tr>
+<tr><td>AC-SEC-API-08-01</td><td>FR-039.1; FR-044.1; AC-SEC-PLT-02</td><td><b>Tenant comes from the credential.</b> Given a key or session of tenant A, when the request carries another tenant&#x27;s id in the path, query or body, then the id is ignored or refused and only tenant A&#x27;s data is touched. OWASP: A01.</td><td>A01</td></tr>
+<tr><td>AC-SEC-API-08-02</td><td>FR-039.1; HLD 14; AC-SEC-PLT-02</td><td><b>Row-level safety net.</b> Given a repository query written without the tenant filter, when it runs against the database, then row-level security returns no row of another tenant. OWASP: A01.</td><td>A01</td></tr>
+<tr><td>AC-SEC-API-08-03</td><td>FR-039.1; HLD 14</td><td><b>Cache and storage are tenant-prefixed.</b> Given any cache entry or object path, when it is listed, then it starts with the tenant; a key of tenant A cannot read an entry of tenant B. OWASP: A01.</td><td>A01</td></tr>
+<tr><td>AC-SEC-API-08-04</td><td>FR-039.2; HLD 7.6.1</td><td><b>Only the load balancer is public.</b> Given a scan from the internet, when it probes the cloud set-up, then only the load balancer answers; database, cache and tasks accept traffic from the application zone only. OWASP: A05.</td><td>A05</td></tr>
+<tr><td>AC-SEC-API-08-05</td><td>FR-039.2; AC-SEC-PLT-27, 30</td><td><b>Production configuration is closed.</b> Given the production configuration, when it is inspected, then there are no default credentials outside the sandbox tenant, documentation endpoints are off, and containers run as a non-root user with least-privilege cloud roles. OWASP: A05.</td><td>A05</td></tr>
+<tr><td>AC-SEC-API-08-06</td><td>FR-039.2; AC-SEC-PLT-05, 06</td><td><b>Encryption settings.</b> Given the cloud storage, when the settings are read, then database, backups and object storage are encrypted with managed keys, and transport is secure at the edge, to the database and to the cache. OWASP: A02.</td><td>A02</td></tr>
+<tr><td><span class="blue">AC-SEC-API-08-07</span></td><td><span class="blue">suggestion; baseline section 7 names only the health check as public</span></td><td><span class="blue"><b>Probe and metrics routes.</b> Given a caller outside the platform network, when it requests <code>/metrics</code>, then it is refused; <code>/health/live</code> and <code>/health/ready</code> answer with a status only, with no version, setting or dependency detail. OWASP: A05, A01.</span></td><td><span class="blue">A05, A01</span></td></tr>
+</table></div>
+<h5>Group B - On-premise delivery and same product (FR-040): functional criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>FRD</th><th>Given / When / Then</th></tr>
+<tr><td>AC-API-08-06</td><td>FR-040.1, FR-040.2</td><td><b>One-command install.</b> Given a clean customer server of the reference size (8 cores, 16 GB), when the install command is run once, then all services start and <code>/health/ready</code> reports ready.</td></tr>
+<tr><td>AC-API-08-07</td><td>FR-040.1</td><td><b>No outside connection.</b> Given the server has no outside network, when it is installed, started and used to enrol, verify and identify, then everything works because all recognition models are inside the package.</td></tr>
+<tr><td>AC-API-08-08</td><td>FR-040.2</td><td><b>Reference size sustains the target.</b> Given the reference server, when the load test of EPIC-API-09 runs, then the measured checks per second and response times are reported against the target of 15 to 25 checks a second; the figure is a target until measured.</td></tr>
+<tr><td>AC-API-08-09</td><td>FR-040.3</td><td><b>Same features in both modes.</b> Given the same release in the cloud and on-premise, when the route list of the generated OpenAPI file and the console menus are compared, then they are identical; only settings differ.</td></tr>
+</table></div>
+<h5>Group B - On-premise delivery and same product (FR-040): Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Serves (FRD or security NFR row)</th><th>Given / When / Then and OWASP tag</th><th>OWASP</th></tr>
+<tr><td>AC-SEC-API-08-08</td><td>FR-040.1; Annex G.4</td><td><b>Signed update bundle.</b> Given an update bundle that is unsigned or has been changed, when the customer installs it, then the install is refused and nothing changes. OWASP: A08.</td><td>A08</td></tr>
+<tr><td>AC-SEC-API-08-09</td><td>FR-040.1; AC-SEC-PLT-44</td><td><b>Model files are checked.</b> Given a model file that has been changed, when the service starts, then the start is refused with a clear message; the hash of each model is checked at start. OWASP: A08.</td><td>A08</td></tr>
+<tr><td>AC-SEC-API-08-10</td><td>FR-040.1; AC-SEC-PLT-31, 33</td><td><b>Components list per release.</b> Given a release, when asked, then a list of all components and versions of the package exists for that release, and the image scan found no critical or high finding with a fix. OWASP: A06.</td><td>A06</td></tr>
+<tr><td>AC-SEC-API-08-11</td><td>FR-040.3; FR-044.5</td><td><b>Same security controls.</b> Given the on-premise instance, when the security tests of the cloud run against it, then the same refusals, tenant checks and error bodies result. OWASP: A01, A05.</td><td>A01, A05</td></tr>
+<tr><td><span class="blue">AC-SEC-API-08-12</span></td><td><span class="blue">FR-029.2; Annex G.4</span></td><td><span class="blue"><b>Encrypted local data.</b> Given the on-premise server, when its storage settings are read, then the database disk and backups are encrypted; the install guide states who sets it up. OWASP: A02.</span></td><td><span class="blue">A02</span></td></tr>
+</table></div>
+<h5>Group C - Configuration and secrets (FR-041): functional criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>FRD</th><th>Given / When / Then</th></tr>
+<tr><td>AC-API-08-10</td><td>FR-041.1</td><td><b>Change without a code change.</b> Given a new value for the recognition threshold, live-person pass mark, a presence limit or the request limit, when it is set in configuration and the service reads it, then the new value applies without a new build or code change.</td></tr>
+<tr><td><span class="blue">AC-API-08-11</span></td><td><span class="blue">FR-041.1</span></td><td><span class="blue"><b>Bad values are refused.</b> Given a value that is missing, not a number or out of its allowed range, when the service starts, then it refuses to start and names the setting.</span></td></tr>
+<tr><td>AC-API-08-12</td><td>FR-041.2</td><td><b>No secret in code.</b> Given the repository and the images, when they are scanned for the database address, cache address, admin master key and certificates, then none is found; values arrive from the secret store or equivalent.</td></tr>
+<tr><td>AC-API-08-13</td><td>FR-041.2</td><td><b>Missing secret stops the start.</b> Given a required secret is absent, when the service starts, then it stops with a clear message and never runs with a default.</td></tr>
+<tr><td><span class="blue">AC-API-08-14</span></td><td><span class="blue">FR-041.2</span></td><td><span class="blue"><b>Rotated secret applies without a rebuild.</b> Given a secret is replaced in the store, when the service is restarted, then the new value is used and no image is rebuilt.</span></td></tr>
+</table></div>
+<h5>Group C - Configuration and secrets (FR-041): Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Serves (FRD or security NFR row)</th><th>Given / When / Then and OWASP tag</th><th>OWASP</th></tr>
+<tr><td>AC-SEC-API-08-13</td><td>FR-041.2; AC-SEC-PLT-08, 29</td><td><b>No secret in repository, image or logs.</b> Given the repository, the build images, test fixtures and logs, when they are scanned, then no secret, key, token or password is found; <code>.env.example</code> holds names only. OWASP: A02, A05.</td><td>A02, A05</td></tr>
+<tr><td>AC-SEC-API-08-14</td><td>FR-041.2; AC-SEC-PLT-29</td><td><b>Settings only from configuration.</b> Given the code, when it is checked, then settings are read only in the configuration folder; no production value is stored in the repository. OWASP: A05.</td><td>A05</td></tr>
+<tr><td><span class="blue">AC-SEC-API-08-15</span></td><td><span class="blue">suggestion; FR-041.1, FR-044.3</span></td><td><span class="blue"><b>Limits cannot be switched off in production.</b> Given the production profile, when the request limit, size limit or bulk limit is set to zero, unlimited or disabled, then the service refuses to start. OWASP: A04.</span></td><td><span class="blue">A04</span></td></tr>
+<tr><td><span class="blue">AC-SEC-API-08-16</span></td><td><span class="blue">suggestion; no FRD row</span></td><td><span class="blue"><b>A configuration change is recorded.</b> Given a change of a threshold or limit in production, when it is made, then the change is recorded (who, what, when) in the release or change record. OWASP: A09.</span></td><td><span class="blue">A09</span></td></tr>
+<tr><td>AC-SEC-API-08-17</td><td>FR-041.2; AC-SEC-PLT-28</td><td><b>Standard failure body.</b> Given any failure at start-up or in a call, when the server answers, then the body is the standard failure body without stack, path, setting or secret. OWASP: A05.</td><td>A05</td></tr>
+</table></div>
+<h5>Security prompts with no criterion (written reason)</h5>
+<div style='overflow-x:auto'><table><tr><th>Prompt (skill table)</th><th>None, because</th></tr>
+<tr><td>Sign-in, session, password</td><td>Console sign-in is EPIC-LGN-01; this epic adds no sign-in route.</td></tr>
+<tr><td>Form or free text, file upload</td><td>There is no form and no upload in this epic; request validation and size caps are in EPIC-API-09 and EPIC-SEC-01.</td></tr>
+<tr><td>Money, status or approval change</td><td>None, because this epic changes no business status; tenant status changes are in EPIC-PLT-01.</td></tr>
+<tr><td>Personal data</td><td>This epic stores none itself; protection of templates is in EPIC-API-07 and encryption settings are in AC-SEC-API-08-06 and 13.</td></tr>
+<tr><td>Call to or from another system</td><td>The service calls only addresses in its configuration; outside-call timeouts and retries are in AC-SEC-PLT-52, 53 (EPIC-SEC-01).</td></tr>
+<tr><td>Audit-worthy action</td><td>Only configuration changes (AC-SEC-API-08-16, a suggestion); audit of administrator actions is EPIC-TEN-07.</td></tr>
+</table></div>
+<p><span class="blue">The security criteria are built ahead of the decision on formal security testing (G-2, Q-018); they are marked CR-baseline in section 13 and Appendix B so that a later invoice can list exactly what was built. No criterion claims compliance, certification or an independent test.</span></p>
+<h4 id='15'>Section 13 - NFRs</h4>
+<div style='overflow-x:auto'><table><tr><th>NFR</th><th>Target or rule</th><th>Source</th><th>Flag</th></tr>
+<tr><td>Data location</td><td>A data centre in India.</td><td>FR-039.1; HLD 7</td><td></td></tr>
+<tr><td>Provider and region</td><td>AWS Mumbai assumed.</td><td>HLD G.5-04; Q-011</td><td>Requires Customer Input</td></tr>
+<tr><td>Scaling</td><td>About 2 servers off-peak to 6 or 8 in the rush; stateless instances.</td><td>FR-039.2; HLD 7.11, 15.1</td><td></td></tr>
+<tr><td>Autoscaling rules</td><td>Tuned after the load test.</td><td>HLD 7.3</td><td>Requires Customer Input</td></tr>
+<tr><td>On-premise sizing</td><td>One 8-core, 16 GB server, optional GPU.</td><td>FR-040.2; Annex F.3</td><td></td></tr>
+<tr><td>Availability</td><td>99.5% a month for the device API (cloud); on-premise depends on the customer.</td><td>HLD 15 [S] suggestion; Q-017</td><td><span class="blue">Requires Customer Input</span></td></tr>
+<tr><td>Recoverability</td><td>RPO 15 minutes, RTO 4 hours; backups 7 days with point-in-time recovery.</td><td>HLD 7.10 [S] suggestion</td><td><span class="blue">Requires Customer Input</span></td></tr>
+<tr><td>Portability</td><td>One image, configuration only; install test on a clean server.</td><td>FR-040.3; HLD 15.1</td><td></td></tr>
+<tr><td>Configuration</td><td>Thresholds and limits through settings; no code change.</td><td>FR-041.1</td><td></td></tr>
+<tr><td>Access control (security)</td><td>Tenant from the credential; row-level security; role checks on routes (AC-SEC-PLT-01..03).</td><td>Secure coding baseline v0.1 (SC-A01); FR-044.1</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>Authentication and session (security)</td><td>Not changed by this epic (EPIC-LGN-01; AC-SEC-PLT-36..42).</td><td>Secure coding baseline v0.1 (SC-A07)</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>Input validation (security)</td><td>Applies to settings at start (AC-SEC-API-08-14, 15) and to requests (AC-SEC-PLT-12..16).</td><td>Secure coding baseline v0.1 (SC-A03)</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>Protection of sensitive data (security)</td><td>TLS, encryption at rest, secrets only in the secret store (AC-SEC-PLT-05, 06, 08).</td><td>FR-041.2; Annex G.4; secure coding baseline v0.1 (SC-A02)</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>Audit logging (security)</td><td>Logs to one store, kept 3 months; alerts on repeated failures (AC-SEC-PLT-49, 50).</td><td>HLD 7.10; secure coding baseline v0.1 (SC-A09)</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>Secure configuration and dependency checks (security)</td><td>Closed production profile, non-root containers, scans and bill of materials (AC-SEC-PLT-25..35).</td><td>Secure coding baseline v0.1 (SC-A05, SC-A06); FR-044.5</td><td><span class="blue">CR-baseline</span></td></tr>
+</table></div>
+<h4 id='16'>Section 14 - Business Value</h4>
+<ul><li>ABC gets a service that stays in India, keeps its data apart from other customers and grows with the morning rush.</li><li>Customers who must keep face data in their own building can have the same product on one server with a single install command.</li><li>Limits can be tuned on site without waiting for a new release, and no secret is ever found in code.</li><li>One product means one test effort and no feature gap between the two modes.</li></ul>
+<h4 id='17'>Section 15 - Integration with Other EPICs</h4>
+<div style='overflow-x:auto'><table><tr><th>EPIC</th><th>Name</th><th>Dependency</th></tr>
+<tr><td>EPIC-LGN-01</td><td>Administrator sign-in and recovery</td><td>Optional single sign-on would change the sign-in set-up (Q-IAM-01).</td></tr>
+<tr><td>EPIC-PLT-01</td><td>Tenant onboarding and lifecycle</td><td>Tenant creation, suspension and offboarding run on this platform.</td></tr>
+<tr><td>EPIC-PLT-02</td><td>Tenant limits and features</td><td>Per-tenant limits and feature switches are stored data that the settings here must fit with.</td></tr>
+<tr><td>EPIC-PLT-03</td><td>Platform overview and usage</td><td>None direct.</td></tr>
+<tr><td>EPIC-PLT-04</td><td>Platform administrators</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-01</td><td>Tenant dashboard</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-02</td><td>Employee list</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-03</td><td>Employee photo upload</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-04</td><td>Sites and groups</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-05</td><td>API keys</td><td>Keys and their rate limit run on this platform.</td></tr>
+<tr><td>EPIC-TEN-06</td><td>Match strictness and policy</td><td>Per-site thresholds are stored policy; global defaults come from settings here.</td></tr>
+<tr><td>EPIC-TEN-07</td><td>Audit log</td><td>Audit retention differs for on-premise (OI-004).</td></tr>
+<tr><td>EPIC-TEN-08</td><td>Tenant usage</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-09</td><td>Tenant users and roles</td><td>None direct.</td></tr>
+<tr><td>EPIC-TEN-10</td><td>Accuracy and speed dashboard</td><td>None direct.</td></tr>
+<tr><td>EPIC-API-01</td><td>Enrolment API</td><td>None direct.</td></tr>
+<tr><td>EPIC-API-02</td><td>Recognition API (verify, identify, decision)</td><td>None direct.</td></tr>
+<tr><td>EPIC-API-03</td><td>Live-person check</td><td>None direct.</td></tr>
+<tr><td>EPIC-API-04</td><td>Presence gate</td><td>None direct.</td></tr>
+<tr><td>EPIC-API-05</td><td>REST contract and terminal link</td><td>Health routes and the contract are the same in both modes.</td></tr>
+<tr><td>EPIC-API-06</td><td>Operations and reports</td><td>None direct.</td></tr>
+<tr><td>EPIC-API-07</td><td>Privacy and data protection</td><td>Encryption at rest, TLS and key handling are set up here and proved there.</td></tr>
+<tr><td>EPIC-API-09</td><td>Non-functional requirements and acceptance</td><td>Scaling, load, install and security tests prove this epic.</td></tr>
+<tr><td>EPIC-SEC-01</td><td>Security baseline (platform epic)</td><td>INTERNAL-CONFIRMED. Shared controls: tenant filter, headers, scans, secrets scan, non-root image (AC-SEC-PLT-01..53).</td></tr>
+</table></div>
+<h4 id='18'>Section 16 - Out of Scope</h4>
+<ul><li>Network layout, autoscaling rules, multi-region and disaster recovery topology (HLD 7.3): tuned after the load test or an extra if ABC needs it.</li><li>Customer-account hosting drawing (HLD 7.3); decision G.1-01.</li><li>Tenant onboarding, suspension, limits and feature switches: EPIC-PLT-01, EPIC-PLT-02.</li><li>Load, accuracy and security test execution: EPIC-API-09.</li><li>Phase 2 end-user web applications (FR-035 to FR-038).</li><li>Price of hosting (estimate).</li></ul>
+<h4 id='19'>Section 17 - Risks</h4>
+<div style='overflow-x:auto'><table><tr><th>Risk</th><th>Effect</th><th>Suggested handling</th></tr>
+<tr><td><span class="blue">Provider, region and account are not confirmed (Q-011, G.1-01).</span></td><td><span class="blue">Cost, responsibility and data residency may change.</span></td><td><span class="blue">Ask Q-011 before the estimate is fixed.</span></td></tr>
+<tr><td>Model licences may block commercial or on-premise delivery (HLD 15.2 risk 2).</td><td>On-premise package could not be shipped.</td><td>Legal review of licences (G.5-10); keep the model port open.</td></tr>
+<tr><td>Cold start of a container with models delays failover (HLD 15.2 risk 5).</td><td>Slow recovery during a rush.</td><td>Models baked in; warm-up; ready probe.</td></tr>
+<tr><td><span class="blue">On-premise server is a single point of failure.</span></td><td><span class="blue">Availability depends on the customer&#x27;s set-up.</span></td><td><span class="blue">State this in the delivery note; offer a second server.</span></td></tr>
+<tr><td><span class="blue">The set of &#x27;configuration&#x27; values is not split between settings and stored policy.</span></td><td><span class="blue">A limit may need a release.</span></td><td><span class="blue">Fix the split in the LLD (Appendix B).</span></td></tr>
+</table></div>
+<h2 id='20'>Appendix A - Traceability (RTM)</h2>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Source</th><th>IA workflow</th><th>Screen</th><th>EPIC</th><th>HLD ref</th><th>Acceptance criteria</th><th>OWASP</th><th>User story</th><th>LLD file</th><th>Sub-task</th><th>Test case</th><th>Sprint</th></tr>
+<tr><td>FR-039.1</td><td>Session 02 (Fri, 4 Dec 2026, 15:25 IST); Proposal §3.4 Option 1; Chat 4 Dec</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 7.6.1, 14</td><td>AC-API-08-01, AC-API-08-02, AC-SEC-API-08-01, AC-SEC-API-08-02, AC-SEC-API-08-03</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-039.2</td><td>Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.1, §3.4</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 7.1, 7.11; Annex F</td><td>AC-API-08-03, AC-API-08-04, AC-SEC-API-08-04, AC-SEC-API-08-05, AC-SEC-API-08-06</td><td>A02, A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-039.3</td><td>Session 02 (Fri, 4 Dec 2026, 15:25 IST); Analyst</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD G.1-01, G.5-04</td><td>AC-API-08-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-040.1</td><td>Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §3.4 Option 2</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 7.6.2; Annex G.4</td><td>AC-API-08-06, AC-API-08-07, AC-SEC-API-08-08, AC-SEC-API-08-09, AC-SEC-API-08-10</td><td>A06, A08</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-040.2</td><td>Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §5.2</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 7.6.2; Annex F.3</td><td>AC-API-08-06, AC-API-08-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-040.3</td><td>Session 02 (Fri, 4 Dec 2026, 15:25 IST); Proposal §3.4; Chat 4 Dec</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 7.6, 15.1</td><td>AC-API-08-09, AC-SEC-API-08-11</td><td>A01, A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-041.1</td><td>Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §5.3</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 12.3</td><td>AC-API-08-10, AC-API-08-11, AC-SEC-API-08-15</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-041.2</td><td>Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §5.3</td><td>-</td><td>None (API)</td><td>EPIC-API-08</td><td>HLD 11; Project Structure rules G11, B12</td><td>AC-API-08-12, AC-API-08-13, AC-API-08-14, AC-SEC-API-08-13, AC-SEC-API-08-14, AC-SEC-API-08-17</td><td>A02, A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<h2 id='21'>Appendix B - Open Points</h2>
+<p>Every gap or conflict found between the FRD, the workflows, the HLD and its annexes and the secure coding baseline. The right-hand column is a suggested decision only; the owner decides.</p>
+<div style='overflow-x:auto'><table><tr><th>No.</th><th>Kind</th><th>Finding</th><th>Suggested decision</th></tr>
+<tr><td>B-01</td><td>Query</td><td>Hosting provider, country and account are not confirmed. HLD assumes AWS ap-south-1 in the vendor account (G.5-04, G.1-01, G.2-10); Q-011 is open.</td><td>Ask ABC; until then keep the HLD assumption and mark FR-039.3 open.</td></tr>
+<tr><td>B-02</td><td>Gap</td><td>FR-039.2 says &#x27;about 2 to 6-8&#x27;. HLD 7.11 scales recognition_api to 6 and the worker to 3; Annex F.3 says 6 or 8. HLD 7.3 leaves the autoscaling rules to the load test.</td><td>Define which services scale, the measure that triggers it and the upper limit (suggested 8 for recognition_api).</td></tr>
+<tr><td>B-03</td><td>Gap</td><td>On-premise: HLD 7.6.2 names &#x27;Docker Compose or k3s&#x27;; the &#x27;single command&#x27; tool and the package form are not decided. The Project Structure names <code>libs/deployment</code> (licence and update checks) only &#x27;if needed&#x27;.</td><td>Suggest Docker Compose for one server and one install script; decide whether a licence check exists.</td></tr>
+<tr><td>B-04</td><td>Gap</td><td>&#x27;No outside connection needed&#x27; (FR-040.1): the baseline lists an outbound e-mail relay and a key service; invitations and password resets need e-mail; certificate and time checks also need a source.</td><td>List the on-premise substitutes: customer mail relay, local time source, certificate supplied by the customer.</td></tr>
+<tr><td>B-05</td><td>Gap</td><td>&#x27;Features do not differ&#x27; (FR-040.3): HLD 14 says an on-premise customer is a single-tenant instance. It is not stated whether the platform console (IA 01) and tenant creation ship on-premise.</td><td>Suggest on-premise ships with one tenant and a local platform administrator; confirm with ABC.</td></tr>
+<tr><td>B-06</td><td>Gap</td><td>FR-041.1 &#x27;settable through configuration&#x27; against thresholds that are stored per site (FR-009, EPIC-TEN-06) and per tenant (FR-003). It is not stated which values are environment settings and whether a restart is needed.</td><td>Suggest: global defaults and service limits in settings (restart allowed), per-site and per-tenant values in the database (no restart); write the list in the LLD.</td></tr>
+<tr><td>B-07</td><td>Gap</td><td>FR-041.2 names an &#x27;admin master key&#x27;; no HLD section or annex defines it, its use or its owner.</td><td>Ask what it protects (for example the first platform administrator) or remove the name.</td></tr>
+<tr><td>B-08</td><td>Gap</td><td>On-premise secret store: FR-041.2 says &#x27;or equivalent&#x27; but only AWS Secrets Manager and KMS are named.</td><td>Suggest container secrets or a file with owner-only rights, with a note on customer vaults.</td></tr>
+<tr><td>B-09</td><td>Conflict</td><td>Annex D lists <code>GET /metrics</code> among the calls, but the secure coding baseline (section 7) names only the health check as public; no scope is given for the metrics route.</td><td>Keep <code>/metrics</code> on the internal network or behind a guard; confirm in the LLD.</td></tr>
+<tr><td>B-10</td><td>Gap</td><td>Availability (99.5%), RPO 15 minutes and RTO 4 hours are [S] suggestions of Deepmindz; Q-017 is open. A single on-premise server and a single region give weaker numbers.</td><td>Wait for Q-017; state the numbers per mode.</td></tr>
+<tr><td>B-11</td><td>Query</td><td>Log retention on-premise is open (OI-004, Q-003); it affects disk sizing and the retention job.</td><td>Suggest a setting with a default of 3 months, changed by the customer.</td></tr>
+<tr><td>B-12</td><td>Gap</td><td>FR-045.1 names environments (local proof of concept, staging, production cloud, on-premise) that differ from HLD 7.7 (Developer, Preview on Railway, Test/UAT, Production); see EPIC-API-09.</td><td>Use one list in the FRD and the HLD.</td></tr>
+<tr><td>B-13</td><td>Gap</td><td>Backup on-premise is &#x27;customer&#x27;s backup tool; scripts provided&#x27; (HLD 7.6.2) and the encryption of the disk is the customer&#x27;s; no acceptance rule exists for it.</td><td>Add an install check that backup and disk encryption are switched on, or record that the customer carries them.</td></tr>
+</table></div>
+</div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script></body></html>

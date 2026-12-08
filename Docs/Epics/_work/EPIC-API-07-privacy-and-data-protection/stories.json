@@ -1,0 +1,1377 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-API-07-privacy-and-data-protection",
+  "title": "EPIC-API-07 Privacy and data protection - User stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-API-07",
+  "module": "API - M008 Privacy and Data Protection (FR-027 to FR-030)"
+ },
+ "sizing": {
+  "baseline": "allowance of the estimation workbook (docs/Epics/_work/allowance.json)",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 40.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance in use (API-only epic, no front end)",
+    0.0,
+    40.0,
+    40.0
+   ]
+  ],
+  "observation": "The allowance is 40 h for 13 stories (about 3 h a story). That is small for what the stories hold: the deletion service with its all-or-nothing rule and deletion record, the audit hook, the image-path proof (no image on disk) and the storage and key rules, each with a security test. Most of the effort is tests and proof. Suggested: keep 40 h for the build of stories 001 to 004 and 007 to 010 and carry the proof tests (005, 006, 013) in the Testing line, or raise the allowance by about half. If the open points of Appendix B (bulk photo holding B-10, log erasure B-08) are decided as suggested, the effort grows further."
+ },
+ "contract_note": "Contracts C-API07-01 and C-API07-02 are the two public calls (device and console). C-API07-03 and C-API07-04 are calls between server parts (the deletion service and the audit writer) and are written as contracts so that each has one owner and a contract test. Paths follow Annex D.3 and D.4. {blue}The console delete path, the place of `group_id` in the device call, the length and character rules of the ids and the name of the 'bad request' reason code are not in Annex D: suggested here and listed in the report for confirmation.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-API07-01",
+   "method": "DELETE",
+   "path": "/v1/faces/{external_user_id}",
+   "purpose": "Delete one employee's face data (device call, FR-027.1)",
+   "owner": "US-API07-001",
+   "request": [
+    [
+     "X-API-Key",
+     "header",
+     "yes",
+     "`<key_id>.<secret>`; tenant and scope come from the key, never from the body or path"
+    ],
+    [
+     "external_user_id",
+     "path, string",
+     "yes",
+     "{blue}Suggested: 1 to 64 characters, letters, digits, `-`, `_`, `.`; anything else is refused"
+    ],
+    [
+     "group_id",
+     "string",
+     "yes",
+     "Named in Annex D.3 as a request field; {blue}suggested: query parameter (place not stated in Annex D); same format rule as the id"
+    ]
+   ],
+   "response": "`200` with `data.deletion_record_id` (the id of the deletion record) in the standard envelope. No template, no name, no photo in the reply.",
+   "errors": [
+    [
+     "NOT_FOUND (404)",
+     "Unknown id, id of another tenant, or already deleted: same answer for all three"
+    ],
+    [
+     "UNAUTHORIZED (401)",
+     "No key, wrong key or revoked key"
+    ],
+    [
+     "FORBIDDEN (403)",
+     "Key scope not allowed to delete ({blue}suggested: administrator-scope keys only, Appendix B B-04)"
+    ],
+    [
+     "RATE_LIMITED (429)",
+     "Over the key's limit; `Retry-After` is sent"
+    ],
+    [
+     "SERVICE_UNAVAILABLE (503)",
+     "A dependency is down; the deletion was undone"
+    ],
+    [
+     "{blue}Bad request (400)",
+     "Id or group has the wrong format or length; the body names the field (reason code name not in Annex D.5)"
+    ]
+   ],
+   "notes": "Idempotency: Annex D names `Idempotency-Key` for enrolment and bulk calls only; a repeat delete answers NOT_FOUND (AC-SEC-API-07-07)."
+  },
+  {
+   "id": "C-API07-02",
+   "method": "DELETE",
+   "path": "/admin/v1/employees/{employee_id}",
+   "purpose": "Reference only. Owned by EPIC-TEN-02 (C-TEN02-04): the console screen owns the call; this epic owns the deletion rules (FR-027) behind it. Delete one employee's face data from the console (Employee List, W9)",
+   "owner": "US-API07-002",
+   "request": [
+    [
+     "Session cookie",
+     "cookie",
+     "yes",
+     "Access token of a signed-in Tenant Admin (20001); tenant comes from the session"
+    ],
+    [
+     "employee_id",
+     "path, string",
+     "yes",
+     "{blue}Path suggested: Annex D.4 lists DELETE under `/admin/v1/employees` and the exact path is fixed by the OpenAPI file; same format rule as contract C-API07-01"
+    ]
+   ],
+   "response": "`200` with `data.deletion_record_id` in the standard envelope; the screen (EPIC-TEN-02) shows 'Face data deleted'.",
+   "errors": [
+    [
+     "NOT_FOUND (404)",
+     "Unknown id, id of another tenant, or already deleted"
+    ],
+    [
+     "UNAUTHORIZED (401)",
+     "No session, expired session or ended session"
+    ],
+    [
+     "FORBIDDEN (403)",
+     "Viewer (20002), Platform Super Admin (10001) or Platform Support (10002)"
+    ],
+    [
+     "SERVICE_UNAVAILABLE (503)",
+     "A dependency is down; the deletion was undone"
+    ],
+    [
+     "{blue}Bad request (400)",
+     "Id has the wrong format or length; the body names the field"
+    ]
+   ],
+   "internal": true,
+   "owned_by": "EPIC-TEN-02 C-TEN02-04"
+  },
+  {
+   "id": "C-API07-03",
+   "method": "CALL",
+   "path": "libs/privacy: delete_employee_data(tenant, external_user_id, group_id, requested_by)",
+   "purpose": "Remove templates and employee record and write the deletion record in one unit of work (shared by contracts 01, 02 and tenant offboarding)",
+   "owner": "US-API07-003",
+   "request": [
+    [
+     "tenant",
+     "text",
+     "yes",
+     "From the verified key or session; never from the request"
+    ],
+    [
+     "external_user_id",
+     "text",
+     "yes",
+     "Checked by the caller's schema"
+    ],
+    [
+     "group_id",
+     "text",
+     "yes",
+     "Checked by the caller's schema"
+    ],
+    [
+     "requested_by",
+     "text",
+     "yes",
+     "Tenant Admin user id, or the key id (actor type to be fixed, Appendix B B-06)"
+    ]
+   ],
+   "response": "The deletion record id; or a not-found result when nothing exists for that tenant.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "Nothing to delete for this tenant"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "Any write failed; every earlier write was undone"
+    ]
+   ]
+  },
+  {
+   "id": "C-API07-04",
+   "method": "CALL",
+   "path": "libs/audit: write_entry(actor, action, target, result)",
+   "purpose": "Write one append-only audit entry for a deletion, a refused deletion or a failed one",
+   "owner": "US-API07-004",
+   "request": [
+    [
+     "actor",
+     "text",
+     "yes",
+     "User id or key id with actor type"
+    ],
+    [
+     "action",
+     "text",
+     "yes",
+     "`face_data.delete`"
+    ],
+    [
+     "target",
+     "text",
+     "yes",
+     "Employee id by value; no name, no template"
+    ],
+    [
+     "result",
+     "text",
+     "yes",
+     "done, refused or failed"
+    ]
+   ],
+   "response": "Entry id; the entry is hash-chained.",
+   "errors": [
+    [
+     "SERVICE_UNAVAILABLE",
+     "The log store cannot be written; the caller treats a deletion as failed (one unit of work)"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-API07-001",
+   "name": "Delete an employee's face data from a device call",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B04: key scope allowed to delete (Appendix B B-04)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-027.1"
+   ],
+   "workflow": "W9 (Delete an employee's data)",
+   "wf_steps": "W9 steps 3 to 5 (device-call route)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API07-01"
+   ],
+   "uses": [
+    "C-API07-03"
+   ],
+   "goal": "As an integrator developer I want to delete one employee's face data with one call so that ABC's own tool can honour a request for deletion at once and for its own tenant only.",
+   "actor": "Integrator developer (tenant API key)",
+   "trigger": "`DELETE /v1/faces/{external_user_id}` arrives with a tenant key",
+   "flow": [
+    "The key guard checks the key and finds the tenant and scope (uses `ApiKeyAuthenticationService`).",
+    "The request schema checks `external_user_id` and `group_id`.",
+    "The route calls the deletion service (C-API07-03) with the tenant of the key.",
+    "The reply is the standard envelope with the deletion record id."
+   ],
+   "alt": [
+    "No key, wrong key or revoked key: `UNAUTHORIZED`, nothing deleted, a security-log entry is written.",
+    "Unknown id, id of another tenant or already deleted: the same `NOT_FOUND`.",
+    "Id or group badly formed: refused naming the field.",
+    "{blue}Key scope not allowed: `FORBIDDEN` (suggested, Appendix B B-04)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`employees` and template rows (removed through story 003)",
+    "`deletion_records` (written through story 003)"
+   ],
+   "rules": [
+    "(1) Identifier in the path: `external_user_id`; valid means present, within the suggested length and characters of contract C-API07-01, and belonging to the tenant of the key.",
+    "(2) The call carries no credential or personal data in the address: the key travels in the header, the group in the query ({blue}suggested), and no name is sent.",
+    "(3) Several rows change: the rollback test sits in story 003.",
+    "(4) Dates: none compared here; the time of completion is set in story 003.",
+    "(5) A call after the key is revoked is refused at once (cache delete, never later than 60 seconds)."
+   ],
+   "vals": [
+    [
+     "external_user_id",
+     "Present; {blue}1 to 64 characters of letters, digits, - _ .",
+     "Refused naming the field; nothing deleted"
+    ],
+    [
+     "group_id",
+     "Same rule",
+     "Refused naming the field; nothing deleted"
+    ]
+   ],
+   "integ": [
+    "Uses `ApiKeyAuthenticationService`, `TenantScopeService`, rate limit and standard error handler of EPIC-SEC-01 (AC-SEC-PLT-01, 02, 12, 21, 28); tests only the behaviour.",
+    "Calls story 003 (C-API07-03).",
+    "Terminal or tool of ABC is the caller (EPIC-API-05 contract and envelope)."
+   ],
+   "algo": [
+    "Route guard: valid key, else refuse.",
+    "Check the path and group with the request schema.",
+    "Call the deletion service with the tenant from the key.",
+    "Map the result to the envelope, or to `NOT_FOUND` / `SERVICE_UNAVAILABLE`."
+   ],
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "No, wrong or revoked key",
+     "401, standard body, security-log entry"
+    ],
+    [
+     "NOT_FOUND",
+     "Unknown, other tenant's or deleted id",
+     "404, same body for all three"
+    ],
+    [
+     "FORBIDDEN",
+     "Key scope not allowed",
+     "403, refusal logged"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API07-001-01",
+     "AC-API-07-01",
+     "Delete at once. Given an employee enrolled in tenant T and a key (or Tenant Admin session) of tenant T, when `DELETE /v1/faces/{external_user_id}` is called with the employee's id and group, then the template and the employee record are removed, the reply is the standard envelope with the deletion record id, and the employee is no longer recognised from that moment."
+    ],
+    [
+     "AC-API07-001-02",
+     "AC-API-07-02",
+     "Tenant only. Given tenant T calls delete for an id that exists only in tenant U (or does not exist), when the call is made, then the reply is `NOT_FOUND`, the same as for an unknown id, and nothing of tenant U changes."
+    ],
+    [
+     "AC-API07-001-03",
+     "AC-API-07-06",
+     "No certificate in Phase 1. Given a deletion has completed, when the reply and the console are checked, then they carry the deletion record id only; no deletion certificate is produced (it is part of FR-030)."
+    ],
+    [
+     "AC-API07-001-04",
+     "AC-SEC-API-07-01",
+     "Refuse without a valid key. Given a request with no key, a wrong key or a revoked key, when the delete call is made, then the server refuses with `UNAUTHORIZED` in the standard error body, deletes nothing, and writes a security-log entry."
+    ],
+    [
+     "AC-API07-001-05",
+     "AC-SEC-API-07-02",
+     "Another tenant's record cannot be reached. Given a signed-in or keyed caller of tenant A, when they change the employee id or group in the delete call to one of tenant B, then nothing of tenant B is read or removed and the answer is `NOT_FOUND`."
+    ],
+    [
+     "AC-API07-001-06",
+     "AC-SEC-API-07-05",
+     "Input checked. Given an employee id or group id that is too long, has the wrong format or holds query or script text, when the call is made, then it is refused with a message naming the field and treated as plain text; nothing is deleted. (field rules of this call: contract C-API07-01)."
+    ]
+   ],
+   "cls": "FacesRouter (delete route), DeleteFaceRequestSchema, DeleteFaceResponseSchema (9c)",
+   "owasp": {
+    "AC-SEC-API-07-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-API-07-02": [
+     "A01"
+    ],
+    "AC-SEC-API-07-05": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-API07-002",
+   "name": "Delete an employee's face data from the console",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-027.1"
+   ],
+   "workflow": "W9 (Delete an employee's data)",
+   "wf_steps": "W9 steps 2 to 4 (console route)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API07-02"
+   ],
+   "uses": [
+    "C-API07-03"
+   ],
+   "goal": "As a Tenant Admin I want the Delete face data action of the Employee List to remove the employee's face data on the server so that deletion works at once and only I, not a Viewer or a platform user, can do it.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "`DELETE /admin/v1/employees/{employee_id}` arrives after the Tenant Admin confirms on the Employee List",
+   "flow": [
+    "The session guard checks the access token and finds the tenant and role.",
+    "The role policy allows only Tenant Admin (20001).",
+    "The request schema checks the employee id.",
+    "The route calls the deletion service (C-API07-03) with the tenant of the session.",
+    "The reply carries the deletion record id; the screen shows 'Face data deleted' (EPIC-TEN-02)."
+   ],
+   "alt": [
+    "Viewer (20002) calling the route directly: `FORBIDDEN`, nothing deleted, refusal logged.",
+    "{blue}Platform Super Admin or Platform Support: `FORBIDDEN` (Appendix B B-05).",
+    "Session ended or expired: `UNAUTHORIZED`, nothing deleted.",
+    "Id of another tenant or unknown: `NOT_FOUND`."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Through story 003 only"
+   ],
+   "rules": [
+    "(1) Identifier in the path: `employee_id`; valid means within the rule of contract C-API07-02 and in the session's tenant.",
+    "(2) No credential or personal data in the address; the session travels in the cookie.",
+    "(3) Rollback: story 003.",
+    "(4) No date compared here.",
+    "(5) Call after the user chose to sign out: the session no longer exists on the server, so the call is refused with `UNAUTHORIZED` and nothing is deleted."
+   ],
+   "vals": [
+    [
+     "employee_id",
+     "Present; within the id rule of contract C-API07-02",
+     "Refused naming the field"
+    ]
+   ],
+   "integ": [
+    "Uses `SessionAuthenticationService`, `RolePermissionPolicy` and the console guards of EPIC-SEC-01 (AC-SEC-PLT-01, 03); tests only the behaviour.",
+    "Button, dialog and toast belong to EPIC-TEN-02 (WF-09, HF TEN-09); this story owns only the server call.",
+    "Calls story 003."
+   ],
+   "algo": [
+    "Route guard: valid session.",
+    "Check the role: only 20001.",
+    "Check the id with the schema.",
+    "Call the deletion service with the session tenant; return the record id."
+   ],
+   "errors": [
+    [
+     "FORBIDDEN",
+     "Viewer or platform user",
+     "403, refusal logged"
+    ],
+    [
+     "UNAUTHORIZED",
+     "No or ended session",
+     "401, standard body"
+    ],
+    [
+     "NOT_FOUND",
+     "Unknown or other tenant's id",
+     "404"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API07-002-01",
+     "AC-API-07-04",
+     "Console deletion (W9). Given a Tenant Admin on the Employee List, when they confirm Delete face data for an employee, then the same removal happens, a deletion record is written and the screen shows 'Face data deleted'."
+    ],
+    [
+     "AC-API07-002-02",
+     "AC-SEC-API-07-03",
+     "Viewer cannot delete. Given a Tenant Viewer (20002), when they call the console delete directly (not through the hidden button), then the server refuses with `FORBIDDEN`, nothing is deleted and a refusal is logged."
+    ],
+    [
+     "AC-API07-002-03",
+     "AC-SEC-API-07-04",
+     "{blue}Platform users. Given a Platform Super Admin or Platform Support user, when they call the tenant employee delete, then the server refuses (a platform user works at tenant level only, not on a tenant's employees)."
+    ]
+   ],
+   "cls": "EmployeesRouter (delete action) (9c)",
+   "owasp": {
+    "AC-SEC-API-07-03": [
+     "A01"
+    ],
+    "AC-SEC-API-07-04": [
+     "A01"
+    ]
+   },
+   "join_note": "Consumer: the Delete face data action of EPIC-TEN-02 (a Frontend story of that epic uses C-API07-02)."
+  },
+  {
+   "id": "US-API07-003",
+   "name": "Deletion service: all-or-nothing removal and deletion record",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B08: erasure of log rows by this call (Appendix B B-08)",
+    "TBD-API07-B09: `deletion_records` built in Phase 1 (Appendix B B-09)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-027.1",
+    "FR-027.3"
+   ],
+   "workflow": "W9 (Delete an employee's data)",
+   "wf_steps": "W9 steps 3 and 5",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API07-03"
+   ],
+   "uses": [
+    "C-API07-04"
+   ],
+   "goal": "As a Tenant Admin I want the removal of an employee's face data to be complete or not happen at all, and to leave a deletion record with the id only, so that ABC can show that it was done and nothing half-finished is left.",
+   "actor": "Tenant Admin (20001) or an integrator developer, through stories 001 and 002",
+   "trigger": "Story 001 or 002 (or tenant offboarding, EPIC-PLT-01) calls the deletion service",
+   "flow": [
+    "Find the employee in the calling tenant only (tenant filter).",
+    "Start one unit of work.",
+    "Remove the face templates and the employee record; the search index and cache entry go with them.",
+    "Write the deletion record (employee id, requested by, completed at, scope).",
+    "Call the audit writer (story 004); commit; return the record id."
+   ],
+   "alt": [
+    "Employee not found for this tenant: nothing changes, `NOT_FOUND`.",
+    "Any step fails: every earlier write is undone, no deletion record is left, the standard failure body is returned.",
+    "{blue}Second call for the same id: `NOT_FOUND`, no second record.",
+    "The employee is only deactivated (FR-013.3): the template stays; deactivation is not a deletion."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`deletion_records` (id, external_user_id, requested_by, completed_at, scope)",
+    "`employees`, `face_templates` (rows removed)",
+    "Search index and cache entry of the employee"
+   ],
+   "rules": [
+    "Phase 1 gives the deletion record id only; no deletion certificate is produced (FR-027.3, FR-030).",
+    "Removed from live data and search at once; backups lose the data when they expire after 7 days (Appendix B B-07).",
+    "The deletion record holds the employee id, who asked, when and the scope; no name and no template.",
+    "(3) Rollback test: a forced failure at each step leaves the employee, templates and records exactly as before.",
+    "(4) `completed_at` is set from the shared clock and day helper in UTC; a clock test checks it.",
+    "{blue}Scope of the record (templates, logs, both) defaults to templates; whether logs can be erased by this call is open (Appendix B B-08)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the tenant filter, row-level security, unit-of-work and repeat-protection helpers of EPIC-SEC-01 (AC-SEC-PLT-02, 20, 24).",
+    "Calls the audit writer through contract C-API07-04.",
+    "Shared with tenant offboarding (EPIC-PLT-01; which data and when is that epic's matter)."
+   ],
+   "algo": [
+    "Look up the employee by tenant, id and group; none: not found.",
+    "Open one transaction.",
+    "Delete templates, delete the employee, remove index entry and cache entry.",
+    "Insert the deletion record.",
+    "Write the audit entry; commit; on any error roll back and fail."
+   ],
+   "errors": [
+    [
+     "NOT_FOUND",
+     "Nothing for this tenant",
+     "Nothing changes; same answer as unknown id"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "Any write failed",
+     "Everything undone; standard body"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API07-003-01",
+     "AC-API-07-01",
+     "Delete at once. Given an employee enrolled in tenant T and a key (or Tenant Admin session) of tenant T, when `DELETE /v1/faces/{external_user_id}` is called with the employee's id and group, then the template and the employee record are removed, the reply is the standard envelope with the deletion record id, and the employee is no longer recognised from that moment. (server rule of this story; the call itself is story 001 or 002)."
+    ],
+    [
+     "AC-API07-003-02",
+     "AC-SEC-API-07-06",
+     "All-or-nothing deletion. Given a failure while the deletion runs, when the call ends, then every earlier write of that deletion is undone, the caller gets the standard failure body and no deletion record is left as if it had worked."
+    ],
+    [
+     "AC-API07-003-03",
+     "AC-SEC-API-07-07",
+     "{blue}Repeat call has no second effect. Given the same delete is sent twice (retry or double click), when the second arrives, then the answer is `NOT_FOUND` and no second deletion record is written."
+    ],
+    [
+     "AC-API07-003-04",
+     "AC-SEC-API-07-08",
+     "Deleted data is gone from the live store and the search. Given a completed deletion, when the live database, the vector index and the cache are read, then no template or key of that employee remains; backups lose it when they expire (7 days)."
+    ],
+    [
+     "AC-API07-003-05",
+     "AC-SEC-API-07-10",
+     "Deletion record holds no personal detail beyond the id. Given a deletion record, when it is read, then it holds only the employee id, who asked, when it completed and the scope; no name, no template."
+    ]
+   ],
+   "cls": "DeleteEmployeeDataService, DeletionRecordRepository, DeletionRecordModel, EmployeeNotFoundException (9c)",
+   "owasp": {
+    "AC-SEC-API-07-06": [
+     "A04"
+    ],
+    "AC-SEC-API-07-07": [
+     "A04"
+    ],
+    "AC-SEC-API-07-08": [
+     "A02"
+    ],
+    "AC-SEC-API-07-10": [
+     "A02"
+    ]
+   }
+  },
+  {
+   "id": "US-API07-004",
+   "name": "Record every deletion in the audit and security logs",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B06: audit actor for a key-based deletion (Appendix B B-06)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-027.2"
+   ],
+   "workflow": "W9 (Delete an employee's data)",
+   "wf_steps": "W9 step 4",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API07-04"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want every deletion, refused deletion and failed deletion to be on record with who, what, when and result so that I can show an auditor what happened.",
+   "actor": "Tenant Admin (20001), reading the audit log (EPIC-TEN-07)",
+   "trigger": "Story 003 completes, refuses or fails a deletion",
+   "flow": [
+    "Story 003 asks the audit writer to write an entry: who (user or key), what (employee id), when, from where.",
+    "The entry is chained to the one before.",
+    "A refusal (stories 001, 002) writes a security-log entry the same way.",
+    "EPIC-TEN-07 reads the entry; it holds no template and no photo."
+   ],
+   "alt": [
+    "The log store cannot be written: the deletion is treated as failed and undone.",
+    "A changed or removed entry is detected on the next check of the chain."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`admin_audit_log` (append-only, hash chain)",
+    "Security log"
+   ],
+   "rules": [
+    "{blue}FR-027.2 is a suggestion; a key-based deletion has no user, so the actor is a key id with an actor type (Appendix B B-06).",
+    "The entry holds the employee id by value and no name, template or photo.",
+    "(4) Time is UTC from the shared clock."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `AuditWriter` (hash chain, append-only) and the log filter of EPIC-SEC-01 (AC-SEC-PLT-45, 47, 48); tests only the behaviour.",
+    "Read side: EPIC-TEN-07 Audit Log."
+   ],
+   "algo": [
+    "Build the entry from the deletion outcome.",
+    "Hand it to the audit writer.",
+    "Return the entry id, or fail the unit of work."
+   ],
+   "errors": [
+    [
+     "SERVICE_UNAVAILABLE",
+     "Log store not writable",
+     "Deletion undone, standard body"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API07-004-01",
+     "AC-API-07-05",
+     "{blue}Audit entry. Given a deletion has completed, when the audit log is read, then it holds an entry with who, what (employee id), when and from where; the entry holds no template and no photo."
+    ],
+    [
+     "AC-API07-004-02",
+     "AC-SEC-API-07-09",
+     "Deletion and refusal are logged. Given a deletion, a refused deletion or a failed one, when the audit and security logs are read, then each has an entry (who, what, when, result); the log is append-only and a changed entry is detected."
+    ]
+   ],
+   "cls": "AuditWriter (shared platform class, EPIC-SEC-01)",
+   "owasp": {
+    "AC-SEC-API-07-09": [
+     "A09",
+     "A08"
+    ]
+   }
+  },
+  {
+   "id": "US-API07-005",
+   "name": "Photos of checks are decoded, scored and discarded in memory",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B11: test method for 'not written to disk' (Appendix B B-11)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-028.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want proof that no photo of a check is ever kept so that ABC can tell its staff and auditors that the service holds no photos.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Any verify, identify, live-person or inspect-frame call arrives with photos",
+   "flow": [
+    "The call decodes the base64 photos in memory.",
+    "The models score them in the bounded pool.",
+    "The reply is built and sent.",
+    "The photos are dropped; nothing was written to a file, database, cache, queue or log."
+   ],
+   "alt": [
+    "The call is refused for quality (`NO_FACE`, `TOO_BLURRY`) or for a spoof: the photo is still dropped.",
+    "The call fails or times out: no copy remains.",
+    "`inspect-frame` logs nothing at all."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None: nothing is stored"
+   ],
+   "rules": [
+    "There is no file path in the image code; a test proves it.",
+    "{blue}Photos are never sent to an outside system; the models run inside the service.",
+    "No log line, error or metric holds image content.",
+    "(5) A photo arriving after a session ended is handled like any other and dropped."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `ImageDecoder` (in-memory) in the bounded pool of `ml_runtime`, and the log filter (AC-SEC-PLT-09, 15, 48).",
+    "Callers are the recognition, live-person and presence-gate calls of EPIC-API-02, 03 and 04."
+   ],
+   "algo": [
+    "Decode in memory.",
+    "Score and build the reply.",
+    "Release the buffers on every exit path, including errors and time-outs.",
+    "Watch the file system, stores and logs in the test run."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-005-01",
+     "AC-API-07-07",
+     "Check photos are not kept. Given a verify, identify, live-person or inspect-frame call with photos, when the call has ended, then no image file exists on disk and no image content is in the database, cache, queue or any log."
+    ],
+    [
+     "AC-API07-005-02",
+     "AC-API-07-08",
+     "Refused or failed calls keep nothing. Given a call refused for quality (`NO_FACE`, `TOO_BLURRY`), for a spoof, or one that fails with an error or timeout, when it ends, then no copy of the photo remains."
+    ],
+    [
+     "AC-API07-005-03",
+     "AC-SEC-API-07-12",
+     "No image path in the product. Given the code and a test run under full load, when the file system and the stores are watched, then no image bytes are written anywhere (a test proves that no image path exists)."
+    ],
+    [
+     "AC-API07-005-04",
+     "AC-SEC-API-07-13",
+     "No image or template in any log or error. Given any request, error or log line, when it is read, then it holds no image, template, key, password, code or token; the log scan of the pipeline finds none."
+    ],
+    [
+     "AC-API07-005-05",
+     "AC-SEC-API-07-14",
+     "{blue}Photos are not an outside call. Given a photo, when it is processed, then it is not sent to any outside system; the models run inside the service."
+    ]
+   ],
+   "cls": "ImageDecoder (in-memory), log filter (9c)",
+   "owasp": {
+    "AC-SEC-API-07-12": [
+     "A02"
+    ],
+    "AC-SEC-API-07-13": [
+     "A02",
+     "A09"
+    ],
+    "AC-SEC-API-07-14": [
+     "A10"
+    ]
+   },
+   "platform": true,
+   "join_note": "Cross-cutting rule of the platform: it owns no endpoint; the calls themselves belong to EPIC-API-02, 03 and 04."
+  },
+  {
+   "id": "US-API07-006",
+   "name": "Enrolment photos are handled the same way and checked by content",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B10: how bulk photos wait for the worker (Appendix B B-10)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-028.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want enrolment photos (one photo, a burst or a console upload) to be read and thrown away, and only the template and the employee's id and name kept, so that no photo of an employee is held.",
+   "actor": "Tenant Admin (20001) or an integrator developer",
+   "trigger": "An enrolment or an employee photo upload (EPIC-API-01, EPIC-TEN-03) sends photos",
+   "flow": [
+    "The image check reads the type from the content, the size and the readability.",
+    "An accepted photo is decoded in memory and turned into a template.",
+    "The template, quality figures, employee id and name are kept.",
+    "The photo is dropped; the reply says enrolled."
+   ],
+   "alt": [
+    "Not a readable JPEG, PNG or WebP, too large or damaged: `INVALID_IMAGE` or the size error; nothing stored.",
+    "Bulk enrolment of up to 500 photos runs as a job; how the photos wait for the worker without being kept is open (Appendix B B-10)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`employees`, `face_templates` (template only)"
+   ],
+   "rules": [
+    "Type is judged by content, not by file name (AC-SEC-PLT-15).",
+    "Only template, quality figures, id and name are stored.",
+    "{blue}Suggested: process photos inside the upload request, or hold them encrypted in the queue with a short life; source photos are not kept for re-embedding (Appendix B B-10)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the image check of `ml_runtime` (AC-SEC-PLT-15) and the rollback helper (AC-SEC-PLT-24).",
+    "Callers: EPIC-API-01 Enrolment API, EPIC-TEN-03 Employee photo upload."
+   ],
+   "algo": [
+    "Check content type, size, readability.",
+    "Decode, make the template, store template and fields.",
+    "Drop the photo on every path."
+   ],
+   "errors": [
+    [
+     "INVALID_IMAGE",
+     "Photo unreadable or wrong type",
+     "Refused, nothing stored"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API07-006-01",
+     "AC-API-07-09",
+     "Enrolment photos the same way. Given an enrolment (one photo, a burst, or a console upload from EPIC-TEN-03), when it completes, then only the template, the quality figures and the employee's id and name are kept; the photos are discarded."
+    ],
+    [
+     "AC-API07-006-02",
+     "AC-SEC-API-07-11",
+     "Image content is checked, not the name. Given a file that is not a readable JPEG, PNG or WebP, is too large or is damaged, when it is sent, then it is refused with `INVALID_IMAGE` or the size error and nothing is stored."
+    ]
+   ],
+   "cls": "ImageDecoder (in-memory), Image check (9c)",
+   "owasp": {
+    "AC-SEC-API-07-11": [
+     "A03"
+    ]
+   },
+   "platform": true,
+   "join_note": "Cross-cutting rule: the enrolment endpoints belong to EPIC-API-01 and the console upload to EPIC-TEN-03."
+  },
+  {
+   "id": "US-API07-007",
+   "name": "Store only versioned templates, protected row by row",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B01: 128 or 512 numbers (Appendix B B-01)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-029.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want every stored template to carry its model version and be protected by tenant and role so that an old template is never compared as a current one and no other database user can read templates.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "A template is written, or a check reads templates",
+   "flow": [
+    "On enrolment the template is stored with the model version (for example `auraface-v1-r100-512d`) and no image.",
+    "Row-level security limits template rows to the tenant of the transaction.",
+    "A check with a newer model does not compare an older template as current."
+   ],
+   "alt": [
+    "A database user other than the service role asks for template rows: refused.",
+    "A template of an older model version stays marked with its version."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`face_templates` (vector, model version, tenant)"
+   ],
+   "rules": [
+    "The FRD says 128 numbers; HLD and Annex C say 512 (Appendix B B-01): stored as a fixed-size vector marked with the model version.",
+    "{blue}Model-version control is a suggestion (Annex G.3 T7).",
+    "Row-level security is the safety net behind the tenant filter."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the tenant filter and row-level security migrations of EPIC-SEC-01 (AC-SEC-PLT-02, 13).",
+    "Templates are read by the recognition calls of EPIC-API-02."
+   ],
+   "algo": [
+    "Write the template with the model version.",
+    "Set the tenant on every transaction so row-level security applies.",
+    "On a check, select templates of the current model version only."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-007-01",
+     "AC-API-07-10",
+     "Template stored with its model version. Given a new enrolment, when the record is read from the database, then it holds a template marked with the model version (for example `auraface-v1-r100-512d`) and no image."
+    ],
+    [
+     "AC-API07-007-02",
+     "AC-SEC-API-07-20",
+     "Row-level protection of templates. Given a database user other than the service role, when it asks for template rows, then it is refused; row-level security restricts rows to the tenant of the transaction."
+    ],
+    [
+     "AC-API07-007-03",
+     "AC-SEC-API-07-21",
+     "{blue}Model-version control. Given a template with an older model version, when a check runs with a newer model, then the older template is not compared as if it were current; it stays marked with its version."
+    ]
+   ],
+   "cls": "FaceTemplateRepository (9c)",
+   "owasp": {
+    "AC-SEC-API-07-20": [
+     "A01",
+     "A02"
+    ],
+    "AC-SEC-API-07-21": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Storage rule of the platform; no endpoint of its own."
+  },
+  {
+   "id": "US-API07-008",
+   "name": "No call returns a template or a secret",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-029.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want every reply to leave out templates and secrets, and platform roles to have no way to read templates, so that a stolen key cannot be used to collect faces.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Any reply is built by a presenter",
+   "flow": [
+    "Each reply shape is listed with its fields.",
+    "The presenter leaves out template, key hash, password hash and second-factor secret.",
+    "A platform role (10001, 10002) has no call that reads a template."
+   ],
+   "alt": [
+    "A new reply shape that includes a template fails the field-list test."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "No call returns a template: enrol, verify, identify, liveness, list, logs, telemetry, reports and every console call.",
+    "Platform users cannot read templates (Annex D.4).",
+    "Uses the masking rule (AC-SEC-PLT-09)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the presenters and log filter of EPIC-SEC-01 (AC-SEC-PLT-09); tests only the behaviour.",
+    "Applies to every API epic."
+   ],
+   "algo": [
+    "List every reply schema.",
+    "Assert that none holds a forbidden field.",
+    "Call each platform route as 10001 and 10002 and assert no template is available."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-008-01",
+     "AC-API-07-11",
+     "A template is never returned. Given any call (enrol, verify, identify, liveness, list, logs, telemetry, reports and every console call), when the reply is read, then it contains no template."
+    ],
+    [
+     "AC-API07-008-02",
+     "AC-SEC-API-07-15",
+     "Templates are not readable through the platform role. Given a Platform Super Admin or Platform Support user, when they use any platform call or screen, then no template is available to them (a platform role cannot read templates)."
+    ],
+    [
+     "AC-API07-008-03",
+     "AC-SEC-API-07-16",
+     "Presenters leave templates and secrets out. Given every reply shape, when its fields are listed, then no template, key hash, password hash or second-factor secret is among them."
+    ]
+   ],
+   "cls": "FaceTemplateRepository, TemplatePresenter (9c)",
+   "owasp": {
+    "AC-SEC-API-07-15": [
+     "A01"
+    ],
+    "AC-SEC-API-07-16": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Cross-cutting rule of the platform; the reply shapes belong to each API epic."
+  },
+  {
+   "id": "US-API07-009",
+   "name": "Encryption in transit and at rest",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API07-B02: minimum TLS version (Appendix B B-02)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-029.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC server team member I want connections and stored data to be encrypted so that data in transit, at rest and in backups is protected.",
+   "actor": "ABC server team (and Deepmindz operations in the cloud)",
+   "trigger": "A connection is made, or the storage settings are inspected",
+   "flow": [
+    "A plain HTTP request is redirected or refused.",
+    "A connection below the agreed TLS version is refused.",
+    "Database, cache and outside connections use secure transport.",
+    "Database, backups and object storage are encrypted at rest with AES-256 and keys held in a key service."
+   ],
+   "alt": [
+    "On-premise: disk encryption is set up on the customer's server; who sets it up is stated in the install guide (Appendix B B-03)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The minimum TLS version is open: FRD says 1.3, HLD and baseline say 1.2 or higher (Appendix B B-02).",
+    "AES-256 is named by the FRD; HLD says encryption with managed keys (Appendix B B-03)."
+   ],
+   "vals": [],
+   "integ": [
+    "Set up in EPIC-API-08; this story proves it (AC-SEC-PLT-05, 06).",
+    "Key service: KMS (cloud) or disk encryption (on-premise)."
+   ],
+   "algo": [
+    "Probe the entry point with HTTP and with old TLS versions.",
+    "Read the storage settings of database, backups and object storage.",
+    "Record the evidence."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-009-01",
+     "AC-API-07-12",
+     "Encryption in transit. Given a connection to the service, when it is made over plain HTTP or with a version below the one fixed in Appendix B (the FRD says TLS 1.3), then it is refused; allowed connections are encrypted."
+    ],
+    [
+     "AC-API07-009-02",
+     "AC-API-07-13",
+     "Encryption at rest. Given the stored data and the backups, when the storage settings are inspected, then AES-256 encryption is on with keys held in a key service."
+    ],
+    [
+     "AC-API07-009-03",
+     "AC-SEC-API-07-17",
+     "Transport settings. Given a plain HTTP request to the entry point, when it arrives, then it is redirected or refused; database, cache and outside connections use secure transport."
+    ],
+    [
+     "AC-API07-009-04",
+     "AC-SEC-API-07-18",
+     "Storage encryption settings. Given the production configuration, when it is inspected, then database, backups and object storage are encrypted at rest."
+    ]
+   ],
+   "cls": "Settings classes, Terraform files (EPIC-API-08, 9c)",
+   "owasp": {
+    "AC-SEC-API-07-17": [
+     "A02"
+    ],
+    "AC-SEC-API-07-18": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Configuration proof; the set-up itself is built in EPIC-API-08."
+  },
+  {
+   "id": "US-API07-010",
+   "name": "API keys are stored as hashes and compared in constant time",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-029.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want keys stored only as SHA-256 hashes and compared without a timing difference so that a database leak does not give away working keys.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "A key is created or used",
+   "flow": [
+    "At creation the full key is hashed with SHA-256 and only the hash is stored; the key is shown once.",
+    "On use, the hash of the presented key is compared in constant time.",
+    "The repository, test files, images and logs are scanned and hold no key."
+   ],
+   "alt": [
+    "Wrong key differing in the first or last character: the same refusal time."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`api_keys` (hash only)"
+   ],
+   "rules": [
+    "Key creation and revoke belong to EPIC-TEN-05; this story checks the storage rule (FR-029.3).",
+    "Uses `ApiKeyHasher` (AC-SEC-PLT-07, 08)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `KeyService` and `KeyVerificationService` of EPIC-SEC-01 and EPIC-TEN-05; tests only the behaviour."
+   ],
+   "algo": [
+    "Create a key, read the database row.",
+    "Send many wrong keys that differ early and late; compare the refusal times.",
+    "Run the secrets scan."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-010-01",
+     "AC-API-07-14",
+     "Keys stored as hashes. Given an API key was created, when the database is read, then it holds only the SHA-256 hash of the full key, never the key; the key was shown once at creation."
+    ],
+    [
+     "AC-API07-010-02",
+     "AC-API-07-15",
+     "Constant-time comparison. Given a wrong key that differs from a real key in the first character and another that differs in the last, when both are sent many times, then the time to refuse shows no measurable difference."
+    ],
+    [
+     "AC-API07-010-03",
+     "AC-SEC-API-07-19",
+     "Hashes and secrets. Given the repository, test files, build images and logs, when they are scanned, then no key, secret or template is found; stored keys are hashes (AC-SEC-PLT-07, 08)."
+    ]
+   ],
+   "cls": "ApiKeyHasher (9c)",
+   "owasp": {
+    "AC-SEC-API-07-19": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Storage rule; the key life cycle is EPIC-TEN-05."
+  },
+  {
+   "id": "US-API07-011",
+   "name": "Check the deletion end to end with the Employee List and the audit log",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-027.1"
+   ],
+   "workflow": "W9 (Delete an employee's data)",
+   "wf_steps": "W9 steps 3 to 5",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API07-01",
+    "C-API07-02"
+   ],
+   "goal": "As a Tenant Admin I want to see that a deleted employee is no longer recognised and that the deletion shows in the audit log so that W9 works across screens and calls.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "A release candidate is ready for acceptance",
+   "flow": [
+    "Enrol an employee in tenant T.",
+    "Delete from the Employee List (EPIC-TEN-02) and with a key (story 001).",
+    "Verify (1:1) with the deleted face: `USER_NOT_ENROLLED`.",
+    "Identify (1:N): the employee is not returned.",
+    "Read the audit log (EPIC-TEN-07): the entry is there."
+   ],
+   "alt": [
+    "The employee is only deactivated: not a deletion; the template stays."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Reads `employees`, `admin_audit_log`"
+   ],
+   "rules": [
+    "Both ways of deleting give the same result.",
+    "(5) A deletion confirmed after the session ended is refused."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses contracts C-API07-01 and C-API07-02; Employee List (EPIC-TEN-02), Audit Log (EPIC-TEN-07), recognition (EPIC-API-02)."
+   ],
+   "algo": [
+    "Prepare employee and photos.",
+    "Delete both ways.",
+    "Run verify and identify.",
+    "Read the audit entry."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-011-01",
+     "AC-API-07-03",
+     "No recognition afterwards. Given an employee was deleted, when a verify (1:1) or identify (1:N) is made for or with that face, then verify returns `USER_NOT_ENROLLED` and identify does not return the employee."
+    ]
+   ],
+   "cls": "Privacy test set (9c)",
+   "sec_none": "End-to-end check only; the security criteria of deletion are tested in stories 001 to 004."
+  },
+  {
+   "id": "US-API07-012",
+   "name": "State what Phase 1 does not include and keep the compliance questions open",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: compliance features of FR-030.2; Q-015 (Appendix B B-13)"
+   ],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-030.2",
+    "FR-030.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want the release to show that consent, retention policy, deletion certificate, data export and event record are not in Phase 1, that no claim of compliance is made, and that ABC's answer to Q-015 is on file before the later work starts.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Release check, and the start of any later compliance planning",
+   "flow": [
+    "List the routes and console menus; none for consent, retention, certificate, export or data events.",
+    "Read the Phase 1 documents, screens and replies; none claims legal compliance or certification.",
+    "Check that no consent table is in use.",
+    "Before later planning starts, check that ABC's written answer to Q-015 is on file."
+   ],
+   "alt": [
+    "ABC's answer to Q-015 is missing: planning of FR-030.2 does not start."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}Nothing of FR-030.2 is built in Phase 1.",
+    "{blue}No document claims compliance, certification or an independent test (HLD 11)."
+   ],
+   "vals": [],
+   "integ": [
+    "`libs/dpdp` is planned and not built: INTERNAL-TBD-Future; assumed interface: `consent_records` and `deletion_records` of Annex C; trigger: Q-015 and legal review (OI-003)."
+   ],
+   "algo": [
+    "Compare the route list with the written list.",
+    "Search documents and replies for compliance claims.",
+    "Inspect the database for consent tables.",
+    "File the Q-015 answer."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-012-01",
+     "AC-API-07-17",
+     "Later features are not in Phase 1. Given the Phase 1 release, when the route list and the console are checked, then there is no route or screen for consent recording, retention policy per tenant, deletion certificate, data-access export or a record of data events."
+    ],
+    [
+     "AC-API07-012-02",
+     "AC-API-07-18",
+     "{blue}Phase and scope agreed before work starts. Given the compliance work is to be planned, when planning starts, then ABC's written answer to Q-015 (phase, scope, legal review) is on file."
+    ],
+    [
+     "AC-API07-012-03",
+     "AC-SEC-API-07-22",
+     "{blue}No compliance claim. Given any document, screen or reply of Phase 1, when it is read, then it makes no claim of legal compliance or certification."
+    ],
+    [
+     "AC-API07-012-04",
+     "AC-SEC-API-07-23",
+     "{blue}Consent data does not exist yet. Given the Phase 1 database, when it is inspected, then no consent table is in use; when consent arrives in a later phase, its security criteria are written then."
+    ]
+   ],
+   "cls": "DPDP roadmap library (planned, not built)",
+   "owasp": {
+    "AC-SEC-API-07-22": [
+     "A09"
+    ],
+    "AC-SEC-API-07-23": [
+     "A02"
+    ]
+   }
+  },
+  {
+   "id": "US-API07-013",
+   "name": "Privacy demonstration pack for ABC",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": null,
+   "frd": [
+    "FR-030.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want one demonstration that shows deletion, memory-only handling and template-only storage working so that ABC can see what data protection Phase 1 provides.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "ABC asks what data protection is in place",
+   "flow": [
+    "Run the deletion checks of stories 001 to 004 and 011.",
+    "Run the memory-only proofs of stories 005 and 006.",
+    "Run the template-only proofs of stories 007 to 010.",
+    "Hand the reports to ABC."
+   ],
+   "alt": [
+    "A proof fails: the pack is not handed over until it is fixed."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The pack is a set of tests; it carries no build hours."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the privacy test set under `backend/tests/security` and `backend/tests/api`."
+   ],
+   "algo": [
+    "Collect the reports of the named stories.",
+    "Present them against FR-030.1."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API07-013-01",
+     "AC-API-07-16",
+     "What Phase 1 already provides. Given the Phase 1 release, when ABC asks what data protection is in place, then deletion (AC-API-07-01 to 04), memory-only handling (AC-API-07-07 to 09) and template-only storage (AC-API-07-10 to 15) are demonstrated."
+    ]
+   ],
+   "cls": "Privacy test set (9c)",
+   "sec_none": "Test pack; the security criteria are tested in the stories that build them.",
+   "test_pack": true
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+// @file     Jenkinsfile
+// @module   Configuration and delivery
+// @description
+//   The release pipeline. Every gate of the security baseline runs here in a fixed order; a failed stage
+//   stops the release (no stage may ignore a failure).
+//   In plain words: one pipeline that checks structure, rules, secrets, dependencies, locks, tests, the
+//   security suite, logs, the parts list and the image, and builds the release image only when all pass.
+// @lld      EPIC-SEC-01 (section 6.5, pipeline order)
+// @status   built
+// @story    US-SEC01-023, US-SEC01-024, US-SEC01-028
+// @subtask  ST-SEC01-023-BE-05
+// @owasp    A06 AC-SEC-PLT-31, A08 AC-SEC-PLT-34, A08 AC-SEC-PLT-43
+//
+// Secrets are never written here: the registry login is read from the secret service by its name only.
+// `make check` runs the same gate scripts on a laptop.
+
+pipeline {
+    agent { label 'isolated-ephemeral' }
+
+    options {
+        timestamps()
+        timeout(time: 60, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+
+    parameters {
+        string(name: 'RELEASE', defaultValue: 'dev', description: 'Release name; the component list is kept per release')
+    }
+
+    environment {
+        PYTHON = 'python'
+        IMAGE = "fdapi-backend:${params.RELEASE}"
+    }
+
+    stages {
+        stage('Structure check') {
+            steps {
+                sh '$PYTHON backend/scripts/check_structure.py backend'
+            }
+        }
+
+        stage('Static rules') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_static_rules.py backend'
+            }
+        }
+
+        stage('Secrets scan') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_secrets_scan.py .'
+            }
+        }
+
+        stage('Dependency audit') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_dependency_audit.py'
+            }
+        }
+
+        stage('Lock files') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_lock_files.py .'
+            }
+        }
+
+        stage('Locked install') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_locked_install.py .'
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                sh 'mkdir -p test-results/pytest'
+                dir('backend') {
+                    sh '$PYTHON -m pytest -m "not security" -rA > ../test-results/pytest/report.txt'
+                }
+            }
+        }
+
+        stage('Security suite') {
+            steps {
+                sh 'mkdir -p test-results/security'
+                dir('backend') {
+                    sh '$PYTHON -m pytest -m security -rA > ../test-results/security/report.txt'
+                }
+                sh '$PYTHON backend/scripts/run_security_suite.py'
+            }
+        }
+
+        stage('Log scan') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_log_scan.py test-results'
+            }
+        }
+
+        stage('SBOM') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_sbom.py "$RELEASE"'
+                sh 'test -d "build/sbom/$RELEASE"'
+            }
+        }
+
+        stage('Image scan') {
+            steps {
+                sh 'trivy fs --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed backend'
+            }
+        }
+
+        stage('Image build') {
+            steps {
+                sh 'mkdir -p build'
+                sh 'docker build --label "fdapi.pipeline.build-id=$BUILD_TAG" --label "fdapi.reviewed-commit=$GIT_COMMIT" -t "$IMAGE" backend'
+                sh 'docker image inspect "$IMAGE" --format "{{json .Config.Labels}}" > build/image-labels.json'
+                sh '$PYTHON backend/scripts/gate_image_provenance.py build/image-labels.json'
+                sh 'trivy image --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed "$IMAGE"'
+            }
+        }
+
+        stage('Pipeline settings') {
+            steps {
+                sh '$PYTHON backend/scripts/gate_pipeline_settings.py ../docs/modules/SEC/evidence/pipeline-settings.json'
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'test-results/**, build/sbom/**', allowEmptyArchive: true
+        }
+    }
+}

@@ -1,0 +1,1655 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-API-03-Live-Person-Check-v0.1",
+    "title": "User Stories · EPIC-API-03 Live-person check",
+    "subtitle": "FaceDetectAPI (FDAPI) · Phase 1 · API-only epic (no screens) · M005 Live-Person (Anti-Spoofing) Checks · Draft v0.1 · 5 Dec 2026 · HTML first",
+    "colour_note": "Colours: black text is stated in the FRD, the HLD or a workflow, or agreed by ABC. Blue text is Suggested by Deepmindz - ABC to confirm.",
+    "epic_id": "EPIC-API-03",
+    "module": "M005 Live-Person (Anti-Spoofing) Checks"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance (API-only epic: no front-end hours)",
+    "screens": 1,
+    "fe_hours_per_screen": 0.0,
+    "be_hours_per_screen": 128.0,
+    "reference": [
+      [
+        "Workbook allowance (current estimate)",
+        "0",
+        "128",
+        "128.0 h"
+      ]
+    ],
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "observation": "The workbook gives this API-only epic 128 h (back end only) for 16 stories, 29 points (4.4 h per point). This epic carries real model work that no other epic holds: two live-person models, five ordered decision rules with settings, a single-photo tier, an infrared hook, a single-use challenge with a fail-closed cache path, and 19 security criteria. The shared guards, limits and log writer come from EPIC-SEC-01, so the wiring stories are small. The allowance looks tight for the decision rules and their calibration on ABC's pictures (US-API03-002, US-API03-003, US-API03-015); the calibration runs are not build work and sit in the Testing line. The epic itself says the estimate prices 72 build hours and 52 test hours for all baseline controls and may be exceeded (gap G-1). Please review with the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths and replies follow Annex D (D.1 to D.5, `/v1` device API). The standalone path is `/v1/faces/liveness` (Annex D and FR-020.1); HLD 5.5 says `/v1/liveness` and is to be corrected (Appendix B item 3). Where Annex D and the generated OpenAPI file differ, the OpenAPI file wins. The challenge call is in Annex D D.3 and HLD 12.2 but not in the FRD endpoint list (FR-031.1; Appendix B item 2), so it is shown in blue.",
+  "screens": {},
+  "contracts": [
+    {
+      "id": "C-API03-01",
+      "method": "POST",
+      "path": "/v1/faces/liveness",
+      "purpose": "Live-person check alone: no search, no match, no enrolled employee needed",
+      "owner": "US-API03-001",
+      "request": [
+        [
+          "X-API-Key",
+          "header, `key_id.secret`",
+          "yes",
+          "Tenant and scope come from the key only"
+        ],
+        [
+          "X-Request-Id",
+          "header, text",
+          "no",
+          "Echoed in the reply; made by the server when missing"
+        ],
+        [
+          "Content-Encoding",
+          "header, `gzip`",
+          "no",
+          "Request up to 50 MB compressed"
+        ],
+        [
+          "frames",
+          "list of base64 images",
+          "frames or image",
+          "Burst of 2 to 5 photos about 300 ms apart (3 recommended): Tier 2; JPEG, PNG or WebP; 12 MB each; fewer than 2 or more than 5: 400 naming the field"
+        ],
+        [
+          "image",
+          "base64 image",
+          "frames or image",
+          "One photo: Tier 1, the weaker check. Suggested: Both sent: frames wins; exactly one frame is refused (suggested, Appendix B item 4)"
+        ],
+        [
+          "ir_image",
+          "base64 image",
+          "no",
+          "Adds the infrared tier (Tier 3). Suggested: Ignored with a message when the feature is off for the tenant (Appendix B item 7)"
+        ],
+        [
+          "challenge_id",
+          "text",
+          "no",
+          "Single use, lives 45 seconds. Suggested: Suggested: required for the burst tier, optional for a single photo (Appendix B item 2)"
+        ]
+      ],
+      "response": "200 `{request_id, outcome, data:{is_live, tier, score, reason, signals}, error:null}`; the reply always states the tier that ran. The pass reasons are LIVE_MULTI_FRAME_VERIFIED, LIVE_CHALLENGE_FLOW_VERIFIED and LIVE_PASSIVE_VERIFIED. Suggested: Whether a non-live result is HTTP 200 (a completed check) or 422 (a refused check) for this call is open (Appendix B, note on the reply); Suggested: full signals go to administrator-scope keys and the log, device keys get the verdict, tier, score band and reason code (Appendix B item 8). Headers X-Request-Id, X-RateLimit-Limit, X-RateLimit-Remaining. The reply holds no employee ID, similarity or candidate.",
+      "errors": [
+        [
+          "400 BAD_REQUEST",
+          "A field is missing or wrong (frames outside 2 to 5, image, ir_image, challenge_id); the field is named"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Key missing, unknown or revoked, or only a console cookie is sent"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The key's scope does not allow this call, or Suggested: the standalone check is switched off for the tenant (FR-003.3, blue)"
+        ],
+        [
+          "413 PAYLOAD_TOO_LARGE",
+          "An image is over 12 MB or the request over 50 MB compressed"
+        ],
+        [
+          "422 rejected, burst",
+          "STATIC_REPLAY_DETECTED, SPOOF_DETECTED_MULTI_FRAME_PAD, PLANAR_MOTION_SPOOF_DETECTED, BORDERLINE_LOW_MOTION_SPOOF, SCREEN_GLARE_SPOOF_SUSPECTED"
+        ],
+        [
+          "422 rejected, single photo",
+          "SPOOF_DETECTED_PASSIVE_PAD"
+        ],
+        [
+          "422 rejected, infrared",
+          "IR_NO_LIVE_FACE, IR_FLAT_SURFACE_SPOOF"
+        ],
+        [
+          "422 rejected, challenge or image",
+          "INVALID_OR_REPLAYED_CHALLENGE, INVALID_IMAGE"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Over 600 requests a minute (default) with Retry-After"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "A dependency is down, for example the cache for the burst tier (fails closed)"
+        ]
+      ],
+      "notes": "Order of work (HLD 12.4): key, tenant, limit, size; decode; presence gate; live-person; the call stops after the live-person decision and no template is computed."
+    },
+    {
+      "id": "C-API03-02",
+      "method": "POST",
+      "path": "/v1/sessions/challenge",
+      "purpose": "{blue}Issue a single-use challenge that lives 45 seconds",
+      "owner": "US-API03-006",
+      "request": [
+        [
+          "X-API-Key",
+          "header, `key_id.secret`",
+          "yes",
+          "Tenant and scope come from the key only; the challenge belongs to that tenant's key"
+        ],
+        [
+          "X-Request-Id",
+          "header, text",
+          "no",
+          "Echoed in the reply"
+        ],
+        [
+          "(body)",
+          "none",
+          "-",
+          "Annex D lists no request field"
+        ]
+      ],
+      "response": "200 `{request_id, outcome, data:{challenge_id, expires_at, flash_sequence (optional)}, error:null}`. The challenge is kept in the cache for 45 seconds, read and deleted in one step so it works once. Suggested: The path is stated in Annex D D.3 and HLD 12.2 but is not in FR-031.1.",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "Key missing, unknown or revoked, or only a console cookie is sent"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The key's scope does not allow this call"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Challenge requests count against the same per-minute limit as every call"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "The cache is down; no challenge is issued (fail closed)"
+        ]
+      ],
+      "notes": "Use of the challenge: a later call that sends the challenge_id consumes it; a second use, a use after 45 seconds or a use by a key of another tenant gives INVALID_OR_REPLAYED_CHALLENGE."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-API03-001",
+      "name": "Integrator developer asks only whether a real person is in front of the camera",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-01 (EPIC-API-04 presence gate)",
+        "TBD-API03-02 (EPIC-PLT-02 tenant switches, FR-003.3 blue)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-020.1",
+        "FR-020.2",
+        "FR-020.3"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "no workflow of its own; follows the live-person step of W6 step 6 and W7 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-API03-01"
+      ],
+      "uses": [],
+      "goal": "As an integrator developer, I want to call POST /v1/faces/liveness and get a verdict on whether a live person is present, without searching or matching anyone, so that a kiosk can check presence without enrolling people.",
+      "actor": "Integrator developer",
+      "trigger": "The application has burst, single-photo or infrared input and needs a live-person verdict only.",
+      "flow": [
+        "The caller sends the key and the photos (frames, image, or image plus ir_image).",
+        "The route checks the request and the tenant switch for the standalone check.",
+        "The pipeline runs the presence gate, then only the live-person check; it stops after the live-person decision.",
+        "The reply is HTTP 200 with is_live, the tier, the score, the reason code and the signals (as limited by key scope).",
+        "The reply holds no employee ID, no similarity and no candidate, and nothing is searched, matched or stored."
+      ],
+      "alt": [
+        "The person need not be enrolled.",
+        "{blue}The standalone check is switched off for the tenant: refused with FORBIDDEN and nothing is run (set in EPIC-PLT-02).",
+        "A single photo takes about 32 ms on the reference CPU server (POC figure, to be validated on ABC's site).",
+        "A call for an unknown person and for an enrolled person look the same.",
+        "{blue}Whether the presence gate applies to the standalone call is an open decision (Appendix B item 5)."
+      ],
+      "states": "Call: Received -> Checked -> Live-person decided -> Answered (live, not live, or refused).",
+      "fields": [
+        [
+          "frames / image / ir_image",
+          "base64 images",
+          "Request"
+        ],
+        [
+          "challenge_id",
+          "text",
+          "Request"
+        ],
+        [
+          "is_live",
+          "yes/no",
+          "Live-person decision"
+        ],
+        [
+          "tier",
+          "single photo, burst, infrared added",
+          "Decision"
+        ],
+        [
+          "score, reason, signals",
+          "number, code, object",
+          "Decision, limited by key scope"
+        ]
+      ],
+      "entities": [
+        "No table is written except the check log (US-API03-008)"
+      ],
+      "rules": [
+        "Every call is a POST; the key travels in the X-API-Key header and never in the address; photos are in the body and are not logged. The routes take no identifier in the path.",
+        "The reply states the tier that ran: single photo (weaker), burst or infrared added.",
+        "No face is searched, matched or stored.",
+        "{blue}Device keys get the verdict, tier, score band and reason code; the full signals go to administrator-scope keys and the log, so that an attacker cannot tune a spoof (Appendix B item 8).",
+        "{blue}Whether a standalone call counts against the monthly allowance is open (Q-014; suggested: it counts as a check)."
+      ],
+      "vals": [
+        [
+          "frames",
+          "2 to 5 base64 images",
+          "400 naming frames"
+        ],
+        [
+          "image",
+          "base64 image; JPEG, PNG or WebP; 12 MB",
+          "400, INVALID_IMAGE or 413"
+        ],
+        [
+          "ir_image",
+          "base64 image",
+          "400 naming ir_image"
+        ],
+        [
+          "challenge_id",
+          "text",
+          "400 naming challenge_id"
+        ]
+      ],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Presence gate (EPIC-API-04) [INTERNAL-TBD-Future TBD-API03-01]: assumed port in `libs/presence_gate` that takes decoded photos and returns a verdict and a reason code; resolves when EPIC-API-04 reaches its LLD",
+        "Tenant feature switches (EPIC-PLT-02) [INTERNAL-TBD-Future TBD-API03-02]: assumed `libs/tenants` features read by `libs/policy`; resolves when FR-003.3 (blue) is confirmed by ABC",
+        "Request validation: uses `liveness_request_schema` and AC-SEC-PLT-12 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Validate the request and take the tenant from the key.",
+        "Read the tenant switch for the standalone check; refuse with FORBIDDEN when it is off.",
+        "Decode the photos and run the presence gate.",
+        "Run the live-person service for the tier chosen by the input (US-API03-002, 004, 005).",
+        "Build the reply with the presenter: verdict, tier, score, reason, signals by key scope; no employee data."
+      ],
+      "errors": [
+        [
+          "ForbiddenException",
+          "The standalone check is off for the tenant or the scope is wrong",
+          "403 FORBIDDEN, nothing run"
+        ],
+        [
+          "SpoofRejectedException",
+          "The decision rules refuse",
+          "The code with message and hint (US-API03-003)"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API03-001-01",
+          "AC-API-03-15",
+          "Given a valid key and burst, single-photo or infrared input, when the caller posts to /v1/faces/liveness, then only the live-person check runs and the reply is HTTP 200 with the verdict."
+        ],
+        [
+          "AC-US-API03-001-02",
+          "AC-API-03-16",
+          "Given a standalone check, when the reply is read, then it holds is_live, the tier, the score, the reason code and the signals, and it carries no employee ID, no similarity and no candidate; no face is searched, matched or stored, and the person need not be enrolled."
+        ],
+        [
+          "AC-US-API03-001-03",
+          "AC-API-03-17",
+          "Given a single photo on the reference CPU server, when the standalone check is timed, then it takes about 32 ms (measured in the POC; target, to be validated on ABC's site)."
+        ],
+        [
+          "{blue}AC-US-API03-001-04",
+          "AC-API-03-18",
+          "{blue}Given the standalone check is switched off for a tenant, when /v1/faces/liveness is called, then it is refused with FORBIDDEN and nothing is run; the tenant switch is set in EPIC-PLT-02."
+        ],
+        [
+          "AC-US-API03-001-05",
+          "AC-SEC-API-03-16",
+          "Given the standalone call, when anyone uses it to probe the system, then the reply cannot be used to find out who is enrolled: it holds no employee ID, similarity or candidate, and a call for an unknown person and for an enrolled person look the same."
+        ]
+      ],
+      "cls": "`liveness_router.py`, liveness request and reply schemas, reply presenter (apps/recognition_api); `check_pipeline_service.py` (stops after step 11)",
+      "size": "High",
+      "owasp": {
+        "AC-SEC-API-03-16": [
+          "A01",
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-API03-002",
+      "name": "Integrator developer sends a burst of photos and gets the burst check by default",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-01 (EPIC-API-04 presence gate)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-017.1",
+        "FR-017.2",
+        "FR-017.3",
+        "FR-018.2"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 6; W7 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As an integrator developer, I want 2 to 5 photos about 300 ms apart to be checked by two live-person models and for identical frames, small movement and glare, and this burst check to be the default for verify and identify, so that a held-up photo or screen is caught.",
+      "actor": "Integrator developer",
+      "trigger": "A request reaches a live-person check (verify, identify, enrol or liveness) with a frames list.",
+      "flow": [
+        "The pipeline reads the frames list and refuses fewer than 2 or more than 5 photos with 400.",
+        "Two live-person models score each photo; the majority of photos decides appearance.",
+        "The photos are compared for identical frames, small movement, flat rigid motion and screen glare or moire.",
+        "The decision rules (US-API03-003) give one result with one reason code.",
+        "A pass is reported with the tier (burst), the score and LIVE_MULTI_FRAME_VERIFIED, or LIVE_CHALLENGE_FLOW_VERIFIED when a valid challenge was used."
+      ],
+      "alt": [
+        "A verify or identify request with frames runs the burst check without any extra setting.",
+        "ABC's terminal is planned to send 3 photos per check (assumed); the speed targets are those of EPIC-API-02 and the number stays open until Q-001 and Q-002 are answered.",
+        "{blue}The server cannot check the 300 ms spacing because Annex D has no capture time per frame; it checks frame count and frame difference only (Appendix B item 9).",
+        "The screen-colour flash is measured and returned but is not yet part of the pass or fail decision (HLD 12.2)."
+      ],
+      "states": "Burst: Received -> Scored per photo -> Movement and glare checked -> Decided (live or spoof).",
+      "fields": [],
+      "entities": [
+        "No table is written by this story"
+      ],
+      "rules": [
+        "Burst is Tier 2, the recommended and default tier for verify and identify.",
+        "All thresholds are POC defaults held as settings and calibrated on ABC's pictures before go-live (HLD 12.3); nothing is a promise until measured (Annex E).",
+        "No template is computed for a spoof.",
+        "Live-person models run inside the bounded model pool; they are checked by checksum at start (US-API03-013)."
+      ],
+      "vals": [
+        [
+          "frames",
+          "2 to 5 photos about 300 ms apart",
+          "400 naming frames when fewer than 2 or more than 5"
+        ]
+      ],
+      "integ": [
+        "Live-person models behind `libs/ml_runtime` [INTERNAL-CONFIRMED]: two models (MiniFASNetV2 and V1SE); licence review is open (HLD risk 2)",
+        "Presence gate (EPIC-API-04) [INTERNAL-TBD-Future TBD-API03-01]: assumed port in `libs/presence_gate` that takes decoded photos and returns a verdict and a reason code; resolves when EPIC-API-04 reaches its LLD",
+        "Verify, identify and enrol (EPIC-API-02, EPIC-API-01) [INTERNAL-CONFIRMED]: call this check"
+      ],
+      "algo": [
+        "Check the frame count against 2 to 5.",
+        "Score each photo with both models and take the majority.",
+        "Compute the largest pixel change inside the face, the rigidity and speed of the face flow, the landmark movement and the glare.",
+        "Pass the figures to the decision rules (US-API03-003).",
+        "Return tier, score and reason; keep the signals for the log."
+      ],
+      "errors": [
+        [
+          "BadRequest",
+          "Frames outside 2 to 5",
+          "400 naming frames"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API03-002-01",
+          "AC-API-03-01",
+          "Given a request with 2 to 5 photos taken about 300 ms apart, when it reaches a live-person check (verify, identify, enrol or liveness), then the burst check (Tier 2) runs: two live-person models score each photo, and the photos are checked for identical frames, small movement and screen glare or moire; a frames list of fewer than 2 or more than 5 is refused with 400."
+        ],
+        [
+          "AC-US-API03-002-02",
+          "AC-API-03-03",
+          "Given a verify or identify request that carries frames, when it is processed, then the burst check runs by default without any extra setting."
+        ],
+        [
+          "AC-US-API03-002-03",
+          "AC-API-03-04",
+          "Given ABC's terminal sends 3 photos per check (assumed), when a check is made, then it is processed within the speed targets of EPIC-API-02; the number of photos per check stays open until Q-001 and Q-002 are answered."
+        ],
+        [
+          "AC-US-API03-002-04",
+          "AC-API-03-07",
+          "Given a burst that passes, when the reply is made, then it states the tier (burst), the score and the reason LIVE_MULTI_FRAME_VERIFIED, or LIVE_CHALLENGE_FLOW_VERIFIED when a valid challenge was used."
+        ]
+      ],
+      "cls": "`burst_liveness_service.py` (libs/liveness/services)",
+      "size": "High",
+      "platform": true,
+      "sec_none": "the check works on photos already accepted by the route; the access, input and secrecy criteria are in US-API03-009, 010 and 012",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-003",
+      "name": "Integrator developer gets one clear reason code for every spoof",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-04 (EPIC-API-05 reason-code list and the pass codes)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-017.1",
+        "FR-017.4"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 steps 6, 11, 15; W7 steps 4, 8, 11",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As an integrator developer, I want the burst decision rules to be applied in order and each spoof to be refused with its own reason code, so that the terminal can tell the person what to do and the log shows what was tried.",
+      "actor": "Integrator developer",
+      "trigger": "A burst has been scored and the decision rules run.",
+      "flow": [
+        "Rule 1: frozen or duplicated frames (largest pixel change inside the face below 0.45): STATIC_REPLAY_DETECTED.",
+        "Rule 2: appearance (mean real score below 0.58, or any photo below 0.42, or fewer than half the photos real): SPOOF_DETECTED_MULTI_FRAME_PAD.",
+        "Rule 3: flat rigid motion (rigidity 0.88 or more, face flow speed 1.2 or more, mean score below 0.85): PLANAR_MOTION_SPOOF_DETECTED.",
+        "Rule 4: borderline score 0.58 to 0.78 with almost no landmark movement (below 0.0022) and glare above 0.08: BORDERLINE_LOW_MOTION_SPOOF.",
+        "Rule 5: screen glare (mean score below 0.72 and glare above 0.14): SCREEN_GLARE_SPOOF_SUSPECTED. Rule 6: none of these: live."
+      ],
+      "alt": [
+        "The first rule that fires decides.",
+        "The reply of a refused call is HTTP 422 rejected with the code, a message and a hint; no template is computed and the attempt is logged.",
+        "BORDERLINE_LOW_MOTION_SPOOF asks for a retry, not a block.",
+        "PLANAR_MOTION_SPOOF_DETECTED and BORDERLINE_LOW_MOTION_SPOOF are in the HLD and Annex D but not named in FR-017.4 (Appendix B item 1).",
+        "{blue}A 3D mask is in scope only if ABC asks (Q-SEC-01)."
+      ],
+      "states": "Decision: Figures known -> Rule 1 ... Rule 5 (first that fires) -> Spoof with code, or Live.",
+      "fields": [],
+      "entities": [
+        "No table; settings (thresholds) in configuration"
+      ],
+      "rules": [
+        "All values are POC defaults held as settings, changed by configuration and never by a caller (AC-SEC-PLT-29).",
+        "Targets: APCER below 2 to 5 percent on the burst check and BPCER below 2 percent, validated on ABC's pictures (Annex E E.5).",
+        "{blue}The reply to the person carries the reason code, a short message and a hint, and no threshold value, model name or internal score limit; the detailed signals go to the log and administrator-scope keys (Appendix B item 8)."
+      ],
+      "vals": [],
+      "integ": [
+        "Decision-rule settings: uses config (AC-SEC-PLT-29, EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Reason-code list (EPIC-API-05) [INTERNAL-TBD-Future TBD-API03-04]: assumed list of Annex D D.5 plus the HLD pass codes"
+      ],
+      "algo": [
+        "Take the figures of the burst.",
+        "Test rule 1 to 5 in order; stop at the first that fires.",
+        "If none fires, return live with the pass code.",
+        "Build the refusal with code, message and hint; keep the figures for the log only."
+      ],
+      "errors": [
+        [
+          "SpoofRejectedException",
+          "A rule fires",
+          "422 rejected with the code, message and hint"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API03-003-01",
+          "AC-API-03-02",
+          "Given a burst, when the decision is made, then the rules of HLD 12.2 are applied in order and the first rule that fires decides: frozen frames, then appearance, then flat rigid motion, then borderline score with little movement, then screen glare; otherwise the burst is live. Each outcome has one reason code."
+        ],
+        [
+          "AC-US-API03-003-02",
+          "AC-API-03-05",
+          "Given a burst that is a spoof, when it is refused, then the reply is HTTP 422 rejected with SPOOF_DETECTED_MULTI_FRAME_PAD (appearance), STATIC_REPLAY_DETECTED (frozen or duplicated frames) or SCREEN_GLARE_SPOOF_SUSPECTED (glare), a message and a hint; no template is computed and the attempt is logged."
+        ],
+        [
+          "AC-US-API03-003-03",
+          "AC-API-03-06",
+          "Given a burst of a flat object moved by hand, or a borderline burst with almost no movement, when it is refused, then the code is PLANAR_MOTION_SPOOF_DETECTED or BORDERLINE_LOW_MOTION_SPOOF (HLD 12.2 rules 3 and 4; not named in FR-017.4, see Appendix B)."
+        ],
+        [
+          "{blue}AC-US-API03-003-04",
+          "AC-SEC-API-03-17",
+          "{blue}Given a spoof is refused, when the reply and the message to the person are read, then they carry the reason code, a short message and a hint, and no threshold value, model name or internal score limit; the detailed signals go to the log and, as the design decides, to administrator-scope keys (Appendix B)."
+        ]
+      ],
+      "cls": "`burst_liveness_service.py` rules and decision-rule settings (libs/liveness/policies)",
+      "size": "High",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-17": [
+          "A05",
+          "A02"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-004",
+      "name": "Integrator developer can still use a single photo when the terminal cannot send a burst",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-018.1",
+        "FR-018.2",
+        "FR-018.3"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 6; W7 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As an integrator developer, I want a request with one image to get the single-photo check, marked as the weaker tier, so that older terminals still take part.",
+      "actor": "Integrator developer",
+      "trigger": "A request carries a single image and no frames.",
+      "flow": [
+        "The pipeline sees an image and no frames and chooses Tier 1.",
+        "Two models score the one photo; a real score of 0.58 or more passes with LIVE_PASSIVE_VERIFIED.",
+        "A lower score is refused with SPOOF_DETECTED_PASSIVE_PAD.",
+        "Every live-person reply states which check was used; a single photo is marked as the weaker tier."
+      ],
+      "alt": [
+        "{blue}A digital HR photo submitted at enrolment may be judged a print or screen (EPIC-API-01, Appendix B item 12).",
+        "Redis down: only the single-photo tier is possible, and only where the tenant policy allows (US-API03-007)."
+      ],
+      "states": "Single photo: Received -> Scored -> Live or Spoof.",
+      "fields": [],
+      "entities": [
+        "No table is written by this story"
+      ],
+      "rules": [
+        "Single photo takes about 32 ms on the reference CPU server (FR-020.3).",
+        "The reply always states the tier."
+      ],
+      "vals": [],
+      "integ": [
+        "Live-person models behind `libs/ml_runtime` [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Decode the image.",
+        "Score with both models.",
+        "Compare with 0.58.",
+        "Return the tier, the score and the reason."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-004-01",
+          "AC-API-03-09",
+          "Given a request that carries a single image and no frames, when it is processed, then the single-image passive live-person check (Tier 1) runs."
+        ],
+        [
+          "AC-US-API03-004-02",
+          "AC-API-03-10",
+          "Given any live-person result, when the reply is read, then it states which check was used (single photo or burst, with the tier); a single-photo result is marked as the weaker tier."
+        ],
+        [
+          "AC-US-API03-004-03",
+          "AC-API-03-11",
+          "Given a single photo that is a print or screen, when it is refused, then the code is SPOOF_DETECTED_PASSIVE_PAD (real score below 0.58); a live photo returns LIVE_PASSIVE_VERIFIED."
+        ]
+      ],
+      "cls": "`single_photo_liveness_service.py` (libs/liveness/services)",
+      "size": "Medium",
+      "platform": true,
+      "sec_none": "the check works on an image already accepted by the route; the input and access criteria are in US-API03-009 and 010",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-005",
+      "name": "Integrator developer can add an infrared image where the device has one",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-02 (EPIC-PLT-02 tenant switches, FR-003.3 blue)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-019.1",
+        "FR-019.2",
+        "FR-019.3"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 6; W7 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As an integrator developer, I want an optional ir_image to add an infrared check, so that a printed face or a flat surface is refused by a camera that can see it.",
+      "actor": "Integrator developer",
+      "trigger": "A request carries an ir_image together with the normal photo(s).",
+      "flow": [
+        "The pipeline accepts ir_image with the same call and adds the infrared tier (Tier 3).",
+        "It checks contrast (at least 14) and mean brightness (20 to 245).",
+        "A capture with no live face or a flat surface is refused with IR_NO_LIVE_FACE or IR_FLAT_SURFACE_SPOOF.",
+        "A failed infrared check overrides a pass of the other checks."
+      ],
+      "alt": [
+        "{blue}The tenant has not switched the infrared feature on: the image is not used and the reply says so; refusing the call instead is an open point (Appendix B item 7).",
+        "ABC is assumed to have no infrared device (Q-002): the tier is tested with sample infrared data.",
+        "The use depends on ABC's device."
+      ],
+      "states": "Infrared: Received -> Checked -> Pass (no change) or Refused (override).",
+      "fields": [],
+      "entities": [
+        "No table is written by this story"
+      ],
+      "rules": [
+        "The infrared feature is switched on per tenant (FR-003.3, blue).",
+        "The infrared rule is a POC default held as a setting."
+      ],
+      "vals": [],
+      "integ": [
+        "Optional infrared camera on ABC's terminal (INT-L) [INTERNAL-CONFIRMED]: the hook is confirmed, ABC's device is not (Q-002)",
+        "Tenant feature switches (EPIC-PLT-02) [INTERNAL-TBD-Future TBD-API03-02]: assumed `libs/tenants` features read by `libs/policy`; resolves when FR-003.3 (blue) is confirmed by ABC"
+      ],
+      "algo": [
+        "Read the tenant switch for infrared.",
+        "If off, ignore the image and note it in the reply.",
+        "Measure contrast and mean brightness.",
+        "Refuse with the infrared code or pass; combine with the other tiers so a fail overrides."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-005-01",
+          "AC-API-03-12",
+          "Given a request with an ir_image together with the normal photo(s), when it is sent to the same call, then it is accepted and the infrared tier (Tier 3) is added to the check."
+        ],
+        [
+          "AC-US-API03-005-02",
+          "AC-API-03-13",
+          "Given an infrared image that shows no live face, or a flat surface (contrast below 14, or brightness outside 20 to 245), when the check runs, then the capture is refused with IR_NO_LIVE_FACE or IR_FLAT_SURFACE_SPOOF, and a failed infrared check overrides a pass of the other checks."
+        ],
+        [
+          "{blue}AC-US-API03-005-03",
+          "AC-API-03-14",
+          "{blue}Given a tenant that has not switched the infrared feature on, when a request carries an ir_image, then the image is not used and the reply says so (the alternative of refusing the call is an open point)."
+        ]
+      ],
+      "cls": "`infrared_hook_service.py` (libs/liveness/services)",
+      "size": "Medium",
+      "platform": true,
+      "sec_none": "the check works on an image already accepted by the route; the input and access criteria are in US-API03-009 and 010",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-006",
+      "name": "Integrator developer asks for a single-use challenge before a capture",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-017.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 2; W7 step 2",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-API03-02"
+      ],
+      "uses": [],
+      "goal": "As an integrator developer, I want POST /v1/sessions/challenge to give me a challenge that works once and lives 45 seconds, so that a recorded burst cannot be sent again.",
+      "actor": "Integrator developer",
+      "trigger": "The terminal is about to capture a burst and asks for a challenge.",
+      "flow": [
+        "The caller sends the call with its key and no body.",
+        "The challenge service creates a challenge_id for that key's tenant and stores it in the cache for 45 seconds.",
+        "The reply holds challenge_id, expires_at and optionally a flash_sequence.",
+        "A later call that sends the challenge_id consumes it in one read-and-delete step.",
+        "A second use, a use after 45 seconds, or a use by a key of another tenant is refused with INVALID_OR_REPLAYED_CHALLENGE."
+      ],
+      "alt": [
+        "Two calls with the same challenge at the same moment: exactly one can use it.",
+        "A flood of challenge requests counts against the key's per-minute limit and is refused with 429; stored challenges are removed after 45 seconds so the store does not grow without limit.",
+        "The cache is down: no challenge is issued (US-API03-007).",
+        "{blue}The path is in Annex D but not in FR-031.1; a requirement is to be added (Appendix B item 2)."
+      ],
+      "states": "Challenge: Issued -> Consumed once, or Expired after 45 seconds.",
+      "fields": [
+        [
+          "challenge_id",
+          "text",
+          "Challenge service"
+        ],
+        [
+          "expires_at",
+          "UTC time, ISO 8601",
+          "Challenge service"
+        ],
+        [
+          "flash_sequence",
+          "optional list",
+          "Challenge service"
+        ]
+      ],
+      "entities": [
+        "No table; the challenge is kept in the cache"
+      ],
+      "rules": [
+        "Every call is a POST; the key travels in the X-API-Key header and never in the address; photos are in the body and are not logged. The routes take no identifier in the path.",
+        "A challenge lives 45 seconds and works once; its expiry is compared with a clock that a test can set (clock test).",
+        "The challenge belongs to the tenant of the key that asked for it.",
+        "{blue}Whether the challenge is required for the burst tier or optional is open; suggested: required for burst, optional for a single photo (Appendix B item 2)."
+      ],
+      "vals": [],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Challenge store: uses `libs/cache` and the single-use rule of AC-SEC-PLT-20, 23 (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Redis [INTERNAL-CONFIRMED]: HLD 5.6 and 13.4"
+      ],
+      "algo": [
+        "Validate the key and take the tenant from it.",
+        "Create a random challenge_id and a 45-second expiry.",
+        "Store it in the cache with the tenant and the expiry.",
+        "Return challenge_id and expires_at (and flash_sequence when used).",
+        "When a call consumes it, read and delete in one step and compare the tenant."
+      ],
+      "errors": [
+        [
+          "InvalidChallengeException",
+          "Challenge unknown, expired, used or of another tenant",
+          "INVALID_OR_REPLAYED_CHALLENGE (refused call)"
+        ],
+        [
+          "RateLimitedException",
+          "Flood of challenge requests",
+          "429 with Retry-After"
+        ]
+      ],
+      "ac": [
+        [
+          "{blue}AC-US-API03-006-01",
+          "AC-API-03-08",
+          "{blue}Given a terminal that has asked for a challenge with POST /v1/sessions/challenge, when the reply is read, then it holds challenge_id and expires_at (45 seconds) and optionally a flash_sequence; the challenge works once, and a second use or a use after 45 seconds is refused with INVALID_OR_REPLAYED_CHALLENGE."
+        ],
+        [
+          "AC-US-API03-006-02",
+          "AC-SEC-API-03-14",
+          "Given a recorded burst is sent again, or two calls use the same challenge at the same moment, when they are processed, then exactly one call can use the challenge; the other is refused with INVALID_OR_REPLAYED_CHALLENGE; a challenge older than 45 seconds is refused; it cannot be used by a key of another tenant."
+        ],
+        [
+          "{blue}AC-US-API03-006-03",
+          "AC-SEC-API-03-19",
+          "{blue}Given challenge requests are sent in a flood, when they exceed the key's per-minute limit, then they count against the same limit and are refused with 429; the stored challenges are removed after 45 seconds so the store does not grow without limit."
+        ]
+      ],
+      "cls": "`challenge_router.py` (apps/recognition_api/routers/liveness), challenge service (libs/liveness/services and libs/cache)",
+      "size": "Medium",
+      "owasp": {
+        "AC-SEC-API-03-14": [
+          "A04",
+          "A01"
+        ],
+        "AC-SEC-API-03-19": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-API03-007",
+      "name": "Integrator developer is never let through when the cache is down",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-05 (EPIC-TEN-06 policy flag for the weaker tier)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-017.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 4; W7 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As an integrator developer, I want a burst call whose challenge cannot be checked to be refused (the rate limit falls back to the in-process counter and limits it), so that a cache failure never opens a way past the check.",
+      "actor": "Integrator developer",
+      "trigger": "The cache (Redis) is unavailable while a burst call arrives.",
+      "flow": [
+        "The pipeline cannot read the challenge or the limit counter.",
+        "A burst call that carries a challenge is refused with SERVICE_UNAVAILABLE; it is never allowed without the challenge check.",
+        "The single-photo tier can still be used.",
+        "{blue}The single-photo downgrade is offered only if the tenant policy allows the weaker tier; the caller does not choose it, and the downgrade is logged."
+      ],
+      "alt": [
+        "An attacker may try to force the downgrade by breaking the cache: the policy decides, not the caller (Appendix B item 10).",
+        "Key lookups go to the database when the cache is down."
+      ],
+      "states": "Cache: Up -> Down (burst refused, single photo only if allowed) -> Up.",
+      "fields": [],
+      "entities": [
+        "No table"
+      ],
+      "rules": [
+        "Fail closed for the burst tier.",
+        "{blue}A downgrade is allowed only where the tenant policy says so and is logged."
+      ],
+      "vals": [],
+      "integ": [
+        "Cache and rate limit: uses AC-SEC-PLT-23 (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Tenant policy (EPIC-TEN-06) [INTERNAL-TBD-Future TBD-API03-05]: assumed flag that allows the weaker tier"
+      ],
+      "algo": [
+        "Try to read the challenge and the counter.",
+        "On failure refuse the burst call with SERVICE_UNAVAILABLE.",
+        "For a single photo read the tenant policy; allow only if the weaker tier is allowed.",
+        "Log the downgrade."
+      ],
+      "errors": [
+        [
+          "ServiceUnavailableException",
+          "Cache down for the burst tier",
+          "503 SERVICE_UNAVAILABLE, never allowed"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API03-007-01",
+          "AC-API-03-20",
+          "Given the cache (Redis) is unavailable, when a burst with a challenge is sent, then it fails closed (refused with SERVICE_UNAVAILABLE), and the single-photo tier can still be used; the call is never allowed without the challenge check."
+        ],
+        [
+          "{blue}AC-US-API03-007-02",
+          "AC-SEC-API-03-15",
+          "{blue}Given a cache failure, when the burst tier cannot check the challenge, then the burst call is refused and never allowed through; when Redis is down the rate limit falls back to the in-process counter (DR-15) and the burst is limited, not refused by that alone; the single-photo tier is offered only if the tenant policy allows the weaker tier (downgrade is not chosen by the caller)."
+        ]
+      ],
+      "cls": "Challenge service and `rate_limit_dependency.py` (fail-closed paths)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-15": [
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-008",
+      "name": "Tenant Admin sees every live-person call and repeated spoof attempts in the log",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-03 (Q-014 what counts as a check)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-020.2",
+        "FR-017.4"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 steps 11, 13; W7 steps 8, 10",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As a Tenant Admin, I want one unchangeable log entry for every live-person or challenge call and an alert when one key causes repeated spoof refusals, so that I can see who tried what.",
+      "actor": "Tenant Admin",
+      "trigger": "A live-person or challenge call ends, or one key causes repeated spoof refusals.",
+      "flow": [
+        "When the call ends the log writer records time, tenant, key prefix, group, outcome, tier, score, reason code, request ID and stage timings.",
+        "The entry holds no image or template and cannot be changed afterwards; a refusal is logged as well as a success.",
+        "{blue}When one key causes repeated spoof refusals (for example 5 in a minute) an alert goes to the named owner and the failures are visible in the tenant's log; the key is not blocked by this alone."
+      ],
+      "alt": [
+        "Whether a standalone call counts against the monthly allowance is open (Q-014).",
+        "The audit log screen (EPIC-TEN-07) shows these rows."
+      ],
+      "states": "Log entry: Written once -> never changed.",
+      "fields": [],
+      "entities": [
+        "check_log - write, append only"
+      ],
+      "rules": [
+        "One entry per call, whatever the result.",
+        "{blue}The alert threshold (5 in a minute) is a suggestion.",
+        "Time in UTC; the console shows IST."
+      ],
+      "vals": [],
+      "integ": [
+        "Check log: uses `check_log_service` (libs/audit, AC-SEC-PLT-45, 47; EPIC-TEN-07) [INTERNAL-CONFIRMED]; usage count of live-person calls [INTERNAL-TBD-Future TBD-API03-03]: Q-014",
+        "Alerts: uses AC-SEC-PLT-49 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Collect outcome, tier, score and reason while the call runs.",
+        "Write the row without any image.",
+        "Count refusals per key per minute.",
+        "Raise the alert at the threshold."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-008-01",
+          "AC-API-03-19",
+          "Given every live-person call, when it ends, then one log row with outcome, tier, score and reason code is written without images; whether a standalone call counts against the monthly allowance is an open point (Q-014)."
+        ],
+        [
+          "AC-US-API03-008-02",
+          "AC-SEC-API-03-10",
+          "Given each live-person or challenge call is made, when it ends (accepted, refused or failed), then one log entry with time, tenant, key prefix, group, outcome, reason code, request ID and stage timings is written, without any image or template, and it cannot be changed afterwards; a refusal is logged as well as a success."
+        ],
+        [
+          "{blue}AC-US-API03-008-03",
+          "AC-SEC-API-03-18",
+          "{blue}Given one key causes repeated spoof refusals (for example 5 in a minute), when the stated threshold is passed, then an alert goes to the named owner and the repeated failures are visible in the log of the tenant; the key is not blocked by this alone."
+        ]
+      ],
+      "cls": "`check_log_service.py` (libs/audit; shared), refusal counter",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-10": [
+          "A09"
+        ],
+        "AC-SEC-API-03-18": [
+          "A09"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-009",
+      "name": "Integrator developer is refused unless the key, scope and tenant are right",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-020.1",
+        "FR-017.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 4; W7 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01",
+        "C-API03-02"
+      ],
+      "goal": "As an integrator developer, I want the liveness and challenge routes to accept only a valid device key of an active tenant and to keep every challenge and result inside that tenant, so that tenants stay apart.",
+      "actor": "Integrator developer",
+      "trigger": "Any call reaches POST /v1/faces/liveness or POST /v1/sessions/challenge.",
+      "flow": [
+        "The guard finds the key by its hash and refuses a missing, unknown or revoked key with 401 and a security-log entry.",
+        "A console session cookie alone is refused.",
+        "A wrong scope is refused with 403 on the route itself.",
+        "The tenant is taken from the key; a tenant name, group or ID of another tenant in the body is ignored.",
+        "Repeated wrong keys are limited and alerted."
+      ],
+      "alt": [
+        "A key revoked just now is refused within 60 seconds and at once when the revoke call returns.",
+        "The reply never says whether a key ID exists."
+      ],
+      "states": "Call: Received -> Authenticated -> Authorised -> Tenant fixed, or Refused.",
+      "fields": [],
+      "entities": [
+        "api_key (hash only) - read",
+        "security log - write"
+      ],
+      "rules": [
+        "Tenant from the key only.",
+        "Keys are held as hashes.",
+        "Only keys are accepted on /v1 (Appendix B item 14)."
+      ],
+      "vals": [],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Security log and alerts: uses AC-SEC-PLT-39, 47, 49 (EPIC-SEC-01)",
+        "API keys (EPIC-TEN-05) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Read the key.",
+        "Refuse unknown or revoked keys with the same 401 body.",
+        "Compare scope; refuse with 403.",
+        "Set the tenant from the key.",
+        "Count failures; alert at the threshold."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-009-01",
+          "AC-SEC-API-03-01",
+          "Given a call to POST /v1/faces/liveness or /v1/sessions/challenge with no key, an unknown key, a revoked key or only a console session cookie, when it is sent, then the server answers 401 UNAUTHORIZED with the standard failure body, no image is processed, and writes a security-log entry; a key that is revoked is refused within 60 seconds and at once when the revoke call returns."
+        ],
+        [
+          "AC-US-API03-009-02",
+          "AC-SEC-API-03-02",
+          "Given a key whose scope does not allow this call (for example a key of another scope), when the call is made, then the server answers 403 FORBIDDEN, no image is processed and the refusal is logged; the check is done on the route itself, not only by the caller's software."
+        ],
+        [
+          "AC-US-API03-009-03",
+          "AC-SEC-API-03-03",
+          "Given two tenants, when a key of tenant A sends POST /v1/faces/liveness or /v1/sessions/challenge (including a tenant name, a group of tenant B or an ID that exists only in tenant B in the body), then the tenant is taken from the key only, the challenge and the result belong to that tenant's key only, and nothing of tenant B is read, changed or described in the reply."
+        ],
+        [
+          "AC-US-API03-009-04",
+          "AC-SEC-API-03-12",
+          "Given repeated calls with wrong keys or a sudden jump in refusals from one key, when the stated threshold is passed, then the calls are limited, the reply does not say whether the key ID exists, and an alert goes to the operations list."
+        ]
+      ],
+      "cls": "`api_key_dependency.py`, `tenant_dependency.py` (shared)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-01": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-API-03-02": [
+          "A01"
+        ],
+        "AC-SEC-API-03-03": [
+          "A01"
+        ],
+        "AC-SEC-API-03-12": [
+          "A07",
+          "A09"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-010",
+      "name": "Integrator developer gets clean validation of every field and image",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-020.1",
+        "FR-017.1",
+        "FR-018.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 3; W7 step 2",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01"
+      ],
+      "goal": "As an integrator developer, I want wrong fields and hostile or oversized images to be refused with a clear error, so that nothing unsafe is processed.",
+      "actor": "Integrator developer",
+      "trigger": "A request has a wrong field, a damaged or oversized image, or a web address instead of an image.",
+      "flow": [
+        "The request schema checks type, length, format and range of frames (2 to 5), image, ir_image and challenge_id.",
+        "A wrong field gives 400 naming the field and no image is processed.",
+        "The image check refuses a file that is not JPEG, PNG or WebP by content, a damaged file or one over 12 MB; a request over 50 MB compressed gets 413.",
+        "A web address where an image is expected is refused as INVALID_IMAGE and no outside call is made."
+      ],
+      "alt": [
+        "Hostile text in a text field is kept as plain text and changes no query and no log line.",
+        "A single frame alone is refused (Appendix B item 4)."
+      ],
+      "states": "Request: Received -> Valid, or Refused (400, INVALID_IMAGE, 413).",
+      "fields": [],
+      "entities": [
+        "No table"
+      ],
+      "rules": [
+        "Images are inline base64, never a link the system would fetch.",
+        "The routes take no identifier in the path."
+      ],
+      "vals": [],
+      "integ": [
+        "Request validation and image check: uses AC-SEC-PLT-12, 13, 15, 17, 21 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check each field against the schema.",
+        "Check each image by content and size.",
+        "Refuse web addresses.",
+        "Return 400 with the field, INVALID_IMAGE or 413."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-010-01",
+          "AC-SEC-API-03-04",
+          "Given a request with a field of the wrong type, length, format or range (frames (2 to 5), image, ir_image, challenge_id), when it is sent, then the server answers 400 naming the field and no image is processed; hostile text (quotes, comment marks, line breaks, script) in any text field is kept as plain text, changes no query and no log line."
+        ],
+        [
+          "AC-US-API03-010-02",
+          "AC-SEC-API-03-05",
+          "Given an image that is not JPEG, PNG or WebP by its content, is damaged, is larger than 12 MB, or a request larger than 50 MB compressed, when it is sent, then damaged or wrong-type images are refused with INVALID_IMAGE, oversized ones with 413, nothing is processed and no file is written."
+        ],
+        [
+          "AC-US-API03-010-03",
+          "AC-SEC-API-03-06",
+          "Given a request that carries a web address where an image is expected, when it is sent, then it is refused with INVALID_IMAGE and the server makes no outside call to that address."
+        ]
+      ],
+      "cls": "Liveness and challenge request schemas (apps/recognition_api/schemas/liveness)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-04": [
+          "A03"
+        ],
+        "AC-SEC-API-03-05": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-API-03-06": [
+          "A10"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-011",
+      "name": "Integrator developer is limited by a per-minute rate and a monthly allowance",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-020.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 4; W7 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01",
+        "C-API03-02"
+      ],
+      "goal": "As an integrator developer, I want a key over its limit to get 429 and a used-up allowance to get ALLOWANCE_EXCEEDED, so that one caller cannot slow the service for others.",
+      "actor": "Integrator developer",
+      "trigger": "A key has used its requests for the minute or the tenant its monthly allowance.",
+      "flow": [
+        "The rate-limit check adds one per key per minute (default 600).",
+        "Over the limit the call is refused with 429, Retry-After and the rate-limit headers, and no image work is done.",
+        "The count restarts with the next minute.",
+        "A used-up monthly allowance is refused with ALLOWANCE_EXCEEDED."
+      ],
+      "alt": [
+        "Challenge requests count against the same limit."
+      ],
+      "states": "Counter: Counting -> Over the limit -> Counting (next minute).",
+      "fields": [],
+      "entities": [
+        "No table; counters in the cache"
+      ],
+      "rules": [
+        "The month of the allowance is worked out by the shared day helper in UTC (clock test)."
+      ],
+      "vals": [],
+      "integ": [
+        "Rate limit: uses `rate_limit_dependency` (AC-SEC-PLT-21, EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Limits per tenant (EPIC-PLT-02) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Read the key limit and allowance.",
+        "Increment the minute counter.",
+        "Refuse over the limit.",
+        "Add the headers."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-011-01",
+          "AC-SEC-API-03-07",
+          "Given a key that has used its requests per minute (default 600), when another call arrives in the same minute, then the server answers 429 with Retry-After and the rate-limit headers, does no image work, and the count restarts with the next minute; a monthly allowance that is used up refuses with ALLOWANCE_EXCEEDED."
+        ]
+      ],
+      "cls": "`rate_limit_dependency.py` (shared)",
+      "size": "Low",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-07": [
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-012",
+      "name": "Integrator developer gets safe replies, secure transport and failures that never allow a check",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-020.1",
+        "FR-020.2"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 steps 3 to 13; W7 steps 2 to 10",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01",
+        "C-API03-02"
+      ],
+      "goal": "As an integrator developer, I want replies, logs and errors free of secrets and any failure to end in a refusal or 503, so that nothing leaks and nothing is allowed by mistake.",
+      "actor": "Integrator developer",
+      "trigger": "A dependency fails, or any reply, log line or trace of the two calls is read.",
+      "flow": [
+        "An error inside a security check or in the service ends in a refusal or a 503 with the standard failure body and is never allowed.",
+        "Replies, errors, logs and traces hold no photo, template, key secret, token, stack, query, path or library name.",
+        "A plain-HTTP request is refused or redirected and no image is read.",
+        "Database, cache and outside connections use secure transport."
+      ],
+      "alt": [
+        "{blue}The minimum TLS version is open: FR-044.2 says TLS 1.3, HLD 11 says TLS 1.2 or higher; 1.2 or higher is built (see the TLS point in Appendix B of EPIC-API-01 and the baseline)."
+      ],
+      "states": "Call: Running -> Failed safely (503 or refusal), never Allowed by an error.",
+      "fields": [],
+      "entities": [
+        "No table"
+      ],
+      "rules": [
+        "Fail closed.",
+        "The log scan finds no photo, template or secret."
+      ],
+      "vals": [],
+      "integ": [
+        "Error and response presenters: uses AC-SEC-PLT-09, 23, 24, 28, 48 (EPIC-SEC-01)",
+        "Secure transport: AC-SEC-PLT-05"
+      ],
+      "algo": [
+        "Wrap the routes in the standard error handler.",
+        "Map security-check errors to refuse or 503.",
+        "Redact logs and traces.",
+        "Refuse plain HTTP."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-012-01",
+          "AC-SEC-API-03-08",
+          "Given any reply, error body, log line or trace of POST /v1/faces/liveness or /v1/sessions/challenge, when it is read, then it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none."
+        ],
+        [
+          "AC-US-API03-012-02",
+          "AC-SEC-API-03-09",
+          "Given a request made over plain HTTP, when it reaches the entry point, then it is refused or redirected and no image is read; the database, cache and outside connections use secure transport."
+        ],
+        [
+          "AC-US-API03-012-03",
+          "AC-SEC-API-03-11",
+          "Given an error inside a security check (key lookup, scope check, cache) or in the service, when the request is handled, then it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely."
+        ]
+      ],
+      "cls": "Error handler and presenters (apps/recognition_api; shared)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-08": [
+          "A02",
+          "A05"
+        ],
+        "AC-SEC-API-03-09": [
+          "A02"
+        ],
+        "AC-SEC-API-03-11": [
+          "A04",
+          "A05"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API03-01 (live-person check, owner US-API03-001) and C-API03-02 (challenge, owner US-API03-006) or to the check inside verify, identify and enrol, and are checked by their contract tests."
+    },
+    {
+      "id": "US-API03-013",
+      "name": "Security reviewer sees the service refuse to start with a tampered model or a risky dependency",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-017.1",
+        "FR-018.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "none (platform control)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want the service to stay not-ready when a live-person model file differs from its checksum and the build to stop for a known critical or high finding, so that checks never run on altered parts.",
+      "actor": "Security reviewer",
+      "trigger": "The service starts or a build is made.",
+      "flow": [
+        "At start the service compares each live-person model file with its recorded checksum.",
+        "A difference keeps the readiness probe failing.",
+        "The build runs the dependency audit and stops on a critical or high finding that has a fix."
+      ],
+      "alt": [
+        "A missing model file keeps the service not ready.",
+        "Model licences may limit commercial or on-premise use (HLD risk 2); the legal review is open."
+      ],
+      "states": "Service: Starting -> Ready or Not ready.",
+      "fields": [],
+      "entities": [
+        "No table; model checksum record"
+      ],
+      "rules": [
+        "The controls belong to EPIC-SEC-01; this story checks the wiring of the live-person models."
+      ],
+      "vals": [],
+      "integ": [
+        "Model checksum: uses AC-SEC-PLT-44; dependency audit: AC-SEC-PLT-31 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Compute checksums at start.",
+        "Compare.",
+        "Set readiness.",
+        "Stop the build on findings."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-013-01",
+          "AC-SEC-API-03-13",
+          "Given the service starts or a build is made, when a model file differs from its recorded checksum, or a dependency has a known critical or high finding with a fix, then the service does not become ready, or the build stops."
+        ]
+      ],
+      "cls": "Readiness check and model loader (`libs/ml_runtime`; shared)",
+      "size": "Low",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-03-13": [
+          "A06",
+          "A08"
+        ]
+      },
+      "join_note": "Owns no contract: a start-up and build control of the service that serves C-API03-01 and C-API03-02."
+    },
+    {
+      "id": "US-API03-014",
+      "name": "Integrator developer sees the live-person check run inside verify, identify and enrol",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API03-01 (EPIC-API-04 presence gate)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-017.2",
+        "FR-017.3"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 steps 2, 6; W7 steps 2, 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01",
+        "C-API03-02"
+      ],
+      "goal": "As an integrator developer, I want the burst check to run by default inside verify, identify and enrol and a spoof to stop those calls, so that the same protection works everywhere with one contract.",
+      "actor": "Integrator developer",
+      "trigger": "A terminal sends photos to verify, identify or enrol.",
+      "flow": [
+        "Send a verify and an identify call with 3 photos: the burst check runs without any extra setting.",
+        "Send a burst that is a spoof to each call: it is refused with the spoof code and no comparison or storage happens.",
+        "Send a single photo: the single-photo tier runs and the reply says it is the weaker tier.",
+        "Send a call with a challenge from POST /v1/sessions/challenge and read LIVE_CHALLENGE_FLOW_VERIFIED.",
+        "Check the speed against the targets of EPIC-API-02."
+      ],
+      "alt": [
+        "The terminal make and the photos per check are open (OI-002, Q-001, Q-002, Q-008); the check runs with a test client.",
+        "Infrared is tested with sample data (Q-002)."
+      ],
+      "states": "Test run: Prepared -> Sent -> Read -> Done.",
+      "fields": [],
+      "entities": [
+        "Test tenant data only"
+      ],
+      "rules": [
+        "Integration check only; it adds no rule of its own."
+      ],
+      "vals": [],
+      "integ": [
+        "Terminal to FDAPI (INT-01) [EXTERNAL-CONFIRMED]: REST contract confirmed; device open (OI-002)",
+        "Verify, identify and enrol (EPIC-API-02, EPIC-API-01) [INTERNAL-CONFIRMED]",
+        "Presence gate (EPIC-API-04) [INTERNAL-TBD-Future TBD-API03-01]: assumed port in `libs/presence_gate` that takes decoded photos and returns a verdict and a reason code; resolves when EPIC-API-04 reaches its LLD"
+      ],
+      "algo": [
+        "Prepare a test tenant, group, key and enrolled employee.",
+        "Send genuine and spoof bursts to the three calls.",
+        "Read the replies and the log rows.",
+        "Record the results."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-014-01",
+          "AC-API-03-01",
+          "Given a request with 2 to 5 photos about 300 ms apart, when it reaches verify, identify or enrol, then the burst check runs and a spoof ends the call with its reason code."
+        ],
+        [
+          "AC-US-API03-014-02",
+          "AC-API-03-03",
+          "Given a verify or identify request that carries frames, when it is processed, then the burst check runs by default without any extra setting."
+        ],
+        [
+          "AC-US-API03-014-03",
+          "AC-API-03-04",
+          "Given ABC's terminal sends 3 photos per check (assumed), when a check is made, then it is processed within the speed targets of EPIC-API-02; the number of photos stays open until Q-001 and Q-002 are answered."
+        ]
+      ],
+      "cls": "End-to-end test client and `test_liveness.py` (tests/api)",
+      "size": "Medium",
+      "sec_none": "integration check only; the security criteria are tested in US-API03-016"
+    },
+    {
+      "id": "US-API03-015",
+      "name": "Test engineer measures spoof acceptance, wrong refusals and single-photo time",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-017.4",
+        "FR-020.3"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 6; W7 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01",
+        "C-API03-02"
+      ],
+      "goal": "As a test engineer, I want an attack and genuine-person run and a timing run, so that the spoof targets and the thresholds are measured on ABC's pictures before they become a promise.",
+      "actor": "Test engineer",
+      "trigger": "Before go-live and after any change of model or threshold.",
+      "flow": [
+        "Prepare genuine bursts and spoof bursts (prints, screens, frozen frames, flat objects moved by hand).",
+        "Run them and compare each result with the expected reason code.",
+        "Report APCER (target below 2 to 5 percent) and BPCER (below 2 percent).",
+        "Time single-photo checks on the reference CPU server (target about 32 ms).",
+        "Run the replay tests with a recorded burst and a reused challenge."
+      ],
+      "alt": [
+        "The figures are POC defaults until calibrated on ABC's pictures (OI-005; Annex E E.5)."
+      ],
+      "states": "Run: Planned -> Executed -> Reported.",
+      "fields": [],
+      "entities": [
+        "Test data only"
+      ],
+      "rules": [
+        "Test pack only: no build hours (Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "Evaluation kit and accuracy dashboard (Annex E; EPIC-API-09, EPIC-TEN-10) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Load the picture sets.",
+        "Run each set through the call.",
+        "Compute APCER and BPCER.",
+        "Write the report."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-015-01",
+          "AC-API-03-05",
+          "Given spoof bursts of a print, a phone screen and frozen frames, when each is sent, then the reply is HTTP 422 rejected with SPOOF_DETECTED_MULTI_FRAME_PAD, STATIC_REPLAY_DETECTED or SCREEN_GLARE_SPOOF_SUSPECTED, no template is computed and the attempt is logged."
+        ],
+        [
+          "AC-US-API03-015-02",
+          "AC-API-03-06",
+          "Given a flat object moved by hand and a borderline burst with almost no movement, when each is sent, then PLANAR_MOTION_SPOOF_DETECTED or BORDERLINE_LOW_MOTION_SPOOF is returned."
+        ],
+        [
+          "AC-US-API03-015-03",
+          "AC-API-03-17",
+          "Given a single photo on the reference CPU server, when the standalone check is timed, then it takes about 32 ms (POC figure, to be validated)."
+        ],
+        [
+          "AC-US-API03-015-04",
+          "AC-SEC-API-03-14",
+          "Given a recorded burst sent again, or two calls with the same challenge at the same moment, when they are processed, then exactly one call can use the challenge and the other is refused with INVALID_OR_REPLAYED_CHALLENGE."
+        ]
+      ],
+      "cls": "`test_liveness.py`, replay and challenge tests, APCER and BPCER runs (tests/api, security, accuracy)",
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-API-03-14": [
+          "A04",
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-API03-016",
+      "name": "Security reviewer runs the key, tenant and probing tests on the live-person routes",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-020.1",
+        "FR-020.2",
+        "FR-017.1"
+      ],
+      "workflow": "W6, W7, W8",
+      "wf_steps": "W6 step 4; W7 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API03-01",
+        "C-API03-02"
+      ],
+      "goal": "As a security reviewer, I want a fixed test pack for the liveness and challenge routes, so that the key, tenant and probing controls are proved before release.",
+      "actor": "Security reviewer",
+      "trigger": "Before each release of the recognition API.",
+      "flow": [
+        "Run the key tests: no key, unknown, revoked, console cookie, wrong scope, on both routes.",
+        "Run the two-tenant tests: a challenge of tenant A used by a key of tenant B.",
+        "Run the probing test: a call for an unknown person and for an enrolled person look the same and hold no employee data.",
+        "Run the repeated-wrong-key test and read the alert.",
+        "Save the results to the security test-results folder."
+      ],
+      "alt": [
+        "A failing test blocks the release."
+      ],
+      "states": "Test pack: Planned -> Run -> Passed or Failed.",
+      "fields": [],
+      "entities": [
+        "Test tenant data only"
+      ],
+      "rules": [
+        "Test pack only: no build hours (Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "Tests use the shared tenant-boundary test kit of EPIC-SEC-01 [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Prepare two tenants.",
+        "Run each group against both routes.",
+        "Collect the results.",
+        "Report failures to the owner story."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API03-016-01",
+          "AC-SEC-API-03-01",
+          "Given no key, an unknown key, a revoked key or only a console cookie, when liveness or challenge is called, then 401 is returned, no image is processed and a security-log entry is written."
+        ],
+        [
+          "AC-US-API03-016-02",
+          "AC-SEC-API-03-02",
+          "Given a key of another scope, when either route is called, then 403 is returned and no image is processed."
+        ],
+        [
+          "AC-US-API03-016-03",
+          "AC-SEC-API-03-03",
+          "Given two tenants, when tenant A sends a challenge or a result request naming tenant B, then the tenant is taken from the key only and nothing of tenant B is described."
+        ],
+        [
+          "AC-US-API03-016-04",
+          "AC-SEC-API-03-12",
+          "Given repeated calls with wrong keys, when the threshold is passed, then the calls are limited, the reply does not say whether the key ID exists and an alert goes to the operations list."
+        ],
+        [
+          "AC-US-API03-016-05",
+          "AC-SEC-API-03-16",
+          "Given the standalone call used to probe the system, when a call for an unknown person and one for an enrolled person are compared, then the replies look the same and hold no employee ID, similarity or candidate."
+        ]
+      ],
+      "cls": "`test_tenant_boundary_liveness.py` (tests/security)",
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-API-03-01": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-API-03-02": [
+          "A01"
+        ],
+        "AC-SEC-API-03-03": [
+          "A01"
+        ],
+        "AC-SEC-API-03-12": [
+          "A07",
+          "A09"
+        ],
+        "AC-SEC-API-03-16": [
+          "A01",
+          "A02"
+        ]
+      }
+    }
+  ]
+}

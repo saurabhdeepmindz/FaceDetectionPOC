@@ -1,0 +1,2445 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-TEN-03 Employee photo upload</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-TEN-03 Employee photo upload</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-platform-items-reused-not-redesigned'>3.1 Platform items (reused, not redesigned)</a></li><li><a href='#32-domain-items-this-epic'>3.2 Domain items (this epic)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end'>4.1 Back end</a></li><li><a href='#42-upload-job-lifecycle'>4.2 Upload job (lifecycle)</a></li><li><a href='#43-front-end-folders'>4.3 Front end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-thin-shared'>6.0 Foundation (thin, shared)</a></li><li><a href='#61-slice-1-enrol-one-employee-us-ten03-001-c-ten03-01'>6.1 Slice 1 - Enrol one employee (US-TEN03-001, C-TEN03-01)</a></li><li><a href='#62-slice-2-replace-a-photo-us-ten03-002-c-ten03-02'>6.2 Slice 2 - Replace a photo (US-TEN03-002, C-TEN03-02)</a></li><li><a href='#63-slice-3-start-a-bulk-upload-us-ten03-003-c-ten03-03'>6.3 Slice 3 - Start a bulk upload (US-TEN03-003, C-TEN03-03)</a></li><li><a href='#64-slice-4-run-the-job-and-serve-the-report-us-ten03-004-c-ten03-04'>6.4 Slice 4 - Run the job and serve the report (US-TEN03-004, C-TEN03-04)</a></li><li><a href='#65-slice-5-one-employee-tab-us-ten03-005'>6.5 Slice 5 - One employee tab (US-TEN03-005)</a></li><li><a href='#66-slice-6-many-employees-tab-and-large-upload-us-ten03-006'>6.6 Slice 6 - Many employees tab and large upload (US-TEN03-006)</a></li><li><a href='#67-slice-7-progress-and-result-report-us-ten03-007'>6.7 Slice 7 - Progress and result report (US-TEN03-007)</a></li><li><a href='#68-slice-8-viewer-and-suspended-tenant-us-ten03-008'>6.8 Slice 8 - Viewer and suspended tenant (US-TEN03-008)</a></li><li><a href='#69-slice-9-hand-off-and-security-tests-us-ten03-009-010-011'>6.9 Slice 9 - Hand-off and security tests (US-TEN03-009, 010, 011)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-tbd-future-references-of-the-stories-each-has-a-port-or-a-rule-and-a-stand-in'>8.2 TBD-Future references of the stories (each has a port or a rule, and a stand-in)</a></li><li><a href='#83-what-other-epics-need-from-this-one'>8.3 What other epics need from this one</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points-with-a-suggested-answer'>11. Open points with a suggested answer</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-ten-03-employee-photo-upload-v01">LLD EPIC-TEN-03 Employee photo upload (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1 - draft v0.1 - 5 December 2026 - Author: Deepmindz</p>
+<p>Colours: text in <span class="blue">blue</span> is Suggested - to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed. Paths are relative to <code>source-code/</code>. State words: keep (exists, unchanged), extend (exists, we add to it), replace, new.</p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-TEN-03 Employee photo upload</strong>: the Tenant Admin screen TEN-10 (WF-10) where one employee is enrolled with a photo, or many are enrolled from photos and a list, with a result report; plus the replacement of a photo. Photos are processed in memory and never kept. The quality and live-person gate itself belongs to EPIC-API-01 and EPIC-API-03; this epic calls it.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>11 (4 back end US-TEN03-001 to 004, 4 front end 005 to 008, 3 integration and test 009 to 011)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>4 (C-TEN03-01 to C-TEN03-04), all owned here; none is reference-only</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>1 (TEN-10) with 3 drawn states (main with two tabs, upload in progress, large upload) and 3 suggested states (single result, Viewer, suspended message)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>9 (6.1 to 6.9) over one foundation list (6.0)</td>
+</tr>
+<tr>
+<td>Sub-tasks reserved</td>
+<td>75 (back end 51, front end 19, integration 5)</td>
+</tr>
+<tr>
+<td>Files in the slice tables</td>
+<td>73</td>
+</tr>
+<tr>
+<td>Classes and components named</td>
+<td>58</td>
+</tr>
+<tr>
+<td>Security criteria</td>
+<td>13 AC-SEC-TEN-10-nn, all in section 7a</td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>Epic EPIC-TEN-03 v0.1; stories v0.1 (5 Dec 2026); HLD v0.9 (Annex C, D, G); secure coding baseline v0.1; Project Structure v0.2; HF mock-up HF-TEN-10-employee-photo-upload.html (5 Dec 2026)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1, pass 1 (document only; no pseudo-code files yet)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test-letter note (said once).</strong> The letter <strong>J</strong> means a unit test: pytest for the back end, Vitest for the front end. P is a pytest API test, E a Playwright journey, C a contract check, S a security test, UX a screen-state check.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li>
+<p><strong>Reuse first.</strong> Guards, validation rules, idempotency, upload size guard, audit, error body and log masking are EPIC-SEC-01 classes. Used by name, never copied. The pipeline (quality gate, live-person, template) is EPIC-API-01 and EPIC-API-03 and is reached through <code>QualityGatePort</code>.</p>
+</li>
+<li>
+<p><strong>One pipeline, two doors.</strong> The console and the device API call the same pipeline service (B-09, suggested). This epic adds only the console door and its transaction (employee, face record and audit entry together).</p>
+</li>
+<li>
+<p><strong>Photos are never kept.</strong> A photo lives in the request memory (single) or in a short-lived encrypted staging slot (bulk, see D-01); it is deleted when its row is processed. No log line, queue message, error body or report holds it.</p>
+</li>
+<li>
+<p><strong>Thin routers.</strong> <code>photo_upload_router.py</code> and <code>jobs_router.py</code>: route, guard, schema, one service call.</p>
+</li>
+<li>
+<p><strong>Small classes.</strong> Single enrolment, bulk start, one bulk row, job state and report are four services. No class passes 250 lines; no method passes 30.</p>
+</li>
+<li>
+<p><strong>One owner per contract.</strong> C-TEN03-01 to 04 are built here. The gate, the group list, the queue and the worker runtime are reached through ports with stand-ins (section 8).</p>
+</li>
+<li>
+<p><strong>One row, one transaction.</strong> In a bulk job every row commits on its own: a failing photo is refused with a reason and never leaves a half record.</p>
+</li>
+<li>
+<p><strong>Assume, never block.</strong> Anything owned by a later or parallel epic is a named port with a stand-in.</p>
+</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Platform items come from EPIC-SEC-01 (its LLD is written in parallel; class names are those of its epic section 9c; method names are placeholders, point D-08). Items built first by EPIC-TEN-02 are marked.</p>
+<h3 id="31-platform-items-reused-not-redesigned">3.1 Platform items (reused, not redesigned)</h3>
+<table>
+<thead>
+<tr>
+<th>Item (platform class)</th>
+<th>Epic</th>
+<th>Action here</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session and role guards of the console API; SessionAuthenticationService.authenticate</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>All routes (A01, A07)</td>
+</tr>
+<tr>
+<td>TenantScopeService.scope_for</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>Repositories, group and job reads</td>
+</tr>
+<tr>
+<td>RolePermissionPolicy.is_allowed</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse; extend with employees.enrol (data only)</td>
+<td>ST-TEN03-001-BE-09</td>
+</tr>
+<tr>
+<td>Idempotency helper IdempotencyService.run_once (Idempotency-Key header, repeat gives the first result)</td>
+<td>EPIC-SEC-01 (libs/database)</td>
+<td>Reuse</td>
+<td>Single, replace, bulk start</td>
+</tr>
+<tr>
+<td>UnitOfWork.begin</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>EnrollmentService, BulkRowService, BulkJobService</td>
+</tr>
+<tr>
+<td>AuditService.record</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>Single, replace, bulk start and end</td>
+</tr>
+<tr>
+<td>BodySizeMiddleware.dispatch (413 above the limit)</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse; per-route limits added</td>
+<td>ST-TEN03-001-BE-11</td>
+</tr>
+<tr>
+<td>RateLimitService.check</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>Upload routes (AC-SEC-TEN-10-06)</td>
+</tr>
+<tr>
+<td>ImageCheck (content, size and decode check; image not stored) in libs/ml_runtime</td>
+<td>EPIC-SEC-01 (extends the POC check)</td>
+<td>Reuse</td>
+<td>PhotoValidationService</td>
+</tr>
+<tr>
+<td>NoStoreMiddleware, LogMaskingFilter, base exception handler, request schema rules, presenter rule</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>All replies</td>
+</tr>
+<tr>
+<td>Queue job contracts (plain JSON, no pickle): JobQueuePort.enqueue</td>
+<td>EPIC-SEC-01 (libs/queues)</td>
+<td>Reuse; add job name J4 and the BulkEnrolJob contract</td>
+<td>ST-TEN03-003-BE-14</td>
+</tr>
+<tr>
+<td>Dependency scan and lock file gates</td>
+<td>EPIC-SEC-01</td>
+<td>Reuse</td>
+<td>US-TEN03-010</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-domain-items-this-epic">3.2 Domain items (this epic)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Exists today (checked with ls, 5 Dec 2026)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/apps/admin_api/routers/employees/employees_router.py</td>
+<td>Yes (skeleton); extended by EPIC-TEN-02</td>
+<td>Keep; not touched here</td>
+</tr>
+<tr>
+<td>backend/apps/admin_api/routers/employees/photo_upload_router.py, jobs_router.py</td>
+<td>No</td>
+<td>New</td>
+</tr>
+<tr>
+<td>backend/apps/worker/main.py</td>
+<td>Yes: skeleton</td>
+<td>Extend (register the task)</td>
+</tr>
+<tr>
+<td>backend/apps/worker/tasks/</td>
+<td>No folder</td>
+<td>New: bulk_enrol_task.py</td>
+</tr>
+<tr>
+<td>backend/libs/employees (services, repositories, ports, errors, policies, models)</td>
+<td>Only <code>__init__.py</code>; the folders are created by EPIC-TEN-02</td>
+<td>Extend and add</td>
+</tr>
+<tr>
+<td>backend/libs/{cache,queues,database,audit,access,ml_runtime,pipeline,privacy}</td>
+<td>Yes: skeleton <code>__init__.py</code> only</td>
+<td>Keep; used through their public door (B17). libs/cache gets EphemeralBlobService; libs/queues gets the J4 contract (both small additions, EPIC-SEC-01 owns the libs)</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Yes: empty</td>
+<td>New: upload_limits.py</td>
+</tr>
+<tr>
+<td>backend/migrations/versions</td>
+<td>Yes: empty</td>
+<td>New revision 0010 (job rows). Tables employees, face_templates, enrolment_jobs come from migration 0004 (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>backend/tests/{api,security}, tests/data (datasets.json, seed and reset scripts)</td>
+<td>tests/data yes; api and security folders empty</td>
+<td>New test files; data sets kept</td>
+</tr>
+<tr>
+<td>frontend/src/features/employees/{components,hooks,services,schemas,types}</td>
+<td>Yes: .gitkeep and <code>index.ts</code></td>
+<td>Extend (<code>utils/</code> and <code>constants/</code> folders are allowed by rule F6)</td>
+</tr>
+<tr>
+<td>frontend/src/{app,components,lib,styles,constants}</td>
+<td>Yes: empty folders</td>
+<td>New files; shared ones first-builder-wins (EPIC-TEN-02 list in its 6.0)</td>
+</tr>
+<tr>
+<td>EnrollmentService, EnrollmentPipelineService (epic 9c: 'existing, POC')</td>
+<td>POC code is not in this repository; <code>libs/pipeline</code> and <code>libs/employees</code> are skeletons</td>
+<td>EnrollmentService is new here; EnrollmentPipelineService is owned by EPIC-API-01 and reached through QualityGatePort</td>
+</tr>
+<tr>
+<td>quality_gate_port, DuplicateEmployeeException, PhotoRejectedException (epic 9c)</td>
+<td>-</td>
+<td>New, as named</td>
+</tr>
+<tr>
+<td>upload_jobs (name in the stories)</td>
+<td>-</td>
+<td>Is the table <code>enrolment_jobs</code> of HLD A.4 (rename recorded here); rows in a new table enrolment_job_rows</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end">4.1 Back end</h3>
+<pre class="mermaid">flowchart LR
+  UI[Console TEN-10] --&gt;|POST employees, photos, bulk| R[photo_upload_router]
+  UI --&gt;|GET jobs| J[jobs_router]
+  R --&gt; G[Guards, idempotency, size and rate limits]
+  G --&gt; E[EnrollmentService]
+  G --&gt; B[BulkUploadService]
+  E --&gt; V[PhotoValidationService]
+  E --&gt; Q[[QualityGatePort]]
+  Q -.adapter EPIC-API-01/03.-&gt; PIPE[libs/pipeline]
+  E --&gt; REPO[Employee and FaceTemplate repositories]
+  B --&gt; L[BulkListService]
+  B --&gt; ST[[PhotoStagingPort]]
+  ST -.adapter.-&gt; BLOB[EphemeralBlobService, Redis, TTL]
+  B --&gt; JS[BulkJobService]
+  B --&gt;|enqueue J4| QUE[(Redis queue: ids only)]
+  QUE --&gt; W[BulkEnrolTask in worker]
+  W --&gt; RS[BulkRowService]
+  RS --&gt; ST
+  RS --&gt; Q
+  RS --&gt; REPO
+  JS --&gt; JR[(enrolment_jobs, enrolment_job_rows)]
+  J --&gt; RP[BulkReportService]
+  RP --&gt; JR
+  E --&gt; AU[AuditService]
+  B --&gt; AU
+  RS --&gt; AU
+</pre>
+<h3 id="42-upload-job-lifecycle">4.2 Upload job (lifecycle)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; queued: POST bulk accepted (202)
+  queued --&gt; running: worker takes the job
+  running --&gt; running: one row done (accepted or refused)
+  running --&gt; finished: last row done (audit entry with counts)
+  running --&gt; failed: worker stops for good (rows left are marked refused, job aborted)
+  queued --&gt; failed: no worker in the stated time (suggested)
+  finished --&gt; [*]
+  failed --&gt; [*]
+</pre>
+<p>Annex C names the end states <code>done</code> and <code>failed</code>; the contract says <code>finished</code>. The table stores <code>done</code>; the API says <code>finished</code> (D-07). A row is <code>pending</code>, then <code>accepted</code> or <code>refused</code>.</p>
+<h3 id="43-front-end-folders">4.3 Front end folders</h3>
+<pre><code class="language-text">frontend/src/
+|-- app/(tenant)/employees/photoupload/page.tsx        thin, renders PhotoUploadPage
+|-- components/ui/Tabs/                                shared
+|-- features/employees/
+|   |-- components/{PhotoUploadPage,SinglePhotoForm,BulkUploadPanel,PhotoDropZone,UploadResultReport}/
+|   |-- hooks/      useEnrollEmployee.ts useBulkEnroll.ts useJobReport.ts (useGroupChoices.ts from EPIC-TEN-02)
+|   |-- services/   enrollment.service.ts
+|   |-- schemas/    enrollSchema.ts
+|   |-- utils/      parseBulkList.ts newIdempotencyKey.ts
+|   |-- types/ constants/   enrollment.types.ts enrollment.constants.ts
+|   `-- index.ts
+</code></pre>
+<h2 id="5-data">5. Data</h2>
+<p>The schema is in the foundation data model (HLD Annex C; tables A.4 employees, face_templates, enrolment_jobs); it is not repeated. Changes made here: table <code>enrolment_job_rows</code> and four columns on <code>enrolment_jobs</code> (migration 0010).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN03-001 enrol one</td>
+<td>employees (does the id exist in the tenant), group through GroupDirectoryPort</td>
+<td>employees (insert), face_templates (insert, is_current), admin_audit_log; one transaction</td>
+<td>Idempotency-Key stores the first reply for 24 hours (suggested); the photo is not stored</td>
+</tr>
+<tr>
+<td>US-TEN03-002 replace</td>
+<td>employees, face_templates (current)</td>
+<td>face_templates (old row is_current = false, new row), admin_audit_log; one transaction</td>
+<td>Superseded record is kept as not current, never used for recognition</td>
+</tr>
+<tr>
+<td>US-TEN03-003 bulk start</td>
+<td>employees (ids), groups</td>
+<td>enrolment_jobs (insert), enrolment_job_rows (pending rows), admin_audit_log; photos to the staging slot (Redis, TTL)</td>
+<td>Job, rows and audit entry commit together; then the queue message (ids only)</td>
+</tr>
+<tr>
+<td>US-TEN03-004 run and report</td>
+<td>enrolment_jobs, enrolment_job_rows, staging slot</td>
+<td>employees and face_templates per accepted row, enrolment_job_rows result, enrolment_jobs counts and state, admin_audit_log (end)</td>
+<td>One transaction per row; report kept 3 months (B-05 suggested)</td>
+</tr>
+<tr>
+<td>US-TEN03-005 to 008 front end</td>
+<td>none directly</td>
+<td>none</td>
+<td>Only through the four contracts</td>
+</tr>
+<tr>
+<td>US-TEN03-009 to 011 tests</td>
+<td>all of the above in test tenants A and B</td>
+<td>test data only</td>
+<td>ENVIRONMENT must be test (seed guard)</td>
+</tr>
+</tbody>
+</table>
+<p>Report storage (B-10): <span class="blue">Suggested - to confirm: rows live in the table enrolment_job_rows of the tenant (encrypted at rest by the platform, row-level security), deleted with the tenant and after 3 months; not in object storage.</span> HLD A.4 mentions <code>result_ref</code> in object storage; the table is simpler and keeps tenant isolation (D-03).</p>
+<h2 id="6-slices">6. Slices</h2>
+<p>Each slice has a file table (one row per file, with the reserved sub-task ID), steps tables for non-trivial methods and sequence diagrams for the key flows. Control steps are written in the method they protect. Rows with sub-task <code>-</code> are reuse and carry no sub-task of their own.</p>
+<h3 id="60-foundation-thin-shared">6.0 Foundation (thin, shared)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-001-BE-01</td>
+<td>backend/libs/employees/<strong>init</strong>.py</td>
+<td>extend (same file as ST-TEN02-001-BE-01)</td>
+<td>public door: add EnrollmentService, BulkUploadService, BulkJobService, QualityGatePort, PhotoStagingPort</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-02</td>
+<td>backend/config/upload_limits.py</td>
+<td>new</td>
+<td>UploadLimits: max_photos 500, max_picture_bytes 12 MB, max_bulk_body_bytes 50 MB, uploads_per_minute, worker_pool_size; check_picture_bytes, check_photo_count</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-03</td>
+<td>backend/libs/employees/models/face_template_model.py</td>
+<td>new (shared with EPIC-API-01)</td>
+<td>FaceTemplateModel: embedding vector(512), embed_model_version, quality_metrics, is_current</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-04</td>
+<td>backend/libs/employees/repositories/face_template/contract.py</td>
+<td>new</td>
+<td>FaceTemplateRepository (Protocol): add_current, supersede_current</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-05</td>
+<td>backend/libs/employees/repositories/face_template/database.py and <strong>init</strong>.py</td>
+<td>new</td>
+<td>DatabaseFaceTemplateRepository: add_current, supersede_current (one current row per employee)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-06</td>
+<td>backend/libs/employees/ports/quality_gate_port.py</td>
+<td>new</td>
+<td>QualityGatePort: assess(photo, mode); GateResult: embedding, quality, tier; GateRefusal: reason_code, hint</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-07</td>
+<td>backend/libs/employees/errors/photo_rejected_exception.py</td>
+<td>new</td>
+<td>PhotoRejectedException: to_body (reason code and hint only, never the picture); 422</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-08</td>
+<td>backend/libs/employees/errors/duplicate_employee_exception.py</td>
+<td>new</td>
+<td>DuplicateEmployeeException (DUPLICATE_EMPLOYEE_ID, 409)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-09</td>
+<td>backend/libs/access/policies/role_permission_policy.py</td>
+<td>extend (EPIC-SEC-01 owns; data rows only)</td>
+<td>RolePermissionPolicy: add permission employees.enrol (20001 only); 20002, 10001, 10002 have none</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-10</td>
+<td>backend/apps/admin_api/middleware/no_store_middleware.py</td>
+<td>extend (EPIC-SEC-01 owns; data row only)</td>
+<td>NoStoreMiddleware: add /admin/v1/jobs* to the sensitive route list (employees* added by EPIC-TEN-02)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-11</td>
+<td>backend/apps/admin_api/middleware/body_size_middleware.py</td>
+<td>extend (EPIC-SEC-01 owns; data rows only)</td>
+<td>BodySizeMiddleware: per-route limits (single enrol about 16 MB as base64; bulk 50 MB) read from UploadLimits; 413 above</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-12</td>
+<td>backend/libs/employees/enums/employee_audit_action_enum.py</td>
+<td>extend (same file as ST-TEN02-002-BE-09)</td>
+<td>EmployeeAuditAction: add enrolled, photo_replaced, bulk_started, bulk_finished, enrol_refused</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>-</td>
+<td>frontend/src/styles/hf-tokens.css, hf-ui.css; components/layout/TenantShell; lib/api-client.ts; components/console/{ViewerNote,EmptyState}; hooks/useGroupChoices.ts</td>
+<td>reuse (built by EPIC-TEN-02 slice 6.0 or by whichever epic comes first; same paths and names)</td>
+<td>TenantShell, ViewerNote, api-client, useGroupChoices</td>
+<td>US-TEN03-005</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-01</td>
+<td>frontend/src/components/ui/Tabs/Tabs.tsx (+ index.ts)</td>
+<td>new (shared)</td>
+<td>Tabs: 'One employee' and 'Many employees' (class tabs of the HF set)</td>
+<td>US-TEN03-005</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-02</td>
+<td>frontend/src/constants/addressMap.ts</td>
+<td>extend (shared)</td>
+<td>ROUTES.tenant.employees.photoUpload = /tenant/employees/photoupload (F18)</td>
+<td>US-TEN03-005</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>HF fidelity.</strong> The stylesheet port, TenantShell and api-client are those of EPIC-TEN-02 section 6.0. Classes used on TEN-10: app, side, main, topbar, content, crumbs, page-head, card, tabs, card-body, card-head, form-grid, field, input, select, dz (drop zone), btn btn-primary, table-wrap, tbl, badge b-success b-danger, alert warning, toasts. Every front-end file header carries <code>@hf TEN-10</code>.</p>
+<h3 id="61-slice-1-enrol-one-employee-us-ten03-001-c-ten03-01">6.1 Slice 1 - Enrol one employee (US-TEN03-001, C-TEN03-01)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-001-BE-13</td>
+<td>backend/apps/admin_api/routers/employees/photo_upload_router.py</td>
+<td>new</td>
+<td>photo_upload_router: enrol_employee (POST /admin/v1/employees, Idempotency-Key header)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-14</td>
+<td>backend/apps/admin_api/schemas/employees/enrol_request_schema.py</td>
+<td>new</td>
+<td>EnrolEmployeeRequest: validate_text, validate_photo_base64 (size before decoding), forbid unknown fields</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-15</td>
+<td>backend/apps/admin_api/schemas/employees/enrol_response_schema.py</td>
+<td>new</td>
+<td>EnrolEmployeeResponse: employee_id, group_id, quality, tier (no photo, no template)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-16</td>
+<td>backend/apps/admin_api/presenters/enrol_presenter.py</td>
+<td>new</td>
+<td>EnrolPresenter: present</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-17</td>
+<td>backend/libs/employees/services/photo_validation_service.py</td>
+<td>new</td>
+<td>PhotoValidationService: check_photo (type by content, size, picture dimensions, damaged file; uses ImageCheck of libs/ml_runtime)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-18</td>
+<td>backend/libs/employees/services/enrollment_service.py</td>
+<td>new (POC enrolment is moved in as the core; the console adds the transaction and audit)</td>
+<td>EnrollmentService: enrol_single, resolve_group</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-19</td>
+<td>backend/libs/employees/repositories/employee/contract.py and database.py</td>
+<td>extend (files of ST-TEN02-001-BE-14 and 15)</td>
+<td>EmployeeRepository: add insert_employee, exists_in_tenant; DatabaseEmployeeRepository: insert_employee, exists_in_tenant</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-20</td>
+<td>backend/libs/employees/services/test_enrollment_service.py</td>
+<td>new</td>
+<td>EnrollmentServiceTests: success, refusal, duplicate, rollback with forced face-record failure (J)</td>
+<td>US-TEN03-001</td>
+<td>C-TEN03-01</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>photo_upload_router.enrol_employee</code> and <code>EnrollmentService.enrol_single</code></strong> (about 28 lines; <code>resolve_group</code> and <code>PhotoValidationService.check_photo</code> are helpers)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: valid session, role employees.enrol (Tenant Admin only), tenant writable; a Viewer or platform user is refused and a security-log entry is written</td>
+<td>SessionAuthenticationService.authenticate; RolePermissionPolicy.is_allowed; tenant_writable_dependency</td>
+<td>A01, A07: AC-SEC-TEN-10-01, 10-03, 10-13. The photo is not read before this step</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Body size and rate limit (picture up to 12 MB, 413 above; uploads per minute)</td>
+<td>BodySizeMiddleware.dispatch; RateLimitService.check</td>
+<td>A04: AC-SEC-TEN-10-04, 10-06</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Require the Idempotency-Key; a repeat with the same key returns the first reply</td>
+<td>IdempotencyService.run_once</td>
+<td>A04: AC-SEC-TEN-10-07</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Validate employee_id (1 to 64 of letters, digits, dot, dash, underscore), name (1 to 100, no markup), group_id; refuse unknown fields</td>
+<td>EnrolEmployeeRequest.validate_text</td>
+<td>A03: names the field</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Decode the photo and check it by content (JPEG or PNG), size, picture dimensions, not damaged; unsafe file name refused</td>
+<td>EnrolEmployeeRequest.validate_photo_base64; PhotoValidationService.check_photo</td>
+<td>A03, A04: AC-SEC-TEN-10-04. Refusal body has the reason code only</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Resolve the group inside the tenant; it must exist and be active</td>
+<td>EnrollmentService.resolve_group; GroupDirectoryPort.get_group</td>
+<td>A01: AC-SEC-TEN-10-02 (another tenant's group looks like an unknown group)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Refuse an employee id that already exists in the tenant</td>
+<td>EmployeeRepository.exists_in_tenant</td>
+<td>DuplicateEmployeeException (B-06, D-02)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Run the gate on the photo in memory (single-photo mode, tier 1)</td>
+<td>QualityGatePort.assess</td>
+<td>A02: AC-SEC-TEN-10-09. A refusal raises PhotoRejectedException with code and hint, nothing is created</td>
+</tr>
+<tr>
+<td>9</td>
+<td>One unit of work: insert the employee, insert the face record (is_current), write the audit entry; commit</td>
+<td>UnitOfWork.begin; EmployeeRepository.insert_employee; FaceTemplateRepository.add_current; AuditService.record</td>
+<td>A04, A09: AC-SEC-TEN-10-08, 10-11. If any write fails none remains</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Drop the photo bytes; present quality figures and tier only</td>
+<td>EnrolPresenter.present</td>
+<td>A02: AC-SEC-TEN-10-09. No photo and no template in the reply</td>
+</tr>
+<tr>
+<td>11</td>
+<td>On a refusal write an audit entry (enrol_refused) without the picture</td>
+<td>AuditService.record</td>
+<td>A09: AC-SEC-TEN-10-11</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant U as Browser (One employee tab)
+  participant R as photo_upload_router
+  participant G as Guards and limits
+  participant S as EnrollmentService
+  participant Q as QualityGatePort
+  participant DB as Repositories (one unit of work)
+  participant AU as AuditService
+  U-&gt;&gt;R: POST /admin/v1/employees (JSON, base64 photo, Idempotency-Key)
+  R-&gt;&gt;G: session, role, size, rate, idempotency
+  G--&gt;&gt;R: scope
+  R-&gt;&gt;S: enrol_single(scope, request)
+  S-&gt;&gt;S: validate photo by content, resolve group, check id is new
+  S-&gt;&gt;Q: assess(photo, single)
+  alt refused
+    Q--&gt;&gt;S: GateRefusal(reason_code, hint)
+    S-&gt;&gt;AU: record(enrol_refused)
+    S--&gt;&gt;U: 422 PHOTO_REFUSED code and hint
+  else accepted
+    Q--&gt;&gt;S: GateResult(embedding, quality, tier)
+    S-&gt;&gt;DB: insert employee, insert face record, audit (commit together)
+    S--&gt;&gt;U: 201 employee_id, group_id, quality, tier
+  end
+</pre>
+<h3 id="62-slice-2-replace-a-photo-us-ten03-002-c-ten03-02">6.2 Slice 2 - Replace a photo (US-TEN03-002, C-TEN03-02)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-002-BE-01</td>
+<td>backend/apps/admin_api/routers/employees/photo_upload_router.py</td>
+<td>extend (same file as ST-TEN03-001-BE-13)</td>
+<td>photo_upload_router: replace_photo (POST /admin/v1/employees/{employee_id}/photos)</td>
+<td>US-TEN03-002</td>
+<td>C-TEN03-02</td>
+</tr>
+<tr>
+<td>ST-TEN03-002-BE-02</td>
+<td>backend/apps/admin_api/schemas/employees/replace_photo_request_schema.py</td>
+<td>new</td>
+<td>ReplacePhotoRequest: validate_photo_base64, forbid unknown fields</td>
+<td>US-TEN03-002</td>
+<td>C-TEN03-02</td>
+</tr>
+<tr>
+<td>ST-TEN03-002-BE-03</td>
+<td>backend/apps/admin_api/schemas/employees/replace_photo_response_schema.py</td>
+<td>new</td>
+<td>ReplacePhotoResponse: employee_id, quality, tier</td>
+<td>US-TEN03-002</td>
+<td>C-TEN03-02</td>
+</tr>
+<tr>
+<td>ST-TEN03-002-BE-04</td>
+<td>backend/libs/employees/services/enrollment_service.py</td>
+<td>extend (same file as ST-TEN03-001-BE-18)</td>
+<td>EnrollmentService: replace_photo</td>
+<td>US-TEN03-002</td>
+<td>C-TEN03-02</td>
+</tr>
+<tr>
+<td>ST-TEN03-002-BE-05</td>
+<td>backend/libs/employees/services/test_enrollment_replace.py</td>
+<td>new</td>
+<td>EnrollmentReplaceTests: earlier record stays current on refusal; rollback (J)</td>
+<td>US-TEN03-002</td>
+<td>C-TEN03-02</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>EnrollmentService.replace_photo</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard, size, rate, idempotency, photo checks: as 6.1 steps 1 to 5; employee_id in the path is validated before any lookup</td>
+<td>RolePermissionPolicy.is_allowed; IdempotencyService.run_once; PhotoValidationService.check_photo</td>
+<td>A01, A03, A04: AC-SEC-TEN-10-01, 10-04, 10-07</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the employee inside the tenant scope; absent or of another tenant gives the same NOT_FOUND</td>
+<td>EmployeeRepository.get</td>
+<td>A01: AC-SEC-TEN-10-02</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Run the gate in memory</td>
+<td>QualityGatePort.assess</td>
+<td>A02: refused photo leaves the earlier record current</td>
+</tr>
+<tr>
+<td>4</td>
+<td>One unit of work: mark the old record not current, add the new current record, write the audit entry (photo_replaced)</td>
+<td>FaceTemplateRepository.supersede_current; FaceTemplateRepository.add_current; AuditService.record</td>
+<td>A09: AC-SEC-TEN-10-11. Failure leaves the old record current</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Reply quality and tier; drop the photo</td>
+<td>ReplacePhotoResponse</td>
+<td>A02</td>
+</tr>
+</tbody>
+</table>
+<p>No screen control exists for replace (B-01); the route is built so a control can be added to Employee List or this page later.</p>
+<h3 id="63-slice-3-start-a-bulk-upload-us-ten03-003-c-ten03-03">6.3 Slice 3 - Start a bulk upload (US-TEN03-003, C-TEN03-03)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-003-BE-01</td>
+<td>backend/apps/admin_api/routers/employees/photo_upload_router.py</td>
+<td>extend (same file as ST-TEN03-001-BE-13)</td>
+<td>photo_upload_router: start_bulk_upload (POST /admin/v1/employees/bulk, multipart)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-02</td>
+<td>backend/apps/admin_api/schemas/employees/bulk_upload_schema.py</td>
+<td>new</td>
+<td>BulkUploadForm: list file, photo files, validate_counts (500, sizes)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-03</td>
+<td>backend/apps/admin_api/schemas/employees/bulk_list_row_schema.py</td>
+<td>new</td>
+<td>BulkListRow: employee_id, name, group_id; validate_cells (uses CsvCellPolicy)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-04</td>
+<td>backend/apps/admin_api/schemas/employees/bulk_start_response_schema.py</td>
+<td>new</td>
+<td>BulkStartResponse: job_id, rows_accepted</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-05</td>
+<td>backend/libs/employees/services/bulk_upload_service.py</td>
+<td>new</td>
+<td>BulkUploadService: start (checks, pairs, stages photos, creates the job, queues it)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-06</td>
+<td>backend/libs/employees/services/bulk_list_service.py</td>
+<td>new</td>
+<td>BulkListService: parse_and_pair (CSV rows, duplicates, unknown group, photo without row, row without photo)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-07</td>
+<td>backend/libs/employees/policies/csv_cell_policy.py</td>
+<td>new</td>
+<td>CsvCellPolicy: check_cell (no line break; no leading = + - @; length)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-08</td>
+<td>backend/libs/employees/services/bulk_job_service.py</td>
+<td>new</td>
+<td>BulkJobService: create_job, mark_running, add_result, finish</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-09</td>
+<td>backend/libs/employees/models/enrolment_job_model.py</td>
+<td>new (table enrolment_jobs of HLD A.4; the stories call it upload_jobs)</td>
+<td>EnrolmentJobModel: job columns; EnrolmentJobRowModel: employee_id, name, result, reason_code, hint</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-10</td>
+<td>backend/libs/employees/repositories/enrolment_job/contract.py</td>
+<td>new</td>
+<td>EnrolmentJobRepository: create, get, add_row_result, update_counts, set_state, rows</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-11</td>
+<td>backend/libs/employees/repositories/enrolment_job/database.py and <strong>init</strong>.py</td>
+<td>new</td>
+<td>DatabaseEnrolmentJobRepository (tenant filter on every method)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-12</td>
+<td>backend/libs/employees/ports/photo_staging_port.py</td>
+<td>new</td>
+<td>PhotoStagingPort: put(job_id, name, bytes), take, delete</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-13</td>
+<td>backend/libs/cache/services/ephemeral_blob_service.py</td>
+<td>new (libs/cache has only <strong>init</strong> today)</td>
+<td>EphemeralBlobService: put (encrypted, with TTL), take, delete; adapter of PhotoStagingPort</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-14</td>
+<td>backend/libs/queues/ports/bulk_enrol_job_port.py and services/job_names_service.py</td>
+<td>new and extend (EPIC-SEC-01 owns libs/queues)</td>
+<td>BulkEnrolJob: job_id, tenant_id, row_count (plain JSON, no photo); JobNames: add J4 bulk_enrol</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-15</td>
+<td>backend/libs/employees/errors/too_many_photos_exception.py and list_row_invalid_exception.py</td>
+<td>new</td>
+<td>TooManyPhotosException: TOO_MANY_PHOTOS; ListRowInvalidException: LIST_ROW_INVALID, names row and field</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-16</td>
+<td>backend/migrations/versions/0010_enrolment_job_rows.py</td>
+<td>new</td>
+<td>Alembic revision: enrolment_job_rows; extra columns on enrolment_jobs (created_by, started_at, finished_at, report_expires_at)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-17</td>
+<td>backend/libs/employees/services/test_bulk_upload_service.py</td>
+<td>new</td>
+<td>BulkUploadServiceTests, BulkListServiceTests, CsvCellPolicyTests (J)</td>
+<td>US-TEN03-003</td>
+<td>C-TEN03-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>BulkUploadService.start</code></strong> (about 28 lines; the work is in <code>BulkListService.parse_and_pair</code> and <code>BulkJobService.create_job</code>)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard, tenant writable, rate limit, body size (50 MB), Idempotency-Key</td>
+<td>RolePermissionPolicy.is_allowed; BodySizeMiddleware.dispatch; IdempotencyService.run_once</td>
+<td>A01, A04: AC-SEC-TEN-10-01, 10-06, 10-07</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Count photos and total size; refuse above 500 photos or the size limit before reading any picture</td>
+<td>UploadLimits.check_photo_count; BulkUploadForm.validate_counts</td>
+<td>A04: AC-SEC-TEN-10-06. TooManyPhotosException; no job</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Parse the CSV (employee_id, name, group_id); check each cell: no line break, no leading = + - @, length; duplicates in the list; group exists, belongs to the tenant and is active</td>
+<td>BulkListService.parse_and_pair; CsvCellPolicy.check_cell; GroupDirectoryPort.get_group</td>
+<td>A03, A01: AC-SEC-TEN-10-05, 10-02. Bad rows are listed by row and field (LIST_ROW_INVALID)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Pair each photo with its list row by file name = employee id (B-03 suggested); a row without photo or photo without row becomes a refused row</td>
+<td>BulkListService.parse_and_pair</td>
+<td>B-03</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Check each picture by content, size and dimensions</td>
+<td>PhotoValidationService.check_photo</td>
+<td>A03, A04: AC-SEC-TEN-10-04</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Put each valid photo into the staging slot (encrypted, TTL), keyed by job and row</td>
+<td>PhotoStagingPort.put</td>
+<td>A02: AC-SEC-TEN-10-09 (not in the queue message, not in a log)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>One unit of work: create the job (queued) and its rows, write the audit entry (bulk_started); commit</td>
+<td>BulkJobService.create_job; AuditService.record</td>
+<td>A09, A04: AC-SEC-TEN-10-11. A job is never half-created</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Enqueue J4 with job id, tenant id and row count only</td>
+<td>JobQueuePort.enqueue; BulkEnrolJob</td>
+<td>A02: no photo in the message</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Reply 202 with job_id and rows_accepted</td>
+<td>BulkStartResponse</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant U as Browser (Many employees tab)
+  participant R as photo_upload_router
+  participant B as BulkUploadService
+  participant L as BulkListService
+  participant ST as PhotoStagingPort
+  participant J as BulkJobService
+  participant Q as Queue (ids only)
+  participant W as BulkEnrolTask (worker)
+  U-&gt;&gt;R: POST /admin/v1/employees/bulk (CSV and photos, Idempotency-Key)
+  R-&gt;&gt;B: start(scope, form)
+  B-&gt;&gt;B: count and size limits
+  B-&gt;&gt;L: parse_and_pair(list, photos)
+  L--&gt;&gt;B: valid rows, refused rows
+  B-&gt;&gt;ST: put(job, row, photo) per valid row
+  B-&gt;&gt;J: create_job(rows) and audit (one transaction)
+  B-&gt;&gt;Q: enqueue(bulk_enrol: job id, tenant id)
+  B--&gt;&gt;U: 202 job_id, rows_accepted
+  Q-&gt;&gt;W: take job
+  W--&gt;&gt;J: rows processed (6.4)
+</pre>
+<h3 id="64-slice-4-run-the-job-and-serve-the-report-us-ten03-004-c-ten03-04">6.4 Slice 4 - Run the job and serve the report (US-TEN03-004, C-TEN03-04)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-004-BE-01</td>
+<td>backend/apps/worker/tasks/bulk_enrol_task.py</td>
+<td>new</td>
+<td>BulkEnrolTask: run (bounded pool, one row at a time per slot)</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-02</td>
+<td>backend/apps/worker/main.py</td>
+<td>extend (skeleton)</td>
+<td>worker main: register BulkEnrolTask for job name bulk_enrol</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-03</td>
+<td>backend/libs/employees/services/bulk_row_service.py</td>
+<td>new</td>
+<td>BulkRowService: process_row (gate, one transaction per row, drop the photo)</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-04</td>
+<td>backend/libs/employees/services/bulk_report_service.py</td>
+<td>new</td>
+<td>BulkReportService: get_report (progress counts and rows for the same tenant)</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-05</td>
+<td>backend/apps/admin_api/routers/employees/jobs_router.py</td>
+<td>new</td>
+<td>jobs_router: get_job (GET /admin/v1/jobs/{job_id})</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-06</td>
+<td>backend/apps/admin_api/schemas/employees/job_report_schema.py</td>
+<td>new</td>
+<td>JobReportResponse: job_id, state, counts, rows; JobRowItem: id, name, result, reason_code, hint (no photo)</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-07</td>
+<td>backend/apps/admin_api/presenters/job_report_presenter.py</td>
+<td>new</td>
+<td>JobReportPresenter: present</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-08</td>
+<td>backend/libs/employees/errors/job_not_found_exception.py</td>
+<td>new</td>
+<td>JobNotFoundException (404, same body for another tenant's job)</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-09</td>
+<td>backend/libs/employees/services/test_bulk_row_service.py</td>
+<td>new</td>
+<td>BulkRowServiceTests: one failing row does not stop the job; no half record (J)</td>
+<td>US-TEN03-004</td>
+<td>C-TEN03-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>BulkEnrolTask.run</code> and <code>BulkRowService.process_row</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Take the job; build the tenant scope from the job record (the worker has no session; the id was set by an authenticated request); set the job running</td>
+<td>BulkEnrolTask.run; BulkJobService.mark_running</td>
+<td>A01: tenant from the job, never from the message body alone (message and job record must match)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Loop over pending rows with a bounded pool (UploadLimits.worker_pool_size)</td>
+<td>BulkEnrolTask.run</td>
+<td>A04: bounded work; one slow photo cannot take all slots (HLD 6.3)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Take the photo from the staging slot (it is deleted on take)</td>
+<td>PhotoStagingPort.take</td>
+<td>A02: AC-SEC-TEN-10-09</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Run the gate in memory; on refusal store reason code and hint for the row</td>
+<td>QualityGatePort.assess; BulkJobService.add_result</td>
+<td>A04: AC-SEC-TEN-10-08. A refusal never stops the others</td>
+</tr>
+<tr>
+<td>5</td>
+<td>On pass: one unit of work for the row: insert employee, insert face record, store the row result; commit. On any error roll back that row only and store 'refused: internal reason'</td>
+<td>UnitOfWork.begin; EmployeeRepository.insert_employee; FaceTemplateRepository.add_current; BulkRowService.process_row</td>
+<td>A04: AC-SEC-TEN-10-08. No employee without face record and no face record without employee</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Update the counts after each row</td>
+<td>EnrolmentJobRepository.update_counts</td>
+<td>-</td>
+</tr>
+<tr>
+<td>7</td>
+<td>When the last row is done: write the audit entry with the counts and mark the job finished</td>
+<td>BulkJobService.finish; AuditService.record</td>
+<td>A09: AC-SEC-TEN-10-11</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Any photo still in the staging slot after the job ends is deleted (and the TTL removes the rest)</td>
+<td>PhotoStagingPort.delete</td>
+<td>A02</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>jobs_router.get_job</code> and <code>BulkReportService.get_report</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: session valid (after sign-out the call returns UNAUTHORIZED and nothing); job id is an opaque id of the server's form, anything else is VALIDATION_FAILED</td>
+<td>SessionAuthenticationService.authenticate; jobs_router.get_job</td>
+<td>A01, A07: AC-SEC-TEN-10-03</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the job and rows inside the tenant scope; a job of another tenant gives the same NOT_FOUND</td>
+<td>EnrolmentJobRepository.get; BulkReportService.get_report</td>
+<td>A01: AC-SEC-TEN-10-02</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shape state, total, processed, accepted, refused and rows (id, name, result, reason code, hint)</td>
+<td>JobReportPresenter.present</td>
+<td>A02: AC-SEC-TEN-10-10 (no photo, no template)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Reply with no-store headers</td>
+<td>NoStoreMiddleware.dispatch</td>
+<td>A02: AC-SEC-TEN-10-10</td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-slice-5-one-employee-tab-us-ten03-005">6.5 Slice 5 - One employee tab (US-TEN03-005)</h3>
+<p><strong>HF screens and states:</strong> TEN-10 main, One employee tab (<code>images/TEN-10-employee-photo-upload_main.png</code>, <code>HF-TEN-10-employee-photo-upload.html</code>). The single-enrolment result is not drawn; it is built as a blue suggestion (alert in the same card).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Class names of the ported stylesheet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heading and subtitle 'Add one employee with a photo, or many...'</td>
+<td>PhotoUploadPage</td>
+<td>page-head</td>
+</tr>
+<tr>
+<td>Tabs 'One employee' and 'Many employees'</td>
+<td>Tabs (shared)</td>
+<td>tabs</td>
+</tr>
+<tr>
+<td>Employee ID<em>, Name</em>, Group*</td>
+<td>SinglePhotoForm</td>
+<td>card, card-body, form-grid, field, input, select</td>
+</tr>
+<tr>
+<td>Drop area and the line 'processed in memory and not kept (FR-012.4)'</td>
+<td>PhotoDropZone</td>
+<td>dz, muted</td>
+</tr>
+<tr>
+<td>Button 'Enrol employee'</td>
+<td>SinglePhotoForm</td>
+<td>btn btn-primary</td>
+</tr>
+<tr>
+<td>Refusal with reason code and hint (suggested)</td>
+<td>SinglePhotoForm</td>
+<td>alert warning</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-005-FE-03</td>
+<td>frontend/src/app/(tenant)/employees/photoupload/page.tsx</td>
+<td>new (thin, F1)</td>
+<td>page: renders PhotoUploadPage; reads ?job= for the report</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-04</td>
+<td>frontend/src/features/employees/components/PhotoUploadPage/PhotoUploadPage.tsx (+ index.ts)</td>
+<td>new</td>
+<td>PhotoUploadPage: heading, Tabs, role-aware (US-TEN03-008)</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-05</td>
+<td>frontend/src/features/employees/components/SinglePhotoForm/SinglePhotoForm.tsx (+ index.ts)</td>
+<td>new</td>
+<td>SinglePhotoForm: Employee ID<em>, Name</em>, Group*, drop area, Enrol employee; states empty, filled, sending, accepted, refused, error</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-06</td>
+<td>frontend/src/features/employees/components/PhotoDropZone/PhotoDropZone.tsx (+ index.ts)</td>
+<td>new</td>
+<td>PhotoDropZone: 'Drop a photo here or choose a file'; type and size check (comfort)</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-07</td>
+<td>frontend/src/features/employees/schemas/enrollSchema.ts</td>
+<td>new</td>
+<td>enrollSchema (zod): id, name, group, photo type JPEG or PNG, 12 MB</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-08</td>
+<td>frontend/src/features/employees/hooks/useEnrollEmployee.ts</td>
+<td>new</td>
+<td>useEnrollEmployee: one idempotency key per attempt, reused on retry</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-09</td>
+<td>frontend/src/features/employees/services/enrollment.service.ts</td>
+<td>new</td>
+<td>enrollmentService: enrolEmployee, startBulk, getJob, replacePhoto</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-10</td>
+<td>frontend/src/features/employees/utils/newIdempotencyKey.ts and types/enrollment.types.ts and constants/enrollment.constants.ts</td>
+<td>new</td>
+<td>newIdempotencyKey; EnrolResult, JobReport types; MAX_PHOTOS = 500, MAX_PICTURE_BYTES = 12 MB</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-005-FE-11</td>
+<td>frontend/src/features/employees/components/SinglePhotoForm/SinglePhotoForm.test.tsx</td>
+<td>new</td>
+<td>SinglePhotoFormTests (J)</td>
+<td>US-TEN03-005</td>
+<td>C-TEN03-01</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>SinglePhotoForm</code> and <code>useEnrollEmployee</code>.</strong> (1) Check fields and the photo type and size with <code>enrollSchema</code> for comfort; a wrong type is refused on the page and nothing is sent. (2) On Enrol make one idempotency key and keep it for a retry; the button is off while the call runs, so a double click sends once (AC-SEC-TEN-10-07). (3) 201: show the confirmation and a link to Employee List. (4) 422: show reason code and hint; the details stay filled so a new photo can be dropped. (5) 409: say the id exists. (6) 413 or INVALID_IMAGE: show the reason; the file is not processed. (7) 401: go to sign-in; the photo is not sent again without a new sign-in (AC-SEC-TEN-10-03). The photo travels only in the body of the POST; it is never put in the address.</p>
+<h3 id="66-slice-6-many-employees-tab-and-large-upload-us-ten03-006">6.6 Slice 6 - Many employees tab and large upload (US-TEN03-006)</h3>
+<p><strong>HF screens and states:</strong> TEN-10 main, Many employees tab, and large upload (<code>images/TEN-10-employee-photo-upload_large-upload.png</code>: '612 photos were chosen. One upload takes up to 500 photos (T-D3). Split the list in two and upload them one after the other.').</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-006-FE-01</td>
+<td>frontend/src/features/employees/components/BulkUploadPanel/BulkUploadPanel.tsx (+ index.ts)</td>
+<td>new</td>
+<td>BulkUploadPanel: photos and list drop areas, count, 'Too many photos for one upload' message, Start upload; states empty, photos chosen, too many photos, starting, started, error</td>
+<td>US-TEN03-006</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-006-FE-02</td>
+<td>frontend/src/features/employees/utils/parseBulkList.ts</td>
+<td>new</td>
+<td>parseBulkList: reads the CSV header and rows for a first check (comfort; server repeats it)</td>
+<td>US-TEN03-006</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-006-FE-03</td>
+<td>frontend/src/features/employees/hooks/useBulkEnroll.ts</td>
+<td>new</td>
+<td>useBulkEnroll: sends one multipart upload with one idempotency key; keeps job id in the route</td>
+<td>US-TEN03-006</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-006-FE-04</td>
+<td>frontend/src/features/employees/components/BulkUploadPanel/BulkUploadPanel.test.tsx</td>
+<td>new</td>
+<td>BulkUploadPanelTests (J)</td>
+<td>US-TEN03-006</td>
+<td>C-TEN03-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>BulkUploadPanel</code> and <code>useBulkEnroll</code>.</strong> (1) Show 'Photos plus a list of employee ID, name and group' and the drop area. (2) Count photos; above 500 show the message with the count and send nothing (AC-SEC-TEN-10-06 page side; the server refuses the same upload when sent straight to the API). (3) Read the list with <code>parseBulkList</code> for a first look; the server repeats every check. (4) Start upload sends one multipart request with one idempotency key (AC-SEC-TEN-10-07). (5) 400 LIST_ROW_INVALID: show row and field; the stored text is later shown as plain text (AC-SEC-TEN-10-05). (6) 202: put the job id in the page route (<code>?job=</code>) and show 6.7.</p>
+<h3 id="67-slice-7-progress-and-result-report-us-ten03-007">6.7 Slice 7 - Progress and result report (US-TEN03-007)</h3>
+<p><strong>HF screens and states:</strong> TEN-10 upload in progress (<code>images/TEN-10-employee-photo-upload_upload-in-progress.png</code>): 'Upload in progress. You can leave this page; the report is kept.', '149 of 240 processed - 141 accepted, 8 refused', table Employee ID, Name, Result, Reason.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-007-FE-01</td>
+<td>frontend/src/features/employees/components/UploadResultReport/UploadResultReport.tsx (+ index.ts)</td>
+<td>new</td>
+<td>UploadResultReport: counts line, table Employee ID, Name, Result, Reason; plain text only</td>
+<td>US-TEN03-007</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-007-FE-02</td>
+<td>frontend/src/features/employees/hooks/useJobReport.ts</td>
+<td>new</td>
+<td>useJobReport: polls every few seconds while queued or running; stops when finished or the page is left</td>
+<td>US-TEN03-007</td>
+<td>C-TEN03-04</td>
+</tr>
+<tr>
+<td>ST-TEN03-007-FE-03</td>
+<td>frontend/src/features/employees/components/UploadResultReport/UploadResultReport.test.tsx</td>
+<td>new</td>
+<td>UploadResultReportTests (J)</td>
+<td>US-TEN03-007</td>
+<td>C-TEN03-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>useJobReport</code> and <code>UploadResultReport</code>.</strong> (1) Ask C-TEN03-04 every few seconds while the state is queued or running; stop when finished or when the page is left. (2) Draw the counts the server returned (never computed from the rows). (3) Draw Result in words (Accepted, Refused) with code and hint. (4) Names and IDs are plain text only (AC-SEC-TEN-10-05). (5) 404: 'report not found'. (6) 401: sign-in; no report is shown until then (AC-SEC-TEN-10-03). (7) Worker slow or down: the page says the job is waiting (suggested). A CSV download is not built until agreed (B-05).</p>
+<h3 id="68-slice-8-viewer-and-suspended-tenant-us-ten03-008">6.8 Slice 8 - Viewer and suspended tenant (US-TEN03-008)</h3>
+<p><strong>HF screens and states:</strong> none drawn (B-02); built as suggested states reusing ViewerNote and the <code>alert warning</code> class.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-008-FE-01</td>
+<td>frontend/src/features/employees/components/PhotoUploadPage/PhotoUploadPage.tsx</td>
+<td>extend (same file as ST-TEN03-005-FE-04)</td>
+<td>PhotoUploadPage: Viewer gets ViewerNote and no form; TENANT_SUSPENDED shown as a warning alert</td>
+<td>US-TEN03-008</td>
+<td>C-TEN03-01</td>
+</tr>
+</tbody>
+</table>
+<p>The role comes from the session through <code>useCurrentRole</code>; for a Viewer the page shows ViewerNote and no form. For a suspended tenant the buttons stay and the server's TENANT_SUSPENDED reply is shown. Hiding is comfort only (AC-SEC-TEN-10-01).</p>
+<h3 id="69-slice-9-hand-off-and-security-tests-us-ten03-009-010-011">6.9 Slice 9 - Hand-off and security tests (US-TEN03-009, 010, 011)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File (repo path under source-code/)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-009-IN-01</td>
+<td>backend/tests/api/test_enrol_console_vs_api_parity.py</td>
+<td>new</td>
+<td>EnrolParityJourney: same photos through console single, bulk and the enrolment API; same reason codes; scan for photo bytes</td>
+<td>US-TEN03-009</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-009-IN-02</td>
+<td>backend/tests/api/fakes/fake_quality_gate.py</td>
+<td>new (stand-in until EPIC-API-01 and EPIC-API-03 pipeline exists)</td>
+<td>FakeQualityGate: assess (good, no face, two faces, too small, spoof by file name)</td>
+<td>US-TEN03-009</td>
+<td>C-TEN03-01</td>
+</tr>
+<tr>
+<td>ST-TEN03-010-IN-01</td>
+<td>backend/tests/security/test_upload_libraries_locked.py</td>
+<td>new</td>
+<td>UploadLibraryLockCheck: verify_pinned (picture and list reading libraries are in the lock file and covered by the shared scan)</td>
+<td>US-TEN03-010</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ST-TEN03-011-IN-01</td>
+<td>backend/tests/security/test_photo_upload_access_and_limits.py</td>
+<td>new</td>
+<td>PhotoUploadAccessMatrixTests: roles x tenants x contracts; 500 and 501 photos; rate limit; replay (S)</td>
+<td>US-TEN03-011</td>
+<td>C-TEN03-03</td>
+</tr>
+<tr>
+<td>ST-TEN03-011-IN-02</td>
+<td>frontend/tests/e2e/employees/bulk-upload-journey.spec.ts</td>
+<td>new</td>
+<td>BulkUploadJourneySpec: start, leave, come back, read the report</td>
+<td>US-TEN03-011</td>
+<td>C-TEN03-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What each test proves.</strong> 009: sample photos (good, no face, two faces, too small, photo of a photo) through single, bulk and the enrolment API give the same reason codes and quality figures, and a scan of logs, queue, staging and reports finds no photo bytes; the test records the tier of each run (B-08). 010: the picture and list libraries are pinned in the lock file and the shared scan covers them. 011: the role x tenant x contract matrix, 500 and 501 photos, the rate limit, replay with the same key, close-the-browser-during-a-bulk-job then read the report.</p>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Method and path</th>
+<th>Owner story</th>
+<th>Other stories that use it</th>
+<th>Built in</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-TEN03-01</td>
+<td>POST /admin/v1/employees</td>
+<td>US-TEN03-001</td>
+<td>005, 008, 009</td>
+<td>6.1, 6.5, 6.8</td>
+<td>JSON with base64 photo (Annex D.1). Console route; the device route POST /v1/faces/enroll (EPIC-API-01) calls the same pipeline (B-09)</td>
+</tr>
+<tr>
+<td>C-TEN03-02</td>
+<td>POST /admin/v1/employees/{employee_id}/photos</td>
+<td>US-TEN03-002</td>
+<td>011</td>
+<td>6.2</td>
+<td>No screen control yet (B-01)</td>
+</tr>
+<tr>
+<td>C-TEN03-03</td>
+<td>POST /admin/v1/employees/bulk</td>
+<td>US-TEN03-003</td>
+<td>006, 011</td>
+<td>6.3, 6.6</td>
+<td>multipart (500 photos do not fit base64 JSON), suggested (D-05)</td>
+</tr>
+<tr>
+<td>C-TEN03-04</td>
+<td>GET /admin/v1/jobs/{job_id}</td>
+<td>US-TEN03-004</td>
+<td>007, 011</td>
+<td>6.4, 6.7</td>
+<td>Annex D.4 path; stand-in for the worker: none needed, the job runs in worker</td>
+</tr>
+</tbody>
+</table>
+<p>Contracts with <code>owned_by</code> in this epic: none. One owner per contract: 4 of 4 built here. Routes of other epics used: GET /admin/v1/sites (owned by EPIC-TEN-04, C-TEN04-01) through GroupDirectoryPort and <code>useActiveGroups</code>; stand-in until it exists: InMemoryGroupDirectory and a fixture list.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>Secure coding baseline only; the codes are an internal tag. The 13 criteria of the stories (AC-SEC-TEN-10-01 to 13) are all in the table. Criterion 13 is <span class="blue">Suggested - to confirm</span>; all are built ahead of the security-testing decision (CR-baseline, G-2, Q-018).</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A Viewer or any role without employees.enrol cannot enrol, replace or bulk upload; refusal writes a security-log entry</td>
+<td>US-TEN03-001, 002, 003; C-TEN03-01 to 03</td>
+<td>RolePermissionPolicy.is_allowed</td>
+<td>ST-TEN03-001-BE-13</td>
+<td>AC-SEC-TEN-10-01</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Same refusal for the replace route</td>
+<td>US-TEN03-002, C-TEN03-02</td>
+<td>RolePermissionPolicy.is_allowed</td>
+<td>ST-TEN03-002-BE-01</td>
+<td>AC-SEC-TEN-10-01</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Same refusal for the bulk route</td>
+<td>US-TEN03-003, C-TEN03-03</td>
+<td>RolePermissionPolicy.is_allowed</td>
+<td>ST-TEN03-003-BE-01</td>
+<td>AC-SEC-TEN-10-01</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A group, employee or job of another tenant is never created in, changed or returned; the answer matches 'not found'</td>
+<td>US-TEN03-001, 003, C-TEN03-01, 03</td>
+<td>EnrollmentService.resolve_group</td>
+<td>ST-TEN03-001-BE-18</td>
+<td>AC-SEC-TEN-10-02</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01); new group check over GroupDirectoryPort</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A job id of tenant B returns nothing: the job is read with the tenant filter</td>
+<td>US-TEN03-004, C-TEN03-04</td>
+<td>DatabaseEnrolmentJobRepository.get</td>
+<td>ST-TEN03-003-BE-11</td>
+<td>AC-SEC-TEN-10-02</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01); filter applied in the new repository</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A call with no valid sign-in is refused before the photo is read</td>
+<td>US-TEN03-001, 003, 004</td>
+<td>photo_upload_router.enrol_employee</td>
+<td>ST-TEN03-001-BE-13</td>
+<td>AC-SEC-TEN-10-03</td>
+<td>Reuse session and role guards (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">Platform users 10001 and 10002 cannot enrol or upload for a tenant</span></td>
+<td>US-TEN03-001, 003</td>
+<td>RolePermissionPolicy.is_allowed</td>
+<td>ST-TEN03-001-BE-09</td>
+<td>AC-SEC-TEN-10-13</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01); permission row is data only</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No photo, face template or vector in any log, error reply, job result or storage; the single photo is dropped after the call</td>
+<td>US-TEN03-001, C-TEN03-01</td>
+<td>EnrollmentService.enrol_single</td>
+<td>ST-TEN03-001-BE-18</td>
+<td>AC-SEC-TEN-10-09</td>
+<td>Reuse log masking and Presenters rule (EPIC-SEC-01); new drop-the-photo step</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Bulk photos wait only in an encrypted slot with a TTL and are deleted on take; the queue message holds ids only</td>
+<td>US-TEN03-003, 004, C-TEN03-03, 04</td>
+<td>EphemeralBlobService.take</td>
+<td>ST-TEN03-003-BE-13</td>
+<td>AC-SEC-TEN-10-09</td>
+<td>New (adapter of PhotoStagingPort; add to libs/cache)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Error bodies for a refused photo carry the reason code and hint only, never the picture</td>
+<td>US-TEN03-001, C-TEN03-01</td>
+<td>PhotoRejectedException.to_body</td>
+<td>ST-TEN03-001-BE-07</td>
+<td>AC-SEC-TEN-10-09</td>
+<td>New (uses the base exception body of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Each row of a bulk job drops its photo as soon as the row is processed</td>
+<td>US-TEN03-004, C-TEN03-04</td>
+<td>BulkRowService.process_row</td>
+<td>ST-TEN03-004-BE-03</td>
+<td>AC-SEC-TEN-10-09</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The report holds only id, name, result and reason and carries no-store headers</td>
+<td>US-TEN03-004, C-TEN03-04</td>
+<td>JobReportPresenter.present</td>
+<td>ST-TEN03-004-BE-07</td>
+<td>AC-SEC-TEN-10-10</td>
+<td>Reuse NoStoreMiddleware and Presenters rule (EPIC-SEC-01); new presenter class</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A file that is not JPEG or PNG by content, is damaged, has an unsafe name or an oversized picture is refused; nothing is processed</td>
+<td>US-TEN03-001, 003</td>
+<td>PhotoValidationService.check_photo</td>
+<td>ST-TEN03-001-BE-17</td>
+<td>AC-SEC-TEN-10-04</td>
+<td>Reuse ImageCheck of libs/ml_runtime (EPIC-SEC-01); new service around it</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>List cells with a wrong column, wrong type, too long, a line break or a leading = + - @ are refused naming row and field; stored as text, never as a formula</td>
+<td>US-TEN03-003, C-TEN03-03</td>
+<td>CsvCellPolicy.check_cell</td>
+<td>ST-TEN03-003-BE-07</td>
+<td>AC-SEC-TEN-10-05</td>
+<td>Reuse Request schema rules (EPIC-SEC-01); new CSV policy</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Picture size over 12 MB (413) and pictures that would exhaust memory are refused</td>
+<td>US-TEN03-001, 003</td>
+<td>UploadLimits.check_picture_bytes</td>
+<td>ST-TEN03-001-BE-02</td>
+<td>AC-SEC-TEN-10-04</td>
+<td>Reuse BodySizeMiddleware (EPIC-SEC-01); new limits class</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>More than 500 photos, more than the total size or too many uploads in a short time are refused on the server, not only on the page</td>
+<td>US-TEN03-003, C-TEN03-03</td>
+<td>BulkUploadService.start</td>
+<td>ST-TEN03-003-BE-05</td>
+<td>AC-SEC-TEN-10-06</td>
+<td>Reuse RateLimitService (EPIC-SEC-01); new count and size check</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Enrol or Start upload sent twice with the same key has no second effect (one employee, one job)</td>
+<td>US-TEN03-001, 003</td>
+<td>IdempotencyService.run_once</td>
+<td>ST-TEN03-001-BE-13</td>
+<td>AC-SEC-TEN-10-07</td>
+<td>Reuse IdempotencyService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>One failing photo of a bulk job is refused with a reason; no half-made record remains; others are not affected</td>
+<td>US-TEN03-004, C-TEN03-04</td>
+<td>BulkRowService.process_row</td>
+<td>ST-TEN03-004-BE-03</td>
+<td>AC-SEC-TEN-10-08</td>
+<td>Reuse UnitOfWork (EPIC-SEC-01); new per-row transaction</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Limits are typed settings with fixed safe defaults (UploadLimits); headers and error body come from EPIC-SEC-01; this epic has no criterion of its own for this code</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>The picture and list reading libraries are pinned in the lock file and covered by the shared scan; build stops on critical or high findings with a fix</td>
+<td>US-TEN03-010</td>
+<td>UploadLibraryLockCheck.verify_pinned</td>
+<td>ST-TEN03-010-IN-01</td>
+<td>AC-SEC-TEN-10-12</td>
+<td>New (test class; the scan itself is the shared EPIC-SEC-01 pipeline gate)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>An expired session is refused on every route; the page goes to sign-in and the photo is not sent again</td>
+<td>US-TEN03-001, 003, 004, 005, 007</td>
+<td>SessionAuthenticationService.authenticate</td>
+<td>ST-TEN03-004-BE-05</td>
+<td>AC-SEC-TEN-10-03</td>
+<td>Reuse SessionAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Queue messages are plain JSON checked against a schema by the EPIC-SEC-01 job contract (AC-SEC-PLT-46) and carry ids only (see A02); this epic has no update package or signed object</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Single enrolment, replacement and refusal write who, what, when, result without the picture</td>
+<td>US-TEN03-001, 002, C-TEN03-01, 02</td>
+<td>EnrollmentService.enrol_single</td>
+<td>ST-TEN03-001-BE-18</td>
+<td>AC-SEC-TEN-10-11</td>
+<td>Reuse AuditService (EPIC-SEC-01); new action codes</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Bulk start and bulk end (with counts) write audit entries without the pictures</td>
+<td>US-TEN03-003, 004</td>
+<td>BulkJobService.finish</td>
+<td>ST-TEN03-003-BE-08</td>
+<td>AC-SEC-TEN-10-11</td>
+<td>Reuse AuditService (EPIC-SEC-01); new action codes</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No call to another address on a user's behalf: the list is a file made by ABC and there is no HR system call in Phase 1</td>
+</tr>
+</tbody>
+</table>
+<p>Front-end controls (plain-text output, one call per click with one key, sign-in redirect, no photo in the address) are described in slices 6.5 to 6.8 and proved by the S and E tests of section 10.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>From</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quality and live-person gate, template</td>
+<td>EPIC-API-01, EPIC-API-03</td>
+<td>INTERNAL-CONFIRMED (shared interface TBD-Future)</td>
+<td>6.1, 6.2, 6.4</td>
+<td>QualityGatePort.assess; adapter wraps EnrollmentPipelineService</td>
+<td>FakeQualityGate (tests) with fixed outcomes by file name</td>
+</tr>
+<tr>
+<td>Group list and group state</td>
+<td>EPIC-TEN-04</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.1, 6.3, 6.5</td>
+<td>GroupDirectoryPort (declared by EPIC-TEN-02); useActiveGroups</td>
+<td>InMemoryGroupDirectory; fixture list</td>
+</tr>
+<tr>
+<td>Job queue and worker</td>
+<td>EPIC-SEC-01 (queue contracts), EPIC-API-06 (worker and job operations)</td>
+<td>INTERNAL-CONFIRMED (operations TBD-Future)</td>
+<td>6.3, 6.4</td>
+<td>JobQueuePort.enqueue; worker main</td>
+<td>In-process queue in tests; worker started by the test</td>
+</tr>
+<tr>
+<td>Employee model, face template model, enrolment_jobs</td>
+<td>EPIC-API-01 (migration 0004)</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.0, 6.3</td>
+<td>Shared model files</td>
+<td>This epic creates the model files if absent</td>
+</tr>
+<tr>
+<td>Employee list shows the new employees</td>
+<td>EPIC-TEN-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.1</td>
+<td>Same employees table</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Allowance counting (does enrolment count?)</td>
+<td>EPIC-TEN-08, EPIC-PLT-02 (Q-014)</td>
+<td>INTERNAL-TBD-Future</td>
+<td>6.1 to 6.4</td>
+<td>Not counted (assumed)</td>
+<td>No call; nothing to stand in for</td>
+</tr>
+<tr>
+<td>Tenant suspended rule (P-D4)</td>
+<td>EPIC-PLT-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>tenant_writable_dependency (EPIC-TEN-02 file)</td>
+<td>TenantStatePort in libs/tenants</td>
+<td>A fake that says writable</td>
+</tr>
+<tr>
+<td>Platform security classes</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Section 3.1</td>
+<td>Public doors of the libs</td>
+<td>Method names are placeholders until its LLD is accepted</td>
+</tr>
+<tr>
+<td>ABC's HR system</td>
+<td>-</td>
+<td>EXTERNAL-CONFIRMED: none in Phase 1</td>
+<td>-</td>
+<td>The list is a file made by ABC</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-tbd-future-references-of-the-stories-each-has-a-port-or-a-rule-and-a-stand-in">8.2 TBD-Future references of the stories (each has a port or a rule, and a stand-in)</h3>
+<p>B-nn references are the open points of Appendix B of EPIC-TEN-03 (repeated in section 11).</p>
+<table>
+<thead>
+<tr>
+<th>TBD reference</th>
+<th>Story</th>
+<th>What is assumed</th>
+<th>Port or rule</th>
+<th>Stand-in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-01 and EPIC-API-03 LLD (shared pipeline interface); B-08 (tier of a single photo); B-09 (two routes, one pipeline)</td>
+<td>US-TEN03-001, 009</td>
+<td>One pipeline service gives quality figures, tier and reason codes; a single photo uses the single-photo check</td>
+<td>QualityGatePort.assess(photo, mode) returns GateResult or GateRefusal</td>
+<td>FakeQualityGate</td>
+</tr>
+<tr>
+<td>B-01 (no screen control for replace)</td>
+<td>US-TEN03-002</td>
+<td>The route exists; a control is added later</td>
+<td>C-TEN03-02 built without a screen</td>
+<td>Tested through the API only</td>
+</tr>
+<tr>
+<td>B-03 (list format and pairing), B-04 (limits, file types)</td>
+<td>US-TEN03-003, 006</td>
+<td>CSV of employee_id, name, group_id; photo file named by employee id; 500 photos; JPEG or PNG; 12 MB</td>
+<td>BulkListService.parse_and_pair; UploadLimits (settings)</td>
+<td>Settings can change without code</td>
+</tr>
+<tr>
+<td>EPIC-API-06 LLD (worker and job operations); B-05 (report kept and downloaded); B-10 (report storage)</td>
+<td>US-TEN03-004, 007</td>
+<td>Worker runs J4; report kept 3 months in the table; no CSV download yet</td>
+<td>JobQueuePort and the J4 contract; BulkReportService</td>
+<td>In-process queue; the report is read from the table</td>
+</tr>
+<tr>
+<td>B-02 (Viewer state not drawn)</td>
+<td>US-TEN03-008</td>
+<td>Viewer sees ViewerNote and no form</td>
+<td>PhotoUploadPage role check</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-TEN-02 employee list</td>
+<td>The 'Add employees' target page and the employees created here</td>
+<td>Route /tenant/employees/photoupload (6.5)</td>
+</tr>
+<tr>
+<td>EPIC-API-01 enrolment API</td>
+<td>The same QualityGatePort contract implemented once; EmployeeRepository.insert_employee and FaceTemplateRepository</td>
+<td>6.0 and 6.1</td>
+</tr>
+<tr>
+<td>EPIC-API-06 operations</td>
+<td>The J4 job name, the BulkEnrolJob contract and the worker task</td>
+<td>ST-TEN03-003-BE-14, ST-TEN03-004-BE-01</td>
+</tr>
+<tr>
+<td>EPIC-TEN-07 audit log</td>
+<td>Action codes enrolled, photo_replaced, bulk_started, bulk_finished, enrol_refused</td>
+<td>ST-TEN03-001-BE-12</td>
+</tr>
+<tr>
+<td>EPIC-TEN-08 usage</td>
+<td>A decision on counting (Q-014); no call today</td>
+<td>Open point B-07</td>
+</tr>
+<tr>
+<td>EPIC-API-07 privacy</td>
+<td>Proof that photos are not kept (test 009, S tests)</td>
+<td>Slice 6.9</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="blue">500 photos and JPEG or PNG are assumptions (CQ-01)</span></td>
+<td>Limits may be wrong for ABC</td>
+<td>All limits are settings in UploadLimits</td>
+</tr>
+<tr>
+<td><span class="blue">Many refusals on HR pictures</span></td>
+<td>Long reports</td>
+<td>Measure on ABC's first 200 pictures (T-D7); reason codes tell what to retake</td>
+</tr>
+<tr>
+<td><span class="blue">Bulk job slows checks on shared instances (HLD 6.3)</span></td>
+<td>Slower gates during a big upload</td>
+<td>Bounded pool in the worker (UploadLimits.worker_pool_size)</td>
+</tr>
+<tr>
+<td><span class="blue">Staging slot is a place where a photo waits</span></td>
+<td>Looks like 'kept'</td>
+<td>Encrypted, TTL, deleted on take; see D-01</td>
+</tr>
+<tr>
+<td><span class="blue">Estimate</span></td>
+<td>Allowance is 43 h for 11 stories; back end 20 h and front end both look small</td>
+<td>Review before sprint planning (D-09)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Why first</th>
+<th>Stories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>EPIC-SEC-01 platform classes, migration 0004 (EPIC-API-01), EPIC-TEN-02 foundation (port, repository, shell)</td>
+<td>Everything calls them</td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Foundation 6.0: limits, face template model and repository, QualityGatePort, exceptions, permission row, size and route rows</td>
+<td>Shared by all slices</td>
+<td>001 (6.0)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Slice 6.1 single enrolment with FakeQualityGate</td>
+<td>Smallest full path; proves the transaction</td>
+<td>US-TEN03-001</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Slice 6.2 replace</td>
+<td>Reuses 6.1 services</td>
+<td>US-TEN03-002</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Migration 0010, staging, job repository, slice 6.3 bulk start</td>
+<td>Needs the job tables</td>
+<td>US-TEN03-003</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Slice 6.4 worker task, report route</td>
+<td>Needs the job and the staging slot</td>
+<td>US-TEN03-004</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Slices 6.5, 6.6, 6.7, 6.8 front end in this order</td>
+<td>Each needs the contract before it</td>
+<td>US-TEN03-005 to 008</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Slice 6.9 tests; swap FakeQualityGate and InMemoryGroupDirectory for the real adapters when EPIC-API-01, EPIC-API-03 and EPIC-TEN-04 land</td>
+<td>Needs everything</td>
+<td>US-TEN03-009 to 011</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the test plans of the stories file (one J and one P or E per functional criterion, one S per security criterion, one C per contract or screen). Result folders: <code>docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/{unit-backend-pytest, unit-frontend-vitest, api-pytest, e2e-playwright, security}/</code>. Tools: pytest (back end), Vitest and Playwright (front end).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J unit</th>
+<th>P API</th>
+<th>E journey</th>
+<th>C contract</th>
+<th>S security</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN03-001</td>
+<td>7</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>8</td>
+<td>23</td>
+</tr>
+<tr>
+<td>US-TEN03-002</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN03-003</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>9</td>
+<td>20</td>
+</tr>
+<tr>
+<td>US-TEN03-004</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>6</td>
+<td>15</td>
+</tr>
+<tr>
+<td>US-TEN03-005</td>
+<td>5</td>
+<td>0</td>
+<td>5</td>
+<td>1</td>
+<td>3</td>
+<td>14</td>
+</tr>
+<tr>
+<td>US-TEN03-006</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>4</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-TEN03-007</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN03-008</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN03-009</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-TEN03-010</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>US-TEN03-011</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>5</td>
+<td>9</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>29</td>
+<td>22</td>
+<td>15</td>
+<td>8</td>
+<td>43</td>
+<td>117</td>
+</tr>
+</tbody>
+</table>
+<p>The S tests are the ones behind the OWASP table (section 7a); a control class is 'built' only when its S test passes. The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed here by name once their skills exist: none is counted yet.</p>
+<p><strong>UX tests (one per screen and state, in <code>frontend/tests/ux</code>; counted separately).</strong></p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Screen and state</th>
+<th>HF source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UX-TEN10-01</td>
+<td>Employee Photo Upload main, One employee tab</td>
+<td>images/TEN-10-employee-photo-upload_main.png</td>
+</tr>
+<tr>
+<td>UX-TEN10-02</td>
+<td>Many employees tab (photos and list)</td>
+<td>HF page, second tab</td>
+</tr>
+<tr>
+<td>UX-TEN10-03</td>
+<td>Upload in progress with result report</td>
+<td>images/TEN-10-employee-photo-upload_upload-in-progress.png</td>
+</tr>
+<tr>
+<td>UX-TEN10-04</td>
+<td>Large upload: 'Too many photos for one upload'</td>
+<td>images/TEN-10-employee-photo-upload_large-upload.png</td>
+</tr>
+<tr>
+<td>UX-TEN10-05</td>
+<td><span class="blue">Single result: accepted and refused (suggested, not drawn)</span></td>
+<td>none (B-02, gap)</td>
+</tr>
+<tr>
+<td>UX-TEN10-06</td>
+<td><span class="blue">Viewer: read-only note, no form (suggested, not drawn)</span></td>
+<td>none (B-02)</td>
+</tr>
+<tr>
+<td>UX-TEN10-07</td>
+<td><span class="blue">Tenant suspended message (suggested, not drawn)</span></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Workflow and integration journeys.</strong></p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Journey</th>
+<th>Stories</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WF-W4</td>
+<td>Upload employee photos in bulk: choose, start, leave, return, read the report, retake refused ones</td>
+<td>003 to 007, 011</td>
+<td>Playwright (BulkUploadJourneySpec)</td>
+</tr>
+<tr>
+<td>WF-W4-single</td>
+<td>Enrol one employee, see them in Employee List</td>
+<td>001, 005</td>
+<td>Playwright, with EPIC-TEN-02</td>
+</tr>
+<tr>
+<td>IT-TEN03-01</td>
+<td>Console and API give the same reason codes; no photo bytes anywhere</td>
+<td>009</td>
+<td>pytest API; FakeQualityGate until EPIC-API-01 and EPIC-API-03</td>
+</tr>
+<tr>
+<td>IT-TEN03-02</td>
+<td>Role, tenant, limit and replay matrix</td>
+<td>011</td>
+<td>pytest security suite</td>
+</tr>
+<tr>
+<td>IT-TEN03-03</td>
+<td>Replace a photo: earlier record no longer matches, new one does</td>
+<td>002, 011</td>
+<td>pytest API</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-open-points-with-a-suggested-answer">11. Open points with a suggested answer</h2>
+<p>From Appendix B of the epic (B-01 to B-12) and design questions met while writing this LLD (D-01 onward). The suggested answers are <span class="blue">Suggested - to confirm</span>; the owner decides.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-01</td>
+<td>Replace a photo has no screen control</td>
+<td><span class="blue">Add a Replace photo action to Employee List and draw it</span></td>
+</tr>
+<tr>
+<td>B-02</td>
+<td>No Viewer state on the page</td>
+<td><span class="blue">Viewer cannot upload; show ViewerNote; the server refuses anyway</span></td>
+</tr>
+<tr>
+<td>B-03</td>
+<td>List template and how a photo is matched to its row</td>
+<td><span class="blue">CSV of employee_id, name, group_id; photo file named by employee id</span></td>
+</tr>
+<tr>
+<td>B-04</td>
+<td>File types, largest upload, source of the list (CQ-01, Q-005, Q-010)</td>
+<td><span class="blue">Keep 500 and JPEG or PNG until ABC answers; all are settings</span></td>
+</tr>
+<tr>
+<td>B-05</td>
+<td>Is the report kept, for how long, downloadable?</td>
+<td><span class="blue">Keep 3 months; offer a CSV download later</span></td>
+</tr>
+<tr>
+<td>B-06</td>
+<td>Duplicate employee id: refuse or replace?</td>
+<td><span class="blue">Refuse and point to Replace photo</span></td>
+</tr>
+<tr>
+<td>B-07</td>
+<td>Does enrolment count against the allowance (Q-014)?</td>
+<td><span class="blue">Not counted</span></td>
+</tr>
+<tr>
+<td>B-08</td>
+<td>A single photo gives a weaker live-person check than the API burst</td>
+<td><span class="blue">Uploads use the single-photo check and the page says so; the reply carries the tier</span></td>
+</tr>
+<tr>
+<td>B-09</td>
+<td>Console and device enrolment are two routes to one pipeline</td>
+<td><span class="blue">Confirm both call the same pipeline service through QualityGatePort</span></td>
+</tr>
+<tr>
+<td>B-10</td>
+<td>Where the report (personal data) is stored</td>
+<td><span class="blue">Table enrolment_job_rows, encrypted at rest, deleted with the tenant and after 3 months</span></td>
+</tr>
+<tr>
+<td>B-11</td>
+<td>CR-baseline of the security criteria (G-2, Q-018)</td>
+<td>Project owner decides</td>
+</tr>
+<tr>
+<td>B-12</td>
+<td>FR-044.2 says TLS 1.3; HLD and baseline say 1.2 or higher</td>
+<td><span class="blue">Align the FRD and the HLD</span></td>
+</tr>
+<tr>
+<td>D-01</td>
+<td>Where do bulk photos wait between the API and the worker? The criterion forbids a photo in a queue message</td>
+<td><span class="blue">An encrypted Redis slot with a TTL of 2 hours, deleted when each row is processed (PhotoStagingPort). Alternative: process in the API process (no worker), which loses the 'leave the page' benefit if the process restarts</span></td>
+</tr>
+<tr>
+<td>D-02</td>
+<td>Annex C makes (tenant, group, employee id) unique; the contract says new in the tenant</td>
+<td><span class="blue">Unique index on (tenant_id, external_user_id); check in the service too (same point as EPIC-TEN-02 D-01)</span></td>
+</tr>
+<tr>
+<td>D-03</td>
+<td>The stories say upload_jobs; HLD has enrolment_jobs with result_ref in object storage</td>
+<td><span class="blue">Use enrolment_jobs and a table enrolment_job_rows; no object storage in Phase 1</span></td>
+</tr>
+<tr>
+<td>D-04</td>
+<td>Page examples FACE_TOO_SMALL and SPOOF_SUSPECTED are not in Annex D.5 (which has SPOOF_DETECTED_*)</td>
+<td><span class="blue">The pipeline returns Annex D.5 codes; the page text is aligned to them; test 009 fails until then</span></td>
+</tr>
+<tr>
+<td>D-05</td>
+<td>Annex D.1 says base64 in JSON; 500 photos need multipart</td>
+<td><span class="blue">Single and replace use JSON base64; bulk uses multipart; amend Annex D</span></td>
+</tr>
+<tr>
+<td>D-06</td>
+<td>Path of the job route and the form of job_id (HLD: bigint)</td>
+<td><span class="blue">GET /admin/v1/jobs/{job_id} in jobs_router.py under routers/employees; job_id is an opaque string made from the bigint plus a random part</span></td>
+</tr>
+<tr>
+<td>D-07</td>
+<td>Job end state: Annex C says done, the contract says finished</td>
+<td><span class="blue">Store done, say finished in the API</span></td>
+</tr>
+<tr>
+<td>D-08</td>
+<td>Method names of platform classes are placeholders</td>
+<td><span class="blue">Align when the EPIC-SEC-01 LLD is accepted</span></td>
+</tr>
+<tr>
+<td>D-09</td>
+<td>Estimate: back end 20 h and front end 23 h look small</td>
+<td><span class="blue">Review against the estimation workbook before the sprint plan</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First LLD (pass 1: document only, no pseudo-code files yet)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

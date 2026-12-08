@@ -1,0 +1,1264 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Tasks R1 / S01 - Security foundation (EPIC-SEC-01, first bundle)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Tasks R1 / S01 - Security foundation (EPIC-SEC-01, first bundle)</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="tasks-r1-s01-security-foundation-epic-sec-01-first-bundle">Tasks R1 / S01 - Security foundation (EPIC-SEC-01, first bundle)</h1>
+<p>Draft v0.1 - written by <code>/prd</code> (S28), 6 December 2026. Source LLD: <code>docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md</code> v0.1. Status: nothing built; <code>/dev</code> takes the first open task.</p>
+<p>Owner decision (6 December 2026): in tasks ST-SEC01-001-BE-07, 018-BE-08 and 026-BE-05 <code>/dev</code> replaces the existing skeleton files (<code>libs/access/__init__.py</code>, <code>libs/audit/__init__.py</code>, <code>libs/observability/__init__.py</code>, <code>apps/admin_api/main.py</code>, <code>apps/recognition_api/main.py</code>) with the pseudo-code from <code>docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/</code> before building.</p>
+<p>Order: baseline, then the 99 cards by dependency layer (layer 0 first), then the closing regression. Cards in the same layer do not depend on each other. Every task is "tests first, see them fail, then build".</p>
+<ul>
+<li>[x] Task 0: Baseline. There are no earlier sprints, so record an empty baseline: run the tooling check (pytest, Vitest, Playwright, ruff, mypy, bandit, semgrep and secret scan start and report their versions) and save to <code>sprints/S01/test-results/regression/&lt;date&gt;_baseline/</code> (P0)  [none]</li>
+<li>Result (6 Dec 2026): done; tool versions and empty baseline in <code>test-results/regression/2026-12-06_baseline/</code>. Vitest and Playwright are missing (no frontend project), reported.</li>
+<li>
+<p>Acceptance: tools run; baseline folder holds the tool versions and "0 earlier tests"; any missing tool is reported to the user, not skipped.</p>
+</li>
+<li>
+<p>[x] Task 1: Principal (P0)  [ST-SEC01-001-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/common/models/test_principal_model.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).</li>
+<li>Files: <code>backend/libs/common/models/principal_model.py</code> - New; <code>backend/libs/common/models/test_principal_model.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/models/principal_model.py</code>; <code>backend/libs/common/models/test_principal_model.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 2: PublicRoutePolicy (P0)  [ST-SEC01-001-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/access/policies/test_public_route_policy.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).</li>
+<li>Files: <code>backend/libs/access/policies/public_route_policy.py</code> - New (class owned by EPIC-LGN-01, DR-04); <code>backend/libs/access/policies/test_public_route_policy.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/access/policies/public_route_policy.py</code>; <code>backend/libs/access/policies/test_public_route_policy.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 3: UnauthorizedException, ForbiddenException (P0)  [ST-SEC01-001-BE-06]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-001; the story's cases are closed in ST-SEC01-001-BE-10.</li>
+<li>Files: <code>backend/libs/common/errors/unauthorized_exception.py</code> - New; <code>backend/libs/common/errors/forbidden_exception.py</code> - New</li>
+<li>Pseudo-code: <code>backend/libs/common/errors/forbidden_exception.py</code>; <code>backend/libs/common/errors/unauthorized_exception.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 4: TenantScope (P0)  [ST-SEC01-002-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/common/models/test_tenant_scope_model.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</li>
+<li>Files: <code>backend/libs/common/models/tenant_scope_model.py</code> - New; <code>backend/libs/common/models/test_tenant_scope_model.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/models/tenant_scope_model.py</code>; <code>backend/libs/common/models/test_tenant_scope_model.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 5: AdminTenantDependency (P0)  [ST-SEC01-002-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/admin_api/dependencies/test_admin_tenant_dependency.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</li>
+<li>Files: <code>backend/apps/admin_api/dependencies/admin_tenant_dependency.py</code> - New; <code>backend/apps/admin_api/dependencies/test_admin_tenant_dependency.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/admin_api/dependencies/admin_tenant_dependency.py</code>; <code>backend/apps/admin_api/dependencies/test_admin_tenant_dependency.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 6: TenantContextService (P0)  [ST-SEC01-002-BE-06]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/database/services/test_tenant_context_service.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</li>
+<li>Files: <code>backend/libs/database/services/tenant_context_service.py</code> - New; <code>backend/libs/database/services/test_tenant_context_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/database/services/tenant_context_service.py</code>; <code>backend/libs/database/services/test_tenant_context_service.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 7: (Alembic set-up) (P0)  [ST-SEC01-002-BE-09]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): an upgrade, downgrade, upgrade check on an empty database that carries US-SEC01-002; the story's cases are closed in ST-SEC01-002-BE-08.</li>
+<li>Files: <code>backend/migrations/env.py</code> - New; <code>backend/alembic.ini</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 8: RoleCode, PermissionCode (P0)  [ST-SEC01-003-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-003 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-003; the story's cases are closed in ST-SEC01-003-BE-04.</li>
+<li>Files: <code>backend/libs/common/enums/role_code_enum.py</code> - New; <code>backend/libs/common/enums/permission_code_enum.py</code> - New</li>
+<li>Pseudo-code: <code>backend/libs/common/enums/permission_code_enum.py</code>; <code>backend/libs/common/enums/role_code_enum.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 9: RoleDependency (P0)  [ST-SEC01-003-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-003 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/admin_api/dependencies/test_role_dependency.py</code> (supporting, no TC id; carries US-SEC01-003 and the criterion).</li>
+<li>Files: <code>backend/apps/admin_api/dependencies/role_dependency.py</code> - New; <code>backend/apps/admin_api/dependencies/test_role_dependency.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/admin_api/dependencies/role_dependency.py</code>; <code>backend/apps/admin_api/dependencies/test_role_dependency.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 10: IdentifierPolicy (P0)  [ST-SEC01-005-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-005 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/common/policies/test_identifier_policy.py</code> (supporting, no TC id; carries US-SEC01-005 and the criterion).</li>
+<li>Files: <code>backend/libs/common/policies/identifier_policy.py</code> - New; <code>backend/libs/common/policies/test_identifier_policy.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/policies/identifier_policy.py</code>; <code>backend/libs/common/policies/test_identifier_policy.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 11: LineBreakSanitizerService (P0)  [ST-SEC01-006-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P1; results <code>test-results/pytest/2026-12-06_W1P1/</code></li>
+<li>Story / criterion: US-SEC01-006 / AC-SEC01-006-02</li>
+<li>Tests first: TC-SEC01-006-S02; Unit test beside the class: <code>backend/libs/common/services/test_line_break_sanitizer_service.py</code> (supporting, no TC id; carries US-SEC01-006 and the criterion).; <code>TC-SEC01-006-S02</code> (AC-SEC-PLT-17) in `backend/tests/security/test_in</li>
+<li>Files: <code>backend/libs/common/services/line_break_sanitizer_service.py</code> - New; <code>backend/libs/common/services/test_line_break_sanitizer_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/services/line_break_sanitizer_service.py</code>; <code>backend/libs/common/services/test_line_break_sanitizer_service.py</code></li>
+<li>Security: A03 AC-SEC-PLT-17</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-17</code> passes, and <code>@owasp A03 AC-SEC-PLT-17</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 12: StaticRulesGate (P0)  [ST-SEC01-006-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-006 / AC-SEC01-006-01, AC-SEC01-006-03</li>
+<li>Tests first: TC-SEC01-006-S01, TC-SEC01-006-S03; Unit test beside the class: <code>backend/scripts/test_gate_static_rules.py</code> (supporting, no TC id; carries US-SEC01-006 and the criterion).; <code>TC-SEC01-006-S03</code> (AC-SEC-PLT-18) in <code>backend/scripts/test_gate_static_rules.py</code> (card ST-SE</li>
+<li>Files: <code>backend/scripts/gate_static_rules.py</code> - New; <code>backend/scripts/test_gate_static_rules.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_static_rules.py</code>; <code>backend/scripts/test_gate_static_rules.py</code></li>
+<li>Security: A03 AC-SEC-PLT-18</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S03</code> of <code>AC-SEC-PLT-18</code> passes, and <code>@owasp A03 AC-SEC-PLT-18</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 13: KeyStatusPolicy (P0)  [ST-SEC01-009-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): ConflictException (card 009-BE-04) was added to this sprint by the lead: KeyStatusPolicy needs it; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-009 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/api_keys/policies/test_key_status_policy.py</code> (supporting, no TC id; carries US-SEC01-009 and the criterion).</li>
+<li>Files: <code>backend/libs/api_keys/policies/key_status_policy.py</code> - New; <code>backend/libs/api_keys/policies/test_key_status_policy.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/api_keys/policies/key_status_policy.py</code>; <code>backend/libs/api_keys/policies/test_key_status_policy.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 14: KeyCacheService (P0)  [ST-SEC01-011-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-011 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/cache/services/test_key_cache_service.py</code> (supporting, no TC id; carries US-SEC01-011 and the criterion).</li>
+<li>Files: <code>backend/libs/cache/services/key_cache_service.py</code> - New (class owned by EPIC-TEN-05, DR-05); <code>backend/libs/cache/services/test_key_cache_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/cache/services/key_cache_service.py</code>; <code>backend/libs/cache/services/test_key_cache_service.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 15: SecureTokenService (P0)  [ST-SEC01-013-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-013 / AC-SEC01-013-02</li>
+<li>Tests first: TC-SEC01-013-S02; Unit test beside the class: <code>backend/libs/common/services/test_secure_token_service.py</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).; <code>TC-SEC01-013-S02</code> (AC-SEC-PLT-11) in `backend/tests/security/test_credential</li>
+<li>Files: <code>backend/libs/common/services/secure_token_service.py</code> - New; <code>backend/libs/common/services/test_secure_token_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/services/secure_token_service.py</code>; <code>backend/libs/common/services/test_secure_token_service.py</code></li>
+<li>Security: A02 AC-SEC-PLT-11</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-11</code> passes, and <code>@owasp A02 AC-SEC-PLT-11</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 16: ClockService (P0)  [ST-SEC01-014-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-014 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/common/services/test_clock_service.py</code> (supporting, no TC id; carries US-SEC01-014 and the criterion).</li>
+<li>Files: <code>backend/libs/common/services/clock_service.py</code> - New; <code>backend/libs/common/services/test_clock_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/services/clock_service.py</code>; <code>backend/libs/common/services/test_clock_service.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 17: AdminUserModel, UserRepository (P0)  [ST-SEC01-014-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-014 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-014; the story's cases are closed in ST-SEC01-014-BE-10.</li>
+<li>Files: <code>backend/libs/accounts/models/admin_user_model.py</code> - New (class owned by EPIC-LGN-01, DR-05); <code>backend/libs/accounts/repositories/user/contract.py</code> - New (class owned by EPIC-LGN-01, DR-05); <code>backend/libs/accounts/repositories/user/database.py</code> - New (class owned by EPIC-LGN-01, DR-05); <code>backend/libs/accounts/repositories/user/__init__.py</code> - New (class owned by EPIC-LGN-01, DR-05)</li>
+<li>Pseudo-code: <code>backend/libs/accounts/models/admin_user_model.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 18: SessionTimePolicy (P0)  [ST-SEC01-015-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-015 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/accounts/policies/test_session_time_policy.py</code> (supporting, no TC id; carries US-SEC01-015 and the criterion).</li>
+<li>Files: <code>backend/libs/accounts/policies/session_time_policy.py</code> - New; <code>backend/libs/accounts/policies/test_session_time_policy.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/accounts/policies/session_time_policy.py</code>; <code>backend/libs/accounts/policies/test_session_time_policy.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 19: AdminSessionModel, SessionRepository (P0)  [ST-SEC01-015-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-015 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-015; the story's cases are closed in ST-SEC01-015-BE-06.</li>
+<li>Files: <code>backend/libs/accounts/models/admin_session_model.py</code> - New; <code>backend/libs/accounts/repositories/session/contract.py</code> - New; <code>backend/libs/accounts/repositories/session/database.py</code> - New; <code>backend/libs/accounts/repositories/session/__init__.py</code> - New</li>
+<li>Pseudo-code: <code>backend/libs/accounts/models/admin_session_model.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 20: SensitiveFieldPolicy (P0)  [ST-SEC01-017-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-017 / AC-SEC01-017-01</li>
+<li>Tests first: TC-SEC01-017-S01; Unit test beside the class: <code>backend/libs/common/policies/test_sensitive_field_policy.py</code> (supporting, no TC id; carries US-SEC01-017 and the criterion).; <code>TC-SEC01-017-S01</code> (AC-SEC-PLT-09) in `backend/tests/security/test_masking.</li>
+<li>Files: <code>backend/libs/common/policies/sensitive_field_policy.py</code> - New; <code>backend/libs/common/policies/test_sensitive_field_policy.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/policies/sensitive_field_policy.py</code>; <code>backend/libs/common/policies/test_sensitive_field_policy.py</code></li>
+<li>Security: A02 AC-SEC-PLT-09</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-09</code> passes, and <code>@owasp A02 AC-SEC-PLT-09</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 21: AuditAction, AuditWriterPort (P0)  [ST-SEC01-018-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-018; the story's cases are closed in ST-SEC01-018-BE-09.</li>
+<li>Files: <code>backend/libs/audit/enums/audit_action_enum.py</code> - New; <code>backend/libs/audit/ports/audit_writer_port.py</code> - New</li>
+<li>Pseudo-code: <code>backend/libs/audit/enums/audit_action_enum.py</code>; <code>backend/libs/audit/ports/audit_writer_port.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 22: AuditLogModel, AuditLogRepository (P0)  [ST-SEC01-018-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P2; results <code>test-results/pytest/2026-12-06_W1P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-018; the story's cases are closed in ST-SEC01-018-BE-09.</li>
+<li>Files: <code>backend/libs/audit/models/audit_log_model.py</code> - New; <code>backend/libs/audit/repositories/audit_log/contract.py</code> - New; <code>backend/libs/audit/repositories/audit_log/database.py</code> - New; <code>backend/libs/audit/repositories/audit_log/__init__.py</code> - New</li>
+<li>Pseudo-code: <code>backend/libs/audit/models/audit_log_model.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 23: MetricsService, TracingService (P0)  [ST-SEC01-019-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-019 / AC-SEC01-019-01</li>
+<li>Tests first: TC-SEC01-019-S01; Unit test beside the class: <code>backend/libs/observability/services/test_metrics_service.py</code> (supporting, no TC id; carries US-SEC01-019 and the criterion).; <code>TC-SEC01-019-S01</code> (AC-SEC-PLT-49) in `backend/tests/security/test_alert_ru</li>
+<li>Files: <code>backend/libs/observability/services/metrics_service.py</code> - New; <code>backend/libs/observability/services/tracing_service.py</code> - New; <code>backend/libs/observability/services/test_metrics_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/observability/services/metrics_service.py</code>; <code>backend/libs/observability/services/test_metrics_service.py</code>; <code>backend/libs/observability/services/tracing_service.py</code></li>
+<li>Security: A09 AC-SEC-PLT-49</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-49</code> passes, and <code>@owasp A09 AC-SEC-PLT-49</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 24: SecurityLogService, LogSinkPort (P0)  [ST-SEC01-019-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-019 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/observability/services/test_security_log_service.py</code> (supporting, no TC id; carries US-SEC01-019 and the criterion).</li>
+<li>Files: <code>backend/libs/observability/services/security_log_service.py</code> - New; <code>backend/libs/observability/ports/log_sink_port.py</code> - New; <code>backend/libs/observability/services/test_security_log_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/observability/ports/log_sink_port.py</code>; <code>backend/libs/observability/services/security_log_service.py</code>; <code>backend/libs/observability/services/test_security_log_service.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 25: (alert rules) (P0)  [ST-SEC01-019-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-019 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-019; the story's cases are closed in ST-SEC01-019-BE-05.</li>
+<li>Files: <code>deploy/monitoring/security_alerts.rules.yml</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 26: IncidentPlanDocument (P0)  [ST-SEC01-019-BE-06]</p>
+</li>
+<li>Result (6 Dec 2026): plan built and tested; the dated walk-through row is an OWNER ACTION (test is xfail until recorded); packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-019 / AC-SEC01-019-03</li>
+<li>Tests first: TC-SEC01-019-S03; <code>TC-SEC01-019-S03</code> (AC-SEC-PLT-51) in <code>docs/modules/SEC/INCIDENT-PLAN-v0.1.md</code> (card ST-SEC01-019-BE-06)</li>
+<li>Files: <code>docs/modules/SEC/INCIDENT-PLAN-v0.1.md</code> - New; <code>docs/modules/SEC/incident-walkthrough-record.md</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the security test <code>S03</code> of <code>AC-SEC-PLT-51</code> passes, and <code>@owasp A09 AC-SEC-PLT-51</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 27: SecuritySettings (P0)  [ST-SEC01-020-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-020 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/config/test_security_settings.py</code> (supporting, no TC id; carries US-SEC01-020 and the criterion).; <code>TC-SEC01-022-S02</code> (AC-SEC-PLT-29, story of the criterion owner) runs in the security suite</li>
+<li>Files: <code>backend/config/security_settings.py</code> - New; <code>backend/config/__init__.py</code> - New; <code>backend/config/test_security_settings.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/config/security_settings.py</code>; <code>backend/config/test_security_settings.py</code></li>
+<li>Security: A05 AC-SEC-PLT-29</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-29</code> passes, and <code>@owasp A05 AC-SEC-PLT-29</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 28: TransportGuardMiddleware (P0)  [ST-SEC01-020-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-020 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/middleware/test_transport_guard_middleware.py</code> (supporting, no TC id; carries US-SEC01-020 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/middleware/transport_guard_middleware.py</code> - New; <code>backend/apps/admin_api/middleware/transport_guard_middleware.py</code> - New; <code>backend/apps/recognition_api/middleware/test_transport_guard_middleware.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/middleware/test_transport_guard_middleware.py</code>; <code>backend/apps/recognition_api/middleware/transport_guard_middleware.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 29: SecurityHeaderService, NoStorePolicy (P0)  [ST-SEC01-021-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-021 / AC-SEC01-021-01, AC-SEC01-021-02</li>
+<li>Tests first: TC-SEC01-021-S01, TC-SEC01-021-S02; Unit test beside the class: <code>backend/libs/common/services/test_security_header_service.py</code> (supporting, no TC id; carries US-SEC01-021 and the criterion).; <code>TC-SEC01-021-S01</code> (AC-SEC-PLT-10) in `backend/tests/security/test_headers</li>
+<li>Files: <code>backend/libs/common/services/security_header_service.py</code> - New; <code>backend/libs/common/policies/no_store_policy.py</code> - New; <code>backend/libs/common/services/test_security_header_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/policies/no_store_policy.py</code>; <code>backend/libs/common/services/security_header_service.py</code>; <code>backend/libs/common/services/test_security_header_service.py</code></li>
+<li>Security: A02 AC-SEC-PLT-10; A05 AC-SEC-PLT-25</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-10</code> passes, and <code>@owasp A02 AC-SEC-PLT-10</code> is in the class block of the pseudo-code; the security test <code>S02</code> of <code>AC-SEC-PLT-25</code> passes, and <code>@owasp A05 AC-SEC-PLT-25</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 30: SecurityHeadersMiddleware (P0)  [ST-SEC01-021-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-021 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/middleware/test_security_headers_middleware.py</code> (supporting, no TC id; carries US-SEC01-021 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/middleware/security_headers_middleware.py</code> - New; <code>backend/apps/admin_api/middleware/security_headers_middleware.py</code> - New; <code>backend/apps/recognition_api/middleware/test_security_headers_middleware.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/middleware/security_headers_middleware.py</code>; <code>backend/apps/recognition_api/middleware/test_security_headers_middleware.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 31: (settings files) (P0)  [ST-SEC01-022-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-022 / AC-SEC01-022-02</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-022; the story's cases are closed in ST-SEC01-022-BE-03.</li>
+<li>Files: <code>backend/Dockerfile</code> - Extend (exists in skeleton); <code>.dockerignore</code> - Extend (exists in skeleton); <code>.env.example</code> - Extend (exists in skeleton); <code>docker-compose.yml</code> - Extend (exists in skeleton); <code>scripts/db/init_roles.sql</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the security test <code>S02</code> of <code>AC-SEC-PLT-29</code> passes, and <code>@owasp A05 AC-SEC-PLT-29</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 32: GateResult, SecretsScanGate (P0)  [ST-SEC01-023-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-023 / AC-SEC01-023-01</li>
+<li>Tests first: TC-SEC01-023-S01; Unit test beside the class: <code>backend/scripts/test_gate_common.py</code> (supporting, no TC id; carries US-SEC01-023 and the criterion).; <code>TC-SEC01-023-S01</code> (AC-SEC-PLT-08) in <code>backend/scripts/test_gate_common.py</code> (card ST-SEC01-023-BE-0</li>
+<li>Files: <code>backend/scripts/gate_common.py</code> - New; <code>backend/scripts/gate_secrets_scan.py</code> - New; <code>.gitleaks.toml</code> - New; <code>backend/scripts/test_gate_common.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_common.py</code>; <code>backend/scripts/test_gate_common.py</code></li>
+<li>Security: A02 AC-SEC-PLT-08</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-08</code> passes, and <code>@owasp A02 AC-SEC-PLT-08</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 33: LockFileGate (P0)  [ST-SEC01-023-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P3; results <code>test-results/pytest/2026-12-06_W1P3/</code></li>
+<li>Story / criterion: US-SEC01-023 / AC-SEC01-023-03</li>
+<li>Tests first: TC-SEC01-023-S03; Unit test beside the class: <code>backend/scripts/test_gate_lock_files.py</code> (supporting, no TC id; carries US-SEC01-023 and the criterion).; <code>TC-SEC01-023-S03</code> (AC-SEC-PLT-32) in <code>backend/scripts/test_gate_lock_files.py</code> (card ST-SEC01-</li>
+<li>Files: <code>backend/scripts/gate_lock_files.py</code> - New; <code>renovate.json</code> - New; <code>backend/scripts/test_gate_lock_files.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_lock_files.py</code>; <code>backend/scripts/test_gate_lock_files.py</code></li>
+<li>Security: A06 AC-SEC-PLT-32</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S03</code> of <code>AC-SEC-PLT-32</code> passes, and <code>@owasp A06 AC-SEC-PLT-32</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 34: SbomGate (P0)  [ST-SEC01-023-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-023 / AC-SEC01-023-04</li>
+<li>Tests first: TC-SEC01-023-S04; Unit test beside the class: <code>backend/scripts/test_gate_sbom.py</code> (supporting, no TC id; carries US-SEC01-023 and the criterion).; <code>TC-SEC01-023-S04</code> (AC-SEC-PLT-33) in <code>backend/scripts/test_gate_sbom.py</code> (card ST-SEC01-023-BE-04)</li>
+<li>Files: <code>backend/scripts/gate_sbom.py</code> - New; <code>backend/scripts/test_gate_sbom.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_sbom.py</code>; <code>backend/scripts/test_gate_sbom.py</code></li>
+<li>Security: A06 AC-SEC-PLT-33</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S04</code> of <code>AC-SEC-PLT-33</code> passes, and <code>@owasp A06 AC-SEC-PLT-33</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 35: LockedInstallGate (P0)  [ST-SEC01-024-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-024 / AC-SEC01-024-01</li>
+<li>Tests first: TC-SEC01-024-S01; Unit test beside the class: <code>backend/scripts/test_gate_locked_install.py</code> (supporting, no TC id; carries US-SEC01-024 and the criterion).; <code>TC-SEC01-024-S01</code> (AC-SEC-PLT-34) in <code>backend/scripts/test_gate_locked_install.py</code> (card S</li>
+<li>Files: <code>backend/scripts/gate_locked_install.py</code> - New; <code>backend/scripts/test_gate_locked_install.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_locked_install.py</code>; <code>backend/scripts/test_gate_locked_install.py</code></li>
+<li>Security: A06 AC-SEC-PLT-34</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-34</code> passes, and <code>@owasp A06 AC-SEC-PLT-34</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 36: PipelineSettingsGate (P0)  [ST-SEC01-024-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-024 / AC-SEC01-024-02</li>
+<li>Tests first: TC-SEC01-024-S02; Unit test beside the class: <code>backend/scripts/test_gate_pipeline_settings.py</code> (supporting, no TC id; carries US-SEC01-024 and the criterion).; <code>TC-SEC01-024-S02</code> (AC-SEC-PLT-35) in <code>backend/scripts/test_gate_pipeline_settings.py</code> (</li>
+<li>Files: <code>backend/scripts/gate_pipeline_settings.py</code> - New; <code>docs/modules/SEC/evidence/pipeline-settings.json</code> - New; <code>backend/scripts/test_gate_pipeline_settings.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_pipeline_settings.py</code>; <code>backend/scripts/test_gate_pipeline_settings.py</code></li>
+<li>Security: A06 AC-SEC-PLT-35; A08 AC-SEC-PLT-35</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-35</code> passes, and <code>@owasp A06 AC-SEC-PLT-35</code> is in the class block of the pseudo-code; the security test <code>S02</code> of <code>AC-SEC-PLT-35</code> passes, and <code>@owasp A08 AC-SEC-PLT-35</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 37: ImageProvenanceGate (P0)  [ST-SEC01-024-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-024 / AC-SEC01-024-03</li>
+<li>Tests first: TC-SEC01-024-S03; Unit test beside the class: <code>backend/scripts/test_gate_image_provenance.py</code> (supporting, no TC id; carries US-SEC01-024 and the criterion).; <code>TC-SEC01-024-S03</code> (AC-SEC-PLT-43) in <code>backend/scripts/test_gate_image_provenance.py</code> (ca</li>
+<li>Files: <code>backend/scripts/gate_image_provenance.py</code> - New; <code>backend/scripts/test_gate_image_provenance.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_image_provenance.py</code>; <code>backend/scripts/test_gate_image_provenance.py</code></li>
+<li>Security: A08 AC-SEC-PLT-43</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S03</code> of <code>AC-SEC-PLT-43</code> passes, and <code>@owasp A08 AC-SEC-PLT-43</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 38: ModelIntegrityService (P0)  [ST-SEC01-024-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-024 / AC-SEC01-024-04</li>
+<li>Tests first: TC-SEC01-024-S04; Unit test beside the class: <code>backend/libs/ml_runtime/services/test_model_integrity_service.py</code> (supporting, no TC id; carries US-SEC01-024 and the criterion).; <code>TC-SEC01-024-S04</code> (AC-SEC-PLT-44) in `backend/tests/security/test_mod</li>
+<li>Files: <code>backend/libs/ml_runtime/services/model_integrity_service.py</code> - New; <code>backend/models/models.manifest.json</code> - New; <code>backend/libs/ml_runtime/services/test_model_integrity_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/ml_runtime/services/model_integrity_service.py</code>; <code>backend/libs/ml_runtime/services/test_model_integrity_service.py</code></li>
+<li>Security: A08 AC-SEC-PLT-44</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S04</code> of <code>AC-SEC-PLT-44</code> passes, and <code>@owasp A08 AC-SEC-PLT-44</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 39: RequestIdMiddleware (P0)  [ST-SEC01-026-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-026 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/middleware/test_request_id_middleware.py</code> (supporting, no TC id; carries US-SEC01-026 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/middleware/request_id_middleware.py</code> - New; <code>backend/apps/admin_api/middleware/request_id_middleware.py</code> - New; <code>backend/apps/recognition_api/middleware/test_request_id_middleware.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/middleware/request_id_middleware.py</code>; <code>backend/apps/recognition_api/middleware/test_request_id_middleware.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 40: BaseApiException, ServiceUnavailableException (P0)  [ST-SEC01-026-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-026 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/common/errors/test_base_exception.py</code> (supporting, no TC id; carries US-SEC01-026 and the criterion).</li>
+<li>Files: <code>backend/libs/common/errors/base_exception.py</code> - New; <code>backend/libs/common/errors/service_unavailable_exception.py</code> - New; <code>backend/libs/common/errors/test_base_exception.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/errors/base_exception.py</code>; <code>backend/libs/common/errors/service_unavailable_exception.py</code>; <code>backend/libs/common/errors/test_base_exception.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 41: CircuitBreakerService, RetryPolicy (P0)  [ST-SEC01-027-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-027 / AC-SEC01-027-02</li>
+<li>Tests first: TC-SEC01-027-S02; Unit test beside the class: <code>backend/libs/common/services/test_circuit_breaker_service.py</code> (supporting, no TC id; carries US-SEC01-027 and the criterion).; <code>TC-SEC01-027-S02</code> (AC-SEC-PLT-53) in `backend/tests/security/test_outside</li>
+<li>Files: <code>backend/libs/common/services/circuit_breaker_service.py</code> - New; <code>backend/libs/common/policies/retry_policy.py</code> - New; <code>backend/libs/common/services/test_circuit_breaker_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/policies/retry_policy.py</code>; <code>backend/libs/common/services/circuit_breaker_service.py</code>; <code>backend/libs/common/services/test_circuit_breaker_service.py</code></li>
+<li>Security: A10 AC-SEC-PLT-53</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-53</code> passes, and <code>@owasp A10 AC-SEC-PLT-53</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 42: OutsideSystemPort, OutsideSystemFake (P0)  [ST-SEC01-027-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-027 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-027; the story's cases are closed in ST-SEC01-027-BE-04.</li>
+<li>Files: <code>backend/libs/common/ports/outside_system_port.py</code> - New; <code>backend/libs/common/services/outside_system_fakes.py</code> - New</li>
+<li>Pseudo-code: <code>backend/libs/common/ports/outside_system_port.py</code>; <code>backend/libs/common/services/outside_system_fakes.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 43: SecurityTestKit (P0)  [ST-SEC01-028-IN-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-028 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-028; the story's cases are closed in ST-SEC01-028-IN-03.</li>
+<li>Files: <code>backend/tests/security/conftest.py</code> - New; <code>backend/pyproject.toml</code> - Extend (exists in skeleton)</li>
+<li>Pseudo-code: <code>backend/tests/security/conftest.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 44: SecurityReportBuilder (P0)  [ST-SEC01-028-IN-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W1P4; results <code>test-results/pytest/2026-12-06_W1P4/</code></li>
+<li>Story / criterion: US-SEC01-028 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/scripts/test_security_report.py</code> (supporting, no TC id; carries US-SEC01-028 and the criterion).</li>
+<li>Files: <code>backend/scripts/security_report.py</code> - New; <code>backend/scripts/test_security_report.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/security_report.py</code>; <code>backend/scripts/test_security_report.py</code></li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 45: RouteInventoryHelper, TestRouteInventory, TestFailClosed (P0)  [ST-SEC01-001-BE-10]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / AC-SEC01-001-01, AC-SEC01-001-02</li>
+<li>Tests first: TC-SEC01-001-S01, TC-SEC01-001-S02; This card holds the tests; write them first.; <code>TC-SEC01-001-S01</code> (AC-SEC-PLT-01): <code>test_every_route_has_guard_or_public_entry</code>; <code>TC-SEC01-001-S02</code> (AC-SEC-PLT-23): <code>test_each_check_failing_ends_in_refusal</code>; This is the test-pack c</li>
+<li>Files: <code>backend/tests/security/helpers/route_inventory_helper.py</code> - New; <code>backend/tests/security/test_route_inventory.py</code> - New; <code>backend/tests/security/test_fail_closed.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/helpers/route_inventory_helper.py</code>; <code>backend/tests/security/test_fail_closed.py</code>; <code>backend/tests/security/test_route_inventory.py</code></li>
+<li>Security: A01 AC-SEC-PLT-01</li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-001-S01, TC-SEC01-001-S02; the security test <code>S01</code> of <code>AC-SEC-PLT-01</code> passes, and <code>@owasp A01 AC-SEC-PLT-01</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 46: TenantScopeService (P0)  [ST-SEC01-002-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/access/services/test_tenant_scope_service.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</li>
+<li>Files: <code>backend/libs/access/services/tenant_scope_service.py</code> - New; <code>backend/libs/access/services/test_tenant_scope_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/access/services/tenant_scope_service.py</code>; <code>backend/libs/access/services/test_tenant_scope_service.py</code></li>
+<li>Depends on: ST-SEC01-002-BE-01 (TenantScope); ST-SEC01-002-BE-06 (TenantContextService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 47: TenantDependency (P0)  [ST-SEC01-002-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/dependencies/test_tenant_dependency.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/dependencies/tenant_dependency.py</code> - New; <code>backend/apps/recognition_api/dependencies/test_tenant_dependency.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/dependencies/tenant_dependency.py</code>; <code>backend/apps/recognition_api/dependencies/test_tenant_dependency.py</code></li>
+<li>Depends on: ST-SEC01-002-BE-01 (TenantScope)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 48: TenantScopedQueryService (P0)  [ST-SEC01-002-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / AC-SEC01-002-01</li>
+<li>Tests first: TC-SEC01-002-S01; Unit test beside the class: <code>backend/libs/database/services/test_tenant_scoped_query_service.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).; <code>TC-SEC01-002-S01</code> (AC-SEC-PLT-02) in `backend/tests/security/test_t</li>
+<li>Files: <code>backend/libs/database/services/tenant_scoped_query_service.py</code> - New; <code>backend/libs/database/services/test_tenant_scoped_query_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/database/services/tenant_scoped_query_service.py</code>; <code>backend/libs/database/services/test_tenant_scoped_query_service.py</code></li>
+<li>Security: A01 AC-SEC-PLT-02</li>
+<li>Depends on: ST-SEC01-002-BE-01 (TenantScope); ST-SEC01-002-BE-06 (TenantContextService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-02</code> passes, and <code>@owasp A01 AC-SEC-PLT-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 49: RlsHelper (P0)  [ST-SEC01-002-BE-07]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / AC-SEC01-002-01</li>
+<li>Tests first: TC-SEC01-002-S01; <code>TC-SEC01-002-S01</code> (AC-SEC-PLT-02) in <code>backend/tests/security/test_tenant_boundary.py</code> (card ST-SEC01-002-BE-08)</li>
+<li>Files: <code>backend/migrations/rls_helper.py</code> - New</li>
+<li>Pseudo-code: <code>backend/migrations/rls_helper.py</code></li>
+<li>Security: A01 AC-SEC-PLT-02</li>
+<li>Depends on: ST-SEC01-002-BE-09 (Alembic set-up)</li>
+<li>
+<p>Acceptance: the security test <code>S01</code> of <code>AC-SEC-PLT-02</code> passes, and <code>@owasp A01 AC-SEC-PLT-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 50: TestTenantBoundary (P0)  [ST-SEC01-002-BE-08]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / AC-SEC01-002-01</li>
+<li>Tests first: TC-SEC01-002-S01; This card holds the tests; write them first.; <code>TC-SEC01-002-S01</code> (AC-SEC-PLT-02): <code>test_changed_id_returns_nothing</code>, <code>test_rls_second_lock</code>; This is the test-pack card of the story: it closes the story's tests and lists every case</li>
+<li>Files: <code>backend/tests/security/test_tenant_boundary.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_tenant_boundary.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-002-S01; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 51: RolePermissionPolicy (P0)  [ST-SEC01-003-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-003 / AC-SEC01-003-01</li>
+<li>Tests first: TC-SEC01-003-S01; Unit test beside the class: <code>backend/libs/access/policies/test_role_permission_policy.py</code> (supporting, no TC id; carries US-SEC01-003 and the criterion).; <code>TC-SEC01-003-S01</code> (AC-SEC-PLT-03) in `backend/tests/security/test_role_dir</li>
+<li>Files: <code>backend/libs/access/policies/role_permission_policy.py</code> - New; <code>backend/libs/access/policies/test_role_permission_policy.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/access/policies/role_permission_policy.py</code>; <code>backend/libs/access/policies/test_role_permission_policy.py</code></li>
+<li>Security: A01 AC-SEC-PLT-03</li>
+<li>Depends on: ST-SEC01-001-BE-06 (ForbiddenException) - story 001; ST-SEC01-003-BE-01 (RoleCode)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-03</code> passes, and <code>@owasp A01 AC-SEC-PLT-03</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 52: RestrictedActionRegister, TestRoleDirectCalls (P0)  [ST-SEC01-003-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-003 / AC-SEC01-003-01</li>
+<li>Tests first: TC-SEC01-003-S01; This card holds the tests; write them first.; <code>TC-SEC01-003-S01</code> (AC-SEC-PLT-03): <code>test_direct_call_refused</code>; This is the test-pack card of the story: it closes the story's tests and lists every case (section 2). It is started fir</li>
+<li>Files: <code>backend/tests/security/restricted_actions_register.py</code> - New; <code>backend/tests/security/test_role_direct_calls.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/restricted_actions_register.py</code>; <code>backend/tests/security/test_role_direct_calls.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-003-S01; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 53: TestRoleChange (P0)  [ST-SEC01-004-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-004 / AC-SEC01-004-01</li>
+<li>Tests first: TC-SEC01-004-S01; This card holds the tests; write them first.; <code>TC-SEC01-004-S01</code> (AC-SEC-PLT-04): <code>test_new_rights_apply_on_next_request</code>, <code>test_role_change_is_in_audit_log</code>; This is the test-pack card of the story: it closes the story's tests an</li>
+<li>Files: <code>backend/tests/security/test_role_change.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_role_change.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-004-S01; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 54: UnitOfWorkService, FailAtStepFake (P0)  [ST-SEC01-010-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P1; results <code>test-results/pytest/2026-12-06_W2P1/</code></li>
+<li>Story / criterion: US-SEC01-010 / AC-SEC01-010-02</li>
+<li>Tests first: TC-SEC01-010-S02; Unit test beside the class: <code>backend/libs/database/services/test_unit_of_work_service.py</code> (supporting, no TC id; carries US-SEC01-010 and the criterion).; <code>TC-SEC01-010-S02</code> (AC-SEC-PLT-24) in `backend/tests/security/test_idempote</li>
+<li>Files: <code>backend/libs/database/services/unit_of_work_service.py</code> - New; <code>backend/libs/database/services/unit_of_work_fakes.py</code> - New; <code>backend/libs/database/services/test_unit_of_work_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/database/services/test_unit_of_work_service.py</code>; <code>backend/libs/database/services/unit_of_work_service.py</code></li>
+<li>Security: A04 AC-SEC-PLT-24</li>
+<li>Depends on: ST-SEC01-002-BE-06 (TenantContextService) - story 002</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-24</code> passes, and <code>@owasp A04 AC-SEC-PLT-24</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 55: KeyVerificationService (P0)  [ST-SEC01-013-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-013 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/api_keys/services/test_key_verification_service.py</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).</li>
+<li>Files: <code>backend/libs/api_keys/services/key_verification_service.py</code> - New (class owned by EPIC-TEN-05, DR-05); <code>backend/libs/api_keys/services/test_key_verification_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/api_keys/services/key_verification_service.py</code>; <code>backend/libs/api_keys/services/test_key_verification_service.py</code></li>
+<li>Depends on: ST-SEC01-001-BE-01 (Principal) - story 001</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 56: SessionService (P0)  [ST-SEC01-015-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-015 / AC-SEC01-015-01</li>
+<li>Tests first: TC-SEC01-015-S01; Unit test beside the class: <code>backend/libs/accounts/services/test_session_service.py</code> (supporting, no TC id; carries US-SEC01-015 and the criterion).; <code>TC-SEC01-015-S01</code> (AC-SEC-PLT-38) in <code>backend/tests/security/test_sessions.py</code>,</li>
+<li>Files: <code>backend/libs/accounts/services/session_service.py</code> - New; <code>backend/libs/accounts/services/test_session_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/accounts/services/session_service.py</code>; <code>backend/libs/accounts/services/test_session_service.py</code></li>
+<li>Security: A07 AC-SEC-PLT-38</li>
+<li>Depends on: ST-SEC01-013-BE-01 (SecureTokenService) - story 013; ST-SEC01-015-BE-01 (SessionTimePolicy); ST-SEC01-015-BE-02 (SessionRepository)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-38</code> passes, and <code>@owasp A07 AC-SEC-PLT-38</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 57: LogMaskingService (P0)  [ST-SEC01-017-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-017 / AC-SEC01-017-02</li>
+<li>Tests first: TC-SEC01-017-S02; Unit test beside the class: <code>backend/libs/observability/services/test_log_masking_service.py</code> (supporting, no TC id; carries US-SEC01-017 and the criterion).; <code>TC-SEC01-017-S02</code> (AC-SEC-PLT-48) in `backend/scripts/test_gate_log_sc</li>
+<li>Files: <code>backend/libs/observability/services/log_masking_service.py</code> - New; <code>backend/libs/observability/services/test_log_masking_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/observability/services/log_masking_service.py</code>; <code>backend/libs/observability/services/test_log_masking_service.py</code></li>
+<li>Security: A02 AC-SEC-PLT-48</li>
+<li>Depends on: ST-SEC01-006-BE-02 (LineBreakSanitizerService) - story 006; ST-SEC01-017-BE-01 (SensitiveFieldPolicy)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-48</code> passes, and <code>@owasp A02 AC-SEC-PLT-48</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 58: BasePresenter (P0)  [ST-SEC01-017-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-017 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/presenters/test_base_presenter.py</code> (supporting, no TC id; carries US-SEC01-017 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/presenters/base_presenter.py</code> - New; <code>backend/apps/admin_api/presenters/base_presenter.py</code> - New; <code>backend/apps/recognition_api/presenters/test_base_presenter.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/presenters/base_presenter.py</code>; <code>backend/apps/recognition_api/presenters/test_base_presenter.py</code></li>
+<li>Depends on: ST-SEC01-017-BE-01 (SensitiveFieldPolicy)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 59: LogScanGate (P0)  [ST-SEC01-017-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-017 / AC-SEC01-017-02</li>
+<li>Tests first: TC-SEC01-017-S02; Unit test beside the class: <code>backend/scripts/test_gate_log_scan.py</code> (supporting, no TC id; carries US-SEC01-017 and the criterion).; <code>TC-SEC01-017-S02</code> (AC-SEC-PLT-48) in <code>backend/scripts/test_gate_log_scan.py</code> (card ST-SEC01-017-</li>
+<li>Files: <code>backend/scripts/gate_log_scan.py</code> - New; <code>backend/scripts/test_gate_log_scan.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_log_scan.py</code>; <code>backend/scripts/test_gate_log_scan.py</code></li>
+<li>Security: A09 AC-SEC-PLT-48</li>
+<li>Depends on: ST-SEC01-023-BE-01 (GateResult) - story 023</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-48</code> passes, and <code>@owasp A09 AC-SEC-PLT-48</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 60: TestMasking (P0)  [ST-SEC01-017-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-017 / AC-SEC01-017-01</li>
+<li>Tests first: TC-SEC01-017-S01; This card holds the tests; write them first.; <code>TC-SEC01-017-S01</code> (AC-SEC-PLT-09): <code>test_response_leaves_out_field</code>; This is the test-pack card of the story: it closes the story's tests and lists every case (section 2). It is start</li>
+<li>Files: <code>backend/tests/security/test_masking.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_masking.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-017-S01, TC-SEC01-017-S02; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 61: AuditChainService (P0)  [ST-SEC01-018-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/audit/services/test_audit_chain_service.py</code> (supporting, no TC id; carries US-SEC01-018 and the criterion).</li>
+<li>Files: <code>backend/libs/audit/services/audit_chain_service.py</code> - New; <code>backend/libs/audit/services/test_audit_chain_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/audit/services/audit_chain_service.py</code>; <code>backend/libs/audit/services/test_audit_chain_service.py</code></li>
+<li>Depends on: ST-SEC01-020-BE-01 (SecuritySettings) - story 020</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 62: AuditVerifyService (P0)  [ST-SEC01-018-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / AC-SEC01-018-01</li>
+<li>Tests first: TC-SEC01-018-S01; Unit test beside the class: <code>backend/libs/audit/services/test_audit_verify_service.py</code> (supporting, no TC id; carries US-SEC01-018 and the criterion).; <code>TC-SEC01-018-S01</code> (AC-SEC-PLT-45) in `backend/tests/security/test_audit_event</li>
+<li>Files: <code>backend/libs/audit/services/audit_verify_service.py</code> - New; <code>backend/libs/audit/services/test_audit_verify_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/audit/services/audit_verify_service.py</code>; <code>backend/libs/audit/services/test_audit_verify_service.py</code></li>
+<li>Security: A08 AC-SEC-PLT-45</li>
+<li>Depends on: ST-SEC01-018-BE-02 (AuditLogRepository)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-45</code> passes, and <code>@owasp A08 AC-SEC-PLT-45</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 63: AuditRetentionService, InMemoryAuditWriter (P0)  [ST-SEC01-018-BE-06]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/audit/services/test_audit_retention_service.py</code> (supporting, no TC id; carries US-SEC01-018 and the criterion).</li>
+<li>Files: <code>backend/libs/audit/services/audit_retention_service.py</code> - New; <code>backend/libs/audit/services/audit_fakes.py</code> - New; <code>backend/libs/audit/services/test_audit_retention_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/audit/services/audit_retention_service.py</code>; <code>backend/libs/audit/services/test_audit_retention_service.py</code></li>
+<li>Depends on: ST-SEC01-018-BE-02 (AuditLogRepository)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 64: TestAuditEvents, TestAuditChain (P0)  [ST-SEC01-018-BE-09]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P2; results <code>test-results/pytest/2026-12-06_W2P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / AC-SEC01-018-01, AC-SEC01-018-02</li>
+<li>Tests first: TC-SEC01-018-S01, TC-SEC01-018-S02; This card holds the tests; write them first.; <code>TC-SEC01-018-S01</code> (AC-SEC-PLT-45): <code>test_changed_or_removed_entry_detected</code>; <code>TC-SEC01-018-S02</code> (AC-SEC-PLT-47): <code>test_changed_or_removed_entry_detected</code>; This is the test-pack card o</li>
+<li>Files: <code>backend/tests/security/test_audit_events.py</code> - New; <code>backend/tests/security/test_audit_chain.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_audit_chain.py</code>; <code>backend/tests/security/test_audit_events.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-018-S01, TC-SEC01-018-S02; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 65: (migration) (P0)  [ST-SEC01-018-BE-10]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): an upgrade, downgrade, upgrade check on an empty database that carries US-SEC01-018; the story's cases are closed in ST-SEC01-018-BE-09.</li>
+<li>Files: <code>backend/migrations/versions/0003_audit_log.py</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: ST-SEC01-018-BE-02 (AuditLogModel); ST-SEC01-002-BE-09 (Alembic set-up) - story 002</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 66: AlertRulesCheck, LogStoreSettingsCheck (P0)  [ST-SEC01-019-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-019 / AC-SEC01-019-01, AC-SEC01-019-02</li>
+<li>Tests first: TC-SEC01-019-S01, TC-SEC01-019-S02; This card holds the tests; write them first.; <code>TC-SEC01-019-S01</code> (AC-SEC-PLT-49): see Classes and methods; <code>TC-SEC01-019-S02</code> (AC-SEC-PLT-50): see Classes and methods; This is the test-pack card of the story: it closes the story's</li>
+<li>Files: <code>backend/tests/security/test_alert_rules.py</code> - New; <code>backend/tests/security/test_log_store_settings.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_alert_rules.py</code>; <code>backend/tests/security/test_log_store_settings.py</code></li>
+<li>Security: A09 AC-SEC-PLT-49; A09 AC-SEC-PLT-50</li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-019-S01, TC-SEC01-019-S02, TC-SEC01-019-S03; the security test <code>S01</code> of <code>AC-SEC-PLT-49</code> passes, and <code>@owasp A09 AC-SEC-PLT-49</code> is in the class block of the pseudo-code; the security test <code>S02</code> of <code>AC-SEC-PLT-50</code> passes, and <code>@owasp A09 AC-SEC-PLT-50</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 67: TransportGuardService (P0)  [ST-SEC01-020-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-020 / AC-SEC01-020-01</li>
+<li>Tests first: TC-SEC01-020-S01; Unit test beside the class: <code>backend/libs/common/services/test_transport_guard_service.py</code> (supporting, no TC id; carries US-SEC01-020 and the criterion).; <code>TC-SEC01-020-S01</code> (AC-SEC-PLT-05) in `backend/tests/security/test_transpo</li>
+<li>Files: <code>backend/libs/common/services/transport_guard_service.py</code> - New; <code>backend/libs/common/services/test_transport_guard_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/services/test_transport_guard_service.py</code>; <code>backend/libs/common/services/transport_guard_service.py</code></li>
+<li>Security: A02 AC-SEC-PLT-05</li>
+<li>Depends on: ST-SEC01-020-BE-01 (SecuritySettings)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-05</code> passes, and <code>@owasp A02 AC-SEC-PLT-05</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 68: TestTransport, InfrastructureEvidenceCheck (P0)  [ST-SEC01-020-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-020 / AC-SEC01-020-01, AC-SEC01-020-02</li>
+<li>Tests first: TC-SEC01-020-S01, TC-SEC01-020-S02; This card holds the tests; write them first.; <code>TC-SEC01-020-S01</code> (AC-SEC-PLT-05): <code>test_plain_http_redirected_or_refused</code>; <code>TC-SEC01-020-S02</code> (AC-SEC-PLT-06): see Classes and methods; This is the test-pack card of the story: it cl</li>
+<li>Files: <code>backend/tests/security/test_transport.py</code> - New; <code>backend/tests/security/test_infrastructure_evidence.py</code> - New; <code>docs/modules/SEC/evidence/infrastructure-evidence.json</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_infrastructure_evidence.py</code>; <code>backend/tests/security/test_transport.py</code></li>
+<li>Security: A02 AC-SEC-PLT-06</li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-020-S01, TC-SEC01-020-S02; the security test <code>S02</code> of <code>AC-SEC-PLT-06</code> passes, and <code>@owasp A02 AC-SEC-PLT-06</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 69: OriginAllowListMiddleware (P0)  [ST-SEC01-021-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-021 / AC-SEC01-021-03</li>
+<li>Tests first: TC-SEC01-021-S03; Unit test beside the class: <code>backend/apps/admin_api/middleware/test_origin_allow_list_middleware.py</code> (supporting, no TC id; carries US-SEC01-021 and the criterion).; <code>TC-SEC01-021-S03</code> (AC-SEC-PLT-26) in `backend/tests/security/te</li>
+<li>Files: <code>backend/apps/admin_api/middleware/origin_allow_list_middleware.py</code> - New; <code>backend/apps/admin_api/middleware/test_origin_allow_list_middleware.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/admin_api/middleware/origin_allow_list_middleware.py</code>; <code>backend/apps/admin_api/middleware/test_origin_allow_list_middleware.py</code></li>
+<li>Security: A05 AC-SEC-PLT-26</li>
+<li>Depends on: ST-SEC01-020-BE-01 (SecuritySettings) - story 020</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S03</code> of <code>AC-SEC-PLT-26</code> passes, and <code>@owasp A05 AC-SEC-PLT-26</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 70: TestHeaders, TestCors (P0)  [ST-SEC01-021-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-021 / AC-SEC01-021-01, AC-SEC01-021-02, AC-SEC01-021-03</li>
+<li>Tests first: TC-SEC01-021-S01, TC-SEC01-021-S02, TC-SEC01-021-S03; This card holds the tests; write them first.; <code>TC-SEC01-021-S01</code> (AC-SEC-PLT-10): <code>test_no_store_on_sensitive_routes</code>; <code>TC-SEC01-021-S02</code> (AC-SEC-PLT-25): <code>test_header_set_on_sample_of_routes</code>; <code>TC-SEC01-021-S03</code> (AC-SEC-PLT-26): </li>
+<li>Files: <code>backend/tests/security/test_headers.py</code> - New; <code>backend/tests/security/test_cors.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_cors.py</code>; <code>backend/tests/security/test_headers.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-021-S01, TC-SEC01-021-S02, TC-SEC01-021-S03; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 71: buildSecurityHeaders (P0)  [ST-SEC01-021-FE-01]</p>
+</li>
+<li>Result (6 Dec 2026): written; 14 cases checked with a node shim only: Vitest is not installed (no frontend package.json yet); packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-021 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a Vitest unit test beside the file that carries US-SEC01-021; the story's cases are closed in ST-SEC01-021-BE-04.</li>
+<li>Files: <code>frontend/next.config.ts</code> - New; <code>frontend/src/lib/security-headers.ts</code> - New</li>
+<li>Pseudo-code: <code>frontend/next.config.ts</code>; <code>frontend/src/lib/security-headers.ts</code></li>
+<li>Depends on: ST-SEC01-021-BE-01 (SecurityHeaderService)</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; no UX state of its own; the screen epic proves the states. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 72: ProductionProfileValidator (P0)  [ST-SEC01-022-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-022 / AC-SEC01-022-01</li>
+<li>Tests first: TC-SEC01-022-S01; Unit test beside the class: <code>backend/config/test_production_profile.py</code> (supporting, no TC id; carries US-SEC01-022 and the criterion).; <code>TC-SEC01-022-S01</code> (AC-SEC-PLT-27) in <code>backend/tests/security/test_production_profile.py</code>, `b</li>
+<li>Files: <code>backend/config/production_profile.py</code> - New; <code>backend/config/test_production_profile.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/config/production_profile.py</code>; <code>backend/config/test_production_profile.py</code></li>
+<li>Security: A05 AC-SEC-PLT-27</li>
+<li>Depends on: ST-SEC01-020-BE-01 (SecuritySettings) - story 020</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-27</code> passes, and <code>@owasp A05 AC-SEC-PLT-27</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 73: TestProductionProfile, ContainerSettingsCheck (P0)  [ST-SEC01-022-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-022 / AC-SEC01-022-01, AC-SEC01-022-02, AC-SEC01-022-03</li>
+<li>Tests first: TC-SEC01-022-S01, TC-SEC01-022-S02, TC-SEC01-022-S03; This card holds the tests; write them first.; <code>TC-SEC01-022-S01</code> (AC-SEC-PLT-27): <code>test_production_profile_is_closed</code>; <code>TC-SEC01-022-S02</code> (AC-SEC-PLT-29): <code>test_production_profile_is_closed</code>; <code>TC-SEC01-022-S03</code> (AC-SEC-PLT-30): se</li>
+<li>Files: <code>backend/tests/security/test_production_profile.py</code> - New; <code>backend/tests/security/test_container_settings.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_container_settings.py</code>; <code>backend/tests/security/test_production_profile.py</code></li>
+<li>Security: A05 AC-SEC-PLT-30</li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-022-S01, TC-SEC01-022-S02, TC-SEC01-022-S03; the security test <code>S03</code> of <code>AC-SEC-PLT-30</code> passes, and <code>@owasp A05 AC-SEC-PLT-30</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 74: DependencyAuditGate (P0)  [ST-SEC01-023-BE-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P3; results <code>test-results/pytest/2026-12-06_W2P3/</code></li>
+<li>Story / criterion: US-SEC01-023 / AC-SEC01-023-02</li>
+<li>Tests first: TC-SEC01-023-S02; Unit test beside the class: <code>backend/scripts/test_gate_dependency_audit.py</code> (supporting, no TC id; carries US-SEC01-023 and the criterion).; <code>TC-SEC01-023-S02</code> (AC-SEC-PLT-31) in <code>backend/scripts/test_gate_dependency_audit.py</code> (ca</li>
+<li>Files: <code>backend/scripts/gate_dependency_audit.py</code> - New; <code>backend/scripts/test_gate_dependency_audit.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/gate_dependency_audit.py</code>; <code>backend/scripts/test_gate_dependency_audit.py</code></li>
+<li>Security: A06 AC-SEC-PLT-31</li>
+<li>Depends on: ST-SEC01-023-BE-01 (GateResult)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-31</code> passes, and <code>@owasp A06 AC-SEC-PLT-31</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 75: (pipeline file) (P0)  [ST-SEC01-023-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-023 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: This is the test-pack card of the story: it closes the story's tests. Cases: TC-SEC01-023-S01, TC-SEC01-023-S02, TC-SEC01-023-S03, TC-SEC01-023-S04. They run through the suite this card builds; it is started first and closed when </li>
+<li>Files: <code>Jenkinsfile</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 76: ModelFetchScript (P0)  [ST-SEC01-024-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-024 / AC-SEC01-024-01</li>
+<li>Tests first: TC-SEC01-024-S01; Unit test beside the class: <code>backend/scripts/test_fetch_models.py</code> (supporting, no TC id; carries US-SEC01-024 and the criterion).; <code>TC-SEC01-024-S01</code> (AC-SEC-PLT-34) in <code>backend/scripts/test_gate_locked_install.py</code> (card ST-SEC01</li>
+<li>Files: <code>backend/scripts/fetch_models.py</code> - New; <code>backend/scripts/test_fetch_models.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/scripts/fetch_models.py</code>; <code>backend/scripts/test_fetch_models.py</code></li>
+<li>Security: A08 AC-SEC-PLT-34</li>
+<li>Depends on: ST-SEC01-024-BE-04 (ModelIntegrityService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-34</code> passes, and <code>@owasp A08 AC-SEC-PLT-34</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 77: TestModelTamper (P0)  [ST-SEC01-024-BE-06]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-024 / AC-SEC01-024-04</li>
+<li>Tests first: TC-SEC01-024-S04; This card holds the tests; write them first.; <code>TC-SEC01-024-S04</code> (AC-SEC-PLT-44): <code>test_changed_model_refused_at_fetch_and_start</code>; This is the test-pack card of the story: it closes the story's tests and lists every case (section </li>
+<li>Files: <code>backend/tests/security/test_model_tamper.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_model_tamper.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-024-S01, TC-SEC01-024-S02, TC-SEC01-024-S03, TC-SEC01-024-S04; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 78: ThreatNoteDocument (P0)  [ST-SEC01-025-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): threat notes written and checked against the code; the dated review row is an OWNER ACTION (xfail until recorded); packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-025 / AC-SEC01-025-01</li>
+<li>Tests first: TC-SEC01-025-S01; <code>TC-SEC01-025-S01</code> (AC-SEC-PLT-22) in <code>docs/modules/SEC/THREAT-NOTES-v0.1.md</code> (card ST-SEC01-025-BE-01); This is the test-pack card of the story: it closes the story's tests. Cases: TC-SEC01-025-S01. They run through the suite this c</li>
+<li>Files: <code>docs/modules/SEC/THREAT-NOTES-v0.1.md</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: none inside this epic; skeleton files only</li>
+<li>
+<p>Acceptance: the security test <code>S01</code> of <code>AC-SEC-PLT-22</code> passes, and <code>@owasp A04 AC-SEC-PLT-22</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 79: TestForcedErrors (P0)  [ST-SEC01-026-BE-06]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-026 / AC-SEC01-026-01</li>
+<li>Tests first: TC-SEC01-026-S01; This card holds the tests; write them first.; <code>TC-SEC01-026-S01</code> (AC-SEC-PLT-28): <code>test_no_stack_query_path_or_library_name</code>; This is the test-pack card of the story: it closes the story's tests and lists every case (section 2). I</li>
+<li>Files: <code>backend/tests/security/test_forced_errors.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_forced_errors.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-026-S01; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 80: OutsideCallService (P0)  [ST-SEC01-027-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-027 / AC-SEC01-027-01</li>
+<li>Tests first: TC-SEC01-027-S01; Unit test beside the class: <code>backend/libs/common/services/test_outside_call_service.py</code> (supporting, no TC id; carries US-SEC01-027 and the criterion).; <code>TC-SEC01-027-S01</code> (AC-SEC-PLT-52) in `backend/tests/security/test_outside_ca</li>
+<li>Files: <code>backend/libs/common/services/outside_call_service.py</code> - New; <code>backend/libs/common/services/test_outside_call_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/services/outside_call_service.py</code>; <code>backend/libs/common/services/test_outside_call_service.py</code></li>
+<li>Security: A10 AC-SEC-PLT-52</li>
+<li>Depends on: ST-SEC01-020-BE-01 (SecuritySettings) - story 020; ST-SEC01-026-BE-02 (ServiceUnavailableException) - story 026; ST-SEC01-027-BE-02 (CircuitBreakerService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-52</code> passes, and <code>@owasp A10 AC-SEC-PLT-52</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 81: TestOutsideCalls (P0)  [ST-SEC01-027-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-027 / AC-SEC01-027-01, AC-SEC01-027-02</li>
+<li>Tests first: TC-SEC01-027-S01, TC-SEC01-027-S02; This card holds the tests; write them first.; <code>TC-SEC01-027-S01</code> (AC-SEC-PLT-52): <code>test_timeout_and_no_internal_detail</code>; <code>TC-SEC01-027-S02</code> (AC-SEC-PLT-53): <code>test_retries_wait_longer_then_stop</code>; This is the test-pack card of the s</li>
+<li>Files: <code>backend/tests/security/test_outside_calls.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_outside_calls.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-027-S01, TC-SEC01-027-S02; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 82: TestStandardErrorBody (P0)  [ST-SEC01-028-IN-02]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-028 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: This card holds the tests; write them first.</li>
+<li>Files: <code>backend/tests/security/test_standard_error_body.py</code> - New</li>
+<li>Pseudo-code: <code>backend/tests/security/test_standard_error_body.py</code></li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit)</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; its cases pass once the cards that build the behaviour are done; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 83: StandardErrorSpec (P0)  [ST-SEC01-028-IN-05]</p>
+</li>
+<li>Result (6 Dec 2026): spec written; NOT RUN: Playwright is not installed (no frontend package.json yet); packet W2P4; results <code>test-results/pytest/2026-12-06_W2P4/</code></li>
+<li>Story / criterion: US-SEC01-028 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: This card holds the tests; write them first.</li>
+<li>Files: <code>frontend/tests/e2e/standard-error.spec.ts</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: ST-SEC01-028-IN-01 (SecurityTestKit)</li>
+<li>
+<p>Acceptance: every test named in this card exists and runs in the suite <code>security</code>; its cases pass once the cards that build the behaviour are done; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 84: ApiKeyAuthenticationService (P0)  [ST-SEC01-001-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/libs/access/services/test_api_key_authentication_service.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).</li>
+<li>Files: <code>backend/libs/access/services/api_key_authentication_service.py</code> - New; <code>backend/libs/access/services/test_api_key_authentication_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/access/services/api_key_authentication_service.py</code>; <code>backend/libs/access/services/test_api_key_authentication_service.py</code></li>
+<li>Depends on: ST-SEC01-001-BE-01 (Principal); ST-SEC01-005-BE-03 (IdentifierPolicy) - story 005; ST-SEC01-009-BE-03 (KeyStatusPolicy) - story 009; ST-SEC01-011-BE-05 (KeyCacheService) - story 011; ST-SEC01-013-BE-04 (KeyVerificationService) - story 013</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 85: SessionAuthenticationService (P0)  [ST-SEC01-001-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / AC-SEC01-001-02</li>
+<li>Tests first: TC-SEC01-001-S02; Unit test beside the class: <code>backend/libs/access/services/test_session_authentication_service.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).; <code>TC-SEC01-001-S02</code> (AC-SEC-PLT-23) in `backend/tests/security/test_</li>
+<li>Files: <code>backend/libs/access/services/session_authentication_service.py</code> - New; <code>backend/libs/access/services/test_session_authentication_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/access/services/session_authentication_service.py</code>; <code>backend/libs/access/services/test_session_authentication_service.py</code></li>
+<li>Security: A01 AC-SEC-PLT-23</li>
+<li>Depends on: ST-SEC01-001-BE-01 (Principal); ST-SEC01-014-BE-02 (UserRepository) - story 014; ST-SEC01-015-BE-01 (SessionTimePolicy) - story 015; ST-SEC01-015-BE-03 (SessionService) - story 015</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-23</code> passes, and <code>@owasp A01 AC-SEC-PLT-23</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 86: (migration) (P0)  [ST-SEC01-002-BE-10]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-002 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): an upgrade, downgrade, upgrade check on an empty database that carries US-SEC01-002; the story's cases are closed in ST-SEC01-002-BE-08.</li>
+<li>Files: <code>backend/migrations/versions/0004_row_level_security.py</code> - New</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: ST-SEC01-002-BE-07 (RlsHelper); ST-SEC01-002-BE-09 (Alembic set-up)</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 87: AuditService (P0)  [ST-SEC01-018-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P2; results <code>test-results/pytest/2026-12-06_W3P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / AC-SEC01-018-02</li>
+<li>Tests first: TC-SEC01-018-S02; Unit test beside the class: <code>backend/libs/audit/services/test_audit_service.py</code> (supporting, no TC id; carries US-SEC01-018 and the criterion).; <code>TC-SEC01-018-S02</code> (AC-SEC-PLT-47) in <code>backend/tests/security/test_audit_events.py</code>, </li>
+<li>Files: <code>backend/libs/audit/services/audit_service.py</code> - New; <code>backend/libs/audit/services/test_audit_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/audit/services/audit_service.py</code>; <code>backend/libs/audit/services/test_audit_service.py</code></li>
+<li>Security: A09 AC-SEC-PLT-04; A09 AC-SEC-PLT-47</li>
+<li>Depends on: ST-SEC01-010-BE-03 (UnitOfWorkService) - story 010; ST-SEC01-014-BE-01 (ClockService) - story 014; ST-SEC01-017-BE-01 (SensitiveFieldPolicy) - story 017; ST-SEC01-018-BE-02 (AuditLogRepository); ST-SEC01-018-BE-04 (AuditChainService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-04</code> passes, and <code>@owasp A09 AC-SEC-PLT-04</code> is in the class block of the pseudo-code; the security test <code>S02</code> of <code>AC-SEC-PLT-47</code> passes, and <code>@owasp A09 AC-SEC-PLT-47</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 88: AuditRetentionTask, AuditIntegrityTask, VerifyAuditChainCommand (P0)  [ST-SEC01-018-BE-07]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P2; results <code>test-results/pytest/2026-12-06_W3P2/</code></li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/scheduler/tasks/test_audit_retention_task.py</code> (supporting, no TC id; carries US-SEC01-018 and the criterion).</li>
+<li>Files: <code>backend/apps/scheduler/tasks/audit_retention_task.py</code> - New; <code>backend/apps/scheduler/tasks/audit_integrity_task.py</code> - New; <code>backend/apps/control_panel/commands/verify_audit_chain_command.py</code> - New; <code>backend/apps/scheduler/tasks/test_audit_retention_task.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/control_panel/commands/verify_audit_chain_command.py</code>; <code>backend/apps/scheduler/tasks/audit_integrity_task.py</code>; <code>backend/apps/scheduler/tasks/audit_retention_task.py</code>; <code>backend/apps/scheduler/tasks/test_audit_retention_task.py</code></li>
+<li>Depends on: ST-SEC01-018-BE-05 (AuditVerifyService); ST-SEC01-019-BE-01 (MetricsService) - story 019</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 89: LogSettings (P0)  [ST-SEC01-019-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P2; results <code>test-results/pytest/2026-12-06_W3P2/</code></li>
+<li>Story / criterion: US-SEC01-019 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-019; the story's cases are closed in ST-SEC01-019-BE-05.</li>
+<li>Files: <code>backend/config/log_settings.py</code> - New</li>
+<li>Pseudo-code: <code>backend/config/log_settings.py</code></li>
+<li>Depends on: ST-SEC01-019-BE-05 (LogStoreSettingsCheck)</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 90: ErrorBodyModel, ErrorBodyService (P0)  [ST-SEC01-026-BE-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P2; results <code>test-results/pytest/2026-12-06_W3P2/</code></li>
+<li>Story / criterion: US-SEC01-026 / AC-SEC01-026-01</li>
+<li>Tests first: TC-SEC01-026-S01; Unit test beside the class: <code>backend/libs/common/models/test_error_body_model.py</code> (supporting, no TC id; carries US-SEC01-026 and the criterion).; <code>TC-SEC01-026-S01</code> (AC-SEC-PLT-28) in `backend/tests/security/test_forced_errors.py</li>
+<li>Files: <code>backend/libs/common/models/error_body_model.py</code> - New; <code>backend/libs/common/services/error_body_service.py</code> - New; <code>backend/libs/common/models/test_error_body_model.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/common/models/error_body_model.py</code>; <code>backend/libs/common/models/test_error_body_model.py</code>; <code>backend/libs/common/services/error_body_service.py</code></li>
+<li>Security: A05 AC-SEC-PLT-28</li>
+<li>Depends on: ST-SEC01-017-BE-02 (LogMaskingService) - story 017; ST-SEC01-019-BE-02 (SecurityLogService) - story 019; ST-SEC01-026-BE-02 (BaseApiException)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-28</code> passes, and <code>@owasp A05 AC-SEC-PLT-28</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 91: create_app (P0)  [ST-SEC01-026-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): create_app built in both apps (error handlers, request id, headers, transport guard, origin list); replaced the skeleton files as decided.</li>
+<li>Story / criterion: US-SEC01-026 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): a pytest unit test beside the class that carries US-SEC01-026; the story's cases are closed in ST-SEC01-026-BE-06.</li>
+<li>Files: <code>backend/apps/recognition_api/main.py</code> - Extend (exists in skeleton); <code>backend/apps/admin_api/main.py</code> - Extend (exists in skeleton)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/main.py</code></li>
+<li>Depends on: ST-SEC01-020-BE-01 (SecuritySettings) - story 020; ST-SEC01-022-BE-01 (ProductionProfileValidator) - story 022; ST-SEC01-026-BE-02 (BaseApiException)</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 92: SecuritySuiteRunner (P0)  [ST-SEC01-028-IN-03]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P2; results <code>test-results/pytest/2026-12-06_W3P2/</code></li>
+<li>Story / criterion: US-SEC01-028 / AC-SEC01-028-01, AC-SEC01-028-02</li>
+<li>Tests first: This is the test-pack card of the story: it closes the story's tests. Cases: TC-SEC01-028-S01, TC-SEC01-028-S02. They run through the suite this card builds; it is started first and closed when all of them pass.</li>
+<li>Files: <code>backend/scripts/run_security_suite.py</code> - New; <code>scripts/check.sh</code> - Extend (exists in skeleton); <code>Makefile</code> - Extend (exists in skeleton)</li>
+<li>Pseudo-code: <code>backend/scripts/run_security_suite.py</code></li>
+<li>Depends on: ST-SEC01-001-BE-10 (RouteInventoryHelper) - story 001; ST-SEC01-006-BE-05 (StaticRulesGate) - story 006; ST-SEC01-017-BE-04 (LogScanGate) - story 017; ST-SEC01-023-BE-01 (SecretsScanGate) - story 023; ST-SEC01-028-IN-01 (SecurityTestKit); ST-SEC01-028-IN-02 (TestStandardErrorBody); ST-SEC01-028-IN-04 (SecurityReportBuilder)</li>
+<li>
+<p>Acceptance: the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-01</code> passes, and <code>@owasp A01 AC-SEC-PLT-01</code> is in the class block of the pseudo-code; the security test <code>S02</code> of <code>AC-SEC-PLT-03</code> passes, and <code>@owasp A01 AC-SEC-PLT-03</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 93: AccessGuardService (P0)  [ST-SEC01-001-BE-05]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / AC-SEC01-001-01, AC-SEC01-001-02</li>
+<li>Tests first: TC-SEC01-001-S01, TC-SEC01-001-S02; Unit test beside the class: <code>backend/libs/access/services/test_access_guard_service.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).; <code>TC-SEC01-001-S01</code> (AC-SEC-PLT-01) in `backend/tests/security/test_route_inve</li>
+<li>Files: <code>backend/libs/access/services/access_guard_service.py</code> - New; <code>backend/libs/access/services/test_access_guard_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/access/services/access_guard_service.py</code>; <code>backend/libs/access/services/test_access_guard_service.py</code></li>
+<li>Security: A01 AC-SEC-PLT-01; A04 AC-SEC-PLT-23</li>
+<li>Depends on: ST-SEC01-003-BE-02 (RolePermissionPolicy) - story 003; ST-SEC01-018-BE-03 (AuditService) - story 018; ST-SEC01-019-BE-01 (MetricsService) - story 019; ST-SEC01-019-BE-02 (SecurityLogService) - story 019; ST-SEC01-026-BE-02 (ServiceUnavailableException) - story 026</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-01</code> passes, and <code>@owasp A01 AC-SEC-PLT-01</code> is in the class block of the pseudo-code; the security test <code>S02</code> of <code>AC-SEC-PLT-23</code> passes, and <code>@owasp A04 AC-SEC-PLT-23</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 94: UserService (P0)  [ST-SEC01-004-BE-01]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-004 / AC-SEC01-004-01</li>
+<li>Tests first: TC-SEC01-004-S01; Unit test beside the class: <code>backend/libs/accounts/services/test_user_service.py</code> (supporting, no TC id; carries US-SEC01-004 and the criterion).; <code>TC-SEC01-004-S01</code> (AC-SEC-PLT-04) in <code>backend/tests/security/test_role_change.py</code> </li>
+<li>Files: <code>backend/libs/accounts/services/user_service.py</code> - New (class owned by EPIC-LGN-01, DR-05); <code>backend/libs/accounts/services/test_user_service.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/libs/accounts/services/test_user_service.py</code>; <code>backend/libs/accounts/services/user_service.py</code></li>
+<li>Security: A01 AC-SEC-PLT-04</li>
+<li>Depends on: ST-SEC01-003-BE-01 (RoleCode) - story 003; ST-SEC01-003-BE-02 (RolePermissionPolicy) - story 003; ST-SEC01-010-BE-03 (UnitOfWorkService) - story 010; ST-SEC01-014-BE-02 (UserRepository) - story 014; ST-SEC01-018-BE-03 (AuditService) - story 018</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-04</code> passes, and <code>@owasp A01 AC-SEC-PLT-04</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 95: (doors) (P0)  [ST-SEC01-018-BE-08]</p>
+</li>
+<li>Result (6 Dec 2026): library doors filled for all libraries; replaced the skeleton doors as decided.</li>
+<li>Story / criterion: US-SEC01-018 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): an import check that every name in <code>__all__</code> resolves that carries US-SEC01-018; the story's cases are closed in ST-SEC01-018-BE-09.</li>
+<li>Files: <code>backend/libs/audit/__init__.py</code> - Extend (exists in skeleton); <code>backend/libs/observability/__init__.py</code> - Extend (exists in skeleton)</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: ST-SEC01-018-BE-01 (AuditAction); ST-SEC01-018-BE-02 (AuditLogModel); ST-SEC01-018-BE-03 (AuditService); ST-SEC01-018-BE-04 (AuditChainService); ST-SEC01-018-BE-05 (AuditVerifyService); ST-SEC01-018-BE-06 (AuditRetentionService)</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 96: ErrorPresenter (P0)  [ST-SEC01-026-BE-04]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P2; results <code>test-results/pytest/2026-12-06_W3P2/</code></li>
+<li>Story / criterion: US-SEC01-026 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/presenters/test_error_presenter.py</code> (supporting, no TC id; carries US-SEC01-026 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/presenters/error_presenter.py</code> - New; <code>backend/apps/admin_api/presenters/error_presenter.py</code> - New; <code>backend/apps/recognition_api/presenters/test_error_presenter.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/presenters/error_presenter.py</code>; <code>backend/apps/recognition_api/presenters/test_error_presenter.py</code></li>
+<li>Depends on: ST-SEC01-026-BE-02 (BaseApiException); ST-SEC01-026-BE-03 (ErrorBodyService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 97: (door) (P0)  [ST-SEC01-001-BE-07]</p>
+</li>
+<li>Result (6 Dec 2026): library door of libs/access (and the others) filled by the lead.</li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: No test case of its own. Supporting test (no TC id): an import check that every name in <code>__all__</code> resolves that carries US-SEC01-001; the story's cases are closed in ST-SEC01-001-BE-10.</li>
+<li>Files: <code>backend/libs/access/__init__.py</code> - Extend (exists in skeleton)</li>
+<li>Pseudo-code: none for this card (config, script or document); build from the sub-task page</li>
+<li>Depends on: ST-SEC01-003-BE-02 (RolePermissionPolicy) - story 003; ST-SEC01-001-BE-02 (PublicRoutePolicy); ST-SEC01-001-BE-03 (ApiKeyAuthenticationService); ST-SEC01-001-BE-04 (SessionAuthenticationService); ST-SEC01-002-BE-02 (TenantScopeService) - story 002; ST-SEC01-001-BE-05 (AccessGuardService); ST-SEC01-001-BE-06 (UnauthorizedException)</li>
+<li>
+<p>Acceptance: pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 98: ApiKeyDependency (P0)  [ST-SEC01-001-BE-08]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/recognition_api/dependencies/test_api_key_dependency.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).</li>
+<li>Files: <code>backend/apps/recognition_api/dependencies/api_key_dependency.py</code> - New; <code>backend/apps/recognition_api/dependencies/test_api_key_dependency.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/recognition_api/dependencies/api_key_dependency.py</code>; <code>backend/apps/recognition_api/dependencies/test_api_key_dependency.py</code></li>
+<li>Depends on: ST-SEC01-001-BE-05 (AccessGuardService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 99: SessionDependency (P0)  [ST-SEC01-001-BE-09]</p>
+</li>
+<li>Result (6 Dec 2026): built, tests passing; packet W3P1; results <code>test-results/pytest/2026-12-06_W3P1/</code></li>
+<li>Story / criterion: US-SEC01-001 / supporting card (no criterion of its own; serves the story)</li>
+<li>Tests first: Unit test beside the class: <code>backend/apps/admin_api/dependencies/test_session_dependency.py</code> (supporting, no TC id; carries US-SEC01-001 and the criterion).</li>
+<li>Files: <code>backend/apps/admin_api/dependencies/session_dependency.py</code> - New; <code>backend/apps/admin_api/dependencies/test_session_dependency.py</code> - New (unit test beside the class)</li>
+<li>Pseudo-code: <code>backend/apps/admin_api/dependencies/session_dependency.py</code>; <code>backend/apps/admin_api/dependencies/test_session_dependency.py</code></li>
+<li>Depends on: ST-SEC01-001-BE-05 (AccessGuardService)</li>
+<li>
+<p>Acceptance: the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built. Security gate of <code>/dev</code> (security tests, control check, scan, secrets, findings) passes and results are saved to <code>test-results/</code>.</p>
+</li>
+<li>
+<p>[x] Task 100: Regression and close. Re-run every test of this sprint plus the baseline, save to <code>sprints/S01/test-results/regression/&lt;date&gt;_closing/</code>, compare with the baseline, write <code>test-results/summary.md</code> (P0)  [none]</p>
+</li>
+<li>Result (6 Dec 2026): done; closing run 929 passed, 2 expected xfail (owner actions), 0 failed, 0 skipped; <code>test-results/regression/2026-12-06_closing/</code>, <code>security/2026-12-06_closing/</code>, <code>summary.md</code>.</li>
+<li>Acceptance: baseline cases all still pass, none newly skipped; a skipped case names the later story that owns it (S02 remainder or other epics).</li>
+</ul>
+<h2 id="added-during-the-sprint-6-december-2026">Added during the sprint (6 December 2026)</h2>
+<ul>
+<li>[x] Task A1: ConflictException (card ST-SEC01-009-BE-04, story US-SEC01-009 and 010), supporting test only (P0)  [ST-SEC01-009-BE-04]</li>
+<li>Why: KeyStatusPolicy (Task 13) imports it; the card was outside the closure computed for this sprint, so it was added by the lead. S02 loses one Small card.</li>
+<li>Result (6 Dec 2026): built with its test (<code>libs/common/errors/conflict_exception.py</code>).</li>
+<li>[x] Task A2: UnauthorizedException and ForbiddenException moved to <code>libs/common/errors</code> (they were in <code>libs/access</code>) so <code>accounts</code> and <code>api_keys</code> no longer import a higher layer (structure rule B3). They now subclass BaseApiException. Result: structure check PASS, 0 violations.</li>
+</ul></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

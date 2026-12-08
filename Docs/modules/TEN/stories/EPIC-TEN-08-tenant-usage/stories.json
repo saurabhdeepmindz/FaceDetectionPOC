@@ -1,0 +1,1238 @@
+{
+  "meta": {
+    "title": "EPIC-TEN-08 Tenant usage - User stories",
+    "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories",
+    "colour_note": "Blue text is a suggestion that ABC must confirm; black text is stated in the FRD, HLD or a workflow, or agreed.",
+    "epic_id": "EPIC-TEN-08",
+    "module": "M002 Tenant Workspace Administration (Tenant Admin console)",
+    "file_stem": "STORIES-TEN-08-tenant-usage"
+  },
+  "sizing": {
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 32.0,
+    "baseline": "estimation workbook, complexity as chosen for this epic (allowance.json)",
+    "reference": [
+      [
+        "Workbook allowance used for this epic",
+        23.0,
+        32.0,
+        55.0
+      ]
+    ],
+    "observation": "Allowance: 1 screen x (23 h front end + 32 h back end) = 55 h for 7 build stories (11 points), about 5 h per point. That looks small for the detail: the back-end work includes two routes, 14 security criteria with one security test each, the shared day rule and the match with the platform report, and the front end has four stories with Playwright checks per criterion. A realistic figure is probably 1.5 to 2 times the allowance. Hours are indicative until the sprint plan is agreed."
+  },
+  "contract_note": "Path of C-TEN08-01 is from Annex D.4 (Usage, own tenant); its parameters, and the whole of C-TEN08-02 (format=csv), are suggested (blue) until Annex D is updated (Appendix B point 3). Every reply uses the standard shape of Annex D.2. The tenant is never a parameter.",
+  "screens": {
+    "TEN-15 main": {
+      "name": "Tenant Usage, main view: allowance meter and checks per day",
+      "image": "images/TEN-15-tenant-usage_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-15-tenant-usage.html"
+    },
+    "TEN-15 no usage yet": {
+      "name": "Tenant Usage, state: no usage yet",
+      "image": "images/TEN-15-tenant-usage_no-usage-yet.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-15-tenant-usage.html"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN08-01",
+      "method": "GET",
+      "path": "/admin/v1/usage",
+      "purpose": "Own tenant's usage: allowance, this month's checks and photos, checks per day (JSON). Path from Annex D.4 (Usage, own tenant); parameters suggested.",
+      "owner": "US-TEN08-001",
+      "request": [
+        [
+          "month",
+          "text YYYY-MM",
+          "No",
+          "{blue}Month to show. Default: the current month (IST day rule). A real month, not in the future, not older than the usage kept."
+        ],
+        [
+          "from",
+          "date YYYY-MM-DD",
+          "No",
+          "{blue}First day of a range. Needs `to`. Not after `to`."
+        ],
+        [
+          "to",
+          "date YYYY-MM-DD",
+          "No",
+          "{blue}Last day of a range. Span not longer than the data kept (Appendix B point 8)."
+        ],
+        [
+          "(tenant)",
+          "-",
+          "-",
+          "Never a parameter: the tenant always comes from the signed-in session."
+        ]
+      ],
+      "response": "Standard reply (`request_id`, `outcome`, `data`, `error`). `data`: `allowance` (checks a month, from `tenant_limits`), `month` {`month`, `checks_used`, `photos_received`, `share_percent`, `limit_reached`}, `days` [{`day`, `checks` (billable), `photos` (received)}] newest first, `empty` (true before the first check), {blue}`warning_80` (flag, assumed interface, TBD-Future EPIC-PLT-02, Appendix B point 4).",
+      "errors": [
+        [
+          "UNAUTHORIZED (401)",
+          "No valid session, or the 15-minute idle limit has passed. Nothing is returned."
+        ],
+        [
+          "FORBIDDEN (403)",
+          "The role may not do this (Viewer on a write, platform user on a tenant route)."
+        ],
+        [
+          "{blue}INVALID_REQUEST (400)",
+          "{blue}A parameter fails its rule; the error names the field (code suggested; Annex D.5 has no validation code)."
+        ],
+        [
+          "RATE_LIMITED (429)",
+          "Above the stated rate; the reply carries the wait time (Retry-After)."
+        ],
+        [
+          "SERVICE_UNAVAILABLE (503)",
+          "The database or a dependency is down; nothing is half-written."
+        ]
+      ],
+      "notes": "Only dates and counts are returned: no employee id, name, photo or key (AC-SEC-TEN-15-08). Read only: any other method on the path is refused."
+    },
+    {
+      "id": "C-TEN08-02",
+      "method": "GET",
+      "path": "/admin/v1/usage?format=csv",
+      "purpose": "Export of the same figures as a CSV file for a chosen period. {blue}Path suggested: Annex D.4 gives the usage call no `format=csv` (Appendix B point 3).",
+      "owner": "US-TEN08-002",
+      "request": [
+        [
+          "from",
+          "date YYYY-MM-DD",
+          "Yes",
+          "{blue}First day. Not after `to`; a real date."
+        ],
+        [
+          "to",
+          "date YYYY-MM-DD",
+          "Yes",
+          "{blue}Last day. Span not longer than the data kept."
+        ],
+        [
+          "format",
+          "text",
+          "Yes",
+          "Fixed value `csv`."
+        ],
+        [
+          "(tenant)",
+          "-",
+          "-",
+          "Never a parameter: taken from the session."
+        ]
+      ],
+      "response": "A CSV file: header row, then one row per day with `day`, `checks`, `photos`. Reply headers: no-store (`Cache-Control: no-store`) and download as attachment. {blue}No total row: the sum of the rows equals the total on the page for the same period.",
+      "errors": [
+        [
+          "UNAUTHORIZED (401)",
+          "No valid session, or the 15-minute idle limit has passed. Nothing is returned."
+        ],
+        [
+          "FORBIDDEN (403)",
+          "The role may not do this (Viewer on a write, platform user on a tenant route)."
+        ],
+        [
+          "{blue}INVALID_REQUEST (400)",
+          "{blue}A parameter fails its rule; the error names the field (code suggested; Annex D.5 has no validation code)."
+        ],
+        [
+          "RATE_LIMITED (429)",
+          "Above the stated rate; the reply carries the wait time (Retry-After)."
+        ],
+        [
+          "SERVICE_UNAVAILABLE (503)",
+          "The database or a dependency is down; nothing is half-written."
+        ]
+      ],
+      "notes": "The file holds only dates and counts, so no cell can start a spreadsheet formula (epic note on CSV text cells)."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN08-001",
+      "name": "Read the tenant's usage: meter figures and checks per day",
+      "type": "BE",
+      "size": "Medium",
+      "ac": [
+        [
+          "TEN08-001.1",
+          "AC-TEN-15-01",
+          "Given a tenant with an allowance of 300,000 and 186,400 checks this month, when the Tenant Administrator calls `GET /admin/v1/usage`, then `data.month` gives `checks_used` 186,400, `share_percent` 62 and the allowance 300,000."
+        ],
+        [
+          "TEN08-001.2",
+          "AC-TEN-15-02",
+          "Given checks on several days, when the call is made, then `days` lists each day newest first with `checks` (billable) and `photos`."
+        ],
+        [
+          "TEN08-001.3",
+          "AC-TEN-15-03",
+          "{blue}Given a check made of three photos, when the day is counted, then the day shows one more check and three more photos (P-D6); the counting itself is `usage_counter_service.py` of EPIC-API-02, this story only reads it."
+        ],
+        [
+          "TEN08-001.4",
+          "AC-TEN-15-04",
+          "{blue}Given a month (or a range) is sent, when the figures are returned, then `data` gives the total of that month and each day in it."
+        ],
+        [
+          "TEN08-001.5",
+          "AC-TEN-15-05",
+          "Given the Platform Super Admin changed the allowance in `tenant_limits`, when the call is next made, then `allowance` and `share_percent` use the new value."
+        ],
+        [
+          "TEN08-001.6",
+          "AC-TEN-15-06",
+          "Given no check has been made in the month, when the call is made, then `empty` is true, `days` is empty and the allowance is still returned."
+        ],
+        [
+          "TEN08-001.7",
+          "AC-TEN-15-07",
+          "{blue}Given the used checks reach or pass the allowance, when the call is made, then `limit_reached` is true and `share_percent` is shown as 100; what happens to further checks is open (Appendix B point 7)."
+        ],
+        [
+          "TEN08-001.8",
+          "AC-SEC-TEN-15-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier or a period parameter to reach tenant B's usage, then nothing of tenant B is returned, the standard error is returned and the attempt is recorded; the tenant always comes from the session. Uses `tenant_scope_service.py`."
+        ],
+        [
+          "TEN08-001.9",
+          "AC-SEC-TEN-15-02",
+          "Given a request without a valid session or after the 15-minute idle limit, when it calls the usage route, then it is refused (UNAUTHORIZED) and nothing is returned. Uses the session guard."
+        ],
+        [
+          "TEN08-001.10",
+          "AC-SEC-TEN-15-03",
+          "{blue}Given a Viewer, when they call any write method (POST, PUT, PATCH, DELETE) on the usage route, then the server refuses it; reading is allowed."
+        ],
+        [
+          "TEN08-001.11",
+          "AC-SEC-TEN-15-04",
+          "{blue}Given a Platform Super Admin or Platform Support user, when they call the tenant usage route, then it is refused (FORBIDDEN); they use the platform usage route for all tenants."
+        ],
+        [
+          "TEN08-001.12",
+          "AC-SEC-TEN-15-05",
+          "Given a period with a start after the end, a non-date, an impossible date or a span longer than the data kept, when it is sent, then the server refuses it with the standard error naming the field and nothing is returned."
+        ],
+        [
+          "TEN08-001.13",
+          "AC-SEC-TEN-15-06",
+          "Given hostile strings in the period parameters, when they are sent, then they are treated as plain text, the request is refused as invalid and no query is altered."
+        ],
+        [
+          "TEN08-001.14",
+          "AC-SEC-TEN-15-10",
+          "Given any failure of the usage route, when the server answers, then the body is the standard failure body without stack, query or path."
+        ]
+      ],
+      "frd": [
+        "FR-010.1"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "tbd": [
+        "TBD-Future EPIC-PLT-02: where the 80 percent warning is shown (Appendix B point 4)",
+        "Appendix B points 1, 7, 8: meaning of one check, behaviour at 100 percent, retention of day-level usage"
+      ],
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-TEN08-01"
+      ],
+      "uses": [],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "W10 steps 5, 6 (check usage against the monthly allowance)",
+      "goal": "As a Tenant Administrator or Viewer I get the tenant's allowance, this month's checks and photos and the checks per day from the server, limited to my own tenant, so that the screen can show the meter and the table.",
+      "actor": "Tenant Administrator (also Tenant Viewer, read only)",
+      "trigger": "The usage screen opens or the period changes.",
+      "flow": [
+        "The route receives `GET /admin/v1/usage` with the session cookie.",
+        "The session guard and the role guard check the user; the tenant is taken from the session.",
+        "The period (month or range) is validated; the default is the current month by the shared IST day helper.",
+        "`usage_query_service.py` reads `usage_daily`, `usage_monthly` and `tenant_limits` for the tenant only.",
+        "The reply gives allowance, month totals, share, `limit_reached`, `empty` and the days newest first."
+      ],
+      "alt": [
+        "No usage yet: `empty` is true; the allowance is still returned.",
+        "Allowance changed in the middle of a month: the new value is used at the next call.",
+        "A day without any check: {blue}returned with zeros so the table has no gaps (suggested; epic 9d says to be decided).",
+        "A range older than the day-level data kept (3 months, Annex C.5): {blue}refused as invalid with the oldest day available (Appendix B point 8).",
+        "Session ended meanwhile: UNAUTHORIZED, nothing returned (a call after the user ended the session)."
+      ],
+      "states": "Request received, then guards passed or refused, then period valid or invalid, then figures read, then reply. A refusal ends at the guard with nothing read.",
+      "entities": [
+        "`usage_daily` (tenant_id, day: checks, photos) read only",
+        "`usage_monthly` (tenant_id, month) read only",
+        "`tenant_limits` (allowance) read only",
+        "`admin_audit_log` (refused or cross-tenant attempt) append only"
+      ],
+      "rules": [
+        "The tenant comes only from the session, never from the path, query or body (AC-SEC-PLT-01..03).",
+        "Identifiers in the path: none. Query parameters are only `month`, `from`, `to` (and `format` in C-TEN08-02); any other name is ignored and logged.",
+        "Same counts as the platform usage report: both read `usage_daily` through the same query shape (FR-010.2, story US-TEN08-007).",
+        "One shared day helper decides which day a check belongs to (IST day, one rule for both reports, Appendix B point 5); a clock test fixes the day edge.",
+        "What counts as one billable check is the metering rule of EPIC-API-02 (OI-001, Q-001, Q-014); this story shows the counts as stored.",
+        "The route is read only: no write method exists for it.",
+        "Calls after the session ended or the idle limit are refused with no data."
+      ],
+      "vals": [
+        [
+          "month",
+          "Format YYYY-MM, a real month, not in the future, within the usage kept",
+          "INVALID_REQUEST naming `month`"
+        ],
+        [
+          "from / to",
+          "Real dates, `from` not after `to`, span within the data kept, both or neither",
+          "INVALID_REQUEST naming the field"
+        ],
+        [
+          "any text value",
+          "Treated as plain text; never joined into a query",
+          "Refused as invalid"
+        ]
+      ],
+      "integ": [
+        "Uses `tenant_scope_service.py`, the session and role guards (AC-SEC-PLT-01..03) and `audit_service.py` (AC-SEC-PLT-45, 47); not described again here.",
+        "Reads the tables written by the metering of EPIC-API-02 (same transaction as the log, Annex C.6).",
+        "Allowance from EPIC-PLT-02 (`tenant_limits`).",
+        "TBD-Future EPIC-PLT-02: 80 percent warning. Assumed interface: a flag `warning_80` on this reply. Resolution trigger: ABC says where the warning is shown (Appendix B point 4)."
+      ],
+      "algo": [
+        "Check session, role and tenant with the shared guards; refuse a Viewer write method, a platform user and an expired session.",
+        "Validate `month`, `from`, `to` with the usage query schema (type, range, span).",
+        "Read the allowance for the session tenant from `tenant_limits`.",
+        "Read the month's totals and the day rows for the tenant (row-level security as second lock).",
+        "Compute `share_percent` and `limit_reached`; set `empty` when there is no row.",
+        "Return the standard reply; on a refusal write an audit entry (who, what, when, result) and return the standard error."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No session or idle limit passed",
+          "401, nothing returned"
+        ],
+        [
+          "FORBIDDEN",
+          "Platform user, or a write method by a Viewer",
+          "403, attempt recorded"
+        ],
+        [
+          "INVALID_REQUEST",
+          "Period rule broken",
+          "400 naming the field"
+        ],
+        [
+          "SERVICE_UNAVAILABLE",
+          "Database down",
+          "503, nothing half-written"
+        ]
+      ],
+      "cls": "usage_router.py [security], usage_query_schema.py [security], usage_query_service.py, usage_daily / usage_monthly repositories and models (9c).",
+      "owasp": {
+        "AC-SEC-TEN-15-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-04": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-15-06": [
+          "A03"
+        ],
+        "AC-SEC-TEN-15-10": [
+          "A05"
+        ]
+      },
+      "fields": [],
+      "hf": []
+    },
+    {
+      "id": "US-TEN08-002",
+      "name": "Export the usage of a chosen period as CSV",
+      "type": "BE",
+      "size": "Medium",
+      "ac": [
+        [
+          "TEN08-002.1",
+          "AC-TEN-15-09",
+          "{blue}Given a chosen period, when the Tenant Administrator or Viewer calls the export, then a CSV with `day`, `checks` and `photos` for that period is returned."
+        ],
+        [
+          "TEN08-002.2",
+          "AC-TEN-15-10",
+          "{blue}Given the export, when it is opened, then the sum of its rows equals the totals returned by the usage call for the same period."
+        ],
+        [
+          "TEN08-002.3",
+          "AC-SEC-TEN-15-05",
+          "Given a period with a start after the end, a non-date, an impossible date or a span longer than the data kept, when it is sent to the export, then the server refuses it with the standard error naming the field and nothing is exported."
+        ],
+        [
+          "TEN08-002.4",
+          "AC-SEC-TEN-15-06",
+          "Given hostile strings in the period parameters of the export, when they are sent, then they are treated as plain text and no query is altered."
+        ],
+        [
+          "TEN08-002.5",
+          "AC-SEC-TEN-15-07",
+          "Given repeated export requests above the key or session rate, when they are sent, then they are limited with the standard error (RATE_LIMITED) and the wait time."
+        ],
+        [
+          "TEN08-002.6",
+          "AC-SEC-TEN-15-08",
+          "Given the usage reply and the CSV, when they are read, then they hold only dates and counts (no employee ID, no name, no photo, no key), and the CSV reply tells browsers not to store it (`Cache-Control: no-store`)."
+        ],
+        [
+          "TEN08-002.7",
+          "AC-SEC-TEN-15-09",
+          "{blue}Given an export or a refused request, when it happens, then an administrator audit entry records who, what (period), when and result."
+        ],
+        [
+          "TEN08-002.8",
+          "AC-SEC-TEN-15-10",
+          "Given any failure of the export, when the server answers, then the body is the standard failure body without stack, query or path."
+        ]
+      ],
+      "frd": [
+        "FR-010.3"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "tbd": [
+        "Appendix B point 3: `format=csv` not in Annex D.4 (path suggested)",
+        "Appendix B point 8: retention of day-level usage"
+      ],
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-TEN08-02"
+      ],
+      "uses": [],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "W10 steps 5, 6 (check usage against the monthly allowance)",
+      "goal": "As a Tenant Administrator or Viewer I download the usage of a period as a CSV file whose totals equal the page, so that I can keep or share the figures.",
+      "actor": "Tenant Administrator (also Tenant Viewer)",
+      "trigger": "The user presses Export CSV on the usage screen.",
+      "flow": [
+        "The route receives the export request with `from`, `to` and `format=csv`.",
+        "Guards check the session, the role and the tenant.",
+        "The period is validated and the rate limit checked.",
+        "`usage_query_service.py` reads the day rows of the tenant (same query as C-TEN08-01).",
+        "`usage_csv_presenter.py` writes day, checks, photos and sets the no-store and attachment headers.",
+        "An audit entry records the export."
+      ],
+      "alt": [
+        "Period longer than the data kept: refused with the field named; nothing exported.",
+        "Too many exports in a short time: RATE_LIMITED with the wait time.",
+        "Period with no usage: a CSV with the header row only.",
+        "Session ended: UNAUTHORIZED; no file.",
+        "The platform administrator's route is different: platform users are refused here."
+      ],
+      "states": "Requested, then validated, then limited or allowed, then written, then audited. A refusal at any step ends with the standard error and an audit entry.",
+      "entities": [
+        "`usage_daily` read only",
+        "`admin_audit_log` (export and refusal entries) append only"
+      ],
+      "rules": [
+        "The CSV holds only the columns day, checks, photos: no text cell exists, so no spreadsheet formula can be planted (epic note; AC-SEC-TEN-15-08).",
+        "The export is `GET` and carries no personal data in the address (only dates).",
+        "The day boundary is the shared IST day helper used by the page and the platform report.",
+        "The export period is limited to the data kept; day-level data older than 3 months may be missing (Appendix B point 8).",
+        "Export is rate limited per key or session by the shared limiter; {blue}the limit value is suggested (10 exports a minute) until ABC and Deepmindz set it.",
+        "The reply is not stored by browsers or proxies.",
+        "Calls after the session ended are refused."
+      ],
+      "vals": [
+        [
+          "from / to",
+          "Required, real dates, `from` not after `to`, span within the data kept",
+          "INVALID_REQUEST naming the field"
+        ],
+        [
+          "format",
+          "Must be `csv`",
+          "INVALID_REQUEST naming `format`"
+        ]
+      ],
+      "integ": [
+        "Uses `tenant_scope_service.py`, session and role guards, `audit_service.py` (AC-SEC-PLT-01..03, 45, 47).",
+        "Shares `usage_query_service.py` with US-TEN08-001.",
+        "Output through `usage_csv_presenter.py` [security] (AC-SEC-PLT-10)."
+      ],
+      "algo": [
+        "Run the shared guards and the rate limiter.",
+        "Validate `from`, `to` and `format`.",
+        "Read the daily rows of the tenant for the period.",
+        "Write the CSV (header row, one row per day) and the headers `Cache-Control: no-store` and attachment file name.",
+        "Write an audit entry with who, panel/period, when and result, whether allowed or refused.",
+        "Return the file or the standard error."
+      ],
+      "errors": [
+        [
+          "INVALID_REQUEST",
+          "Period or format rule broken",
+          "400 naming the field, nothing exported"
+        ],
+        [
+          "RATE_LIMITED",
+          "Too many exports",
+          "429 with wait time"
+        ],
+        [
+          "FORBIDDEN",
+          "Platform user",
+          "403, attempt recorded"
+        ],
+        [
+          "UNAUTHORIZED",
+          "No session",
+          "401"
+        ]
+      ],
+      "cls": "usage_router.py [security], usage_csv_presenter.py [security], usage_query_service.py, audit_service.py (9c).",
+      "owasp": {
+        "AC-SEC-TEN-15-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-15-06": [
+          "A03"
+        ],
+        "AC-SEC-TEN-15-07": [
+          "A04"
+        ],
+        "AC-SEC-TEN-15-08": [
+          "A02"
+        ],
+        "AC-SEC-TEN-15-09": [
+          "A09"
+        ],
+        "AC-SEC-TEN-15-10": [
+          "A05"
+        ]
+      },
+      "fields": [],
+      "hf": []
+    },
+    {
+      "id": "US-TEN08-003",
+      "name": "Allowance meter on the usage page",
+      "type": "FE",
+      "size": "Low",
+      "ac": [
+        [
+          "TEN08-003.1",
+          "AC-TEN-15-01",
+          "Given a tenant with an allowance, when the administrator opens Tenant Usage, then the meter shows the checks used this month, the share of the allowance and the allowance (for example 186,400 of 300,000 checks, 62%)."
+        ],
+        [
+          "TEN08-003.2",
+          "AC-TEN-15-05",
+          "Given the Platform Super Admin changed the allowance, when the page is next opened, then the meter shows the new allowance."
+        ],
+        [
+          "TEN08-003.3",
+          "AC-TEN-15-07",
+          "{blue}Given the used checks reach the allowance, when the page is shown, then the meter is full and says so in words, not by colour alone; the page shows no statement about what happens to further checks (Appendix B point 7)."
+        ],
+        [
+          "TEN08-003.4",
+          "AC-SEC-TEN-15-11",
+          "{blue}Given the build of this epic, when the dependency audit runs, then critical and high findings with a fix stop the build; this page adds no chart library, and one added later comes only from the approved registry."
+        ]
+      ],
+      "frd": [
+        "FR-010.1"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "tbd": [
+        "TBD-Future EPIC-PLT-02: the place of the 80 percent warning (Appendix B point 4)"
+      ],
+      "screens": [
+        "TEN-15 Tenant Usage (HF-TEN-15-tenant-usage.html, state main)"
+      ],
+      "pictures": [
+        "TEN-15 main"
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN08-01"
+      ],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "W10 steps 5, 6 (check usage against the monthly allowance)",
+      "hf": [
+        {
+          "file": "HF-TEN-15-tenant-usage.html",
+          "states": [
+            "main"
+          ],
+          "covered": [
+            "Page title Usage and sub-title Checks against the monthly allowance.",
+            "Allowance this month, Checks used, share 62%, text 186,400 of 300,000 checks."
+          ],
+          "not_covered": [
+            "The text A warning at 80% is a suggestion [S]: covered here as an optional line driven by `warning_80` (blue, TBD-Future EPIC-PLT-02); the final wording and place are open.",
+            "Export CSV button: moved to US-TEN08-005.",
+            "Checks per day table and No usage yet: moved to US-TEN08-004.",
+            "Read only banner: moved to US-TEN08-006.",
+            "Left menu and top bar: the shared console shell, no epic criterion here (out of scope with reason)."
+          ]
+        }
+      ],
+      "goal": "As a Tenant Administrator or Viewer I see how much of this month's allowance the tenant has used, so that I can ask for a higher limit before it runs out.",
+      "actor": "Tenant Administrator (also Tenant Viewer)",
+      "trigger": "The user opens Tenant Usage from the Monitoring menu.",
+      "flow": [
+        "The page calls C-TEN08-01 with the default (current) month.",
+        "The meter shows the heading Allowance this month and the label Checks used with the share.",
+        "Under the bar the text gives the used count of the allowance (for example 186,400 of 300,000 checks).",
+        "{blue}If `warning_80` is on, a warning line is added under the meter (suggested wording).",
+        "If `limit_reached` is true the bar is full and a sentence says the allowance is reached."
+      ],
+      "alt": [
+        "Reply error: the page shows the contract error in plain words and no meter.",
+        "`empty` is true: the meter is not drawn; the No usage yet state of US-TEN08-004 is shown.",
+        "Session ended: the page leaves for sign-in and shows no figure."
+      ],
+      "states": "Loading, then meter shown, or meter full, or empty (handled by US-TEN08-004), or error.",
+      "fields": [
+        [
+          "Allowance this month (bar)",
+          "share, text",
+          "`data.month.share_percent`"
+        ],
+        [
+          "Checks used",
+          "number",
+          "`data.month.checks_used`"
+        ],
+        [
+          "Allowance",
+          "number",
+          "`data.allowance`"
+        ],
+        [
+          "{blue}Warning line",
+          "text",
+          "`data.warning_80`"
+        ]
+      ],
+      "rules": [
+        "The meter only shows what the server returns; it computes nothing about the allowance.",
+        "The meaning does not rely on colour: the share is written as a number and the full state as a sentence (accessibility, HLD 20.5).",
+        "The call carries no tenant identifier; none is shown or sent.",
+        "Numbers are written with thousands separators as on the HF page.",
+        "A call after the session ended is not retried; the user goes to sign-in."
+      ],
+      "vals": [],
+      "integ": [
+        "Uses C-TEN08-01 (owner US-TEN08-001).",
+        "Chart library: none added by this story (AC-SEC-TEN-15-11); the HF page draws a bar only.",
+        "TBD-Future EPIC-PLT-02: warning flag, see US-TEN08-001."
+      ],
+      "errors": [
+        [
+          "Contract errors",
+          "Any error of C-TEN08-01",
+          "Plain message in the meter place; no stale figure kept"
+        ]
+      ],
+      "join_note": "HF coverage: see `hf`. The page never decides the share; it prints `share_percent`.",
+      "cls": "TenantUsagePage, AllowanceMeter, usage service, schemas and hooks (9c).",
+      "owasp": {
+        "AC-SEC-TEN-15-11": [
+          "A06"
+        ]
+      },
+      "algo": [],
+      "entities": [
+        "None written by this screen; the data is read or changed only through C-TEN08-01 (tables are described in the owner story)."
+      ]
+    },
+    {
+      "id": "US-TEN08-004",
+      "name": "Checks per day, month total and the No usage yet state",
+      "type": "FE",
+      "size": "Medium",
+      "ac": [
+        [
+          "TEN08-004.1",
+          "AC-TEN-15-02",
+          "Given checks have been made on several days, when the page loads, then the table lists each day (newest first) with the checks (billable) and the photos received."
+        ],
+        [
+          "TEN08-004.2",
+          "AC-TEN-15-03",
+          "{blue}Given a check made of three photos, when the day is shown, then the table shows the photos received as three times the checks for that check (P-D6), as the server returns them."
+        ],
+        [
+          "TEN08-004.3",
+          "AC-TEN-15-04",
+          "{blue}Given a month is chosen, when the figures are shown, then the page gives the total of that month and each day in it. The HF page has no period control yet (Appendix B point 2); a month selector is suggested."
+        ],
+        [
+          "TEN08-004.4",
+          "AC-TEN-15-06",
+          "Given no check has been made, when the page opens, then it shows No usage yet, says that usage appears after the first check and shows the allowance."
+        ]
+      ],
+      "frd": [
+        "FR-010.1"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "tbd": [
+        "Appendix B point 2: period control, month history and chart are not on the HF page"
+      ],
+      "screens": [
+        "TEN-15 Tenant Usage (HF-TEN-15-tenant-usage.html, states main and no usage yet)"
+      ],
+      "pictures": [
+        "TEN-15 main",
+        "TEN-15 no usage yet"
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN08-01"
+      ],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "W10 steps 5, 6 (check usage against the monthly allowance)",
+      "sec_none": "Display only: no input except an optional month choice that the server validates (US-TEN08-001); no restricted action.",
+      "hf": [
+        {
+          "file": "HF-TEN-15-tenant-usage.html",
+          "states": [
+            "main",
+            "no usage yet"
+          ],
+          "covered": [
+            "Heading Checks per day and the note A check of several photos counts as one check; the photos received are recorded too (P-D6). Same numbers as the platform usage report.",
+            "Columns Day, Checks (billable), Photos received; rows such as 05-Dec-2026 4,812 14,436.",
+            "State No usage yet with the text Usage appears here after the first check. The allowance is 300,000 checks a month."
+          ],
+          "not_covered": [
+            "Allowance meter: moved to US-TEN08-003.",
+            "Export CSV: moved to US-TEN08-005.",
+            "Read only banner: moved to US-TEN08-006.",
+            "Month selector and month total: not on the HF page; suggested here in blue (Appendix B point 2).",
+            "Chart of usage over time: out of scope (epic section 16)."
+          ]
+        }
+      ],
+      "goal": "As a Tenant Administrator or Viewer I read how many checks and photos each day brought, newest first, and the total of the month, so that I can see the busy days.",
+      "actor": "Tenant Administrator (also Tenant Viewer)",
+      "trigger": "The page opens or a month is chosen.",
+      "flow": [
+        "The page calls C-TEN08-01 and receives `days`, the month total and `empty`.",
+        "The table is drawn with the columns Day, Checks (billable) and Photos received; newest day first, dates written like 05-Dec-2026.",
+        "A line under the heading says that a check of several photos counts as one and that the numbers equal the platform usage report.",
+        "{blue}A month selector changes the month and the call is made again; a total row gives the month total.",
+        "If `empty` is true the table is replaced by No usage yet, the sentence Usage appears here after the first check. The allowance is 300,000 checks a month. (the number comes from the reply)."
+      ],
+      "alt": [
+        "A day without checks: {blue}shown with zeros (suggested).",
+        "The selected month is older than the data kept: the server refusal is shown with the oldest month available.",
+        "Reply error: plain message, no table."
+      ],
+      "states": "Loading, then table, or No usage yet, or error. Choosing a month returns to Loading.",
+      "fields": [
+        [
+          "Day",
+          "date (dd-Mon-yyyy, IST day)",
+          "`days[].day`"
+        ],
+        [
+          "Checks (billable)",
+          "number",
+          "`days[].checks`"
+        ],
+        [
+          "Photos received",
+          "number",
+          "`days[].photos`"
+        ],
+        [
+          "{blue}Month",
+          "month choice",
+          "user choice, sent as `month`"
+        ],
+        [
+          "{blue}Month total",
+          "number",
+          "`data.month`"
+        ]
+      ],
+      "rules": [
+        "The table shows the server's day; the page does not shift days by time zone (the IST day rule is the server's, Appendix B point 5).",
+        "The column label stays Checks (billable) until ABC settles the meaning of one check (Appendix B point 1).",
+        "Day order and totals are never computed in the page.",
+        "Month choice is sent as a query parameter in the form YYYY-MM; it carries no personal data.",
+        "After the session ended no call is made again and no table stays visible."
+      ],
+      "integ": [
+        "Uses C-TEN08-01 (owner US-TEN08-001).",
+        "Same figures as the platform report, checked in US-TEN08-007."
+      ],
+      "errors": [
+        [
+          "Contract errors",
+          "Any error of C-TEN08-01",
+          "Message in place of the table"
+        ]
+      ],
+      "join_note": "HF coverage: see `hf`.",
+      "cls": "DailyUsageTable, TenantUsagePage, usage hooks (9c).",
+      "vals": [],
+      "algo": [],
+      "entities": [
+        "None written by this screen; the data is read or changed only through C-TEN08-01 (tables are described in the owner story)."
+      ]
+    },
+    {
+      "id": "US-TEN08-005",
+      "name": "Export CSV button",
+      "type": "FE",
+      "size": "Low",
+      "ac": [
+        [
+          "TEN08-005.1",
+          "AC-TEN-15-09",
+          "{blue}Given a chosen period, when the administrator presses Export CSV, then a CSV with day, checks and photos for that period is downloaded."
+        ],
+        [
+          "TEN08-005.2",
+          "AC-TEN-15-10",
+          "{blue}Given the export, when it is opened, then its totals equal the totals on the page for the same period."
+        ],
+        [
+          "TEN08-005.3",
+          "AC-SEC-TEN-15-05",
+          "Given the export is refused because the period is invalid, when the page receives the error, then it shows the message naming the field and downloads nothing."
+        ],
+        [
+          "TEN08-005.4",
+          "AC-SEC-TEN-15-07",
+          "Given repeated Export CSV presses above the rate, when the server limits them, then the page shows the standard message with the wait time and the button stays off until the wait ends."
+        ]
+      ],
+      "frd": [
+        "FR-010.3"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "tbd": [
+        "Appendix B points 2 and 3: no period control on the HF page; `format=csv` not in Annex D.4"
+      ],
+      "screens": [
+        "TEN-15 Tenant Usage (HF-TEN-15-tenant-usage.html, state main)"
+      ],
+      "pictures": [
+        "TEN-15 main"
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN08-02"
+      ],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "W10 steps 5, 6 (check usage against the monthly allowance)",
+      "hf": [
+        {
+          "file": "HF-TEN-15-tenant-usage.html",
+          "states": [
+            "main"
+          ],
+          "covered": [
+            "Button Export CSV beside the heading."
+          ],
+          "not_covered": [
+            "Period control: not on the HF page; suggested here in blue (this month by default, a month or a range on request; Appendix B point 2).",
+            "Everything else of the page: moved to US-TEN08-003, 004 and 006."
+          ]
+        }
+      ],
+      "goal": "As a Tenant Administrator or Viewer I press Export CSV and get the usage of the period as a file, so that I can keep it for the invoice check.",
+      "actor": "Tenant Administrator (also Tenant Viewer)",
+      "trigger": "The user presses Export CSV.",
+      "flow": [
+        "The user presses Export CSV (the period is the one shown; {blue}a period choice is suggested).",
+        "The page calls C-TEN08-02 with `from`, `to` and `format=csv`.",
+        "The browser saves the file with the name the server gives.",
+        "The button is off while the call runs so that a second press cannot start a second export."
+      ],
+      "alt": [
+        "Invalid period: the server message naming the field is shown; no file.",
+        "Rate limited: the wait time is shown.",
+        "Session ended: the page leaves for sign-in; no file.",
+        "Server error: a plain message; the user may press again."
+      ],
+      "states": "Ready, then exporting (button off), then done or error, then ready.",
+      "fields": [
+        [
+          "Export CSV",
+          "button",
+          "page action"
+        ],
+        [
+          "{blue}Period (from, to)",
+          "dates",
+          "default this month; user choice"
+        ]
+      ],
+      "rules": [
+        "The page sends only `from`, `to` and `format`; no tenant, no identifier.",
+        "The page never builds the CSV itself; it saves what the server sends so that totals equal the page.",
+        "The export carries no credential or personal data; it is a GET with dates only.",
+        "A press after the session ended is refused and not retried."
+      ],
+      "vals": [
+        [
+          "from / to (comfort check)",
+          "Real dates, `from` not after `to`",
+          "Message beside the field; the server checks again"
+        ]
+      ],
+      "integ": [
+        "Uses C-TEN08-02 (owner US-TEN08-002)."
+      ],
+      "errors": [
+        [
+          "INVALID_REQUEST",
+          "Server refused the period",
+          "Message naming the field"
+        ],
+        [
+          "RATE_LIMITED",
+          "Too many exports",
+          "Wait time shown"
+        ]
+      ],
+      "join_note": "HF coverage: see `hf`. The contract test through the screen downloads a file and compares its sum with the page.",
+      "cls": "UsageExportButton (9c).",
+      "owasp": {
+        "AC-SEC-TEN-15-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-15-07": [
+          "A04"
+        ]
+      },
+      "algo": [],
+      "entities": [
+        "None written by this screen; the data is read or changed only through C-TEN08-02 (tables are described in the owner story)."
+      ]
+    },
+    {
+      "id": "US-TEN08-006",
+      "name": "Read-only view for a Viewer, refusals and end of session",
+      "type": "FE",
+      "size": "Low",
+      "ac": [
+        [
+          "TEN08-006.1",
+          "AC-TEN-15-11",
+          "{blue}Given a Viewer, when they open the page, then the notice You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9). is shown, the figures can be read and exported and nothing on the page changes data."
+        ],
+        [
+          "TEN08-006.2",
+          "AC-SEC-TEN-15-02",
+          "Given the session ends (15-minute idle limit) while the page is open, when the user presses any control, then the page goes to sign-in and shows no usage figure."
+        ],
+        [
+          "TEN08-006.3",
+          "AC-SEC-TEN-15-03",
+          "{blue}Given a Viewer, when the page is shown, then it carries no control that changes data; a write that the server refuses is shown as a plain message."
+        ],
+        [
+          "TEN08-006.4",
+          "AC-SEC-TEN-15-04",
+          "{blue}Given a Platform Super Admin or Platform Support user reaches the page, when the server refuses the call, then the page shows a plain message that the platform usage report is the place for all tenants, and no tenant figure."
+        ],
+        [
+          "TEN08-006.5",
+          "AC-SEC-TEN-15-10",
+          "Given any failure of a usage call, when the page shows it, then only the plain message and the request id are shown, never a stack, query or path."
+        ]
+      ],
+      "frd": [
+        "FR-010.1"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "tbd": [
+        "Appendix B point 6: Viewer role missing from the HLD role table; platform roles on this screen not stated"
+      ],
+      "screens": [
+        "TEN-15 Tenant Usage (HF-TEN-15-tenant-usage.html, state main)"
+      ],
+      "pictures": [
+        "TEN-15 main"
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN08-01",
+        "C-TEN08-02"
+      ],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "none (role and session rules of the screen)",
+      "hf": [
+        {
+          "file": "HF-TEN-15-tenant-usage.html",
+          "states": [
+            "main"
+          ],
+          "covered": [
+            "Read only banner: You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9)."
+          ],
+          "not_covered": [
+            "Menu entry Usage without `need`: the console shell shows it to Administrator and Viewer (no epic criterion here; role list in EPIC-TEN-09).",
+            "Everything else: moved to US-TEN08-003 to 005."
+          ]
+        }
+      ],
+      "goal": "As a Tenant Viewer I can read and export the usage but nothing invites me to change anything, and as any user I am sent to sign-in when the session has ended, so that the screen matches what the server allows.",
+      "actor": "Tenant Viewer (also Tenant Administrator)",
+      "trigger": "The page opens or any control is used after the session ended or by a role without the right.",
+      "flow": [
+        "The page learns the role from the session and shows the Read only banner to a Viewer.",
+        "No control that changes data exists on the page (the page has none by design).",
+        "A refusal from the server (platform user, invalid request, failure) is shown as a plain message with the request id.",
+        "On UNAUTHORIZED the page clears the figures and goes to sign-in."
+      ],
+      "alt": [
+        "A Viewer presses Export CSV: allowed.",
+        "A platform user types the address: the server refuses; the page shows the message; no figure.",
+        "Two tabs: ending the session in one empties the other at its next call."
+      ],
+      "states": "Administrator view, Viewer view (banner), refused view (message), signed-out (sign-in). A refusal never leaves old figures on screen.",
+      "fields": [
+        [
+          "Read only banner",
+          "text",
+          "role from the session"
+        ],
+        [
+          "Request id",
+          "text",
+          "`X-Request-Id` of the failed call"
+        ]
+      ],
+      "rules": [
+        "The hidden or shown control is a comfort only; the server decides every call (AC-SEC-PLT-01..03).",
+        "After the session ended no further call is made and the memory of the page is cleared.",
+        "Error messages are shown as text, never as markup."
+      ],
+      "integ": [
+        "Uses C-TEN08-01 and C-TEN08-02 (owners US-TEN08-001, 002).",
+        "Role list and Viewer rules come from EPIC-TEN-09 (T-D9).",
+        "Sign-in screen of EPIC-LGN-01."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "Session ended",
+          "Go to sign-in"
+        ],
+        [
+          "FORBIDDEN",
+          "Platform user",
+          "Plain message, no figure"
+        ]
+      ],
+      "join_note": "HF coverage: see `hf`.",
+      "cls": "TenantUsagePage, usage hooks, shared console role and error components (9c).",
+      "owasp": {
+        "AC-SEC-TEN-15-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-04": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-10": [
+          "A05"
+        ]
+      },
+      "vals": [],
+      "algo": [],
+      "entities": [
+        "None written by this screen; the data is read or changed only through C-TEN08-01, C-TEN08-02 (tables are described in the owner story)."
+      ]
+    },
+    {
+      "id": "US-TEN08-007",
+      "name": "Tenant usage equals the platform usage report",
+      "type": "INT",
+      "size": "Medium",
+      "ac": [
+        [
+          "TEN08-007.1",
+          "AC-TEN-15-08",
+          "{blue}Given the same tenant and the same period, when the tenant page and the platform usage report are compared, then the checks, the photos and the day totals are equal."
+        ],
+        [
+          "TEN08-007.2",
+          "AC-SEC-TEN-15-04",
+          "{blue}Given a Platform Super Admin or Platform Support user, when they call the tenant usage route and then the platform usage route, then the first is refused and the second answers for all tenants."
+        ]
+      ],
+      "frd": [
+        "FR-010.2"
+      ],
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "tbd": [
+        "Appendix B point 5: one day rule (IST) and the same columns in both reports; EPIC-PLT-03 story set owns the platform call"
+      ],
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "W10 steps 5, 6 (check usage against the monthly allowance)",
+      "goal": "As a Security reviewer or Tenant Administrator I can show that the tenant page and the platform report use the same counts for a tenant and a period, so that both sides read the same numbers.",
+      "actor": "QA engineer (checked for the Tenant Administrator and the Platform Super Admin)",
+      "trigger": "A usage figure is disputed, or each build before release.",
+      "flow": [
+        "Seed one tenant with checks over several days, including a check of three photos and a check at the day edge.",
+        "Call the tenant usage (C-TEN08-01) as the tenant administrator.",
+        "Call the platform usage report (EPIC-PLT-03) as the Platform Super Admin for the same tenant and period.",
+        "Compare checks, photos and day totals.",
+        "Call the tenant route as a platform user and confirm it is refused."
+      ],
+      "alt": [
+        "A mismatch at the day edge: the failing test names the day; the shared day helper is the first suspect.",
+        "The platform report shows outcomes (matched, not matched, refused, spoof) that the tenant page does not (Appendix B point 5): only the shared columns are compared."
+      ],
+      "states": "Seeded, then both reports read, then compared (equal or not equal).",
+      "entities": [
+        "`usage_daily`, `usage_monthly` read by both reports"
+      ],
+      "rules": [
+        "Both reports read `usage_daily` through one query shape limited by tenant.",
+        "One day helper (IST) is used by both; a clock test fixes the day edge.",
+        "The test seeds data only through the metering, never by writing the usage tables directly."
+      ],
+      "integ": [
+        "EPIC-PLT-03 platform usage report (same counts; INTERNAL-CONFIRMED).",
+        "EPIC-API-02 metering (counts each check once and the photos received).",
+        "Uses `usage_query_service.py`, shared with the platform report."
+      ],
+      "algo": [
+        "Create a tenant and seed checks through the metering (one three-photo check, one check just before and just after midnight IST).",
+        "Read the day rows from the tenant route and from the platform report for the tenant.",
+        "Assert equality of `checks`, `photos` and the month total per day.",
+        "Assert the tenant route refuses a platform user and the platform route refuses a tenant user."
+      ],
+      "cls": "usage_query_service.py (shared), usage_router.py; test packs under tests/ (9c).",
+      "owasp": {
+        "AC-SEC-TEN-15-04": [
+          "A01"
+        ]
+      },
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "hf": []
+    },
+    {
+      "id": "US-TEN08-008",
+      "name": "Usage epic test pack: tenant isolation, roles and build checks",
+      "type": "INT",
+      "size": null,
+      "ac": [
+        [
+          "TEN08-008.1",
+          "AC-SEC-TEN-15-01",
+          "Given users of two tenants, when each tries the other's usage through changed parameters, then nothing of the other tenant is returned and every attempt is recorded."
+        ],
+        [
+          "TEN08-008.2",
+          "AC-SEC-TEN-15-03",
+          "{blue}Given a Viewer, when every write method is tried on the usage route, then every one is refused and reading and exporting work."
+        ],
+        [
+          "TEN08-008.3",
+          "AC-SEC-TEN-15-11",
+          "{blue}Given the build of this epic, when the dependency audit runs, then critical and high findings with a fix stop the build."
+        ]
+      ],
+      "frd": [
+        "FR-010.1"
+      ],
+      "status": "CONFIRMED",
+      "basis": "Suggested",
+      "tbd": [],
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "workflow": "W10 Review logs and usage",
+      "wf_steps": "none (test pack)",
+      "test_pack": true,
+      "goal": "As a Security reviewer I run one pack of cross-tenant, role and build checks over the usage routes, so that the security criteria of the epic are proved together and not only story by story.",
+      "actor": "Security reviewer",
+      "trigger": "Before each release and after any change of the usage routes.",
+      "flow": [
+        "Run the cross-tenant checks for the JSON and the CSV call.",
+        "Run the role matrix: Administrator, Viewer, Platform Super Admin, Platform Support, no session.",
+        "Run the dependency audit of the build."
+      ],
+      "alt": [
+        "A failed check blocks the release of the epic."
+      ],
+      "states": "Not run, running, passed or failed.",
+      "entities": [
+        "Test data of two tenants; `admin_audit_log` read to confirm the entries"
+      ],
+      "rules": [
+        "The pack carries no build hours; its effort sits in the Testing line.",
+        "Results are saved under the security result folder of the sprint."
+      ],
+      "integ": [
+        "Uses the shared test helpers of EPIC-SEC-01."
+      ],
+      "algo": [
+        "Create two tenants with an Administrator and a Viewer each.",
+        "Try each usage call with the other tenant's parameters and confirm the standard error and the audit entry.",
+        "Try each write method as Viewer; try both calls as platform users and with no session.",
+        "Run the dependency audit and read the result."
+      ],
+      "cls": "tests/security (9c: tests only).",
+      "owasp": {
+        "AC-SEC-TEN-15-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-15-11": [
+          "A06"
+        ]
+      },
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "hf": []
+    }
+  ]
+}

@@ -1,0 +1,1588 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN10-003 Evaluation runs, curves and the age of the latest run</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN10-003 Evaluation runs, curves and the age of the latest run</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten10-003-be-01-kpi_evaluations_router-get_evaluations'>ST-TEN10-003-BE-01 kpi_evaluations_router: get_evaluations</a></li><li><a href='#st-ten10-003-be-02-evaluationsqueryschema-check_run_id-check_gate-check_format'>ST-TEN10-003-BE-02 EvaluationsQuerySchema: check_run_id, check_gate, check_format</a></li><li><a href='#st-ten10-003-be-03-evaluationsreplyschema-runitemschema-curvepointschema'>ST-TEN10-003-BE-03 EvaluationsReplySchema, RunItemSchema, CurvePointSchema</a></li><li><a href='#st-ten10-003-be-04-evaluationservice-latest_run-list_runs-get_run_detail'>ST-TEN10-003-BE-04 EvaluationService: latest_run, list_runs, get_run_detail, ...</a></li><li><a href='#st-ten10-003-be-05-chosenthresholdport-chosen_threshold'>ST-TEN10-003-BE-05 ChosenThresholdPort: chosen_threshold</a></li><li><a href='#st-ten10-003-be-06-policythresholdservice-chosen_threshold'>ST-TEN10-003-BE-06 PolicyThresholdService: chosen_threshold</a></li><li><a href='#st-ten10-003-be-07-evaluationrunrepository-list_runs-get_in_tenant-add_run'>ST-TEN10-003-BE-07 EvaluationRunRepository : list_runs, get_in_tenant, add_run</a></li><li><a href='#st-ten10-003-be-08-databaseevaluationrunrepository-list_runs'>ST-TEN10-003-BE-08 DatabaseEvaluationRunRepository: list_runs</a></li><li><a href='#st-ten10-003-be-09-evaluationresultrepository-for_run-add_results'>ST-TEN10-003-BE-09 EvaluationResultRepository : for_run, add_results</a></li><li><a href='#st-ten10-003-be-10-databaseevaluationresultrepository'>ST-TEN10-003-BE-10 DatabaseEvaluationResultRepository</a></li><li><a href='#st-ten10-003-be-11-evaluationpointrepository-for_run-add_points'>ST-TEN10-003-BE-11 EvaluationPointRepository : for_run, add_points</a></li><li><a href='#st-ten10-003-be-12-databaseevaluationpointrepository'>ST-TEN10-003-BE-12 DatabaseEvaluationPointRepository</a></li><li><a href='#st-ten10-003-be-13-evaluationrunmodel'>ST-TEN10-003-BE-13 EvaluationRunModel</a></li><li><a href='#st-ten10-003-be-14-evaluationresultmodel'>ST-TEN10-003-BE-14 EvaluationResultModel</a></li><li><a href='#st-ten10-003-be-15-evaluationpointmodel'>ST-TEN10-003-BE-15 EvaluationPointModel</a></li><li><a href='#st-ten10-003-be-16-0018_evaluation_runspy'>ST-TEN10-003-BE-16 0018_evaluation_runs.py</a></li><li><a href='#st-ten10-003-be-17-runnotfoundexception'>ST-TEN10-003-BE-17 RunNotFoundException</a></li><li><a href='#st-ten10-003-be-18-evaluationintegrityexception'>ST-TEN10-003-BE-18 EvaluationIntegrityException</a></li><li><a href='#st-ten10-003-be-19-test_evaluation_servicepy'>ST-TEN10-003-BE-19 test_evaluation_service.py</a></li><li><a href='#st-ten10-003-be-20-test_kpi_evaluations_apipy'>ST-TEN10-003-BE-20 test_kpi_evaluations_api.py</a></li><li><a href='#st-ten10-003-be-21-test_kpi_evaluations_securitypy'>ST-TEN10-003-BE-21 test_kpi_evaluations_security.py</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten10-003-evaluation-runs-curves-and-the-age-of-the-latest-run">Sub-tasks US-TEN10-003 Evaluation runs, curves and the age of the latest run</h1>
+<p><span class="blue">Draft v0.1. Blue text is Suggested (to confirm); black text is stated in the epic, the story, the LLD or the decision register.</span></p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document gives the developer one card per sub-task of US-TEN10-003. IDs are those the LLD reserved; none is changed.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN10-003 Evaluation runs, curves and the age of the latest run (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-10 (M007 Audit, Monitoring and Reporting and M012 Non-Functional Requirements (Tenant Admin console))</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td><code>LLD-EPIC-TEN-10-accuracy-and-speed-dashboard-v0.1.md</code> slice(s) S3 (6.3); decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (wins where it differs)</td>
+</tr>
+<tr>
+<td>Sub-task count</td>
+<td>21 cards (ST-TEN10-003-BE-01 to ST-TEN10-003-BE-21)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>C-TEN10-02; uses none</td>
+</tr>
+<tr>
+<td>Test cases</td>
+<td>20 (7 security)</td>
+</tr>
+<tr>
+<td>Test-pack card</td>
+<td>ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>Register overrides on cards</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p>Pseudo-code does not exist yet (pass 2 of the LLD). Each card names the LLD table its steps come from; when pass 2 exists the card gains the pseudo-code file path.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Every criterion has its test cases named. J = unit (pytest or Vitest), P = API (pytest), E = end to end (Playwright), C = contract, S = security (one per <code>AC-SEC</code> criterion).</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN10-003.1</td>
+<td>AC-TEN-17-01</td>
+<td><span class="blue">Given at least one evaluation run, when the evaluations call is made, then it returns the date of the latest run and the number of labelled pictures it used, and marks the speed figures as live.</span></td>
+<td>TC-TEN10-003-J01, TC-TEN10-003-P01</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-19, ST-TEN10-003-BE-01, ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>TEN10-003.2</td>
+<td>AC-TEN-17-10</td>
+<td>Given no evaluation run has been stored for the tenant, when the call is made, then it returns no run, no accuracy figure and no status for FAR, FRR, APCER or BPCER.</td>
+<td>TC-TEN10-003-J02, TC-TEN10-003-P02</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-19, ST-TEN10-003-BE-01, ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>TEN10-003.3</td>
+<td>AC-TEN-17-12</td>
+<td>Given the latest run is older than 90 days (shared day helper, clock test at the 90th day), when the call is made, then the reply flags it with the run date; the figures of that run are still returned.</td>
+<td>TC-TEN10-003-J03, TC-TEN10-003-P03</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-19, ST-TEN10-003-BE-01, ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>TEN10-003.4</td>
+<td>AC-TEN-17-13</td>
+<td><span class="blue">Given a run, when the threshold curve is returned, then FAR and FRR are given against the match threshold together with the chosen threshold in force for the tenant (0.42 by default).</span></td>
+<td>TC-TEN10-003-J04, TC-TEN10-003-P04</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-06, ST-TEN10-003-BE-19, ST-TEN10-003-BE-01, ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>TEN10-003.5</td>
+<td>AC-TEN-17-14</td>
+<td><span class="blue">Given a run, when the spoof curve is returned, then APCER and BPCER are given against the live-person score.</span></td>
+<td>TC-TEN10-003-J05, TC-TEN10-003-P05</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-19, ST-TEN10-003-BE-01, ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>TEN10-003.6</td>
+<td>AC-TEN-17-18</td>
+<td><span class="blue">Given any figure of the reply, when it is read, then it says whether it is live or measured, and for a measured figure the run date and size.</span></td>
+<td>TC-TEN10-003-J06, TC-TEN10-003-P06</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-19, ST-TEN10-003-BE-01, ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>TEN10-003.7</td>
+<td>AC-SEC-TEN-17-01</td>
+<td>Given a signed-in user of tenant A, when they send another tenant's identifier, gate or run id to the evaluations call, then nothing of tenant B is returned, the standard error is returned and the attempt is recorded; every figure is limited to the tenant of the credential. Uses <code>tenant_scope_service.py</code>.</td>
+<td>TC-TEN10-003-S01</td>
+<td>ST-TEN10-003-BE-04, ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>TEN10-003.8</td>
+<td>AC-SEC-TEN-17-04</td>
+<td><span class="blue">Given a Platform Super Admin or Platform Support user, when they call the evaluations call through the tenant routes, then the server refuses them until a decision gives them a right.</span></td>
+<td>TC-TEN10-003-S02</td>
+<td>ST-TEN10-003-BE-01, ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>TEN10-003.9</td>
+<td>AC-SEC-TEN-17-06</td>
+<td>Given a run id that is not a number or not the tenant's, a gate that is not the tenant's, or a format other than JSON or CSV, when it is sent to the evaluations call, then the server refuses it with the standard error naming the field.</td>
+<td>TC-TEN10-003-S03</td>
+<td>ST-TEN10-003-BE-01, ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>TEN10-003.10</td>
+<td>AC-SEC-TEN-17-07</td>
+<td>Given hostile strings in the run or gate parameters, when they are sent, then they are plain text and no query is altered.</td>
+<td>TC-TEN10-003-S04</td>
+<td>ST-TEN10-003-BE-08, ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>TEN10-003.11</td>
+<td>AC-SEC-TEN-17-10</td>
+<td>Given any evaluations reply, when it is read, then it holds no photo, no face template, no employee ID and no identifier of a test picture; accuracy appears only as counts, rates and curve points.</td>
+<td>TC-TEN10-003-S05</td>
+<td>ST-TEN10-003-BE-01, ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>TEN10-003.12</td>
+<td>AC-SEC-TEN-17-12</td>
+<td><span class="blue">Given a stored evaluation result, when anyone tries to change it through the console or the API, then it is refused; results are written only by the evaluation command, and a change made behind the application is detected.</span></td>
+<td>TC-TEN10-003-S06</td>
+<td>ST-TEN10-003-BE-01, ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>TEN10-003.13</td>
+<td>AC-SEC-TEN-17-15</td>
+<td>Given any failure of the evaluations call, when the server answers, then the body is the standard failure body without stack, query or path.</td>
+<td>TC-TEN10-003-S07</td>
+<td>ST-TEN10-003-BE-01, ST-TEN10-003-BE-21</td>
+</tr>
+</tbody>
+</table>
+<p>Contract tests:</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Test case</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-TEN10-02</td>
+<td>TC-TEN10-003-C02</td>
+<td>ST-TEN10-003-BE-01, ST-TEN10-003-BE-02, ST-TEN10-003-BE-03, ST-TEN10-003-BE-20</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD reserves no foundation sub-tasks for this epic (no <code>ST-TEN10-000-..</code> ids). The prerequisites below are reached through platform classes and ports with stand-ins (LLD section 8).</p>
+<table>
+<thead>
+<tr>
+<th>Prerequisite</th>
+<th>Source</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse IstDayService (libs/common)</td>
+<td>platform class named in the LLD (8.1); method names assumed until the platform LLD lands</td>
+<td>test principal or fake</td>
+</tr>
+<tr>
+<td>Port <code>ChosenThresholdPort</code> (<code>chosen_threshold(tenant_id)</code>)</td>
+<td>EPIC-TEN-06</td>
+<td><code>FixedThreshold</code> (0.42) (trigger: TEN-06 policy lib built)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN10-003-BE-19</td>
+<td>TC-TEN10-003-J01, TC-TEN10-003-J02, TC-TEN10-003-J03, TC-TEN10-003-J04, TC-TEN10-003-J05, TC-TEN10-003-J06</td>
+<td>the test file <code>backend/libs/telemetry/services/test_evaluation_service.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN10-003-BE-20</td>
+<td>TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-C02</td>
+<td>the test file <code>backend/tests/api/telemetry/test_kpi_evaluations_api.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN10-003-BE-21</td>
+<td>TC-TEN10-003-S01, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S04, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07</td>
+<td>the test file <code>backend/tests/security/telemetry/test_kpi_evaluations_security.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN10-003-BE-16</td>
+<td>smoke case</td>
+<td><code>backend/migrations/versions/0018_evaluation_runs.py</code>: Alembic revision 0018 (DR-11): tables evaluation_runs (with kind, ...</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-TEN10-003-BE-17</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/errors/run_not_found_exception.py</code>: RunNotFoundException (same answer for unknown and for another ...</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-TEN10-003-BE-18</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/errors/evaluation_integrity_exception.py</code>: EvaluationIntegrityException (digest does not match; no detail ...</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-TEN10-003-BE-13</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/models/evaluation_run_model.py</code>: EvaluationRunModel (adds result_digest, kind: accuracy, speed, load)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-TEN10-003-BE-14</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/models/evaluation_result_model.py</code>: EvaluationResultModel</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-TEN10-003-BE-15</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/models/evaluation_point_model.py</code>: EvaluationPointModel</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-TEN10-003-BE-05</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/ports/chosen_threshold_port.py</code>: ChosenThresholdPort: chosen_threshold(tenant_id) (default 0.42)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-TEN10-003-BE-07</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_run/contract.py</code>: EvaluationRunRepository (Protocol): list_runs, get_in_tenant, add_run</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ST-TEN10-003-BE-09</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_result/contract.py</code>: EvaluationResultRepository (Protocol): for_run, add_results</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ST-TEN10-003-BE-11</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_point/contract.py</code>: EvaluationPointRepository (Protocol): for_run, add_points</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ST-TEN10-003-BE-08</td>
+<td>TC-TEN10-003-S04</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_run/database.py</code>: DatabaseEvaluationRunRepository: list_runs (parameterised, tenant ...</td>
+</tr>
+<tr>
+<td>15</td>
+<td>ST-TEN10-003-BE-10</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_result/database.py</code>: DatabaseEvaluationResultRepository</td>
+</tr>
+<tr>
+<td>16</td>
+<td>ST-TEN10-003-BE-12</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_point/database.py</code>: DatabaseEvaluationPointRepository</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ST-TEN10-003-BE-02</td>
+<td>TC-TEN10-003-C02</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/evaluations_query_schema.py</code>: EvaluationsQuerySchema: check_run_id, check_gate, check_format</td>
+</tr>
+<tr>
+<td>18</td>
+<td>ST-TEN10-003-BE-03</td>
+<td>TC-TEN10-003-C02</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/evaluations_reply_schema.py</code>: EvaluationsReplySchema, RunItemSchema, CurvePointSchema</td>
+</tr>
+<tr>
+<td>19</td>
+<td>ST-TEN10-003-BE-04</td>
+<td>TC-TEN10-003-J01, TC-TEN10-003-P01, TC-TEN10-003-J02, TC-TEN10-003-P02, TC-TEN10-003-J03, TC-TEN10-003-P03, TC-TEN10-003-J04, TC-TEN10-003-P04, TC-TEN10-003-J05, TC-TEN10-003-P05, TC-TEN10-003-J06, TC-TEN10-003-P06, TC-TEN10-003-S01</td>
+<td><code>backend/libs/telemetry/services/evaluation_service.py</code>: EvaluationService: latest_run, list_runs, get_run_detail, ...</td>
+</tr>
+<tr>
+<td>20</td>
+<td>ST-TEN10-003-BE-06</td>
+<td>TC-TEN10-003-J04, TC-TEN10-003-P04</td>
+<td><code>backend/libs/telemetry/services/policy_threshold_service.py</code>: PolicyThresholdService: chosen_threshold (reads libs.policy)</td>
+</tr>
+<tr>
+<td>21</td>
+<td>ST-TEN10-003-BE-01</td>
+<td>TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07, TC-TEN10-003-C02</td>
+<td><code>backend/apps/admin_api/routers/monitoring/kpi_evaluations_router.py</code>: kpi_evaluations_router: get_evaluations (GET ...</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten10-003-be-01-kpi_evaluations_router-get_evaluations">ST-TEN10-003-BE-01 kpi_evaluations_router: get_evaluations</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/routers/monitoring/kpi_evaluations_router.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>kpi_evaluations_router</code>: <code>get_evaluations</code> (GET <code>/admin/v1/kpis/evaluations</code>). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/routers/monitoring/kpi_evaluations_router.py</code>.<br>2. Add the route function(s) <code>kpi_evaluations_router</code>, <code>get_evaluations</code> to <code>backend/apps/admin_api/routers/monitoring/kpi_evaluations_router.py</code>. Keep them thin: run the guard, take the schema, make one service call, return the presenter result. No business rule inside.<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>kpi_evaluations_router</code>: <code>get_evaluations</code> (GET <code>/admin/v1/kpis/evaluations</code>)).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-003-BE-21: TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07, TC-TEN10-003-C02. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-01</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-02-evaluationsqueryschema-check_run_id-check_gate-check_format">ST-TEN10-003-BE-02 EvaluationsQuerySchema: check_run_id, check_gate, check_format</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/evaluations_query_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationsQuerySchema</code>: <code>check_run_id</code>, <code>check_gate</code>, <code>check_format</code> [security]. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/schemas/telemetry/evaluations_query_schema.py</code>.<br>2. Add the schema <code>EvaluationsQuerySchema</code>, <code>check_run_id</code>, <code>check_gate</code>, <code>check_format</code>. Check every field on the server and name the field in the refusal; hostile text is refused, never passed on.<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>EvaluationsQuerySchema</code>: <code>check_run_id</code>, <code>check_gate</code>, <code>check_format</code> [security]).<br>4. This card builds a control (marked [security] in the LLD): see the OWASP row.<br>5. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-003-BE-21: TC-TEN10-003-C02. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-02</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-03-evaluationsreplyschema-runitemschema-curvepointschema">ST-TEN10-003-BE-03 EvaluationsReplySchema, RunItemSchema, CurvePointSchema</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/evaluations_reply_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationsReplySchema</code>, <code>RunItemSchema</code>, <code>CurvePointSchema</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/schemas/telemetry/evaluations_reply_schema.py</code>.<br>2. Add the schema <code>EvaluationsReplySchema</code>, <code>RunItemSchema</code>, <code>CurvePointSchema</code>. Check every field on the server and name the field in the refusal; hostile text is refused, never passed on.<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>EvaluationsReplySchema</code>, <code>RunItemSchema</code>, <code>CurvePointSchema</code>).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-003-BE-21: TC-TEN10-003-C02. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-03</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-04-evaluationservice-latest_run-list_runs-get_run_detail">ST-TEN10-003-BE-04 EvaluationService: latest_run, list_runs, get_run_detail, ...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/evaluation_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationService</code>: <code>latest_run</code>, <code>list_runs</code>, <code>get_run_detail</code>, <code>older_than_90_days</code>, <code>verify_digest</code> [security]. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/services/evaluation_service.py</code>.<br>2. Add the service <code>EvaluationService</code>, <code>latest_run</code>, <code>list_runs</code>, <code>get_run_detail</code>, <code>older_than_90_days</code>, <code>verify_digest</code>. Follow the numbered steps below; no class passes 250 lines and no method 30.<br>3. LLD S3, EvaluationService.get_run_detail, step 1: Read the runs of the tenant newest first; take the chosen run id if it is the tenant's, else the latest. A run id of another tenant answers like an unknown id.<br>4. LLD S3, EvaluationService.get_run_detail, step 2: Read results and curve points of the run.<br>5. LLD S3, EvaluationService.get_run_detail, step 3: Check the stored digest of the run against its results; a mismatch refuses the figures and is logged.<br>6. LLD S3, EvaluationService.get_run_detail, step 4: Age: older than 90 days by the shared IST day rule (the 90th day is not yet old); the figures of the old run are still returned.<br>7. LLD S3, EvaluationService.get_run_detail, step 5: Read the strictness in force as <code>chosen_threshold</code> (0.42 by default); mark runs made before a model change.<br>8. LLD S3, EvaluationService.get_run_detail, step 6: Label every figure live or measured, with the run date and size for a measured one.<br>9. This card builds a control (marked [security] in the LLD): see the OWASP row.<br>10. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-07 (<code>EvaluationRunRepository.get_in_tenant</code>); ST-TEN10-003-BE-17 (<code>RunNotFoundException</code>); ST-TEN10-003-BE-09 (<code>EvaluationResultRepository.for_run</code>); ST-TEN10-003-BE-11 (<code>EvaluationPointRepository.for_run</code>); ST-TEN10-003-BE-18 (<code>EvaluationIntegrityException</code>); Reuse IstDayService (libs/common); ST-TEN10-003-BE-05 (<code>ChosenThresholdPort.chosen_threshold</code>); ST-TEN10-001-BE-07 (<code>KpiViewService.strip</code>); ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-003-BE-21: TC-TEN10-003-J01, TC-TEN10-003-P01, TC-TEN10-003-J02, TC-TEN10-003-P02, TC-TEN10-003-J03, TC-TEN10-003-P03, TC-TEN10-003-J04, TC-TEN10-003-P04, TC-TEN10-003-J05, TC-TEN10-003-P05, TC-TEN10-003-J06, TC-TEN10-003-P06, TC-TEN10-003-S01. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-17-01 · A run id of another tenant answers like an unknown id and is recorded</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; the security test(s) <code>TC-TEN10-003-S01</code> of AC-SEC-TEN-17-01 pass, and <code>@owasp A01 AC-SEC-TEN-17-01</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: the second write is made to fail and the first is shown undone; tests TC-TEN10-003-S01; Date rule: uses the shared day helper <code>IstDayService</code>; a test with the clock at 23:00 local time (day 7 / day 90 edge); tests TC-TEN10-003-J03, TC-TEN10-003-P03.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-05-chosenthresholdport-chosen_threshold">ST-TEN10-003-BE-05 ChosenThresholdPort: chosen_threshold</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/ports/chosen_threshold_port.py</code> (New; Value held by EPIC-TEN-06 (<code>libs/policy</code>))</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>ChosenThresholdPort</code>: <code>chosen_threshold(tenant_id)</code> (default 0.42). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/ports/chosen_threshold_port.py</code>.<br>2. Add the port <code>ChosenThresholdPort</code>, <code>chosen_threshold</code> (Protocol) so the real service can be swapped in later without touching the callers.<br>3. LLD S3, EvaluationService.get_run_detail, step 5: Read the strictness in force as <code>chosen_threshold</code> (0.42 by default); mark runs made before a model change.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>port <code>ChosenThresholdPort</code> (stand-in in LLD 8.2); ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-06-policythresholdservice-chosen_threshold">ST-TEN10-003-BE-06 PolicyThresholdService: chosen_threshold</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/policy_threshold_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>PolicyThresholdService</code>: <code>chosen_threshold</code> (reads <code>libs.policy</code>). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/services/policy_threshold_service.py</code>.<br>2. Add the service <code>PolicyThresholdService</code>, <code>chosen_threshold</code>, <code>libs.policy</code>. Follow the numbered steps below; no class passes 250 lines and no method 30.<br>3. LLD S3, EvaluationService.get_run_detail, step 5: Read the strictness in force as <code>chosen_threshold</code> (0.42 by default); mark runs made before a model change.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-05 (<code>ChosenThresholdPort.chosen_threshold</code>); ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-003-BE-21: TC-TEN10-003-J04, TC-TEN10-003-P04. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-07-evaluationrunrepository-list_runs-get_in_tenant-add_run">ST-TEN10-003-BE-07 EvaluationRunRepository : list_runs, get_in_tenant, add_run</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_run/contract.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationRunRepository</code> (Protocol): <code>list_runs</code>, <code>get_in_tenant</code>, <code>add_run</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/evaluation_run/contract.py</code>.<br>2. Add the repository contract <code>EvaluationRunRepository</code>, <code>list_runs</code>, <code>get_in_tenant</code>, <code>add_run</code> (Protocol): names and signatures only; the tenant comes from the caller.<br>3. LLD S3, EvaluationService.get_run_detail, step 1: Read the runs of the tenant newest first; take the chosen run id if it is the tenant's, else the latest. A run id of another tenant answers like an unknown id.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-17 (<code>RunNotFoundException</code>); ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-08-databaseevaluationrunrepository-list_runs">ST-TEN10-003-BE-08 DatabaseEvaluationRunRepository: list_runs</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_run/database.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>DatabaseEvaluationRunRepository</code>: <code>list_runs</code> (parameterised, tenant filter) [security]. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/evaluation_run/database.py</code>.<br>2. Add the database repository <code>DatabaseEvaluationRunRepository</code>, <code>list_runs</code>. Parameterised queries only, tenant filter on every read (row-level security is the second wall).<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>DatabaseEvaluationRunRepository</code>: <code>list_runs</code> (parameterised, tenant filter) [security]).<br>4. This card builds a control (marked [security] in the LLD): see the OWASP row.<br>5. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-003-BE-21: TC-TEN10-003-S04. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-08</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A03 · AC-SEC-TEN-17-07 · Hostile text in the parameters is plain text; queries are parameterised</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; the security test(s) <code>TC-TEN10-003-S04</code> of AC-SEC-TEN-17-07 pass, and <code>@owasp A03 AC-SEC-TEN-17-07</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-09-evaluationresultrepository-for_run-add_results">ST-TEN10-003-BE-09 EvaluationResultRepository : for_run, add_results</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_result/contract.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationResultRepository</code> (Protocol): <code>for_run</code>, <code>add_results</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/evaluation_result/contract.py</code>.<br>2. Add the repository contract <code>EvaluationResultRepository</code>, <code>for_run</code>, <code>add_results</code> (Protocol): names and signatures only; the tenant comes from the caller.<br>3. LLD S3, EvaluationService.get_run_detail, step 2: Read results and curve points of the run.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-11 (<code>EvaluationPointRepository.for_run</code>); ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-10-databaseevaluationresultrepository">ST-TEN10-003-BE-10 DatabaseEvaluationResultRepository</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_result/database.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>DatabaseEvaluationResultRepository</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/evaluation_result/database.py</code>.<br>2. Add the database repository <code>DatabaseEvaluationResultRepository</code>. Parameterised queries only, tenant filter on every read (row-level security is the second wall).<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>DatabaseEvaluationResultRepository</code>).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-10</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-11-evaluationpointrepository-for_run-add_points">ST-TEN10-003-BE-11 EvaluationPointRepository : for_run, add_points</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_point/contract.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationPointRepository</code> (Protocol): <code>for_run</code>, <code>add_points</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/evaluation_point/contract.py</code>.<br>2. Add the repository contract <code>EvaluationPointRepository</code>, <code>for_run</code>, <code>add_points</code> (Protocol): names and signatures only; the tenant comes from the caller.<br>3. LLD S3, EvaluationService.get_run_detail, step 2: Read results and curve points of the run.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-09 (<code>EvaluationResultRepository.for_run</code>); ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-12-databaseevaluationpointrepository">ST-TEN10-003-BE-12 DatabaseEvaluationPointRepository</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_point/database.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>DatabaseEvaluationPointRepository</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/evaluation_point/database.py</code>.<br>2. Add the database repository <code>DatabaseEvaluationPointRepository</code>. Parameterised queries only, tenant filter on every read (row-level security is the second wall).<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>DatabaseEvaluationPointRepository</code>).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-12</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-13-evaluationrunmodel">ST-TEN10-003-BE-13 EvaluationRunModel</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/models/evaluation_run_model.py</code> (New; Columns <code>result_digest</code> and <code>kind</code> not in Annex C (Open point D-4)). <strong>Register DR-12:</strong> <code>kind</code> and <code>result_digest</code> on <code>evaluation_runs</code> are decided by the register; open point D-4 is closed.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationRunModel</code> (adds <code>result_digest</code>, <code>kind</code>: accuracy, speed, load). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Register DR-12: <code>kind</code> and <code>result_digest</code> on <code>evaluation_runs</code> are decided by the register; open point D-4 is closed.<br>2. Create <code>backend/libs/telemetry/models/evaluation_run_model.py</code>.<br>3. Add the model <code>EvaluationRunModel</code>, <code>result_digest</code>, <code>kind</code> with the columns and types the LLD gives.<br>4. The LLD gives no separate steps for this file: build what the file row says (<code>EvaluationRunModel</code> (adds <code>result_digest</code>, <code>kind</code>: accuracy, speed, load)).<br>5. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-13</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-14-evaluationresultmodel">ST-TEN10-003-BE-14 EvaluationResultModel</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/models/evaluation_result_model.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationResultModel</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/models/evaluation_result_model.py</code>.<br>2. Add the model <code>EvaluationResultModel</code> with the columns and types the LLD gives.<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>EvaluationResultModel</code>).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-14</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-15-evaluationpointmodel">ST-TEN10-003-BE-15 EvaluationPointModel</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/models/evaluation_point_model.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationPointModel</code>. Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/models/evaluation_point_model.py</code>.<br>2. Add the model <code>EvaluationPointModel</code> with the columns and types the LLD gives.<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>EvaluationPointModel</code>).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-15</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-16-0018_evaluation_runspy">ST-TEN10-003-BE-16 0018_evaluation_runs.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0018_evaluation_runs.py</code> (New; Annex C.7 lists 0007; <code>versions/</code> has only .gitkeep). <strong>Register DR-11, DR-12:</strong> LLD says 0007_evaluation; the register number is 0018.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>Alembic revision 0018 (DR-11): tables <code>evaluation_runs</code> (with <code>kind</code>, <code>result_digest</code>), <code>evaluation_results</code>, <code>evaluation_points</code>, row-level security, grants: the application role may only select, the command role may only insert. Contract: C-TEN10-02 (LLD says: Alembic revision 0007: three tables, row-level security, grants: the application role may only select; the command role )</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Register DR-11, DR-12: LLD says 0007_evaluation; the register number is 0018.<br>2. Create <code>backend/migrations/versions/0018_evaluation_runs.py</code>.<br>3. Write the Alembic revision <code>evaluation_runs</code>, <code>kind</code>, <code>result_digest</code>, <code>evaluation_results</code>, <code>evaluation_points</code>. Include the downgrade and the row-level security policy where the table holds tenant data.<br>4. The LLD gives no separate steps for this file: build what the file row says (Alembic revision 0018 (DR-11): tables <code>evaluation_runs</code> (with <code>kind</code>, <code>result_digest</code>), <code>evaluation_results</code>, <code>evaluation_points</code>, row-level security, grants: the application role may only select, the command role may only insert).<br>5. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-16</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-17-runnotfoundexception">ST-TEN10-003-BE-17 RunNotFoundException</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/errors/run_not_found_exception.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>RunNotFoundException</code> (same answer for unknown and for another tenant's run). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/errors/run_not_found_exception.py</code>.<br>2. Add the exception <code>RunNotFoundException</code>: a fixed code and a plain message, no internal or provider detail.<br>3. LLD S3, EvaluationService.get_run_detail, step 1: Read the runs of the tenant newest first; take the chosen run id if it is the tenant's, else the latest. A run id of another tenant answers like an unknown id.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-18-evaluationintegrityexception">ST-TEN10-003-BE-18 EvaluationIntegrityException</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/errors/evaluation_integrity_exception.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>EvaluationIntegrityException</code> (digest does not match; no detail outside). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/errors/evaluation_integrity_exception.py</code>.<br>2. Add the exception <code>EvaluationIntegrityException</code>: a fixed code and a plain message, no internal or provider detail.<br>3. LLD S3, EvaluationService.get_run_detail, step 3: Check the stored digest of the run against its results; a mismatch refuses the figures and is logged.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-003-BE-21 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-003-BE-21; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), table <code>Steps:</code>EvaluationService.get_run_detail<code>and</code>older_than_90_days``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-19-test_evaluation_servicepy">ST-TEN10-003-BE-19 test_evaluation_service.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/test_evaluation_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestEvaluationService</code> (J: latest run, no run, day 90 clock test, strictness in force, digest mismatch). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/services/test_evaluation_service.py</code> (New) before any code card is started.<br>2. Write these cases, red first: J: latest run, no run, day 90 clock test, strictness in force, digest mismatch.<br>3. Name each case with its id: TC-TEN10-003-J01, TC-TEN10-003-J02, TC-TEN10-003-J03, TC-TEN10-003-J04, TC-TEN10-003-J05, TC-TEN10-003-J06.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/unit-backend-jest/.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-003-J01, TC-TEN10-003-J02, TC-TEN10-003-J03, TC-TEN10-003-J04, TC-TEN10-003-J05, TC-TEN10-003-J06. Pack card: ST-TEN10-003-BE-21.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-19</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-20-test_kpi_evaluations_apipy">ST-TEN10-003-BE-20 test_kpi_evaluations_api.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/telemetry/test_kpi_evaluations_api.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestKpiEvaluationsApi</code> (P: runs, curves, no run, labels live or measured). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/api/telemetry/test_kpi_evaluations_api.py</code> (New) before any code card is started.<br>2. Write these cases, red first: P: runs, curves, no run, labels live or measured.<br>3. Name each case with its id: TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-C02.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/api-pytest/.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-C02. Pack card: ST-TEN10-003-BE-21.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-20</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-003-be-21-test_kpi_evaluations_securitypy">ST-TEN10-003-BE-21 test_kpi_evaluations_security.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/security/telemetry/test_kpi_evaluations_security.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestKpiEvaluationsSecurity</code> (S: tenant swap, platform user, run id, hostile text, no picture ids, change refused, failure body). Contract: C-TEN10-02</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/security/telemetry/test_kpi_evaluations_security.py</code> (New) before any code card is started.<br>2. Write these cases, red first: S: tenant swap, platform user, run id, hostile text, no picture ids, change refused, failure body.<br>3. Name each case with its id: TC-TEN10-003-S01, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S04, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/security/.<br>6. This is the test-pack card of the story: it also holds the placeholders of every other case of section 2 and closes them when the last code card is built.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-003-S01, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S04, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07. Pack card: ST-TEN10-003-BE-21.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 (6.3), file table row ST-TEN10-003-BE-21</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-17-01 · proves the control built in ST-TEN10-001-BE-03: A user of tenant A cannot read tenant B: the tenant comes from the session; another tenant's gate is refused; A01 · AC-SEC-TEN-17-04 · proves the control built in ST-TEN10-001-BE-03: Platform Super Admin and Platform Support are refused on the tenant routes until a decision gives them a right; A03 · AC-SEC-TEN-17-06 · proves the control built in ST-TEN10-001-BE-08: Period, gate, panel, metric, step, run id and format are checked on the server; the error names the field; A03 · AC-SEC-TEN-17-07 · proves the control built in ST-TEN10-003-BE-08: Hostile text in the parameters is plain text; queries are parameterised; A02 · AC-SEC-TEN-17-10 · proves the control built in ST-TEN10-001-BE-07: Replies and files hold counts, rates and times only: no photo, template, employee id or test picture id; A08 · AC-SEC-TEN-17-12 · proves the control built in ST-TEN10-006-IN-08: Stored evaluation results cannot be changed through the console or the API; a change made behind the application is detected by a digest; A05 · AC-SEC-TEN-17-15 · proves the control built in ST-TEN10-001-BE-01: Any failure answers with the standard failure body, no stack, query or path</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; every id of section 2 passes (TC-TEN10-003-J01, TC-TEN10-003-P01, TC-TEN10-003-J02, TC-TEN10-003-P02, TC-TEN10-003-J03, TC-TEN10-003-P03, TC-TEN10-003-J04, TC-TEN10-003-P04, TC-TEN10-003-J05, TC-TEN10-003-P05, TC-TEN10-003-J06, TC-TEN10-003-P06, TC-TEN10-003-S01, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S04, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07, TC-TEN10-003-C02); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>File</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN10-003-BE-01</td>
+<td>TEN10-003.1, TEN10-003.2, TEN10-003.3, TEN10-003.4, TEN10-003.5, TEN10-003.6, TEN10-003.8, TEN10-003.9, TEN10-003.11, TEN10-003.12, TEN10-003.13, C-TEN10-02</td>
+<td>TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07, TC-TEN10-003-C02</td>
+<td><code>backend/apps/admin_api/routers/monitoring/kpi_evaluations_router.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-02</td>
+<td>C-TEN10-02</td>
+<td>TC-TEN10-003-C02</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/evaluations_query_schema.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-03</td>
+<td>C-TEN10-02</td>
+<td>TC-TEN10-003-C02</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/evaluations_reply_schema.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-04</td>
+<td>TEN10-003.1, TEN10-003.2, TEN10-003.3, TEN10-003.4, TEN10-003.5, TEN10-003.6, TEN10-003.7</td>
+<td>TC-TEN10-003-J01, TC-TEN10-003-P01, TC-TEN10-003-J02, TC-TEN10-003-P02, TC-TEN10-003-J03, TC-TEN10-003-P03, TC-TEN10-003-J04, TC-TEN10-003-P04, TC-TEN10-003-J05, TC-TEN10-003-P05, TC-TEN10-003-J06, TC-TEN10-003-P06, TC-TEN10-003-S01</td>
+<td><code>backend/libs/telemetry/services/evaluation_service.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-05</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/ports/chosen_threshold_port.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-06</td>
+<td>TEN10-003.4</td>
+<td>TC-TEN10-003-J04, TC-TEN10-003-P04</td>
+<td><code>backend/libs/telemetry/services/policy_threshold_service.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-07</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_run/contract.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-08</td>
+<td>TEN10-003.10</td>
+<td>TC-TEN10-003-S04</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_run/database.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-09</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_result/contract.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-10</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_result/database.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-11</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_point/contract.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-12</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/repositories/evaluation_point/database.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-13</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/models/evaluation_run_model.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-14</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/models/evaluation_result_model.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-15</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/models/evaluation_point_model.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-16</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/migrations/versions/0018_evaluation_runs.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-17</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/errors/run_not_found_exception.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-18</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/errors/evaluation_integrity_exception.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-19</td>
+<td>TEN10-003.1, TEN10-003.2, TEN10-003.3, TEN10-003.4, TEN10-003.5, TEN10-003.6</td>
+<td>TC-TEN10-003-J01, TC-TEN10-003-J02, TC-TEN10-003-J03, TC-TEN10-003-J04, TC-TEN10-003-J05, TC-TEN10-003-J06</td>
+<td><code>backend/libs/telemetry/services/test_evaluation_service.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-20</td>
+<td>TEN10-003.1, TEN10-003.2, TEN10-003.3, TEN10-003.4, TEN10-003.5, TEN10-003.6, C-TEN10-02</td>
+<td>TC-TEN10-003-P01, TC-TEN10-003-P02, TC-TEN10-003-P03, TC-TEN10-003-P04, TC-TEN10-003-P05, TC-TEN10-003-P06, TC-TEN10-003-C02</td>
+<td><code>backend/tests/api/telemetry/test_kpi_evaluations_api.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+<tr>
+<td>ST-TEN10-003-BE-21</td>
+<td>TEN10-003.7, TEN10-003.8, TEN10-003.9, TEN10-003.10, TEN10-003.11, TEN10-003.12, TEN10-003.13</td>
+<td>TC-TEN10-003-S01, TC-TEN10-003-S02, TC-TEN10-003-S03, TC-TEN10-003-S04, TC-TEN10-003-S05, TC-TEN10-003-S06, TC-TEN10-003-S07</td>
+<td><code>backend/tests/security/telemetry/test_kpi_evaluations_security.py</code></td>
+<td>S3 (6.3)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code once pass 2 exists; until then build from the LLD steps named on the card, and copy the pseudo-code into the file when it arrives.</li>
+<li>Test first: write the cases of the test-pack card as red tests, then build.</li>
+<li>Update the LLD with the code in the same change; <code>@status</code> goes pseudo -&gt; elaborated -&gt; built.</li>
+<li>Where the decision register differs from the LLD, the register wins; the card says which DR.</li>
+<li>No password, hash, token, link or secret in any log or reply; the secure coding baseline applies to every card.</li>
+<li>Reuse the platform class named on the card; never rebuild it.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Appendix B point 8: where a benchmark run belongs and whether platform roles may read a tenant's figures</td>
+<td>Point 8: Platform roles refused; a benchmark run is shown to no tenant; Viewer reads and exports.</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Appendix B point 3: sample sizes of Annex E</td>
+<td>Point 3: The source line is worded as number of people and trials from the run, not 200 pictures.</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>3</td>
+<td>D-4: Annex C has no <code>kind</code> or <code>result_digest</code> on <code>evaluation_runs</code>; the A08 control needs the digest</td>
+<td><span class="blue">Add both columns to Annex C.2 and migration 0007.</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Register DR-12 over the LLD: the register adds a rule to ST-TEN10-003-BE-13</td>
+<td><span class="blue"><code>kind</code> and <code>result_digest</code> on <code>evaluation_runs</code> are decided by the register; open point D-4 is closed.</span></td>
+<td>Decided by register DR-12</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Register DR-11, DR-12 over the LLD: ST-TEN10-003-BE-16: LLD says <code>backend/migrations/versions/0007_evaluation.py</code>, the register gives <code>backend/migrations/versions/0018_evaluation_runs.py</code></td>
+<td><span class="blue">LLD says 0007_evaluation; the register number is 0018.</span></td>
+<td>Decided by register DR-11, DR-12</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First sub-task document of US-TEN10-003 (21 cards) written from the LLD v0.1 and the decision register.</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

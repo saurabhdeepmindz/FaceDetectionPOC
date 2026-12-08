@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Strictness and Policy · FaceDetectAPI</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Match strictness (one value for the tenant, T-D5), presence limits and live-person pass mark within the allowed range.">
+
+<link rel="stylesheet" href="assets/hf-tokens.css">
+<link rel="stylesheet" href="assets/hf-ui.css">
+
+</head>
+<body data-nav="match-strict" data-sid="TEN-13" data-wf="wf-13-match-strictness-and-policy.html" data-states="main:Match Strictness and Policy|saved:Saved, change recorded:main|value-outside-allowed-range:Value outside allowed range:main">
+<div class="app"><aside class="side" id="side"></aside>
+<div class="main"><div class="proto" id="proto"></div><header class="topbar" id="topbar"></header>
+<main class="content" id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><span>Match Strictness and Policy</span></nav><div data-view="main"><div class="page-head"><div><h1>Match Strictness and Policy</h1><p>Tune the checks within the limits the platform administrator set.</p></div></div><section class="card"><div class="card-body"><form id="fP" novalidate><div class="viewer-note" hidden><div class="alert info"><span data-icon="eye"></span><div><b>Read only</b>You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).</div></div><div style="height:16px"></div></div><div class="field"><label for="sc">Scope</label><select class="select" id="sc"><option>Whole tenant · ABC Industries</option></select><span class="help"><span data-icon="info" data-icon-cls="sm"></span>One value for the whole tenant. A per-group value is added only if ABC asks (T-D5).</span></div><div class="field"><label for="ms">Match strictness</label><div style="display:flex;gap:12px;align-items:center"><input type="range" id="ms" min="0.30" max="0.60" step="0.01" value="0.42" style="flex:1"><input class="input mono" id="msv" value="0.42" style="width:90px" aria-label="Match strictness value"></div><span class="help"><span data-icon="info" data-icon-cls="sm"></span>Higher is stricter. Allowed range 0.30 to 0.60, set by the platform administrator.</span></div><div class="form-grid"><div class="field"><label for="pf">Minimum face size (pixels)</label><input class="input" id="pf" type="number" value="120"><span class="err"><span data-icon="alertC" data-icon-cls="sm"></span><span></span></span></div><div class="field"><label for="pa">Largest head angle (degrees)</label><input class="input" id="pa" type="number" value="20"><span class="err"><span data-icon="alertC" data-icon-cls="sm"></span><span></span></span></div></div><div class="field"><label for="lp">Live-person pass mark</label><div style="display:flex;gap:12px;align-items:center"><input type="range" id="lp" min="0.50" max="0.99" step="0.01" value="0.85" style="flex:1"><input class="input mono" id="lpv" value="0.85" style="width:90px" aria-label="Live-person pass mark value"></div><span class="help"><span data-icon="info" data-icon-cls="sm"></span>How sure the live-person check must be before a face counts.</span></div><div class="alert danger" id="oor" hidden><span data-icon="alertC"></span><div><b>Value outside the allowed range</b>0.72 is above the highest value allowed for this tenant (0.60). Choose a value from 0.30 to 0.60.</div></div><div class="note-box" style="margin:16px 0"><b>Change record</b>Who, when, old and new value are recorded for every change: for example Meera Nair, 05-Dec-2026 10:12, 0.40 to 0.42.</div><div id="saved" class="alert success" hidden><span data-icon="checkC"></span><div><b>Saved, change recorded</b>Meera Nair changed match strictness from 0.40 to 0.42 on 05-Dec-2026 at 10:12.</div></div><div class="adm-only" style="margin-top:16px"><button class="btn btn-primary" type="button" id="pGo">Save changes</button> <button class="btn btn-neutral" type="button" id="pCancel">Cancel</button></div></form></div></section></div>
+</main></div></div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="assets/hf-config.js"></script>
+<script src="assets/hf-shell.js"></script>
+<script>
+var A = window.HF;
+
+(function(){var r=(A.user&&A.user.roles)||[];
+ if(r.indexOf('Tenant Viewer')>=0){[].forEach.call(document.querySelectorAll('.adm-only'),function(e){e.style.display='none'});
+  [].forEach.call(document.querySelectorAll('.viewer-note'),function(e){e.hidden=false});}})();
+
+function sync(a,b){$(a).oninput=function(){$(b).value=$(a).value};$(b).oninput=function(){$(a).value=$(b).value}}sync('ms','msv');sync('lp','lpv');
+$('pGo').onclick=function(){var v=parseFloat($('msv').value);if(v<0.30||v>0.60){A.state('value-outside-allowed-range');return}A.state('saved');A.toast('success','Saved','The change is recorded.')};
+$('pCancel').onclick=function(){A.state('main')};
+window.onState=function(s,v){$('saved').hidden=(s!=='saved');$('oor').hidden=(s!=='value-outside-allowed-range');
+ if(s==='value-outside-allowed-range'){$('ms').value=0.60;$('msv').value='0.72';$('msv').style.borderColor='var(--danger-default)'}else{$('msv').style.borderColor='';if(s==='main'){$('ms').value=0.42;$('msv').value='0.42'}}};
+</script>
+</body>
+</html>

@@ -1,0 +1,1687 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-TEN-02-employee-list",
+    "title": "User Stories - EPIC-TEN-02 Employee list",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 - Tenant Admin (IA 02) - Draft v0.1 - 5 Dec 2026 - HTML first",
+    "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+    "epic_id": "EPIC-TEN-02",
+    "module": "TEN - M003 Employee Enrollment (console part); deletion rules from M008"
+  },
+  "sizing": {
+    "baseline": "allowance.json of 5 Dec 2026 (estimation workbook allowance for this epic)",
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 20.0,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance used (allowance.json)",
+        "23.0",
+        "20.0",
+        "43.0 h"
+      ],
+      [
+        "{blue}Medium and High scenario figures",
+        "{blue}not supplied for this epic",
+        "{blue}not supplied for this epic",
+        "{blue}ask the estimator"
+      ]
+    ],
+    "observation": "Allowance: 1 screen x (23 h front end + 20 h back end) = 43 h for 12 stories (11 build stories and 1 test pack), about 3.9 h per build story. The epic has 29 criteria (16 functional, 13 security), four server calls, a lost-update rule, rollback rules and hand-offs to deletion and recognition. The back end allowance (20 h for four contracts and 13 security criteria) looks too small. Please review against the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths follow Annex D.4 (`/admin/v1/employees`). Parameter names, the reply fields, the `state` field for deactivate and reactivate, the `version` field and the reason on DELETE are suggested (blue) and are fixed in the LLD. The tenant always comes from the session, never from the request. Group choices for the filter and the Edit dialog come from the group list of EPIC-TEN-04 (contract C-TEN04-01 in that epic's story set).",
+  "screens": {
+    "TEN-09": {
+      "name": "Employee List - main",
+      "image": "images/TEN-09-employee-list_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-09-employee-list.html"
+    },
+    "TEN-09-edit": {
+      "name": "Employee List - Edit employee details",
+      "image": "images/TEN-09-employee-list_edit-employee.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-09-employee-list.html"
+    },
+    "TEN-09-deactivate": {
+      "name": "Employee List - Deactivate confirmation",
+      "image": "images/TEN-09-employee-list_deactivate-confirmation.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-09-employee-list.html"
+    },
+    "TEN-09-delete": {
+      "name": "Employee List - Delete face data confirmation",
+      "image": "images/TEN-09-employee-list_delete-confirmation.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-09-employee-list.html"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN02-01",
+      "method": "GET",
+      "path": "/admin/v1/employees",
+      "purpose": "List, search and filter the tenant's employees (no face data)",
+      "owner": "US-TEN02-001",
+      "request": [
+        [
+          "q",
+          "string, 0 to 100",
+          "no",
+          "Plain text matched on employee ID, name or group name"
+        ],
+        [
+          "group_id",
+          "string",
+          "no",
+          "A group of the tenant; omitted means all groups"
+        ],
+        [
+          "state",
+          "enum active|deactivated|all",
+          "no",
+          "Default all"
+        ],
+        [
+          "sort",
+          "enum employee_id|name, with asc|desc",
+          "no",
+          "Allowed list only"
+        ],
+        [
+          "limit",
+          "integer 1 to 200",
+          "no",
+          "Default 50 (Annex D.1)"
+        ],
+        [
+          "cursor",
+          "opaque string",
+          "no",
+          "From the earlier reply"
+        ]
+      ],
+      "response": "200 `{data:{items:[{employee_id, name, group_id, group_name, state, custom_details, version}], shown, total, next_cursor}}`; no face template, image or vector; no-store headers.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the limit per key per minute (429, Retry-After)."
+        ]
+      ],
+      "notes": "Path from Annex D.4. {blue}Parameter names and the reply fields are suggested (Annex D gives the call only). Search text in the query string is suggested; a POST search is the alternative (Appendix B)."
+    },
+    {
+      "id": "C-TEN02-02",
+      "method": "PATCH",
+      "path": "/admin/v1/employees/{employee_id}",
+      "purpose": "Change an employee's name, group and custom details",
+      "owner": "US-TEN02-002",
+      "request": [
+        [
+          "employee_id (path)",
+          "string 1 to 64 of letters, digits . - _",
+          "yes",
+          "The tenant's employee ID; the tenant comes from the session"
+        ],
+        [
+          "name",
+          "string 1 to 100",
+          "yes",
+          "Plain text, no markup"
+        ],
+        [
+          "group_id",
+          "string",
+          "yes",
+          "A group of the tenant"
+        ],
+        [
+          "custom_details",
+          "string 0 to 500",
+          "no",
+          "Plain text"
+        ],
+        [
+          "{blue}version",
+          "{blue}integer",
+          "{blue}yes",
+          "{blue}From the row; a changed record is refused (B-07)"
+        ]
+      ],
+      "response": "200 `{data:{employee_id, name, group_id, group_name, state, custom_details, version}}`; no face data.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "NOT_FOUND",
+          "The employee is not found in this tenant (404)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "The tenant is suspended; writes are refused, reads stay (P-D4)."
+        ],
+        [
+          "{blue}CONFLICT",
+          "{blue}The record changed since it was opened (409), suggested."
+        ]
+      ],
+      "notes": "Path from Annex D.4. {blue}Field names are suggested."
+    },
+    {
+      "id": "C-TEN02-03",
+      "method": "PATCH",
+      "path": "/admin/v1/employees/{employee_id}",
+      "purpose": "Deactivate or reactivate an employee (state field)",
+      "owner": "US-TEN02-003",
+      "request": [
+        [
+          "employee_id (path)",
+          "string 1 to 64 of letters, digits . - _",
+          "yes",
+          "The tenant's employee ID"
+        ],
+        [
+          "{blue}state",
+          "{blue}enum active|deactivated",
+          "{blue}yes",
+          "{blue}Suggested way to express it (B-10)"
+        ]
+      ],
+      "response": "200 `{data:{employee_id, state}}`; repeating the same state returns the same reply with no second audit entry.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "NOT_FOUND",
+          "The employee is not found in this tenant (404)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "The tenant is suspended; writes are refused, reads stay (P-D4)."
+        ]
+      ],
+      "notes": "Same path as the edit call; the body tells them apart. {blue}Suggested (Appendix B point B-10)."
+    },
+    {
+      "id": "C-TEN02-04",
+      "method": "DELETE",
+      "path": "/admin/v1/employees/{employee_id}",
+      "purpose": "Start permanent removal of an employee's face data (FR-027) with a reason",
+      "owner": "US-TEN02-004",
+      "request": [
+        [
+          "employee_id (path)",
+          "string 1 to 64 of letters, digits . - _",
+          "yes",
+          "The tenant's employee ID"
+        ],
+        [
+          "{blue}reason",
+          "{blue}string 1 to 500, in the body",
+          "{blue}yes",
+          "{blue}Stored in the audit entry (B-03)"
+        ]
+      ],
+      "response": "200 `{data:{employee_id, result: done|failed, deletion_record_id}}`; the rules and the record belong to EPIC-API-07.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "NOT_FOUND",
+          "The employee is not found in this tenant (404)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "The tenant is suspended; writes are refused, reads stay (P-D4)."
+        ]
+      ],
+      "notes": "Path from Annex D.4. {blue}A body on DELETE and the reply fields are suggested; the row after deletion is open (B-02)."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN02-001",
+      "name": "Tenant Admin or Viewer lists, searches and filters employees (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.1"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 steps 2, 3",
+      "screens": [],
+      "goal": "As a Tenant Admin or Viewer, I want the server to return only my tenant's employees, searchable and filterable, without any face data, so that I can find the right person safely.",
+      "actor": "Tenant Admin (20001) or Viewer (20002)",
+      "trigger": "The Employee List page (or an API client of the console) asks for the list.",
+      "flow": [
+        "The server takes the tenant from the signed-in session, never from the request.",
+        "It checks the sign-in and the role (Tenant Admin or Viewer), then validates `q`, `group_id`, `state`, `sort`, `limit` and `cursor`.",
+        "It reads employees of the tenant only (tenant filter), applies search, group and state filters and the allowed sort.",
+        "It returns the page of rows, the number shown, the total and the cursor for the next page, with no-store headers.",
+        "A read writes no audit entry; a refusal writes a security-log entry."
+      ],
+      "alt": [
+        "No valid sign-in: UNAUTHORIZED, no data.",
+        "Role not allowed (platform user): FORBIDDEN (suggested rule, Appendix B point B-06).",
+        "Unknown `sort` or `state` value, or `limit` above the maximum: VALIDATION_FAILED, nothing is returned.",
+        "Group id of another tenant: the standard refusal, the same as for an unknown id (no hint that it exists).",
+        "A deactivated group still filters and its employees are still listed (FR-007.4)."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "employees (read): employee_id, name, group_id, status, custom_details, version.",
+        "groups (read): name for each row."
+      ],
+      "rules": [
+        "The list never carries a face template, image or vector; the reply schema has no such field (presenter without template).",
+        "Page size default 50, maximum 200 (Annex D.1); the cursor is opaque. Sort is only by employee ID or name (allowed list).",
+        "Search text is plain text matched against ID, name and group name; wildcard characters typed by the user are escaped.",
+        "The call is a read: no multi-row write, so no rollback case. No date is compared in this story.",
+        "{blue}Search text arrives in the query string, which can carry a person's name; the reply is no-store and logs mask names and IDs (`AC-SEC-TEN-09-04`). A POST search is the alternative if ABC prefers (Appendix B)."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Group names come from the group data of EPIC-TEN-04 (assumed interface: group id and name through the `sites` library) [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN02-001-A1",
+          "AC-TEN-09-01",
+          "Given the tenant has enrolled employees, when a Tenant Admin or Viewer calls the list, then the reply holds employee ID, name, group and state of that tenant's employees only, with the number shown and the total number of employees for the footer."
+        ],
+        [
+          "TEN02-001-A2",
+          "AC-TEN-09-02",
+          "Given the list call with a search text, when it names an ID, a name or a group name, then only matching employees of the tenant are returned; with no match the reply is an empty list with the total, not an error."
+        ],
+        [
+          "TEN02-001-A3",
+          "AC-TEN-09-03",
+          "Given the group filter, when a group is named, then only employees of that group are returned; without a group all groups are returned."
+        ],
+        [
+          "TEN02-001-A4",
+          "AC-TEN-09-04",
+          "Given any list reply, when it is inspected, then it contains no face template, face image or face vector."
+        ],
+        [
+          "TEN02-001-A5",
+          "AC-TEN-09-15",
+          "{blue}Given a tenant with many employees, when the next page is asked with the cursor of the earlier reply, then the next employees come in the same order with the same search and filters."
+        ],
+        [
+          "TEN02-001-A6",
+          "AC-TEN-09-16",
+          "{blue}Given the state filter, when Active or Deactivated is named, then only employees in that state are returned."
+        ],
+        [
+          "TEN02-001-A7",
+          "AC-SEC-TEN-09-01",
+          "Given a signed-in user of tenant A, when they change an employee ID or group in a list call to one that belongs to tenant B, then nothing of tenant B is returned and the answer is the standard refusal."
+        ],
+        [
+          "TEN02-001-A8",
+          "AC-SEC-TEN-09-03",
+          "Given a call with no valid sign-in, when it asks for the employee list, then it is refused with the standard error and no employee data is returned."
+        ],
+        [
+          "TEN02-001-A9",
+          "AC-SEC-TEN-09-04",
+          "Given any reply of the list call, or a log line written for it, when it is inspected, then it holds no face template, image or vector, and names and IDs are masked in logs."
+        ],
+        [
+          "TEN02-001-A10",
+          "AC-SEC-TEN-09-05",
+          "Given a reply that carries employee names and IDs (personal data), when it is returned, then it tells browsers and proxies not to store it."
+        ],
+        [
+          "TEN02-001-A11",
+          "AC-SEC-TEN-09-06",
+          "Given hostile strings (quote, comment marker, statement separator) in the search box, or a sort or filter name that is not on the allowed list, when they are sent, then they are handled as plain text or refused, and no query is altered."
+        ],
+        [
+          "TEN02-001-A12",
+          "AC-SEC-TEN-09-10",
+          "Given a page size or number of calls beyond the stated limit, when it is sent, then it is limited or refused with the standard error."
+        ],
+        [
+          "TEN02-001-A13",
+          "AC-SEC-TEN-09-13",
+          "{blue}Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they call a tenant's employee list, then it is refused unless the owner decides otherwise."
+        ]
+      ],
+      "cls": "employees_router (list), employee_schema, EmployeeService.list, EmployeeRepository (tenant filter)",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: EPIC-TEN-04 LLD (group names and states used by the filter)"
+      ],
+      "owns": [
+        "C-TEN02-01"
+      ],
+      "vals": [
+        [
+          "q",
+          "0 to 100 characters, plain text",
+          "Longer text refused"
+        ],
+        [
+          "state",
+          "all, active or deactivated",
+          "Other value refused"
+        ],
+        [
+          "limit",
+          "1 to 200, default 50",
+          "Above 200 refused or cut to 200"
+        ],
+        [
+          "sort",
+          "employee_id or name, asc or desc",
+          "Other value refused"
+        ]
+      ],
+      "algo": [
+        "Resolve tenant and role from the session; refuse if the role is not Tenant Admin or Viewer.",
+        "Validate parameters against the allowed lists and limits.",
+        "Build the tenant-filtered query with bound parameters (never string joins); add search, group, state and sort.",
+        "Count the total of the tenant and the number matching; read one page after the cursor.",
+        "Map rows through the presenter that has no template field; set no-store headers; return."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED / FORBIDDEN",
+          "No sign-in, or a platform user",
+          "Standard error body; security-log entry for FORBIDDEN"
+        ],
+        [
+          "VALIDATION_FAILED",
+          "Bad parameter",
+          "Names the parameter, returns nothing"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-09-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-09-04": [
+          "A02"
+        ],
+        "AC-SEC-TEN-09-05": [
+          "A02"
+        ],
+        "AC-SEC-TEN-09-06": [
+          "A03"
+        ],
+        "AC-SEC-TEN-09-10": [
+          "A04"
+        ],
+        "AC-SEC-TEN-09-13": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-002",
+      "name": "Tenant Admin changes an employee's name, group and custom details (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-013.2",
+        "FR-007.2"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 steps 3, 4",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want the server to accept a correction of an employee's details only when it is valid and mine to make, so that records stay right and nothing leaks across tenants.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The Edit dialog saves, or an API client of the console calls the edit.",
+      "flow": [
+        "Resolve tenant and role from the session; only Tenant Admin may continue.",
+        "Read the employee by the ID in the path inside the tenant; refuse if absent.",
+        "Validate name (required), group (required, a group of the tenant) and custom details (free text), and the version the page read.",
+        "Compare the version: if the record changed since the dialog was opened, refuse with CONFLICT and change nothing.",
+        "In one transaction update the employee and write the audit entry; commit; return the updated row."
+      ],
+      "alt": [
+        "Employee deleted by another administrator while the dialog is open: NOT_FOUND.",
+        "{blue}Two administrators edit at the same time: the later save is refused with CONFLICT and a message (Appendix B point B-07).",
+        "Group missing, of another tenant or unknown: refused naming `group_id`; a group that is now deactivated is accepted only if the employee already belongs to it (suggested).",
+        "Custom details empty is allowed; above the limit is refused."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "employees (update): name, group_id, custom_details, version.",
+        "audit_log (insert): who, what (old and new values without face data), when, result."
+      ],
+      "rules": [
+        "The employee is named in the path by the tenant's employee ID (for example `E-1001`); a valid ID is 1 to 64 letters, digits, dot, dash or underscore, anything else gets VALIDATION_FAILED before any lookup (format suggested, Q-010 asks how ABC writes IDs).",
+        "Name 1 to 100 characters, required; group required; custom details 0 to 500 characters of plain text (limits suggested).",
+        "The employee ID cannot be changed here; a body that names a different ID is refused.",
+        "Edit never touches face data: face fields are not in the schema.",
+        "Rollback: the employee update and the audit entry commit together; a forced failure of the audit write leaves the old values (a rollback test is part of the acceptance criteria).",
+        "Custom-detail fields are not defined by ABC (B-04); one free-text field for Phase 1.",
+        "No date is compared in this story; the audit time is taken by the shared clock helper."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Group check uses the group data of EPIC-TEN-04 [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN02-002-A1",
+          "AC-TEN-09-06",
+          "{blue}Given valid values, when the Tenant Admin saves, then the employee's name, group and custom details are updated, the list returns them, and the change is recorded in the audit log. The employee row and the audit entry are written together; if one cannot be written, neither is."
+        ],
+        [
+          "TEN02-002-A2",
+          "AC-TEN-09-07",
+          "{blue}Given the group choice, when the edit names a group, then only a group of the tenant is accepted, and the employee keeps the employee ID."
+        ],
+        [
+          "TEN02-002-A3",
+          "AC-TEN-09-04",
+          "Given any edit reply, when it is shown, then it never contains a face template, a face image or a face vector."
+        ],
+        [
+          "TEN02-002-A4",
+          "AC-SEC-TEN-09-01",
+          "Given a signed-in user of tenant A, when they change an employee ID or group in an edit call to one that belongs to tenant B, then nothing of tenant B is changed and the answer is the standard refusal."
+        ],
+        [
+          "TEN02-002-A5",
+          "AC-SEC-TEN-09-02",
+          "Given a Viewer (20002), when they call edit directly on the API (the buttons are hidden), then the server refuses with the standard error, nothing changes and a security-log entry is written."
+        ],
+        [
+          "TEN02-002-A6",
+          "AC-SEC-TEN-09-04",
+          "Given any reply of the edit call, or a log line written for it, when it is inspected, then it holds no face template, image or vector, and names and IDs are masked in logs."
+        ],
+        [
+          "TEN02-002-A7",
+          "AC-SEC-TEN-09-07",
+          "Given a name, group or custom-detail value with the wrong type, too long, or holding markup or script, when it is saved, then the server refuses the wrong values naming the field, saves nothing, and markup that is stored is later shown as plain text."
+        ],
+        [
+          "TEN02-002-A8",
+          "AC-SEC-TEN-09-08",
+          "Given an edit that names a group of another tenant or a group that does not exist, when it is sent, then it is refused and the employee keeps the earlier group."
+        ],
+        [
+          "TEN02-002-A9",
+          "AC-SEC-TEN-09-11",
+          "Given an edit, when it happens (also when refused), then an entry with who, what, when and result is written to the audit log, without the face data."
+        ]
+      ],
+      "cls": "employees_router (PATCH), employee_schema, EmployeeService.update, AuditService",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: B-01 (one group per employee) and B-04 (custom details) of EPIC-TEN-02 Appendix B"
+      ],
+      "owns": [
+        "C-TEN02-02"
+      ],
+      "vals": [
+        [
+          "name",
+          "Required, 1 to 100 characters, no markup",
+          "VALIDATION_FAILED naming `name`"
+        ],
+        [
+          "group_id",
+          "Required, a group of the tenant",
+          "VALIDATION_FAILED naming `group_id`"
+        ],
+        [
+          "custom_details",
+          "0 to 500 characters, plain text",
+          "VALIDATION_FAILED naming `custom_details`"
+        ]
+      ],
+      "algo": [
+        "Check session, role and tenant.",
+        "Validate the body against the schema; refuse unknown fields.",
+        "Load the employee of the tenant and the group of the tenant.",
+        "Compare the version; start a transaction.",
+        "Update the row and insert the audit entry; commit, or roll back both.",
+        "Return the row through the presenter without a template."
+      ],
+      "errors": [
+        [
+          "CONFLICT",
+          "The record changed since it was opened",
+          "Nothing saved; the page asks the admin to reload"
+        ],
+        [
+          "VALIDATION_FAILED",
+          "Wrong value",
+          "Names the field"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer or platform user",
+          "Security-log entry"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-09-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-04": [
+          "A02"
+        ],
+        "AC-SEC-TEN-09-07": [
+          "A03"
+        ],
+        "AC-SEC-TEN-09-08": [
+          "A01",
+          "A03"
+        ],
+        "AC-SEC-TEN-09-11": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-003",
+      "name": "Tenant Admin deactivates or reactivates an employee (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-013.3"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 steps 3, 4",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want to switch an employee off and on again, so that a leaver or someone on long leave is not recognised and can come back.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin confirms Deactivate or chooses Reactivate.",
+      "flow": [
+        "Check session, role and tenant.",
+        "Read the employee in the tenant and the wanted state from the body.",
+        "If the wanted state equals the current state, answer with the current row and write no second audit entry (no second effect).",
+        "In one transaction set the state and write the audit entry; return the row."
+      ],
+      "alt": [
+        "Employee not found or deleted meanwhile: NOT_FOUND.",
+        "State value other than `active` or `deactivated`: VALIDATION_FAILED.",
+        "Viewer or platform user: FORBIDDEN with a security-log entry."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "employees (update): status.",
+        "audit_log (insert)."
+      ],
+      "rules": [
+        "The employee is named in the path by the tenant's employee ID (for example `E-1001`); a valid ID is 1 to 64 letters, digits, dot, dash or underscore, anything else gets VALIDATION_FAILED before any lookup (format suggested, Q-010 asks how ABC writes IDs).",
+        "Deactivation keeps face data and all records; only the state changes.",
+        "Neither deactivation nor reactivation asks for a reason (none is drawn).",
+        "Rollback: the state change and the audit entry commit together (a rollback test is part of the acceptance criteria).",
+        "{blue}Deactivate and reactivate are expressed as a PATCH with a `state` field (Appendix B point B-10; Annex D does not say).",
+        "Recognition reads this state (EPIC-API-02); the effect on checks is verified in US-TEN02-010.",
+        "No date is compared in this story."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-47`); tests only the behaviour here."
+      ],
+      "ac": [
+        [
+          "TEN02-003-A1",
+          "AC-TEN-09-08",
+          "{blue}Given an active employee, when the Tenant Admin sends Deactivate, then the state becomes Deactivated, the face data and records are kept, and the change is recorded in the audit log. The state change and the audit entry are written together or not at all."
+        ],
+        [
+          "TEN02-003-A2",
+          "AC-TEN-09-09",
+          "{blue}Given a deactivated employee, when the Tenant Admin sends Reactivate, then the state becomes Active and the employee can be recognised again."
+        ],
+        [
+          "TEN02-003-A3",
+          "AC-SEC-TEN-09-01",
+          "Given a signed-in user of tenant A, when they change an employee ID in a deactivate or reactivate call to one that belongs to tenant B, then nothing of tenant B is changed and the answer is the standard refusal."
+        ],
+        [
+          "TEN02-003-A4",
+          "AC-SEC-TEN-09-02",
+          "Given a Viewer (20002), when they call deactivate or reactivate directly on the API, then the server refuses with the standard error, nothing changes and a security-log entry is written."
+        ],
+        [
+          "TEN02-003-A5",
+          "AC-SEC-TEN-09-09",
+          "Given Deactivate sent twice, or Reactivate on an employee that is already active, when the repeat arrives, then it has no second effect or is refused, and the state is not changed wrongly."
+        ],
+        [
+          "TEN02-003-A6",
+          "AC-SEC-TEN-09-11",
+          "Given a deactivation or reactivation, when it happens (also when refused), then an entry with who, what, when and result is written to the audit log, without the face data."
+        ]
+      ],
+      "cls": "employees_router (PATCH state), EmployeeService.set_state, AuditService",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-API-02 LLD (recognition reads the state)"
+      ],
+      "owns": [
+        "C-TEN02-03"
+      ],
+      "algo": [
+        "Check session, role and tenant.",
+        "Validate the target state.",
+        "Load the employee; if the state is already the target, return it unchanged.",
+        "Transaction: update the state and insert the audit entry.",
+        "Return the row."
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Viewer or platform user",
+          "Security-log entry"
+        ],
+        [
+          "NOT_FOUND",
+          "No such employee in the tenant",
+          "Standard body"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-09-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-09": [
+          "A04"
+        ],
+        "AC-SEC-TEN-09-11": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-004",
+      "name": "Tenant Admin starts the permanent removal of an employee's face data (server entry)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.4"
+      ],
+      "workflow": "W9",
+      "wf_steps": "W9 steps 2, 3, 4",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want to start the permanent removal of an employee's face data with a reason, so that an employee who leaves or asks for deletion can no longer be recognised.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin confirms the Delete face data dialog.",
+      "flow": [
+        "Check session, role and tenant.",
+        "Validate the employee ID in the path and the reason (required).",
+        "Call the deletion of EPIC-API-07 (PrivacyService) for this employee and tenant.",
+        "Write the audit entry with the user, time, employee ID and reason (no name, no face data).",
+        "Return the result (done, or failed with a reason)."
+      ],
+      "alt": [
+        "Employee not found: NOT_FOUND.",
+        "Reason missing or only spaces: VALIDATION_FAILED, nothing deleted.",
+        "The deletion fails inside EPIC-API-07: the reply says it failed, the audit entry records the failure and nothing is half-deleted.",
+        "Employee already without face data: no second effect, the reply says so."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "face_templates (delete, through PrivacyService).",
+        "audit_log (insert): who, when, employee ID, reason, result."
+      ],
+      "rules": [
+        "The employee is named in the path by the tenant's employee ID (for example `E-1001`); a valid ID is 1 to 64 letters, digits, dot, dash or underscore, anything else gets VALIDATION_FAILED before any lookup (format suggested, Q-010 asks how ABC writes IDs).",
+        "This epic owns the call and the entry; the removal rules, the deletion record and the retention of earlier check records (3 months, ID only, T-D6) belong to EPIC-API-07 (FR-027).",
+        "Rollback: the face-data removal and its audit entry are written together; a failure leaves the data and no audit entry saying it was done (a rollback test is part of the acceptance criteria).",
+        "{blue}Whether the row stays in the list as 'No face data' after deletion is open (Appendix B point B-02). Assumed: the row stays.",
+        "{blue}The reason is sent in the body of the DELETE call (Annex D lists DELETE only); the audit entry holds the ID and the reason, no name (B-08).",
+        "No date is compared in this story."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Calls the deletion of EPIC-API-07 (FR-027) [INTERNAL-CONFIRMED]; this epic does not describe the removal rules again."
+      ],
+      "ac": [
+        [
+          "TEN02-004-A1",
+          "AC-TEN-09-12",
+          "{blue}Given a delete request with a reason, when the Tenant Admin confirms, then the deletion of FR-027 is started for this tenant only and the reply states the result; the rules of the deletion belong to EPIC-API-07."
+        ],
+        [
+          "TEN02-004-A2",
+          "AC-SEC-TEN-09-01",
+          "Given a signed-in user of tenant A, when they change an employee ID in a delete call to one that belongs to tenant B, then nothing of tenant B is changed and the answer is the standard refusal."
+        ],
+        [
+          "TEN02-004-A3",
+          "AC-SEC-TEN-09-02",
+          "Given a Viewer (20002), when they call delete directly on the API, then the server refuses with the standard error, nothing changes and a security-log entry is written."
+        ],
+        [
+          "TEN02-004-A4",
+          "AC-SEC-TEN-09-11",
+          "Given a face-data deletion, when it happens (also when refused), then an entry with who, what, when and result is written to the audit log, without the face data."
+        ],
+        [
+          "TEN02-004-A5",
+          "AC-SEC-TEN-09-12",
+          "{blue}Given the delete dialog, when it is confirmed without a reason, then the server refuses it; with a reason, the reason is stored in the audit entry together with the user and time."
+        ]
+      ],
+      "cls": "employees_router (DELETE), PrivacyService (EPIC-API-07), AuditService",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-API-07 LLD (deletion service interface); B-02 and B-03 of EPIC-TEN-02 Appendix B"
+      ],
+      "owns": [
+        "C-TEN02-04"
+      ],
+      "algo": [
+        "Check session, role and tenant; validate ID and reason.",
+        "Call PrivacyService.delete_face_data for the tenant and the employee.",
+        "Write the audit entry in the same unit of work.",
+        "Return the outcome."
+      ],
+      "errors": [
+        [
+          "VALIDATION_FAILED",
+          "Reason missing",
+          "Nothing deleted"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer or platform user",
+          "Security-log entry"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-09-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-11": [
+          "A09"
+        ],
+        "AC-SEC-TEN-09-12": [
+          "A04",
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-005",
+      "name": "Tenant Admin or Viewer finds employees with search, filters and paging",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.1"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 steps 1, 2",
+      "screens": [
+        "TEN-09 Employee List (WF-09)"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want to search and filter the employees of my tenant, so that I can find one person quickly.",
+      "actor": "Tenant Admin (20001) or Viewer (20002)",
+      "trigger": "The user opens Employees > Employee List.",
+      "flow": [
+        "The page asks for the list (C-TEN02-01) with no search, 'All groups' and 'All states'.",
+        "It shows the search box, the group dropdown, the state dropdown and the table (cards on a phone) with the footer.",
+        "Typing, choosing a group or a state asks again with the other values kept.",
+        "'Add employees' leads to Employee Photo Upload (EPIC-TEN-03).",
+        "Moving to the next page asks with the cursor and keeps search and filters."
+      ],
+      "alt": [
+        "No match: the list says no employee matches the search and offers to clear it.",
+        "No employee at all: the empty state with Add employees (not shown to a Viewer).",
+        "The call fails: an error message with Retry, the page stays usable.",
+        "The session has ended (401): the page shows no data and goes to sign-in; no call is sent after the user chose to sign out."
+      ],
+      "states": "Screen: loading, list, empty (no employees), no match, error.",
+      "entities": [
+        "No direct database access; data comes from C-TEN02-01."
+      ],
+      "rules": [
+        "Face data is never shown; the page has no field for it.",
+        "Row actions are drawn for the Tenant Admin only (Viewer: US-TEN02-009).",
+        "The page checks input for comfort only; search is limited to 100 characters; the server decides.",
+        "The search text and filters are held in the page and are not written into the page address (the address would show names). The group choices come from the group list of EPIC-TEN-04 (contract C-TEN04-01 of that epic).",
+        "{blue}Page size and the paging control are not drawn (B-05); suggested: Previous and Next under the table, page size 50."
+      ],
+      "integ": [
+        "C-TEN02-01 [CONFIRMED-PARTIAL] list, search, filter, paging.",
+        "Uses the shared FilterBar and EmptyState of the console [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN02-005-A1",
+          "AC-TEN-09-01",
+          "Given the tenant has enrolled employees, when a Tenant Admin or Viewer opens Employee List, then a table lists Employee ID, Name, Group and State, and the footer reads like '8 of 701 employees shown - a deactivated employee is not recognised' with the real numbers."
+        ],
+        [
+          "TEN02-005-A2",
+          "AC-TEN-09-02",
+          "Given the list, when the user types an ID, a name or a group name in the search, then only matching employees are listed; with no match the list says so."
+        ],
+        [
+          "TEN02-005-A3",
+          "AC-TEN-09-03",
+          "Given the group filter is set to a group, when it is applied, then only employees of that group are listed; 'All groups' lists all."
+        ],
+        [
+          "TEN02-005-A4",
+          "AC-TEN-09-13",
+          "Given the tenant has no employee yet, when the list opens, then it shows 'No employees yet' and 'Enrol the first employee with a photo, or upload a list for many.' with a button Add employees."
+        ],
+        [
+          "TEN02-005-A5",
+          "AC-TEN-09-15",
+          "{blue}Given a tenant with many employees, when the user moves to the next page, then the next employees are listed in the same order with the same search and filters."
+        ],
+        [
+          "TEN02-005-A6",
+          "AC-TEN-09-16",
+          "{blue}Given the state filter on the page, when the user picks Active or Deactivated, then only employees in that state are listed ('All states' shows both)."
+        ],
+        [
+          "TEN02-005-A7",
+          "AC-SEC-TEN-09-03",
+          "Given a call with no valid sign-in, when the list asks for employees and the server refuses, then the page shows no employee data and takes the user to sign-in."
+        ]
+      ],
+      "cls": "EmployeeListPage, EmployeeTable, FilterBar, useEmployees, employees.service.ts",
+      "size": "High",
+      "pictures": [
+        "TEN-09"
+      ],
+      "uses": [
+        "C-TEN02-01"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-09-employee-list.html",
+          "states": [
+            "main",
+            "empty-list"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Employee ID",
+          "text",
+          "C-TEN02-01 employee_id"
+        ],
+        [
+          "Name",
+          "text",
+          "C-TEN02-01 name"
+        ],
+        [
+          "Group",
+          "text",
+          "C-TEN02-01 group_name"
+        ],
+        [
+          "State",
+          "badge Active or Deactivated (words, not colour alone)",
+          "C-TEN02-01 state"
+        ],
+        [
+          "Footer count",
+          "'n of N employees shown'",
+          "C-TEN02-01 shown and total"
+        ]
+      ],
+      "vals": [
+        [
+          "Search box",
+          "0 to 100 characters",
+          "The box stops accepting more"
+        ]
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "Session ended",
+          "Go to sign-in"
+        ],
+        [
+          "FORBIDDEN",
+          "Role not allowed",
+          "Show the no-access message"
+        ],
+        [
+          "Network or 5xx",
+          "Server not reachable",
+          "Error message and Retry"
+        ]
+      ],
+      "join_note": "HF coverage: the page header 'Find and manage enrolled employees. Face templates are never shown.', search, group dropdown, state dropdown, table, footer and Add employees are covered here. The row actions Edit, Deactivate/Reactivate and Delete face data and their dialogs are moved to US-TEN02-006, 007 and 008. The 'Read only' badge and banner are moved to US-TEN02-009. Nothing on the page is out of scope.",
+      "owasp": {
+        "AC-SEC-TEN-09-03": [
+          "A01",
+          "A07"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-006",
+      "name": "Tenant Admin edits an employee's details",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Suggested",
+      "frd": [
+        "FR-013.2",
+        "FR-007.2"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 steps 3, 4",
+      "screens": [
+        "TEN-09 Employee List - Edit dialog (HF-TEN-09-employee-list.html, Edit employee details)"
+      ],
+      "goal": "As a Tenant Admin, I want to correct an employee's name, group and details in a dialog, so that records stay right when someone changes site or name.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin chooses Edit on an employee row.",
+      "flow": [
+        "The dialog opens with the values of the row.",
+        "The admin changes name, group or custom details.",
+        "Save sends C-TEN02-02 with the version of the row.",
+        "On success the dialog closes, the row shows the new values and a confirmation appears.",
+        "Cancel closes the dialog with no change."
+      ],
+      "alt": [
+        "The server answers CONFLICT (another administrator saved first): the dialog says the record changed and offers to reload.",
+        "Employee deleted meanwhile: the dialog says so and the list refreshes.",
+        "A field is refused: the message of the server is shown under the field.",
+        "Session ended (401): sign-in; nothing is saved."
+      ],
+      "states": "Dialog: closed, open, saving, error.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "The employee ID is shown but cannot be changed; face data is not shown.",
+        "Stored text is shown as plain text, never as markup.",
+        "The Save button is disabled while the call runs, so a double click sends once.",
+        "The group list shows the tenant's groups from EPIC-TEN-04 (contract C-TEN04-01 of that epic); an employee whose group was deactivated still shows it.",
+        "The screen checks for comfort only; the server decides."
+      ],
+      "integ": [
+        "C-TEN02-02 [CONFIRMED-PARTIAL] edit; group choices from EPIC-TEN-04 [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN02-006-A1",
+          "AC-TEN-09-05",
+          "Given a Tenant Admin chooses Edit on a row, when the dialog 'Edit employee details' opens, then it shows the Name, Group and Custom details of that employee, Name and Group are marked required, and the note 'Free text kept with the employee. The face data cannot be edited here.' is shown."
+        ],
+        [
+          "TEN02-006-A2",
+          "AC-TEN-09-06",
+          "{blue}Given the Edit dialog with valid values, when the admin chooses Save, then the list shows the new name, group and custom details and a confirmation is shown."
+        ],
+        [
+          "TEN02-006-A3",
+          "AC-TEN-09-07",
+          "{blue}Given the group choice in the Edit dialog, when the admin opens it, then only the groups of the tenant are offered; the employee keeps the employee ID."
+        ],
+        [
+          "TEN02-006-A4",
+          "AC-TEN-09-04",
+          "Given the dialog and the list after saving, when they are shown, then they never contain a face template, image or vector."
+        ],
+        [
+          "TEN02-006-A5",
+          "AC-SEC-TEN-09-07",
+          "Given a name, group or custom-detail value with the wrong type, too long, or holding markup or script, when the admin saves, then the dialog shows the server's message naming the field, nothing is saved, and stored markup is shown as plain text."
+        ],
+        [
+          "TEN02-006-A6",
+          "AC-SEC-TEN-09-08",
+          "Given an edit that names a group of another tenant or a group that does not exist, when the server refuses it, then the dialog shows the refusal and the list keeps the earlier group."
+        ]
+      ],
+      "cls": "EditEmployeeDialog, employeeSchema.ts, useEmployees, employees.service.ts",
+      "size": "Medium",
+      "pictures": [
+        "TEN-09-edit"
+      ],
+      "uses": [
+        "C-TEN02-02"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-09-employee-list.html",
+          "states": [
+            "main (Edit employee details dialog open)"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Name",
+          "text, required",
+          "C-TEN02-02 name"
+        ],
+        [
+          "Group",
+          "dropdown, required",
+          "tenant groups"
+        ],
+        [
+          "Custom details",
+          "free text",
+          "C-TEN02-02 custom_details"
+        ]
+      ],
+      "vals": [
+        [
+          "Name",
+          "Required, 1 to 100 characters",
+          "Message under the field"
+        ],
+        [
+          "Group",
+          "Required",
+          "Message under the field"
+        ],
+        [
+          "Custom details",
+          "0 to 500 characters",
+          "Message under the field"
+        ]
+      ],
+      "errors": [
+        [
+          "CONFLICT",
+          "Record changed",
+          "Reload offer"
+        ],
+        [
+          "VALIDATION_FAILED",
+          "Server refuses a value",
+          "Message under the field"
+        ],
+        [
+          "FORBIDDEN",
+          "Role changed to Viewer",
+          "No-access message"
+        ]
+      ],
+      "join_note": "HF coverage: dialog title, Name*, Group*, Custom details, the note and Cancel/Save are covered here. The list behind the dialog is in US-TEN02-005. Nothing is out of scope.",
+      "owasp": {
+        "AC-SEC-TEN-09-07": [
+          "A03"
+        ],
+        "AC-SEC-TEN-09-08": [
+          "A01",
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-007",
+      "name": "Tenant Admin deactivates and reactivates an employee",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Suggested",
+      "frd": [
+        "FR-013.3"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 steps 3, 4",
+      "screens": [
+        "TEN-09 Employee List - Deactivate confirmation (HF-TEN-09-employee-list.html, Deactivate dialog)"
+      ],
+      "goal": "As a Tenant Admin, I want to switch an employee off and on with one confirmation, so that a leaver is not recognised and can return later.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin chooses Deactivate or Reactivate on a row.",
+      "flow": [
+        "The admin chooses Deactivate; the confirmation dialog opens.",
+        "On Deactivate the page sends C-TEN02-03 with state deactivated.",
+        "The row shows Deactivated and the action becomes Reactivate.",
+        "Reactivate (no dialog) sends state active; the row shows Active."
+      ],
+      "alt": [
+        "Cancel: nothing is sent.",
+        "The employee changed meanwhile: the server's current state is shown.",
+        "The call fails: a message is shown and the row keeps its old state.",
+        "Session ended (401): sign-in."
+      ],
+      "states": "Employee row: Active, Deactivated; dialog closed, open, saving.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "The confirmation names the employee; the button is disabled while the call runs.",
+        "The state is shown in words, not colour alone.",
+        "Reactivate needs no confirmation (the HF page draws none).",
+        "The screen never decides the state: it shows what the server returned."
+      ],
+      "integ": [
+        "C-TEN02-03 [CONFIRMED-PARTIAL] state change."
+      ],
+      "ac": [
+        [
+          "TEN02-007-A1",
+          "AC-TEN-09-08",
+          "{blue}Given an active employee, when the admin chooses Deactivate, then the dialog 'Deactivate <name>?' says 'A deactivated employee is not recognised at the gates. Their face data and records are kept, and you can reactivate them at any time.'; on Deactivate the state shows Deactivated; Cancel leaves it unchanged."
+        ],
+        [
+          "TEN02-007-A2",
+          "AC-TEN-09-09",
+          "{blue}Given a deactivated employee, when the admin chooses Reactivate, then the state shows Active."
+        ],
+        [
+          "TEN02-007-A3",
+          "AC-SEC-TEN-09-09",
+          "Given Deactivate or Reactivate is chosen twice quickly, when the second click arrives, then the page sends one call only and the state shown is the one the server returned."
+        ]
+      ],
+      "cls": "DeactivateConfirmDialog, EmployeeTable row actions, useEmployees",
+      "size": "Medium",
+      "pictures": [
+        "TEN-09-deactivate"
+      ],
+      "uses": [
+        "C-TEN02-03"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-09-employee-list.html",
+          "states": [
+            "main (Deactivate dialog open; Reactivate action on a deactivated row)"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "State",
+          "badge",
+          "C-TEN02-03 state"
+        ]
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Role changed",
+          "No-access message"
+        ],
+        [
+          "NOT_FOUND",
+          "Employee gone",
+          "The list refreshes"
+        ]
+      ],
+      "join_note": "HF coverage: the Deactivate dialog title, text, Cancel and Deactivate, the Reactivate action and the Deactivated state are covered here. Nothing is out of scope.",
+      "owasp": {
+        "AC-SEC-TEN-09-09": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-008",
+      "name": "Tenant Admin starts deletion of an employee's face data",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.4"
+      ],
+      "workflow": "W9",
+      "wf_steps": "W9 steps 1, 2, 5",
+      "screens": [
+        "TEN-09 Employee List - Delete face data confirmation (HF-TEN-09-employee-list.html, Delete dialog)"
+      ],
+      "goal": "As a Tenant Admin, I want a clear confirmation with a reason before face data is removed for good, so that I cannot remove it by mistake.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin chooses Delete face data on a row.",
+      "flow": [
+        "The dialog opens naming the employee and ID.",
+        "The admin types the reason.",
+        "Delete face data sends C-TEN02-04 with the reason.",
+        "The dialog closes, a message shows the result and the list refreshes.",
+        "Cancel closes the dialog and sends nothing."
+      ],
+      "alt": [
+        "Reason empty: the button stays off and a message asks for the reason.",
+        "The server refuses or the deletion fails: the dialog stays open with the message; nothing is shown as deleted.",
+        "Session ended (401): sign-in.",
+        "{blue}After deletion the row stays with state 'No face data' (assumed, B-02)."
+      ],
+      "states": "Dialog: closed, open, reason missing, sending, result, error.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "The reason is required, up to 500 characters (suggested), plain text.",
+        "The line 'Recorded in the audit log with your name and the time.' is shown under the reason.",
+        "The delete button is disabled while the call runs (one call only).",
+        "The dialog never shows face data."
+      ],
+      "integ": [
+        "C-TEN02-04 [CONFIRMED-PARTIAL] deletion entry; shared ConfirmWithReason component [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN02-008-A1",
+          "AC-TEN-09-11",
+          "{blue}Given a Tenant Admin chooses Delete face data on a row, when the dialog opens, then it reads 'Delete face data of <name> (<ID>)?', 'This cannot be undone', 'The face data is removed for good (FR-027). Earlier check records stay for the retention period of 3 months. They show the employee ID only and hold no face data (T-D6).', asks for 'Reason for the deletion', and Cancel leaves everything unchanged."
+        ],
+        [
+          "TEN02-008-A2",
+          "AC-TEN-09-12",
+          "{blue}Given the delete dialog with a reason, when the admin chooses Delete face data, then the deletion is started for this tenant only and the screen shows the result."
+        ],
+        [
+          "TEN02-008-A3",
+          "AC-SEC-TEN-09-12",
+          "{blue}Given the delete dialog, when the admin tries to confirm without a reason, then the button does not send and the dialog asks for the reason; the server also refuses it."
+        ]
+      ],
+      "cls": "DeleteFaceDataDialog (ConfirmWithReason), useEmployees",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: B-02 and B-03 of EPIC-TEN-02 Appendix B (row after deletion; reason in FR-027.2)"
+      ],
+      "pictures": [
+        "TEN-09-delete"
+      ],
+      "uses": [
+        "C-TEN02-04"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-09-employee-list.html",
+          "states": [
+            "main (Delete face data dialog open)"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Reason for the deletion",
+          "text, required",
+          "typed by the admin, sent in C-TEN02-04"
+        ]
+      ],
+      "vals": [
+        [
+          "Reason",
+          "Required, 1 to 500 characters",
+          "The dialog asks for the reason"
+        ]
+      ],
+      "errors": [
+        [
+          "VALIDATION_FAILED",
+          "Reason missing",
+          "The dialog asks for the reason"
+        ],
+        [
+          "FORBIDDEN",
+          "Role changed",
+          "No-access message"
+        ]
+      ],
+      "join_note": "HF coverage: title, 'This cannot be undone' banner, the retention text, 'Reason for the deletion', the audit line, Cancel and Delete face data are covered here. Nothing is out of scope.",
+      "owasp": {
+        "AC-SEC-TEN-09-12": [
+          "A04",
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-009",
+      "name": "Viewer reads the employee list without any change action",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.2",
+        "FR-013.3",
+        "FR-013.4"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 step 2 (read only)",
+      "screens": [
+        "TEN-09 Employee List - Viewer (HF-TEN-09-employee-list.html, Viewer user)"
+      ],
+      "goal": "As a Viewer, I want to read the employee list and be told clearly that I cannot change anything, so that I do not look for actions that are not mine.",
+      "actor": "Viewer (20002)",
+      "trigger": "A Viewer opens Employees > Employee List.",
+      "flow": [
+        "The page loads the list as in US-TEN02-005.",
+        "The 'Read only' badge and the banner are shown.",
+        "No row action and no Add employees button is drawn.",
+        "Search and filters work as for the Tenant Admin."
+      ],
+      "alt": [
+        "The empty list for a Viewer shows 'No employees yet' without the Add employees button.",
+        "A refused change call (stale page, role changed): the refusal message is shown."
+      ],
+      "states": "Page: Tenant Admin view, Viewer view.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "Hiding is for comfort; the server refuses every change from a Viewer (`AC-SEC-TEN-09-02`).",
+        "The role comes from the session; the page never trusts a flag given in the address."
+      ],
+      "integ": [
+        "C-TEN02-01 [CONFIRMED-PARTIAL] list (read)."
+      ],
+      "ac": [
+        [
+          "TEN02-009-A1",
+          "AC-TEN-09-14",
+          "Given a user with the Viewer role, when they open Employee List, then they can read, search and filter, they see the banner 'You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).', and Add employees, Edit, Deactivate/Reactivate and Delete face data are not offered."
+        ],
+        [
+          "TEN02-009-A2",
+          "AC-SEC-TEN-09-02",
+          "Given a Viewer (20002), when a change is tried directly on the API (the buttons are hidden), then the screen shows the server's refusal and nothing changes on the page."
+        ]
+      ],
+      "cls": "EmployeeListPage (role-aware), EmployeeTable",
+      "size": "Low",
+      "pictures": [
+        "TEN-09"
+      ],
+      "uses": [
+        "C-TEN02-01"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-09-employee-list.html",
+          "states": [
+            "main (Viewer: 'Read only' badge and banner)"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Banner",
+          "text",
+          "role from the session"
+        ]
+      ],
+      "join_note": "HF coverage: the 'Read only' badge and the banner text are covered here; the list itself is in US-TEN02-005. The banner says the Viewer can 'export it', but the page draws no export button and FR-013 has no export requirement: export is out of scope for this epic and is listed in the report for the owner.",
+      "owasp": {
+        "AC-SEC-TEN-09-02": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-010",
+      "name": "Recognition skips a deactivated employee (hand-off to EPIC-API-02)",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-013.3"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 step 5 (outcome)",
+      "screens": [],
+      "goal": "As an Integrator developer, I want a deactivated employee never to be recognised, so that a leaver cannot pass a gate.",
+      "actor": "Integrator developer",
+      "trigger": "A terminal check names or matches a deactivated employee.",
+      "flow": [
+        "The Tenant Admin deactivates an employee (US-TEN02-003).",
+        "A terminal sends verify naming the employee, or identify in the group.",
+        "Recognition reads the employee state and does not return a match for this employee.",
+        "The Tenant Admin reactivates; the next check can match again."
+      ],
+      "alt": [
+        "Recognition cannot read the state: the check is refused, never allowed (fail closed).",
+        "The state changes during a check: the state read at the start of the check applies."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "employees.status (read by recognition)."
+      ],
+      "rules": [
+        "The state field of the employee is the only interface: `active` or `deactivated`.",
+        "The effect has to show at once; no long cache is allowed (suggested, as for groups)."
+      ],
+      "integ": [
+        "Recognition API (EPIC-API-02) [INTERNAL-TBD-Future]: must skip deactivated employees; assumed interface the employee state field."
+      ],
+      "ac": [
+        [
+          "TEN02-010-A1",
+          "AC-TEN-09-10",
+          "{blue}Given an employee is deactivated, when a verify or identify check names or matches that employee, then the employee is not recognised (checked in EPIC-API-02; the state is set here)."
+        ]
+      ],
+      "cls": "Integration test between employees and recognition_api (read of employee state)",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-API-02 LLD (assumed interface: the employee state field read by verify and identify; resolution trigger: EPIC-API-02 LLD; does not block this epic)"
+      ],
+      "algo": [
+        "Prepare an active and a deactivated employee in one tenant.",
+        "Send verify and identify checks naming or matching each.",
+        "Expect a match only for the active one and no recognition for the deactivated one.",
+        "Reactivate and repeat; expect a match again."
+      ],
+      "sec_none": "Behaviour of a stored state; the access rules are tested in US-TEN02-012."
+    },
+    {
+      "id": "US-TEN02-011",
+      "name": "Face-data deletion hand-off with EPIC-API-07 and the audit log",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.4"
+      ],
+      "workflow": "W9",
+      "wf_steps": "W9 steps 3, 4, 5, 6",
+      "screens": [],
+      "goal": "As a Security reviewer, I want the deletion started here to reach the deletion rules of EPIC-API-07 and the audit log, so that the right to delete is real and provable.",
+      "actor": "Security reviewer",
+      "trigger": "A test run of the delete journey.",
+      "flow": [
+        "The Tenant Admin deletes face data with a reason (US-TEN02-008, US-TEN02-004).",
+        "EPIC-API-07 removes the face record and writes its deletion record.",
+        "A terminal check for the employee finds no face data.",
+        "The audit log shows the entry written here."
+      ],
+      "alt": [
+        "EPIC-API-07 is not ready: the call is refused with a clear message and no audit entry says it was done.",
+        "A different tenant's employee ID: refused, nothing deleted."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "face_templates, audit_log, employees."
+      ],
+      "rules": [
+        "The audit entry holds ID and reason, no name, no face data (B-08, suggested).",
+        "Earlier check records stay 3 months with the ID only (T-D6)."
+      ],
+      "integ": [
+        "EPIC-API-07 deletion (FR-027) [INTERNAL-CONFIRMED].",
+        "Audit log viewer EPIC-TEN-07 [INTERNAL-TBD-Future]: shows the entries written here; assumed interface audit_log rows with action codes."
+      ],
+      "ac": [
+        [
+          "TEN02-011-A1",
+          "AC-TEN-09-12",
+          "{blue}Given the delete call of this epic, when it runs end to end, then the deletion of FR-027 is started for this tenant only, the employee can no longer be recognised and earlier check records show the ID only."
+        ],
+        [
+          "TEN02-011-A2",
+          "AC-SEC-TEN-09-11",
+          "Given a face-data deletion with a reason, when it ends (done or refused), then the audit log shows an entry with who, what, when, result and the reason, without the face data."
+        ]
+      ],
+      "cls": "Integration test across employees, privacy and audit",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-TEN-07 LLD (audit log rows with action codes) and EPIC-API-07 LLD (deletion service)"
+      ],
+      "algo": [
+        "Create an employee with a face record in tenant A.",
+        "Delete face data as Tenant Admin of tenant A with a reason.",
+        "Read the deletion record and the audit entry.",
+        "Run a check for the employee and expect no recognition.",
+        "Repeat as tenant B for the same ID and expect a refusal."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-09-11": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN02-012",
+      "name": "Test pack: role rules and tenant separation of the employee list",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-013.1",
+        "FR-013.2",
+        "FR-013.3",
+        "FR-013.4"
+      ],
+      "workflow": "W15",
+      "wf_steps": "W15 (all steps, access checks)",
+      "screens": [],
+      "goal": "As a Security reviewer, I want one test pack that tries every role and tenant combination on the employee calls, so that access rules are proved together.",
+      "actor": "Security reviewer",
+      "trigger": "The pack runs in the security suite before release.",
+      "flow": [
+        "Prepare tenants A and B, a Tenant Admin, a Viewer and a platform user.",
+        "Call each of the four contracts as each role with own and foreign identifiers.",
+        "Compare the answers with the expected refusals.",
+        "Check the security log for each refusal."
+      ],
+      "alt": [
+        "A role is missing in the test data: the pack fails and says which."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "No database access of its own."
+      ],
+      "rules": [
+        "No build hours; the effort sits in the Testing line."
+      ],
+      "integ": [
+        "Contracts C-TEN02-01 to C-TEN02-04 [CONFIRMED-PARTIAL]; role guard of EPIC-SEC-01."
+      ],
+      "ac": [
+        [
+          "TEN02-012-A1",
+          "AC-TEN-09-14",
+          "Given a Viewer, when every change call is sent directly to the API, then each is refused and the page offers no change action."
+        ],
+        [
+          "TEN02-012-A2",
+          "AC-SEC-TEN-09-01",
+          "Given a user of tenant A, when list, edit, deactivate and delete are called with identifiers of tenant B, then nothing of tenant B is returned or changed."
+        ],
+        [
+          "TEN02-012-A3",
+          "AC-SEC-TEN-09-02",
+          "Given a Viewer, when edit, deactivate, reactivate and delete are called directly, then each is refused and a security-log entry is written."
+        ],
+        [
+          "TEN02-012-A4",
+          "AC-SEC-TEN-09-03",
+          "Given a call with no valid sign-in, when any employee call is sent, then each is refused and returns no employee data."
+        ],
+        [
+          "TEN02-012-A5",
+          "AC-SEC-TEN-09-13",
+          "{blue}Given a platform user, when the tenant employee list is called, then it is refused."
+        ]
+      ],
+      "cls": "Test pack (pytest API and Playwright)",
+      "algo": [
+        "Build the role and tenant matrix.",
+        "Run every contract for every row.",
+        "Assert the refusal and the security-log entry."
+      ],
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-TEN-09-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-09-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-09-13": [
+          "A01"
+        ]
+      }
+    }
+  ]
+}

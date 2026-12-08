@@ -1,0 +1,425 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex C — Data model detail (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#c1-relationships">C.1 Relationships</a></li>
+<li><a href="#c2-keys-uniqueness-and-indexes">C.2 Keys, uniqueness and indexes</a></li>
+<li><a href="#c3-tenant-isolation-in-the-database">C.3 Tenant isolation in the database</a></li>
+<li><a href="#c4-vector-storage-and-search">C.4 Vector storage and search</a></li>
+<li><a href="#c5-time-based-tables-and-retention">C.5 Time-based tables and retention</a></li>
+<li><a href="#c6-writes-in-one-transaction">C.6 Writes in one transaction</a></li>
+<li><a href="#c7-first-migrations">C.7 First migrations</a></li>
+<li><a href="#c8-data-classes">C.8 Data classes</a></li>
+<li><a href="#c9-open-items">C.9 Open items</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-c-data-model-detail-fdapi">Annex C — Data model detail (FDAPI)</h1>
+<p><strong>Version:</strong> v0.2 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft, belongs to HLD v0.5 (sections 12.5, 14 and 19, Appendix A). v0.2 adds the dashboard tables.</p>
+<p><strong>Purpose.</strong> HLD Appendix A lists the tables and columns. This annex adds what a developer needs next: how the tables relate, the keys and indexes, how tenant isolation is enforced in the database, how the vector search is set up, how data is removed, and the first migrations. It is design level; the migrations fix the final names and types.</p>
+<h2 id="c1-relationships">C.1 Relationships</h2>
+<pre><code class="language-text">tenants 1──1 tenant_limits
+        1──* tenant_features
+        1──* admin_users 1──* mfa_factors
+                         1──* admin_sessions
+        1──* sites 1──* groups
+        1──1 site_policies (per site)
+        1──* api_keys
+        1──* employees 1──* face_templates      (one current template per employee)
+                       1──* consent_records
+        1──* verification_logs                  (refers to key_prefix, group, matched employee id by value)
+        1──* admin_audit_log
+        1──* usage_daily, usage_monthly
+        1──* check_rollups                      (hourly counts for the dashboard)
+        1──* evaluation_runs 1──* evaluation_results, evaluation_points
+        1──* enrolment_jobs
+        1──* deletion_records
+</code></pre>
+<p>Logs refer to people and keys by value (the customer's employee id and the key prefix), not by foreign key, so that deleting an employee or revoking a key never rewrites history.</p>
+<h2 id="c2-keys-uniqueness-and-indexes">C.2 Keys, uniqueness and indexes</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Primary key</th>
+<th>Unique</th>
+<th>Other indexes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tenants</td>
+<td><code>tenant_id</code></td>
+<td><code>name</code></td>
+<td>status</td>
+<td>stable string id</td>
+</tr>
+<tr>
+<td>tenant_limits</td>
+<td><code>tenant_id</code></td>
+<td>-</td>
+<td>-</td>
+<td>one row per tenant</td>
+</tr>
+<tr>
+<td>admin_users</td>
+<td><code>user_id</code></td>
+<td><code>username</code>; <code>(tenant_id, email)</code></td>
+<td><code>(tenant_id, role)</code></td>
+<td>platform users have <code>tenant_id</code> null</td>
+</tr>
+<tr>
+<td>admin_sessions</td>
+<td><code>session_id</code></td>
+<td>-</td>
+<td><code>user_id</code>; <code>expires_at</code></td>
+<td>purged after expiry</td>
+</tr>
+<tr>
+<td>sites</td>
+<td><code>site_id</code></td>
+<td><code>(tenant_id, name)</code></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>groups</td>
+<td><code>(tenant_id, group_id)</code></td>
+<td>-</td>
+<td><code>site_id</code></td>
+<td><code>default</code> group exists for every tenant</td>
+</tr>
+<tr>
+<td>site_policies</td>
+<td><code>site_id</code></td>
+<td>-</td>
+<td>-</td>
+<td>defaults copied from platform values on site creation</td>
+</tr>
+<tr>
+<td>api_keys</td>
+<td><code>id</code></td>
+<td><code>key_id</code>; <code>key_hash</code></td>
+<td><code>(tenant_id, is_active)</code></td>
+<td>hash lookup on every call, cached</td>
+</tr>
+<tr>
+<td>employees</td>
+<td><code>id</code></td>
+<td><code>(tenant_id, group_id, external_user_id)</code></td>
+<td><code>(tenant_id, status)</code></td>
+<td>the customer's id is the business key</td>
+</tr>
+<tr>
+<td>face_templates</td>
+<td><code>id</code></td>
+<td>one <code>is_current</code> per employee (partial unique index)</td>
+<td><code>(tenant_id, group_id)</code>; HNSW on <code>embedding</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>verification_logs</td>
+<td><code>(id, created_at)</code></td>
+<td>-</td>
+<td><code>(tenant_id, created_at desc)</code>; <code>(tenant_id, outcome, created_at)</code></td>
+<td>partitioned by month</td>
+</tr>
+<tr>
+<td>admin_audit_log</td>
+<td><code>id</code></td>
+<td>-</td>
+<td><code>(tenant_id, created_at desc)</code>; <code>(actor_user_id, created_at)</code></td>
+<td>append-only</td>
+</tr>
+<tr>
+<td>usage_daily</td>
+<td><code>(tenant_id, day)</code></td>
+<td>-</td>
+<td>-</td>
+<td>rebuilt from logs if lost</td>
+</tr>
+<tr>
+<td>usage_monthly</td>
+<td><code>(tenant_id, month)</code></td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>check_rollups</td>
+<td><code>(tenant_id, hour, group_id, endpoint, outcome, reason_code, liveness_tier)</code></td>
+<td>-</td>
+<td><code>(tenant_id, hour desc)</code></td>
+<td>written by a scheduler job each minute (upsert); rebuilt from <code>verification_logs</code> if lost; kept as long as the check log</td>
+</tr>
+<tr>
+<td>evaluation_runs</td>
+<td><code>run_id</code></td>
+<td>-</td>
+<td><code>(tenant_id, started_at desc)</code></td>
+<td>one row per accuracy, speed or load run; tenant is the one whose pictures were used</td>
+</tr>
+<tr>
+<td>evaluation_results</td>
+<td><code>(run_id, metric)</code></td>
+<td>-</td>
+<td>-</td>
+<td>value, target, status (met, close to the limit, not met) for FAR, FRR, APCER, BPCER, latency, p95, throughput, server errors</td>
+</tr>
+<tr>
+<td>evaluation_points</td>
+<td><code>(run_id, curve, x)</code></td>
+<td>-</td>
+<td>-</td>
+<td>points of the FAR and FRR curve (by match threshold) and the APCER and BPCER curve (by live-person score)</td>
+</tr>
+<tr>
+<td>enrolment_jobs</td>
+<td><code>job_id</code></td>
+<td>-</td>
+<td><code>(tenant_id, status)</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>consent_records</td>
+<td><code>id</code></td>
+<td>-</td>
+<td><code>(tenant_id, employee_id)</code></td>
+<td>Phase 3</td>
+</tr>
+<tr>
+<td>deletion_records</td>
+<td><code>id</code></td>
+<td>-</td>
+<td><code>(tenant_id, completed_at)</code></td>
+<td>kept after the data is gone</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c3-tenant-isolation-in-the-database">C.3 Tenant isolation in the database</h2>
+<p>Every table except <code>tenants</code> has <code>tenant_id</code>. Row-level security is on for all of them.</p>
+<pre><code class="language-sql">-- the application sets the tenant once per transaction
+SELECT set_config('app.tenant_id', :tenant, true);
+
+ALTER TABLE employees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE employees FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON employees
+  USING (tenant_id = current_setting('app.tenant_id', true));
+</code></pre>
+<ul>
+<li>The application connects with a role that does <strong>not</strong> own the tables and has no <code>BYPASSRLS</code>; only the migration role owns them.</li>
+<li>A platform administrator uses a separate, audited role for cross-tenant reads (the tenant list, usage); it never reads templates.</li>
+<li>The repository adds <code>WHERE tenant_id = :tenant</code> as well; row-level security is the second lock, not the first.</li>
+<li>A test creates two tenants and proves that every table returns nothing across tenants, for every role.</li>
+</ul>
+<h2 id="c4-vector-storage-and-search">C.4 Vector storage and search</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Setting</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Column</td>
+<td><code>embedding vector(512)</code></td>
+<td>one size per model version; a model with a new size gets a new table or column</td>
+</tr>
+<tr>
+<td>Distance</td>
+<td>cosine (<code>vector_cosine_ops</code>); vectors L2-normalised before storing</td>
+<td>matches the match threshold</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>HNSW, <code>m = 16</code>, <code>ef_construction = 64</code></td>
+<td>good recall at the scale of 10,000 to 1,000,000 templates</td>
+</tr>
+<tr>
+<td>Query</td>
+<td><code>SET LOCAL hnsw.ef_search = 40</code>; <code>SET LOCAL hnsw.iterative_scan = relaxed_order</code></td>
+<td>keeps recall when a tenant and group filter removes most candidates</td>
+</tr>
+<tr>
+<td>Small groups</td>
+<td>below about 5,000 templates in the group the planner may scan exactly using <code>(tenant_id, group_id)</code></td>
+<td>exact and fast</td>
+</tr>
+<tr>
+<td>1:N query</td>
+<td><code>SELECT employee_id, 1 - (embedding &lt;=&gt; :q) AS similarity FROM face_templates WHERE tenant_id = :t AND group_id = :g AND is_current ORDER BY embedding &lt;=&gt; :q LIMIT :k</code></td>
+<td>the threshold is applied after the search</td>
+</tr>
+<tr>
+<td>Check</td>
+<td>a recall test against an exact scan at 10,000, 100,000 and 1,000,000 templates, with filters</td>
+<td>pass: recall at or above 99% at the chosen settings</td>
+</tr>
+<tr>
+<td>Model change</td>
+<td>new <code>embed_model_version</code> rows are added; both versions can be searched during a migration; the old version is deleted when the move is done</td>
+<td>no in-place edit</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c5-time-based-tables-and-retention">C.5 Time-based tables and retention</h2>
+<ul>
+<li><code>verification_logs</code> and <code>usage_daily</code> are partitioned by month. The retention job drops whole partitions older than 3 months (cloud) or the agreed on-premise period, which is fast and leaves no bloat.</li>
+<li><code>admin_audit_log</code> is kept 12 months and <code>usage_monthly</code> 24 months (suggested; to be confirmed, HLD G.5-07).</li>
+<li><code>admin_sessions</code> rows are deleted when they expire.</li>
+<li>Deleting an employee removes their <code>employees</code>, <code>face_templates</code> and <code>consent_records</code> rows in one transaction and writes a <code>deletion_records</code> row; log rows keep the employee id by value until their own retention ends, unless the customer asks for erasure of those too (a flag on the deletion request).</li>
+</ul>
+<h2 id="c6-writes-in-one-transaction">C.6 Writes in one transaction</h2>
+<p>A check writes its <code>verification_logs</code> row and its <code>usage_daily</code> increment in the same transaction as any template change, so counts and records cannot disagree. If the database is unavailable the request fails with 503; nothing is half-written.</p>
+<h2 id="c7-first-migrations">C.7 First migrations</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Migration</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0001</td>
+<td>base</td>
+<td>extensions (<code>vector</code>), roles, <code>tenants</code>, <code>tenant_limits</code>, <code>tenant_features</code></td>
+</tr>
+<tr>
+<td>0002</td>
+<td>identity</td>
+<td><code>admin_users</code>, <code>mfa_factors</code>, <code>admin_sessions</code></td>
+</tr>
+<tr>
+<td>0003</td>
+<td>workspace</td>
+<td><code>sites</code>, <code>groups</code>, <code>site_policies</code>, <code>api_keys</code></td>
+</tr>
+<tr>
+<td>0004</td>
+<td>biometrics</td>
+<td><code>employees</code>, <code>face_templates</code>, HNSW index, <code>enrolment_jobs</code></td>
+</tr>
+<tr>
+<td>0005</td>
+<td>operations</td>
+<td><code>verification_logs</code> (partitioned), <code>admin_audit_log</code>, usage tables, <code>check_rollups</code></td>
+</tr>
+<tr>
+<td>0006</td>
+<td>security</td>
+<td>row-level security policies on all tenant tables, grants</td>
+</tr>
+<tr>
+<td>0007</td>
+<td>evaluation</td>
+<td><code>evaluation_runs</code>, <code>evaluation_results</code>, <code>evaluation_points</code> (row-level security as the other tenant tables)</td>
+</tr>
+<tr>
+<td>0008</td>
+<td>seed</td>
+<td>reason codes, roles, default policy values, sandbox tenant</td>
+</tr>
+<tr>
+<td>later</td>
+<td>privacy</td>
+<td><code>consent_records</code>, <code>deletion_records</code> (Phase 3)</td>
+</tr>
+</tbody>
+</table>
+<p>Rules: forward-only; additive for one release so a rollback works; run before the new version starts; tested on an empty database and on a copy of the previous version; no table is created or altered by application start-up.</p>
+<h2 id="c8-data-classes">C.8 Data classes</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Examples</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biometric</td>
+<td><code>face_templates.embedding</code>, quality figures</td>
+<td>encryption at rest, row-level security, least privilege, audit of access, no copy in logs</td>
+</tr>
+<tr>
+<td>Personal</td>
+<td>employee id and name, administrator name and e-mail</td>
+<td>encryption at rest, tenant isolation, deletion on request</td>
+</tr>
+<tr>
+<td>Credential</td>
+<td>password hashes, MFA secrets, key hashes</td>
+<td>hashed or encrypted, never logged, never returned</td>
+</tr>
+<tr>
+<td>Operational</td>
+<td>logs without biometric data, usage, metrics</td>
+<td>tenant isolation, retention</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>reason codes, defaults</td>
+<td>none special</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c9-open-items">C.9 Open items</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Decision owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Keep source photos for re-embedding, or templates only (HLD G.1-04)</td>
+<td>ABC and Deepmindz</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Protection of the vector column beyond disk encryption (HLD G.1-03)</td>
+<td>ABC security and Deepmindz</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Whether deletion also erases log rows by value (C.5)</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>4</td>
+<td>On-premise log retention (OI-004)</td>
+<td>ABC</td>
+</tr>
+</tbody>
+</table></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

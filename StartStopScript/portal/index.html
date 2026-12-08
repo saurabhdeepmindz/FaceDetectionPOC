@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceDetectAPI demo</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f5f7fa;color:#1c2733}
+main{max-width:920px;margin:0 auto;padding:32px 20px}
+h1{margin:0 0 4px;font-size:28px}h2{margin-top:32px;font-size:18px}
+.sub{color:#5b6b7b;margin:0 0 20px}
+.notice{background:#fff7e0;border:1px solid #e6c35c;border-radius:8px;padding:12px 16px;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #d9e0e7;border-radius:10px;padding:16px}
+.card a.go{display:inline-block;margin-top:8px;background:#1f5fbf;color:#fff;text-decoration:none;padding:8px 14px;border-radius:6px}
+.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:#44546a;font-size:14px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}th,td{border:1px solid #d9e0e7;padding:6px 10px;text-align:left}th{background:#eaf0f6}
+pre{background:#101820;color:#d7e3ee;padding:12px;border-radius:8px;overflow:auto;font-size:13px}
+code{background:#eaf0f6;padding:1px 5px;border-radius:4px}
+</style></head><body><main>
+<h1>FaceDetectAPI &ndash; demo</h1>
+<p class="sub">Recognition API on stand-ins, Swagger, and the admin console designs.</p>
+<div class="notice"><strong>Please read before showing.</strong> This is a test setup. Faces are kept in memory only and are lost when the demo is stopped. The face model is a stand-in:
+the <em>same picture file</em> gives the same face, a different photo of the same person does not match. The quality gate and the live-person check always pass.
+The admin console is shown as clickable <em>designs</em>; the working admin application is not built yet.</div>
+<div class="cards">
+<div class="card"><h3>Swagger (live API)</h3><p>Try every call of the recognition API. Press <b>Authorize</b> and enter a demo key below.</p><a class="go" href="http://localhost:8000/docs" target="_blank">Open Swagger</a></div>
+<div class="card"><h3>API documentation (offline)</h3><p>The Swagger page of both APIs (recognition and admin) with every error shape.</p><a class="go" href="/openapi/" target="_blank">Open API docs</a></div>
+<div class="card"><h3>Admin console designs</h3><p>High-fidelity screens: sign-in, platform super admin, tenant admin.</p><a class="go" href="/admin/" target="_blank">Open designs</a></div>
+</div>
+<h2>Demo keys (header <code>X-API-Key</code>)</h2>
+<table><tr><th>Key</th><th>Meaning</th></tr>
+<tr><td><code>key-a</code></td><td>Tenant A (like the customer); enrol, verify and identify</td></tr>
+<tr><td><code>key-b</code></td><td>Tenant B; used to show that tenants never see each other</td></tr>
+<tr><td><code>sk_test_key</code></td><td>Sandbox key; calls are marked as test calls</td></tr></table>
+<h2>A first try (PowerShell or any terminal)</h2>
+<p>A picture is sent as base64 text. For this demo the text <code>ZmFjZS0x</code> is &ldquo;face-1&rdquo;: the same text is the same person.</p>
+<pre>curl -X POST http://localhost:8000/v1/faces/enroll -H "X-API-Key: key-a" -H "Content-Type: application/json" ^
+  -d "{\"external_user_id\":\"E-1\",\"full_name\":\"Asha Rao\",\"group_id\":\"site-1\",\"frames\":[\"ZmFjZS0x\",\"ZmFjZS0xLTI=\"]}"
+
+curl -X POST http://localhost:8000/v1/faces/identify -H "X-API-Key: key-a" -H "Content-Type: application/json" ^
+  -d "{\"group_id\":\"site-1\",\"frames\":[\"ZmFjZS0x\",\"ZmFjZS0xLTI=\"]}"</pre>
+<p>Try: the same call with <code>key-b</code> (no match: another tenant), a different text (no match), 700 calls in a minute (429 with the limit headers).</p>
+</main></body></html>

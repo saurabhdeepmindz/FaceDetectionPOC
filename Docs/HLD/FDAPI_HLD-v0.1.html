@@ -1,0 +1,1837 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceDetectAPI (FDAPI) - High-Level Design (HLD) 0.1 - Draft</title><style>
+:root{--navy:#1B3A5C;--blue:#1565C0;--grey:#555555;--mid:#2E6DA4;--rule:#d9dee5;--band:#F5F7FA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.35;color:#000;background:#fff}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1.5px solid var(--navy);padding:8px 24px;display:flex;justify-content:space-between;font-size:9pt;color:var(--navy)}
+.wrap{display:flex;gap:32px;max-width:1280px;margin:0 auto;padding:0 24px}
+nav.toc{position:sticky;top:40px;align-self:flex-start;width:300px;max-height:calc(100vh - 56px);overflow:auto;padding:16px 0;font-size:9.5pt;flex:none}
+nav.toc a{display:block;color:var(--navy);text-decoration:none;padding:3px 0}
+nav.toc a.l2{padding-left:16px;font-size:9pt}
+nav.toc a:hover{text-decoration:underline}
+main{flex:1;min-width:0;padding:24px 0 80px;max-width:860px}
+.cover{padding:40px 0 24px;border-bottom:1px solid var(--rule);margin-bottom:24px}
+.cover .t{font-size:28pt;font-weight:bold;color:var(--navy);margin:0 0 2px}
+.cover .s{font-size:20pt;color:var(--mid);margin:0 0 6px}
+.cover .u{font-size:13pt;color:var(--grey);margin:0 0 24px}
+.cover .m{margin:3px 0;color:var(--navy);font-size:11pt}
+.cover .m b{color:var(--grey)}
+.conv h3{font-size:10pt;color:var(--navy);margin:18px 0 4px}
+h1{font-size:16pt;color:var(--navy);margin:48px 0 11px;padding-top:24px;border-top:1px solid var(--rule)}
+h2{font-size:13pt;color:var(--navy);margin:20px 0 7px}
+h3{font-size:11pt;color:var(--navy);margin:14px 0 6px}
+h4{font-size:10pt;color:var(--navy);margin:12px 0 4px}
+p{margin:8px 0}
+p.note,.sug{color:var(--blue);font-style:italic}
+p.na{color:var(--grey);font-style:italic}
+ul,ol{margin:4px 0 8px 20px;padding:0}
+li{margin:3px 0}
+code{font-family:Consolas,Menlo,monospace;font-size:9pt;background:var(--band);padding:0 3px;border-radius:3px}
+pre{font-family:Consolas,Menlo,monospace;font-size:8.5pt;line-height:1.3;background:var(--band);border:1px solid var(--rule);padding:10px 12px;overflow:auto}
+figure{margin:14px 0;text-align:center}
+figure img{max-width:100%;height:auto}
+figcaption{color:var(--grey);font-style:italic;font-size:9pt;margin-top:4px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:9pt}
+th{background:var(--navy);color:#fff;font-weight:bold;text-align:left;padding:4px 6px;border:1px solid #000}
+td{padding:4px 6px;border:1px solid #000;vertical-align:top}
+td.sug{color:var(--blue);font-style:italic}
+a{color:var(--blue)}
+.foot{color:var(--grey);font-size:9pt;border-top:1px solid var(--rule);margin-top:40px;padding-top:8px}
+@media (max-width:900px){nav.toc{display:none}.wrap{padding:0 16px}}
+@media print{@page{size:A4;margin:22mm 16mm 18mm 16mm}.bar,nav.toc{display:none}.wrap{display:block;padding:0}main{max-width:none}
+ h1{page-break-before:always;border:0;margin-top:0;padding-top:0}figure,table,tr,pre{page-break-inside:avoid}thead{display:table-header-group}}
+
+.hb-card{font-family:Inter,Segoe UI,Arial,sans-serif;color:#141413;background:#fff;border:1px solid #E5E2DD;border-radius:10px;padding:14px;width:760px;box-sizing:border-box}
+.hb-card *{box-sizing:border-box}
+.hb-title{font-size:15px;font-weight:600;margin:0 0 8px}
+.hb-intro{font-size:11.5px;color:#3D3D3A;margin:0 0 10px;line-height:1.4}
+.hb-band{margin:0 0 4px}
+.hb-band.outer{border:1px solid #888780;border-radius:12px;padding:10px 12px 12px}
+.hb-band.dashed{border:1px dashed #888780;border-radius:12px;padding:10px 12px 12px}
+.hb-band.shade{background:#F8FAFC;border:1px solid #E5E2DD;border-radius:8px;padding:10px}
+.hb-band-title{font-size:12.5px;font-weight:600;margin:0 0 7px}
+.hb-band-title span{font-weight:400;color:#3D3D3A;font-size:11px}
+.hb-grid{display:grid;gap:7px}
+.hb-tile{position:relative;border:1px solid;border-radius:6px;padding:7px 9px;text-align:center}
+.hb-tile.wide{grid-column:1/-1}
+.hb-name{font-size:12.5px;font-weight:500;line-height:1.25}
+.hb-sub{font-size:10.5px;line-height:1.25;margin-top:2px}
+.hb-tile.ico{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border-color:#E5E2DD;color:#141413}
+.hb-tile.ico img{width:30px;height:30px;flex:none;border-radius:4px}
+.hb-tile.ico .hb-sub{color:#6B6963}
+.hb-badge{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;font-size:9.5px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center}
+.hb-chips{font-size:11px;margin:7px 0 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.hb-chip{border:1px solid;border-radius:999px;padding:1px 9px}
+.hb-conn{width:0;height:14px;margin:3px auto;border-left:1px dashed #888780}
+.hb-group{border:1px solid #888780;border-radius:12px;padding:10px 12px 8px;margin:0 0 4px}
+.hb-group-title{font-size:13px;font-weight:600;margin:0 0 8px}
+.hb-group-title span{font-weight:400;color:#3D3D3A;font-size:11px}
+.hb-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#3D3D3A;border-top:1px solid #E5E2DD;margin-top:10px;padding-top:8px}
+.hb-legend i{display:inline-flex;width:16px;height:16px;border-radius:50%;color:#fff;font-style:normal;font-size:9.5px;font-weight:600;align-items:center;justify-content:center;margin-right:5px}
+.hb-caption{font-size:11px;color:#6B6963;margin:8px 0 0}
+.hb-card svg text{font-family:Inter,Segoe UI,Arial,sans-serif}
+.bandwrap{overflow-x:auto;margin:14px 0 4px}.bandcap{color:var(--grey);font-style:italic;font-size:9pt;text-align:center;margin:4px 0 14px}</style></head><body>
+<div class="bar"><b>FDAPI - Face recognition platform</b><span>High-Level Design (HLD)</span></div><div class="wrap"><nav class="toc">
+<a class="l1" href="#s-1-document-control">1. Document Control</a>
+<a class="l2" href="#s-1-1-version-history">1.1 Version history</a>
+<a class="l2" href="#s-1-2-inputs-used">1.2 Inputs used</a>
+<a class="l2" href="#s-1-3-inputs-and-defaults-applied">1.3 Inputs and defaults applied</a>
+<a class="l2" href="#s-1-4-references">1.4 References</a>
+<a class="l2" href="#s-1-5-how-to-read-this-document">1.5 How to read this document</a>
+<a class="l1" href="#s-2-executive-summary">2. Executive Summary</a>
+<a class="l1" href="#s-3-50-000-ft-system-view">3. 50,000-ft System View</a>
+<a class="l2" href="#s-3-1-the-six-layers">3.1 The six layers</a>
+<a class="l1" href="#s-4-layered-technical-view">4. Layered Technical View</a>
+<a class="l1" href="#s-5-detailed-component-view">5. Detailed Component View</a>
+<a class="l2" href="#s-5-1-reading-the-detailed-view">5.1 Reading the detailed view</a>
+<a class="l2" href="#s-5-2-how-modules-show-up-in-this-view">5.2 How modules show up in this view</a>
+<a class="l2" href="#s-5-3-services-list">5.3 Services list</a>
+<a class="l2" href="#s-5-4-module-to-service-matrix">5.4 Module-to-service matrix</a>
+<a class="l2" href="#s-5-5-api-groups-and-conventions">5.5 API groups and conventions</a>
+<a class="l2" href="#s-5-6-main-request-flows">5.6 Main request flows</a>
+<a class="l1" href="#s-6-architecture-style-patterns-view">6. Architecture Style &amp; Patterns View</a>
+<a class="l2" href="#s-6-1-what-this-view-tells-you-that-the-others-do-not">6.1 What this view tells you that the others do not</a>
+<a class="l2" href="#s-6-2-design-patterns-visible-in-this-view">6.2 Design patterns visible in this view</a>
+<a class="l2" href="#s-6-3-the-3-tier-module-pattern">6.3 The 3-Tier Module Pattern</a>
+<a class="l1" href="#s-7-deployment-view">7. Deployment View</a>
+<a class="l2" href="#s-7-1-service-mapping-hld-layer-to-cloud-service">7.1 Service mapping (HLD layer to cloud service)</a>
+<a class="l2" href="#s-7-2-serverless-choices">7.2 Serverless choices</a>
+<a class="l2" href="#s-7-3-deliberately-not-in-this-view">7.3 Deliberately not in this view</a>
+<a class="l2" href="#s-7-4-how-this-view-evolves">7.4 How this view evolves</a>
+<a class="l2" href="#s-7-5-flow-diagrams">7.5 Flow diagrams</a>
+<a class="l2" href="#s-7-6-hosting-options">7.6 Hosting options</a>
+<a class="l2" href="#s-7-7-environments">7.7 Environments</a>
+<a class="l2" href="#s-7-8-connectivity-to-client-and-external-systems">7.8 Connectivity to client and external systems</a>
+<a class="l2" href="#s-7-9-ci-cd-and-release-flow">7.9 CI/CD and release flow</a>
+<a class="l2" href="#s-7-10-backup-restore-and-monitoring">7.10 Backup, restore and monitoring</a>
+<a class="l2" href="#s-7-11-indicative-sizing">7.11 Indicative sizing</a>
+<a class="l1" href="#s-8-architecture-style-decision">8. Architecture Style Decision</a>
+<a class="l1" href="#s-9-technology-stack">9. Technology Stack</a>
+<a class="l2" href="#s-9-1-supporting-libraries">9.1 Supporting libraries</a>
+<a class="l2" href="#s-9-2-differences-from-the-contract-stack">9.2 Differences from the contract stack</a>
+<a class="l1" href="#s-10-design-patterns-catalogue">10. Design Patterns Catalogue</a>
+<a class="l1" href="#s-11-auth-security-design">11. Auth &amp; Security Design</a>
+<a class="l1" href="#s-12-ai-layer-architecture">12. AI Layer Architecture</a>
+<a class="l1" href="#s-13-integration-architecture">13. Integration Architecture</a>
+<a class="l2" href="#s-13-1-integration-principles">13.1 Integration principles</a>
+<a class="l2" href="#s-13-2-integration-point-catalogue">13.2 Integration point catalogue</a>
+<a class="l2" href="#s-13-3-interface-designs">13.3 Interface designs</a>
+<a class="l2" href="#s-13-4-error-handling-and-recovery">13.4 Error handling and recovery</a>
+<a class="l2" href="#s-13-5-monitoring-and-reconciliation">13.5 Monitoring and reconciliation</a>
+<a class="l2" href="#s-13-6-integration-security-and-responsibilities">13.6 Integration security and responsibilities</a>
+<a class="l1" href="#s-14-multi-tenancy-data-isolation">14. Multi-Tenancy &amp; Data Isolation</a>
+<a class="l1" href="#s-15-non-functional-requirements">15. Non-Functional Requirements</a>
+<a class="l2" href="#s-15-1-design-approach-per-target">15.1 Design approach per target</a>
+<a class="l2" href="#s-15-2-architectural-risks">15.2 Architectural risks</a>
+<a class="l1" href="#s-16-requirements-hld-coverage-checklist">16. Requirements -&gt; HLD Coverage Checklist</a>
+<a class="l1" href="#s-17-project-structure">17. Project Structure</a>
+<a class="l2" href="#s-17-1-backend-project-structure-python-fastapi">17.1 Backend project structure (Python, FastAPI)</a>
+<a class="l2" href="#s-17-2-per-module-structure-libs-employees-as-the-example">17.2 Per-module structure (libs/employees as the example)</a>
+<a class="l2" href="#s-17-3-frontend-project-structure-next-js">17.3 Frontend project structure (Next.js)</a>
+<a class="l2" href="#s-17-4-ai-agent-project-structure">17.4 AI agent project structure</a>
+<a class="l2" href="#s-17-5-naming-conventions-across-all-stacks">17.5 Naming conventions across all stacks</a>
+<a class="l1" href="#s-18-workflow-process-engine-design">18. Workflow &amp; Process Engine Design</a>
+<a class="l2" href="#s-18-1-engine-overview">18.1 Engine overview</a>
+<a class="l1" href="#s-19-data-architecture">19. Data Architecture</a>
+<a class="l2" href="#s-19-1-logical-data-model">19.1 Logical data model</a>
+<a class="l2" href="#s-19-2-tenancy-and-partition-keys-in-the-data">19.2 Tenancy and partition keys in the data</a>
+<a class="l2" href="#s-19-3-identifiers-and-numbering">19.3 Identifiers and numbering</a>
+<a class="l2" href="#s-19-4-documents-and-storage">19.4 Documents and storage</a>
+<a class="l2" href="#s-19-5-audit-trail-design">19.5 Audit trail design</a>
+<a class="l2" href="#s-19-6-reference-data-imports-and-mirrored-data">19.6 Reference data, imports and mirrored data</a>
+<a class="l2" href="#s-19-7-reporting-data">19.7 Reporting data</a>
+<a class="l2" href="#s-19-8-retention-archive-and-backup">19.8 Retention, archive and backup</a>
+<a class="l2" href="#s-19-9-migrations-and-seed-data">19.9 Migrations and seed data</a>
+<a class="l1" href="#s-gaps-assumptions">Gaps &amp; Assumptions</a>
+<a class="l2" href="#s-g-1-open-design-decisions">G.1 Open design decisions</a>
+<a class="l2" href="#s-g-2-assumptions">G.2 Assumptions</a>
+<a class="l2" href="#s-g-3-client-queries">G.3 Client queries</a>
+<a class="l2" href="#s-g-4-differences-from-existing-team-work">G.4 Differences from existing team work</a>
+<a class="l2" href="#s-g-5-confirmations-needed-from-the-client">G.5 Confirmations needed from the client</a>
+<a class="l1" href="#s-appendix-a-data-dictionary">Appendix A. Data dictionary</a>
+<a class="l2" href="#s-a-1-tenancy">A.1 Tenancy</a>
+<a class="l2" href="#s-a-2-identity">A.2 Identity</a>
+<a class="l2" href="#s-a-3-workspace-and-access">A.3 Workspace and access</a>
+<a class="l2" href="#s-a-4-biometrics">A.4 Biometrics</a>
+<a class="l2" href="#s-a-5-operations-metering-and-privacy">A.5 Operations, metering and privacy</a>
+<a class="l1" href="#s-appendix-b-estimation-drivers">Appendix B. Estimation drivers</a>
+<a class="l1" href="#s-appendix-c-client-questionnaire">Appendix C. Client questionnaire</a>
+<a class="l1" href="#s-appendix-d-linked-material">Appendix D. Linked material</a>
+</nav><main><div class="cover"><p class="t">FaceDetectAPI (FDAPI)</p><p class="s">High-Level Design (HLD)</p>
+<p class="u">Multi-tenant face recognition and live-person platform, cloud-hosted and on-premise</p>
+<p class="m"><b>Client:</b> ABC</p>
+<p class="m"><b>Prepared by:</b> Deepmindz Innovations Pvt. Ltd.</p>
+<p class="m"><b>System:</b> FDAPI</p>
+<p class="m"><b>Source:</b> FDAPI FRD v0.4 (modules M001 to M012, IA 01 and IA 02, workflows W1 to W20, wireframes WF-01 to WF-16); Project Structure v0.2; proof-of-concept service; Annexes A, B and E</p>
+<p class="m"><b>Version:</b> 0.1 - Draft</p>
+<p class="m"><b>Status:</b> For Review</p>
+<p class="m"><b>Date:</b> 04 Dec 2026</p>
+<p class="m"><b>Author:</b> Deepmindz presales</p>
+<div class="conv"><h3>Note on Colour Convention</h3>
+<p>Text in black is stated in the FRD, the proof of concept or by the product owner.</p>
+<p class="sug">is inferred by the author; is a skill default; both are listed in section 1 and in G.5 for confirmation.</p>
+</div>
+</div>
+<h1 id="s-1-document-control">1. Document Control</h1>
+<p><b>Title</b> FaceDetectAPI (FDAPI) - High-Level Design (HLD)</p>
+<p><b>Version</b> 0.1</p>
+<p><b>Status</b> Draft, for review</p>
+<p><b>Date</b> Fri, 4 Dec 2026</p>
+<p><b>Audience</b> Product owner, engineering, QA, DevOps, security, and the customer&#x27;s technical reviewers.</p>
+<p><b>Source PRD</b> FDAPI Feature Requirements (FRD) v0.4, 4 Dec 2026, with its workflows, Information Architectures and wireframes.</p>
+<p><b>Summary</b> This HLD describes how FDAPI, a multi-tenant service that recognises faces and checks that a person is live, is built and run: as one Python service split into deployable units, a Next.js administration console, PostgreSQL with vector search, and Redis. It covers a cloud-hosted option and an on-premise option from the same container images. With the FRD it is the basis for the effort estimate and a fixed-bid offer, and it becomes the baseline when the customer signs it off.</p>
+<h2 id="s-1-1-version-history">1.1 Version history</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr></thead><tbody>
+<tr><td>0.1</td><td>Fri, 4 Dec 2026</td><td>Deepmindz presales</td><td>First draft from FRD v0.4, the proof of concept, Project Structure v0.2 and Annexes A, B and E</td></tr>
+</tbody></table></div>
+<h2 id="s-1-2-inputs-used">1.2 Inputs used</h2>
+<div class="tw"><table><thead><tr><th>Input</th><th>Version</th><th>Used for</th></tr></thead><tbody>
+<tr><td>FDAPI FRD</td><td>v0.4</td><td>modules, features, requirement numbers, open issues, customer queries</td></tr>
+<tr><td>Workflows (W1 to W20) and IA workflow pages</td><td>FRD v0.4</td><td>main flows in 5.6 and 13</td></tr>
+<tr><td>Information Architectures IA 01 (Platform Super Admin) and IA 02 (Tenant Admin)</td><td>FRD v0.4</td><td>console areas, API groups</td></tr>
+<tr><td>Wireframes WF-01 to WF-16</td><td>FRD v0.4</td><td>console screens, API needs</td></tr>
+<tr><td>Proof-of-concept service (Python, ONNX, pgvector, Redis)</td><td>Dec 2026</td><td>recognition engine, data tables, measured speed (existing team work, used as given)</td></tr>
+<tr><td>Project Structure</td><td>v0.2</td><td>section 17 (used as given)</td></tr>
+<tr><td>Annex A (POC-to-product gaps), Annex B (models and licences), Annex E (validation plan)</td><td>v0.1</td><td>sections 9, 12, 15 and appendices</td></tr>
+<tr><td>Product-owner direction, 4 Dec 2026</td><td>-</td><td>planning volume 300,000 images a month; basic availability; hosting from Railway, Modal and AWS; customer sign-in and compliance details to come</td></tr>
+</tbody></table></div>
+<h2 id="s-1-3-inputs-and-defaults-applied">1.3 Inputs and defaults applied</h2>
+<div class="tw"><table><thead><tr><th>Slot</th><th>Value used</th><th>Source</th></tr></thead><tbody>
+<tr><td>Engagement</td><td>Discovery (no contract yet; HLD feeds the estimate)</td><td>User</td></tr>
+<tr><td>Stack</td><td>Python 3.12, FastAPI, ONNX Runtime, PostgreSQL 16 with pgvector, Redis 7, Alembic, Next.js admin console</td><td>User, proof of concept</td></tr>
+<tr><td>Cloud (Option A)</td><td>AWS, region ap-south-1 (Mumbai)</td><td>User (AWS access), FRD (data centre in India)</td></tr>
+<tr><td>Second option (Option B)</td><td>On-premise, one 8-core server reference</td><td>FRD FR-040</td></tr>
+<tr><td>Preview and burst compute</td><td>Railway for previews; Modal for burst benchmark runs</td><td>User (access); see 7.6.3</td></tr>
+<tr><td>CI/CD</td><td>Jenkins, alternative GitHub Actions</td><td class="sug"></td></tr>
+<tr><td>Structure</td><td>Project Structure v0.2</td><td>Existing work</td></tr>
+<tr><td>Style</td><td>Modular monolith, several deployable units</td><td>User</td></tr>
+<tr><td>AI layer</td><td>Yes: the face-recognition and live-person (ML) layer</td><td>User</td></tr>
+<tr><td>Tenancy</td><td>Multi-tenant, flat tenants</td><td>FRD, user</td></tr>
+<tr><td>Workflow engine</td><td>No</td><td>User</td></tr>
+<tr><td>Data model</td><td>Tables (Appendix A)</td><td>User</td></tr>
+<tr><td>Depth, labels, format</td><td>Full, internal, Markdown + Word + HTML</td><td>User</td></tr>
+<tr><td>Volume</td><td>300,000 images a month (see 15 and Annex E)</td><td>User</td></tr>
+<tr><td>Availability and recovery</td><td>Basic: 99.5% a month, RPO 15 minutes, RTO 4 hours</td><td class="sug">until the customer answers</td></tr>
+<tr><td>Sign-in and compliance</td><td>Local sign-in with second factor; DPDP-aware design</td><td>FRD; customer to confirm</td></tr>
+</tbody></table></div>
+<h2 id="s-1-4-references">1.4 References</h2>
+<div class="tw"><table><thead><tr><th>Document</th><th>Version</th><th>Where</th></tr></thead><tbody>
+<tr><td>FDAPI FRD</td><td>0.4</td><td>docs/FRD</td></tr>
+<tr><td>Project Structure</td><td>0.2</td><td>docs/ProjectStructure</td></tr>
+<tr><td>Annex A, B, E</td><td>0.1</td><td>docs/HLD/Annexes</td></tr>
+<tr><td>Queries for the customer</td><td>FRD v0.4</td><td>FRD downloads</td></tr>
+</tbody></table></div>
+<h2 id="s-1-5-how-to-read-this-document">1.5 How to read this document</h2>
+<p>Text with no marker comes from the FRD, the proof of concept or the product owner. `<span class="sug"><code> marks an inference by the author, </code></span><span class="sug"><code> a skill default; both appear in G.5 when they affect the customer&#x27;s cost, hosting or service levels. A section that does not apply is kept and starts with </code>Not applicable - <code>, </code>Deferred - <code> or </code>Not required - ` and a reason. Figures are named H01, H02 and so on.</span></p>
+<h1 id="s-2-executive-summary">2. Executive Summary</h1>
+<p><b>Overview</b> FDAPI lets a company&#x27;s gates, terminals and applications check who is in front of a camera and whether that person is real. It enrols employees, verifies one person (1:1) or finds one among many (1:N), refuses photos and screens, and tells an administrator what happened. Many customers share one service, each fully separated. The same product runs as a hosted service in India or on a customer&#x27;s own server.</p>
+<p><b>Architecture recommendation</b> A modular monolith written in Python, delivered as five deployable units (two APIs, a worker, a scheduler and a command-line tool) plus a Next.js console, all built from one code base in layers. This fits a small team, one domain of twelve modules and a clear peak load. At 300,000 images a month and a planning peak of 10 to 15 checks a second, one 8-core server carries the peak, so scaling is by adding identical instances, not by splitting services.</p>
+<p><b>Key decisions</b></p>
+<ul>
+<li>Style: modular monolith, deployable units scaled independently (section 8).
+</li>
+<li>Engine: ONNX Runtime on CPU, GPU optional; YuNet, AuraFace-v1 and a MiniFASNet pair, behind one swappable port (section 12, Annex B).
+</li>
+<li>Data: PostgreSQL 16 with <code>pgvector</code> (HNSW) for templates and logs; Redis for key cache, rate limits and single-use challenges (section 19).
+</li>
+<li>Tenancy: a tenant column on every table, a repository filter, and row-level security as the safety net (section 14).
+</li>
+<li>Auth: two separate sign-in paths: API keys for terminals, local sign-in with a second factor for administrators (section 11).
+</li>
+<li>Hosting: AWS Mumbai (Option A) and on-premise (Option B) from the same containers; Railway for previews; Modal for burst benchmarks (section 7).
+</li>
+<li>Privacy: images are processed in memory only; only templates are stored; right-to-delete and 3-month log retention are built in (sections 11 and 19).
+</li>
+<li>Delivery: the proof of concept is moved into the structure with tests first, then the console and tenancy are added (Annex A).
+</li></ul>
+<p><b>Design basis at a glance</b> 12 modules · 47 numbered features · 2 administrator roles · 6 actors · 14 admin screens and 16 wireframes · 20 workflows · 2 integration points (terminal, attendance system) · 17 client queries · 8 open issues · 5 deployable units · 17 Python libraries by layer · 14 tables.</p>
+<p><b>Architectural positions</b></p>
+<ul>
+<li>The recognition path is stateless, so any instance can serve any request.
+</li>
+<li>One <code>pipeline</code> library owns the order of every check; no router repeats it.
+</li>
+<li>Heavy image work never blocks the event loop; it runs in one bounded pool.
+</li>
+<li>Every number the customer sees (accuracy, speed) is measured on the customer&#x27;s pictures before it is promised (Annex E).
+</li>
+<li>The same container images serve SaaS, on-premise and previews.
+</li></ul>
+<h1 id="s-3-50-000-ft-system-view">3. 50,000-ft System View</h1>
+<div class="bandwrap" id="fig-h01"><div class="hb-card"><div class="hb-title">FDAPI system view</div>
+<div class="hb-band"><div class="hb-band-title">1. Access layer</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Terminals and gates</div><div class="hb-sub">camera clients calling the API</div><span class="hb-badge" style="background:#4F46B5">1</span></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Customer applications</div><div class="hb-sub">HR and attendance systems</div><span class="hb-badge" style="background:#4F46B5">1</span></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Admin console</div><div class="hb-sub">platform and tenant administrators</div><span class="hb-badge" style="background:#4F46B5">1</span></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Web apps</div><div class="hb-sub">Phase 2 enrolment and verification</div><span class="hb-badge" style="background:#B7791F">2</span></div>
+</div>
+<div class="hb-chips"><span>Actors:</span><span class="hb-chip" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6">Platform Super Admin</span><span class="hb-chip" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6">Tenant Admin</span><span class="hb-chip" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6">Terminal operator</span><span class="hb-chip" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6">Employee</span><span class="hb-chip" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6">Integrator</span><span class="hb-chip" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6">Deepmindz support</span></div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">2. Core infrastructure</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Access and keys</div><div class="hb-sub">API keys, sessions, rate limits</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Audit</div><div class="hb-sub">every check and admin action</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Usage metering</div><div class="hb-sub">counts per tenant, day, month</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Queue and scheduler</div><div class="hb-sub">jobs and retention</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">3. Core functional modules</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Tenant management</div><div class="hb-sub">M001</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Workspace administration</div><div class="hb-sub">M002</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Enrolment</div><div class="hb-sub">M003</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Recognition</div><div class="hb-sub">M004</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Live-person checks</div><div class="hb-sub">M005</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Presence gate</div><div class="hb-sub">M006</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Audit and reporting</div><div class="hb-sub">M007</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Privacy</div><div class="hb-sub">M008</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">4. Integration layer</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">REST contract</div><div class="hb-sub">M009, versioned</div></div>
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">Terminal adapter</div><div class="hb-sub">depends on device, OI-002</div><span class="hb-badge" style="background:#A6325C">3</span></div>
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">Webhook out</div><div class="hb-sub">result push, optional</div><span class="hb-badge" style="background:#A6325C">3</span></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band dashed"><div class="hb-band-title">5. External systems</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBEAE6;border-color:#E5A99C;color:#A63D2F"><div class="hb-name">ABC biometric terminal</div><div class="hb-sub">photos in, result out</div></div>
+<div class="hb-tile" style="background:#FBEAE6;border-color:#E5A99C;color:#A63D2F"><div class="hb-name">ABC attendance system</div><div class="hb-sub">records the result</div></div>
+<div class="hb-tile" style="background:#FBEAE6;border-color:#E5A99C;color:#A63D2F"><div class="hb-name">Identity provider</div><div class="hb-sub">optional single sign-on</div><span class="hb-badge" style="background:#A6325C">3</span></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">6. AI layer</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Face detector</div><div class="hb-sub">YuNet</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Face embedder</div><div class="hb-sub">AuraFace-v1, 512-D</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Live-person</div><div class="hb-sub">MiniFASNet pair, burst analysis</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Vector search</div><div class="hb-sub">pgvector HNSW</div></div>
+</div>
+</div>
+<div class="hb-legend"><span><i style="background:#4F46B5">1</i>Phase 1</span><span><i style="background:#B7791F">2</i>Phase 2</span><span><i style="background:#A6325C">3</i>depends on a customer answer</span></div>
+<div class="hb-caption">Delivery modes (M011) cut across all bands: cloud-hosted for many tenants, or on-premise for one.</div></div></div><div class="bandcap">Figure H01 - System view in bands &middot; <a href="diagrams/h01-system-view-in-bands.html" target="_blank">open on its own page</a></div>
+<figure id="fig-h02"><a href="diagrams/h02-system-view-arrows.svg" target="_blank"><img src="diagrams/h02-system-view-arrows.svg" alt="System view arrows"></a><figcaption>Figure H02 - System view arrows</figcaption></figure>
+<h2 id="s-3-1-the-six-layers">3.1 The six layers</h2>
+<div class="tw"><table><thead><tr><th>Layer</th><th>What it represents</th><th>Where it gets unpacked in this HLD</th></tr></thead><tbody>
+<tr><td>Access layer</td><td>The people and machines that call FDAPI: terminal cameras, customer applications, and the two administrator roles using the console. Terminals use API keys; administrators sign in with a second factor.</td><td>§4 Layered Technical View · §6 Architecture Style &amp; Patterns View</td></tr>
+<tr><td>Core infrastructure</td><td>Services every module uses: key checks and rate limits, the audit record, usage counting, the job queue and the clock-driven jobs.</td><td>§9 Technology Stack · §13 Integration Architecture</td></tr>
+<tr><td>Core functional modules</td><td>The twelve FRD modules in three bands: platform and tenancy, capture and recognition, operate and comply. Module M010 (web apps) is Phase 2.</td><td>§5 Detailed Component View · §10 Design Patterns Catalogue</td></tr>
+<tr><td>Integration layer</td><td>The versioned REST contract with rejection codes, the adapter for the customer&#x27;s terminal, and an optional webhook that pushes results.</td><td>§13 Integration Architecture</td></tr>
+<tr><td>External systems</td><td>The customer&#x27;s biometric terminal and attendance system, and an identity provider if the customer wants single sign-on.</td><td>§11 Auth &amp; Security Design · §13 Integration Architecture</td></tr>
+<tr><td>AI layer</td><td>Detect, align, embed, search and live-person models on ONNX Runtime, plus the burst analysis. This is machine learning, not a language model.</td><td>§12 AI Layer Architecture</td></tr>
+</tbody></table></div>
+<h1 id="s-4-layered-technical-view">4. Layered Technical View</h1>
+<div class="bandwrap" id="fig-h03"><div class="hb-card"><div class="hb-title">FDAPI technical layers</div>
+<div class="hb-band"><div class="hb-band-title">1. Users and roles</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Platform Super Admin</div><div class="hb-sub">vendor staff</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Tenant Admin</div><div class="hb-sub">customer administrator</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Terminal</div><div class="hb-sub">device with an API key</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Integrator</div><div class="hb-sub">developer of the customer</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">2. Presentation and client</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Admin console</div><div class="hb-sub">Next.js, two shells</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">API reference</div><div class="hb-sub">OpenAPI and sandbox</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Demo console</div><div class="hb-sub">webcam test page</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">3. Edge, API gateway, security</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">CDN and WAF</div><div class="hb-sub">TLS 1.2+, rate limits at edge</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Load balancer</div><div class="hb-sub">health-checked targets</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Gzip and size caps</div><div class="hb-sub">request body limit</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Request id</div><div class="hb-sub">trace every call</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">4. Authentication and authorisation</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">API key check</div><div class="hb-sub">hash and Redis cache</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Admin sign-in</div><div class="hb-sub">password and second factor</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Roles and tenant scope</div><div class="hb-sub">platform or tenant</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">5. Application services</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition_api</div><div class="hb-sub">device-facing checks</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">admin_api</div><div class="hb-sub">console back end</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">worker</div><div class="hb-sub">slow jobs</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">scheduler</div><div class="hb-sub">clock jobs</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">6. AI and ML layer</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">ml_runtime</div><div class="hb-sub">ONNX sessions, one pool</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Detector and gate</div><div class="hb-sub">YuNet, pose</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Embedder</div><div class="hb-sub">AuraFace-v1</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Live-person</div><div class="hb-sub">MiniFASNet, burst</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">7. Event bus and async messaging</div>
+<div class="hb-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">Job queue</div><div class="hb-sub">Redis-based, behind a port</div></div>
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">Outbox</div><div class="hb-sub">audit rows written with the check</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">8. Data layer</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">PostgreSQL 16</div><div class="hb-sub">tables, RLS</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">pgvector</div><div class="hb-sub">HNSW templates</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Redis 7</div><div class="hb-sub">cache, limits, nonces</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Object storage</div><div class="hb-sub">exports, backups</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">9. Platform, DevOps, observability</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Containers</div><div class="hb-sub">one image per unit</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Pipeline</div><div class="hb-sub">Jenkins or GitHub Actions</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Metrics and logs</div><div class="hb-sub">Prometheus, OpenTelemetry</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Secrets and keys</div><div class="hb-sub">managed secrets, KMS</div></div>
+</div>
+</div></div></div><div class="bandcap">Figure H03 - Technical layers in bands &middot; <a href="diagrams/h03-technical-layers-in-bands.html" target="_blank">open on its own page</a></div>
+<figure id="fig-h04"><a href="diagrams/h04-technical-layers-arrows.svg" target="_blank"><img src="diagrams/h04-technical-layers-arrows.svg" alt="Technical layers arrows"></a><figcaption>Figure H04 - Technical layers arrows</figcaption></figure>
+<div class="tw"><table><thead><tr><th>Layer</th><th>What lives here</th><th>Key technology / pattern</th></tr></thead><tbody>
+<tr><td>Users and roles</td><td>Two administrator roles, terminals with API keys, integrators who read the API reference.</td><td>RBAC with tenant scope</td></tr>
+<tr><td>Presentation and client</td><td>The admin console with a platform shell and a tenant shell, the OpenAPI reference, and a demo page that uses a webcam for sandbox tests.</td><td>Next.js (App Router), React, TypeScript, Tailwind</td></tr>
+<tr><td>Edge, API gateway, security</td><td>TLS, web application firewall, load balancing, request size caps and gzip, a request id on every call.</td><td>AWS ALB and WAF (Option A); Nginx (Option B)</td></tr>
+<tr><td>Authentication and authorisation</td><td>API-key check for terminals (hash, cache); password plus second factor for administrators; role and tenant scope on every call.</td><td>SHA-256 key hashes, TOTP, short-lived tokens</td></tr>
+<tr><td>Application services</td><td>The device API, the console API, a worker, a scheduler and a command-line tool, built from shared libraries.</td><td>Python 3.12, FastAPI, Pydantic, SQLAlchemy 2</td></tr>
+<tr><td>AI and ML layer</td><td>Detector, gate, embedder and live-person models in one library with one bounded thread pool.</td><td>ONNX Runtime (CPU), OpenCV, NumPy</td></tr>
+<tr><td>Event bus and async messaging</td><td>A job queue for bulk enrolment, exports and retention; audit rows are written in the same transaction as the check so none is lost.</td><td>Redis-based queue behind a port; outbox</td></tr>
+<tr><td>Data layer</td><td>Tenants, employees, templates, keys, logs and usage in PostgreSQL; vectors in <code>pgvector</code>; limits and nonces in Redis.</td><td>PostgreSQL 16, <code>pgvector</code> HNSW, Redis 7, Alembic</td></tr>
+<tr><td>Platform, DevOps, observability</td><td>Containers, pipelines, secrets, metrics, logs and alerts.</td><td>Docker, Jenkins (alt. GitHub Actions), Prometheus, OpenTelemetry</td></tr>
+</tbody></table></div>
+<h1 id="s-5-detailed-component-view">5. Detailed Component View</h1>
+<p>This is the engineering-grade view. Use it for sprint scoping, integration and security review. The nine layers are those of section 4; italic notes name the pattern of each layer.</p>
+<div class="bandwrap" id="fig-h05"><div class="hb-card"><div class="hb-title">FDAPI components</div>
+<div class="hb-band"><div class="hb-band-title">Presentation - token-based, role-scoped menus</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Platform shell</div><div class="hb-sub">tenants, usage, platform users</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Tenant shell</div><div class="hb-sub">sites, employees, keys, policy, logs</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Auth pages</div><div class="hb-sub">login, second factor</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Edge - TLS, WAF, size caps</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Gateway</div><div class="hb-sub">ALB or Nginx, health targets</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Request middleware</div><div class="hb-sub">request id, gzip in, gzip out</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Rate limiter</div><div class="hb-sub">per key per minute, Redis</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Auth - key hash and cache, step-up MFA</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">access library</div><div class="hb-sub">key, session, tenant filter</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">accounts library</div><div class="hb-sub">users, roles, MFA, sessions</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">api_keys library</div><div class="hb-sub">create, hash, verify, revoke</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">App services - modular monolith, thin routers</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition_api</div><div class="hb-sub">enrol, verify, identify, liveness</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">admin_api</div><div class="hb-sub">tenants, sites, keys, policy, usage</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">worker</div><div class="hb-sub">bulk enrol, export, re-embed</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">scheduler</div><div class="hb-sub">retention, roll-up, alerts</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Domain libraries - ports and services</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">tenants, sites, policy</div><div class="hb-sub">M001, M002</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">employees, privacy</div><div class="hb-sub">M003, M008</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition, liveness, presence_gate</div><div class="hb-sub">M004 to M006</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">usage, telemetry, audit</div><div class="hb-sub">M007</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">ML layer - ONNX, one bounded pool</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Detector</div><div class="hb-sub">YuNet, 5-point landmarks</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Pose and size gate</div><div class="hb-sub">solvePnP, face ratio</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Embedder</div><div class="hb-sub">AuraFace-v1, cosine</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Live-person</div><div class="hb-sub">MiniFASNet pair, burst, nonce</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Messaging - queue behind a port, outbox</div>
+<div class="hb-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">job_queue port</div><div class="hb-sub">Redis-based</div></div>
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">Outbox</div><div class="hb-sub">audit with the check</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Data - tenant column, RLS, HNSW</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">PostgreSQL</div><div class="hb-sub">tables, Alembic</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">pgvector</div><div class="hb-sub">HNSW, cosine</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Redis</div><div class="hb-sub">cache, nonces</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Object store</div><div class="hb-sub">exports, backups</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Platform - containers, IaC, metrics</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Containers</div><div class="hb-sub">models pre-baked</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Pipeline</div><div class="hb-sub">build, scan, promote</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Observability</div><div class="hb-sub">metrics, traces, logs</div></div>
+</div>
+</div></div></div><div class="bandcap">Figure H05 - Component view in bands &middot; <a href="diagrams/h05-component-view-in-bands.html" target="_blank">open on its own page</a></div>
+<figure id="fig-h06"><a href="diagrams/h06-component-arrows.svg" target="_blank"><img src="diagrams/h06-component-arrows.svg" alt="Component arrows"></a><figcaption>Figure H06 - Component arrows</figcaption></figure>
+<h2 id="s-5-1-reading-the-detailed-view">5.1 Reading the detailed view</h2>
+<ul>
+<li>Each layer has a pattern banner; the tile sub-line names the technology or the rule.
+</li>
+<li>The five deployable units are applications; the libraries are shared code in four layers (base, technical, domain, application core) as in Project Structure v0.2.
+</li>
+<li><code>pipeline</code> is the one place that joins the domain libraries into a check; routers only call it.
+</li>
+<li>Section 5.2 links each service to where it is unpacked.
+</li></ul>
+<h2 id="s-5-2-how-modules-show-up-in-this-view">5.2 How modules show up in this view</h2>
+<div class="tw"><table><thead><tr><th>Service</th><th>Dominant concern</th><th>Where it lives</th></tr></thead><tbody>
+<tr><td>recognition_api</td><td>Real-time checks within the speed target; stateless</td><td>§8 Architecture Style Decision · §15 Non-Functional Requirements</td></tr>
+<tr><td>admin_api</td><td>Tenant and user administration; strong sign-in</td><td>§11 Auth &amp; Security Design · §14 Multi-Tenancy &amp; Data Isolation</td></tr>
+<tr><td>worker</td><td>Slow work away from the request</td><td>§13 Integration Architecture · §19 Data Architecture</td></tr>
+<tr><td>scheduler</td><td>Retention, usage roll-up, allowance alerts</td><td>§15 Non-Functional Requirements · §19 Data Architecture</td></tr>
+<tr><td>ml_runtime</td><td>Models, one bounded thread pool, swappable back-ends</td><td>§9 Technology Stack · §12 AI Layer Architecture</td></tr>
+<tr><td>access</td><td>Who is calling and what they may do</td><td>§11 Auth &amp; Security Design · §14 Multi-Tenancy &amp; Data Isolation</td></tr>
+</tbody></table></div>
+<h2 id="s-5-3-services-list">5.3 Services list</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>Application service (deployable unit)</th><th>What it does</th><th>Serves modules</th><th>Talks to</th><th>Runs as / scaling</th></tr></thead><tbody>
+<tr><td>S1</td><td>recognition_api</td><td>Device-facing API: enrol, verify, identify, live-person, challenge, key and telemetry calls</td><td>M003 to M006, M009</td><td>PostgreSQL, Redis, ml_runtime</td><td>2 instances, scale 2 to 6 on CPU and request rate</td></tr>
+<tr><td>S2</td><td>admin_api</td><td>Console API: tenants, users, sites, keys, policy, employees, usage, logs, reports</td><td>M001, M002, M007, M008</td><td>PostgreSQL, Redis, queue</td><td>2 instances, scale on CPU</td></tr>
+<tr><td>S3</td><td>worker</td><td>Bulk photo enrolment, report export, template re-embedding, deletion jobs</td><td>M003, M007, M008</td><td>queue, PostgreSQL, ml_runtime</td><td>1 to 3 instances, scale on queue length</td></tr>
+<tr><td>S4</td><td>scheduler</td><td>Clock-driven jobs (below)</td><td>M001, M007, M008</td><td>PostgreSQL, queue</td><td>1 instance with a lock</td></tr>
+<tr><td>S5</td><td>control_panel</td><td>Command-line tools: load first data, create first administrator, rotate keys</td><td>M001, M011</td><td>PostgreSQL</td><td>run on demand</td></tr>
+<tr><td>S6</td><td>console</td><td>Next.js administrator console</td><td>M001, M002, M003, M007, M008</td><td>admin_api</td><td>2 instances behind the gateway</td></tr>
+</tbody></table></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Background job / scheduler</th><th>Trigger</th><th>What it does</th><th>Queue</th><th>On failure</th></tr></thead><tbody>
+<tr><td>J1</td><td>log_retention</td><td>daily 02:00 IST</td><td>Deletes check logs older than 3 months (cloud) or the agreed on-premise period (OI-004)</td><td>none</td><td>retry next day; alert</td></tr>
+<tr><td>J2</td><td>usage_rollup</td><td>hourly</td><td>Counts checks per tenant, day and month for metering</td><td>none</td><td>re-run for the hour</td></tr>
+<tr><td>J3</td><td>allowance_alert</td><td>daily</td><td>Warns a tenant near its monthly allowance</td><td>notifications</td><td>retry; log</td></tr>
+<tr><td>J4</td><td>bulk_enrol</td><td>on upload</td><td>Enrols many photos with quality checks, reports per photo</td><td>job queue</td><td>per-photo error list; retry failed only</td></tr>
+<tr><td>J5</td><td>report_export</td><td>on request</td><td>Builds CSV or PDF reports into object storage</td><td>job queue</td><td>retry twice; tell the user</td></tr>
+<tr><td>J6</td><td>template_reembed</td><td>on model change</td><td>Creates a new template version for each employee where source photos are kept</td><td>job queue</td><td>resumable; old version stays valid</td></tr>
+<tr><td>J7</td><td>deletion_executor</td><td>on request</td><td>Removes an employee&#x27;s templates and records, writes a deletion record</td><td>job queue</td><td>retry; escalate after 3 failures</td></tr>
+</tbody></table></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Platform (hosting) service</th><th>Used for</th><th>Environment(s)</th><th>Who pays / provides</th></tr></thead><tbody>
+<tr><td>P1</td><td>Container runtime</td><td>all units</td><td>all</td><td>host (vendor for SaaS, customer for on-premise)</td></tr>
+<tr><td>P2</td><td>Managed PostgreSQL with pgvector</td><td>templates, logs, tables</td><td>all</td><td>host</td></tr>
+<tr><td>P3</td><td>Managed Redis</td><td>cache, limits, nonces, queue</td><td>all</td><td>host</td></tr>
+<tr><td>P4</td><td>Object storage</td><td>exports, backups, model bundle</td><td>test, production</td><td>host</td></tr>
+<tr><td>P5</td><td>Secrets and key service</td><td>secrets, encryption keys</td><td>all</td><td>host</td></tr>
+<tr><td>P6</td><td>Metrics and log stack</td><td>monitoring and alerts</td><td>all</td><td>host</td></tr>
+</tbody></table></div>
+<div class="tw"><table><thead><tr><th>#</th><th>External system</th><th>Owner</th><th>Used for</th><th>Interface (see §13)</th></tr></thead><tbody>
+<tr><td>X1</td><td>ABC biometric terminal</td><td>ABC</td><td>sends photos, receives the result</td><td>INT-01</td></tr>
+<tr><td>X2</td><td>ABC attendance system</td><td>ABC</td><td>records attendance from the result</td><td>INT-02</td></tr>
+<tr><td>X3</td><td>Identity provider (optional)</td><td>ABC</td><td>single sign-on for administrators</td><td>INT-03</td></tr>
+<tr><td>X4</td><td>E-mail service</td><td>host</td><td>invitations, alerts, reports</td><td>INT-04</td></tr>
+</tbody></table></div>
+<h2 id="s-5-4-module-to-service-matrix">5.4 Module-to-service matrix</h2>
+<p><code>P</code> = primary owner, <code>U</code> = uses.</p>
+<div class="tw"><table><thead><tr><th>Module</th><th>recognition_api</th><th>admin_api</th><th>worker</th><th>scheduler</th><th>console</th><th>ml_runtime</th><th>access</th></tr></thead><tbody>
+<tr><td>M001 Platform and Tenant Management</td><td>-</td><td>P</td><td>-</td><td>U</td><td>U</td><td>-</td><td>U</td></tr>
+<tr><td>M002 Tenant Workspace Administration</td><td>U</td><td>P</td><td>-</td><td>-</td><td>U</td><td>-</td><td>U</td></tr>
+<tr><td>M003 Employee Enrollment</td><td>U</td><td>U</td><td>P</td><td>-</td><td>U</td><td>U</td><td>U</td></tr>
+<tr><td>M004 Recognition</td><td>P</td><td>-</td><td>-</td><td>-</td><td>-</td><td>U</td><td>U</td></tr>
+<tr><td>M005 Live-Person Checks</td><td>U</td><td>-</td><td>-</td><td>-</td><td>-</td><td>P</td><td>U</td></tr>
+<tr><td>M006 Presence Gate</td><td>P</td><td>-</td><td>-</td><td>-</td><td>-</td><td>U</td><td>U</td></tr>
+<tr><td>M007 Audit, Monitoring and Reporting</td><td>U</td><td>U</td><td>U</td><td>P</td><td>U</td><td>-</td><td>U</td></tr>
+<tr><td>M008 Privacy and Data Protection</td><td>U</td><td>U</td><td>U</td><td>U</td><td>U</td><td>-</td><td>U</td></tr>
+<tr><td>M009 Integration (REST API)</td><td>U</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>P</td></tr>
+<tr><td>M010 End-User Web Applications</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>M011 Deployment and Tenancy Models</td><td>U</td><td>U</td><td>U</td><td>U</td><td>U</td><td>-</td><td>U</td></tr>
+<tr><td>M012 Non-Functional Requirements</td><td>U</td><td>U</td><td>U</td><td>U</td><td>-</td><td>U</td><td>-</td></tr>
+</tbody></table></div>
+<p>M010 is Phase 2 and has no owner yet; M011 and M012 are owned by the platform and have no single service, so <code>access</code> and the platform are shown as the nearest owner.</p>
+<h2 id="s-5-5-api-groups-and-conventions">5.5 API groups and conventions</h2>
+<ul>
+<li>Style: REST over HTTPS, JSON bodies, versioned under <code>/v1</code>, OpenAPI 3 published for each API.
+</li>
+<li>Images: base64 in JSON, gzip request bodies accepted, 50 MB cap; multi-photo bursts in one request.
+</li>
+<li>Envelope: <code>{request_id, outcome, data, error{code, message}}</code>; stable rejection codes (FR-033).
+</li>
+<li>Errors: 4xx for the caller, 5xx for the service; quality errors return a coded body, never a bare 500.
+</li>
+<li>Pagination: <code>limit</code> and an opaque cursor; filters by site, group, outcome, time.
+</li>
+<li>Idempotency: an <code>Idempotency-Key</code> header on enrolment and bulk calls.
+</li>
+<li>Auth: <code>X-API-Key</code> for the device API; a short-lived token in an HTTP-only cookie for the console API.
+</li></ul>
+<div class="tw"><table><thead><tr><th>API group</th><th>Base path</th><th>Typical operations</th><th>Main consumers</th></tr></thead><tbody>
+<tr><td>Faces</td><td><code>/v1/faces</code></td><td>enrol, verify, identify, list, delete</td><td>terminals, enrolment tools</td></tr>
+<tr><td>Liveness</td><td><code>/v1/liveness</code>, <code>/v1/sessions/challenge</code></td><td>standalone check, issue a challenge</td><td>terminals</td></tr>
+<tr><td>Keys</td><td><code>/v1/api-keys</code></td><td>list, create, revoke</td><td>tenant console</td></tr>
+<tr><td>Telemetry</td><td><code>/v1/telemetry</code></td><td>summary, logs</td><td>tenant console</td></tr>
+<tr><td>Tenants</td><td><code>/admin/v1/tenants</code></td><td>onboard, suspend, limits</td><td>platform console</td></tr>
+<tr><td>Workspace</td><td><code>/admin/v1/sites</code>, <code>/policy</code>, <code>/users</code>, <code>/employees</code></td><td>sites, strictness, users, employees</td><td>tenant console</td></tr>
+<tr><td>Reports</td><td><code>/admin/v1/reports</code></td><td>request and fetch exports</td><td>tenant console</td></tr>
+<tr><td>Health</td><td><code>/health/live</code>, <code>/health/ready</code>, <code>/metrics</code></td><td>probes and scraping</td><td>platform</td></tr>
+</tbody></table></div>
+<h2 id="s-5-6-main-request-flows">5.6 Main request flows</h2>
+<p><b>Sign-in (administrator)</b></p>
+<ol>
+<li>The console posts username and password to <code>admin_api</code>.
+</li>
+<li><code>accounts</code> checks the password hash and the lock state.
+</li>
+<li>The console asks for the second code; <code>accounts</code> verifies it.
+</li>
+<li><code>admin_api</code> issues a 15-minute token and a rotating refresh token in HTTP-only cookies; the role decides the menu.
+</li></ol>
+<p><b>One check (identify, burst of 3 photos)</b></p>
+<ol>
+<li>The terminal calls <code>POST /v1/sessions/challenge</code>; Redis holds a single-use nonce.
+</li>
+<li>The terminal sends 3 photos and the nonce to <code>/v1/faces/identify</code>.
+</li>
+<li><code>access</code> checks the key, the rate limit and the tenant; <code>pipeline</code> decodes the photos in the pool.
+</li>
+<li>The presence gate and the burst live-person check run; a failure returns a coded rejection.
+</li>
+<li>The sharpest frame is embedded; <code>pgvector</code> returns the nearest templates of the group; the policy threshold decides.
+</li>
+<li>The result is returned; the audit row and the usage count are written with the check.
+</li></ol>
+<p><b>Bulk enrolment (job)</b></p>
+<ol>
+<li>An administrator uploads photos in the console; <code>admin_api</code> stores them briefly and queues J4.
+</li>
+<li>The worker runs the quality check and embeds each photo, writing templates.
+</li>
+<li>The worker writes a per-photo result list and removes the source photos.
+</li>
+<li>The console shows progress and the error list.
+</li></ol>
+<p><b>Right-to-delete (integration call)</b></p>
+<ol>
+<li>A tenant administrator (or the integrator, with an administrator-scope key) requests deletion of an employee.
+</li>
+<li><code>privacy</code> queues J7; the worker deletes templates and records and writes a deletion record.
+</li>
+<li>The console shows the deletion record; the audit trail keeps the fact, not the face.
+</li></ol>
+<h1 id="s-6-architecture-style-patterns-view">6. Architecture Style &amp; Patterns View</h1>
+<p>For architecture review, security review and to justify technology choices.</p>
+<p><b>Actors:</b> Platform Super Admin · Tenant Admin · Terminal · Integrator</p>
+<div class="bandwrap" id="fig-h07"><div class="hb-card"><div class="hb-title">FDAPI architecture style</div>
+<div class="hb-band"><div class="hb-band-title">Presentation tier - one console, two shells</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Console</div><div class="hb-sub">feature-first, thin routes</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Platform shell</div><div class="hb-sub">route group</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Tenant shell</div><div class="hb-sub">route group</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Edge and gateway - gateway offloading</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">WAF and TLS</div><div class="hb-sub">edge protection</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Load balancer</div><div class="hb-sub">health checks</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Size and rate caps</div><div class="hb-sub">protect the engine</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Application tier - modular monolith</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition_api</div><div class="hb-sub">stateless</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">admin_api</div><div class="hb-sub">RBAC scoped</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">worker</div><div class="hb-sub">queue-driven</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">scheduler</div><div class="hb-sub">single leader</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">ML tier - ports and adapters</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">ml_runtime</div><div class="hb-sub">one bounded pool</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Model ports</div><div class="hb-sub">swap back-ends</div></div>
+<div class="hb-tile" style="background:#FBE8EF;border-color:#E6A8BF;color:#A6325C"><div class="hb-name">Fakes for tests</div><div class="hb-sub">no models in unit tests</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Data tier - repository, tenant filter</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">PostgreSQL</div><div class="hb-sub">RLS as safety net</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">pgvector</div><div class="hb-sub">HNSW</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Redis</div><div class="hb-sub">cache aside</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Platform - containers, immutable images</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Same image everywhere</div><div class="hb-sub">SaaS, on-premise, preview</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Observability</div><div class="hb-sub">metrics and traces</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">IaC</div><div class="hb-sub">repeatable setup</div></div>
+</div>
+</div></div></div><div class="bandcap">Figure H07 - Architecture style in bands &middot; <a href="diagrams/h07-architecture-style-in-bands.html" target="_blank">open on its own page</a></div>
+<h2 id="s-6-1-what-this-view-tells-you-that-the-others-do-not">6.1 What this view tells you that the others do not</h2>
+<div class="tw"><table><thead><tr><th>Architectural choice</th><th>What the diagram makes explicit</th></tr></thead><tbody>
+<tr><td>Modular monolith, not microservices</td><td>One code base, layers enforced by a checker; units differ only in what they start</td></tr>
+<tr><td>Stateless recognition path</td><td>Any instance serves any request; no sticky sessions</td></tr>
+<tr><td>ML behind ports</td><td>A model can change without touching callers; unit tests run without models</td></tr>
+<tr><td>Two APIs, two sign-in paths</td><td>Terminals and administrators have different callers, risk and scaling</td></tr>
+<tr><td>One image, three delivery shapes</td><td>SaaS, on-premise and preview differ in configuration, not code</td></tr>
+</tbody></table></div>
+<h2 id="s-6-2-design-patterns-visible-in-this-view">6.2 Design patterns visible in this view</h2>
+<div class="tw"><table><thead><tr><th>Tier</th><th>Patterns applied</th></tr></thead><tbody>
+<tr><td>Presentation</td><td>Backend for frontend, route-group shells</td></tr>
+<tr><td>Edge</td><td>Gateway offloading, rate limiting</td></tr>
+<tr><td>Application</td><td>Modular monolith, thin controller, service layer, pipeline</td></tr>
+<tr><td>ML</td><td>Ports and adapters, strategy (back-end factory), bulkhead (bounded pool)</td></tr>
+<tr><td>Data</td><td>Repository, row-level security, outbox</td></tr>
+<tr><td>Platform</td><td>Immutable image, health probes, 12-factor configuration</td></tr>
+</tbody></table></div>
+<h2 id="s-6-3-the-3-tier-module-pattern">6.3 The 3-Tier Module Pattern</h2>
+<p class="na">Not applicable - FDAPI is a modular monolith organised by libraries in four layers, not by M1, M2 and M3 service tiers. When a unit must be split out, the forcing functions are below.</p>
+<div class="tw"><table><thead><tr><th>Service to extract</th><th>Forcing function</th></tr></thead><tbody>
+<tr><td>ml_runtime as its own service</td><td>GPU nodes needed by recognition only, or model load time hurting API restarts</td></tr>
+<tr><td>worker</td><td>bulk jobs starve request latency on shared instances</td></tr>
+<tr><td>usage metering</td><td>a billing system needs its own store and release cycle</td></tr>
+</tbody></table></div>
+<h1 id="s-7-deployment-view">7. Deployment View</h1>
+<p><b>AWS · Region: ap-south-1 (Mumbai) · Account: vendor production account (placeholder)</b></p>
+<p>FDAPI is cloud-agnostic by design: it ships as containers plus a managed PostgreSQL, Redis and object store. This view is one instantiation on AWS, chosen because it offers an Indian region (data stays in India, FR-039), managed PostgreSQL with <code>pgvector</code>, and a path to the customer&#x27;s own AWS account. <span class="sug">The region is assumed and is G.5-04.</span></p>
+<p class="note">Scope note: network layout, autoscaling rules, security-group rules, multi-region and disaster-recovery topology are deliberately outside this view and listed in 7.3.</p>
+<div class="bandwrap" id="fig-h08"><div class="hb-card"><div class="hb-title">FDAPI on AWS Mumbai</div>
+<div class="hb-band"><div class="hb-band-title">1. Users, edge, API</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Route 53</div><div class="hb-sub">DNS</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">CloudFront</div><div class="hb-sub">console assets</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">AWS WAF</div><div class="hb-sub">edge rules</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Application Load Balancer</div><div class="hb-sub">TLS, health targets</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">2. Compute - container cluster</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition_api tasks</div><div class="hb-sub">ECS Fargate, 4 vCPU</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">admin_api tasks</div><div class="hb-sub">ECS Fargate, 1 vCPU</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">console tasks</div><div class="hb-sub">ECS Fargate, 0.5 vCPU</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">worker tasks</div><div class="hb-sub">ECS Fargate, 2 vCPU</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">3. Async, events, scheduling</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">Redis queue</div><div class="hb-sub">ElastiCache</div></div>
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">EventBridge Scheduler</div><div class="hb-sub">triggers the scheduler task</div></div>
+<div class="hb-tile" style="background:#FBF0DF;border-color:#E8C891;color:#8A5A14"><div class="hb-name">SES</div><div class="hb-sub">e-mail</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">4. Data layer - encrypted with KMS</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">RDS PostgreSQL 16</div><div class="hb-sub">pgvector, Multi-AZ</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">ElastiCache Redis 7</div><div class="hb-sub">cache, limits, nonces</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">S3</div><div class="hb-sub">exports, model bundle, backups</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">5. Observability, security, platform</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">CloudWatch</div><div class="hb-sub">logs, metrics, alarms</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">Secrets Manager</div><div class="hb-sub">secrets</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">KMS</div><div class="hb-sub">keys</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">ECR and Terraform</div><div class="hb-sub">images, infrastructure</div></div>
+</div>
+</div>
+<div class="hb-caption">Vendor icons, if used, come from the official AWS icon pack, unchanged.</div></div></div><div class="bandcap">Figure H08 - Deployment view on AWS &middot; <a href="diagrams/h08-deployment-view-on-aws.html" target="_blank">open on its own page</a></div>
+<figure id="fig-h09"><a href="diagrams/h09-deployment-arrows.svg" target="_blank"><img src="diagrams/h09-deployment-arrows.svg" alt="Deployment arrows"></a><figcaption>Figure H09 - Deployment arrows</figcaption></figure>
+<h2 id="s-7-1-service-mapping-hld-layer-to-cloud-service">7.1 Service mapping (HLD layer to cloud service)</h2>
+<div class="tw"><table><thead><tr><th>HLD layer</th><th>Component</th><th>Cloud service</th><th>Rationale and trade-offs</th></tr></thead><tbody>
+<tr><td>Edge</td><td>DNS, TLS</td><td>Route 53, ACM</td><td>managed certificates</td></tr>
+<tr><td>Edge</td><td>Web firewall</td><td>AWS WAF</td><td>rate and pattern rules; on-premise uses ModSecurity</td></tr>
+<tr><td>Edge</td><td>Load balancer</td><td>Application Load Balancer</td><td>health-checked targets; Nginx on-premise</td></tr>
+<tr><td>Edge</td><td>Console assets</td><td>CloudFront</td><td>caches static files only</td></tr>
+<tr><td>Compute</td><td>recognition_api, admin_api, console, worker</td><td>ECS on Fargate</td><td>no servers to patch; EKS is the alternative if the customer standardises on Kubernetes</td></tr>
+<tr><td>Compute</td><td>scheduler</td><td>EventBridge Scheduler starting one task</td><td>a single run at a time; avoids a leader election</td></tr>
+<tr><td>Compute</td><td>ML inference</td><td>same Fargate tasks, CPU</td><td>meets FR-043 on CPU; GPU nodes (g4dn on ECS or EKS) only if a GPU claim is needed</td></tr>
+<tr><td>Async</td><td>Queue</td><td>ElastiCache Redis (queue port)</td><td>one fewer service; SQS is the managed alternative</td></tr>
+<tr><td>Async</td><td>E-mail</td><td>Amazon SES</td><td>invitations, alerts, reports</td></tr>
+<tr><td>Data</td><td>Database</td><td>RDS PostgreSQL 16 with pgvector, Multi-AZ</td><td>managed backups, point-in-time recovery; self-hosted needs Patroni</td></tr>
+<tr><td>Data</td><td>Cache</td><td>ElastiCache for Redis</td><td>key cache, limits, nonces</td></tr>
+<tr><td>Data</td><td>Files</td><td>S3</td><td>exports, model bundle, backups</td></tr>
+<tr><td>Security</td><td>Secrets</td><td>Secrets Manager</td><td>no secrets in images</td></tr>
+<tr><td>Security</td><td>Encryption keys</td><td>KMS</td><td>disk and backup encryption</td></tr>
+<tr><td>Platform</td><td>Images</td><td>ECR</td><td>scanned on push</td></tr>
+<tr><td>Platform</td><td>Infrastructure as code</td><td>Terraform</td><td>repeatable environments</td></tr>
+<tr><td>Platform</td><td>Logs and metrics</td><td>CloudWatch, Prometheus exporters</td><td>alarms; Grafana optional</td></tr>
+</tbody></table></div>
+<h2 id="s-7-2-serverless-choices">7.2 Serverless choices</h2>
+<p>Long-running and model-holding services stay on containers because a model takes seconds to load and cold starts would break the latency target. Serverless is used only where it fits: <b>EventBridge Scheduler</b> starts the scheduler task; <b>S3 events</b> may trigger an export notification. <span class="sug">Modal-style serverless GPU is not used for the request path (see 7.6.3).</span></p>
+<h2 id="s-7-3-deliberately-not-in-this-view">7.3 Deliberately not in this view</h2>
+<ul>
+<li><b>Network zones and security groups</b> - decided in the infrastructure plan.
+</li>
+<li><b>Autoscaling rules</b> - tuned after the load test (Annex E).
+</li>
+<li><b>Multi-region and disaster recovery</b> - basic recovery only (7.10); a second region is an extra if the customer needs it.
+</li>
+<li><b>Cost model</b> - priced in the estimate, not here.
+</li>
+<li><b>Customer-account hosting</b> - same design, different account; not drawn separately.
+</li></ul>
+<h2 id="s-7-4-how-this-view-evolves">7.4 How this view evolves</h2>
+<div class="tw"><table><thead><tr><th>When</th><th>What is added</th></tr></thead><tbody>
+<tr><td>Proof of concept hardened</td><td>recognition_api, Redis, PostgreSQL on a preview host</td></tr>
+<tr><td>Console and tenancy</td><td>admin_api, console, worker, scheduler, SES</td></tr>
+<tr><td>Pilot at the customer</td><td>Multi-AZ, WAF rules, alarms, backup tests</td></tr>
+<tr><td>General availability</td><td>autoscaling tuned, second option (on-premise bundle) released</td></tr>
+<tr><td>Phase 2 web apps</td><td>more console shells or a new front-end app</td></tr>
+</tbody></table></div>
+<h2 id="s-7-5-flow-diagrams">7.5 Flow diagrams</h2>
+<div class="bandwrap" id="fig-f01"><div class="hb-card"><div class="hb-title">One identify check</div><svg xmlns="http://www.w3.org/2000/svg" width="730" height="210" viewBox="0 0 730 210">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker></defs>
+<rect x="4.0" y="0" width="138.0" height="210" rx="8" fill="#E8F1FB" opacity=".45"/>
+<rect x="12.0" y="6" width="122.0" height="24" rx="12" fill="#E8F1FB" stroke="#ABCAE9"/>
+<text x="73.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2F62A6">Client</text>
+<rect x="150.0" y="0" width="138.0" height="210" rx="8" fill="#ECEBFB" opacity=".45"/>
+<rect x="158.0" y="6" width="122.0" height="24" rx="12" fill="#ECEBFB" stroke="#B9B0EC"/>
+<text x="219.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4F46B5">Edge</text>
+<rect x="296.0" y="0" width="138.0" height="210" rx="8" fill="#E3F5EC" opacity=".45"/>
+<rect x="304.0" y="6" width="122.0" height="24" rx="12" fill="#E3F5EC" stroke="#A6DCC4"/>
+<text x="365.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2F8A60">Compute</text>
+<rect x="442.0" y="0" width="138.0" height="210" rx="8" fill="#FBF0DF" opacity=".45"/>
+<rect x="450.0" y="6" width="122.0" height="24" rx="12" fill="#FBF0DF" stroke="#E8C891"/>
+<text x="511.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#8A5A14">Async and events</text>
+<rect x="588.0" y="0" width="138.0" height="210" rx="8" fill="#E0F3F4" opacity=".45"/>
+<rect x="596.0" y="6" width="122.0" height="24" rx="12" fill="#E0F3F4" stroke="#9FD3D6"/>
+<text x="657.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F6F74">Data store</text>
+<path d="M125.0 82.0 C146.0 82.0 146.0 82.0 167.0 82.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M271.0 82.0 C292.0 82.0 292.0 82.0 313.0 82.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M417.0 82.0 L421.5 82.0 Q426.0 82.0 426.0 75.0 L426.0 52.0 Q426.0 45.0 433.0 45.0 L589.0 45.0 Q596.0 45.0 596.0 52.0 L596.0 75.0 Q596.0 82.0 600.5 82.0 L605.0 82.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M365.0 106.0 L365.0 132.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M417.0 82.0 L421.5 82.0 Q426.0 82.0 426.0 89.0 L426.0 112.0 Q426.0 119.0 433.0 119.0 L589.0 119.0 Q596.0 119.0 596.0 126.0 L596.0 149.0 Q596.0 156.0 600.5 156.0 L605.0 156.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="21.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#ABCAE9" stroke-width="1.2"/>
+<text x="73.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">Terminal</text>
+<rect x="167.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#B9B0EC" stroke-width="1.2"/>
+<text x="219.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">Load balancer</text>
+<rect x="313.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#A6DCC4" stroke-width="1.2"/>
+<text x="365.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">recognition_api</text>
+<rect x="313.0" y="132.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#A6DCC4" stroke-width="1.2"/>
+<text x="365.0" y="159.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">ml_runtime</text>
+<rect x="605.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#9FD3D6" stroke-width="1.2"/>
+<text x="657.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">Redis</text>
+<rect x="605.0" y="132.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#9FD3D6" stroke-width="1.2"/>
+<text x="657.0" y="153.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">PostgreSQL</text>
+<text x="657.0" y="165.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">pgvector</text>
+<rect x="139.3" y="67.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="146.0" y="77.0" text-anchor="middle" font-size="10" fill="#374151">1</text>
+<rect x="285.3" y="67.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="292.0" y="77.0" text-anchor="middle" font-size="10" fill="#374151">2</text>
+<rect x="504.3" y="31.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="511.0" y="41.0" text-anchor="middle" font-size="10" fill="#374151">3</text>
+<rect x="365.0" y="113.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="371.7" y="123.0" text-anchor="middle" font-size="10" fill="#374151">4</text>
+<rect x="504.3" y="105.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="511.0" y="115.0" text-anchor="middle" font-size="10" fill="#374151">5</text>
+</svg><div class="hb-caption">1 photos and nonce in. 2 routed to an instance. 3 key, limit and nonce checked. 4 gate, live-person, embed in the pool. 5 nearest templates found; audit and usage written.</div></div></div><div class="bandcap">Figure F01 - Flow of one check &middot; <a href="diagrams/f01-flow-of-one-check.html" target="_blank">open on its own page</a></div>
+<div class="bandwrap" id="fig-f02"><div class="hb-card"><div class="hb-title">Bulk enrolment job</div><svg xmlns="http://www.w3.org/2000/svg" width="730" height="210" viewBox="0 0 730 210">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker></defs>
+<rect x="4.0" y="0" width="138.0" height="210" rx="8" fill="#E8F1FB" opacity=".45"/>
+<rect x="12.0" y="6" width="122.0" height="24" rx="12" fill="#E8F1FB" stroke="#ABCAE9"/>
+<text x="73.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2F62A6">Client</text>
+<rect x="150.0" y="0" width="138.0" height="210" rx="8" fill="#ECEBFB" opacity=".45"/>
+<rect x="158.0" y="6" width="122.0" height="24" rx="12" fill="#ECEBFB" stroke="#B9B0EC"/>
+<text x="219.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4F46B5">Edge</text>
+<rect x="296.0" y="0" width="138.0" height="210" rx="8" fill="#E3F5EC" opacity=".45"/>
+<rect x="304.0" y="6" width="122.0" height="24" rx="12" fill="#E3F5EC" stroke="#A6DCC4"/>
+<text x="365.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2F8A60">Compute</text>
+<rect x="442.0" y="0" width="138.0" height="210" rx="8" fill="#FBF0DF" opacity=".45"/>
+<rect x="450.0" y="6" width="122.0" height="24" rx="12" fill="#FBF0DF" stroke="#E8C891"/>
+<text x="511.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#8A5A14">Async and events</text>
+<rect x="588.0" y="0" width="138.0" height="210" rx="8" fill="#E0F3F4" opacity=".45"/>
+<rect x="596.0" y="6" width="122.0" height="24" rx="12" fill="#E0F3F4" stroke="#9FD3D6"/>
+<text x="657.0" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F6F74">Data store</text>
+<path d="M125.0 82.0 L129.5 82.0 Q134.0 82.0 134.0 75.0 L134.0 52.0 Q134.0 45.0 141.0 45.0 L297.0 45.0 Q304.0 45.0 304.0 52.0 L304.0 75.0 Q304.0 82.0 308.5 82.0 L313.0 82.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M417.0 82.0 C438.0 82.0 438.0 82.0 459.0 82.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M459.0 94.0 C438.0 94.0 438.0 168.0 417.0 168.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M417.0 156.0 L421.5 156.0 Q426.0 156.0 426.0 149.0 L426.0 126.0 Q426.0 119.0 433.0 119.0 L589.0 119.0 Q596.0 119.0 596.0 112.0 L596.0 89.0 Q596.0 82.0 600.5 82.0 L605.0 82.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M417.0 156.0 L421.5 156.0 Q426.0 156.0 426.0 149.0 L426.0 126.0 Q426.0 119.0 433.0 119.0 L589.0 119.0 Q596.0 119.0 596.0 126.0 L596.0 149.0 Q596.0 156.0 600.5 156.0 L605.0 156.0" fill="none" stroke="#6B7280" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="21.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#ABCAE9" stroke-width="1.2"/>
+<text x="73.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">Console</text>
+<rect x="313.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#A6DCC4" stroke-width="1.2"/>
+<text x="365.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">admin_api</text>
+<rect x="459.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#E8C891" stroke-width="1.2"/>
+<text x="511.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">Job queue</text>
+<rect x="313.0" y="132.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#A6DCC4" stroke-width="1.2"/>
+<text x="365.0" y="159.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">worker</text>
+<rect x="605.0" y="58.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#9FD3D6" stroke-width="1.2"/>
+<text x="657.0" y="85.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">PostgreSQL</text>
+<rect x="605.0" y="132.0" width="104.0" height="48" rx="7" fill="#fff" stroke="#9FD3D6" stroke-width="1.2"/>
+<text x="657.0" y="159.5" text-anchor="middle" font-size="10.5" font-weight="500" fill="#141413">Object store</text>
+<rect x="212.3" y="31.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="219.0" y="41.0" text-anchor="middle" font-size="10" fill="#374151">1</text>
+<rect x="431.3" y="67.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="438.0" y="77.0" text-anchor="middle" font-size="10" fill="#374151">2</text>
+<rect x="431.3" y="116.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="438.0" y="126.0" text-anchor="middle" font-size="10" fill="#374151">3</text>
+<rect x="504.3" y="105.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="511.0" y="115.0" text-anchor="middle" font-size="10" fill="#374151">4</text>
+<rect x="504.3" y="105.0" width="13.4" height="14" rx="3" fill="#fff" opacity=".92"/>
+<text x="511.0" y="115.0" text-anchor="middle" font-size="10" fill="#374151">5</text>
+</svg><div class="hb-caption">1 upload. 2 job queued. 3 worker takes it. 4 templates and results written. 5 error list stored.</div></div></div><div class="bandcap">Figure F02 - Flow of a queued job &middot; <a href="diagrams/f02-flow-of-a-queued-job.html" target="_blank">open on its own page</a></div>
+<h2 id="s-7-6-hosting-options">7.6 Hosting options</h2>
+<h3 id="s-7-6-1-option-a-cloud-hosted-on-aws-mumbai">7.6.1 Option A - cloud-hosted on AWS (Mumbai)</h3>
+<p>Chosen as the primary option: the FRD requires a data centre in India, many tenants side by side, and scaling from about 2 instances to 6 to 8 for the rush (FR-039).</p>
+<div class="bandwrap" id="fig-h10"><div class="hb-card"><div class="hb-title">Option A - AWS network zones</div>
+<div class="hb-band"><div class="hb-band-title">Public zone</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Route 53 and WAF</div><div class="hb-sub">internet edge</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">ALB</div><div class="hb-sub">public subnets, two zones</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">NAT</div><div class="hb-sub">outbound only</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Private application zone</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">ECS tasks</div><div class="hb-sub">recognition_api, admin_api, console, worker</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Scheduler task</div><div class="hb-sub">started by EventBridge</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Model bundle</div><div class="hb-sub">baked into the image</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Private data zone</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">RDS PostgreSQL</div><div class="hb-sub">Multi-AZ</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">ElastiCache Redis</div><div class="hb-sub">replica</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">S3 endpoint</div><div class="hb-sub">private access</div></div>
+</div>
+</div>
+<div class="hb-caption">Only the load balancer is public; data stores accept traffic from the application zone only.</div></div></div><div class="bandcap">Figure H10 - Option A network view &middot; <a href="diagrams/h10-option-a-network-view.html" target="_blank">open on its own page</a></div>
+<h3 id="s-7-6-2-option-b-on-premise">7.6.2 Option B - on-premise</h3>
+<p>For customers that keep face data in their own building (FR-040). One reference server: 8 cores, 16 GB memory, optional GPU, running the same containers.</p>
+<div class="bandwrap" id="fig-h11"><div class="hb-card"><div class="hb-title">Option B - customer server room</div>
+<div class="hb-band"><div class="hb-band-title">Customer network</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Reverse proxy</div><div class="hb-sub">Nginx, TLS</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Terminals</div><div class="hb-sub">on the customer LAN</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Admin PCs</div><div class="hb-sub">console in a browser</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">One server, Docker Compose or k3s</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition_api</div><div class="hb-sub">container</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">admin_api</div><div class="hb-sub">container</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">worker and scheduler</div><div class="hb-sub">containers</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">console</div><div class="hb-sub">container</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Local data</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">PostgreSQL pgvector</div><div class="hb-sub">local disk, encrypted</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Redis</div><div class="hb-sub">local</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Backup target</div><div class="hb-sub">customer storage</div></div>
+</div>
+</div>
+<div class="hb-caption">No outside connection is needed; updates arrive as a signed bundle file the customer installs.</div></div></div><div class="bandcap">Figure H11 - Option B network view &middot; <a href="diagrams/h11-option-b-network-view.html" target="_blank">open on its own page</a></div>
+<div class="tw"><table><thead><tr><th>Topic</th><th>Option A (AWS Mumbai)</th><th>Option B (on-premise)</th><th>Contract status</th></tr></thead><tbody>
+<tr><td>Compute</td><td>ECS Fargate, scaling 2 to 6 or 8 instances</td><td>One 8-core server; add a second for availability</td><td>Not contracted</td></tr>
+<tr><td>Database</td><td>RDS PostgreSQL 16 Multi-AZ with pgvector</td><td>PostgreSQL 16 with pgvector, HA with Patroni if required</td><td>Not contracted</td></tr>
+<tr><td>Files</td><td>S3</td><td>local disk or MinIO</td><td>Not contracted</td></tr>
+<tr><td>Load balancer / WAF</td><td>ALB, WAF</td><td>Nginx, ModSecurity</td><td>Not contracted</td></tr>
+<tr><td>Queue and cache</td><td>ElastiCache Redis</td><td>Redis</td><td>Not contracted</td></tr>
+<tr><td>E-mail</td><td>SES</td><td>the customer&#x27;s mail relay</td><td>Not contracted</td></tr>
+<tr><td>Monitoring</td><td>CloudWatch, Prometheus</td><td>Prometheus, Grafana, Loki</td><td>Not contracted</td></tr>
+<tr><td>Backup</td><td>RDS automated backups and PITR; S3 copies</td><td>customer&#x27;s backup tool; scripts provided</td><td class="sug"></td></tr>
+<tr><td>Connectivity</td><td>internet or VPN to terminals</td><td>customer LAN</td><td>Open (Q-011, OI-002)</td></tr>
+<tr><td>Who provides and operates</td><td>vendor</td><td>customer, with vendor support</td><td>to confirm</td></tr>
+<tr><td>Effect on NFR</td><td>availability from Multi-AZ</td><td>availability depends on the customer&#x27;s setup</td><td>to confirm</td></tr>
+<tr><td>Effect on cost and plan</td><td>usage-based hosting cost carried by the vendor</td><td>hardware and operations carried by the customer</td><td>to confirm</td></tr>
+</tbody></table></div>
+<h3 id="s-7-6-3-where-railway-and-modal-fit">7.6.3 Where Railway and Modal fit</h3>
+<p>The product owner has access to Railway, Modal and AWS. This is how each is used.</p>
+<div class="tw"><table><thead><tr><th>Platform</th><th>Fits</th><th>Does not fit</th><th>Use in this plan</th></tr></thead><tbody>
+<tr><td><b>AWS</b></td><td>Production for ABC: Indian region, managed PostgreSQL with pgvector, WAF, KMS, VPC, Multi-AZ, a path to the customer&#x27;s own account</td><td>More set-up work than a developer platform</td><td><b>Option A: production and the reference load test</b></td></tr>
+<tr><td><b>Railway</b></td><td>Fast previews: containers, managed PostgreSQL and Redis from a repository, low cost, quick to share a demo</td><td>No private link to a customer network, limited region and compliance controls, thinner high availability</td><td><b>Development and demo previews</b> from the same images; not for customer production data</td></tr>
+<tr><td><b>Modal</b></td><td>Short, bursty compute and GPU on demand with per-second billing, ideal for large benchmark sweeps and GPU throughput tests</td><td>Cold starts and a model load of seconds fit a real-time gate badly; no managed PostgreSQL; cannot be used on-premise</td><td><b>Burst benchmark runs</b> (Annex E.8) and optional bulk re-embedding; <b>not</b> the request path</td></tr>
+</tbody></table></div>
+<h2 id="s-7-7-environments">7.7 Environments</h2>
+<div class="tw"><table><thead><tr><th>Environment</th><th>Purpose</th><th>Data</th><th>Integrations connected</th><th>Sizing</th><th>Access</th></tr></thead><tbody>
+<tr><td>Developer</td><td>build and unit test</td><td>synthetic</td><td>none</td><td>laptop, Docker Compose</td><td>developers</td></tr>
+<tr><td>Preview</td><td>demos, early speed numbers</td><td>synthetic, one demo tenant</td><td>none</td><td>Railway small CPUs</td><td>team, customer on invitation</td></tr>
+<tr><td>Test / UAT</td><td>acceptance, accuracy and load tests</td><td>customer test set under agreement</td><td>customer terminal sandbox</td><td>AWS, 50% of production</td><td>team, customer testers</td></tr>
+<tr><td>Production</td><td>live service</td><td>live tenants</td><td>customer terminals</td><td>AWS Option A, or on-premise</td><td>operations; administrators of each tenant</td></tr>
+<tr><td>Training</td><td class="sug">not planned</td><td>-</td><td>-</td><td>-</td><td>Not required - the sandbox tenant serves this</td></tr>
+</tbody></table></div>
+<h2 id="s-7-8-connectivity-to-client-and-external-systems">7.8 Connectivity to client and external systems</h2>
+<div class="tw"><table><thead><tr><th>From</th><th>To</th><th>Route</th><th>Protocol and port family</th><th>Who sets it up</th><th>Lead-time risk</th></tr></thead><tbody>
+<tr><td>ABC terminal</td><td>FDAPI device API</td><td>internet with TLS, or VPN</td><td>HTTPS 443</td><td>ABC (device), vendor (endpoint)</td><td>medium: device unknown (OI-002)</td></tr>
+<tr><td>FDAPI</td><td>ABC attendance system</td><td>the terminal passes the result on; or webhook over HTTPS</td><td>HTTPS 443</td><td>ABC</td><td>depends on OI-002</td></tr>
+<tr><td>Administrators</td><td>console</td><td>internet with TLS</td><td>HTTPS 443</td><td>vendor</td><td>low</td></tr>
+<tr><td>FDAPI</td><td>identity provider (optional)</td><td>internet</td><td>OIDC or SAML</td><td>ABC</td><td>depends on the customer&#x27;s answer</td></tr>
+<tr><td>FDAPI</td><td>e-mail service</td><td>managed</td><td>SMTP or API</td><td>vendor</td><td>low</td></tr>
+</tbody></table></div>
+<h2 id="s-7-9-ci-cd-and-release-flow">7.9 CI/CD and release flow</h2>
+<ul>
+<li><b>Standard:</b> Jenkins `<span class="sug">`; alternative GitHub Actions (switch if the code is hosted on GitHub and the customer has no Jenkins).</span>
+</li>
+<li><b>Branches:</b> trunk with short-lived feature branches and pull requests; release tags.
+</li>
+<li><b>Pipeline:</b>
+<ol>
+<li>lint, type check, structure check (<code>make check</code>), header check;
+</li>
+<li>unit and API tests with fake model ports;
+</li>
+<li>build images, scan images and packages, produce a software bill of materials;
+</li>
+<li>run migrations on a clean database and on a copy of the previous version;
+</li>
+<li>deploy to preview or test;
+</li>
+<li>smoke, accuracy and load jobs on a schedule (Annex E);
+</li>
+<li>promote to production after approval.
+</li></ol>
+</li>
+<li><b>Migrations:</b> Alembic, forward-only, run before the new version starts; no data loss without a written note.
+</li>
+<li><b>Rollback:</b> previous image tag; schema changes are additive for one release so rollback works.
+</li>
+<li><b>Hosting of code and handover:</b> the customer repository if contracted; otherwise the vendor&#x27;s, handed over at acceptance.
+</li></ul>
+<h2 id="s-7-10-backup-restore-and-monitoring">7.10 Backup, restore and monitoring</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Basic setting ``</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Database backup</td><td>daily snapshot kept 7 days; point-in-time recovery 7 days</td><td>RPO 15 minutes</td></tr>
+<tr><td>Object storage</td><td>versioning on; lifecycle to remove exports after 30 days</td><td>-</td></tr>
+<tr><td>Restore test</td><td>once a quarter, and before go-live</td><td>RTO 4 hours</td></tr>
+<tr><td>Logs</td><td>application logs 30 days; check logs 3 months (cloud)</td><td>per FR-023</td></tr>
+<tr><td>Metrics</td><td>latency per stage, errors, queue length, CPU, memory, spoof counters</td><td>Prometheus format</td></tr>
+<tr><td>Alerts</td><td>error rate, p95 above 250 ms, queue backlog, database storage, failed jobs, certificate expiry</td><td>e-mail to the operations list</td></tr>
+</tbody></table></div>
+<p>Availability target: 99.5% a month for the device API, support hours business days. The customer&#x27;s own figures are asked in Q-017 and replace these.</p>
+<h2 id="s-7-11-indicative-sizing">7.11 Indicative sizing</h2>
+<p><b>Basis.</b> 300,000 images a month (Annex E.1): 100,000 checks of 3 photos (base case) up to 300,000 checks of 3 photos (safe case); planning peak 10 to 15 checks a second; up to 10,000 enrolled employees to start; 3-month log retention. Indicative only; final sizes come from the load test.</p>
+<div class="tw"><table><thead><tr><th>Service</th><th>Production (Option A)</th><th>Test</th><th>Preview</th></tr></thead><tbody>
+<tr><td>recognition_api</td><td>2 tasks of 4 vCPU, 8 GB; scale to 6</td><td>1 task of 4 vCPU</td><td>1 small container</td></tr>
+<tr><td>admin_api</td><td>2 tasks of 1 vCPU, 2 GB</td><td>1 task</td><td>1 small container</td></tr>
+<tr><td>console</td><td>2 tasks of 0.5 vCPU, 1 GB</td><td>1 task</td><td>1 small container</td></tr>
+<tr><td>worker</td><td>1 task of 2 vCPU, 4 GB; scale to 3 on queue</td><td>1 task</td><td>shared</td></tr>
+<tr><td>PostgreSQL</td><td>db.m6g.large (2 vCPU, 8 GB), Multi-AZ, 100 GB</td><td>db.t4g.medium</td><td>managed small</td></tr>
+<tr><td>Redis</td><td>cache.t4g.small, one replica</td><td>cache.t4g.micro</td><td>managed small</td></tr>
+<tr><td>Storage growth</td><td>about 0.3 GB a month of check logs; templates 2 KB each</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<p>One 8-core server is expected to sustain 15 to 25 checks a second (FR-042.2), so two tasks cover the peak with headroom in both volume readings.</p>
+<h1 id="s-8-architecture-style-decision">8. Architecture Style Decision</h1>
+<p><b>Options evaluated</b></p>
+<div class="tw"><table><thead><tr><th>Option</th><th>Pros</th><th>Cons</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Monolith</td><td>simplest to build and run; one deployable</td><td>the device API and the console would scale and fail together</td><td>Partial use</td></tr>
+<tr><td>3-Tier</td><td>familiar; clear UI, service and data tiers</td><td>says little about modules or the ML layer</td><td>Considered</td></tr>
+<tr><td>Microservices</td><td>independent scaling and release per service</td><td>heavy operations for a small team and one domain; network hops on a latency-critical path</td><td>Rejected</td></tr>
+<tr><td>Serverless</td><td>no idle cost; scales to zero</td><td>model load time and cold starts break the latency target; no on-premise equivalent</td><td>Used for schedules only</td></tr>
+<tr><td>Event-Driven</td><td>decouples slow work</td><td>adds moving parts where the check is synchronous</td><td>Used for queued jobs</td></tr>
+<tr><td>Hybrid</td><td>combines the fitting parts</td><td>needs clear boundaries</td><td>Chosen</td></tr>
+</tbody></table></div>
+<p><b>Chosen style</b> A modular monolith, shipped as separate deployable units, with an event-driven path for slow jobs.</p>
+<p><b>Rationale</b></p>
+<ul>
+<li>One domain of twelve modules and a team that can hold one code base in layers; a checker enforces the layers.
+</li>
+<li>The recognition path is synchronous and latency-critical (p95 under 250 ms), so network hops are kept out of it.
+</li>
+<li>Peak load is modest (10 to 15 checks a second); one 8-core instance carries it, so scaling is by identical instances.
+</li>
+<li>SaaS and on-premise must come from the same product (FR-040.3), which favours containers over a cloud-only design.
+</li>
+<li>The device API and the console API have different callers, sign-in and scaling, so they are separate units of the same code base.
+</li></ul>
+<p><b>Not chosen</b> Microservices, because nothing forces independent release or isolation yet (forcing functions in 6.3). Serverless for the request path, because loading models takes seconds. A separate ML service is not split out for the same reason; it is a library with a port and can move later.</p>
+<h1 id="s-9-technology-stack">9. Technology Stack</h1>
+<p><b>Layer map</b></p>
+<ul>
+<li><b>Presentation</b> Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS; the look follows the ABC brand tokens in one place.
+</li>
+<li><b>Edge</b> AWS ALB and WAF with CloudFront for assets (Option A); Nginx and ModSecurity (Option B).
+</li>
+<li><b>Auth</b> SHA-256 hashed API keys with Redis cache; password hashing with Argon2id; TOTP second factor; short-lived tokens in HTTP-only cookies `<span class="sug">`.</span>
+</li>
+<li><b>App services</b> Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic; <code>uv</code> with a lock file.
+</li>
+<li><b>AI (ML)</b> ONNX Runtime 1.21 (CPU, optional CUDA), OpenCV 4.11 headless, NumPy; YuNet, AuraFace-v1 (512-D), MiniFASNetV2 and V1SE (Annex B).
+</li>
+<li><b>Event / messaging</b> Redis 7 queue behind a port (RQ or Arq `<span class="sug">`); transactional outbox for audit rows.</span>
+</li>
+<li><b>Data</b> PostgreSQL 16, <code>pgvector</code> 0.8 with HNSW and iterative scans, Redis 7, S3-compatible object storage.
+</li>
+<li><b>DevOps / platform</b> Docker, Terraform, Jenkins (alternative GitHub Actions), Prometheus client, OpenTelemetry, CloudWatch.
+</li>
+<li><b>Integrations</b> REST and OpenAPI 3; optional webhook; OIDC or SAML for single sign-on if asked `<span class="sug">`.</span>
+</li>
+<li><b>Testing</b> pytest (unit, API), Playwright (console end to end), k6 or Locust (load), an accuracy harness (Annex E).
+</li></ul>
+<h2 id="s-9-1-supporting-libraries">9.1 Supporting libraries</h2>
+<div class="tw"><table><thead><tr><th>Purpose</th><th>Library / tool</th><th>Used in</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Web framework</td><td>FastAPI, Uvicorn</td><td>recognition_api, admin_api</td><td>async routes; blocking work in a pool</td></tr>
+<tr><td>Validation</td><td>Pydantic v2, pydantic-settings</td><td>all apps, <code>config/</code></td><td>typed settings</td></tr>
+<tr><td>Database</td><td>SQLAlchemy 2, psycopg 3, pgvector</td><td><code>libs/database</code>, repositories</td><td>tool use confined by rule B5</td></tr>
+<tr><td>Migrations</td><td>Alembic</td><td><code>migrations/</code></td><td>forward-only</td></tr>
+<tr><td>Image and models</td><td>OpenCV headless, ONNX Runtime, NumPy, Pillow</td><td><code>libs/ml_runtime</code> only</td><td>rule B16</td></tr>
+<tr><td>Cache and limits</td><td>redis-py</td><td><code>libs/cache</code></td><td>key cache, RPM, nonces</td></tr>
+<tr><td>Queue</td><td>RQ or Arq `<span class="sug">`</span></td><td><code>libs/queues</code></td><td>behind a port</td></tr>
+<tr><td>Passwords and MFA</td><td>argon2-cffi, pyotp</td><td><code>libs/accounts</code></td><td>`<span class="sug">`</span></td></tr>
+<tr><td>Metrics</td><td>prometheus-client, OpenTelemetry</td><td><code>libs/observability</code></td><td>per-stage histograms</td></tr>
+<tr><td>Reports</td><td>openpyxl, reportlab `<span class="sug">`</span></td><td>worker</td><td>CSV, XLSX, PDF</td></tr>
+<tr><td>Console data</td><td>TanStack Query, Zod</td><td>console</td><td>typed API client</td></tr>
+<tr><td>Testing</td><td>pytest, httpx, Playwright, k6</td><td>tests</td><td>fakes for model ports</td></tr>
+</tbody></table></div>
+<h2 id="s-9-2-differences-from-the-contract-stack">9.2 Differences from the contract stack</h2>
+<p class="na">Not applicable - there is no contract stack; differences from the team&#x27;s earlier work are in G.4.</p>
+<h1 id="s-10-design-patterns-catalogue">10. Design Patterns Catalogue</h1>
+<p><b>Catalogue</b></p>
+<ul>
+<li><b>Ports and adapters (hexagonal):</b> <code>ml_runtime</code>, <code>queues</code>, <code>cache</code>, repositories - keeps models and tools swappable and tests fast.
+</li>
+<li><b>Strategy with a factory:</b> model back-ends chosen from settings (rule B18) - lets a model change without caller changes.
+</li>
+<li><b>Pipeline:</b> <code>pipeline</code> library runs gate, live-person, embed, match, decide, count, record in one place.
+</li>
+<li><b>Repository:</b> one folder per entity with a contract and a database version - tests use in-memory fakes.
+</li>
+<li><b>Tenant filter plus row-level security:</b> every query carries the tenant; PostgreSQL enforces it again.
+</li>
+<li><b>Thin controller, service layer:</b> routers validate and call; rules live in services.
+</li>
+<li><b>Gateway offloading:</b> TLS, size caps, rate limits at the edge.
+</li>
+<li><b>Rate limiting (token window):</b> per key per minute in Redis.
+</li>
+<li><b>Bulkhead:</b> one bounded pool for image work so a slow image cannot starve the API.
+</li>
+<li><b>Outbox:</b> audit and usage rows are written in the check&#x27;s transaction.
+</li>
+<li><b>Cache aside:</b> key lookups cached in Redis with a short time to live.
+</li>
+<li><b>Single-use nonce (challenge):</b> replay protection for live-person bursts.
+</li>
+<li><b>Idempotency key:</b> safe retries on enrolment and bulk calls.
+</li>
+<li><b>Scheduler with a lock:</b> one run of each clock job.
+</li></ul>
+<h1 id="s-11-auth-security-design">11. Auth &amp; Security Design</h1>
+<p><b>Identity sources</b> Terminals and integrators: API keys issued per tenant. Administrators: local accounts (username, password, second factor) held by FDAPI; single sign-on with the customer&#x27;s identity provider is optional and depends on the customer&#x27;s answer (Q-IAM-01 in Appendix C). `<span class="sug">`</span></p>
+<p><b>Token spec</b></p>
+<ul>
+<li>Device API: <code>X-API-Key: &lt;key_id&gt;.&lt;secret&gt;</code>; only a SHA-256 hash of the full key is stored; the key shows once at creation; a revoked key is refused within the cache time (60 s `<span class="sug">`, immediate on revoke by cache delete).</span>
+</li>
+<li>Console: access token 15 minutes; refresh token rotating, 8 hours `<span class="sug">`; HTTP-only, secure, same-site cookies; the session ends after 15 minutes without activity and an account locks after 5 wrong attempts (FRD assumption CQ-02).</span>
+</li></ul>
+<p><b>MFA</b> Required for both administrator roles at every sign-in: a TOTP code from an authenticator app; backup codes for recovery (the customer&#x27;s preferred method is asked in Q-012).</p>
+<p><b>RBAC</b></p>
+<div class="tw"><table><thead><tr><th>Role</th><th>Scope</th><th>May do</th></tr></thead><tbody>
+<tr><td>Platform Super Admin</td><td>all tenants</td><td>onboard, suspend, set limits, see platform usage, manage platform users</td></tr>
+<tr><td>Tenant Admin</td><td>one tenant</td><td>sites, employees and photos, keys, strictness, logs, usage, reports, deletion</td></tr>
+<tr><td>Terminal / integrator key</td><td>one tenant, one scope (device or administrator)</td><td>enrol, verify, identify, liveness; key calls need an administrator-scope key</td></tr>
+</tbody></table></div>
+<p>Permissions are Action x Resource x Scope; the tenant comes from the credential, never from the request body.</p>
+<p><b>Sensitive data</b></p>
+<ul>
+<li>A face template is personal biometric data. Images are processed in memory and not stored (FR-028); only the template and its quality figures are kept.
+</li>
+<li>In transit: TLS 1.2 or higher. At rest: database and backup encryption with KMS keys (Option A) or disk encryption (Option B).
+</li>
+<li>A template is stored as a plaintext vector so the index can search it; protection is encryption at rest, row-level security, least-privilege database roles and audit. Application-level encryption of the vector is not possible without breaking search - recorded as decision G.1-03.
+</li>
+<li>Right-to-delete removes templates and records and writes a deletion record (FR-027). Consent, retention and a deletion certificate form the DPDP roadmap (FR-030, OI-003).
+</li>
+<li>Audit: every check and every administrator action is recorded; logs held 3 months (cloud); who may read them is a tenant-administrator right.
+</li></ul>
+<p><b>Session and password policy</b> Minimum 12 characters, Argon2id, no reuse of the last 5, lock after 5 failures `<span class="sug">`; the customer may replace these (Q-IAM-02).</span></p>
+<p><b>Secure-coding controls</b></p>
+<div class="tw"><table><thead><tr><th>Risk area</th><th>Control</th><th>Where it lives</th></tr></thead><tbody>
+<tr><td>Injection</td><td>parameterised queries only; no string-built SQL</td><td>repositories</td></tr>
+<tr><td>Broken access control</td><td>tenant filter and role check in <code>access</code>; row-level security</td><td><code>libs/access</code>, database</td></tr>
+<tr><td>Authentication</td><td>Argon2id, TOTP, lockout, rotating refresh</td><td><code>libs/accounts</code></td></tr>
+<tr><td>Cryptographic failures</td><td>TLS, KMS, hashed keys, no secrets in images</td><td>config, platform</td></tr>
+<tr><td>Security misconfiguration</td><td>settings only from <code>config/</code>; image scan; no default keys outside the sandbox tenant</td><td><code>config/</code>, pipeline</td></tr>
+<tr><td>Vulnerable components</td><td>dependency and image scan; software bill of materials</td><td>pipeline</td></tr>
+<tr><td>Logging failures</td><td>request id, audit record per action, no biometric data in logs</td><td>middleware, <code>audit</code></td></tr>
+<tr><td>Resource abuse</td><td>size caps, per-key rate limits, bounded pool</td><td>gateway, <code>cache</code>, <code>ml_runtime</code></td></tr>
+<tr><td>Spoofing of the biometric</td><td>multi-photo burst, nonce, optional infrared (Annex E)</td><td><code>liveness</code></td></tr>
+</tbody></table></div>
+<p><b>Security items outside the scope</b></p>
+<ul>
+<li>Not required - a penetration test is not part of the build price; it is asked in Q-SEC-01 and priced if wanted.
+</li>
+<li>Deferred - certification (ISO 27001, SOC 2) is not claimed; compliance work follows the DPDP roadmap.
+</li></ul>
+<h1 id="s-12-ai-layer-architecture">12. AI Layer Architecture</h1>
+<p><b>Applicable</b> Yes. This is a machine-learning layer for faces, not a language-model layer. Chatbot, retrieval and prompt components do not apply.</p>
+<p><b>Components</b></p>
+<div class="tw"><table><thead><tr><th>Component</th><th>Purpose</th><th>Model / method</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Image decode</td><td>base64 or bytes to a bounded image</td><td>OpenCV</td><td>size cap; runs in the pool</td></tr>
+<tr><td>Detector and landmarks</td><td>find faces, 5 landmarks</td><td>YuNet (MIT)</td><td>background faces ignored</td></tr>
+<tr><td>Presence gate</td><td>close, centred, facing the camera</td><td><code>solvePnP</code> pose, size ratio</td><td>per-site thresholds</td></tr>
+<tr><td>Aligner and embedder</td><td>112 x 112 crop to a 512-D vector</td><td>AuraFace-v1 (Apache-2.0)</td><td>L2-normalised; cosine</td></tr>
+<tr><td>Live-person, single photo</td><td>passive check</td><td>MiniFASNetV2 + V1SE ensemble (Apache-2.0)</td><td>Tier 1</td></tr>
+<tr><td>Live-person, burst</td><td>three photos</td><td>passive ensemble plus optical flow, static-replay and glare checks, single-use nonce</td><td>Tier 2, recommended</td></tr>
+<tr><td>Infrared hook</td><td>second sensor</td><td>rule on the infrared frame</td><td>Tier 3, depends on the device</td></tr>
+<tr><td>Vector search</td><td>nearest templates in a group</td><td><code>pgvector</code> HNSW, cosine</td><td>iterative scan with a tenant and group filter</td></tr>
+<tr><td>Model manager</td><td>load, warm up, version</td><td><code>ml_runtime</code>, factory</td><td>models baked into the image</td></tr>
+</tbody></table></div>
+<p><b>Safety controls</b></p>
+<ul>
+<li>Every stored template carries <code>embed_model_version</code>; a model change creates a new version, never an in-place edit (Annex B.4).
+</li>
+<li>Images are never written to disk or logs; only quality figures and scores are kept.
+</li>
+<li>Thresholds (match and live-person) are per-site policy values with documented defaults and are validated on the customer&#x27;s pictures (Annex E).
+</li>
+<li>A model is added only after the licence rule in Annex B.3.
+</li>
+<li>Fallbacks: if the burst is unavailable the single-photo tier is used and the result says which tier ran; a missing infrared frame never blocks the check.
+</li></ul>
+<h1 id="s-13-integration-architecture">13. Integration Architecture</h1>
+<p>FDAPI has two integration points of its own, both at the customer&#x27;s side, and two supporting ones.</p>
+<p>4 integration points · 2 inbound · 2 outbound · 3 awaiting client input</p>
+<h2 id="s-13-1-integration-principles">13.1 Integration principles</h2>
+<ul>
+<li>One versioned REST contract for every caller; no direct database access by anyone.
+</li>
+<li>An adapter for each customer system so its changes do not reach the core.
+</li>
+<li>Idempotent writes; a retry never creates a second enrolment or a second count.
+</li>
+<li>Protect the engine: size caps, rate limits and a bounded pool at the door.
+</li>
+<li>Fail visibly: a coded rejection, never a silent drop.
+</li>
+<li>FDAPI is the source of truth for templates and checks; the customer&#x27;s system is the source for attendance.
+</li></ul>
+<h2 id="s-13-2-integration-point-catalogue">13.2 Integration point catalogue</h2>
+<div class="tw"><table><thead><tr><th>ID</th><th>System</th><th>Direction</th><th>Purpose</th><th>Data</th><th>Trigger / frequency</th><th>Protocol</th><th>Requirement refs</th><th>Status / open query</th></tr></thead><tbody>
+<tr><td>INT-01</td><td>ABC biometric terminal</td><td>In (photos), out (result)</td><td>check a person</td><td>3 photos, optional employee ID; result, reason code, score</td><td>each person at the gate</td><td>HTTPS REST</td><td>FR-034, FR-014 to FR-016</td><td>Open: OI-002</td></tr>
+<tr><td>INT-02</td><td>ABC attendance system</td><td>Outside FDAPI, or webhook out</td><td>record attendance</td><td>employee ID, time, result</td><td>after each matched check</td><td>via terminal, or HTTPS webhook</td><td>FR-034</td><td>Open: OI-002</td></tr>
+<tr><td>INT-03</td><td>Identity provider</td><td>In</td><td>optional single sign-on</td><td>identity claims</td><td>at sign-in</td><td>OIDC or SAML</td><td>FR-005, FR-006</td><td>Open: Q-IAM-01</td></tr>
+<tr><td>INT-04</td><td>E-mail service</td><td>Out</td><td>invitations, alerts, reports</td><td>messages</td><td>on events</td><td>SMTP or API</td><td>FR-001, FR-023</td><td>Provider by host</td></tr>
+</tbody></table></div>
+<h2 id="s-13-3-interface-designs">13.3 Interface designs</h2>
+<h3 id="s-int-01-terminal-to-fdapi">INT-01 Terminal to FDAPI</h3>
+<p><b>Purpose</b> Let a terminal ask &quot;who is this&quot; or &quot;is this employee&quot; with a live-person check.</p>
+<p><b>Flow</b></p>
+<ol>
+<li>The terminal requests a challenge (single-use, short life).
+</li>
+<li>The terminal captures a 3-photo burst and posts it with the nonce.
+</li>
+<li>FDAPI checks the key, the gate and the live-person burst, matches, and replies.
+</li>
+<li>The terminal acts on the result and passes the employee ID to the attendance system.
+</li></ol>
+<figure id="fig-h12"><a href="diagrams/h12-terminal-interface.svg" target="_blank"><img src="diagrams/h12-terminal-interface.svg" alt="Terminal interface"></a><figcaption>Figure H12 - Terminal interface</figcaption></figure>
+<p><b>Data exchanged</b> Request: base64 photos (gzip allowed), nonce, group, optional employee ID. Reply: outcome, reason code, matched employee ID and name, similarity, liveness tier and score, stage timings.</p>
+<p><b>Limits of scope</b> FDAPI returns the result; attendance, shifts and late marks stay in the customer&#x27;s system.</p>
+<p><b>Client inputs needed</b> Terminal make and model, photos per check, connection method, whether it can run the dwell rule (OI-002, Q-002, Q-008).</p>
+<h3 id="s-int-02-result-to-the-attendance-system">INT-02 Result to the attendance system</h3>
+<p><b>Purpose</b> Give the customer&#x27;s system the result. Two ways: the terminal passes it on, or FDAPI posts a webhook.</p>
+<p><b>Flow</b> 1. A check ends matched. 2. FDAPI queues a webhook with the employee ID and time. 3. The worker posts it, signed. 4. A failure is retried with a back-off and kept in a delivery log.</p>
+<p><b>Client inputs needed</b> Which way ABC prefers (Q-009); the webhook address and secret.</p>
+<h2 id="s-13-4-error-handling-and-recovery">13.4 Error handling and recovery</h2>
+<p>Governing rule: degrade the experience, never the record.</p>
+<div class="tw"><table><thead><tr><th>Failure</th><th>What the system does</th><th>What the user sees</th><th>Recovery</th></tr></thead><tbody>
+<tr><td>Face not found, too many faces, blurred, dark</td><td>coded quality error, no template written</td><td>a message and the code</td><td>retake the photo</td></tr>
+<tr><td>Live-person check fails</td><td><code>LIVENESS_FAILED</code> with the signals</td><td>refused with a reason</td><td>retry; investigate repeated failures</td></tr>
+<tr><td>Key invalid, revoked or over its limit</td><td>401 or 429 with a retry hint</td><td>an error code</td><td>fix the key or wait</td></tr>
+<tr><td>Database unavailable</td><td>503; no partial write</td><td>service busy</td><td>automatic after recovery; alert</td></tr>
+<tr><td>Redis unavailable</td><td>key lookups go to the database; limits and nonces fail closed for the burst tier</td><td>slower, or single-photo tier only</td><td>restore Redis</td></tr>
+<tr><td>Queue backlog</td><td>jobs wait; API unaffected</td><td>job shows &quot;queued&quot;</td><td>add worker instances</td></tr>
+<tr><td>Webhook fails</td><td>retried with back-off, then flagged</td><td>none for the person</td><td>operator replays from the delivery log</td></tr>
+</tbody></table></div>
+<h2 id="s-13-5-monitoring-and-reconciliation">13.5 Monitoring and reconciliation</h2>
+<ul>
+<li>A webhook delivery log per tenant: sent, failed, retried.
+</li>
+<li>Job logs for each queued job, with counts in and out.
+</li>
+<li>Usage counts compared daily against raw check rows; a mismatch raises an alert.
+</li>
+<li>Alerts go to the operations mailing list; a tenant administrator sees its own failures in the console.
+</li></ul>
+<h2 id="s-13-6-integration-security-and-responsibilities">13.6 Integration security and responsibilities</h2>
+<p>Network first (TLS, allow-lists or VPN where the customer wants), then application (key, scope, rate limit). Least-privilege keys: a terminal key cannot call administrator routes. Secrets live in the secret service, never in images or the repository.</p>
+<div class="tw"><table><thead><tr><th>Item</th><th>Client provides</th><th>Vendor provides</th></tr></thead><tbody>
+<tr><td>Terminal</td><td>device, its configuration, network route</td><td>API, keys, integration guide, sandbox</td></tr>
+<tr><td>Attendance system</td><td>its endpoint and test system</td><td>webhook, delivery log</td></tr>
+<tr><td>Identity provider</td><td>metadata, test accounts</td><td>OIDC or SAML connector</td></tr>
+<tr><td>Test pictures</td><td>golden set, attack set under agreement</td><td>validation report</td></tr>
+</tbody></table></div>
+<h1 id="s-14-multi-tenancy-data-isolation">14. Multi-Tenancy &amp; Data Isolation</h1>
+<p><b>Applicable</b> Yes. Flat tenants: a tenant has sites and groups, no sub-tenants (FRD).</p>
+<p><b>Model</b> Pooled: one database, shared tables, with a tenant column on every table. A customer that must have its own data stays on Option B (on-premise), which is a single-tenant instance of the same product.</p>
+<p><b>Isolation layers</b></p>
+<ul>
+<li><b>Identity:</b> the tenant is read from the credential (key or session), never from the request body.
+</li>
+<li><b>Application:</b> every repository query adds the tenant; a structure check forbids queries without it.
+</li>
+<li><b>Database:</b> row-level security on every tenant table, set from a per-transaction setting, as the safety net.
+</li>
+<li><b>Vector search:</b> the tenant and group filter applies to the HNSW query with iterative scans; very small groups use an exact scan. Search never crosses tenants.
+</li>
+<li><b>Cache:</b> every Redis key starts with the tenant.
+</li>
+<li><b>Storage:</b> object paths start with the tenant; exports are signed and short-lived.
+</li>
+<li><b>Limits:</b> per-tenant request limits, monthly allowance and feature switches (M001).
+</li>
+<li><b>Logs and metrics:</b> tenant id on every row; a tenant sees only its own.
+</li></ul>
+<h1 id="s-15-non-functional-requirements">15. Non-Functional Requirements</h1>
+<p><b>Targets</b></p>
+<ul>
+<li><b>Availability:</b> 99.5% a month for the device API in the cloud option `<span class="sug">`, to be replaced by the customer&#x27;s figure (Q-017).</span>
+</li>
+<li><b>Performance:</b> about 32 ms live check, 61 ms 1:1, 104 ms 1:N with 3 photos on CPU (proof of concept); p95 under 250 ms; no server errors in the load test (FR-043).
+</li>
+<li><b>Accuracy:</b> FAR below 0.01%, FRR below 1.5%; APCER below 2 to 5% on the burst; BPCER below 2%, validated on the customer&#x27;s pictures (FR-043, Annex E).
+</li>
+<li><b>Scalability:</b> 300,000 images a month; peak 10 to 15 checks a second; 15 to 25 checks a second per 8-core server; stateless instances (FR-042).
+</li>
+<li><b>Security:</b> tenant isolation by filter and row-level security; TLS 1.2+; hashed keys; second factor for administrators.
+</li>
+<li><b>Privacy:</b> images not stored; right-to-delete; DPDP roadmap (FR-027 to FR-030).
+</li>
+<li><b>Audit and retention:</b> every check and admin action logged; 3 months in the cloud option (FR-023); on-premise period open (OI-004).
+</li>
+<li><b>RPO and RTO:</b> 15 minutes and 4 hours `<span class="sug">`.</span>
+</li>
+<li><b>Accessibility:</b> console meets WCAG 2.1 AA `<span class="sug">`.</span>
+</li>
+<li><b>Observability:</b> per-stage latency, errors, spoof counters, request id on every call (FR-024).
+</li>
+<li><b>Maintainability:</b> structure checker at 0 findings; unit tests on every library `<span class="sug">`; accuracy and load runs per release.</span>
+</li></ul>
+<h2 id="s-15-1-design-approach-per-target">15.1 Design approach per target</h2>
+<div class="tw"><table><thead><tr><th>Quality attribute</th><th>Target (source)</th><th>How the design meets it</th><th>How it is checked</th></tr></thead><tbody>
+<tr><td>Latency</td><td>p95 under 250 ms (FR-043)</td><td>CPU ONNX, bounded pool, vector index, stateless instances</td><td>load test, stage timings</td></tr>
+<tr><td>Throughput</td><td>15 to 25 per 8-core (FR-042)</td><td>scale out by instance; no shared session</td><td>ramp and peak runs</td></tr>
+<tr><td>Accuracy</td><td>FAR, FRR (FR-043)</td><td>strong embedder, per-site threshold, calibration on customer data</td><td>accuracy run (E.4)</td></tr>
+<tr><td>Spoof resistance</td><td>APCER, BPCER (FR-043)</td><td>burst, nonce, gate, optional infrared</td><td>attack run (E.5)</td></tr>
+<tr><td>Tenant isolation</td><td>no cross-tenant read</td><td>filter plus row-level security</td><td>security tests, cross-tenant test</td></tr>
+<tr><td>Availability</td><td>99.5% `<span class="sug">`</span></td><td>two instances, Multi-AZ database, health checks</td><td>failure run (E.7)</td></tr>
+<tr><td>Recoverability</td><td>RPO 15 min, RTO 4 h `<span class="sug">`</span></td><td>point-in-time recovery, quarterly restore test</td><td>restore drill</td></tr>
+<tr><td>Privacy</td><td>no stored images</td><td>memory-only processing, template only</td><td>code review, test that no image path exists</td></tr>
+<tr><td>Portability</td><td>SaaS and on-premise</td><td>one image, configuration only</td><td>install test on a clean server</td></tr>
+</tbody></table></div>
+<h2 id="s-15-2-architectural-risks">15.2 Architectural risks</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>Risk</th><th>Exposure</th><th>Mitigation</th><th>Owner</th></tr></thead><tbody>
+<tr><td>1</td><td>Accuracy or spoof targets are not met on the customer&#x27;s pictures</td><td>High</td><td>validate early (Annex E); swap a model behind the port; adjust threshold</td><td>Delivery lead</td></tr>
+<tr><td>2</td><td>Model licences block commercial or on-premise delivery</td><td>High</td><td>legal review (Annex B.5); keep the port open</td><td>Deepmindz legal</td></tr>
+<tr><td>3</td><td>The terminal cannot send 3 photos or run the dwell rule</td><td>High</td><td>single-photo tier; adapter; early device test (OI-002)</td><td>Solution architect</td></tr>
+<tr><td>4</td><td>HNSW with a tenant filter loses recall on small groups</td><td>Medium</td><td>iterative scans, exact scan for small groups, recall test at 100,000 templates</td><td>Back-end lead</td></tr>
+<tr><td>5</td><td>Cold start of a container with models delays failover</td><td>Medium</td><td>models baked in; warm-up on start; readiness probe</td><td>DevOps</td></tr>
+<tr><td>6</td><td>Template stored as a plain vector is read by someone with database access</td><td>Medium</td><td>encryption at rest, least privilege, audit, row-level security</td><td>Security lead</td></tr>
+<tr><td>7</td><td>A model change forces re-enrolment</td><td>Medium</td><td>template versions; keep source photos only where consent allows</td><td>Product owner</td></tr>
+<tr><td>8</td><td>Volume reading (checks versus photos) is wrong</td><td>Low</td><td>sizing holds for both readings (7.11)</td><td>Product owner</td></tr>
+<tr><td>9</td><td>POC code is weak (Annex A.3) and slows the move</td><td>Medium</td><td>harden first with tests</td><td>Back-end lead</td></tr>
+</tbody></table></div>
+<h1 id="s-16-requirements-hld-coverage-checklist">16. Requirements -&gt; HLD Coverage Checklist</h1>
+<p><b>Checklist</b></p>
+<div class="tw"><table><thead><tr><th>Ref</th><th>Requirement</th><th>Covered in HLD</th><th>Service(s)</th></tr></thead><tbody>
+<tr><td>M001</td><td>Platform and Tenant Management (FR-001 to FR-004, FR-005 to FR-007)</td><td>§5.3, §11, §14, §19</td><td>admin_api, scheduler</td></tr>
+<tr><td>M002</td><td>Tenant Workspace Administration (FR-005 to FR-011)</td><td>§5.5, §11, §19</td><td>admin_api, console</td></tr>
+<tr><td>M003</td><td>Employee Enrollment (FR-012 to FR-013)</td><td>§5.6, §12, §19</td><td>recognition_api, worker, ml_runtime</td></tr>
+<tr><td>M004</td><td>Recognition (FR-014 to FR-016)</td><td>§5.6, §12</td><td>recognition_api, pipeline</td></tr>
+<tr><td>M005</td><td>Live-Person Checks (FR-017 to FR-020)</td><td>§12, §15</td><td>ml_runtime, recognition_api</td></tr>
+<tr><td>M006</td><td>Presence Gate (FR-021 to FR-022)</td><td>§12</td><td>ml_runtime, recognition_api</td></tr>
+<tr><td>M007</td><td>Audit, Monitoring and Reporting (FR-023 to FR-026)</td><td>§5.3, §7.10, §19</td><td>admin_api, worker, scheduler</td></tr>
+<tr><td>M008</td><td>Privacy and Data Protection (FR-027 to FR-030)</td><td>§11, §19</td><td>admin_api, worker</td></tr>
+<tr><td>M009</td><td>Integration (FR-031 to FR-034)</td><td>§5.5, §13</td><td>recognition_api</td></tr>
+<tr><td>M010</td><td>End-User Web Applications (Phase 2)</td><td>§7.4, §17</td><td>later</td></tr>
+<tr><td>M011</td><td>Deployment and Tenancy Models (FR-039 to FR-041)</td><td>§7, §14</td><td>all</td></tr>
+<tr><td>M012</td><td>Non-Functional Requirements (FR-042 to FR-045)</td><td>§7.11, §15, Annex E</td><td>all</td></tr>
+<tr><td>Workflows</td><td>W1 to W20</td><td>§5.6 and the FRD workflow pages</td><td>as in 5.4</td></tr>
+<tr><td>Screens</td><td>WF-01 to WF-16, IA 01 and IA 02</td><td>§5.5, §17.3</td><td>console, admin_api</td></tr>
+<tr><td>Open issues</td><td>OI-001 to OI-008</td><td>Gaps G.3 and G.5</td><td>-</td></tr>
+</tbody></table></div>
+<p>Uncovered: none. Items that depend on the customer are in Gaps.</p>
+<h1 id="s-17-project-structure">17. Project Structure</h1>
+<p><b>monorepo root - FDAPI</b></p>
+<ul>
+<li><code>frontend/</code> - the administration console: Next.js features <code>auth</code>, <code>tenants</code>, <code>users</code>, <code>usage</code>, <code>sites</code>, <code>api-keys</code>, <code>policy</code>, <code>employees</code>, <code>monitoring</code>; shells <code>(public)</code>, <code>(platform)</code>, <code>(tenant)</code>.
+</li>
+<li><code>backend/</code> - five apps and 17 libraries in four layers.
+</li>
+<li>Main tables: <code>tenants</code>, <code>employees</code>, <code>face_templates</code>, <code>api_keys</code>, <code>verification_logs</code>, <code>usage_daily</code> (Appendix A).
+</li>
+<li>Shared: <code>docs/</code> (including <code>docs/openapi/</code>), <code>scripts/</code> (the one gate <code>make check</code>).
+</li>
+<li>Root files: <code>docker-compose.yml</code>, <code>.dockerignore</code>, <code>Makefile</code>, <code>CLAUDE.md</code>, <code>README.md</code>, <code>.env.example</code>.
+</li>
+<li>AI agent: Not applicable - there is no agent or language-model layer.
+</li></ul>
+<div class="bandwrap" id="fig-h13"><div class="hb-card"><div class="hb-title">FDAPI project structure</div>
+<div class="hb-band"><div class="hb-band-title">frontend</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">app</div><div class="hb-sub">thin routes</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">features</div><div class="hb-sub">by module</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">components</div><div class="hb-sub">ui and shared</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">backend apps</div>
+<div class="hb-grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">recognition_api</div><div class="hb-sub">device API</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">admin_api</div><div class="hb-sub">console API</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">worker</div><div class="hb-sub">jobs</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">scheduler</div><div class="hb-sub">clock</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">control_panel</div><div class="hb-sub">CLI</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">backend libs - four layers</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">common</div><div class="hb-sub">base</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">database, cache, queues, audit, observability, ml_runtime</div><div class="hb-sub">technical</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">tenants, accounts, sites, api_keys, policy, employees, recognition, liveness, presence_gate, usage, telemetry, privacy</div><div class="hb-sub">domain</div></div>
+<div class="hb-tile" style="background:#ECEBFB;border-color:#B9B0EC;color:#4F46B5"><div class="hb-name">access, pipeline</div><div class="hb-sub">application core</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">root</div>
+<div class="hb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">docs and openapi</div><div class="hb-sub">contract exports</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">scripts</div><div class="hb-sub">make check</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">migrations</div><div class="hb-sub">Alembic</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">tests</div><div class="hb-sub">api, e2e, security, load, accuracy</div></div>
+</div>
+</div></div></div><div class="bandcap">Figure H13 - Project structure in bands &middot; <a href="diagrams/h13-project-structure-in-bands.html" target="_blank">open on its own page</a></div>
+<p>Section 17 instantiates the architecture as prescriptive folder layouts so every module looks the same. It is taken from Project Structure v0.2, which is the master; this section does not change its folder names.</p>
+<div class="tw"><table><thead><tr><th>Principle</th><th>How it shows up in the structure</th></tr></thead><tbody>
+<tr><td>Consistency over cleverness</td><td>the same folders in every library and every app</td></tr>
+<tr><td>Convention over configuration</td><td>role suffixes in file names (<code>_router</code>, <code>_service</code>, <code>_port</code>)</td></tr>
+<tr><td>Layers enforced</td><td>a checker fails the build on a wrong import</td></tr>
+<tr><td>One public door</td><td>each library is imported through its <code>__init__.py</code> only</td></tr>
+<tr><td>Models isolated</td><td><code>onnxruntime</code> and <code>cv2</code> appear only in <code>ml_runtime</code></td></tr>
+</tbody></table></div>
+<h2 id="s-17-1-backend-project-structure-python-fastapi">17.1 Backend project structure (Python, FastAPI)</h2>
+<pre>backend/
+├── apps/
+│   ├── recognition_api/     device API: routers/ schemas/ presenters/ dependencies/ middleware/
+│   ├── admin_api/           console API, routers grouped by module
+│   ├── worker/              handlers/
+│   ├── scheduler/           jobs/
+│   └── control_panel/       commands/
+├── libs/
+│   ├── common/              base layer
+│   ├── database/ cache/ queues/ audit/ observability/ ml_runtime/    technical layer
+│   ├── tenants/ accounts/ sites/ api_keys/ policy/ employees/        domain layer
+│   ├── recognition/ liveness/ presence_gate/ usage/ telemetry/ privacy/
+│   └── access/ pipeline/    application core
+├── config/                  typed settings
+├── migrations/              Alembic
+├── models/                  ONNX files, fetched at build time, not committed
+├── tests/                   api/ e2e/ security/ load/ accuracy/
+├── scripts/                 check_structure.py, header check, model fetch
+├── pyproject.toml  uv.lock  CLAUDE.md  Makefile  Dockerfile</pre>
+<h2 id="s-17-2-per-module-structure-libs-employees-as-the-example">17.2 Per-module structure (libs/employees as the example)</h2>
+<pre>libs/employees/
+├── __init__.py              the public door
+├── ports/                   what the library needs from outside (*_port.py)
+├── services/                enrolment, edit, delete (*_service.py)
+├── repositories/employee/   contract.py  database.py  __init__.py
+├── models/                  SQLAlchemy tables (*_model.py)
+└── errors/                  library errors (*_error.py)</pre>
+<div class="tw"><table><thead><tr><th>Folder</th><th>POC</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>__init__.py</code> *</td><td>no</td><td>the only thing other libraries import</td></tr>
+<tr><td><code>ports/</code> *</td><td>partly</td><td>contracts for models, queue, cache</td></tr>
+<tr><td><code>services/</code> *</td><td>in routes</td><td>the rules, moved out of routers</td></tr>
+<tr><td><code>repositories/&lt;entity&gt;/</code> *</td><td>one big file</td><td>contract, SQLAlchemy version, door</td></tr>
+<tr><td><code>models/</code> *</td><td>in code</td><td>tables, with Alembic migrations</td></tr>
+<tr><td><code>errors/</code></td><td>partly</td><td>coded errors for the REST contract</td></tr>
+</tbody></table></div>
+<p><code>*</code> = must-have from day one.</p>
+<h2 id="s-17-3-frontend-project-structure-next-js">17.3 Frontend project structure (Next.js)</h2>
+<pre>frontend/src/
+├── app/                     thin routes: (public) (platform) (tenant)
+├── features/&lt;module&gt;/       auth tenants users usage sites api-keys policy employees monitoring
+│   └── components/ hooks/ api/ types/
+├── components/ui/           primitives, no business logic
+├── components/shared/       used by two or more features
+├── components/layout/       shells
+└── lib/ tokens/             api client, brand tokens</pre>
+<div class="tw"><table><thead><tr><th>Scope</th><th>Location</th><th>Rule</th></tr></thead><tbody>
+<tr><td>App-wide primitive</td><td><code>components/ui/</code></td><td>no business logic</td></tr>
+<tr><td>Cross-feature shared</td><td><code>components/shared/</code></td><td>used by 2 or more features</td></tr>
+<tr><td>Feature-specific</td><td><code>features/&lt;module&gt;/components/</code></td><td>private to the feature</td></tr>
+</tbody></table></div>
+<p><b>Promotion rule</b> A component starts inside its feature and moves to <code>shared/</code> when a second feature needs it; it never moves to <code>ui/</code> if it knows a business term.</p>
+<h2 id="s-17-4-ai-agent-project-structure">17.4 AI agent project structure</h2>
+<p class="na">Not applicable - there is no agent; the ML layer is the library <code>ml_runtime</code> shown in 17.1, with <code>ports/</code>, one file per model back-end and <code>factory.py</code> (rule B18).</p>
+<h2 id="s-17-5-naming-conventions-across-all-stacks">17.5 Naming conventions across all stacks</h2>
+<div class="tw"><table><thead><tr><th>Concern</th><th>Convention</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Python files</td><td>snake_case with a role suffix</td><td><code>tenant_router.py</code>, <code>employee_service.py</code>, <code>quality_gate_port.py</code></td></tr>
+<tr><td>Python libraries and apps</td><td>snake_case folders</td><td><code>presence_gate</code>, <code>recognition_api</code></td></tr>
+<tr><td>Database tables</td><td>snake_case, plural</td><td><code>face_templates</code>, <code>verification_logs</code></td></tr>
+<tr><td>API paths</td><td>kebab-case, versioned</td><td><code>/v1/api-keys</code>, <code>/admin/v1/tenants</code></td></tr>
+<tr><td>Front-end folders</td><td>kebab-case features</td><td><code>api-keys</code>, <code>monitoring</code></td></tr>
+<tr><td>React components</td><td>PascalCase files</td><td><code>EmployeeTable.tsx</code></td></tr>
+<tr><td>Module codes</td><td>in the module map, not in folder names</td><td>M003 -&gt; <code>employees</code></td></tr>
+</tbody></table></div>
+<p>Folders still to be added (create each only when its first story is built):</p>
+<div class="tw"><table><thead><tr><th>Folder to add</th><th>Purpose</th><th>Module / requirement it serves</th></tr></thead><tbody>
+<tr><td><code>libs/privacy/</code></td><td>consent, retention, deletion record</td><td>M008, FR-027 to FR-030</td></tr>
+<tr><td><code>libs/usage/</code></td><td>metering and allowance</td><td>M001, FR-004</td></tr>
+<tr><td><code>frontend/src/features/monitoring/</code></td><td>logs and reports views</td><td>M007</td></tr>
+<tr><td><code>docs/openapi/</code></td><td>committed API contract exports</td><td>M009</td></tr>
+</tbody></table></div>
+<h1 id="s-18-workflow-process-engine-design">18. Workflow &amp; Process Engine Design</h1>
+<h2 id="s-18-1-engine-overview">18.1 Engine overview</h2>
+<p class="na">Not applicable - FDAPI has no approval, routing or case-handling process. Its flows are request and response checks and a few queued jobs (5.3, 5.6); the life of a tenant (active, suspended, offboarded) is a simple status field described in 19.1.</p>
+<h1 id="s-19-data-architecture">19. Data Architecture</h1>
+<h2 id="s-19-1-logical-data-model">19.1 Logical data model</h2>
+<div class="tw"><table><thead><tr><th>Group</th><th>Entities</th><th>Owner module</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Tenancy</td><td>tenants, tenant_limits, tenant_features</td><td>M001</td><td>status: active, suspended, offboarded</td></tr>
+<tr><td>Identity</td><td>admin_users, mfa_factors, admin_sessions</td><td>M001, M002</td><td>two roles; MFA required</td></tr>
+<tr><td>Workspace</td><td>sites, groups, site_policies</td><td>M002</td><td>per-site match strictness and gate limits</td></tr>
+<tr><td>Access</td><td>api_keys</td><td>M002, M009</td><td>hashed; scope device or administrator</td></tr>
+<tr><td>Biometrics</td><td>employees, face_templates</td><td>M003</td><td>templates versioned by model</td></tr>
+<tr><td>Operations</td><td>verification_logs, admin_audit_log, enrolment_jobs</td><td>M007, M003</td><td>3-month retention for check logs</td></tr>
+<tr><td>Metering</td><td>usage_daily, usage_monthly</td><td>M001, M007</td><td>counts per tenant</td></tr>
+<tr><td>Privacy</td><td>consent_records, deletion_records</td><td>M008</td><td>Phase 3 roadmap (OI-003)</td></tr>
+</tbody></table></div>
+<figure id="fig-h14"><a href="diagrams/h14-data-model-groups.svg" target="_blank"><img src="diagrams/h14-data-model-groups.svg" alt="Data model groups"></a><figcaption>Figure H14 - Data model groups</figcaption></figure>
+<h2 id="s-19-2-tenancy-and-partition-keys-in-the-data">19.2 Tenancy and partition keys in the data</h2>
+<p>Every table except <code>tenants</code> carries <code>tenant_id</code>. Employees and templates also carry <code>group_id</code>. Queries are filtered by the tenant in the repository and again by row-level security. Time-based tables (<code>verification_logs</code>, <code>usage_daily</code>) are indexed by <code>(tenant_id, created_at)</code> and may be partitioned by month for fast retention.</p>
+<h2 id="s-19-3-identifiers-and-numbering">19.3 Identifiers and numbering</h2>
+<p>Tenant and key identifiers are generated, non-guessable strings (<code>key_id</code> plus a secret). Employee identity is the customer&#x27;s own <code>external_user_id</code>, unique per <code>(tenant, group)</code>. Internal ids are big integers. There are no business numbers to issue.</p>
+<h2 id="s-19-4-documents-and-storage">19.4 Documents and storage</h2>
+<p>No images are stored. Exports (reports) live in object storage under <code>tenant/&lt;id&gt;/exports/</code>, signed and short-lived, removed after 30 days `<span class="sug">`. Models live in the container image, not in the database.</span></p>
+<h2 id="s-19-5-audit-trail-design">19.5 Audit trail design</h2>
+<p><code>verification_logs</code> records each check (outcome, reason, scores, tier, timings, matched employee). <code>admin_audit_log</code> records each administrator action (who, what, when, from where). Rows are append-only for the application role; deletion happens only by the retention job. A tenant administrator can read and export its own rows.</p>
+<h2 id="s-19-6-reference-data-imports-and-mirrored-data">19.6 Reference data, imports and mirrored data</h2>
+<p>Reference data is small: reason codes, roles, default policy values; seeded by migrations. Employees arrive by bulk upload or API (Q-010). Nothing is mirrored from the customer&#x27;s systems.</p>
+<h2 id="s-19-7-reporting-data">19.7 Reporting data</h2>
+<p>Reports read live from the log tables for the last 3 months and from <code>usage_daily</code> and <code>usage_monthly</code> for counts. Exports run as queued jobs.</p>
+<h2 id="s-19-8-retention-archive-and-backup">19.8 Retention, archive and backup</h2>
+<div class="tw"><table><thead><tr><th>Data class</th><th>Retention</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Check logs</td><td>3 months (cloud); on-premise open (OI-004)</td><td>deleted by the retention job</td></tr>
+<tr><td>Administrator audit</td><td>12 months `<span class="sug">`</span></td><td>asked in Q-SEC-03</td></tr>
+<tr><td>Templates</td><td>until the employee is deleted or the tenant leaves (Q-016)</td><td>versioned</td></tr>
+<tr><td>Usage counts</td><td>24 months `<span class="sug">`</span></td><td>needed for billing disputes</td></tr>
+<tr><td>Backups</td><td>7 days snapshots plus point-in-time recovery</td><td>7.10</td></tr>
+</tbody></table></div>
+<h2 id="s-19-9-migrations-and-seed-data">19.9 Migrations and seed data</h2>
+<p>Alembic migrations in <code>migrations/</code>, named by date and purpose, forward-only, run before a new version starts. Seed data (reason codes, roles, default policies) is a migration. The first administrator is created by <code>control_panel</code>. The proof of concept&#x27;s start-up table creation is removed (Annex A.3).</p>
+<h1 id="s-gaps-assumptions">Gaps &amp; Assumptions</h1>
+<h2 id="s-g-1-open-design-decisions">G.1 Open design decisions</h2>
+<div class="tw"><table><thead><tr><th>ID</th><th>Section</th><th>Decision needed</th><th>Options</th><th>What it changes</th><th>Owner</th><th>Needed by</th></tr></thead><tbody>
+<tr><td>G.1-01</td><td>7</td><td>Production hosting account: vendor&#x27;s AWS account or the customer&#x27;s</td><td>vendor account / customer account</td><td>who pays and operates; access rules</td><td>Product owner with ABC</td><td>before the estimate is fixed</td></tr>
+<tr><td>G.1-02</td><td>9</td><td>Queue tool</td><td>RQ or Arq on Redis / SQS</td><td>operations and on-premise parity</td><td>Back-end lead</td><td>start of build</td></tr>
+<tr><td>G.1-03</td><td>11, 19</td><td>Template protection</td><td>plaintext vector with disk and database encryption (recommended) / application-level encryption without an index / a separate secure enclave</td><td>search speed against protection level</td><td>Security lead and ABC</td><td>before design freeze</td></tr>
+<tr><td>G.1-04</td><td>12</td><td>Keep source photos after enrolment to allow re-embedding</td><td>no (templates only) / keep with consent</td><td>model migration effort; privacy position</td><td>Product owner, ABC</td><td>with the DPDP roadmap</td></tr>
+<tr><td>G.1-05</td><td>12</td><td>Stronger live-person model or SDK</td><td>keep MiniFASNet pair / commercial SDK</td><td>licence, cost, accuracy</td><td>Product owner</td><td>after the first attack run</td></tr>
+<tr><td>G.1-06</td><td>7</td><td>GPU claim</td><td>CPU only / T4 option</td><td>cost, throughput claim, on-premise spec</td><td>Product owner</td><td>after load test</td></tr>
+<tr><td>G.1-07</td><td>11</td><td>Single sign-on</td><td>local sign-in only / OIDC or SAML</td><td>effort and customer set-up</td><td>ABC</td><td>when ABC answers</td></tr>
+<tr><td>G.1-08</td><td>14</td><td>Row-level security with pooled connections</td><td>per-transaction setting / separate roles</td><td>complexity of the connection layer</td><td>Back-end lead</td><td>start of build</td></tr>
+</tbody></table></div>
+<h2 id="s-g-2-assumptions">G.2 Assumptions</h2>
+<div class="tw"><table><thead><tr><th>ID</th><th>Section</th><th>Assumption</th><th>Impact if wrong</th></tr></thead><tbody>
+<tr><td>G.2-01</td><td>7.11, 15</td><td>300,000 images a month, 3 per check unless ABC says otherwise</td><td>sizing and metering unit change (OI-001)</td></tr>
+<tr><td>G.2-02</td><td>7.11</td><td>Peak 10 to 15 checks a second</td><td>more instances</td></tr>
+<tr><td>G.2-03</td><td>15</td><td>10,000 employees at the start</td><td>index and database size</td></tr>
+<tr><td>G.2-04</td><td>7.10</td><td>Basic availability 99.5%, RPO 15 min, RTO 4 h</td><td>Multi-AZ, a second region or a standby may be needed</td></tr>
+<tr><td>G.2-05</td><td>11</td><td>Local sign-in with TOTP; lock at 5 failures; 15-minute session</td><td>policy changes only</td></tr>
+<tr><td>G.2-06</td><td>12</td><td>The POC speed (32, 61, 104 ms) holds on the product hardware</td><td>targets restated after the test</td></tr>
+<tr><td>G.2-07</td><td>7</td><td>Models and the AuraFace and MiniFASNet weights are licensed for commercial and on-premise use</td><td>model swap and re-test</td></tr>
+<tr><td>G.2-08</td><td>7.6</td><td>Railway is used for previews only, and Modal for benchmarks only</td><td>none for production</td></tr>
+<tr><td>G.2-09</td><td>5.6</td><td>The terminal can send a 3-photo burst</td><td>single-photo tier; weaker spoof defence</td></tr>
+<tr><td>G.2-10</td><td>7</td><td>Region ap-south-1 satisfies data residency</td><td>region or provider changes</td></tr>
+</tbody></table></div>
+<h2 id="s-g-3-client-queries">G.3 Client queries</h2>
+<div class="tw"><table><thead><tr><th>ID</th><th>Section</th><th>Question</th><th>Owner</th><th>Priority</th><th>Related requirement / issue</th></tr></thead><tbody>
+<tr><td>Q-001</td><td>15</td><td>Are the 300,000 a month checks or photos?</td><td>ABC</td><td>High</td><td>OI-001, FR-042</td></tr>
+<tr><td>Q-002</td><td>13</td><td>Which terminal, and how does it call FDAPI?</td><td>ABC</td><td>High</td><td>OI-002, FR-034</td></tr>
+<tr><td>Q-006</td><td>15</td><td>Busiest minutes and number of gates</td><td>ABC</td><td>Medium</td><td>FR-042</td></tr>
+<tr><td>Q-011</td><td>7</td><td>Country of data storage and preferred cloud</td><td>ABC</td><td>High</td><td>FR-039.3</td></tr>
+<tr><td>Q-012</td><td>11</td><td>Second-step sign-in method</td><td>ABC</td><td>Medium</td><td>FR-006</td></tr>
+<tr><td>Q-015</td><td>11</td><td>When are the data-protection features needed</td><td>ABC</td><td>Medium</td><td>OI-003, FR-030</td></tr>
+<tr><td>Q-017</td><td>15</td><td>Availability needed and what happens when down</td><td>ABC</td><td>High</td><td>FR-042</td></tr>
+<tr><td>Q-003</td><td>19</td><td>Log retention on-premise</td><td>ABC</td><td>Medium</td><td>OI-004</td></tr>
+<tr><td>Q-016</td><td>19</td><td>What happens to data when the agreement ends</td><td>ABC</td><td>Medium</td><td>FR-002</td></tr>
+<tr><td>Q-IAM-01</td><td>11</td><td>Does ABC have an identity provider for single sign-on</td><td>ABC</td><td>Medium</td><td>FR-005</td></tr>
+</tbody></table></div>
+<p>The full list of 17 queries and six wireframe queries (CQ-01 to CQ-06) is in the FRD; only those that change the design are repeated here.</p>
+<h2 id="s-g-4-differences-from-existing-team-work">G.4 Differences from existing team work</h2>
+<div class="tw"><table><thead><tr><th>ID</th><th>Topic</th><th>Team work says</th><th>FRD says</th><th>Decision (who, when)</th><th>What the HLD does</th></tr></thead><tbody>
+<tr><td>D-01</td><td>Recogniser name</td><td>POC README: SFace 128-D</td><td>FRD and POC code: AuraFace 512-D</td><td>Pending, product owner</td><td>follows the code and the FRD: AuraFace-v1 512-D; README to be corrected</td></tr>
+<tr><td>D-02</td><td>Tenants and administrators</td><td>POC has a tenant text column and one key</td><td>FRD has tenants, two roles, MFA, sites</td><td>Pending</td><td>adds tables and libraries (Annex A)</td></tr>
+<tr><td>D-03</td><td>Database set-up</td><td>POC creates tables at start</td><td>FRD: managed, versioned</td><td>Pending</td><td>Alembic migrations</td></tr>
+<tr><td>D-04</td><td>Audit logging</td><td>POC logs through an in-process thread</td><td>FRD: every check recorded</td><td>Pending</td><td>outbox in the check&#x27;s transaction</td></tr>
+<tr><td>D-05</td><td>Back end for the console</td><td>Earlier internal face service uses NestJS and MongoDB</td><td>FDAPI uses Python and PostgreSQL</td><td>Pending</td><td>Python only; MongoDB not used</td></tr>
+<tr><td>D-06</td><td>Demo console</td><td>POC has a static and a Next.js demo</td><td>FRD: admin console</td><td>Pending</td><td>the demo stays as a sandbox page; the console is new</td></tr>
+<tr><td>D-07</td><td>Default secrets</td><td>POC ships a demo key and database password</td><td>FRD: secure tenant isolation</td><td>Pending</td><td>removed from the product; sandbox tenant only</td></tr>
+</tbody></table></div>
+<p>Items that change the FRD: none yet.</p>
+<h2 id="s-g-5-confirmations-needed-from-the-client">G.5 Confirmations needed from the client</h2>
+<div class="tw"><table><thead><tr><th>ID</th><th>Section</th><th>Item to confirm</th><th>Value used in this HLD</th><th>Source of the value</th><th>Effect if different</th></tr></thead><tbody>
+<tr><td>G.5-01</td><td>15</td><td>Monthly volume and unit</td><td>300,000 images; 3 photos a check</td><td>product owner</td><td>sizing, metering, price</td></tr>
+<tr><td>G.5-02</td><td>15</td><td>Peak rate</td><td>10 to 15 checks a second</td><td>FRD</td><td>instances</td></tr>
+<tr><td>G.5-03</td><td>7.10</td><td>Availability, RPO, RTO</td><td>99.5%, 15 minutes, 4 hours `<span class="sug">`</span></td><td>skill default</td><td>Multi-AZ, standby, second region</td></tr>
+<tr><td>G.5-04</td><td>7</td><td>Hosting and region</td><td>AWS Mumbai, vendor account `<span class="sug">`</span></td><td>product owner access</td><td>cost and responsibility</td></tr>
+<tr><td>G.5-05</td><td>11</td><td>Sign-in and password policy</td><td>local, TOTP, 5 failures, 15 minutes</td><td>FRD assumption</td><td>effort</td></tr>
+<tr><td>G.5-06</td><td>19</td><td>Log retention</td><td>3 months cloud</td><td>FRD</td><td>storage and job</td></tr>
+<tr><td>G.5-07</td><td>19</td><td>Template and audit retention</td><td>12 months audit, 24 months usage `<span class="sug">`</span></td><td>skill default</td><td>storage</td></tr>
+<tr><td>G.5-08</td><td>7.10</td><td>Support hours</td><td>business days `<span class="sug">`</span></td><td>skill default</td><td>operations cost</td></tr>
+<tr><td>G.5-09</td><td>7.9</td><td>CI/CD tool</td><td>Jenkins `<span class="sug">`</span></td><td>skill default</td><td>pipeline set-up</td></tr>
+<tr><td>G.5-10</td><td>12</td><td>Licences of models</td><td>commercial use allowed</td><td>Annex B</td><td>model swap</td></tr>
+<tr><td>G.5-11</td><td>11</td><td>Security testing</td><td>not included `<span class="sug">`</span></td><td>skill default</td><td>extra scope</td></tr>
+<tr><td>G.5-12</td><td>7</td><td>On-premise hardware</td><td>one 8-core, 16 GB server</td><td>FRD FR-040.2</td><td>sizing</td></tr>
+<tr><td>G.5-13</td><td>7.7</td><td>Environments</td><td>developer, preview, test, production</td><td>`<span class="sug">`</span></td><td>cost</td></tr>
+<tr><td>G.5-14</td><td>15</td><td>Accessibility</td><td>WCAG 2.1 AA `<span class="sug">`</span></td><td>author</td><td>UI effort</td></tr>
+</tbody></table></div>
+<h1 id="s-appendix-a-data-dictionary">Appendix A. Data dictionary</h1>
+<p>Design-level dictionary: final columns are fixed in the migrations. Common columns on every table except <code>tenants</code>: <code>id</code> bigint primary key; <code>tenant_id</code> text not null (indexed, row-level security); <code>created_at</code> timestamptz default now(); <code>updated_at</code> timestamptz.</p>
+<h2 id="s-a-1-tenancy">A.1 Tenancy</h2>
+<p><b>tenants</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>tenant_id</td><td>text</td><td>no</td><td>primary key</td><td>stable identifier</td></tr>
+<tr><td>name</td><td>text</td><td>no</td><td>-</td><td>company name</td></tr>
+<tr><td>status</td><td>text</td><td>no</td><td><code>active</code></td><td>active, suspended, offboarded</td></tr>
+<tr><td>region</td><td>text</td><td>no</td><td><code>in</code></td><td>data region</td></tr>
+<tr><td>onboarded_at</td><td>timestamptz</td><td>no</td><td>now()</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>tenant_limits</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>tenant_id</td><td>text</td><td>no</td><td>primary key, foreign key</td><td>-</td></tr>
+<tr><td>rate_limit_rpm</td><td>int</td><td>no</td><td>600</td><td>requests per minute per key</td></tr>
+<tr><td>monthly_allowance</td><td>bigint</td><td>yes</td><td>-</td><td>checks per month; null means none</td></tr>
+<tr><td>max_employees</td><td>int</td><td>yes</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>tenant_features</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>tenant_id</td><td>text</td><td>no</td><td>key part</td><td>-</td></tr>
+<tr><td>feature</td><td>text</td><td>no</td><td>key part</td><td>for example <code>infrared</code>, <code>burst</code></td></tr>
+<tr><td>enabled</td><td>boolean</td><td>no</td><td>false</td><td>-</td></tr>
+</tbody></table></div>
+<h2 id="s-a-2-identity">A.2 Identity</h2>
+<p><b>admin_users</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>user_id</td><td>bigint</td><td>no</td><td>primary key</td><td>-</td></tr>
+<tr><td>tenant_id</td><td>text</td><td>yes</td><td>foreign key</td><td>null for platform users</td></tr>
+<tr><td>username</td><td>text</td><td>no</td><td>unique</td><td>-</td></tr>
+<tr><td>email</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>password_hash</td><td>text</td><td>no</td><td>-</td><td>Argon2id</td></tr>
+<tr><td>role</td><td>text</td><td>no</td><td>-</td><td>platform_super_admin or tenant_admin</td></tr>
+<tr><td>status</td><td>text</td><td>no</td><td><code>active</code></td><td>active, locked, disabled</td></tr>
+<tr><td>failed_attempts</td><td>int</td><td>no</td><td>0</td><td>-</td></tr>
+<tr><td>locked_until</td><td>timestamptz</td><td>yes</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>mfa_factors</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>id</td><td>bigint</td><td>no</td><td>primary key</td><td>-</td></tr>
+<tr><td>user_id</td><td>bigint</td><td>no</td><td>foreign key</td><td>-</td></tr>
+<tr><td>kind</td><td>text</td><td>no</td><td><code>totp</code></td><td>-</td></tr>
+<tr><td>secret_enc</td><td>bytea</td><td>no</td><td>-</td><td>encrypted secret</td></tr>
+<tr><td>backup_codes_hash</td><td>text[]</td><td>yes</td><td>-</td><td>hashed codes</td></tr>
+</tbody></table></div>
+<p><b>admin_sessions</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>session_id</td><td>text</td><td>no</td><td>primary key</td><td>-</td></tr>
+<tr><td>user_id</td><td>bigint</td><td>no</td><td>foreign key</td><td>-</td></tr>
+<tr><td>refresh_hash</td><td>text</td><td>no</td><td>-</td><td>rotating</td></tr>
+<tr><td>expires_at</td><td>timestamptz</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>revoked_at</td><td>timestamptz</td><td>yes</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<h2 id="s-a-3-workspace-and-access">A.3 Workspace and access</h2>
+<p><b>sites</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>site_id</td><td>bigint</td><td>no</td><td>primary key</td><td>-</td></tr>
+<tr><td>name</td><td>text</td><td>no</td><td>unique per tenant</td><td>for example HQ Gate 1</td></tr>
+<tr><td>status</td><td>text</td><td>no</td><td><code>active</code></td><td>-</td></tr>
+</tbody></table></div>
+<p><b>groups</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>group_id</td><td>text</td><td>no</td><td>key part</td><td><code>default</code> if none</td></tr>
+<tr><td>site_id</td><td>bigint</td><td>yes</td><td>foreign key</td><td>-</td></tr>
+<tr><td>name</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>site_policies</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>site_id</td><td>bigint</td><td>no</td><td>primary key</td><td>-</td></tr>
+<tr><td>match_threshold</td><td>double</td><td>no</td><td>0.42</td><td>cosine threshold</td></tr>
+<tr><td>liveness_threshold</td><td>double</td><td>no</td><td>0.58</td><td>passive threshold</td></tr>
+<tr><td>min_face_ratio</td><td>double</td><td>no</td><td>0.18</td><td>presence gate</td></tr>
+<tr><td>max_yaw_deg / max_pitch_deg / max_roll_deg</td><td>double</td><td>no</td><td>22 / 22 / 20</td><td>presence gate</td></tr>
+</tbody></table></div>
+<p><b>api_keys</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>key_id</td><td>text</td><td>no</td><td>unique</td><td>public part</td></tr>
+<tr><td>name</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>key_prefix</td><td>text</td><td>no</td><td>-</td><td>for display</td></tr>
+<tr><td>key_hash</td><td>text</td><td>no</td><td>unique</td><td>SHA-256 of the full key</td></tr>
+<tr><td>scope</td><td>text</td><td>no</td><td><code>device</code></td><td>device or admin</td></tr>
+<tr><td>rate_limit_rpm</td><td>int</td><td>no</td><td>600</td><td>-</td></tr>
+<tr><td>is_active</td><td>boolean</td><td>no</td><td>true</td><td>-</td></tr>
+<tr><td>last_used_at</td><td>timestamptz</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>revoked_at</td><td>timestamptz</td><td>yes</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<h2 id="s-a-4-biometrics">A.4 Biometrics</h2>
+<p><b>employees</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>external_user_id</td><td>text</td><td>no</td><td>unique per tenant and group</td><td>the customer&#x27;s employee id</td></tr>
+<tr><td>group_id</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>full_name</td><td>text</td><td>no</td><td><code>&#x27;&#x27;</code></td><td>-</td></tr>
+<tr><td>metadata</td><td>jsonb</td><td>no</td><td><code>{}</code></td><td>-</td></tr>
+<tr><td>status</td><td>text</td><td>no</td><td><code>active</code></td><td>-</td></tr>
+</tbody></table></div>
+<p><b>face_templates</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>employee_id</td><td>bigint</td><td>no</td><td>foreign key</td><td>-</td></tr>
+<tr><td>embedding</td><td>vector(512)</td><td>no</td><td>HNSW index, cosine</td><td>the template</td></tr>
+<tr><td>embed_model_version</td><td>text</td><td>no</td><td>-</td><td>for example <code>auraface-v1-r100-512d</code></td></tr>
+<tr><td>quality_metrics</td><td>jsonb</td><td>no</td><td><code>{}</code></td><td>blur, size, pose</td></tr>
+<tr><td>is_current</td><td>boolean</td><td>no</td><td>true</td><td>one current per employee</td></tr>
+</tbody></table></div>
+<p><b>enrolment_jobs</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>job_id</td><td>bigint</td><td>no</td><td>primary key</td><td>-</td></tr>
+<tr><td>status</td><td>text</td><td>no</td><td><code>queued</code></td><td>queued, running, done, failed</td></tr>
+<tr><td>total / ok / failed</td><td>int</td><td>no</td><td>0</td><td>counts</td></tr>
+<tr><td>result_ref</td><td>text</td><td>yes</td><td>-</td><td>per-photo result in object storage</td></tr>
+</tbody></table></div>
+<h2 id="s-a-5-operations-metering-and-privacy">A.5 Operations, metering and privacy</h2>
+<p><b>verification_logs</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>request_id</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>key_prefix</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>endpoint</td><td>text</td><td>no</td><td>-</td><td>enrol, verify, identify, liveness</td></tr>
+<tr><td>group_id</td><td>text</td><td>no</td><td><code>default</code></td><td>-</td></tr>
+<tr><td>outcome</td><td>text</td><td>no</td><td>-</td><td>matched, no-match, rejected, error</td></tr>
+<tr><td>error_code</td><td>text</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>liveness_tier</td><td>text</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>liveness_passed</td><td>boolean</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>liveness_score</td><td>double</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>challenge_verified</td><td>boolean</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>attack_signals</td><td>jsonb</td><td>no</td><td><code>{}</code></td><td>-</td></tr>
+<tr><td>matched_user_id</td><td>text</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>similarity</td><td>double</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>latency_ms</td><td>double</td><td>no</td><td>0</td><td>-</td></tr>
+<tr><td>stage_timings</td><td>jsonb</td><td>no</td><td><code>{}</code></td><td>-</td></tr>
+</tbody></table></div>
+<p>Index: <code>(tenant_id, created_at desc)</code>; partitioned by month `<span class="sug">`.</span></p>
+<p><b>admin_audit_log</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>actor_user_id</td><td>bigint</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>action</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>target</td><td>text</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>detail</td><td>jsonb</td><td>no</td><td><code>{}</code></td><td>-</td></tr>
+<tr><td>source_ip</td><td>inet</td><td>yes</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>usage_daily</b> (and <b>usage_monthly</b> with a month column)</p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>day</td><td>date</td><td>no</td><td>key part</td><td>-</td></tr>
+<tr><td>checks</td><td>bigint</td><td>no</td><td>0</td><td>chargeable checks</td></tr>
+<tr><td>photos</td><td>bigint</td><td>no</td><td>0</td><td>-</td></tr>
+<tr><td>rejected</td><td>bigint</td><td>no</td><td>0</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>consent_records</b> (Phase 3)</p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>employee_id</td><td>bigint</td><td>no</td><td>foreign key</td><td>-</td></tr>
+<tr><td>purpose</td><td>text</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>given_at / withdrawn_at</td><td>timestamptz</td><td>no / yes</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+<p><b>deletion_records</b></p>
+<div class="tw"><table><thead><tr><th>Column</th><th>Data type</th><th>Null</th><th>Key / default</th><th>Description</th></tr></thead><tbody>
+<tr><td>external_user_id</td><td>text</td><td>no</td><td>-</td><td>the id that was deleted</td></tr>
+<tr><td>requested_by</td><td>bigint</td><td>no</td><td>-</td><td>-</td></tr>
+<tr><td>completed_at</td><td>timestamptz</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>scope</td><td>text</td><td>no</td><td>-</td><td>templates, logs, both</td></tr>
+</tbody></table></div>
+<h1 id="s-appendix-b-estimation-drivers">Appendix B. Estimation drivers</h1>
+<p>Counts only; no hours or prices.</p>
+<div class="tw"><table><thead><tr><th>Module</th><th>Screens (drawn / proposed)</th><th>Requirements</th><th>Workflows</th><th>Rules / formulas</th><th>Integrations</th><th>Tables</th><th>Complexity notes</th></tr></thead><tbody>
+<tr><td>M001 Platform and Tenant Management</td><td>4 / 0</td><td>15</td><td>W1 to W4</td><td>limits, status, metering</td><td>0</td><td>4</td><td>new; metering unit open (OI-001)</td></tr>
+<tr><td>M002 Tenant Workspace Administration</td><td>6 / 0</td><td>20</td><td>W5 to W9</td><td>policy values, roles</td><td>0</td><td>6</td><td>new; sign-in with MFA</td></tr>
+<tr><td>M003 Employee Enrollment</td><td>3 / 0</td><td>11</td><td>enrol, bulk</td><td>quality gate</td><td>0</td><td>3</td><td>POC reuse; bulk job new</td></tr>
+<tr><td>M004 Recognition</td><td>0</td><td>9</td><td>1:1, 1:N</td><td>threshold, decision</td><td>1</td><td>1</td><td>POC reuse; calibration</td></tr>
+<tr><td>M005 Live-Person Checks</td><td>0</td><td>12</td><td>burst, single</td><td>ensemble, flow</td><td>1 (infrared)</td><td>0</td><td>POC reuse; validation</td></tr>
+<tr><td>M006 Presence Gate</td><td>0</td><td>6</td><td>gate</td><td>pose, ratio</td><td>0</td><td>1</td><td>POC reuse</td></tr>
+<tr><td>M007 Audit, Monitoring and Reporting</td><td>3 / 0</td><td>15</td><td>export</td><td>retention, KPIs</td><td>0</td><td>3</td><td>extend</td></tr>
+<tr><td>M008 Privacy</td><td>1 / 0</td><td>12</td><td>delete</td><td>retention</td><td>0</td><td>2</td><td>extend; DPDP roadmap</td></tr>
+<tr><td>M009 Integration</td><td>0</td><td>14</td><td>sandbox</td><td>rejection codes</td><td>2</td><td>1</td><td>extend; terminal depends on OI-002</td></tr>
+<tr><td>M010 End-User Web Applications</td><td>0</td><td>8</td><td>-</td><td>-</td><td>0</td><td>0</td><td>Phase 2, not estimated</td></tr>
+<tr><td>M011 Deployment and Tenancy</td><td>0</td><td>8</td><td>-</td><td>row-level security</td><td>0</td><td>0</td><td>new; IaC, on-premise bundle</td></tr>
+<tr><td>M012 Non-Functional</td><td>0</td><td>12</td><td>-</td><td>targets</td><td>0</td><td>0</td><td>tests and validation</td></tr>
+</tbody></table></div>
+<p>Platform items outside the modules:</p>
+<div class="tw"><table><thead><tr><th>Item</th><th>Scope</th></tr></thead><tbody>
+<tr><td>Move and harden the POC</td><td>libraries, tests, migrations, remove start-up table creation (Annex A)</td></tr>
+<tr><td>Sign-in, roles and MFA</td><td>accounts, sessions, lockout, TOTP</td></tr>
+<tr><td>Audit and notifications</td><td>audit tables, outbox, e-mail</td></tr>
+<tr><td>Deployment</td><td>containers, Terraform, on-premise bundle, signed updates</td></tr>
+<tr><td>CI/CD</td><td>pipeline, scans, bill of materials</td></tr>
+<tr><td>Performance and accuracy testing</td><td>Annex E runs, reports</td></tr>
+<tr><td>Security testing</td><td>secure-coding checks; penetration test not included</td></tr>
+<tr><td>Data migration</td><td>none; bulk enrolment from the customer&#x27;s list</td></tr>
+</tbody></table></div>
+<p>Open decisions that would change the size: OI-001 (volume unit), OI-002 (terminal), G.1-03 (template protection), G.1-05 (live-person model), G.1-07 (single sign-on), the on-premise retention (OI-004).</p>
+<h1 id="s-appendix-c-client-questionnaire">Appendix C. Client questionnaire</h1>
+<p>Status: <b>Answered</b>, <b>Assumed</b> (value in G.5), or <b>Open</b> (in G.3).</p>
+<div class="tw"><table><thead><tr><th>ID</th><th>Question</th><th>Status</th><th>Answer or value used</th></tr></thead><tbody>
+<tr><td>Q-HOST-01</td><td>Where to host</td><td>Assumed</td><td>AWS Mumbai, vendor account (G.5-04)</td></tr>
+<tr><td>Q-HOST-02</td><td>Region and residency</td><td>Assumed</td><td>India; confirm (Q-011)</td></tr>
+<tr><td>Q-HOST-03</td><td>Who pays and operates</td><td>Assumed</td><td>vendor for cloud; customer for on-premise</td></tr>
+<tr><td>Q-HOST-04</td><td>Internet or VPN</td><td>Open</td><td>Q-002</td></tr>
+<tr><td>Q-HOST-05</td><td>Required images, OS, databases</td><td>Open</td><td>not yet asked</td></tr>
+<tr><td>Q-ENV-01</td><td>Environments</td><td>Assumed</td><td>G.5-13</td></tr>
+<tr><td>Q-ENV-02</td><td>Production data in test</td><td>Assumed</td><td>no; customer test set under agreement</td></tr>
+<tr><td>Q-IAM-01</td><td>Identity provider</td><td>Open</td><td>G.3</td></tr>
+<tr><td>Q-IAM-02</td><td>Password, MFA, session policy</td><td>Assumed</td><td>G.5-05</td></tr>
+<tr><td>Q-IAM-03</td><td>How users are added</td><td>Assumed</td><td>tenant administrator invites</td></tr>
+<tr><td>Q-SEC-01</td><td>Standards and VAPT</td><td>Open</td><td>G.5-11</td></tr>
+<tr><td>Q-SEC-02</td><td>Data-protection laws</td><td>Open</td><td>DPDP assumed; Q-015</td></tr>
+<tr><td>Q-SEC-03</td><td>Encryption, audit-log readers</td><td>Assumed</td><td>section 11</td></tr>
+<tr><td>Q-INT-01</td><td>Systems to connect</td><td>Answered</td><td>terminal and attendance system (FRD)</td></tr>
+<tr><td>Q-INT-02</td><td>Network routes</td><td>Open</td><td>Q-002</td></tr>
+<tr><td>Q-INT-03</td><td>E-mail, SMS channels</td><td>Assumed</td><td>e-mail only</td></tr>
+<tr><td>Q-INT-04</td><td>Data migration</td><td>Open</td><td>Q-010</td></tr>
+<tr><td>Q-VOL-01</td><td>Users and peaks</td><td>Assumed</td><td>G.5-01, G.5-02</td></tr>
+<tr><td>Q-VOL-02</td><td>Data volumes</td><td>Assumed</td><td>300,000 images a month; 10,000 employees</td></tr>
+<tr><td>Q-VOL-03</td><td>Response times</td><td>Answered</td><td>FR-043 targets</td></tr>
+<tr><td>Q-AVL-01</td><td>Availability, support hours</td><td>Assumed</td><td>G.5-03, G.5-08</td></tr>
+<tr><td>Q-AVL-02</td><td>RPO, RTO, DR</td><td>Assumed</td><td>G.5-03</td></tr>
+<tr><td>Q-AVL-03</td><td>Retention</td><td>Assumed</td><td>G.5-06, G.5-07</td></tr>
+<tr><td>Q-DEV-01</td><td>Where the code lives</td><td>Open</td><td>G.1-01</td></tr>
+<tr><td>Q-DEV-02</td><td>CI/CD tool</td><td>Assumed</td><td>G.5-09</td></tr>
+<tr><td>Q-DEV-03</td><td>Release windows</td><td>Open</td><td>not yet asked</td></tr>
+<tr><td>Q-OPS-01</td><td>Support model</td><td>Open</td><td>not yet asked</td></tr>
+<tr><td>Q-OPS-02</td><td>Existing monitoring tools</td><td>Open</td><td>not yet asked</td></tr>
+<tr><td>Q-UX-01</td><td>Brand guidelines</td><td>Assumed</td><td>ABC brand tokens created by Deepmindz</td></tr>
+<tr><td>Q-UX-02</td><td>Devices and browsers</td><td>Open</td><td>desktop browsers assumed</td></tr>
+<tr><td>Q-UX-03</td><td>Accessibility</td><td>Assumed</td><td>G.5-14</td></tr>
+<tr><td>Q-UX-04</td><td>Languages</td><td>Open</td><td>English assumed</td></tr>
+</tbody></table></div>
+<h1 id="s-appendix-d-linked-material">Appendix D. Linked material</h1>
+<div class="tw"><table><thead><tr><th>Material</th><th>Where</th></tr></thead><tbody>
+<tr><td>FDAPI FRD v0.4, workflows, IA, wireframes</td><td>docs/FRD and the published site</td></tr>
+<tr><td>Project Structure v0.2</td><td>docs/ProjectStructure</td></tr>
+<tr><td>Annex A - POC-to-product gap analysis</td><td>docs/HLD/Annexes</td></tr>
+<tr><td>Annex B - Model selection and licences</td><td>docs/HLD/Annexes</td></tr>
+<tr><td>Annex E - Accuracy, speed and load validation plan</td><td>docs/HLD/Annexes</td></tr>
+<tr><td>Annexes C, D, F, G (data model detail, API outline, sizing, privacy design)</td><td>not yet written; their content is summarised in sections 7.11, 11, 5.5 and 19</td></tr>
+</tbody></table></div>
+<p class="foot">FaceDetectAPI (FDAPI) &middot; High-Level Design (HLD) 0.1 - Draft &middot; Confidential</p></main></div></body></html>

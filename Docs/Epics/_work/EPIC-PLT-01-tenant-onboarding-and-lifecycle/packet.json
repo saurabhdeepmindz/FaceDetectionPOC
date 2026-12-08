@@ -1,0 +1,330 @@
+{
+ "epic": {
+  "n": 2,
+  "id": "EPIC-PLT-01",
+  "mod": "PLT",
+  "slug": "tenant-onboarding-and-lifecycle",
+  "name": "Tenant onboarding and lifecycle",
+  "folder": "EPIC-PLT-01-tenant-onboarding-and-lifecycle",
+  "wf": [
+   "WF-04",
+   "WF-05"
+  ],
+  "w": [
+   "W1",
+   "W2"
+  ],
+  "hf": [
+   "PLT-04",
+   "PLT-05"
+  ]
+ },
+ "requirements": [
+  {
+   "id": "FR-001.1",
+   "text": "The platform administrator shall be able to create a tenant by entering the company name, a short code, the primary contact, the deployment type (cloud-hosted or on-premise) and the data region.",
+   "kind": "black",
+   "feature": "FR-001",
+   "feature_title": "Tenant Onboarding",
+   "module": "M001"
+  },
+  {
+   "id": "FR-001.2",
+   "text": "On creation the system shall issue a unique tenant identifier and create the tenant's first administrator, who receives a one-time invitation to set a password and register two-step sign-in.",
+   "kind": "blue",
+   "feature": "FR-001",
+   "feature_title": "Tenant Onboarding",
+   "module": "M001"
+  },
+  {
+   "id": "FR-001.3",
+   "text": "Every tenant's data (employees, face templates, logs, API keys) shall be kept apart from every other tenant's, and every request shall be limited to the tenant identified from its API key, never from the request body.",
+   "kind": "black",
+   "feature": "FR-001",
+   "feature_title": "Tenant Onboarding",
+   "module": "M001"
+  },
+  {
+   "id": "FR-001.4",
+   "text": "The platform administrator shall be able to set the tenant's starting limits (requests per minute per key, monthly check allowance) at onboarding.",
+   "kind": "blue",
+   "feature": "FR-001",
+   "feature_title": "Tenant Onboarding",
+   "module": "M001"
+  },
+  {
+   "id": "FR-002.1",
+   "text": "The platform administrator shall be able to view all tenants with their status (Active, Suspended, Offboarded).",
+   "kind": "blue",
+   "feature": "FR-002",
+   "feature_title": "Tenant Lifecycle",
+   "module": "M001"
+  },
+  {
+   "id": "FR-002.2",
+   "text": "Suspending a tenant shall stop all its API calls at once with a clear message, without deleting any data; reactivating shall restore service.",
+   "kind": "blue",
+   "feature": "FR-002",
+   "feature_title": "Tenant Lifecycle",
+   "module": "M001"
+  },
+  {
+   "id": "FR-002.3",
+   "text": "Offboarding shall, after a confirmation step, delete the tenant's face templates and API keys and keep the usage record for the agreed period (see Q-016).",
+   "kind": "blue",
+   "feature": "FR-002",
+   "feature_title": "Tenant Lifecycle",
+   "module": "M001"
+  },
+  {
+   "id": "FR-002.4",
+   "text": "Every lifecycle change shall be recorded with who made it, when and the reason given.",
+   "kind": "blue",
+   "feature": "FR-002",
+   "feature_title": "Tenant Lifecycle",
+   "module": "M001"
+  }
+ ],
+ "wireframes": [
+  {
+   "id": "WF-04",
+   "title": "Tenant List and Status",
+   "module": "M001",
+   "ia": [
+    [
+     "V05",
+     "Tenant List and Status"
+    ]
+   ],
+   "access": {
+    "A1": "Full"
+   },
+   "access_stated": [
+    "A1"
+   ],
+   "batch": 1,
+   "fr_ids": [
+    "FR-002"
+   ],
+   "spec": {
+    "group": "Tenants",
+    "url": "platform/tenants",
+    "headline": "Tenant List - see every tenant and change its state",
+    "intro": "The platform administrator sees all tenants with their status and suspends, reactivates or offboards one. Every change asks for a reason and is recorded.",
+    "items": [
+     {
+      "n": 1,
+      "label": "Search and status filter",
+      "ref": "FR-002.1",
+      "control": "Search, dropdown",
+      "description": "Find a tenant by name or code; filter by Active, Suspended, Offboarded."
+     },
+     {
+      "n": 2,
+      "label": "Tenant table",
+      "ref": "FR-002.1",
+      "control": "Table",
+      "description": "Name, code, deployment type, status and last activity."
+     },
+     {
+      "n": 3,
+      "label": "Suspend / Reactivate",
+      "ref": "FR-002.2",
+      "control": "Row action",
+      "description": "Suspending stops all API calls at once without deleting data."
+     },
+     {
+      "n": 4,
+      "label": "Offboard",
+      "ref": "FR-002.3",
+      "control": "Row action + confirmation",
+      "description": "Deletes face templates and keys after a confirmation; usage record kept for the agreed period.",
+      "tone": "open",
+      "query": {
+       "text": "How long the usage record is kept - see CQ-03.",
+       "ref": "CQ-03"
+      }
+     },
+     {
+      "n": 5,
+      "label": "Reason",
+      "ref": "FR-002.4",
+      "control": "Text",
+      "description": "Who, when and why is recorded for every change."
+     }
+    ],
+    "missing": {
+     "states": [
+      "Empty list",
+      "Confirm dialogs"
+     ],
+     "detail": [
+      "Bulk actions"
+     ],
+     "most": "The retention period after offboarding."
+    },
+    "states": [
+     {
+      "id": "main",
+      "label": "Tenant List and Status"
+     },
+     {
+      "id": "suspend-dialog",
+      "label": "Suspend with a reason",
+      "drawn": false,
+      "note": "Review P-G2: Items 3 and 5, FR-002.2"
+     },
+     {
+      "id": "reactivate-dialog",
+      "label": "Reactivate",
+      "drawn": false,
+      "note": "Review P-G2: Item 3, FR-002.2"
+     },
+     {
+      "id": "offboard-confirmation",
+      "label": "Offboard: confirmation and reason",
+      "drawn": false,
+      "note": "Review P-G2: Items 4 and 5, FR-002.3"
+     },
+     {
+      "id": "empty-list",
+      "label": "Empty list",
+      "drawn": false,
+      "note": "Named in the wireframe notes; not drawn yet. Taken up in the per-IA review before the high-fidelity build."
+     }
+    ]
+   },
+   "existing": [
+    "S01"
+   ],
+   "status": "analyst",
+   "session": "04",
+   "ts": "",
+   "revisions": [],
+   "kind": "screen",
+   "page": "wf-04-tenant-list-and-status.html"
+  },
+  {
+   "id": "WF-05",
+   "title": "Create Tenant",
+   "module": "M001",
+   "ia": [
+    [
+     "V05",
+     "Create Tenant"
+    ]
+   ],
+   "access": {
+    "A1": "Full"
+   },
+   "access_stated": [
+    "A1"
+   ],
+   "batch": 1,
+   "fr_ids": [
+    "FR-001"
+   ],
+   "spec": {
+    "group": "Tenants",
+    "url": "platform/tenants/new",
+    "headline": "Create Tenant - onboard a new customer",
+    "intro": "The platform administrator enters the company details, chooses cloud-hosted or on-premise delivery and sets the starting limits. The first tenant administrator receives a one-time invitation.",
+    "items": [
+     {
+      "n": 1,
+      "label": "Company, short code, contact",
+      "ref": "FR-001.1",
+      "control": "Inputs",
+      "description": "Company name, short code and primary contact."
+     },
+     {
+      "n": 2,
+      "label": "Deployment type and region",
+      "ref": "FR-001.1",
+      "control": "Dropdowns",
+      "description": "Cloud-hosted or on-premise; region for cloud-hosted."
+     },
+     {
+      "n": 3,
+      "label": "Starting limits",
+      "ref": "FR-001.4",
+      "control": "Inputs",
+      "description": "Requests per minute per key and monthly check allowance."
+     },
+     {
+      "n": 4,
+      "label": "First administrator",
+      "ref": "FR-001.2",
+      "control": "Inputs",
+      "description": "Name and e-mail; a one-time invitation sets the password and registers the second factor."
+     },
+     {
+      "n": 5,
+      "label": "Create",
+      "ref": "FR-001.2",
+      "control": "Button",
+      "description": "Issues the unique tenant identifier."
+     }
+    ],
+    "missing": {
+     "states": [
+      "Validation errors",
+      "Duplicate short code"
+     ],
+     "detail": [
+      "Region list"
+     ],
+     "most": "Region options for cloud-hosted tenants."
+    },
+    "states": [
+     {
+      "id": "main",
+      "label": "Create Tenant"
+     },
+     {
+      "id": "tenant-created",
+      "label": "Tenant created, invitation sent",
+      "drawn": false,
+      "note": "Review P-G2: W1 steps 3 and 5, FR-001.2"
+     },
+     {
+      "id": "validation-errors",
+      "label": "Validation errors",
+      "drawn": false,
+      "note": "Named in the wireframe notes; not drawn yet. Taken up in the per-IA review before the high-fidelity build."
+     },
+     {
+      "id": "duplicate-short-code",
+      "label": "Duplicate short code",
+      "drawn": false,
+      "note": "Named in the wireframe notes; not drawn yet. Taken up in the per-IA review before the high-fidelity build."
+     }
+    ]
+   },
+   "existing": [
+    "S02"
+   ],
+   "status": "analyst",
+   "session": "04",
+   "ts": "",
+   "revisions": [],
+   "kind": "screen",
+   "page": "wf-05-create-tenant.html"
+  }
+ ],
+ "images": [
+  "images/PLT-04-tenant-list-and-status_empty-list.png",
+  "images/PLT-04-tenant-list-and-status_main.png",
+  "images/PLT-04-tenant-list-and-status_offboard-confirmation.png",
+  "images/PLT-04-tenant-list-and-status_reactivate-dialog.png",
+  "images/PLT-04-tenant-list-and-status_suspend-dialog.png",
+  "images/PLT-05-create-tenant_duplicate-short-code.png",
+  "images/PLT-05-create-tenant_main.png",
+  "images/PLT-05-create-tenant_tenant-created.png",
+  "images/PLT-05-create-tenant_validation-errors.png"
+ ],
+ "hf_pages": [
+  "D:/Saurabh Verma/COE/FaceDetectionPOC/docs/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-*.html",
+  "D:/Saurabh Verma/COE/FaceDetectionPOC/docs/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-*.html"
+ ]
+}

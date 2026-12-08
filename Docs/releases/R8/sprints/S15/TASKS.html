@@ -1,0 +1,61 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Tasks R8 / S15 - Carry-in from the first build: front-end project, PostgreSQL 16 run, build tools, owner rows</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Tasks R8 / S15 - Carry-in from the first build: front-end project, PostgreSQL 16 run, build tools, owner rows</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="tasks-r8-s15-carry-in-from-the-first-build-front-end-project-postgresql-16-run-build-tools-owner-rows">Tasks R8 / S15 - Carry-in from the first build: front-end project, PostgreSQL 16 run, build tools, owner rows</h1>
+<p>Version 0.2 - re-cut 6 December 2026 (at most 10 tasks a sprint, 2 sprints a release). Source LLD: <code>docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md</code> v0.1 and the change list <code>LLD-CHANGE-LIST-R1-S01.md</code>. Status: <strong>Planned</strong>; <code>/dev</code> takes the first open task.</p>
+<ul>
+<li>[x] Task 1: Baseline: run every test of S01 to S14 and the security (S) tests of all earlier sprints; save to <code>test-results/regression/&lt;date&gt;_baseline/</code>. (P0)  [none]</li>
+<li>Acceptance: the counts equal the closing counts of the previous sprint; if not, the sprint stops and the failure is reported.</li>
+<li>
+<p>Result (6 Dec 2026): 929 passed, 2 xfailed, 0 failed (same as the combined build). <code>test-results/regression/2026-12-06_baseline/</code>. Finding: the pseudo-code of later sprints is already copied into the tree and made the whole-repo run red (66 failures); <code>backend/conftest.py</code> now skips test files whose header says <code>@status pseudo</code> until their sprint starts.</p>
+</li>
+<li>
+<p>[x] Task 2: Front-end project set-up: <code>package.json</code>, TypeScript, Vitest, Playwright, ESLint and the structure check in <code>frontend/</code> (P0)  [DEF-SEC-003]</p>
+</li>
+<li>Why: S01 could run only a node shim for <code>security-headers.ts</code>; <code>standard-error.spec.ts</code> and the e2e specs were never run, and 9 front-end cards of later sprints need a real runner.</li>
+<li>Acceptance: <code>npm test</code> (Vitest) and <code>npx playwright test</code> run; the S01 front-end tests run and pass or are reported; tool versions are saved in the baseline folder.</li>
+<li>
+<p>Result (6 Dec 2026): package.json, tsconfig, Vitest, Playwright 1.x (chromium installed) set up in <code>frontend/</code>; <code>npm test</code> runs the ready unit tests: 14 passed (security-headers); <code>npm run lint:structure</code> PASS (6 stray <code>.gitkeep</code> removed). Playwright runs; <code>standard-error.spec.ts</code> has 3 cases that FAIL because there is no screen client yet (it needs a screen that calls the API); they stay failing until the first screen sprint and are not counted as a regression. ESLint is not installed (its ajv version broke the SBOM list); add with its config in the first screen sprint. <code>test-results/frontend/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 3: PostgreSQL 16 test run of the S01 data code (prevention action PA-01; defects DEF-SEC-001 and DEF-SEC-002) (P0)  [DEF-SEC-001, DEF-SEC-002]</p>
+</li>
+<li>Why: Start PostgreSQL 16 with pgvector (compose service on a free port; 6379 is used by another project here), create the role <code>fdapi_platform</code> before migration 0004, run all migrations, the RLS tests and the sign-in lookup test with the platform role; add the PostgreSQL step to the gate preflight.</li>
+<li>Acceptance: RLS, REVOKE and the retention trigger are proven on PostgreSQL 16 and the sign-in lookup of platform users works under RLS; both defects are set to Fixed with the run folder, or reported with the output.</li>
+<li>
+<p>Result (6 Dec 2026): PARTLY DONE. PostgreSQL 16 (pgvector image, own container on a random port, removed afterwards; the other project's postgres on 5433 was not touched) ran 8 new tests in <code>backend/tests/postgres/</code> that PASS: tenant isolation, no tenant = no rows, no cross-tenant write, platform role sees platform users (DEF-SEC-001), app role cannot update or delete audit rows, retention role can only delete (DEF-SEC-002). A mutation check (the old uuid = text condition) made them fail. NOT DONE: <code>alembic upgrade head</code> cannot run yet, because migrations 0000, 0001, 0002 are still pseudo-code (they belong to later sprints: tenants base, accounts tables, API keys and idempotency). The defects stay Open until that chain runs on PostgreSQL; add that run to the sprint that builds migration 0002. <code>test-results/postgres/</code>.</p>
+</li>
+<li>
+<p>[x] Task 4: Build tools and lock files (prevention action PA-02; defect DEF-SEC-003) (P0)  [DEF-SEC-003]</p>
+</li>
+<li>Why: Install <code>cyclonedx-py</code>, npm and uv on the build host; create <code>backend/uv.lock</code> and the front-end lock file; run the <code>sbom</code> and <code>locked-install</code> gates.</li>
+<li>Acceptance: Component list (SBOM) written, locked install reproduces, DEF-SEC-003 closed.</li>
+<li>
+<p>Result (6 Dec 2026): <code>uv lock</code> made <code>backend/uv.lock</code> (99 packages) and <code>frontend/package-lock.json</code> exists; pyproject lacked <code>prometheus-client</code>, <code>argon2-cffi</code>, <code>pyotp</code>, <code>pyyaml</code> (the locked install had removed prometheus-client from the venv and broke 11 test files, repaired and re-run: 929 passed). Gates: lock files PASS, dependency audit PASS (semgrep was left out of the lock: it pulled mcp and wcmatch with open CVEs), SBOM PASS for backend (99 components) and console. Two Windows faults fixed in the gate scripts (npm and npx are .cmd files; JSON output decoded as cp1252). Run the SBOM gate from <code>backend/</code>. <code>test-results/gates/</code>. DEF-SEC-003 can be set to Fixed.</p>
+</li>
+<li>
+<p>[ ] Task 5: Owner rows that make the 2 expected-failure tests pass: the dated incident-plan walk-through and the dated threat-note review (P0)  [ST-SEC01-019 and ST-SEC01-025 follow-up]</p>
+</li>
+<li>Why: Both rows are written by the owner, not by the tool.</li>
+<li>Acceptance: The two xfail tests turn into passes in the closing run; if the owner has not done it, they stay xfail and are listed in the release gate as open owner actions.</li>
+<li>
+<p>Result (6 Dec 2026): BLOCKED, owner action. Nothing written; the two tests stay xfail (<code>tests/security/test_incident_plan.py</code>, <code>test_threat_notes.py</code>). Records: <code>docs/modules/SEC/incident-walkthrough-record.md</code> and the review row in <code>docs/modules/SEC/THREAT-NOTES-v0.1.md</code>.</p>
+</li>
+<li>
+<p>[x] Task 6: Regression and close of the sprint: re-run every test of S01 to S15, save to <code>test-results/regression/&lt;date&gt;_closing/</code>, compare with the baseline, write <code>test-results/summary.md</code> (P0)  [none]</p>
+</li>
+<li>Acceptance: earlier cases all still pass, none newly skipped; a skipped case names the later sprint that owns it.</li>
+<li>Result (6 Dec 2026): 929 passed, 2 xfailed, 0 failed, 0 skipped (same counts as the baseline; none lost); with the PostgreSQL variables set, 937 passed (8 more). Front end: 14 Vitest passed. Ruff, mypy and bandit clean on the files changed; secrets scan PASS; structure PASS (back end and front end). <code>test-results/regression/2026-12-06_closing/</code>. Sprint status: 4 of 6 tasks done, Task 3 partly, Task 5 blocked on the owner.</li>
+</ul></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

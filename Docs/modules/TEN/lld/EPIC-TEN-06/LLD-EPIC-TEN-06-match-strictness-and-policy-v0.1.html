@@ -1,0 +1,2168 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-TEN-06 Match strictness and policy</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-TEN-06 Match strictness and policy</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end'>4.1 Back end</a></li><li><a href='#42-status-diagram-the-page-and-the-stored-value'>4.2 Status diagram: the page and the stored value</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-thin-shared-foundation'>6.0 Thin shared foundation</a></li><li><a href='#61-slice-a-open-the-page-and-read-hf-main-and-viewer-notice'>6.1 Slice A: open the page and read (HF main and viewer notice)</a></li><li><a href='#62-slice-b-save-changes-and-refuse-hf-saved-value-outside-allowed-range'>6.2 Slice B: save changes and refuse (HF saved, value-outside-allowed-range)</a></li><li><a href='#63-slice-c-checks-read-the-saved-values-integration-no-screen'>6.3 Slice C: checks read the saved values (integration, no screen)</a></li><li><a href='#64-slice-d-security-test-pack'>6.4 Slice D: security test pack</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan'>10. Test plan</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-ten-06-match-strictness-and-policy">LLD EPIC-TEN-06 Match strictness and policy</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1. Text in <span class="blue">blue</span> is Suggested by Deepmindz for ABC to confirm; black is stated in the FRD, HLD or a workflow, or agreed.</p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the low-level design of EPIC-TEN-06: the one screen TEN-13 Match Strictness and Policy of the Tenant Admin console (IA 02, wireframe WF-13, workflow W11) and the server work behind it. The tenant administrator reads and changes four numbers for the whole tenant: match strictness, minimum face size, largest head angle and live-person pass mark, inside a range set by the platform administrator. Every change is recorded. The check pipeline reads the saved values on every check (FR-009.1 to FR-009.4).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User stories</td>
+<td>14 (8 front end, 4 back end, 2 integration/test pack)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>5: 2 public routes (C-TEN06-01, C-TEN06-02), 3 internal (C-TEN06-03 to 05); all owned here, none reference-only</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>1 (TEN-13) with 4 states: main, saved, value-outside-allowed-range, viewer (read-only notice)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>4 (A open and read, B save and refuse, C checks read saved values, D security test pack) over one thin foundation (6.0)</td>
+</tr>
+<tr>
+<td>Files in the slice tables</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Classes and components named</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Reserved sub-task IDs</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>12 functional (AC-TEN-13-01 to 12) and 11 security (AC-SEC-TEN-13-01 to 11)</td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>EPIC-TEN-06 epic v0.1; stories v0.1; HLD v0.9 (and Annexes C, D, G v0.1); security baseline v0.1 (<code>SECURITY-BASELINE-v0.1.md</code>); project structure v0.2; high-fidelity page <code>HF-TEN-13-match-strictness-and-policy.html</code>; skill create-epic-lld v1.4</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1, pass 1 (LLD only; pseudo-code files come after acceptance)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test letters.</strong> J means a unit test: pytest for the back end, Vitest for the front end (the letter is kept from the skill). P is an API test (pytest), E is end-to-end (Playwright), C is a contract check, S is a security test.</p>
+<p><strong>Platform security LLD.</strong> The LLD of EPIC-SEC-01 is written in parallel. Platform classes are cited here by the names of its epic section 9c; a method name marked <span class="blue">(suggested name)</span> is fixed by that LLD, not here.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The back end and front end are skeletons: the router <code>policy_router.py</code>, the library door <code>libs/policy/__init__.py</code> and the feature door <code>features/policy/index.ts</code> exist and are extended. Everything else is new. The guards, tenant filter, audit writer, standard failure body and repeat-protection helper are platform classes (EPIC-SEC-01); this epic names them and builds no second copy.</li>
+<li><strong>Thin router, small classes.</strong> <code>policy_router.py</code> has two routes and one service call each. Rules sit in <code>PolicyService</code>, <code>PlatformLimitsPolicy</code> and <code>PolicyChangeService</code>; each stays under 250 lines and each method under 30.</li>
+<li><strong>The server is the control.</strong> The browser checks the same limits as a convenience; the server takes the tenant from the session, applies the range current at the moment of saving and refuses a Viewer or a platform user.</li>
+<li><strong>One value for the whole tenant</strong> (decision T-D5). The table is <code>site_policies</code>; the tenant value is held as one tenant-level row. <span class="blue">Suggested: a tenant-level row in the same table, so a per-group value can be added later without a new table (Appendix B point 2).</span></li>
+<li><strong>One owner per contract.</strong> C-TEN06-01 to 05 are owned here. The range source (EPIC-PLT-02) and the group list (EPIC-TEN-04) are reached through named ports with stand-ins, so this epic never blocks on them.</li>
+<li><strong>Assume, never block.</strong> Where the range, units or role rules are open (Appendix B points 1, 3, 4, 5), the design uses the stand-in and the open point is listed in section 11.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Action words: keep (exists, unchanged), extend (exists as skeleton, add), new, reuse (platform class of EPIC-SEC-01), add to platform (a method the platform LLD should hold).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Exists today?</th>
+<th>Platform or domain</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/workspace/policy_router.py</code></td>
+<td>Yes, skeleton with <code>APIRouter(prefix="/policy")</code></td>
+<td>Domain (M002)</td>
+<td>Extend</td>
+<td>Add <code>get_policy</code> and <code>put_policy</code>; no database import (rule B4)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Yes, <code>create_app</code> raises NotImplementedError</td>
+<td>Platform</td>
+<td>Extend</td>
+<td>One line to mount the router</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/__init__.py</code></td>
+<td>Yes, empty <code>__all__</code></td>
+<td>Domain</td>
+<td>Extend</td>
+<td>Public door (rule B17)</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/</code> services, repositories, models, policies, errors, ports</td>
+<td>No (only <code>__init__.py</code>)</td>
+<td>Domain</td>
+<td>New</td>
+<td>Section 6</td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/</code></td>
+<td>Yes, empty door</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td><code>AuditService.record</code> writes the change record; not built here</td>
+</tr>
+<tr>
+<td><code>backend/libs/access/</code> guards, <code>TenantScopeService</code>, <code>RolePermissionPolicy</code></td>
+<td>Only a skeleton door</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td>Tenant from session; Tenant Admin may save, Viewer may not, platform users refused</td>
+</tr>
+<tr>
+<td><code>AuditService.latest_for_target</code> <span class="blue">(suggested name)</span></td>
+<td>No</td>
+<td>Platform</td>
+<td>Add to platform (or avoided, section 11 D2)</td>
+<td>Needed to show <code>last_change</code> (C-TEN06-01)</td>
+</tr>
+<tr>
+<td>Repeat-protection and unit-of-work helpers</td>
+<td>No</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td>One save and one record per Idempotency-Key; both rolled back on failure</td>
+</tr>
+<tr>
+<td><code>BaseApiException</code> and the exception handler</td>
+<td>No</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td>One standard failure body</td>
+</tr>
+<tr>
+<td><code>backend/config/policy.py</code></td>
+<td>No (<code>config/</code> has <code>.gitkeep</code>)</td>
+<td>Domain</td>
+<td>New</td>
+<td>Defaults, fallback ranges, cache seconds</td>
+</tr>
+<tr>
+<td><code>source-code/.env.example</code></td>
+<td>Yes</td>
+<td>Platform</td>
+<td>Extend</td>
+<td>Add the POLICY_ setting names</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/0003_workspace_policy.py</code></td>
+<td>No (<code>versions/</code> has <code>.gitkeep</code>)</td>
+<td>Domain</td>
+<td>New</td>
+<td>Table <code>site_policies</code>; shared revision with EPIC-TEN-04 if it comes first</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/</code></td>
+<td>Yes, empty door</td>
+<td>Platform</td>
+<td>Reuse</td>
+<td>Redis access for <code>PolicyCacheService</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/</code>, <code>tests/api/</code></td>
+<td>Yes (<code>.gitkeep</code>)</td>
+<td>Platform</td>
+<td>Keep folders, new files</td>
+<td>Section 6 slice C and D</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/</code> (folders and <code>index.ts</code>)</td>
+<td>Yes, folders with <code>.gitkeep</code>; <code>index.ts</code> is <code>export {}</code></td>
+<td>Domain</td>
+<td>Extend</td>
+<td>Components, hooks, services, schemas, types, utils</td>
+</tr>
+<tr>
+<td><code>frontend/src/app/(tenant)/policy/matchpolicy/page.tsx</code></td>
+<td>No (<code>app/</code> has <code>.gitkeep</code>)</td>
+<td>Domain</td>
+<td>New</td>
+<td>Route only (rule F1)</td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>No</td>
+<td>Platform (shared)</td>
+<td>New or extend</td>
+<td>First epic that needs it builds it</td>
+</tr>
+<tr>
+<td><code>TenantShell</code>, <code>Button</code>, <code>Input</code>, <code>Select</code>, <code>Alert</code>, <code>lib/api-client.ts</code>, session store</td>
+<td>No</td>
+<td>Platform (shared)</td>
+<td>Assumed, built by the shell and sign-in epics</td>
+<td>Section 6.0 and 8</td>
+</tr>
+<tr>
+<td><code>features/auth</code> session (<code>useSession</code>)</td>
+<td>Folder yes, empty</td>
+<td>Platform (EPIC-LGN-01)</td>
+<td>Reuse</td>
+<td>Role for the Viewer notice</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end">4.1 Back end</h3>
+<pre class="mermaid">flowchart LR
+  UI[Console: MatchPolicyPage] --&gt;|GET and PUT /admin/v1/policy| R[policy_router]
+  R --&gt; G[PolicyAccessDependency: session, role, tenant]
+  R --&gt; V[PolicyUpdateSchema]
+  R --&gt; S[PolicyService]
+  S --&gt; LP[PlatformLimitsPolicy]
+  S --&gt; RP[(LimitsRangePort)]
+  RP -.stand-in.-&gt; DR[DefaultRangeService]
+  RP -.later.-&gt; PLT[EPIC-PLT-02 limits_service]
+  S --&gt; RE[PolicyValueRepository]
+  RE --&gt; DB[(site_policies)]
+  S --&gt; CH[PolicyChangeService]
+  CH --&gt; AU[AuditService: platform]
+  AU --&gt; AL[(admin_audit_log)]
+  S --&gt; RD[PolicyReaderService.invalidate]
+  PIPE[libs/pipeline: checks] --&gt; RD2[PolicyReaderService.read]
+  RD2 --&gt; C[(Redis cache)]
+  RD2 --&gt; RE
+</pre>
+<p>Layers (rule B3): <code>apps/admin_api</code> uses <code>libs/policy</code> (domain). <code>libs/policy</code> uses <code>libs/audit</code>, <code>libs/cache</code>, <code>libs/database</code> (technical) and <code>libs/common</code> (base). <code>libs/pipeline</code> (application core) reads <code>PolicyReaderService</code>. <code>libs/presence_gate</code> and <code>libs/liveness</code> never import <code>libs/policy</code>: the pipeline passes them the values.</p>
+<h3 id="42-status-diagram-the-page-and-the-stored-value">4.2 Status diagram: the page and the stored value</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Loading
+  Loading --&gt; Editing: policy loaded
+  Loading --&gt; LoadError: server error
+  Editing --&gt; Saving: Save changes
+  Saving --&gt; Saved: 200 changed
+  Saving --&gt; Unchanged: 200 not changed
+  Saving --&gt; OutOfRange: 400 VALUE_OUT_OF_RANGE
+  Saving --&gt; FieldError: 400 VALIDATION_ERROR
+  Saving --&gt; SignIn: 401
+  OutOfRange --&gt; Editing: edit
+  FieldError --&gt; Editing: edit
+  Saved --&gt; Editing: edit
+  Editing --&gt; Editing: Cancel (saved values shown)
+  Loading --&gt; ReadOnly: Viewer
+</pre>
+<p>The stored value goes from A to B only on a successful save; any refusal leaves A. Each change writes one record per changed field.</p>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<pre><code class="language-text">frontend/src/
+  app/(tenant)/policy/matchpolicy/page.tsx        route only
+  constants/addressMap.ts                         ROUTES (shared)
+  features/policy/
+    components/MatchPolicyPage/  StrictnessSlider/  PresenceLimitsForm/  PolicyMessages/  ReadOnlyNotice/
+    hooks/    usePolicy.ts  useSavePolicy.ts  policy.keys.ts
+    services/ policy.service.ts
+    schemas/  policySchema.ts
+    types/    policy.types.ts
+    utils/    parseNumberInput.ts
+    index.ts                                      public door
+</code></pre>
+<h2 id="5-data">5. Data</h2>
+<p>The tables are in the foundation data model (HLD Appendix A.3 <code>site_policies</code> and the <code>admin_audit_log</code> table; Annex C.2 and C.5). The schema is not repeated here.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN06-001 read</td>
+<td><code>site_policies</code> (tenant row, or defaults); latest change from <code>admin_audit_log</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>US-TEN06-002 save</td>
+<td><code>site_policies</code></td>
+<td><code>site_policies</code> (upsert of the tenant row)</td>
+</tr>
+<tr>
+<td>US-TEN06-003 range rule</td>
+<td>ranges from <code>limits_service</code> (stand-in: <code>PolicySettings</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>US-TEN06-004 change record</td>
+<td><code>site_policies</code> (old values)</td>
+<td><code>admin_audit_log</code> (one row per changed field and one per refusal; append-only)</td>
+</tr>
+<tr>
+<td>US-TEN06-005 to 012 screen</td>
+<td>none (calls C-TEN06-01 and 02)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>US-TEN06-013 checks read</td>
+<td><code>site_policies</code>, Redis cache</td>
+<td>Redis cache (set on read, deleted on save)</td>
+</tr>
+<tr>
+<td>US-TEN06-014 security pack</td>
+<td><code>site_policies</code>, <code>admin_audit_log</code></td>
+<td>test rows only</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Suggested columns of the tenant row: <code>tenant_id</code>, <code>match_threshold</code> (0.42), <code>liveness_threshold</code>, <code>min_face_px</code>, <code>max_head_angle_deg</code>, plus the HLD columns <code>min_face_ratio</code> and <code>max_yaw/pitch/roll_deg</code> kept for the pipeline until Appendix B point 3 is decided. <code>updated_by</code>, <code>updated_at</code> on the row.</span></p>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-thin-shared-foundation">6.0 Thin shared foundation</h3>
+<p>What every slice below stands on. Items marked Reuse are built by another epic and are not sub-tasks here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Owner</th>
+<th>Used by</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AuditService</code> (record), audit log model and repository</td>
+<td>EPIC-SEC-01 (US-SEC01-018)</td>
+<td><code>PolicyChangeService</code></td>
+<td><code>FakeAuditService</code> in the policy tests</td>
+</tr>
+<tr>
+<td><code>TenantScopeService</code> (tenant from session), <code>SessionAuthenticationService</code></td>
+<td>EPIC-SEC-01 (US-SEC01-001, 002), EPIC-LGN-01</td>
+<td><code>PolicyAccessDependency</code></td>
+<td>Fake session with a tenant and a role in tests</td>
+</tr>
+<tr>
+<td><code>RolePermissionPolicy</code> (roles 10001, 10002, 20001, 20002)</td>
+<td>EPIC-SEC-01 (US-SEC01-001, 003)</td>
+<td><code>PolicyAccessDependency</code></td>
+<td>Permission table in the test fake</td>
+</tr>
+<tr>
+<td>Request schema rules, <code>BaseApiException</code>, exception handler</td>
+<td>EPIC-SEC-01 (US-SEC01-005, 026)</td>
+<td><code>PolicyUpdateSchema</code>, <code>ValueOutOfRangeException</code></td>
+<td>Plain Pydantic and one handler in tests</td>
+</tr>
+<tr>
+<td>Repeat-protection and unit-of-work helpers</td>
+<td>EPIC-SEC-01 (US-SEC01-010)</td>
+<td><code>PolicyService.save</code></td>
+<td>In-memory key store in tests</td>
+</tr>
+<tr>
+<td><code>libs/cache</code> Redis access</td>
+<td>EPIC-SEC-01 (US-SEC01-011) / platform</td>
+<td><code>PolicyCacheService</code></td>
+<td>In-memory dict cache in tests</td>
+</tr>
+<tr>
+<td>Front-end frame <code>TenantShell</code>, <code>components/ui</code> Button, Input, Select, Alert, <code>lib/api-client.ts</code>, session store</td>
+<td>Shell and sign-in epics (first one to need them)</td>
+<td>All five components of <code>features/policy</code></td>
+<td>None needed for tests: Vitest renders components with a test wrapper</td>
+</tr>
+<tr>
+<td>Ported stylesheet: HF tokens <code>hf-tokens.css</code>, <code>hf-ui.css</code> as <code>frontend/tokens/</code> and Tailwind classes (rule F11)</td>
+<td>Shell epic</td>
+<td>All TEN-13 blocks (card, field, alert, note-box, btn)</td>
+<td>Tokens copied from the HF assets</td>
+</tr>
+</tbody>
+</table>
+<p>The back-end files that carry the table, the repository, the service skeleton, the ranges and the settings are rows of slices A and B; they are built first (section 9).</p>
+<h3 id="61-slice-a-open-the-page-and-read-hf-main-and-viewer-notice">6.1 Slice A: open the page and read (HF <code>main</code> and viewer notice)</h3>
+<p>Stories: US-TEN06-001, 003 (range rule and ports, needed by the read), 005, 006, 009, 010, 011. HF screen: TEN-13 <code>main</code> (picture <code>TEN-13-match-strictness-and-policy_main.png</code>); Viewer state is the hidden <code>viewer-note</code> block of the same page.</p>
+<p><strong>HF blocks and the component that draws each</strong></p>
+<table>
+<thead>
+<tr>
+<th>HF block (page <code>HF-TEN-13-...</code>)</th>
+<th>Drawn by</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head and breadcrumb "Match Strictness and Policy"</td>
+<td><code>TenantShell</code> (shared) + <code>MatchPolicyPage</code></td>
+<td>US-TEN06-005</td>
+</tr>
+<tr>
+<td>Scope select ("Whole tenant - ABC Industries")</td>
+<td><code>MatchPolicyPage</code> with <code>components/ui/Select</code></td>
+<td>US-TEN06-005</td>
+</tr>
+<tr>
+<td>Match strictness: range input and number box, help text with range</td>
+<td><code>StrictnessSlider</code></td>
+<td>US-TEN06-006</td>
+</tr>
+<tr>
+<td>Minimum face size and largest head angle (form grid with <code>err</code> lines)</td>
+<td><code>PresenceLimitsForm</code></td>
+<td>US-TEN06-009</td>
+</tr>
+<tr>
+<td>Live-person pass mark: range input and number box</td>
+<td><code>StrictnessSlider</code> (second use)</td>
+<td>US-TEN06-009</td>
+</tr>
+<tr>
+<td>Change record note (<code>note-box</code>)</td>
+<td><code>MatchPolicyPage</code></td>
+<td>US-TEN06-005</td>
+</tr>
+<tr>
+<td>Save changes and Cancel (<code>adm-only</code>)</td>
+<td><code>MatchPolicyPage</code> (<code>handleSave</code>, <code>handleCancel</code>)</td>
+<td>US-TEN06-007, 010</td>
+</tr>
+<tr>
+<td>Read only notice (<code>viewer-note</code>, <code>alert info</code>)</td>
+<td><code>ReadOnlyNotice</code></td>
+<td>US-TEN06-011</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Files</strong></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Keep / extend / new</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/policy/models/policy_value_model.py</code></td>
+<td>New</td>
+<td>PolicyValueModel</td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-01</code></td>
+<td>Table <code>site_policies</code> (HLD A.3). <span class="blue">Adds <code>tenant_id</code> (flat tenant model, FR-007.3) and the two screen columns <code>min_face_px</code>, <code>max_head_angle_deg</code> next to the HLD columns (Appendix B points 2 and 3).</span></td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/0003_workspace_policy.py</code></td>
+<td>New</td>
+<td>(Alembic revision): <code>upgrade</code>, <code>downgrade</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-02</code></td>
+<td>Creates or extends <code>site_policies</code> with a tenant-level row. If EPIC-TEN-04 writes revision 0003 first, this becomes the next revision.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/repositories/policy_value/contract.py</code></td>
+<td>New</td>
+<td>PolicyValueRepository (Protocol): <code>get_by_tenant</code>, <code>upsert</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-03</code></td>
+<td>The promise the service depends on; every method takes <code>tenant_id</code> from the verified caller.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/repositories/policy_value/database.py</code></td>
+<td>New</td>
+<td>DatabasePolicyValueRepository: <code>get_by_tenant</code>, <code>upsert</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-04</code></td>
+<td>Parameterised SQLAlchemy only; tenant filter on every query (reuses the platform repository rules).</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/repositories/policy_value/__init__.py</code></td>
+<td>New</td>
+<td>(exports)</td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-05</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/policy_service.py</code></td>
+<td>New</td>
+<td>PolicyService: <code>read</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-06</code></td>
+<td>Class file is shared with <code>save</code> (story 002); limit 250 lines.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/workspace/policy_response_schema.py</code></td>
+<td>New</td>
+<td>PolicyResponseSchema: <code>from_values</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-07</code></td>
+<td>Reply shape: policy, scope, defaults, ranges, last_change.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/policy_presenter.py</code></td>
+<td>New</td>
+<td>PolicyPresenter: <code>present_read</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-08</code></td>
+<td>Shapes the reply; leaves out internal ids and the <code>tenant_id</code>.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/policy_dependency.py</code></td>
+<td>New</td>
+<td>PolicyAccessDependency: <code>read</code>, <code>write</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01, C-TEN06-02</td>
+<td><code>ST-TEN06-001-BE-09</code></td>
+<td>Thin guard: calls the platform session guard, <code>RolePermissionPolicy</code> and <code>TenantScopeService</code>; also holds the function <code>build_policy_service</code> that wires the ports.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/workspace/policy_router.py</code></td>
+<td>Extend (skeleton, <code>APIRouter(prefix="/policy")</code> exists)</td>
+<td>policy_router: <code>get_policy</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-10</code></td>
+<td>One service call. Mounted as <code>/admin/v1/policy</code>.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Extend (skeleton, <code>create_app</code> raises NotImplementedError)</td>
+<td>create_app: <code>include policy router</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-001-BE-11</code></td>
+<td>Only the one line that mounts the router; the rest belongs to EPIC-SEC-01 and EPIC-LGN-01.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/__init__.py</code></td>
+<td>Extend (skeleton, empty <code>__all__</code>)</td>
+<td>(public door): <code>__all__</code></td>
+<td>US-TEN06-001</td>
+<td>C-TEN06-01..05</td>
+<td><code>ST-TEN06-001-BE-12</code></td>
+<td>Exports PolicyService, PolicyReaderService, PolicyReadPort, LimitsRangePort, PolicyValues, PolicyRanges, ValueOutOfRangeException.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/ports/limits_range_port.py</code></td>
+<td>New</td>
+<td>LimitsRangePort (Protocol), PolicyRanges: <code>get_ranges</code></td>
+<td>US-TEN06-003</td>
+<td>C-TEN06-04</td>
+<td><code>ST-TEN06-003-BE-01</code></td>
+<td>The interface to EPIC-PLT-02. <code>libs/policy</code> and <code>libs/tenants</code> are domain peers, so the link is a port filled by the app wiring (rule B3).</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/default_range_service.py</code></td>
+<td>New</td>
+<td>DefaultRangeService: <code>get_ranges</code></td>
+<td>US-TEN06-003</td>
+<td>C-TEN06-04</td>
+<td><code>ST-TEN06-003-BE-02</code></td>
+<td>Stand-in until PLT-06 has range fields: returns the ranges of <code>PolicySettings</code>.</td>
+</tr>
+<tr>
+<td><code>backend/config/policy.py</code></td>
+<td>New (folder has only <code>.gitkeep</code>)</td>
+<td>PolicySettings: <code>load</code></td>
+<td>US-TEN06-003</td>
+<td>C-TEN06-04</td>
+<td><code>ST-TEN06-003-BE-03</code></td>
+<td>Defaults (0.42 and others), fallback ranges, cache seconds; read from the environment (rule B12).</td>
+</tr>
+<tr>
+<td><code>.env.example</code></td>
+<td>Extend (file exists)</td>
+<td>(settings list): <code>add POLICY_* names</code></td>
+<td>US-TEN06-003</td>
+<td>C-TEN06-04</td>
+<td><code>ST-TEN06-003-BE-04</code></td>
+<td>Root of <code>source-code</code>; values empty.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/policies/platform_limits_policy.py</code></td>
+<td>New</td>
+<td>PlatformLimitsPolicy: <code>check</code></td>
+<td>US-TEN06-003</td>
+<td>C-TEN06-04</td>
+<td><code>ST-TEN06-003-BE-05</code></td>
+<td>Decision rule: each value inside min and max; returns the list of violations.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/errors/value_out_of_range_exception.py</code></td>
+<td>New</td>
+<td>ValueOutOfRangeException: <code>__init__</code>, <code>to_body</code></td>
+<td>US-TEN06-003</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-003-BE-06</code></td>
+<td>Extends <code>BaseApiException</code> of <code>libs/common</code> (EPIC-SEC-01); body carries field, min, max and the value sent, never internal detail.</td>
+</tr>
+<tr>
+<td><code>frontend/src/app/(tenant)/policy/matchpolicy/page.tsx</code></td>
+<td>New (<code>src/app/</code> has only <code>.gitkeep</code>)</td>
+<td>page (thin): <code>default export</code></td>
+<td>US-TEN06-005</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-005-FE-01</code></td>
+<td>Renders <code>MatchPolicyPage</code> (rule F1, F7 exception).</td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>New (shared; extend if another epic made it first)</td>
+<td>ROUTES: <code>policy.matchpolicy</code></td>
+<td>US-TEN06-005</td>
+<td>-</td>
+<td><code>ST-TEN06-005-FE-02</code></td>
+<td>Address written once (rule F18); also holds <code>LEGACY_ADDRESSES</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.tsx + index.ts</code></td>
+<td>New</td>
+<td>MatchPolicyPage: <code>render</code>, <code>handleSave</code>, <code>handleCancel</code>, <code>showFieldErrors</code>, <code>renderViewerMode</code></td>
+<td>US-TEN06-005</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-005-FE-03</code></td>
+<td>Whole screen TEN-13. One file; each handler is added by the story named in its own row below.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/hooks/usePolicy.ts</code></td>
+<td>New</td>
+<td>usePolicy: <code>usePolicy</code></td>
+<td>US-TEN06-005</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-005-FE-04</code></td>
+<td>TanStack Query hook; calls the service.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/hooks/policy.keys.ts</code></td>
+<td>New</td>
+<td>policyKeys: <code>detail</code></td>
+<td>US-TEN06-005</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-005-FE-05</code></td>
+<td>Query keys.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/services/policy.service.ts</code></td>
+<td>New</td>
+<td>policyService: <code>getPolicy</code>, <code>savePolicy</code></td>
+<td>US-TEN06-005</td>
+<td>C-TEN06-01, C-TEN06-02</td>
+<td><code>ST-TEN06-005-FE-06</code></td>
+<td>The only caller of <code>lib/api-client.ts</code>; <code>savePolicy</code> is filled in story 007.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/types/policy.types.ts</code></td>
+<td>New</td>
+<td>PolicyValues, PolicyRanges, PolicyChange</td>
+<td>US-TEN06-005</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-005-FE-07</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/index.ts</code></td>
+<td>Extend (skeleton, <code>export {}</code>)</td>
+<td>(public door): <code>export MatchPolicyPage</code></td>
+<td>US-TEN06-005</td>
+<td>-</td>
+<td><code>ST-TEN06-005-FE-08</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/StrictnessSlider/StrictnessSlider.tsx + index.ts</code></td>
+<td>New</td>
+<td>StrictnessSlider: <code>render</code>, <code>handleSlide</code>, <code>handleType</code></td>
+<td>US-TEN06-006</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-006-FE-01</code></td>
+<td>Range input and number box kept in step. Used twice: match strictness and live-person pass mark.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/utils/parseNumberInput.ts</code></td>
+<td>New</td>
+<td>parseNumberInput: <code>parse</code></td>
+<td>US-TEN06-006</td>
+<td>-</td>
+<td><code>ST-TEN06-006-FE-02</code></td>
+<td>Returns a number or an error code; text is refused.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/PresenceLimitsForm/PresenceLimitsForm.tsx + index.ts</code></td>
+<td>New</td>
+<td>PresenceLimitsForm: <code>render</code>, <code>handleChange</code></td>
+<td>US-TEN06-009</td>
+<td>C-TEN06-01, C-TEN06-02</td>
+<td><code>ST-TEN06-009-FE-01</code></td>
+<td>Minimum face size and largest head angle, whole numbers, with field messages.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.tsx (method handleCancel)</code></td>
+<td>Extend (same file as 005)</td>
+<td>MatchPolicyPage: <code>handleCancel</code></td>
+<td>US-TEN06-010</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-010-FE-01</code></td>
+<td>Resets the form to the last loaded values; sends nothing.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/ReadOnlyNotice/ReadOnlyNotice.tsx + index.ts</code></td>
+<td>New</td>
+<td>ReadOnlyNotice: <code>render</code></td>
+<td>US-TEN06-011</td>
+<td>C-TEN06-01, C-TEN06-02</td>
+<td><code>ST-TEN06-011-FE-01</code></td>
+<td>HF block <code>alert info</code> (Read only). Shown to a Viewer; Save changes and Cancel are not drawn.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.tsx (method renderViewerMode)</code></td>
+<td>Extend (same file as 005)</td>
+<td>MatchPolicyPage: <code>renderViewerMode</code></td>
+<td>US-TEN06-011</td>
+<td>C-TEN06-01</td>
+<td><code>ST-TEN06-011-FE-02</code></td>
+<td>Role comes from the console session (<code>features/auth</code>, EPIC-LGN-01). Not a control: the server refuses a Viewer save.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused in this slice</strong> (not sub-tasks here): <code>SessionAuthenticationService</code> and <code>TenantScopeService</code> (EPIC-SEC-01 US-SEC01-001, 002), <code>RolePermissionPolicy</code> (US-SEC01-003), <code>AuditService</code> (US-SEC01-018), <code>BaseApiException</code> (US-SEC01-026).</p>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>policy_router.get_policy</code></td>
+<td>1 Guard runs (<code>PolicyAccessDependency.read</code>: session valid, role Tenant Admin or Viewer, tenant from session; any identifier in path, query or body is refused and the attempt is recorded). 2 One call <code>PolicyService.read</code>. 3 Return <code>PolicyPresenter.present_read</code>.</td>
+<td><code>PolicyAccessDependency.read</code>, <code>PolicyService.read</code>, <code>PolicyPresenter.present_read</code></td>
+</tr>
+<tr>
+<td><code>PolicyAccessDependency.read</code></td>
+<td>1 <code>SessionAuthenticationService</code> checks the cookie and the 15-minute idle limit (refuse, 401). 2 <code>TenantScopeService</code> returns the tenant id. 3 <code>RolePermissionPolicy</code> allows <code>policy:read</code> to 20001 and, <span class="blue">suggested</span>, 20002; platform roles 10001 and 10002 get 403 and a refusal record (AC-SEC-TEN-13-03). 4 Return the verified caller (tenant id, role, user id).</td>
+<td><code>SessionAuthenticationService</code>, <code>TenantScopeService</code>, <code>RolePermissionPolicy</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td><code>PolicyService.read</code></td>
+<td>1 <code>PolicyValueRepository.get_by_tenant(tenant_id)</code>. 2 If no row, take <code>PolicySettings</code> defaults (0.42 and others). 3 <code>LimitsRangePort.get_ranges(tenant_id)</code>; on missing range use the platform default ranges and set <code>ranges_are_default</code> <span class="blue">(suggested)</span>. 4 Ask for the latest change (<code>AuditService.latest_for_target</code>). 5 Return values, defaults, ranges, last change.</td>
+<td><code>PolicyValueRepository</code>, <code>LimitsRangePort</code>, <code>AuditService</code></td>
+</tr>
+<tr>
+<td><code>StrictnessSlider.handleSlide</code> / <code>handleType</code></td>
+<td>1 Slide: write the number into the box. 2 Type: <code>parseNumberInput</code> returns a number or an error; on error show the message beside the box and keep the last good value on the slider. 3 Call <code>onChange</code> with the number.</td>
+<td><code>parseNumberInput</code></td>
+</tr>
+<tr>
+<td><code>MatchPolicyPage.render</code></td>
+<td>1 <code>usePolicy</code> loads. 2 While loading show the skeleton; on error show the error alert. 3 If role is Viewer call <code>renderViewerMode</code>. 4 Else draw scope, slider, presence form, pass mark, note, buttons.</td>
+<td><code>usePolicy</code>, <code>StrictnessSlider</code>, <code>PresenceLimitsForm</code></td>
+</tr>
+<tr>
+<td><code>MatchPolicyPage.handleCancel</code></td>
+<td>1 Reset the form values to the last loaded policy. 2 Clear messages. 3 Send nothing.</td>
+<td><code>usePolicy</code> data</td>
+</tr>
+<tr>
+<td><code>MatchPolicyPage.renderViewerMode</code></td>
+<td>1 Draw every field disabled. 2 Draw <code>ReadOnlyNotice</code>. 3 Do not draw Save changes and Cancel. The server refuses a Viewer save anyway.</td>
+<td><code>ReadOnlyNotice</code></td>
+</tr>
+<tr>
+<td><code>PlatformLimitsPolicy.check</code> (story 003)</td>
+<td>See slice B.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sequence: open the page</strong></p>
+<pre class="mermaid">sequenceDiagram
+  participant B as MatchPolicyPage
+  participant R as policy_router
+  participant G as PolicyAccessDependency
+  participant S as PolicyService
+  participant DB as PolicyValueRepository
+  participant L as LimitsRangePort
+  participant A as AuditService
+  B-&gt;&gt;R: GET /admin/v1/policy (cookies)
+  R-&gt;&gt;G: read()
+  G--&gt;&gt;R: tenant_id, role
+  R-&gt;&gt;S: read(tenant_id)
+  S-&gt;&gt;DB: get_by_tenant(tenant_id)
+  S-&gt;&gt;L: get_ranges(tenant_id)
+  S-&gt;&gt;A: latest_for_target(tenant_id, policy)
+  S--&gt;&gt;R: values, defaults, ranges, last_change
+  R--&gt;&gt;B: 200 data.policy, data.ranges
+</pre>
+<h3 id="62-slice-b-save-changes-and-refuse-hf-saved-value-outside-allowed-range">6.2 Slice B: save changes and refuse (HF <code>saved</code>, <code>value-outside-allowed-range</code>)</h3>
+<p>Stories: US-TEN06-002, 004, 007, 008, 012 (US-TEN06-003 files are in slice A and used here). HF screens: <code>TEN-13-match-strictness-and-policy_saved.png</code> and <code>..._value-outside-allowed-range.png</code>.</p>
+<p><strong>HF blocks and the component that draws each</strong></p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Drawn by</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alert success</code>: "Saved, change recorded" with user, old and new value, date and time</td>
+<td><code>PolicyMessages.showSaved</code></td>
+<td>US-TEN06-007</td>
+</tr>
+<tr>
+<td><code>alert danger</code> "Value outside the allowed range" with the range, input border in danger colour</td>
+<td><code>PolicyMessages.showOutOfRange</code> + <code>StrictnessSlider</code> border</td>
+<td>US-TEN06-008</td>
+</tr>
+<tr>
+<td><code>err</code> line under a number field</td>
+<td><code>PresenceLimitsForm</code> through <code>MatchPolicyPage.showFieldErrors</code></td>
+<td>US-TEN06-008</td>
+</tr>
+<tr>
+<td>Toast "Saved"</td>
+<td>shared toast of the shell</td>
+<td>US-TEN06-007</td>
+</tr>
+<tr>
+<td>Sign-in redirect on a ended session</td>
+<td>shared <code>api-client</code> guard, called by <code>useSavePolicy.handleError</code></td>
+<td>US-TEN06-012</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Files</strong></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Keep / extend / new</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/schemas/workspace/policy_update_schema.py</code></td>
+<td>New</td>
+<td>PolicyUpdateSchema: <code>validate_fields</code></td>
+<td>US-TEN06-002</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-002-BE-01</code></td>
+<td>Strict model: four required fields, finite numbers, whole numbers where stated, absolute sanity bounds, no extra field (a tenant or site id is refused).</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/workspace/policy_save_response_schema.py</code></td>
+<td>New</td>
+<td>PolicySaveResponseSchema: <code>from_result</code></td>
+<td>US-TEN06-002</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-002-BE-02</code></td>
+<td>Reply: policy, changed, changes[], changed_by, changed_at.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/policy_presenter.py (method present_save)</code></td>
+<td>Extend (same file as 001)</td>
+<td>PolicyPresenter: <code>present_save</code></td>
+<td>US-TEN06-002</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-002-BE-03</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/workspace/policy_router.py (method put_policy)</code></td>
+<td>Extend (same file as 001)</td>
+<td>policy_router: <code>put_policy</code></td>
+<td>US-TEN06-002</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-002-BE-04</code></td>
+<td>Reads the <code>Idempotency-Key</code> header; one service call.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/policy_service.py (method save)</code></td>
+<td>Extend (same file as 001)</td>
+<td>PolicyService: <code>save</code>, <code>_check_ranges</code>, <code>_store</code></td>
+<td>US-TEN06-002</td>
+<td>C-TEN06-02, C-TEN06-03, C-TEN06-04</td>
+<td><code>ST-TEN06-002-BE-05</code></td>
+<td>Orchestrates; each helper under 30 lines.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/policy_change_service.py</code></td>
+<td>New</td>
+<td>PolicyChangeService: <code>diff</code>, <code>build_records</code>, <code>record</code>, <code>record_refusal</code></td>
+<td>US-TEN06-004</td>
+<td>C-TEN06-03</td>
+<td><code>ST-TEN06-004-BE-01</code></td>
+<td>Builds one record per changed field and writes through the shared <code>AuditService</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/schemas/policySchema.ts</code></td>
+<td>New</td>
+<td>policySchema: <code>parse</code></td>
+<td>US-TEN06-007</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-007-FE-01</code></td>
+<td>Same checks as the server for convenience (not the control).</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/hooks/useSavePolicy.ts</code></td>
+<td>New</td>
+<td>useSavePolicy: <code>mutate</code>, <code>newIdempotencyKey</code></td>
+<td>US-TEN06-007</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-007-FE-02</code></td>
+<td>TanStack mutation; one key per press.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.tsx (method handleSave)</code></td>
+<td>Extend (same file as 005)</td>
+<td>MatchPolicyPage: <code>handleSave</code></td>
+<td>US-TEN06-007</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-007-FE-03</code></td>
+<td>Disables the button while saving; sends one request with one key.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/PolicyMessages/PolicyMessages.tsx + index.ts</code></td>
+<td>New</td>
+<td>PolicyMessages: <code>render</code>, <code>showSaved</code></td>
+<td>US-TEN06-007</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-007-FE-04</code></td>
+<td>HF blocks <code>alert success</code> (Saved, change recorded) and <code>alert danger</code> (Value outside the allowed range). Text from the server is drawn as text.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/PolicyMessages/PolicyMessages.tsx (method showOutOfRange)</code></td>
+<td>Extend (same file as 007)</td>
+<td>PolicyMessages: <code>showOutOfRange</code></td>
+<td>US-TEN06-008</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-008-FE-01</code></td>
+<td>Shows field, value, min and max from the VALUE_OUT_OF_RANGE reply.</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.tsx (method showFieldErrors)</code></td>
+<td>Extend (same file as 005)</td>
+<td>MatchPolicyPage: <code>showFieldErrors</code></td>
+<td>US-TEN06-008</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-008-FE-02</code></td>
+<td>Maps VALIDATION_ERROR and VALUE_OUT_OF_RANGE to the field messages (<code>err</code> blocks of the HF page).</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/policy/hooks/useSavePolicy.ts (method handleError)</code></td>
+<td>Extend (same file as 007)</td>
+<td>useSavePolicy: <code>handleError</code></td>
+<td>US-TEN06-012</td>
+<td>C-TEN06-02</td>
+<td><code>ST-TEN06-012-FE-01</code></td>
+<td>On 401 the edits are dropped and the console goes to sign-in through the shared <code>api-client</code> guard.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control step in bold)</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>policy_router.put_policy</code></td>
+<td>1 Guard <code>PolicyAccessDependency.write</code> (<strong>refuse Viewer and platform users; tenant from session</strong>). 2 Schema <code>PolicyUpdateSchema</code> (<strong>refuse bad shape, extra fields</strong>). 3 Read header <code>Idempotency-Key</code> (refuse if missing). 4 One call <code>PolicyService.save</code>. 5 <code>PolicyPresenter.present_save</code>.</td>
+<td><code>PolicyAccessDependency.write</code>, <code>PolicyUpdateSchema</code>, <code>PolicyService.save</code></td>
+</tr>
+<tr>
+<td><code>PolicyAccessDependency.write</code></td>
+<td>1 As <code>read</code> steps 1 and 2. 2 <code>RolePermissionPolicy</code> allows <code>policy:write</code> to 20001 only; <strong>otherwise 403, write a refusal record, store nothing</strong> (AC-SEC-TEN-13-02, 03).</td>
+<td>as <code>read</code></td>
+</tr>
+<tr>
+<td><code>PolicyUpdateSchema.validate_fields</code></td>
+<td>1 Four fields required. 2 Numbers must be finite, not negative, whole where stated. 3 Absolute sanity bound and length of the raw text. 4 <strong>Unknown field (tenant_id, site_id) is refused.</strong> 5 Markup or quote characters fail the type check.</td>
+<td>Pydantic, platform request-schema rules</td>
+</tr>
+<tr>
+<td><code>PolicyService.save</code></td>
+<td>1 <code>_idempotent_lookup</code>: <strong>if the key was seen, return the first result</strong> (repeat-protection helper). 2 Read stored values. 3 <code>_check_ranges</code>: <strong>range now current from <code>LimitsRangePort</code>, never from the request</strong>; <code>PlatformLimitsPolicy.check</code>; on violation write a refusal record and raise <code>ValueOutOfRangeException</code>. 4 <code>PolicyChangeService.diff</code>; if empty return <code>changed=false</code>, write nothing. 5 <code>_store</code>: in one unit of work upsert the row and write the records; roll both back on failure. 6 <code>PolicyReaderService.invalidate(tenant_id)</code>. 7 Return result.</td>
+<td><code>PolicyValueRepository</code>, <code>LimitsRangePort</code>, <code>PlatformLimitsPolicy</code>, <code>PolicyChangeService</code>, <code>PolicyReaderService</code></td>
+</tr>
+<tr>
+<td><code>PlatformLimitsPolicy.check</code></td>
+<td>1 For each of the four values test min &lt;= value &lt;= max. 2 Collect violations (field, value, min, max). 3 Return inside, or the list.</td>
+<td><code>PolicyRanges</code></td>
+</tr>
+<tr>
+<td><code>PolicyChangeService.diff</code></td>
+<td>1 Compare each new value to the stored one. 2 Return the list of (field, old, new). Empty list means no change.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>PolicyChangeService.record</code></td>
+<td>1 Build one record per change: actor, tenant, action <code>policy.change</code>, target <code>policy:&lt;field&gt;</code>, detail old and new, source address (C-TEN06-03). 2 <code>AuditService.record</code> in the same unit of work. 3 Return who and when for the reply.</td>
+<td><code>AuditService</code></td>
+</tr>
+<tr>
+<td><code>PolicyChangeService.record_refusal</code></td>
+<td>1 Build one record with action <code>policy.change.refused</code>, reason code, the value sent. 2 Write it (own transaction, so the refusal is kept after the rollback).</td>
+<td><code>AuditService</code></td>
+</tr>
+<tr>
+<td><code>MatchPolicyPage.handleSave</code></td>
+<td>1 <code>policySchema.parse</code> (field messages, send nothing on error). 2 Disable the button. 3 <code>useSavePolicy.mutate</code> with a fresh Idempotency-Key. 4 On 200 <code>changed</code> show <code>showSaved</code>; <code>changed=false</code> show the unchanged note; on 400 call <code>showFieldErrors</code>; on 401 <code>handleError</code>.</td>
+<td><code>useSavePolicy</code>, <code>policySchema</code>, <code>PolicyMessages</code></td>
+</tr>
+<tr>
+<td><code>useSavePolicy.handleError</code></td>
+<td>1 On 401 drop the edits. 2 Call the shared <code>api-client</code> sign-in redirect.</td>
+<td><code>lib/api-client.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sequence: save inside the range</strong></p>
+<pre class="mermaid">sequenceDiagram
+  participant B as MatchPolicyPage
+  participant R as policy_router
+  participant S as PolicyService
+  participant P as PlatformLimitsPolicy
+  participant L as LimitsRangePort
+  participant DB as PolicyValueRepository
+  participant C as PolicyChangeService
+  participant A as AuditService
+  participant RD as PolicyReaderService
+  B-&gt;&gt;R: PUT /admin/v1/policy + Idempotency-Key
+  R-&gt;&gt;S: save(tenant_id, user, values, key)
+  S-&gt;&gt;L: get_ranges(tenant_id)
+  S-&gt;&gt;P: check(values, ranges)
+  P--&gt;&gt;S: inside
+  S-&gt;&gt;C: diff(old, new)
+  S-&gt;&gt;DB: upsert(tenant_id, values)
+  S-&gt;&gt;C: record(changes)
+  C-&gt;&gt;A: record(policy.change)
+  S-&gt;&gt;RD: invalidate(tenant_id)
+  S--&gt;&gt;R: changed, changes, who, when
+  R--&gt;&gt;B: 200
+</pre>
+<p><strong>Sequence: value outside the range</strong></p>
+<pre class="mermaid">sequenceDiagram
+  participant B as MatchPolicyPage
+  participant R as policy_router
+  participant S as PolicyService
+  participant P as PlatformLimitsPolicy
+  participant C as PolicyChangeService
+  B-&gt;&gt;R: PUT match_threshold 0.72
+  R-&gt;&gt;S: save()
+  S-&gt;&gt;P: check()
+  P--&gt;&gt;S: violation (0.72, 0.30 to 0.60)
+  S-&gt;&gt;C: record_refusal()
+  S--&gt;&gt;R: ValueOutOfRangeException
+  R--&gt;&gt;B: 400 VALUE_OUT_OF_RANGE (field, min, max)
+  B-&gt;&gt;B: showOutOfRange, saved value stays
+</pre>
+<h3 id="63-slice-c-checks-read-the-saved-values-integration-no-screen">6.3 Slice C: checks read the saved values (integration, no screen)</h3>
+<p>Story: US-TEN06-013. The check pipeline of EPIC-API-02, 03 and 04 reads the tenant's four values on every check through <code>PolicyReadPort</code>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Keep / extend / new</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/policy/ports/policy_read_port.py</code></td>
+<td>New</td>
+<td>PolicyReadPort (Protocol), PolicyValues: <code>read</code></td>
+<td>US-TEN06-013</td>
+<td>C-TEN06-05</td>
+<td><code>ST-TEN06-013-IN-01</code></td>
+<td>What the check pipeline needs; built first (build order).</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/policy_cache_service.py</code></td>
+<td>New</td>
+<td>PolicyCacheService: <code>get</code>, <code>set</code>, <code>delete</code></td>
+<td>US-TEN06-013</td>
+<td>C-TEN06-05</td>
+<td><code>ST-TEN06-013-IN-02</code></td>
+<td>Short Redis cache through <code>libs.cache</code>; key is the tenant id.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/policy_reader_service.py</code></td>
+<td>New</td>
+<td>PolicyReaderService: <code>read</code>, <code>invalidate</code></td>
+<td>US-TEN06-013</td>
+<td>C-TEN06-05</td>
+<td><code>ST-TEN06-013-IN-03</code></td>
+<td>Implements <code>PolicyReadPort</code>: cache, then repository, else defaults. <code>invalidate</code> is called after every save.</td>
+</tr>
+<tr>
+<td><code>backend/libs/policy/services/policy_fakes.py</code></td>
+<td>New</td>
+<td>FakePolicyReadPort: <code>read</code>, <code>set</code></td>
+<td>US-TEN06-013</td>
+<td>C-TEN06-05</td>
+<td><code>ST-TEN06-013-IN-04</code></td>
+<td>Test stand-in for the pipeline, presence gate and live-person tests of EPIC-API-02 to API-04.</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_policy_checks_read.py</code></td>
+<td>New</td>
+<td>PolicyChecksReadTest: <code>test_new_strictness_used</code>, <code>test_presence_limits_used</code>, <code>test_pass_mark_used</code>, <code>test_delay_measured</code></td>
+<td>US-TEN06-013</td>
+<td>C-TEN06-05, C-TEN06-02</td>
+<td><code>ST-TEN06-013-IN-05</code></td>
+<td>pytest API tests (P).</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/policy-save-then-check.spec.ts</code></td>
+<td>New</td>
+<td>policySaveThenCheck: <code>spec</code></td>
+<td>US-TEN06-013</td>
+<td>C-TEN06-02, C-TEN06-05</td>
+<td><code>ST-TEN06-013-IN-06</code></td>
+<td>Playwright (E): save in the console, run a check, compare.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PolicyReaderService.read</code></td>
+<td>1 <code>PolicyCacheService.get(tenant_id)</code>; hit returns. 2 Miss: <code>PolicyValueRepository.get_by_tenant</code>. 3 No row: defaults of <code>PolicySettings</code>. 4 <code>PolicyCacheService.set</code> with the cache seconds. 5 Return <code>PolicyValues</code>.</td>
+<td><code>PolicyCacheService</code>, <code>PolicyValueRepository</code></td>
+</tr>
+<tr>
+<td><code>PolicyReaderService.invalidate</code></td>
+<td>1 <code>PolicyCacheService.delete(tenant_id)</code>. Called by <code>PolicyService.save</code> after the commit.</td>
+<td><code>PolicyCacheService</code></td>
+</tr>
+<tr>
+<td><code>test_delay_measured</code></td>
+<td>1 Save through the console call. 2 Poll <code>PolicyReaderService.read</code> until the new value appears. 3 Record the delay; the run fails if it passes the agreed maximum.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Suggested: the cache lasts at most 30 seconds and is deleted on save, so on one server the next check uses the new value; with several servers the delay is at most the cache time (Appendix B point 9).</span></p>
+<p><strong>Port and stand-in.</strong> The consumers (EPIC-API-02 to 04) are not built yet. They call <code>PolicyReadPort.read(tenant_id)</code>; until they exist, <code>FakePolicyReadPort</code> serves their tests.</p>
+<h3 id="64-slice-d-security-test-pack">6.4 Slice D: security test pack</h3>
+<p>Story: US-TEN06-014. Test code only.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Keep / extend / new</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/security/test_policy_security.py</code></td>
+<td>New (folder has only <code>.gitkeep</code>)</td>
+<td>PolicySecurityTests: <code>test_cross_tenant_refused</code>, <code>test_platform_user_refused</code>, <code>test_audit_entry_and_refusal</code></td>
+<td>US-TEN06-014</td>
+<td>C-TEN06-01, C-TEN06-02</td>
+<td><code>ST-TEN06-014-IN-01</code></td>
+<td>Two tenants, all four roles (S).</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_policy_dependencies.py</code></td>
+<td>New</td>
+<td>PolicyDependencyAuditTest: <code>test_no_new_library</code></td>
+<td>US-TEN06-014</td>
+<td>-</td>
+<td><code>ST-TEN06-014-IN-02</code></td>
+<td>Checks that <code>pyproject.toml</code> and the front-end lock file gain no library from this epic.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Method and path</th>
+<th>Kind</th>
+<th>Owner story</th>
+<th>Built in</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-TEN06-01</td>
+<td>GET /admin/v1/policy</td>
+<td>public route</td>
+<td><strong>US-TEN06-001</strong> (this epic)</td>
+<td><code>policy_router.get_policy</code></td>
+<td>US-TEN06-005, US-TEN06-006, US-TEN06-009, US-TEN06-010, US-TEN06-011</td>
+</tr>
+<tr>
+<td>C-TEN06-02</td>
+<td>PUT /admin/v1/policy</td>
+<td>public route</td>
+<td><strong>US-TEN06-002</strong> (this epic)</td>
+<td><code>policy_router.put_policy</code></td>
+<td>US-TEN06-007, US-TEN06-008, US-TEN06-009, US-TEN06-011, US-TEN06-012, US-TEN06-013</td>
+</tr>
+<tr>
+<td>C-TEN06-03</td>
+<td>INTERNAL audit_service.record(policy_change)</td>
+<td>internal</td>
+<td><strong>US-TEN06-004</strong> (this epic)</td>
+<td><code>PolicyChangeService.record</code> (payload only; writer is <code>AuditService</code>)</td>
+<td>US-TEN06-002</td>
+</tr>
+<tr>
+<td>C-TEN06-04</td>
+<td>INTERNAL limits_service.get_ranges(tenant_id) -&gt; ranges</td>
+<td>internal</td>
+<td><strong>US-TEN06-003</strong> (this epic)</td>
+<td><code>LimitsRangePort.get_ranges</code> (interface owned here; adapter built by EPIC-PLT-02)</td>
+<td>US-TEN06-001, US-TEN06-002</td>
+</tr>
+<tr>
+<td>C-TEN06-05</td>
+<td>INTERNAL policy_port.read(tenant_id) -&gt; policy values</td>
+<td>internal</td>
+<td><strong>US-TEN06-013</strong> (this epic)</td>
+<td><code>PolicyReadPort.read</code></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>No contract of this epic has an <code>owned_by</code> note: none is reference-only. The route paths are <span class="blue">suggested</span> (Annex D.4 shows <code>/admin/v1/sites/{id}/policy</code>; Appendix B point 2). The shared route list <code>contract-overlaps.md</code> has no entry for this epic.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>Secure coding baseline of this epic. The code letters are an internal tag. All rows keep the CR-baseline mark of the epic: built ahead of the decision on formal security testing (G-2, Q-018).</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Tenant taken from the session only; identifier in path, query or body refused; nothing of tenant B returned</td>
+<td>US-TEN06-001, 002</td>
+<td>TenantScopeService.resolve_tenant</td>
+<td>ST-TEN06-001-BE-09</td>
+<td>AC-SEC-TEN-13-01</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01, US-SEC01-002), called by PolicyAccessDependency <span class="blue">(method name suggested)</span></td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Viewer cannot save even by calling the API; refusal recorded</td>
+<td>US-TEN06-002, 011</td>
+<td>PolicyAccessDependency.write</td>
+<td>ST-TEN06-001-BE-09</td>
+<td>AC-SEC-TEN-13-02</td>
+<td>New (thin guard) over Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Viewer page is read-only in the browser (comfort only, server decides)</td>
+<td>US-TEN06-011</td>
+<td>ReadOnlyNotice.render</td>
+<td>ST-TEN06-011-FE-01</td>
+<td>AC-SEC-TEN-13-02</td>
+<td>New (UX only; the control is the server row above)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Platform Super Admin and Platform Support are refused on read and save</td>
+<td>US-TEN06-001, 002</td>
+<td>RolePermissionPolicy.allows</td>
+<td>ST-TEN06-001-BE-09</td>
+<td>AC-SEC-TEN-13-03</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01, US-SEC01-003) <span class="blue">(method name suggested)</span></td>
+</tr>
+<tr>
+<td>A01</td>
+<td>No valid session or 15-minute idle: refused, nothing returned or saved</td>
+<td>US-TEN06-001, 012</td>
+<td>SessionAuthenticationService.authenticate</td>
+<td>ST-TEN06-001-BE-09</td>
+<td>AC-SEC-TEN-13-04</td>
+<td>Reuse SessionAuthenticationService (EPIC-SEC-01, US-SEC01-015) <span class="blue">(method name suggested)</span></td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Ended session while editing: save refused, back to sign-in</td>
+<td>US-TEN06-012</td>
+<td>useSavePolicy.handleError</td>
+<td>ST-TEN06-012-FE-01</td>
+<td>AC-SEC-TEN-13-04</td>
+<td>New (calls the shared api-client sign-in redirect)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>-</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No secret, photo, face data or personal data in this epic: four numbers and a user name; transport and storage rules are platform controls</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Every field checked on the server: required, finite number, whole where stated, range, length; browser check bypassed</td>
+<td>US-TEN06-002, 008</td>
+<td>PolicyUpdateSchema.validate_fields</td>
+<td>ST-TEN06-002-BE-01</td>
+<td>AC-SEC-TEN-13-05</td>
+<td>New schema over Reuse platform request-schema rules (EPIC-SEC-01, US-SEC01-005)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Quote, comment or markup characters refused by the type check, never shown as markup</td>
+<td>US-TEN06-002</td>
+<td>PolicyUpdateSchema.validate_fields</td>
+<td>ST-TEN06-002-BE-01</td>
+<td>AC-SEC-TEN-13-06</td>
+<td>New schema over Reuse platform request-schema rules (EPIC-SEC-01, US-SEC01-005); queries are parameterised in DatabasePolicyValueRepository</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Number inputs refuse text; messages drawn as text</td>
+<td>US-TEN06-009</td>
+<td>PresenceLimitsForm.handleChange</td>
+<td>ST-TEN06-009-FE-01</td>
+<td>AC-SEC-TEN-13-06</td>
+<td>New (front end; server stays the control)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Server messages (field, range) shown back as plain text</td>
+<td>US-TEN06-008</td>
+<td>PolicyMessages.showOutOfRange</td>
+<td>ST-TEN06-008-FE-01</td>
+<td>AC-SEC-TEN-13-05</td>
+<td>New (uses Reuse console output rules of EPIC-SEC-01, US-SEC01-007)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Range applied is the one current at the moment of saving, read by the server; none accepted from the browser</td>
+<td>US-TEN06-003</td>
+<td>PlatformLimitsPolicy.check</td>
+<td>ST-TEN06-003-BE-05</td>
+<td>AC-SEC-TEN-13-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Save pressed twice or replayed: one change and one record (Idempotency-Key)</td>
+<td>US-TEN06-002, 004</td>
+<td>PolicyService.save</td>
+<td>ST-TEN06-002-BE-05</td>
+<td>AC-SEC-TEN-13-07</td>
+<td>Reuse repeat-protection and unit-of-work helpers (EPIC-SEC-01, US-SEC01-010), called by PolicyService.save</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Button disabled while saving; one request with one key per press</td>
+<td>US-TEN06-007</td>
+<td>MatchPolicyPage.handleSave</td>
+<td>ST-TEN06-007-FE-03</td>
+<td>AC-SEC-TEN-13-07</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Any failure answers with the standard failure body: no stack, query or library names</td>
+<td>US-TEN06-001, 002</td>
+<td>BaseApiException.to_body</td>
+<td>ST-TEN06-003-BE-06</td>
+<td>AC-SEC-TEN-13-10</td>
+<td>Reuse BaseApiException and exception handler (EPIC-SEC-01, US-SEC01-026); ValueOutOfRangeException extends it <span class="blue">(method name suggested)</span></td>
+</tr>
+<tr>
+<td>A06</td>
+<td>No library added by this epic; dependency audit stops the build on a critical finding with a fix</td>
+<td>US-TEN06-014</td>
+<td>PolicyDependencyAuditTest.test_no_new_library</td>
+<td>ST-TEN06-014-IN-02</td>
+<td>AC-SEC-TEN-13-11</td>
+<td>Reuse Pipeline gates (EPIC-SEC-01, US-SEC01-023); test only</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>-</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Sign-in, second factor, session and lock-out are the platform and EPIC-LGN-01 controls; this epic adds none (it only calls the session check, row A01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>-</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No upload, download, update package or queue job; one JSON call over the platform transport rules</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Saved change: who, when, source address, old and new value written; no edit or delete by a tenant user or the application</td>
+<td>US-TEN06-004</td>
+<td>PolicyChangeService.record</td>
+<td>ST-TEN06-004-BE-01</td>
+<td>AC-SEC-TEN-13-09</td>
+<td>Reuse AuditService.record (EPIC-SEC-01, US-SEC01-018), called by PolicyChangeService</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Refused change (out of range, Viewer, platform user, other tenant) also logged</td>
+<td>US-TEN06-004</td>
+<td>PolicyChangeService.record_refusal</td>
+<td>ST-TEN06-004-BE-01</td>
+<td>AC-SEC-TEN-13-09</td>
+<td>Reuse AuditService.record (EPIC-SEC-01, US-SEC01-018), called by PolicyChangeService</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>-</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No call to an address given by a user; the only other call is the internal LimitsRangePort</td>
+</tr>
+</tbody>
+</table>
+<p>A01 refusals of tenant, role and platform user are recorded through <code>PolicyChangeService.record_refusal</code> (A09 row). Each control class is not "built" until its S test (section 10) passes.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>Epic</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached (port)</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allowed range of each value per tenant</td>
+<td>EPIC-PLT-02 (screen PLT-06)</td>
+<td>INTERNAL-TBD-Future</td>
+<td><code>PolicyService.read</code>, <code>save</code></td>
+<td><code>LimitsRangePort.get_ranges(tenant_id)</code> (C-TEN06-04)</td>
+<td><code>DefaultRangeService</code>: <code>PolicySettings</code> ranges, match strictness 0.30 to 0.60, pass mark 0.50 to 0.99, others <span class="blue">suggested</span>; <code>ranges_are_default</code> flag</td>
+</tr>
+<tr>
+<td>Group list for a later per-group value</td>
+<td>EPIC-TEN-04</td>
+<td>INTERNAL-TBD-Future</td>
+<td>Scope dropdown (later)</td>
+<td><code>GroupListPort.list(tenant_id)</code> <span class="blue">(suggested, not built now)</span></td>
+<td>Dropdown fixed to Whole tenant (T-D5); nothing built</td>
+</tr>
+<tr>
+<td>Change records on a screen</td>
+<td>EPIC-TEN-07</td>
+<td>INTERNAL-TBD-Future</td>
+<td>Policy-change section of the Audit Log Viewer</td>
+<td>Rows are in <code>admin_audit_log</code>, action <code>policy.change</code></td>
+<td>No screen; the record is stored and read by <code>AuditService</code> only</td>
+</tr>
+<tr>
+<td>Sign-in, session, role</td>
+<td>EPIC-LGN-01, EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td><code>PolicyAccessDependency</code>, <code>MatchPolicyPage</code></td>
+<td>Session guard and <code>useSession</code></td>
+<td>Fake session in tests</td>
+</tr>
+<tr>
+<td>Audit writer</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td><code>PolicyChangeService</code></td>
+<td><code>AuditService.record</code></td>
+<td><code>FakeAuditService</code></td>
+</tr>
+<tr>
+<td>Viewer role definition</td>
+<td>EPIC-TEN-09</td>
+<td>INTERNAL-CONFIRMED</td>
+<td><code>RolePermissionPolicy</code></td>
+<td>Role code 20002</td>
+<td>Permission table in tests</td>
+</tr>
+<tr>
+<td>Tenant dashboard (navigation only)</td>
+<td>EPIC-TEN-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Effect review (W11 step 6)</td>
+<td>Menu link</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TBD-Future items of the stories, each with its port and stand-in</strong></p>
+<table>
+<thead>
+<tr>
+<th>Stories</th>
+<th>TBD-Future item (as written in the stories)</th>
+<th>Port</th>
+<th>Stand-in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN06-001</td>
+<td>EPIC-PLT-02 range fields (Appendix B point 1); Viewer reading (point 4); platform user rule (point 5); path and scope model (point 2)</td>
+<td><code>LimitsRangePort</code> (C-TEN06-04); <code>RolePermissionPolicy</code> permissions <code>policy:read</code> and <code>policy:write</code> (points 4, 5); path set only in <code>policy_router</code> (point 2)</td>
+<td><code>DefaultRangeService</code> with fixed ranges; Viewer may read, platform users refused, path <code>/admin/v1/policy</code></td>
+</tr>
+<tr>
+<td>US-TEN06-002</td>
+<td>units and ranges of face size, head angle and pass mark (Appendix B points 1 and 3)</td>
+<td><code>PolicyUpdateSchema</code> field names <code>min_face_px</code>, <code>max_head_angle_deg</code>; mapping to the HLD columns inside <code>PolicyValueRepository</code></td>
+<td>Pixels and one angle as on the page; HLD columns kept in the table</td>
+</tr>
+<tr>
+<td>US-TEN06-003</td>
+<td>EPIC-PLT-02 PLT-06 range fields (Appendix B point 1)</td>
+<td><code>LimitsRangePort</code> (C-TEN06-04)</td>
+<td><code>DefaultRangeService</code> with fixed ranges</td>
+</tr>
+<tr>
+<td>US-TEN06-004</td>
+<td>retention and reading of change records (Appendix B point 6)</td>
+<td><code>AuditService</code> (EPIC-SEC-01)</td>
+<td>Records stored; no screen</td>
+</tr>
+<tr>
+<td>US-TEN06-005</td>
+<td>range source (Appendix B point 1); per-group scope (point 8)</td>
+<td><code>LimitsRangePort</code> (C-TEN06-04); <code>GroupListPort</code> <span class="blue">(suggested)</span></td>
+<td><code>DefaultRangeService</code> with fixed ranges; dropdown fixed to Whole tenant</td>
+</tr>
+<tr>
+<td>US-TEN06-008</td>
+<td>ranges of face size, head angle and pass mark (Appendix B point 3)</td>
+<td><code>LimitsRangePort</code> (C-TEN06-04)</td>
+<td><code>DefaultRangeService</code> with fixed ranges</td>
+</tr>
+<tr>
+<td>US-TEN06-009</td>
+<td>units, ranges and the meaning of 0.85 against HLD default 0.58 (Appendix B point 3)</td>
+<td><code>PolicyUpdateSchema</code> field names <code>min_face_px</code>, <code>max_head_angle_deg</code>; mapping to the HLD columns inside <code>PolicyValueRepository</code></td>
+<td>Pixels and one angle as on the page; HLD columns kept in the table</td>
+</tr>
+<tr>
+<td>US-TEN06-011</td>
+<td>whether a Viewer may open the page (Appendix B point 4)</td>
+<td><code>RolePermissionPolicy</code> permission <code>policy:read</code> for 20002</td>
+<td>Viewer may read, server refuses save; one switch</td>
+</tr>
+<tr>
+<td>US-TEN06-013</td>
+<td>maximum delay of the policy cache (Appendix B point 9)</td>
+<td><code>PolicyCacheService</code> with a configurable time</td>
+<td>30 seconds and delete on save <span class="blue">(suggested)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Interface</th>
+<th>Available from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-02 (recognition), EPIC-API-03 (live-person), EPIC-API-04 (presence gate)</td>
+<td>The four saved values on every check</td>
+<td><code>PolicyReadPort.read(tenant_id)</code> -&gt; <code>PolicyValues</code> (C-TEN06-05)</td>
+<td>Slice C; <code>FakePolicyReadPort</code> for their tests</td>
+</tr>
+<tr>
+<td>EPIC-TEN-10 (accuracy dashboard)</td>
+<td>The match strictness that the curve marks (0.42)</td>
+<td>Same value; read through <code>PolicyReadPort</code></td>
+<td>Slice C</td>
+</tr>
+<tr>
+<td>EPIC-TEN-07 (audit log)</td>
+<td>Policy-change rows to show if decided</td>
+<td>Rows in <code>admin_audit_log</code>, action <code>policy.change</code>, target <code>policy:&lt;field&gt;</code></td>
+<td>Slice B (C-TEN06-03 payload)</td>
+</tr>
+<tr>
+<td>EPIC-PLT-02 (tenant limits)</td>
+<td>To build the adapter of <code>LimitsRangePort</code> and the range fields on PLT-06</td>
+<td><code>LimitsRangePort.get_ranges</code>, returns <code>PolicyRanges</code> (min and max of four values)</td>
+<td>Slice A (interface)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Handling in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Range source not defined (Appendix B point 1)</td>
+<td>Port and stand-in; the page shows the stand-in range and the server still enforces it</td>
+</tr>
+<tr>
+<td>Units differ from the HLD (point 3)</td>
+<td>The route uses the screen units; the repository maps; one place to change</td>
+</tr>
+<tr>
+<td>Cache delay unknown (point 9)</td>
+<td>Cache seconds is a setting; delete on save; test <code>test_delay_measured</code></td>
+</tr>
+<tr>
+<td>Another epic builds the shared front-end frame later</td>
+<td>Components are tested with a plain wrapper; no import of <code>TenantShell</code> inside <code>features/policy</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Why first</th>
+<th>Stories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Settings (<code>PolicySettings</code>), <code>PolicyRanges</code>, <code>LimitsRangePort</code>, <code>DefaultRangeService</code>, <code>PolicyReadPort</code>, <code>PolicyValues</code></td>
+<td>Everything else imports them</td>
+<td>003, 013</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Model, migration, repository (contract, database)</td>
+<td>Data layer</td>
+<td>001</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>PlatformLimitsPolicy</code>, <code>ValueOutOfRangeException</code>, <code>PolicyChangeService</code></td>
+<td>Rules before the service</td>
+<td>003, 004</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>PolicyService.read</code>, schemas, presenter, guard, router <code>get_policy</code>, mount in <code>create_app</code></td>
+<td>First working route</td>
+<td>001</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>PolicyService.save</code>, <code>PolicyUpdateSchema</code>, router <code>put_policy</code></td>
+<td>Second route</td>
+<td>002</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>PolicyCacheService</code>, <code>PolicyReaderService</code>, <code>FakePolicyReadPort</code></td>
+<td>Lets the API epics integrate</td>
+<td>013</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Front end: types, service, hooks, <code>parseNumberInput</code>, <code>StrictnessSlider</code>, <code>PresenceLimitsForm</code>, <code>PolicyMessages</code>, <code>ReadOnlyNotice</code>, <code>MatchPolicyPage</code>, route, address map</td>
+<td>Needs the two routes (or the contract stub)</td>
+<td>005 to 012</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Integration and security tests</td>
+<td>Last; need everything</td>
+<td>013, 014</td>
+</tr>
+</tbody>
+</table>
+<p>The shell and sign-in epics (EPIC-LGN-01, EPIC-SEC-01) must have the guard and frame stand-ins before step 4 and step 7. Sprint allocation comes at sprint planning.</p>
+<h2 id="10-test-plan">10. Test plan</h2>
+<p>Counts are taken from the test plans of the stories (91 test cases). The S rows that come from the OWASP table are the same cases (every S case of a story tests one <code>AC-SEC-</code> of section 7a).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J unit</th>
+<th>P API</th>
+<th>E end-to-end</th>
+<th>C contract</th>
+<th>S security</th>
+<th>All</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN06-001</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>US-TEN06-002</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>6</td>
+<td>15</td>
+</tr>
+<tr>
+<td>US-TEN06-003</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN06-004</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN06-005</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-TEN06-006</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-TEN06-007</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN06-008</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN06-009</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN06-010</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-TEN06-011</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-TEN06-012</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-TEN06-013</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN06-014</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>22</strong></td>
+<td><strong>13</strong></td>
+<td><strong>15</strong></td>
+<td><strong>19</strong></td>
+<td><strong>22</strong></td>
+<td><strong>91</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Test type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where</th>
+<th>Result folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J back-end unit</td>
+<td>pytest, <code>test_*.py</code> beside the code</td>
+<td>10</td>
+<td><code>libs/policy/services/</code>, <code>policies/</code>, <code>apps/admin_api/schemas/</code></td>
+<td><code>test-results/unit-backend/</code></td>
+</tr>
+<tr>
+<td>J front-end unit</td>
+<td>Vitest, <code>*.test.tsx</code> beside the component</td>
+<td>12</td>
+<td><code>features/policy/components/</code>, <code>hooks/</code>, <code>schemas/</code>, <code>utils/</code></td>
+<td><code>test-results/unit-frontend-vitest/</code></td>
+</tr>
+<tr>
+<td>P API</td>
+<td>pytest</td>
+<td>13</td>
+<td><code>backend/tests/api/</code></td>
+<td><code>test-results/api-pytest/</code></td>
+</tr>
+<tr>
+<td>E end-to-end</td>
+<td>Playwright</td>
+<td>15</td>
+<td><code>frontend/tests/e2e/</code></td>
+<td><code>test-results/e2e-playwright/</code></td>
+</tr>
+<tr>
+<td>C contract</td>
+<td>Playwright contract check</td>
+<td>19</td>
+<td><code>frontend/tests/e2e/</code> against C-TEN06-01 and 02</td>
+<td><code>test-results/e2e-playwright/</code></td>
+</tr>
+<tr>
+<td>S security</td>
+<td>pytest API and Playwright</td>
+<td>22</td>
+<td><code>backend/tests/security/</code>, <code>frontend/tests/e2e/</code></td>
+<td><code>test-results/security/</code></td>
+</tr>
+</tbody>
+</table>
+<p>The stories' test plans name the result folders as <code>docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/...</code>; the stories' text says Jest for the back end, which this project reads as pytest (section 1).</p>
+<p><strong>UX cases, one per screen state</strong> <span class="blue">(suggested; counted here, not in the stories)</span></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>State</th>
+<th>HF source</th>
+<th>What is compared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UX-TEN13-01</td>
+<td>main</td>
+<td><code>TEN-13-...main.png</code></td>
+<td>Layout, fields, change-record note, buttons (<code>tests/visual</code>, <code>tests/ux</code>)</td>
+</tr>
+<tr>
+<td>UX-TEN13-02</td>
+<td>saved</td>
+<td><code>TEN-13-...saved.png</code></td>
+<td>Green alert with user, old and new value, time</td>
+</tr>
+<tr>
+<td>UX-TEN13-03</td>
+<td>value-outside-allowed-range</td>
+<td><code>TEN-13-...value-outside-allowed-range.png</code></td>
+<td>Red alert, red border, range text; keyboard reach and message not by colour alone (HLD 20.5, suggested)</td>
+</tr>
+<tr>
+<td>UX-TEN13-04</td>
+<td>viewer</td>
+<td>hidden <code>viewer-note</code> block of the HF page</td>
+<td>Read only notice, no buttons, fields disabled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Workflow and integration journeys</strong></p>
+<table>
+<thead>
+<tr>
+<th>Journey</th>
+<th>Takes part as</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WF-W11 Adjust match strictness for a group</td>
+<td>Steps 2 to 5 (open, change, check limits, save and record)</td>
+<td>E cases of stories 005, 007, 008, 013</td>
+</tr>
+<tr>
+<td>WF-W3 Set up the tenant workspace</td>
+<td>Not part (policy is not a W3 step)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>IT-TEN06-01 Save in the console, then a check uses the new value</td>
+<td>Slice C with EPIC-API-02 to 04</td>
+<td>TC-TEN06-013-P01 to P03, E01 to E03</td>
+</tr>
+<tr>
+<td>IT-TEN06-02 Policy change record readable by the audit log</td>
+<td>Slice B with EPIC-SEC-01 <code>AuditService</code></td>
+<td>TC-TEN06-004-P01, P02, S cases</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed by name once their skills exist; none is counted here.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p>Appendix B of the epic (points 1 to 11) stands. Answers below are <span class="blue">Suggested</span>; the owner decides.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>Range fields are not on PLT-06</td>
+<td><span class="blue">Add lowest and highest of the four values to PLT-06 and EPIC-PLT-02; until then <code>DefaultRangeService</code> serves fixed ranges</span></td>
+<td>ABC / product owner</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>One tenant value against a per-site table and path</td>
+<td><span class="blue">Tenant-level row in <code>site_policies</code>; path <code>/admin/v1/policy</code>; fix Annex D.4</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Units and ranges (pixels or percent, one angle or three, pass mark 0.85 or 0.58)</td>
+<td><span class="blue">Keep pixels and one angle on the screen; store the HLD columns too; state the three ranges</span></td>
+<td>Deepmindz with ABC</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>May a Viewer open TEN-13</td>
+<td><span class="blue">No: server refuses read and write; remove the notice. The design has one switch (<code>policy:read</code> for 20002)</span></td>
+<td>ABC / product owner</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>Platform users on tenant policy</td>
+<td><span class="blue">No access (tenant data stays with the tenant)</span></td>
+<td>ABC / product owner</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>No screen for administrator audit entries; retention</td>
+<td><span class="blue">Add a policy-change section to the Audit Log Viewer (EPIC-TEN-07), 12 months</span></td>
+<td>ABC / product owner</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>Reset to default</td>
+<td><span class="blue">Leave out of Phase 1</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>Q-004 one value per company or per site</td>
+<td><span class="blue">Confirm T-D5 before build</span></td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>B9</td>
+<td>Delay from save to use</td>
+<td><span class="blue">30 seconds cache, deleted on save; test it</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>Where is the tenant value stored (design question)</td>
+<td><span class="blue">One row per tenant in <code>site_policies</code> with <code>tenant_id</code>; a per-group value later adds rows keyed by group</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>last_change</code> source: new read method on <code>AuditService</code>, or store <code>updated_by</code> and <code>updated_at</code> on the row</td>
+<td><span class="blue">Store <code>updated_by</code>, <code>updated_at</code> and a short <code>last_changes</code> text on the row so the page does not depend on a platform read method; the audit log stays the record</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Idempotency-Key on a PUT: required header or optional</td>
+<td><span class="blue">Required; keys kept 24 hours by the platform helper</span></td>
+<td>Deepmindz architect</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Value narrowed below what the tenant holds after the platform narrows the range</td>
+<td><span class="blue">Keep the stored value, show <code>ranges_are_default</code> and a warning on the page; the next save must be inside the range</span></td>
+<td>ABC / product owner</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Who builds the shared front-end frame, ui kit and api-client first</td>
+<td><span class="blue">The sign-in epic builds <code>api-client</code> and session; the first console screen builds the frame</span></td>
+<td>Project lead</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>A change record for a save that changes four values: four rows or one</td>
+<td><span class="blue">One row per field (AC-TEN-13-09 names old and new of a value)</span></td>
+<td>Deepmindz architect</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft, pass 1: LLD only</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

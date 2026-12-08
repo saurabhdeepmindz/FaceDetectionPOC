@@ -1,0 +1,718 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Workflow coverage PLT</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Workflow coverage PLT</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-how-to-read-this'>1. How to read this</a></li><li><a href='#2-summary'>2. Summary</a></li><li><a href='#w1-onboard-a-new-tenant'>W1 Onboard a new tenant</a></li><li><a href='#w2-suspend-or-offboard-a-tenant'>W2 Suspend or offboard a tenant</a></li><li><a href='#ibw1-a-new-customer-goes-live-and-records-its-first-attendance'>IBW1 A new customer goes live and records its first attendance</a></li><li><a href='#ibw4-a-contract-is-paused-then-ends'>IBW4 A contract is paused, then ends</a></li><li><a href='#w14-review-platform-usage-limits-and-administrators'>W14 Review platform usage, limits and administrators</a></li></ul></nav><div class='wrap'><h1 id="workflow-coverage-matrix-module-plt-platform-administration-v01">Workflow coverage matrix - module PLT platform administration (v0.1)</h1>
+<p>Version 0.1 | 6 December 2026 | made with check-workflow-coverage v1.0 | read-only on all sources | moment: after the test cases (S19 to S24), before any code</p>
+<div class="toc">
+<ul>
+<li><a href="#1-how-to-read-this">1. How to read this</a></li>
+<li><a href="#2-summary">2. Summary</a></li>
+<li><a href="#w1-onboard-a-new-tenant">W1 Onboard a new tenant</a></li>
+<li><a href="#w2-suspend-or-offboard-a-tenant">W2 Suspend or offboard a tenant</a></li>
+<li><a href="#ibw1-a-new-customer-goes-live-and-records-its-first-attendance">IBW1 A new customer goes live and records its first attendance</a></li>
+<li><a href="#ibw4-a-contract-is-paused-then-ends">IBW4 A contract is paused, then ends</a></li>
+<li><a href="#w14-review-platform-usage-limits-and-administrators">W14 Review platform usage, limits and administrators</a></li>
+</ul>
+</div>
+<h2 id="1-how-to-read-this">1. How to read this</h2>
+<ul>
+<li>Step numbers are the position of the step in the workflow swimlane of the FRD (1 is the start marker), the same numbering the journeys of S22 use.</li>
+<li><strong>designed</strong>: a story names the step, sub-task cards and test cases exist, and the workflow has a journey. The skill reserves <code>covered</code> for a step whose test has passed; no test exists yet, so no row can be <code>covered</code> today.</li>
+<li><strong>partly</strong>, <strong>missing</strong>, <strong>other workflow</strong> (the step runs another workflow and is as covered as that one), <strong>not applicable</strong> (start and end markers).</li>
+<li>A decision is designed only when the other outcome has an alternative flow or a named error.</li>
+</ul>
+<h2 id="2-summary">2. Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Title</th>
+<th>Kind</th>
+<th>Steps</th>
+<th>Designed</th>
+<th>Partly</th>
+<th>Missing</th>
+<th>Other workflow</th>
+<th>Not applicable</th>
+<th>Journey</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1</td>
+<td>Onboard a new tenant</td>
+<td>module</td>
+<td>8</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-PLT01-013-E03</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>Suspend or offboard a tenant</td>
+<td>module</td>
+<td>10</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-PLT01-012-E04</td>
+</tr>
+<tr>
+<td>IBW1</td>
+<td>A new customer goes live and records its first attendance</td>
+<td>integrated</td>
+<td>7</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-PLT01-013-E04</td>
+</tr>
+<tr>
+<td>IBW4</td>
+<td>A contract is paused, then ends</td>
+<td>integrated</td>
+<td>5</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-PLT01-012-E05</td>
+</tr>
+<tr>
+<td>W14</td>
+<td>Review platform usage, limits and administrators</td>
+<td>module</td>
+<td>8</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-PLT02-011-E04</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w1-onboard-a-new-tenant">W1 Onboard a new tenant</h2>
+<p>Steps 8; home story US-PLT01-013; journey TC-PLT01-013-E03.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Customer agreement is signed</td>
+<td>start</td>
+<td>-</td>
+<td>FR-001.1, FR-001.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Enters company, contact, deployment type and region</td>
+<td>human</td>
+<td>Create Tenant</td>
+<td>FR-001.1</td>
+<td>PLT-01</td>
+<td>PLT01-002, PLT01-010</td>
+<td>tenants_router: create_tenant, CreateTenantSchema: validate_short_code, validate_region_rule, validate_limits ..., OnboardingService: create_tenant, write_creation_audit (+9 more)</td>
+<td>38 named, e.g. TC-PLT01-002-J01, TC-PLT01-002-J02</td>
+<td>TC-PLT01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Creates the tenant and issues its identifier</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-001.2</td>
+<td>PLT-01</td>
+<td>PLT01-002, PLT01-014</td>
+<td>tenants_router: create_tenant, CreateTenantSchema: validate_short_code, validate_region_rule, validate_limits ..., OnboardingService: create_tenant, write_creation_audit (+9 more)</td>
+<td>21 named, e.g. TC-PLT01-002-J01, TC-PLT01-002-J02</td>
+<td>TC-PLT01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>writes M1 tenant</td>
+<td>data</td>
+<td>-</td>
+<td>FR-001.1, FR-001.2</td>
+<td>PLT-01</td>
+<td>PLT01-002, PLT01-014</td>
+<td>tenants_router: create_tenant, CreateTenantSchema: validate_short_code, validate_region_rule, validate_limits ..., OnboardingService: create_tenant, write_creation_audit (+9 more)</td>
+<td>21 named, e.g. TC-PLT01-002-J01, TC-PLT01-002-J02</td>
+<td>TC-PLT01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sets starting request limit and monthly allowance</td>
+<td>human</td>
+<td>Create Tenant</td>
+<td>FR-001.4</td>
+<td>PLT-01</td>
+<td>PLT01-002, PLT01-010</td>
+<td>tenants_router: create_tenant, CreateTenantSchema: validate_short_code, validate_region_rule, validate_limits ..., OnboardingService: create_tenant, write_creation_audit (+9 more)</td>
+<td>38 named, e.g. TC-PLT01-002-J01, TC-PLT01-002-J02</td>
+<td>TC-PLT01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>writes M2 limits</td>
+<td>data</td>
+<td>-</td>
+<td>FR-001.1, FR-001.2</td>
+<td>PLT-01</td>
+<td>PLT01-002</td>
+<td>tenants_router: create_tenant, CreateTenantSchema: validate_short_code, validate_region_rule, validate_limits ..., OnboardingService: create_tenant, write_creation_audit (+9 more)</td>
+<td>18 named, e.g. TC-PLT01-002-J01, TC-PLT01-002-J02</td>
+<td>TC-PLT01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sends the first administrator a one-time invitation</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-001.2</td>
+<td>PLT-01</td>
+<td>PLT01-003, PLT01-011</td>
+<td>InvitationService: send_first_admin_invitation, resend, tenants_router: resend_invitation, InvitationAlreadyAcceptedException (+3 more)</td>
+<td>16 named, e.g. TC-PLT01-003-J01, TC-PLT01-003-P01</td>
+<td>TC-PLT01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>First administrator can sign in and set up the tenant</td>
+<td>end</td>
+<td>-</td>
+<td>FR-006.1</td>
+<td>PLT-01</td>
+<td>PLT01-011, PLT01-013</td>
+<td>-</td>
+<td>16 named, e.g. TC-PLT01-011-E01, TC-PLT01-011-E02</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w2-suspend-or-offboard-a-tenant">W2 Suspend or offboard a tenant</h2>
+<p>Steps 10; home story US-PLT01-012; journey TC-PLT01-012-E04.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Contract is paused or has ended</td>
+<td>start</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Chooses Suspend or Offboard and gives the reason</td>
+<td>human</td>
+<td>Tenant List and Status</td>
+<td>FR-002.2</td>
+<td>PLT-01</td>
+<td>PLT01-004, PLT01-005, PLT01-008, PLT01-009</td>
+<td>tenants_router: suspend_tenant, reactivate_tenant, LifecycleReasonSchema: validate_reason, test_suspend_reactivate_api.py (+7 more)</td>
+<td>53 named, e.g. TC-PLT01-004-J01, TC-PLT01-004-J02</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Offboard (final)?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-002.3</td>
+<td>PLT-01</td>
+<td>PLT01-005, PLT01-009</td>
+<td>tenants_router: offboard_tenant, OffboardRequestSchema: validate_reason, validate_confirm_code, OffboardService: offboard, keep_usage_record (+4 more)</td>
+<td>27 named, e.g. TC-PLT01-005-J01, TC-PLT01-005-J02</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Deletes face records and keys after confirmation</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-002.3</td>
+<td>PLT-01</td>
+<td>PLT01-005</td>
+<td>tenants_router: offboard_tenant, OffboardRequestSchema: validate_reason, validate_confirm_code, OffboardService: offboard, keep_usage_record (+4 more)</td>
+<td>16 named, e.g. TC-PLT01-005-J01, TC-PLT01-005-J02</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>writes M3 · M4 deleted</td>
+<td>data</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>PLT-01</td>
+<td>PLT01-005</td>
+<td>tenants_router: offboard_tenant, OffboardRequestSchema: validate_reason, validate_confirm_code, OffboardService: offboard, keep_usage_record (+4 more)</td>
+<td>16 named, e.g. TC-PLT01-005-J01, TC-PLT01-005-J02</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Suspends the tenant; API calls refused, data kept</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-002.2</td>
+<td>PLT-01</td>
+<td>PLT01-004, PLT01-008, PLT01-012</td>
+<td>tenants_router: suspend_tenant, reactivate_tenant, LifecycleReasonSchema: validate_reason, test_suspend_reactivate_api.py</td>
+<td>37 named, e.g. TC-PLT01-004-J01, TC-PLT01-004-J02</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>writes M1 status</td>
+<td>data</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>PLT-01</td>
+<td>PLT01-004, PLT01-005, PLT01-006, PLT01-012</td>
+<td>tenants_router: suspend_tenant, reactivate_tenant, LifecycleReasonSchema: validate_reason, test_suspend_reactivate_api.py (+18 more)</td>
+<td>47 named, e.g. TC-PLT01-004-J01, TC-PLT01-004-J02</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Records who, when and why</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-002.4</td>
+<td>PLT-01</td>
+<td>PLT01-006</td>
+<td>TenantStatusPolicy: is_allowed, allowed_steps, writes_allowed, LifecycleService: apply_step, load_tenant, write_status_audit, TenantStatusService: status_of, require_serving, require_writable (+8 more)</td>
+<td>6 named, e.g. TC-PLT01-006-J01, TC-PLT01-006-P01</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>9</td>
+<td>writes T3</td>
+<td>data</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>PLT-01</td>
+<td>PLT01-006</td>
+<td>TenantStatusPolicy: is_allowed, allowed_steps, writes_allowed, LifecycleService: apply_step, load_tenant, write_status_audit, TenantStatusService: status_of, require_serving, require_writable (+8 more)</td>
+<td>6 named, e.g. TC-PLT01-006-J01, TC-PLT01-006-P01</td>
+<td>TC-PLT01-012-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Tenant status updated</td>
+<td>end</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>PLT-01</td>
+<td>PLT01-013</td>
+<td>-</td>
+<td>8 named, e.g. TC-PLT01-013-E01, TC-PLT01-013-E02</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ibw1-a-new-customer-goes-live-and-records-its-first-attendance">IBW1 A new customer goes live and records its first attendance</h2>
+<p>Steps 7; home story US-PLT01-013; journey TC-PLT01-013-E04.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Customer agreement is signed</td>
+<td>start</td>
+<td>-</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Onboards the tenant</td>
+<td>human</td>
+<td>W1</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-013-E04</td>
+<td>designed - runs W1 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sets up sites and the API key</td>
+<td>human</td>
+<td>W3</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-013-E04</td>
+<td>designed - runs W3 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Uploads the employee photos</td>
+<td>human</td>
+<td>W4</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-013-E04</td>
+<td>designed - runs W4 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Terminal sends the first check</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-013-E04</td>
+<td>designed - runs W6 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Identifies the person and replies</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-013-E04</td>
+<td>designed - runs W6 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Result passed to the attendance system</td>
+<td>end</td>
+<td>-</td>
+<td>FR-001.1, FR-012.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ibw4-a-contract-is-paused-then-ends">IBW4 A contract is paused, then ends</h2>
+<p>Steps 5; home story US-PLT01-012; journey TC-PLT01-012-E05.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Contract is paused</td>
+<td>start</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Suspends the tenant</td>
+<td>human</td>
+<td>W2</td>
+<td>FR-002.2, FR-002.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-012-E05</td>
+<td>designed - runs W2 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Reviews the logs and usage before the end</td>
+<td>human</td>
+<td>W10</td>
+<td>FR-002.2, FR-002.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-012-E05</td>
+<td>designed - runs W10 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Offboards the tenant after confirmation</td>
+<td>human</td>
+<td>W2</td>
+<td>FR-002.2, FR-002.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-PLT01-012-E05</td>
+<td>designed - runs W2 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Face records and keys deleted</td>
+<td>end</td>
+<td>-</td>
+<td>FR-002.2, FR-002.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w14-review-platform-usage-limits-and-administrators">W14 Review platform usage, limits and administrators</h2>
+<p>Steps 8; home story US-PLT02-011; journey TC-PLT02-011-E04.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A review is due or a tenant is near its allowance</td>
+<td>start</td>
+<td>-</td>
+<td>FR-003.1, FR-004.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Opens the platform overview</td>
+<td>human</td>
+<td>Platform Overview</td>
+<td>FR-004.1</td>
+<td>PLT-03</td>
+<td>PLT03-005, PLT03-006, PLT03-007, PLT03-008, PLT03-013, PLT03-014</td>
+<td>TenantDirectoryPort, AllowanceRulePort, OverviewResponseSchema (+3 more)</td>
+<td>52 named, e.g. TC-PLT03-005-J01, TC-PLT03-005-J02</td>
+<td>TC-PLT02-011-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Reads checks per tenant and exports them</td>
+<td>human</td>
+<td>Platform Usage Report</td>
+<td>FR-004.2</td>
+<td>PLT-03</td>
+<td>PLT03-003, PLT03-004, PLT03-009, PLT03-010, PLT03-011, PLT03-013, PLT03-014</td>
+<td>UsageLimitsSettings, InvalidPeriodException, PeriodTooLongException (+11 more)</td>
+<td>77 named, e.g. TC-PLT03-003-J01, TC-PLT03-003-J02</td>
+<td>TC-PLT02-011-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Changes the limits of a tenant</td>
+<td>human</td>
+<td>Tenant Limits and Features</td>
+<td>FR-003.1</td>
+<td>PLT-02, PLT-03, PLT-04</td>
+<td>PLT02-001, PLT02-002, PLT02-003, PLT02-009, PLT02-010, PLT02-011, PLT03-003, PLT04-007</td>
+<td>limits_router: get_tenant_limits, LimitsResponseSchema: model_validate, LimitsPresenter: present (+38 more)</td>
+<td>99 named, e.g. TC-PLT02-001-J01, TC-PLT02-001-J02</td>
+<td>TC-PLT02-011-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Saves the limits and applies them at once</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-003.1</td>
+<td>PLT-02</td>
+<td>PLT02-004, PLT02-011</td>
+<td>LimitsChangeService: record_change, refresh_after_commit, LimitsCachePort: invalidate, limits_wiring_dependency: build_limits_service, LimitsCacheAdapter.invalidate (+2 more)</td>
+<td>11 named, e.g. TC-PLT02-004-P01, TC-PLT02-004-P02</td>
+<td>TC-PLT02-011-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Adds a platform administrator with a role</td>
+<td>human</td>
+<td>Platform Administrator Users</td>
+<td>FR-005.2</td>
+<td>PLT-04</td>
+<td>PLT04-001, PLT04-002, PLT04-005, PLT04-006, PLT04-008, PLT04-009, PLT04-012, PLT04-013, PLT04-014, PLT04-015, PLT04-016</td>
+<td>PlatformRole, PlatformUserState, <strong>all</strong> (+22 more)</td>
+<td>112 named, e.g. TC-PLT04-001-J01, TC-PLT04-001-J02</td>
+<td>TC-PLT02-011-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sends the invitation and records the action</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-005.4</td>
+<td>PLT-04</td>
+<td>PLT04-002, PLT04-003, PLT04-007, PLT04-009, PLT04-010, PLT04-015, PLT04-016</td>
+<td>InvitationIssuerPort, InvitationMailPort, EmailInUseException (+13 more)</td>
+<td>66 named, e.g. TC-PLT04-002-J01, TC-PLT04-002-J02</td>
+<td>TC-PLT02-011-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Usage, limits and access are up to date</td>
+<td>end</td>
+<td>-</td>
+<td>FR-003.1, FR-004.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

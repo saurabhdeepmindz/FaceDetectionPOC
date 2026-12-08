@@ -1,0 +1,331 @@
+- Document History
+- 1. Introduction
+  - 1.1 Purpose
+  - 1.2 Scope
+  - 1.3 Source Sessions
+- 2. Definitions
+- 3. Functional Landscape
+  - 3.1 Offering Matrix
+- 4. Actors
+- 5. M001 - Platform and Tenant Management
+  - 5.1 Overview
+  - 5.2 Features
+  - 5.3 FR-001: Tenant Onboarding
+    - 5.3.1 Overview
+    - 5.3.2 Layman Description
+    - 5.3.3 Functional Requirements
+    - 5.3.4 Screen Field Reference - Create Tenant
+  - 5.4 FR-002: Tenant Lifecycle
+    - 5.4.1 Overview
+    - 5.4.2 Layman Description
+    - 5.4.3 Functional Requirements
+    - 5.4.4 Screen Field Reference - Tenant List and Status
+  - 5.5 FR-003: Usage Limits and Feature Switches
+    - 5.5.1 Overview
+    - 5.5.2 Layman Description
+    - 5.5.3 Functional Requirements
+    - 5.5.4 Screen Field Reference - Tenant Limits and Features
+  - 5.6 FR-004: Platform Usage Metering
+    - 5.6.1 Overview
+    - 5.6.2 Layman Description
+    - 5.6.3 Functional Requirements
+    - 5.6.4 Screen Field Reference - Platform Usage Report
+  - 5.7 FR-005: Platform Administrator Users, Roles and Sign-in
+    - 5.7.1 Overview
+    - 5.7.2 Layman Description
+    - 5.7.3 Functional Requirements
+    - 5.7.4 Screen Field Reference - Platform Administrator Users
+  - 5.8 Workflows
+  - 5.9 Screens
+  - 5.10 Integrations
+- 6. M002 - Tenant Workspace Administration
+  - 6.1 Overview
+  - 6.2 Features
+  - 6.3 FR-006: Tenant Administrator Sign-in, MFA and Roles
+    - 6.3.1 Overview
+    - 6.3.2 Layman Description
+    - 6.3.3 Functional Requirements
+    - 6.3.4 Screen Field Reference - Tenant Users and Roles
+  - 6.4 FR-007: Sites and Groups
+    - 6.4.1 Overview
+    - 6.4.2 Layman Description
+    - 6.4.3 Functional Requirements
+    - 6.4.4 Screen Field Reference - Sites and Groups
+  - 6.5 FR-008: API Key Management
+    - 6.5.1 Overview
+    - 6.5.2 Layman Description
+    - 6.5.3 Functional Requirements
+    - 6.5.4 Screen Field Reference - API Keys
+  - 6.6 FR-009: Match Strictness and Site Policy
+    - 6.6.1 Overview
+    - 6.6.2 Layman Description
+    - 6.6.3 Functional Requirements
+    - 6.6.4 Screen Field Reference - Match Strictness and Policy
+  - 6.7 FR-010: Tenant Usage View
+    - 6.7.1 Overview
+    - 6.7.2 Layman Description
+    - 6.7.3 Functional Requirements
+    - 6.7.4 Screen Field Reference - Tenant Usage
+  - 6.8 Workflows
+  - 6.9 Screens
+  - 6.10 Integrations
+- 7. M003 - Employee Enrollment
+  - 7.1 Overview
+  - 7.2 Features
+  - 7.3 FR-011: Face Enrollment with Quality Check
+    - 7.3.1 Overview
+    - 7.3.2 Layman Description
+    - 7.3.3 Functional Requirements
+    - 7.3.4 Screen Field Reference
+  - 7.4 FR-012: Employee Photo Upload in the Admin Console
+    - 7.4.1 Overview
+    - 7.4.2 Layman Description
+    - 7.4.3 Functional Requirements
+    - 7.4.4 Screen Field Reference - Employee Photo Upload
+  - 7.5 FR-013: Enrolled Employee Management
+    - 7.5.1 Overview
+    - 7.5.2 Layman Description
+    - 7.5.3 Functional Requirements
+    - 7.5.4 Screen Field Reference - Employee List
+  - 7.6 Workflows
+  - 7.7 Screens
+  - 7.8 Integrations
+- 8. M004 - Recognition
+  - 8.1 Overview
+  - 8.2 Features
+  - 8.3 FR-014: One-to-One Face Verification
+    - 8.3.1 Overview
+    - 8.3.2 Layman Description
+    - 8.3.3 Functional Requirements
+    - 8.3.4 Screen Field Reference
+  - 8.4 FR-015: One-to-Many Face Identification
+    - 8.4.1 Overview
+    - 8.4.2 Layman Description
+    - 8.4.3 Functional Requirements
+    - 8.4.4 Screen Field Reference
+  - 8.5 FR-016: Match Decision and Real-Time Response
+    - 8.5.1 Overview
+    - 8.5.2 Layman Description
+    - 8.5.3 Functional Requirements
+    - 8.5.4 Screen Field Reference
+  - 8.6 Workflows
+  - 8.7 Screens
+  - 8.8 Integrations
+- 9. M005 - Live-Person (Anti-Spoofing) Checks
+  - 9.1 Overview
+  - 9.2 Features
+  - 9.3 FR-017: Multi-Photo Live-Person Check (Recommended)
+    - 9.3.1 Overview
+    - 9.3.2 Layman Description
+    - 9.3.3 Functional Requirements
+    - 9.3.4 Screen Field Reference
+  - 9.4 FR-018: Single-Photo Fallback
+    - 9.4.1 Overview
+    - 9.4.2 Layman Description
+    - 9.4.3 Functional Requirements
+    - 9.4.4 Screen Field Reference
+  - 9.5 FR-019: Infrared Camera Hook
+    - 9.5.1 Overview
+    - 9.5.2 Layman Description
+    - 9.5.3 Functional Requirements
+    - 9.5.4 Screen Field Reference
+  - 9.6 FR-020: Standalone Live-Person Check
+    - 9.6.1 Overview
+    - 9.6.2 Layman Description
+    - 9.6.3 Functional Requirements
+    - 9.6.4 Screen Field Reference
+  - 9.7 Workflows
+  - 9.8 Screens
+  - 9.9 Integrations
+- 10. M006 - Presence Gate
+  - 10.1 Overview
+  - 10.2 Features
+  - 10.3 FR-021: Presence Gate (Anti-Roaming)
+    - 10.3.1 Overview
+    - 10.3.2 Layman Description
+    - 10.3.3 Functional Requirements
+    - 10.3.4 Screen Field Reference
+  - 10.4 FR-022: Live Frame Guide and Dwell Trigger
+    - 10.4.1 Overview
+    - 10.4.2 Layman Description
+    - 10.4.3 Functional Requirements
+    - 10.4.4 Screen Field Reference
+  - 10.5 Workflows
+  - 10.6 Screens
+  - 10.7 Integrations
+- 11. M007 - Audit, Monitoring and Reporting
+  - 11.1 Overview
+  - 11.2 Features
+  - 11.3 FR-023: Audit Logs
+    - 11.3.1 Overview
+    - 11.3.2 Layman Description
+    - 11.3.3 Functional Requirements
+    - 11.3.4 Screen Field Reference - Audit Log Viewer
+  - 11.4 FR-024: KPI Summary and Dashboard
+    - 11.4.1 Overview
+    - 11.4.2 Layman Description
+    - 11.4.3 Functional Requirements
+    - 11.4.4 Screen Field Reference - KPI Dashboard
+  - 11.5 FR-025: Health, Metrics and Request Tracing
+    - 11.5.1 Overview
+    - 11.5.2 Layman Description
+    - 11.5.3 Functional Requirements
+    - 11.5.4 Screen Field Reference
+  - 11.6 FR-026: Reports and Export
+    - 11.6.1 Overview
+    - 11.6.2 Layman Description
+    - 11.6.3 Functional Requirements
+    - 11.6.4 Screen Field Reference
+  - 11.7 Workflows
+  - 11.8 Screens
+  - 11.9 Integrations
+- 12. M008 - Privacy and Data Protection
+  - 12.1 Overview
+  - 12.2 Features
+  - 12.3 FR-027: Right-to-Delete Employee Data
+    - 12.3.1 Overview
+    - 12.3.2 Layman Description
+    - 12.3.3 Functional Requirements
+    - 12.3.4 Screen Field Reference
+  - 12.4 FR-028: Images Processed in Memory Only
+    - 12.4.1 Overview
+    - 12.4.2 Layman Description
+    - 12.4.3 Functional Requirements
+    - 12.4.4 Screen Field Reference
+  - 12.5 FR-029: Template-Only, Versioned Storage and Encryption
+    - 12.5.1 Overview
+    - 12.5.2 Layman Description
+    - 12.5.3 Functional Requirements
+    - 12.5.4 Screen Field Reference
+  - 12.6 FR-030: Data Protection Compliance Roadmap (DPDP)
+    - 12.6.1 Overview
+    - 12.6.2 Layman Description
+    - 12.6.3 Functional Requirements
+    - 12.6.4 Screen Field Reference
+  - 12.7 Workflows
+  - 12.8 Screens
+  - 12.9 Integrations
+- 13. M009 - Integration (REST API)
+  - 13.1 Overview
+  - 13.2 Features
+  - 13.3 FR-031: Unified REST Contract and Rejection Codes
+    - 13.3.1 Overview
+    - 13.3.2 Layman Description
+    - 13.3.3 Functional Requirements
+    - 13.3.4 Screen Field Reference
+  - 13.4 FR-032: API Reference and Integration Guide
+    - 13.4.1 Overview
+    - 13.4.2 Layman Description
+    - 13.4.3 Functional Requirements
+    - 13.4.4 Screen Field Reference
+  - 13.5 FR-033: Sandbox and Test Keys
+    - 13.5.1 Overview
+    - 13.5.2 Layman Description
+    - 13.5.3 Functional Requirements
+    - 13.5.4 Screen Field Reference
+  - 13.6 FR-034: Integration with ABC's Biometric Terminal (Attendance)
+    - 13.6.1 Overview
+    - 13.6.2 Layman Description
+    - 13.6.3 Functional Requirements
+    - 13.6.4 Screen Field Reference
+  - 13.7 Workflows
+  - 13.8 Screens
+  - 13.9 Integrations
+- 14. M010 - End-User Web Applications
+  - 14.1 Overview
+  - 14.2 Features
+  - 14.3 FR-035: Web Enrollment Application
+    - 14.3.1 Overview
+    - 14.3.2 Layman Description
+    - 14.3.3 Functional Requirements
+    - 14.3.4 Screen Field Reference
+  - 14.4 FR-036: Web Verification Terminal
+    - 14.4.1 Overview
+    - 14.4.2 Layman Description
+    - 14.4.3 Functional Requirements
+    - 14.4.4 Screen Field Reference
+  - 14.5 FR-037: Operator Dashboard
+    - 14.5.1 Overview
+    - 14.5.2 Layman Description
+    - 14.5.3 Functional Requirements
+    - 14.5.4 Screen Field Reference
+  - 14.6 FR-038: Employee Self-Service
+    - 14.6.1 Overview
+    - 14.6.2 Layman Description
+    - 14.6.3 Functional Requirements
+    - 14.6.4 Screen Field Reference
+  - 14.7 Workflows
+  - 14.8 Screens
+  - 14.9 Integrations
+- 15. M011 - Deployment and Tenancy Models
+  - 15.1 Overview
+  - 15.2 Features
+  - 15.3 FR-039: Multi-Tenant Cloud-Hosted Delivery (SaaS)
+    - 15.3.1 Overview
+    - 15.3.2 Layman Description
+    - 15.3.3 Functional Requirements
+    - 15.3.4 Screen Field Reference
+  - 15.4 FR-040: On-Premise Delivery
+    - 15.4.1 Overview
+    - 15.4.2 Layman Description
+    - 15.4.3 Functional Requirements
+    - 15.4.4 Screen Field Reference
+  - 15.5 FR-041: Per-Site Configuration Without Code Change
+    - 15.5.1 Overview
+    - 15.5.2 Layman Description
+    - 15.5.3 Functional Requirements
+    - 15.5.4 Screen Field Reference
+  - 15.6 Workflows
+  - 15.7 Screens
+  - 15.8 Integrations
+- 16. M012 - Non-Functional Requirements
+  - 16.1 Overview
+  - 16.2 Features
+  - 16.3 FR-042: Capacity and Scalability
+    - 16.3.1 Overview
+    - 16.3.2 Layman Description
+    - 16.3.3 Functional Requirements
+    - 16.3.4 Screen Field Reference
+  - 16.4 FR-043: Speed and Accuracy Targets
+    - 16.4.1 Overview
+    - 16.4.2 Layman Description
+    - 16.4.3 Functional Requirements
+    - 16.4.4 Accuracy and Speed Parameters - Targets and Measurement
+    - 16.4.5 Screen Field Reference
+  - 16.5 FR-044: Security and Tenant Isolation
+    - 16.5.1 Overview
+    - 16.5.2 Layman Description
+    - 16.5.3 Functional Requirements
+    - 16.5.4 Screen Field Reference
+  - 16.6 FR-045: Environments, Compliance and Acceptance Approach
+    - 16.6.1 Overview
+    - 16.6.2 Layman Description
+    - 16.6.3 Functional Requirements
+    - 16.6.4 Screen Field Reference
+  - 16.7 Workflows
+  - 16.8 Screens
+  - 16.9 Integrations
+- 17. System Overview
+  - 17.1 Concept Infographics
+  - 17.2 Ecosystem View
+  - 17.3 State Machines
+- 18. Information Architecture
+  - 18.1 Information Architectures at a Glance
+  - 18.2 Information Architecture Diagrams
+- 19. Dashboards
+  - 19.1 Dashboards at a Glance
+  - 19.2 Panels
+- 20. Overall Workflows
+  - 20.1 Module / Use-case Workflows
+  - 20.2 Integration Workflows
+  - 20.3 Actor-wise Workflows
+  - 20.4 Information Architecture-based Workflows
+    - IA 01 - Platform Super Admin
+    - IA 02 - Tenant Admin
+  - 20.5 Business Workflows
+- 21. Open Issues
+- 22. Queries for ABC (Clarifications Needed)
+- Appendix A. Revision Trail
+- Appendix B. Requirement Provenance
+- Appendix C. Action Items
+- Appendix D. Differences from Source Documents

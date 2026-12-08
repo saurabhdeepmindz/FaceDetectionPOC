@@ -1,0 +1,314 @@
+# Test cases - EPIC-API-05 EPIC-API-05 REST contract and terminal link - user stories (v0.1)
+
+Built by `build_tc_core.py` from `stories.json` and the test cases already named in the sub-task documents (section 2 of each). No test file exists yet, so every case is Proposed. Do not edit by hand: change the story or the sub-task and run again.
+
+## Summary
+
+| Item | Count |
+|---|---|
+| Stories | 15 |
+| Acceptance criteria | 47 |
+| Criteria with at least one proposed case | 47 |
+| Criteria without one (gap) | 0 |
+| Automated test cases found | 0 |
+| Proposed cases | 107 |
+| of which not tied to one criterion | 29 |
+| of which proposed validation cases | 2 |
+
+Letters in this project: J unit test, P API test, E end-to-end test, S security test, C contract test, V validation case (S21), K keyboard case. A case id is never renamed or reused for another meaning.
+
+## US-API05-001 - Reply envelope, status codes and the fixed list of reason codes
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-001-01 (AC-API-05-01) | Given the endpoint list of FR-031.1, when the OpenAPI description is read, then each listed method and path is present under `/v1` and answers with the standard reply shape. | TC-API05-001-J01 (unit), TC-API05-001-P01 (API) | Proposed |
+| SC-API05-001-02 (AC-API-05-06) | Given a refused check, when the reply is read, then `error.code` is one of the fixed codes of Annex D.5 (the FR-031.3 list plus the spoof codes of FR-017 to FR-019), with `message` and `hint`, and the code text is the same in every release. | TC-API05-001-J02 (unit), TC-API05-001-P02 (API) | Proposed |
+| SC-API05-001-03 (AC-API-05-07) | Given a completed check that does not match, when the reply is read, then it is HTTP 200 with `matched` false: a non-match is a normal result, not an error. | TC-API05-001-J03 (unit), TC-API05-001-P03 (API) | Proposed |
+| SC-API05-001-04 (AC-API-05-08) | Given a key that is wrong, a body over the size cap, or a key over its limit, when the call is made, then the reply is 401, 413 or 429 (with `Retry-After`) and a fixed code from the list. | TC-API05-001-J04 (unit), TC-API05-001-P04 (API) | Proposed |
+| SC-API05-001-05 (AC-SEC-API-05-09) | Given a failure of any kind, including an unknown route, when the reply is read, then the body is the standard failure body without stack, query, path or library names. | TC-API05-001-S01 (security) | Proposed |
+| SC-API05-001-06 (AC-SEC-API-05-11) | Given any reply or log line of any call, when it is scanned, then no image, face template, key secret, password or token appears. | TC-API05-001-S02 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-001-C01 | contract | Proposed |
+
+## US-API05-002 - Key sign-in: tenant and scope from the key, revoke within 60 seconds
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-002-01 (AC-API-05-02) | Given a valid `X-API-Key: <key_id>.<secret>`, when a listed call is made, then the tenant and the scope (`device` or `admin`) come from the key and the call is processed for that tenant only. | TC-API05-002-J01 (unit), TC-API05-002-P01 (API) | Proposed |
+| SC-API05-002-02 (AC-SEC-API-05-01) | Given any listed route called with no key, a wrong key or a revoked key, when the call is made, then 401 with the standard error, no work done, a security-log entry written; only the written public routes (health) need no key. | TC-API05-002-S01 (security) | Proposed |
+| SC-API05-002-03 (AC-SEC-API-05-02) | Given a body, path or query that names another tenant, or an employee id or key id of another tenant, when the call is made, then the tenant comes from the key only; the record is not found (`NOT_FOUND`) and nothing of the other tenant is shown or changed. | TC-API05-002-S02 (security) | Proposed |
+| SC-API05-002-04 (AC-SEC-API-05-04) | Given a key just revoked, when it is used within 60 seconds and after, then it is refused at once on revoke (cache cleared) and in any case within 60 seconds; the stored value is a hash and the secret was shown once. | TC-API05-002-S03 (security) | Proposed |
+| SC-API05-002-05 (AC-SEC-API-05-12) | Given any call (accepted or refused), when the logs are read, then an entry exists with request id, tenant, key id (not the secret), route, outcome and time; failed key checks are logged. | TC-API05-002-S04 (security) | Proposed |
+| SC-API05-002-06 (AC-SEC-API-05-13) | Given the key cache or database check fails, when a call is made, then the call is refused (never allowed by default); limits and challenge values fail closed for the burst tier. | TC-API05-002-S05 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-002-C02 | contract | Proposed |
+
+## US-API05-003 - Photo inputs: frames, single image, infrared image and the tier that ran
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-003-01 (AC-API-05-03) | Given a request with `frames` (2 to 5 images), when it is sent to verify, identify, liveness or enrol, then the burst check runs and the reply states the tier that ran (Tier 2). | TC-API05-003-J01 (unit), TC-API05-003-P01 (API) | Proposed |
+| SC-API05-003-02 (AC-API-05-04) | Given a request with `image` only, when it is sent, then the single-photo check runs and the reply states Tier 1 (weaker). | TC-API05-003-J02 (unit), TC-API05-003-P02 (API) | Proposed |
+| SC-API05-003-03 (AC-API-05-05) | Given a request with `ir_image` as well, when it is sent, then the infrared check is added and the reply states Tier 3; the same call and the same reply shape serve all three. | TC-API05-003-J03 (unit), TC-API05-003-P03 (API) | Proposed |
+| SC-API05-003-04 (AC-API-05-09) | Given a request that holds an image inline (base64 in JSON; binary if the OpenAPI file allows it), when it is sent, then it is accepted; a request that holds a link instead of an image is refused with `INVALID_IMAGE` and nothing is fetched. | TC-API05-003-J04 (unit), TC-API05-003-P04 (API) | Proposed |
+| SC-API05-003-05 (AC-API-05-21) | Given a terminal that sends 2 to 5 frames, when the check runs, then all counts in that range are accepted; 3 is recommended; another count is refused with the standard error. | TC-API05-003-J05 (unit), TC-API05-003-P05 (API) | Proposed |
+| SC-API05-003-06 (AC-SEC-API-05-08) | Given an image given as a link, including an internal address, when the call is made, then it is refused and the server opens no connection to the address. | TC-API05-003-S01 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-003-C03 | contract | Proposed |
+
+### Proposed validation cases (from the story text)
+
+Each field rule becomes one case in S21 (functional); the tester removes a row an automated case already covers.
+
+| Test case | Rule | State |
+|---|---|---|
+| TC-API05-003-V01 | frames: 2 to 5 images -> standard error naming the field | Proposed |
+| TC-API05-003-V02 | image: JPEG, PNG or WebP by content, not a link -> `INVALID_IMAGE` | Proposed |
+
+## US-API05-004 - Body size, gzip and safe header values
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-004-01 (AC-API-05-10) | Given a request body compressed with gzip (`Content-Encoding: gzip`, up to 50 MB), when it is sent, then it is accepted; a reply is compressed when the caller asks for it (Appendix B 8). | TC-API05-004-J01 (unit), TC-API05-004-P01 (API) | Proposed |
+| SC-API05-004-02 (AC-SEC-API-05-06) | Given a body over 50 MB after decompression or an image over the longest-side cap, when it is sent, then 413 or `INVALID_IMAGE`; the service does not read the whole body into work memory first. | TC-API05-004-S01 (security) | Proposed |
+| SC-API05-004-03 (AC-SEC-API-05-07) | Given a wrong type, length, format or range in any field, an image of the wrong type by content, or an unknown field value, when the call is made, then 400 with the standard error naming the field; nothing is saved. | TC-API05-004-S02 (security) | Proposed |
+| SC-API05-004-04 (AC-SEC-API-05-18) | Given a caller-supplied `X-Request-Id` or `Idempotency-Key` that has line breaks, is too long or has unsafe characters, when the call is made, then it is refused or replaced; no extra header or log line appears. | TC-API05-004-S03 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-004-C04 | contract | Proposed |
+
+## US-API05-005 - Rate limit headers and HTTPS-only rule
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-005-01 (AC-SEC-API-05-05) | Given a key above its per-minute limit (default 600), when a call is made, then 429 `RATE_LIMITED` with `Retry-After`; every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`. | TC-API05-005-S01 (security) | Proposed |
+| SC-API05-005-02 (AC-SEC-API-05-10) | Given a request over plain HTTP, when it reaches the entry point, then it is refused or redirected; responses that carry a key secret are marked not to be stored. | TC-API05-005-S02 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-005-C05 | contract | Proposed |
+
+## US-API05-006 - Idempotency-Key and paging on list calls
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-006-01 (AC-API-05-12) | Given the same `Idempotency-Key` on an enrolment or bulk call, when it is sent twice, then the second call returns the first result and creates nothing new (HLD 5.5). Rollback test: when the call fails after the marker is written, no marker is left and the retry runs again. | TC-API05-006-J01 (unit), TC-API05-006-P01 (API) | Proposed |
+| SC-API05-006-02 (AC-API-05-13) | Given a list call (`GET /v1/faces`, logs), when `limit` and `cursor` are used, then default 50 and maximum 200 per page; a `limit` above 200 is refused or cut to 200; the cursor is opaque (Annex D.1). | TC-API05-006-J02 (unit), TC-API05-006-P02 (API) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-006-C06 | contract | Proposed |
+
+## US-API05-007 - Key routes need an admin-scope key
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-007-01 (AC-SEC-API-05-03) | Given a device-scope key, when it calls the key-management routes (`/v1/api-keys`), then 403 `FORBIDDEN` and a log entry; only an admin-scope key may call them (Annex D.3). | TC-API05-007-S01 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-007-C07 | contract | Proposed |
+
+## US-API05-008 - Test keys: sample data only, not counted, marked as test
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-008-01 (AC-API-05-17) | Given a Tenant Admin (20001), when it creates a test key (`sk_test_...`), then the key works on separate sample data only; it is shown once, like a live key. | TC-API05-008-J01 (unit), TC-API05-008-P01 (API) | Proposed |
+| SC-API05-008-02 (AC-API-05-18) | Given a call made with a test key, when usage and logs are read, then the call is not counted in usage (FR-004) and its log row is marked as test. | TC-API05-008-J02 (unit), TC-API05-008-P02 (API) | Proposed |
+| SC-API05-008-03 (AC-SEC-API-05-14) | Given a test key, when it names a live employee or group, and a live key names sample data, then each is refused as not found; test and live data never mix. | TC-API05-008-S01 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-008-C07 | contract | Proposed |
+| TC-API05-008-C08 | contract | Proposed |
+
+## US-API05-009 - Versioned paths and the OpenAPI file generated from code
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-009-01 (AC-API-05-11) | Given the interface, when a breaking change is released, then it is published under a new version path, and `/v1` keeps working for a notice period (the length is open, Appendix B 9). | TC-API05-009-J01 (unit), TC-API05-009-P01 (API) | Proposed |
+| SC-API05-009-02 (AC-API-05-15) | Given a release build, when the pipeline runs, then the OpenAPI 3 file is generated from the code, committed in `docs/openapi/` and equals the live description; a difference fails the build. | TC-API05-009-J02 (unit), TC-API05-009-P02 (API) | Proposed |
+| SC-API05-009-03 (AC-SEC-API-05-17) | Given the reference page libraries, when the build runs, then they come from the lock file and the dependency audit passes (critical and high findings with a fix stop the build). | TC-API05-009-S01 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-009-C09 | contract | Proposed |
+
+## US-API05-010 - Interactive reference page at /docs
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-010-01 (AC-API-05-14) | Given a non-production environment, when `/docs` is opened, then an interactive reference lists every call, request, reply and code and can send a sample call with a test key. | TC-API05-010-J01 (unit), TC-API05-010-P01 (API) | Proposed |
+| SC-API05-010-02 (AC-SEC-API-05-16) | Given the production configuration, when `/docs` and the OpenAPI description are requested, then they follow the decision on documentation in production (Appendix B 5); no debug endpoint is present. | TC-API05-010-S01 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-010-C10 | contract | Proposed |
+
+## US-API05-011 - Integration guide for ABC's developers
+
+Type INT | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-011-01 (AC-API-05-16) | Given the integration guide, when it is read by ABC's developer, then it holds request and reply examples, the code list and capture guidelines (distance, lighting, number of photos), and walks through get a key, enrol one employee, run a check. | TC-API05-011-E01 (end-to-end), TC-API05-011-P01 (API) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-011-C10 | contract | Proposed |
+
+## US-API05-012 - Result block for the terminal: recognition result only
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-012-01 (AC-API-05-19) | Given a matched check, when the reply is read, then it carries the recognition result (outcome, employee id, similarity, tier, timings) and no attendance, shift or late-mark field; FDAPI stores no attendance. | TC-API05-012-J01 (unit), TC-API05-012-P01 (API) | Proposed |
+| SC-API05-012-02 (AC-API-05-20) | Given a burst of 3 photos sent in one request, when the check completes, then the result is in the same reply, while the person is at the terminal; no polling is needed. | TC-API05-012-J02 (unit), TC-API05-012-P02 (API) | Proposed |
+| SC-API05-012-03 (AC-API-05-24) | Given a check with no match, when the reply is read (W12 alternative path), then it carries the reason so the terminal can show it, and no employee is recorded by FDAPI. | TC-API05-012-J03 (unit), TC-API05-012-P03 (API) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-012-C11 | contract | Proposed |
+
+## US-API05-013 - Optional signed webhook after a matched check
+
+Type BE | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-013-01 (AC-API-05-23) | Given ABC chooses the webhook way (Q-009), when a check ends matched, then a signed `check.completed` message is posted to ABC's HTTPS address with no photo or template, retried with back-off for 24 hours and recorded in a delivery log the tenant can read (Annex D.6). | TC-API05-013-J01 (unit), TC-API05-013-P01 (API) | Proposed |
+| SC-API05-013-02 (AC-SEC-API-05-15) | Given a webhook address set by a tenant, when a delivery is made, then only an HTTPS address chosen by the Tenant Admin (never by a device call) and not an internal address is used; the message is signed (HMAC-SHA256 with timestamp) and holds no photo or template; the call times out and failures are retried with growing wait. | TC-API05-013-S01 (security) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-013-C12 | contract | Proposed |
+| TC-API05-013-C13 | contract | Proposed |
+| TC-API05-013-C14 | contract | Proposed |
+
+## US-API05-014 - Terminal link end to end for burst and single-photo terminals
+
+Type INT | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-014-01 (AC-API-05-22) | Given ABC has not yet confirmed the terminal, the way it calls FDAPI or the photos per check, when the contract is used, then it works for a terminal that sends a burst and for one that sends a single photo, and the result is returned in the reply for the terminal to pass on (W12 steps 2 and 3). | TC-API05-014-E01 (end-to-end), TC-API05-014-P01 (API) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-014-C11 | contract | Proposed |
+| TC-API05-014-C12 | contract | Proposed |
+| TC-API05-014-C13 | contract | Proposed |
+| TC-API05-014-C14 | contract | Proposed |
+
+## US-API05-015 - Contract conformance test pack
+
+Type INT | workflow W12 (Terminal passes the result to attendance) | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| SC-API05-015-01 (AC-API-05-01) | Given the endpoint list of FR-031.1, when the OpenAPI description is read, then each listed method and path is present under `/v1` and answers with the standard reply shape. | TC-API05-015-E01 (end-to-end), TC-API05-015-P01 (API) | Proposed |
+| SC-API05-015-02 (AC-API-05-02) | Given a valid `X-API-Key: <key_id>.<secret>`, when a listed call is made, then the tenant and the scope (`device` or `admin`) come from the key and the call is processed for that tenant only. | TC-API05-015-E02 (end-to-end), TC-API05-015-P02 (API) | Proposed |
+| SC-API05-015-03 (AC-API-05-06) | Given a refused check, when the reply is read, then `error.code` is one of the fixed codes of Annex D.5 (the FR-031.3 list plus the spoof codes of FR-017 to FR-019), with `message` and `hint`, and the code text is the same in every release. | TC-API05-015-E03 (end-to-end), TC-API05-015-P03 (API) | Proposed |
+| SC-API05-015-04 (AC-API-05-07) | Given a completed check that does not match, when the reply is read, then it is HTTP 200 with `matched` false: a non-match is a normal result, not an error. | TC-API05-015-E04 (end-to-end), TC-API05-015-P04 (API) | Proposed |
+| SC-API05-015-05 (AC-API-05-08) | Given a key that is wrong, a body over the size cap, or a key over its limit, when the call is made, then the reply is 401, 413 or 429 (with `Retry-After`) and a fixed code from the list. | TC-API05-015-E05 (end-to-end), TC-API05-015-P05 (API) | Proposed |
+
+### Cases not tied to one criterion (contract, user-interface state, supporting)
+
+| Test case | Type | State |
+|---|---|---|
+| TC-API05-015-C01 | contract | Proposed |
+| TC-API05-015-C02 | contract | Proposed |
+| TC-API05-015-C03 | contract | Proposed |
+| TC-API05-015-C04 | contract | Proposed |
+| TC-API05-015-C05 | contract | Proposed |
+| TC-API05-015-C06 | contract | Proposed |
+| TC-API05-015-C07 | contract | Proposed |
+| TC-API05-015-C08 | contract | Proposed |
+| TC-API05-015-C09 | contract | Proposed |
+

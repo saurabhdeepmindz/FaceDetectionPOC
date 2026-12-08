@@ -1,0 +1,1 @@
+W1P2 security tests: 13 passed (TC-SEC01-006-S03 gate refuses shell/command from input; TC-SEC01-006-S01 string-built SQL refused; TC-SEC01-013-S02 secure token source and length; TC-SEC01-017-S01 x10 fields masked/left out).

@@ -1,0 +1,224 @@
+# Test cases - EPIC-API-01 User Stories · EPIC-API-01 Enrolment API (v0.1)
+
+Built by `build_tc_core.py` from `stories.json` and the test cases already named in the sub-task documents (section 2 of each). No test file exists yet, so every case is Proposed. Do not edit by hand: change the story or the sub-task and run again.
+
+## Summary
+
+| Item | Count |
+|---|---|
+| Stories | 15 |
+| Acceptance criteria | 49 |
+| Criteria with at least one proposed case | 49 |
+| Criteria without one (gap) | 0 |
+| Automated test cases found | 0 |
+| Proposed cases | 81 |
+| of which not tied to one criterion | 0 |
+| of which proposed validation cases | 7 |
+
+Letters in this project: J unit test, P API test, E end-to-end test, S security test, C contract test, V validation case (S21), K keyboard case. A case id is never renamed or reused for another meaning.
+
+## US-API01-001 - Integrator developer enrols an employee with one photo or a burst
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-001-01 (AC-API-01-01) | Given a valid key of the tenant and a request with external_user_id, full_name, group_id and one good photo (frames of 2 to 5, or image), when the caller posts to /v1/faces/enroll, then the reply is HTTP 200 with outcome enrolled and carries the template version, the quality figures and the live-person result, and the employee can then be verified and identified in that group. | TC-API01-001-J01 (unit), TC-API01-001-P01 (API) | Proposed |
+| AC-US-API01-001-02 (AC-API-01-02) | Given optional custom details (metadata), when enrolment succeeds, then they are kept with the employee and are shown by the employee list (EPIC-TEN-02). | TC-API01-001-J02 (unit), TC-API01-001-P02 (API) | Proposed |
+| AC-US-API01-001-03 (AC-API-01-03) | Given a burst of 2 to 5 photos, one single photo, or a photo with an infrared image (ir_image), when it is sent to the same call, then it is accepted and the reply states which live-person tier ran; a frames list with fewer than 2 or more than 5 photos is refused with 400 naming the field. | TC-API01-001-J03 (unit), TC-API01-001-P03 (API) | Proposed |
+| AC-US-API01-001-04 (AC-SEC-API-01-04) | Given a request with a field of the wrong type, length, format or range (external_user_id, full_name, group_id, frames, metadata, challenge_id), when it is sent, then the server answers 400 naming the field and nothing is saved; hostile text (quotes, comment marks, line breaks, script) in any text field is kept as plain text, changes no query and no log line. | TC-API01-001-S01 (security) | Proposed |
+| AC-US-API01-001-05 (AC-SEC-API-01-06) | Given a request that carries a web address where an image is expected, when it is sent, then it is refused with INVALID_IMAGE and the server makes no outside call to that address. | TC-API01-001-S02 (security) | Proposed |
+
+### Proposed validation cases (from the story text)
+
+Each field rule becomes one case in S21 (functional); the tester removes a row an automated case already covers.
+
+| Test case | Rule | State |
+|---|---|---|
+| TC-API01-001-V01 | external_user_id: required, plain text, Suggested: 1 to 64 characters -> 400 naming external_user_id | Proposed |
+| TC-API01-001-V02 | full_name: required, plain text -> 400 naming full_name | Proposed |
+| TC-API01-001-V03 | group_id: required, a group of the tenant -> 400 naming group_id | Proposed |
+| TC-API01-001-V04 | frames / image: frames 2 to 5, or image alone; JPEG, PNG or WebP; at most 12 MB each -> 400 naming the field; INVALID_IMAGE; 413 | Proposed |
+| TC-API01-001-V05 | challenge_id, metadata, require_liveness: types as in the contract -> 400 naming the field | Proposed |
+
+## US-API01-002 - Integrator developer gets a clear reason when a photo is not good enough
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-002-01 (AC-API-01-05) | Given a photo that is blurry, too dark, too bright, too small in the frame, off-centre or with the head turned or tilted beyond the limit, when it is enrolled, then the reply is HTTP 422 with outcome rejected and the matching code (TOO_BLURRY, TOO_DARK, TOO_BRIGHT, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY or HEAD_TILTED_ROLL), a message and a hint, and no employee or template is written. | TC-API01-002-J01 (unit), TC-API01-002-P01 (API) | Proposed |
+| AC-US-API01-002-02 (AC-API-01-06) | Given a photo with no face, an unreadable image, or a second face whose area is 20 percent or more of the main face, when it is enrolled, then the reply is rejected with NO_FACE, INVALID_IMAGE or MULTIPLE_FACES and nothing is stored. | TC-API01-002-J02 (unit), TC-API01-002-P02 (API) | Proposed |
+| AC-US-API01-002-03 (AC-API-01-08) | Given a photo that would pass a gate check at the gate, when the face is under 20 percent of the frame height or the sharpness is under 45, then it is refused at enrolment, because enrolment uses a stricter gate than a check (face height 20 percent instead of 18, sharpness 45 instead of 30). | TC-API01-002-J03 (unit), TC-API01-002-P03 (API) | Proposed |
+| AC-US-API01-002-04 (AC-API-01-09) | Given any refusal, when the reply is made, then it carries a reason code from the rejection-code list (Annex D D.5), the person-facing message and the hint; there is never an empty or silent failure. | TC-API01-002-J04 (unit), TC-API01-002-P04 (API) | Proposed |
+
+### Proposed validation cases (from the story text)
+
+Each field rule becomes one case in S21 (functional); the tester removes a row an automated case already covers.
+
+| Test case | Rule | State |
+|---|---|---|
+| TC-API01-002-V01 | Picture: face height >= 20 percent of the frame and >= 80 px; sharpness >= 45; brightness 38 to 225 -> 422 TOO_BLURRY, TOO_DARK, TOO_BRIGHT, ROAMING_TOO_FAR | Proposed |
+| TC-API01-002-V02 | Face: one face; a second face under 20 percent of the main face; centred; head within limits -> 422 NO_FACE, MULTIPLE_FACES, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL | Proposed |
+
+## US-API01-003 - Integrator developer is stopped from enrolling a photo of a photo or a phone screen
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-003-01 (AC-API-01-04) | Given the call is sent with a challenge_id, when the challenge is unknown, expired (older than 45 seconds) or already used, then the call is refused with INVALID_OR_REPLAYED_CHALLENGE and nothing is stored. | TC-API01-003-J01 (unit), TC-API01-003-P01 (API) | Proposed |
+| AC-US-API01-003-02 (AC-API-01-07) | Given a photo of a photo or of a phone screen, when it is enrolled, then it is refused with SPOOF_DETECTED_PASSIVE_PAD (single photo), SPOOF_DETECTED_MULTI_FRAME_PAD, STATIC_REPLAY_DETECTED or SCREEN_GLARE_SPOOF_SUSPECTED (burst), or IR_NO_LIVE_FACE or IR_FLAT_SURFACE_SPOOF (infrared), and no template is computed or stored. | TC-API01-003-J02 (unit), TC-API01-003-P02 (API) | Proposed |
+| AC-US-API01-003-03 (AC-SEC-API-01-14) | Given a caller who sets require_liveness to false, sends fewer photos than the tenant policy needs, or adds any field that would loosen a check, when the call is made, then the photo and live-person refusals that the tenant policy requires still apply; a caller can only make the checks stricter. | TC-API01-003-S01 (security) | Proposed |
+
+## US-API01-004 - Integrator developer can trust that only a face template is kept, never the photo
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-004-01 (AC-API-01-10) | Given a successful enrolment, when the data is read back, then only the face template (versioned, length-normalised), its quality figures and the employee fields are stored; the photo, the burst and the infrared image are not written to disk, database, cache or log. | TC-API01-004-J01 (unit), TC-API01-004-P01 (API) | Proposed |
+| AC-US-API01-004-02 (AC-API-01-11) | Given a stored template, when it is read, then it carries the model version (for example auraface-v1-r100-512d) and one template per employee is marked current; the template is never part of any reply. The size of the template (128 in the FRD, 512 in the HLD) is an open point (Appendix B, item 1). | TC-API01-004-J02 (unit), TC-API01-004-P02 (API) | Proposed |
+| AC-US-API01-004-03 (AC-SEC-API-01-08) | Given any reply, error body, log line or trace of POST /v1/faces/enroll, when it is read, then it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none. | TC-API01-004-S01 (security) | Proposed |
+| AC-US-API01-004-04 (AC-SEC-API-01-16) | Given a database query that forgets the tenant (a defect), when the tenant tests run against two tenants, then every table returns nothing across tenants, so a face template of tenant B is never read or replaced by a call of tenant A. | TC-API01-004-S02 (security) | Proposed |
+
+## US-API01-005 - Integrator developer enrols an existing ID again and the face is replaced, all or nothing
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-005-01 (AC-API-01-12) | Given an employee already enrolled in the group under that external_user_id, when the same ID is enrolled again with an accepted photo, then the stored face is replaced (one current template), the number of employees is unchanged, and a later check matches the new face and no longer the old one. | TC-API01-005-J01 (unit), TC-API01-005-P01 (API) | Proposed |
+| AC-US-API01-005-02 (AC-API-01-13) | Given an employee already enrolled and a new photo that is refused, when the call returns, then the face stored before is left unchanged and still matches. | TC-API01-005-J02 (unit), TC-API01-005-P02 (API) | Proposed |
+| AC-US-API01-005-03 (AC-API-01-15) | Given the database is unavailable, when an enrolment is sent, then the reply is HTTP 503 SERVICE_UNAVAILABLE and nothing is half-written (employee and template are written together or not at all). | TC-API01-005-J03 (unit), TC-API01-005-P03 (API) | Proposed |
+| AC-US-API01-005-04 (AC-SEC-API-01-11) | Given an error inside a security check (key lookup, scope check, cache) or in the service, when the request is handled, then it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely. | TC-API01-005-S01 (security) | Proposed |
+
+## US-API01-006 - Integrator developer can retry an enrolment safely
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-006-01 (AC-API-01-14) | Given the same Idempotency-Key is sent twice (retry or double send), when the second call arrives, then the first result is returned and no second employee, template or log entry is created. | TC-API01-006-J01 (unit), TC-API01-006-P01 (API) | Proposed |
+| AC-US-API01-006-02 (AC-SEC-API-01-15) | Given two enrolment calls for the same new ID arrive at the same moment, when both are processed, then exactly one employee exists afterwards and the other call gets the first result or a refusal; the double send never creates two current templates. | TC-API01-006-S01 (security) | Proposed |
+
+## US-API01-007 - Integrator developer is refused unless the key, scope and tenant are right
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-007-01 (AC-API-01-16) | Given the tenant is suspended, when an enrolment is sent, then it is refused with TENANT_SUSPENDED and nothing is stored. | TC-API01-007-J01 (unit), TC-API01-007-P01 (API) | Proposed |
+| AC-US-API01-007-02 (AC-SEC-API-01-01) | Given a call to POST /v1/faces/enroll with no key, an unknown key, a revoked key or only a console session cookie, when it is sent, then the server answers 401 UNAUTHORIZED with the standard failure body, nothing is stored, and writes a security-log entry; a key that is revoked is refused within 60 seconds and at once when the revoke call returns. | TC-API01-007-S01 (security) | Proposed |
+| AC-US-API01-007-03 (AC-SEC-API-01-02) | Given a key whose scope does not allow this call (for example a key of another scope), when the call is made, then the server answers 403 FORBIDDEN, nothing is stored and the refusal is logged; the check is done on the route itself, not only by the caller's software. | TC-API01-007-S02 (security) | Proposed |
+| AC-US-API01-007-04 (AC-SEC-API-01-03) | Given two tenants, when a key of tenant A sends POST /v1/faces/enroll (including a tenant name, a group of tenant B or an ID that exists only in tenant B in the body), then the tenant is taken from the key only, the employee is created or replaced only inside the tenant of the key, and nothing of tenant B is read, changed or described in the reply. | TC-API01-007-S03 (security) | Proposed |
+| AC-US-API01-007-05 (AC-SEC-API-01-12) | Given repeated calls with wrong keys or a sudden jump in refusals from one key, when the stated threshold is passed, then the calls are limited, the reply does not say whether the key ID exists, and an alert goes to the operations list. | TC-API01-007-S04 (security) | Proposed |
+
+## US-API01-008 - Integrator developer is protected by size, image-type and rate limits
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-008-01 (AC-API-01-17) | Given any reply, when it is received, then it carries X-Request-Id (the caller's own if sent) and the rate-limit headers X-RateLimit-Limit and X-RateLimit-Remaining. | TC-API01-008-J01 (unit), TC-API01-008-P01 (API) | Proposed |
+| AC-US-API01-008-02 (AC-SEC-API-01-05) | Given an image that is not JPEG, PNG or WebP by its content, is damaged, is larger than 12 MB, or a request larger than 50 MB compressed, when it is sent, then damaged or wrong-type images are refused with INVALID_IMAGE, oversized ones with 413, nothing is processed and no file is written. | TC-API01-008-S01 (security) | Proposed |
+| AC-US-API01-008-03 (AC-SEC-API-01-07) | Given a key that has used its requests per minute (default 600), when another call arrives in the same minute, then the server answers 429 with Retry-After and the rate-limit headers, does no image work, and the count restarts with the next minute; a monthly allowance that is used up refuses with ALLOWANCE_EXCEEDED. | TC-API01-008-S02 (security) | Proposed |
+
+## US-API01-009 - Integrator developer gets safe replies and no half-written data when something fails
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-009-01 (AC-API-01-15) | Given the database is unavailable, when an enrolment is sent, then the reply is HTTP 503 SERVICE_UNAVAILABLE and nothing is half-written (employee and template are written together or not at all). | TC-API01-009-J01 (unit), TC-API01-009-P01 (API) | Proposed |
+| AC-US-API01-009-02 (AC-SEC-API-01-08) | Given any reply, error body, log line or trace of POST /v1/faces/enroll, when it is read, then it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none. | TC-API01-009-S01 (security) | Proposed |
+| AC-US-API01-009-03 (AC-SEC-API-01-09) | Given a request made over plain HTTP, when it reaches the entry point, then it is refused or redirected and no image is read; the database, cache and outside connections use secure transport. | TC-API01-009-S02 (security) | Proposed |
+| AC-US-API01-009-04 (AC-SEC-API-01-11) | Given an error inside a security check (key lookup, scope check, cache) or in the service, when the request is handled, then it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely. | TC-API01-009-S03 (security) | Proposed |
+
+## US-API01-010 - Tenant Admin can see every enrolment in the log, including refusals and replaced faces
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-010-01 (AC-SEC-API-01-10) | Given each enrolment call is made, when it ends (accepted, refused or failed), then one log entry with time, tenant, key prefix, group, outcome, reason code, request ID and stage timings is written, without any image or template, and it cannot be changed afterwards; a refusal is logged as well as a success. | TC-API01-010-S01 (security) | Proposed |
+| AC-US-API01-010-02 (AC-SEC-API-01-17) | Given an enrolment replaces an existing face, when it completes, then the log entry records that a template was replaced (old and new template version, no template content), so that a changed face can be traced to a key and a time. | TC-API01-010-S02 (security) | Proposed |
+
+## US-API01-011 - Security reviewer sees the service refuse to start with a tampered model or a risky dependency
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-011-01 (AC-SEC-API-01-13) | Given the service starts or a build is made, when a model file differs from its recorded checksum, or a dependency has a known critical or high finding with a fix, then the service does not become ready, or the build stops. | TC-API01-011-S01 (security) | Proposed |
+
+## US-API01-012 - Integrator developer can try enrolment with a test key in a sandbox
+
+Type BE | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-012-01 (AC-API-01-18) | Given a test key (sk_test_...), when it enrols, then the employee is created in the sandbox tenant only and is never visible to a live key. | TC-API01-012-J01 (unit), TC-API01-012-P01 (API) | Proposed |
+
+## US-API01-013 - Integrator developer checks the whole path: enrol, then verify and see the employee in the list
+
+Type INT | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-013-01 (AC-API-01-01) | Given an employee enrolled through the call, when the same person is verified and identified in the group and the employee list is opened, then the match succeeds and the employee is shown with the custom details. | TC-API01-013-E01 (end-to-end), TC-API01-013-P01 (API) | Proposed |
+| AC-US-API01-013-02 (AC-API-01-02) | Given custom details sent at enrolment, when the employee list of EPIC-TEN-02 is opened, then the details are shown for that employee. | TC-API01-013-E02 (end-to-end), TC-API01-013-P02 (API) | Proposed |
+
+## US-API01-014 - Security reviewer runs the key, tenant and input tests on the enrolment call
+
+Type INT | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-014-01 (AC-SEC-API-01-03) | Given two tenants with a key each, when tenant A enrols with the name, a group or an ID of tenant B in the body, then the employee is created only inside tenant A and nothing of tenant B is read, changed or described. | TC-API01-014-S01 (security) | Proposed |
+| AC-US-API01-014-02 (AC-SEC-API-01-16) | Given a query that forgets the tenant, when the tenant tests run against two tenants, then every table returns nothing across tenants. | TC-API01-014-S02 (security) | Proposed |
+| AC-US-API01-014-03 (AC-SEC-API-01-01) | Given no key, an unknown key, a revoked key or only a console cookie, when enrolment is called, then 401 is returned and a security-log entry is written. | TC-API01-014-S03 (security) | Proposed |
+| AC-US-API01-014-04 (AC-SEC-API-01-04) | Given wrong types, lengths, ranges and hostile text in every text field, when the call is made, then 400 names the field and nothing is saved. | TC-API01-014-S04 (security) | Proposed |
+| AC-US-API01-014-05 (AC-SEC-API-01-15) | Given two enrolment calls for the same new ID at the same moment, when both are processed, then exactly one employee exists afterwards. | TC-API01-014-S05 (security) | Proposed |
+
+## US-API01-015 - Test engineer measures the quality gate and the enrolment time on ABC pictures
+
+Type INT | workflow W5 | screens -
+
+### Acceptance criteria to test cases
+
+| AC | Criterion | Test cases | State |
+|---|---|---|---|
+| AC-US-API01-015-01 (AC-API-01-05) | Given pictures that are blurry, dark, bright, small or off-centre, when each is enrolled, then the matching code is returned for each and no employee or template is written. | TC-API01-015-E01 (end-to-end), TC-API01-015-P01 (API) | Proposed |
+| AC-US-API01-015-02 (AC-API-01-06) | Given pictures with no face, a damaged file or a second face of 20 percent or more, when each is enrolled, then NO_FACE, INVALID_IMAGE or MULTIPLE_FACES is returned and nothing is stored. | TC-API01-015-E02 (end-to-end), TC-API01-015-P02 (API) | Proposed |
+| AC-US-API01-015-03 (AC-API-01-07) | Given printed photos and phone screens, when each is enrolled, then a spoof code is returned and no template is stored. | TC-API01-015-E03 (end-to-end), TC-API01-015-P03 (API) | Proposed |
+| AC-US-API01-015-04 (AC-API-01-19) | Given 1,000 enrolment requests on a warm service on the reference server, when they are timed, then the mean, p50, p95, p99 and the stage times are reported; no target time is stated for enrolment (Requires Customer Input). | TC-API01-015-E04 (end-to-end), TC-API01-015-P04 (API) | Proposed |
+

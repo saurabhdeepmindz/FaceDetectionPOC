@@ -1,0 +1,40 @@
+"""
+@file     libs/pipeline/policies/gate_profile_policy.py
+@module   Device API: capture stage
+@description
+  The limits the gate uses when enrolling: face height 20 percent and 80 pixels, sharpness 45, brightness 38 to 225, second face under 20 percent.
+  In plain words: enrolling is stricter than a daily check, because the template is kept; the numbers live in one place.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-01
+@lld-file docs/modules/API/lld/EPIC-API-01/LLD-EPIC-API-01-enrolment-api-v0.1.md
+@pseudo-source docs/modules/API/lld/EPIC-API-01/pseudo-code/libs/pipeline/policies/gate_profile_policy.py
+@lld-synced v0.1
+@status   built
+@story    US-API01-002
+@subtask  ST-API01-002-BE-12
+@contract C-API01-01
+"""
+
+from libs.pipeline.ports.presence_gate_port import GateProfile
+
+
+class GateProfilePolicy:
+    """
+    @class GateProfilePolicy
+    @story US-API01-002
+    @subtask ST-API01-002-BE-12
+    @contract C-API01-01
+    In plain words: `enrol_profile()` returns the enrolment limits. Centre offset 25 percent and head angles 25 / 20 / 20 degrees
+    are working values (not in the LLD text); EPIC-API-04 settings replace them.
+    @dependencies GateProfile
+    Class RTM: US-API01-002 | ST-API01-002-BE-12 | C-API01-01
+    """
+
+    def enrol_profile(self) -> GateProfile:
+        """
+        @method GateProfilePolicy.enrol_profile
+        @story US-API01-002
+        """
+        return GateProfile(min_face_height_pct=20.0, min_face_height_px=80, min_sharpness=45.0, min_brightness=38.0, max_brightness=225.0,
+                           max_second_face_pct=20.0, max_center_offset_pct=25.0, max_yaw=25.0, max_pitch=20.0, max_roll=20.0)

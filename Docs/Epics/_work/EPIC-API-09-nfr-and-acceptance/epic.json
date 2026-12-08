@@ -1,0 +1,1737 @@
+{
+ "meta": {
+  "file_stem": "EPIC-API-09-nfr-and-acceptance",
+  "title": "EPIC-API-09 Non-functional requirements and acceptance",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 epic",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed."
+ },
+ "header": [
+  [
+   "Epic ID",
+   "EPIC-API-09"
+  ],
+  [
+   "Name",
+   "Non-functional requirements and acceptance"
+  ],
+  [
+   "Module",
+   "API - M012 Non-Functional Requirements (FR-042, FR-044, FR-045; FR-043 is in EPIC-TEN-10)"
+  ],
+  [
+   "IA / role",
+   "API only, no IA screen. Actors: ABC acceptance testers, Deepmindz test and release team; callers are terminals with tenant API keys"
+  ],
+  [
+   "Map no.",
+   "E24"
+  ],
+  [
+   "Version",
+   "v0.1"
+  ],
+  [
+   "Date",
+   "5 December 2026"
+  ],
+  [
+   "Status",
+   "Draft for review"
+  ],
+  [
+   "Author",
+   "Deepmindz"
+  ],
+  [
+   "FRD baseline",
+   "FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026"
+  ],
+  [
+   "Requirements",
+   "11"
+  ],
+  [
+   "Screens",
+   "0 (API-only epic)"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h2",
+   "text": "FRD Feature IDs"
+  },
+  {
+   "t": "p",
+   "text": "This epic covers these FRD features: FR-042 Capacity and Scalability, FR-044 Security and Tenant Isolation, FR-045 Environments, Acceptance Testing and Compliance. FR-043 (accuracy and speed targets and their dashboard) is in EPIC-TEN-10. Security and tenant isolation rules are built once in EPIC-SEC-01; this epic states the targets and the acceptance proof."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Requirement",
+    "Status"
+   ],
+   "rows": [
+    [
+     "FR-042.1",
+     "The system shall support 300,000 checks a month (about 10,000 a day) with peaks of 10 to 15 checks per second; whether the 300,000 counts checks or photos is open (OI-001, Q-001).",
+     "black (stated)"
+    ],
+    [
+     "FR-042.2",
+     "Servers shall hold no per-user session state and shall scale out under load; one 8-core server is expected to sustain 15 to 25 checks per second and one T4 GPU server 40 to 60 per second (targets).",
+     "black (stated)"
+    ],
+    [
+     "FR-042.3",
+     "Heavy image work shall not block other requests, and matching shall use a vector index so that search time grows slowly with the number of employees.",
+     "black (stated)"
+    ],
+    [
+     "FR-044.1",
+     "Every query shall be limited by the tenant identified from the verified API key; keys shall be stored as hashes and compared in constant time; revocation shall take effect at once.",
+     "black (stated)"
+    ],
+    [
+     "FR-044.2",
+     "Connections shall use TLS 1.3 and stored data AES-256; live photos shall be processed in memory only.",
+     "black (stated)"
+    ],
+    [
+     "FR-044.3",
+     "The system shall limit request rate per key and reject oversized uploads (12 MB image, 1280 px downscale, 50 MB compressed) with 413.",
+     "black (stated)"
+    ],
+    [
+     "FR-044.4",
+     "Administrator sign-in shall use username, password and a second factor (see FR-005, FR-006).",
+     "black (stated)"
+    ],
+    [
+     "FR-044.5",
+     "Security checks shall include container scanning, dependency audit, an OWASP API Top 10 checklist and a test of key and tenant boundaries before release.",
+     "black (stated)"
+    ],
+    [
+     "FR-045.1",
+     "Environments shall be: local proof of concept, staging, production cloud (CPU or GPU) and customer on-premise, sized as in the proposal.",
+     "black (stated)"
+    ],
+    [
+     "FR-045.2",
+     "Acceptance testing shall include automated functional tests, a recognition and spoof evaluation on ABC's data, a load test (15 checks per second for 30 minutes and a 50 per second spike) and a security test.",
+     "black (stated)"
+    ],
+    [
+     "FR-045.3",
+     "Compliance (DPDP Act 2023, GDPR) shall be handled as in FR-030; this section shall be reused in the High-Level Design.",
+     "black (stated)"
+    ]
+   ],
+   "widths": [
+    12,
+    70,
+    18
+   ]
+  },
+  {
+   "t": "p",
+   "text": "**Counts.** 11 requirements: 11 stated (black) and 0 suggested (blue). 0 screens."
+  },
+  {
+   "t": "h2",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This epic is an API-only epic; the API contract pages below take the place of screen pictures."
+  },
+  {
+   "t": "h3",
+   "text": "API contract pages"
+  },
+  {
+   "t": "p",
+   "text": "Source: Annex D (API contract outline) D.1, D.2 and D.5, HLD v0.9 sections 7.11, 15 and 15.3, Annex E (validation plan) and Annex F (capacity). These pages show the rules that every call follows and the tests that prove them; the endpoints themselves are in the other API epics. Where Annex D is silent the gap is in Appendix B."
+  },
+  {
+   "t": "h5",
+   "text": "Rules every call follows (Annex D.1)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Rule",
+    "Detail",
+    "FRD"
+   ],
+   "rows": [
+    [
+     "Transport",
+     "HTTPS only; Annex D says TLS 1.2 or higher, FR-044.2 says TLS 1.3 (open point B-04); JSON bodies; gzip request bodies accepted with a 50 MB limit",
+     "FR-044.2, FR-044.3"
+    ],
+    [
+     "Device auth",
+     "Header `X-API-Key: <key_id>.<secret>`; the key carries a tenant and a scope (`device` or `admin`)",
+     "FR-044.1"
+    ],
+    [
+     "Tenant",
+     "Taken from the credential, never from the body or path",
+     "FR-044.1"
+    ],
+    [
+     "Rate limit",
+     "Per key per minute (default 600); replies carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`; over the limit gives HTTP 429 `RATE_LIMITED` with `Retry-After`",
+     "FR-044.3"
+    ],
+    [
+     "Images",
+     "Base64 in JSON; JPEG, PNG or WebP; a longest-side cap applies; never stored",
+     "FR-044.2, FR-044.3"
+    ],
+    [
+     "Request id",
+     "Every reply has `X-Request-Id`",
+     "FR-044.5 (traceability)"
+    ],
+    [
+     "Pagination",
+     "`limit` (default 50, maximum 200) and an opaque `cursor`",
+     "FR-042.3 (bounded work)"
+    ]
+   ],
+   "widths": [
+    16,
+    68,
+    16
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Reply codes used by this epic (Annex D.2 and D.5)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "HTTP status",
+    "Reason code",
+    "When",
+    "Note"
+   ],
+   "rows": [
+    [
+     "401 / 403",
+     "`UNAUTHORIZED`, `FORBIDDEN`",
+     "Key missing, wrong, revoked or out of scope",
+     "Standard error body"
+    ],
+    [
+     "429",
+     "`RATE_LIMITED`",
+     "Over the key's limit",
+     "With `Retry-After`"
+    ],
+    [
+     "413",
+     "Not listed in Annex D",
+     "Image over 12 MB or compressed body over 50 MB (FR-044.3)",
+     "Annex D.2 lists 400, 401, 403, 404, 422, 429, 503 only (Appendix B)"
+    ],
+    [
+     "503",
+     "`SERVICE_UNAVAILABLE`",
+     "A dependency is down",
+     "No internal detail in the body"
+    ],
+    [
+     "200 / 422",
+     "-",
+     "Completed check, or a refused check (quality or live-person)",
+     "A non-match is a normal result, not an error"
+    ]
+   ],
+   "widths": [
+    14,
+    22,
+    36,
+    28
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Targets and how they are proved (FRD, HLD 15.1 and 15.3)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Quality",
+    "Target (source)",
+    "Proof"
+   ],
+   "rows": [
+    [
+     "Volume",
+     "300,000 checks a month, about 10,000 a day; unit open (FR-042.1, OI-001, Q-001)",
+     "Sizing holds for both readings (HLD 7.11, Annex F.2)"
+    ],
+    [
+     "Peak",
+     "10 to 15 checks a second (FR-042.1)",
+     "Ramp and 30-minute peak run"
+    ],
+    [
+     "Throughput",
+     "15 to 25 checks a second on one 8-core server; 40 to 60 on one T4 GPU server; targets only (FR-042.2, OI-005)",
+     "Load test on 8-core CPU, and T4 if a GPU claim is made (HLD 15.3)"
+    ],
+    [
+     "Latency",
+     "p95 under 250 ms, no server errors (HLD 15, FR-043)",
+     "Load test with stage timings"
+    ],
+    [
+     "Scale-out",
+     "No per-user session state; instances added under load (FR-042.2)",
+     "Failure and spike runs"
+    ],
+    [
+     "Non-blocking work",
+     "Heavy image work does not block other requests; vector index keeps search time growing slowly (FR-042.3)",
+     "Bounded pool test; index growth to 1,000,000 templates"
+    ],
+    [
+     "Tenant and key safety",
+     "FR-044.1 to FR-044.3",
+     "Security tests per release"
+    ],
+    [
+     "Acceptance",
+     "Functional tests, recognition and spoof evaluation on ABC data, load test (15 checks a second for 30 minutes and a 50 a second spike), security test (FR-045.2)",
+     "Reports stored; dashboard shows latest values (EPIC-TEN-10)"
+    ]
+   ],
+   "widths": [
+    18,
+    52,
+    30
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Environments (FR-045.1 against HLD 7.7)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD (FR-045.1)",
+    "HLD 7.7",
+    "Note"
+   ],
+   "rows": [
+    [
+     "Local proof of concept",
+     "Developer: laptop, Docker Compose, synthetic data",
+     "Same purpose"
+    ],
+    [
+     "Staging",
+     "Test / UAT: AWS at 50% of production; and Preview on Railway for demos",
+     "HLD splits staging into two; names differ"
+    ],
+    [
+     "Production cloud (CPU or GPU)",
+     "Production: AWS Option A",
+     "GPU only if a GPU claim is made (G.1-06)"
+    ],
+    [
+     "Customer on-premise",
+     "Production: on-premise (Option B)",
+     "Listed as an alternative production"
+    ]
+   ],
+   "widths": [
+    28,
+    44,
+    28
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "EPIC Definition"
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "EPIC-API-09 Non-functional requirements and acceptance"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "FaceDetectAPI (FDAPI) Phase 1: module M012. Requirements: FR-042.1 to FR-042.3, FR-044.1 to FR-044.5, FR-045.1 to FR-045.3. FR-043 (accuracy and speed) is in EPIC-TEN-10. No IA workflow is drawn for this module. Related: OI-001, OI-005, Q-001, Q-006, Q-017, Q-018."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "This epic is the promise about how well FDAPI must work and how ABC will accept it. It says how much the service must carry (300,000 checks a month, peaks of 10 to 15 checks a second, 15 to 25 a second per standard server), that it must grow by adding servers, and that heavy image work must not slow other requests."
+  },
+  {
+   "t": "p",
+   "text": "It also fixes the safety rules every call must keep: every query is limited to the caller's own tenant, keys are stored as hashes and stop working when revoked, connections and stored data are encrypted, photos stay in memory, requests are limited in rate and size, and the administrator signs in with a second factor. Finally it lists the environments and the acceptance tests ABC will run before go-live: automated functional tests, a recognition and spoof evaluation on ABC's own pictures, a load test and a security test."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "ABC plans for 300,000 checks a month with sharp peaks at shift change (FR-042.1). Whether 300,000 means checks or photos is not settled (OI-001, Q-001); the plan assumes 3 photos a check. The speed and accuracy figures come from the proof of concept and are targets until they are measured on ABC's own pictures (OI-005)."
+  },
+  {
+   "t": "p",
+   "text": "The security and acceptance rows come from the proposal (sections 2.2 and 6) and the clarification session of 4 December. A penetration test is not part of the build price; ABC is asked in Q-018. The sibling epics that build the pieces are listed in section 15."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Actor",
+    "Role code",
+    "What they do here"
+   ],
+   "rows": [
+    [
+     "ABC acceptance testers",
+     "-",
+     "Run or witness the acceptance tests (FR-045.2) and supply the labelled pictures (CQ-07)."
+    ],
+    [
+     "Deepmindz test and release team",
+     "-",
+     "Run automated, load and security tests; keep the reports."
+    ],
+    [
+     "Terminal or integrator (API key)",
+     "-",
+     "Caller whose requests are limited by key, size and rate."
+    ],
+    [
+     "Tenant Admin / Platform Super Admin",
+     "20001 / 10001",
+     "Sign in with a second factor (FR-044.4, built in EPIC-LGN-01)."
+    ],
+    [
+     "Viewer / Platform Support",
+     "20002 / 10002",
+     "No role rule of their own here; refusals follow EPIC-SEC-01."
+    ]
+   ],
+   "widths": [
+    26,
+    14,
+    60
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "ol",
+   "items": [
+    "A release candidate is built; container scan, dependency audit and the security checks run (FR-044.5).",
+    "Automated functional tests run on every API group.",
+    "The recognition and spoof evaluation runs on ABC's labelled pictures (EPIC-TEN-10 shows the result).",
+    "The load test ramps to 15 checks a second, holds 30 minutes, then adds a spike; the report shows latency and errors.",
+    "The security test checks keys, tenant boundaries, size and rate limits.",
+    "Reports are stored; the release is promoted only when the agreed targets are met or the gap is accepted in writing."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The API epics API-01 to API-08 are built and deployed to the test environment.",
+    "ABC supplies test pictures under a signed test agreement (CQ-07, HLD 15.3).",
+    "The labelled data set size is met: at least 200 people with 5 or more photos each, 300 or more attacks per type, 500 or more live trials (HLD 15.3).",
+    "Security baseline controls exist (EPIC-SEC-01)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A release candidate is ready for acceptance.",
+    "A model, threshold or image-pipeline change is made (repeat of the accuracy run, HLD 15.3).",
+    "ABC asks for acceptance before go-live."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a - Module"
+  },
+  {
+   "t": "p",
+   "text": "API - cross-cutting. Back end: `backend/tests/` (`api`, `e2e`, `security`, `load`, `accuracy`), `backend/libs/observability`, `backend/libs/cache` (rate limits), `backend/libs/ml_runtime` (bounded pool, image checks), `backend/libs/access`, the pipeline. Project Structure v0.2 module M012; rule B13 defines the test folders."
+  },
+  {
+   "t": "h5",
+   "text": "9b - Features"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Capacity and peak targets proved by load tests (FR-042.1, FR-042.2).",
+    "Stateless, scale-out instances; bounded work pool; vector index (FR-042.2, FR-042.3).",
+    "Tenant limit on every query, key hashes, immediate revocation (FR-044.1).",
+    "TLS in transit, AES-256 at rest, memory-only photos (FR-044.2).",
+    "Rate limit per key and size limits with the 413 answer (FR-044.3).",
+    "Administrator sign-in with a second factor, as built in EPIC-LGN-01 (FR-044.4).",
+    "Release security checks: container scan, dependency audit, API checklist, key and tenant boundary test (FR-044.5).",
+    "Environments and acceptance tests (FR-045.1, FR-045.2); compliance as in FR-030 (FR-045.3)."
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9c - Class and component inventory"
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the LLD fixes them. Locations follow the Project Structure v0.2. `[security]` marks a class that carries a security control and names the shared platform class or baseline criterion it reuses."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class or component",
+    "Layer",
+    "Plain-words purpose",
+    "Location",
+    "State"
+   ],
+   "rows": [
+    [
+     "RateLimiter [security]",
+     "Back end",
+     "Counts requests per key per minute in Redis; answers 429 with `Retry-After` (AC-SEC-PLT-21).",
+     "backend/libs/cache/, backend/libs/policy/",
+     "New (shared, EPIC-SEC-01)"
+    ],
+    [
+     "UploadSizeGuard [security]",
+     "Back end",
+     "Refuses an image over 12 MB or a compressed body over 50 MB with 413; downscales to 1280 px (AC-SEC-PLT-15, 21).",
+     "backend/libs/ml_runtime/, edge settings",
+     "Existing (POC), to harden"
+    ],
+    [
+     "Bounded image work pool",
+     "Back end",
+     "One pool of limited size so heavy images never block other requests (rule B16).",
+     "backend/libs/ml_runtime/",
+     "Existing (POC)"
+    ],
+    [
+     "Tenant filter and row-level security [security]",
+     "Back end",
+     "Limits every query to the tenant of the verified key (AC-SEC-PLT-02).",
+     "backend/libs/access/, backend/libs/database/",
+     "New (shared, EPIC-SEC-01)"
+    ],
+    [
+     "ApiKeyVerifier [security]",
+     "Back end",
+     "Hash lookup, constant-time compare, revoke by cache delete (AC-SEC-PLT-07).",
+     "backend/libs/api_keys/",
+     "New (shared)"
+    ],
+    [
+     "Vector search service",
+     "Back end",
+     "HNSW search filtered by tenant and group; exact scan for very small groups (HLD 14).",
+     "backend/libs/recognition/",
+     "Existing (POC), to harden"
+    ],
+    [
+     "Load test scripts",
+     "Tests",
+     "Ramp, peak, spike and soak runs; stage timings in the report.",
+     "backend/tests/load/",
+     "New"
+    ],
+    [
+     "Accuracy and spoof evaluation scripts",
+     "Tests",
+     "Genuine and impostor trials and attack trials on ABC's pictures; report with curves (EPIC-TEN-10 displays).",
+     "backend/tests/accuracy/",
+     "Existing (POC), to harden"
+    ],
+    [
+     "Security test set",
+     "Tests",
+     "Tenant boundary, key scope, size, rate, error-body and header tests; route inventory (SC-A01-01).",
+     "backend/tests/security/",
+     "New"
+    ],
+    [
+     "Pipeline gates [security]",
+     "Delivery",
+     "Container scan, dependency audit, secrets scan, bill of materials (AC-SEC-PLT-31..35).",
+     "pipeline definition",
+     "New (shared)"
+    ],
+    [
+     "Metrics and stage timings",
+     "Back end",
+     "Latency per stage, errors, queue length, spoof counters (Prometheus format).",
+     "backend/libs/observability/",
+     "Existing (POC)"
+    ]
+   ],
+   "widths": [
+    24,
+    10,
+    38,
+    18,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9d - Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The 300,000 is counted as photos instead of checks: the load is one third as high, the allowance meter changes (OI-001).",
+    "A request is under 12 MB but its decompressed size is large: the decompressed size must also be capped (suggested).",
+    "A spike of 50 checks a second reaches one 8-core server whose target is 15 to 25: the spike is absorbed by added instances or answered with 429 or 503, never with a crash (Appendix B).",
+    "A key is revoked while requests are in flight: later requests are refused; the key cache must not keep it alive beyond 60 seconds.",
+    "A very small group with a tenant filter loses recall in the vector index: iterative scans and an exact scan for small groups (HLD 15.2 risk 4).",
+    "Acceptance on-premise: the same tests run on the customer server; the load figures differ by hardware.",
+    "Pictures supplied by ABC for the evaluation are deleted after the report (HLD 15.3)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "Back end tests: `backend/tests/api`, `e2e`, `security`, `load`, `accuracy`; shared libraries `backend/libs/cache`, `access`, `api_keys`, `ml_runtime`, `observability`; pipeline definition."
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Detail (other epic, assumed interface, resolution trigger)"
+   ],
+   "rows": [
+    [
+     "Security baseline (EPIC-SEC-01)",
+     "INTERNAL-CONFIRMED",
+     "Access guards, tenant filter, rate and size limits, key hashing, scans (AC-SEC-PLT-01..53); this epic only states the acceptance targets."
+    ],
+    [
+     "Accuracy and speed dashboard and targets (EPIC-TEN-10)",
+     "INTERNAL-CONFIRMED",
+     "FR-043 targets and the report display; the evaluation run created here is shown there."
+    ],
+    [
+     "Administrator sign-in (EPIC-LGN-01)",
+     "INTERNAL-CONFIRMED",
+     "FR-044.4 is built there and only checked here."
+    ],
+    [
+     "Deployment and tenancy (EPIC-API-08)",
+     "INTERNAL-CONFIRMED",
+     "Environments, scaling and on-premise package that the tests run on."
+    ],
+    [
+     "Privacy and data protection (EPIC-API-07)",
+     "INTERNAL-CONFIRMED",
+     "Memory-only, encryption and key storage proved here too."
+    ],
+    [
+     "ABC's labelled test pictures (CQ-07)",
+     "EXTERNAL-CONFIRMED",
+     "ABC supplies genuine and attack pictures under a signed test agreement (HLD 15.3); who supplies and how often is open (CQ-07)."
+    ],
+    [
+     "ABC's terminal sandbox (HLD 7.7 Test/UAT)",
+     "INTERNAL-TBD-Future",
+     "Needs EPIC-API-05 and the terminal answer of OI-002. Assumed interface: the REST contract with sandbox keys. Resolution trigger: ABC names the device (Q-002). Does not block this epic."
+    ],
+    [
+     "Load and benchmark tools; GPU burst runs (Modal)",
+     "EXTERNAL-CONFIRMED",
+     "HLD 7.6.3: Modal for burst benchmark runs only, not the request path. The load tool is not named (Appendix B)."
+    ]
+   ],
+   "widths": [
+    28,
+    18,
+    54
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "Each criterion is Given / When / Then with an ID and the FRD requirement it serves. This is an API-only epic, so criteria are grouped by endpoint or behaviour group instead of by screen. Text in blue is a suggestion for ABC to confirm. Error bodies, reason codes and status codes are those of Annex D (D.2, D.5)."
+  },
+  {
+   "t": "h5",
+   "text": "Group A - Capacity, scale and search (FR-042): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-09-01",
+     "FR-042.1",
+     "**Monthly volume.** Given a tenant with a monthly allowance of 300,000 and a day of 10,000 checks, when the month runs, then no check is refused for allowance before the allowance is reached; the unit (checks or photos) follows the answer to Q-001."
+    ],
+    [
+     "AC-API-09-02",
+     "FR-042.1",
+     "**Peak rate.** Given a load of 10 to 15 checks a second held for 30 minutes with 100,000 templates, when the load test runs, then there are no server errors and p95 stays under 250 ms (the p95 target belongs to FR-043)."
+    ],
+    [
+     "AC-API-09-03",
+     "FR-042.2",
+     "**One 8-core server.** Given one 8-core server, when load is ramped, then the sustained checks a second are measured and reported against the target of 15 to 25; it is a target until measured on ABC's pictures."
+    ],
+    [
+     "AC-API-09-04",
+     "FR-042.2",
+     "**One T4 GPU server.** Given a GPU claim is offered, when the same load is run on one T4 server, then the sustained checks a second are reported against the target of 40 to 60; if no GPU claim is made, the report says 'not measured'."
+    ],
+    [
+     "AC-API-09-05",
+     "FR-042.2",
+     "**No session state on a server.** Given two instances, when one is stopped between two requests of the same caller, then the next request succeeds on the other without a new sign-in or a lost state."
+    ],
+    [
+     "AC-API-09-06",
+     "FR-042.2",
+     "**Scale out.** Given the service runs on 2 instances under rising load, when instances are added, then throughput rises and latency falls, with no change to any caller."
+    ],
+    [
+     "AC-API-09-07",
+     "FR-042.3",
+     "**Heavy work does not block.** Given several heavy image requests are running, when a light request (health, key list) arrives, then it is answered without waiting for the image work; the figures are reported."
+    ],
+    [
+     "AC-API-09-08",
+     "FR-042.3",
+     "**Search stays fast as employees grow.** Given 10,000, 100,000 and 1,000,000 enrolled templates, when 1:N searches run, then search time grows slowly and recall holds, including for a very small group with a tenant filter; the figures are reported."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group A - Capacity, scale and search (FR-042): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-09-01",
+     "FR-042.3; AC-SEC-PLT-21; Annex G.3 (T9)",
+     "**Bounded work under attack.** Given many concurrent large requests, when they exceed the work pool, then the excess is refused with 429 or 503 in the standard body, the service stays up and health calls still answer. OWASP: A04.",
+     "A04"
+    ],
+    [
+     "AC-SEC-API-09-02",
+     "FR-042.1; Annex D.5",
+     "**Allowance refusal is controlled.** Given a tenant over its allowance or suspended, when a check is sent, then it is refused with `ALLOWANCE_EXCEEDED` or `TENANT_SUSPENDED` in the standard body and writes no partial result. OWASP: A04.",
+     "A04"
+    ],
+    [
+     "AC-SEC-API-09-03",
+     "FR-042.3; HLD 14",
+     "**Search never crosses tenants.** Given a vector search by tenant A, when the group filter is small or absent, then no candidate of tenant B is ever returned. OWASP: A01.",
+     "A01"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group B - Security and tenant isolation (FR-044): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-09-09",
+     "FR-044.1",
+     "**Revocation at once.** Given a key was revoked, when it is used again, then the call is refused with `UNAUTHORIZED` at once (and never later than 60 seconds, the cache life)."
+    ],
+    [
+     "AC-API-09-10",
+     "FR-044.1",
+     "**Every query is limited to the key's tenant.** Given a verified key of tenant A, when any call reads or writes data, then only rows of tenant A are touched and the tenant is never read from the request."
+    ],
+    [
+     "AC-API-09-11",
+     "FR-044.2",
+     "**Encrypted connection and storage.** Given the entry point and the storage settings, when they are checked, then connections use the TLS version fixed in Appendix B (FR-044.2 says 1.3) and stored data and backups are encrypted with AES-256."
+    ],
+    [
+     "AC-API-09-12",
+     "FR-044.2",
+     "**Live photos in memory only.** Given photos sent to any call, when the call ends, then no image is on disk (proved by AC-API-07-07 to 09)."
+    ],
+    [
+     "AC-API-09-13",
+     "FR-044.3",
+     "**Oversized image refused.** Given an image over 12 MB or a compressed body over 50 MB, when it is sent, then the answer is HTTP 413 and nothing is processed."
+    ],
+    [
+     "AC-API-09-14",
+     "FR-044.3",
+     "**Large image downscaled.** Given an image with a longest side over 1280 pixels and within the size limit, when it is processed, then it is downscaled to 1280 pixels before use and the result is returned as normal."
+    ],
+    [
+     "AC-API-09-15",
+     "FR-044.3",
+     "**Rate limit per key.** Given a key sends more than its limit in a minute (default 600), when the next call arrives, then the answer is 429 `RATE_LIMITED` with `Retry-After`; every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`."
+    ],
+    [
+     "AC-API-09-16",
+     "FR-044.4",
+     "**Administrator second factor.** Given an administrator with the right password, when no valid second code is given, then no session is created (built and tested in EPIC-LGN-01)."
+    ],
+    [
+     "AC-API-09-17",
+     "FR-044.5",
+     "**Release security checks.** Given a release candidate, when the release gate runs, then container scan, dependency audit, the API checklist and the key and tenant boundary test have all run and their reports are stored; a critical or high finding with a fix stops the release."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group B - Security and tenant isolation (FR-044): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-09-04",
+     "FR-044.1; FR-044.5; AC-SEC-PLT-02",
+     "**Cross-tenant test per resource.** Given keys of tenant A and tenant B, when A reads, changes or deletes B's employees, keys, logs or figures by changing any id in a call, then nothing of B is returned or changed; one negative test exists for every resource. OWASP: A01.",
+     "A01"
+    ],
+    [
+     "AC-SEC-API-09-05",
+     "FR-044.1; Annex D.3",
+     "**Key scope is enforced.** Given a device-scope key, when it calls an administrator-scope route (key management), then the server refuses with `FORBIDDEN` and logs it. OWASP: A01.",
+     "A01"
+    ],
+    [
+     "AC-SEC-API-09-06",
+     "FR-044.1; Annex D.7",
+     "**Test keys never reach live data.** Given a sandbox key (`sk_test_...`), when it is used against live data, then it is refused; a live key (`sk_live_...`) does not work in the sandbox. OWASP: A01.",
+     "A01"
+    ],
+    [
+     "AC-SEC-API-09-07",
+     "FR-044.1; AC-SEC-PLT-07",
+     "**Key shown once, stored as hash.** Given a key was created, when the database and every later reply are read, then the secret is not present; only the SHA-256 hash is stored. OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-09-08",
+     "FR-044.4; AC-SEC-PLT-36, 39, 42",
+     "**Sign-in limits.** Given 5 wrong sign-ins or repeated sign-in calls, when another is tried, then the account is locked and the answer does not say whether the account exists. OWASP: A07.",
+     "A07"
+    ],
+    [
+     "{blue}AC-SEC-API-09-09",
+     "{blue}suggestion; Annex D.1 states only the 50 MB limit",
+     "{blue}**Compressed body cannot hide size.** Given a gzip body within 50 MB compressed that expands far beyond a safe size, when it is read, then reading stops at the decompressed limit and the request is refused. OWASP: A04.",
+     "{blue}A04"
+    ],
+    [
+     "{blue}AC-SEC-API-09-10",
+     "{blue}suggestion; FR-044.3",
+     "{blue}**Limits are per key.** Given one key floods the service, when another tenant's key calls, then the other key is not slowed by the first key's limit. OWASP: A04.",
+     "{blue}A04"
+    ],
+    [
+     "AC-SEC-API-09-11",
+     "FR-044.3; AC-SEC-PLT-28",
+     "**Standard error for every refusal.** Given a 401, 403, 413 or 429 answer, when the body is read, then it is the standard failure body with no stack, path, query or library name. OWASP: A05.",
+     "A05"
+    ],
+    [
+     "AC-SEC-API-09-12",
+     "FR-044.1; AC-SEC-PLT-49",
+     "**Alerts on repeated refusals.** Given repeated failed key use or refusals above the stated threshold, when it happens, then an alert goes to the named owner. OWASP: A09.",
+     "A09"
+    ],
+    [
+     "AC-SEC-API-09-13",
+     "FR-044.5; AC-SEC-PLT-31, 33",
+     "**Scans stop the release.** Given a build with a critical or high finding that has a fix, when the pipeline runs, then the release is stopped; a bill of materials exists for each release. OWASP: A06.",
+     "A06"
+    ],
+    [
+     "AC-SEC-API-09-14",
+     "FR-044.1, FR-044.2; AC-SEC-PLT-48",
+     "**Keys and images never logged.** Given the logs of a test run, when they are scanned, then no key, secret, image or template is present. OWASP: A09, A02.",
+     "A09, A02"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group C - Environments, acceptance tests and compliance (FR-045): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-09-18",
+     "FR-045.1",
+     "**Environments exist.** Given the four environments of FR-045.1 (local proof of concept, staging, production cloud on CPU or GPU, customer on-premise), when each is deployed from the same release, then each starts and answers its ready probe; their naming against HLD 7.7 is fixed in Appendix B."
+    ],
+    [
+     "AC-API-09-19",
+     "FR-045.2",
+     "**Automated functional tests.** Given a release candidate, when the automated suite runs, then every API group (faces, liveness, keys, telemetry, health, console calls) is exercised and the pass report is stored."
+    ],
+    [
+     "AC-API-09-20",
+     "FR-045.2",
+     "**Recognition and spoof evaluation on ABC's data.** Given ABC's labelled pictures, when the evaluation runs, then a report states data set, picture counts, model versions, threshold, FAR, FRR, APCER, BPCER, curves and every miss, against the FR-043 targets (display in EPIC-TEN-10)."
+    ],
+    [
+     "AC-API-09-21",
+     "FR-045.2",
+     "**Load test.** Given the test environment, when 15 checks a second are held for 30 minutes, then there are no server errors and p95 is under 250 ms."
+    ],
+    [
+     "AC-API-09-22",
+     "FR-045.2",
+     "**Spike.** Given the same environment, when the load jumps to 50 checks a second, then the behaviour is recorded: instances are added, no check is lost silently, and refusals carry 429 or 503; the pass rule is set in Appendix B."
+    ],
+    [
+     "AC-API-09-23",
+     "FR-045.2",
+     "**Security test.** Given the release candidate, when the security test runs, then it covers tenant boundaries, key scope, size and rate limits, error bodies and the route inventory; the report states it is Deepmindz's own test and not an independent penetration test or a certification."
+    ],
+    [
+     "AC-API-09-24",
+     "FR-045.3",
+     "**Compliance as in FR-030.** Given the compliance questions of the Digital Personal Data Protection Act, 2023 and GDPR, when ABC asks what Phase 1 covers, then the answer is the list of FR-030.1 (deletion, memory-only, template-only) and the later-phase list of FR-030.2."
+    ],
+    [
+     "AC-API-09-25",
+     "FR-045.3",
+     "**Reused in the HLD.** Given the High-Level Design, when section 15 and its test table are read, then they carry the targets and the proof methods of this epic."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group C - Environments, acceptance tests and compliance (FR-045): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-09-15",
+     "FR-045.2; HLD 15.3",
+     "**Test pictures are protected.** Given pictures supplied by ABC for evaluation, when the report is finished, then the pictures are deleted, were used only under a signed test agreement, and appear in no log or report. OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-09-16",
+     "FR-045.1; HLD 7.7",
+     "**No live data in test environments.** Given the preview and test environments, when their data is checked, then it is synthetic or the agreed customer test set; live keys and live tenants are absent. OWASP: A05.",
+     "A05"
+    ],
+    [
+     "{blue}AC-SEC-API-09-17",
+     "{blue}suggestion; FR-045.2",
+     "{blue}**Test results are kept.** Given an acceptance run, when it ends, then the report is stored with date, release, environment and who ran it. OWASP: A09.",
+     "{blue}A09"
+    ],
+    [
+     "AC-SEC-API-09-18",
+     "FR-045.2; AC-SEC-PLT-01",
+     "**Route inventory proves guards.** Given the security test, when the list of routes is compared with the written public list, then every route other than the public list has a guard and a refusal test. OWASP: A01.",
+     "A01"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Security prompts with no criterion (written reason)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Prompt (skill table)",
+    "None, because"
+   ],
+   "rows": [
+    [
+     "Form or free text",
+     "No screen or form here; input rules are in AC-SEC-PLT-12, 13 (EPIC-SEC-01)."
+    ],
+    [
+     "File upload or download",
+     "Covered by the size, type and downscale rules in AC-API-09-13, 14 and AC-SEC-PLT-15."
+    ],
+    [
+     "Money, status or approval change",
+     "None, because this epic changes no business status."
+    ],
+    [
+     "Personal data",
+     "Memory-only photos, hashed keys and encryption are proved here (AC-API-09-11, 12) and built in EPIC-API-07."
+    ],
+    [
+     "Call to or from another system",
+     "Only the test tools call the service; the service calls no outside system for these rules."
+    ],
+    [
+     "Libraries and configuration",
+     "Covered by AC-SEC-API-09-13 (scans) and EPIC-SEC-01 (AC-SEC-PLT-31..35)."
+    ]
+   ],
+   "widths": [
+    30,
+    70
+   ]
+  },
+  {
+   "t": "p",
+   "text": "{blue}The security criteria are built ahead of the decision on formal security testing (G-2, Q-018); they are marked CR-baseline in section 13 and Appendix B so that a later invoice can list exactly what was built. No criterion claims compliance, certification or an independent test."
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR",
+    "Target or rule",
+    "Source",
+    "Flag"
+   ],
+   "rows": [
+    [
+     "Volume",
+     "300,000 a month, about 10,000 a day; unit open.",
+     "FR-042.1; OI-001; Q-001",
+     "Requires Customer Input"
+    ],
+    [
+     "Peak",
+     "10 to 15 checks a second.",
+     "FR-042.1; Q-006",
+     ""
+    ],
+    [
+     "Throughput",
+     "15 to 25 per 8-core server; 40 to 60 per T4 GPU server (targets).",
+     "FR-042.2; OI-005",
+     ""
+    ],
+    [
+     "Latency",
+     "p95 under 250 ms, no server errors in the load test.",
+     "HLD 15; FR-043 (EPIC-TEN-10)",
+     ""
+    ],
+    [
+     "Availability",
+     "99.5% a month for the device API (cloud).",
+     "HLD 15 [S] suggestion; Q-017",
+     "{blue}Requires Customer Input"
+    ],
+    [
+     "RPO and RTO",
+     "15 minutes and 4 hours.",
+     "HLD 15 [S] suggestion",
+     "{blue}Requires Customer Input"
+    ],
+    [
+     "Scalability",
+     "No per-user session state; scale-out; vector index.",
+     "FR-042.2, FR-042.3; HLD 15.1",
+     ""
+    ],
+    [
+     "Request limits",
+     "12 MB image, 1280 px downscale, 50 MB compressed body, 429 over the key's rate (default 600 a minute).",
+     "FR-044.3; Annex D.1",
+     ""
+    ],
+    [
+     "Load test",
+     "15 checks a second for 30 minutes and a 50 a second spike.",
+     "FR-045.2 (HLD 15.3 says a 6 times spike; Appendix B)",
+     ""
+    ],
+    [
+     "Access control (security)",
+     "Tenant from the verified key; role and scope checks on routes (AC-SEC-PLT-01..03).",
+     "FR-044.1; secure coding baseline v0.1 (SC-A01)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Authentication and session (security)",
+     "Administrator second factor; lock-out (AC-SEC-PLT-36..42).",
+     "FR-044.4; secure coding baseline v0.1 (SC-A07)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Input validation (security)",
+     "Size, type and range limits on every request (AC-SEC-PLT-12, 15, 21).",
+     "FR-044.3; secure coding baseline v0.1 (SC-A03, SC-A04-03)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Protection of sensitive data (security)",
+     "TLS, AES-256, hashed keys, memory-only photos (AC-SEC-PLT-05..09).",
+     "FR-044.2; Annex G; secure coding baseline v0.1 (SC-A02)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Audit logging (security)",
+     "Refusals and administrator actions logged; alerts (AC-SEC-PLT-47, 49).",
+     "Secure coding baseline v0.1 (SC-A09)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Secure configuration and dependency checks (security)",
+     "Container scan, dependency audit, bill of materials; the baseline is the security test of FR-045.2. An independent penetration test is not included (Q-018).",
+     "FR-044.5; secure coding baseline v0.1 sections 2 and 5",
+     "{blue}CR-baseline"
+    ]
+   ],
+   "widths": [
+    22,
+    38,
+    28,
+    12
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "ABC knows in numbers what the service must carry and how it will be proved before go-live.",
+    "A stolen or revoked key, a flood of requests or a huge upload cannot harm other tenants or bring the service down.",
+    "Acceptance is one agreed list: functional, recognition and spoof, load and security, with stored reports.",
+    "Targets that are only proof-of-concept figures are marked as targets until measured on ABC's pictures."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "EPIC",
+    "Name",
+    "Dependency"
+   ],
+   "rows": [
+    [
+     "EPIC-LGN-01",
+     "Administrator sign-in and recovery",
+     "Builds the administrator sign-in with a second factor (FR-044.4); checked here."
+    ],
+    [
+     "EPIC-PLT-01",
+     "Tenant onboarding and lifecycle",
+     "Tenant suspension and allowance refusals appear in the tests."
+    ],
+    [
+     "EPIC-PLT-02",
+     "Tenant limits and features",
+     "Allowance and request limits per tenant are set there."
+    ],
+    [
+     "EPIC-PLT-03",
+     "Platform overview and usage",
+     "None direct."
+    ],
+    [
+     "EPIC-PLT-04",
+     "Platform administrators",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-01",
+     "Tenant dashboard",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-02",
+     "Employee list",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-03",
+     "Employee photo upload",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-04",
+     "Sites and groups",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-05",
+     "API keys",
+     "Key creation, scope and revoke; tested here."
+    ],
+    [
+     "EPIC-TEN-06",
+     "Match strictness and policy",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-07",
+     "Audit log",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-08",
+     "Tenant usage",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-09",
+     "Tenant users and roles",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-10",
+     "Accuracy and speed dashboard",
+     "Owns FR-043 (accuracy and speed) and shows the evaluation results of the runs created here."
+    ],
+    [
+     "EPIC-API-01",
+     "Enrolment API",
+     "Enrolment calls are part of the functional and load tests."
+    ],
+    [
+     "EPIC-API-02",
+     "Recognition API (verify, identify, decision)",
+     "Recognition calls are part of the throughput and latency tests."
+    ],
+    [
+     "EPIC-API-03",
+     "Live-person check",
+     "Live-person calls are part of the spoof evaluation and load test."
+    ],
+    [
+     "EPIC-API-04",
+     "Presence gate",
+     "Presence-gate figures appear in the load report."
+    ],
+    [
+     "EPIC-API-05",
+     "REST contract and terminal link",
+     "Rate-limit, error codes and envelope that the tests check."
+    ],
+    [
+     "EPIC-API-06",
+     "Operations and reports",
+     "Health and metrics calls provide the figures of the tests."
+    ],
+    [
+     "EPIC-API-07",
+     "Privacy and data protection",
+     "Memory-only, encryption and key storage proved here too."
+    ],
+    [
+     "EPIC-API-08",
+     "Deployment and tenancy",
+     "Provides the environments, scaling and on-premise package under test."
+    ],
+    [
+     "EPIC-SEC-01",
+     "Security baseline (platform epic)",
+     "INTERNAL-CONFIRMED. Shared controls the security tests check: access guards, tenant filter, rate and size limits, scans (AC-SEC-PLT-01..53)."
+    ]
+   ],
+   "widths": [
+    14,
+    30,
+    56
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Accuracy, speed and live-person targets and the dashboard that shows them (FR-043): EPIC-TEN-10.",
+    "Building the shared security controls: EPIC-SEC-01.",
+    "Building administrator sign-in and the second factor: EPIC-LGN-01.",
+    "An independent penetration test and any certification: not included; Q-018 (priced separately if wanted).",
+    "Legal advice on the Digital Personal Data Protection Act, 2023 or GDPR (FR-030, Q-015).",
+    "Phase 2 end-user web applications (FR-035 to FR-038)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Risk",
+    "Effect",
+    "Suggested handling"
+   ],
+   "rows": [
+    [
+     "{blue}The 300,000 may be photos or checks (OI-001, Q-001).",
+     "{blue}Sizing and the meter may be off by three times.",
+     "{blue}Sizing holds for both readings (HLD 7.11); ask Q-001."
+    ],
+    [
+     "Speed and accuracy figures come from the proof of concept (OI-005).",
+     "Targets may not hold on ABC's pictures.",
+     "Validate early on ABC's pictures (HLD 15.3); swap a model behind the port if needed."
+    ],
+    [
+     "{blue}ABC's labelled pictures may arrive late or be too few (CQ-07).",
+     "{blue}The recognition and spoof evaluation cannot be run for acceptance.",
+     "{blue}Agree the supply and the minimum counts before the test date."
+    ],
+    [
+     "{blue}A 50 a second spike exceeds the capacity of one server.",
+     "{blue}The spike test may fail on a single instance.",
+     "{blue}Define the spike per instance count (Appendix B)."
+    ],
+    [
+     "{blue}Security testing is read by ABC as an independent penetration test.",
+     "{blue}Scope dispute.",
+     "{blue}State in the report that it is Deepmindz's own test; ask Q-018."
+    ]
+   ],
+   "widths": [
+    34,
+    30,
+    36
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix A - Traceability (RTM)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Source",
+    "IA workflow",
+    "Screen",
+    "EPIC",
+    "HLD ref",
+    "Acceptance criteria",
+    "OWASP",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "FR-042.1",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Chat 4 Dec: 300,000, assume 3 photos",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 7.11, 15; Annex F.2",
+     "AC-API-09-01, AC-API-09-02, AC-SEC-API-09-02",
+     "A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-042.2",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.1, §2.3",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 7.11, 15.1; Annex F.3",
+     "AC-API-09-03, AC-API-09-04, AC-API-09-05, AC-API-09-06",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-042.3",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.1",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 12, 14, 15.1; Project Structure rule B16",
+     "AC-API-09-07, AC-API-09-08, AC-SEC-API-09-01, AC-SEC-API-09-03",
+     "A01, A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-044.1",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 A, C",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 11, 14; Annex G.3 (T3, T4)",
+     "AC-API-09-09, AC-API-09-10, AC-SEC-API-09-04, AC-SEC-API-09-05, AC-SEC-API-09-06, AC-SEC-API-09-07, AC-SEC-API-09-12, AC-SEC-API-09-14",
+     "A01, A02, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-044.2",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 B",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 11; Annex G.4",
+     "AC-API-09-11, AC-API-09-12, AC-SEC-API-09-14",
+     "A02, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-044.3",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 C (API4)",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 11 (resource abuse); Annex D.1",
+     "AC-API-09-13, AC-API-09-14, AC-API-09-15, AC-SEC-API-09-10, AC-SEC-API-09-11",
+     "A04, A05",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-044.4",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Chat 4 Dec: admin login",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 11 (MFA)",
+     "AC-API-09-16, AC-SEC-API-09-08",
+     "A07",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-044.5",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §6 item 4",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 11, 15.3; Annex G.9",
+     "AC-API-09-17, AC-SEC-API-09-04, AC-SEC-API-09-13",
+     "A01, A06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-045.1",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §5.2",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 7.7",
+     "AC-API-09-18, AC-SEC-API-09-16",
+     "A05",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-045.2",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §6",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 15.3; Annex E",
+     "AC-API-09-19, AC-API-09-20, AC-API-09-21, AC-API-09-22, AC-API-09-23, AC-SEC-API-09-15, AC-SEC-API-09-17, AC-SEC-API-09-18",
+     "A01, A02, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-045.3",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Chat 4 Dec: retain NFR here and in HLD",
+     "-",
+     "None (API)",
+     "EPIC-API-09",
+     "HLD 15; Annex G.5",
+     "AC-API-09-24, AC-API-09-25",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix B - Open Points"
+  },
+  {
+   "t": "p",
+   "text": "Every gap or conflict found between the FRD, the workflows, the HLD and its annexes and the secure coding baseline. The right-hand column is a suggested decision only; the owner decides."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "No.",
+    "Kind",
+    "Finding",
+    "Suggested decision"
+   ],
+   "rows": [
+    [
+     "B-01",
+     "Query",
+     "Whether the 300,000 counts checks or photos is open (OI-001, Q-001). It changes the meter and the load.",
+     "Wait for Q-001; keep the sizing for both readings."
+    ],
+    [
+     "B-02",
+     "Conflict",
+     "Load test: FR-045.2 says 15 checks a second for 30 minutes and a 50 a second spike. HLD 15.3 and Annex E say a ramp to 15, a 30-minute peak and a spike of 6 times (about 90). One 8-core server sustains 15 to 25 (FR-042.2).",
+     "Choose one spike value and say on how many instances; give a pass rule (for example no lost checks, 429 or 503 only above capacity)."
+    ],
+    [
+     "B-03",
+     "Conflict",
+     "FR-045.1 environments (local proof of concept, staging, production cloud, on-premise) differ from HLD 7.7 (Developer, Preview on Railway, Test/UAT at 50% of production, Production).",
+     "Use one list in the FRD and the HLD; map staging to Test/UAT."
+    ],
+    [
+     "B-04",
+     "Conflict",
+     "FR-044.2 and FR-029.2 say TLS 1.3. Annex D.1, HLD 11, Annex G.4 and the baseline (SC-A02-01) say TLS 1.2 or higher.",
+     "Decide the minimum version (same point as EPIC-API-07)."
+    ],
+    [
+     "B-05",
+     "Gap",
+     "FR-044.3 gives 12 MB image, 1280 px downscale, 50 MB compressed body and HTTP 413. Annex D.2 does not list 413 and Annex D.1 mentions only the 50 MB gzip limit and a longest-side cap; HLD 12.3 says 'capped'. It is not said whether 12 MB is per image or per request.",
+     "Add 413 and the three values to Annex D and to the settings (EPIC-API-08); state per image or per request."
+    ],
+    [
+     "B-06",
+     "Conflict",
+     "FR-044.1 says revocation takes effect at once. HLD 11 says refused within the cache time (60 s), immediate on revoke by cache delete; the baseline says refused within 60 seconds and at once on revoke.",
+     "Accept 'at once by cache delete, never later than 60 seconds' as the test rule."
+    ],
+    [
+     "B-07",
+     "Gap",
+     "FR-044.5 names an OWASP API Top 10 checklist. The secure coding baseline uses the OWASP Top 10 2021 list (A01 to A10) and 59 catalogue controls; no API Top 10 mapping exists.",
+     "Map the API checklist to the baseline controls; keep the wording 'secure coding baseline', no compliance claim."
+    ],
+    [
+     "B-08",
+     "Conflict",
+     "FR-045.2 asks for 'a security test'; Proposal section 6 item 4 names a penetration test of key and tenant boundaries. The 5 Dec decision is that an independent penetration test is not included (baseline gaps G-2 and G-4, HLD Q-SEC-01 against Q-018).",
+     "Correct the proposal wording or record Q-018's answer; the criteria here are marked CR-baseline."
+    ],
+    [
+     "B-09",
+     "Gap",
+     "FR-045.3 names GDPR with the DPDP Act; HLD and Annex G cover only the DPDP Act.",
+     "Ask ABC in Q-015 whether GDPR applies."
+    ],
+    [
+     "B-10",
+     "Query",
+     "Who supplies the labelled test pictures and how often accuracy is re-measured (CQ-07); minimum counts are in HLD 15.3 (200 people, 300 attacks per type, 500 live trials).",
+     "Ask ABC; agree the counts before the test date."
+    ],
+    [
+     "B-11",
+     "Gap",
+     "Availability 99.5%, RPO 15 minutes, RTO 4 hours are Deepmindz suggestions in the HLD, not FRD requirements (Q-017 open). Accessibility WCAG 2.1 AA is also an HLD suggestion.",
+     "Wait for Q-017; decide whether to add them as FRD rows."
+    ],
+    [
+     "B-12",
+     "Gap",
+     "FR-042.2 gives throughput as targets (OI-005). There is no pass or fail rule for acceptance.",
+     "Suggest: acceptance when the measured figure meets the lower end (15 a second on 8-core), reported with conditions."
+    ],
+    [
+     "B-13",
+     "Gap",
+     "Rate limit default 600 a minute per key is in Annex D.1 but FR-044.3 gives no number; the load tool is not named (HLD 15.3 gives methods only).",
+     "Confirm 600; name the load tool in the LLD."
+    ],
+    [
+     "B-14",
+     "Conflict",
+     "FR-044.4 duplicates FR-005 and FR-006 (EPIC-LGN-01). HLD 11 says 'backup codes for recovery' but decision L-D4 says no recovery codes in Phase 1 (baseline G-3).",
+     "Keep the build in EPIC-LGN-01; correct the HLD sentence."
+    ],
+    [
+     "B-15",
+     "Gap",
+     "Acceptance on the on-premise delivery is not described: hardware, who runs the tests, and which figures apply.",
+     "Add an on-premise acceptance run on the reference server."
+    ]
+   ],
+   "widths": [
+    7,
+    12,
+    49,
+    32
+   ]
+  }
+ ]
+}

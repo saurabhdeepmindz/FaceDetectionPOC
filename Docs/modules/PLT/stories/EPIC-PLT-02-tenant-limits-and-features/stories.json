@@ -1,0 +1,1374 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-PLT-02-tenant-limits-and-features",
+    "title": "User Stories · EPIC-PLT-02 Tenant limits and features",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 · Tenant limits and features · Draft v0.1 · 5 Dec 2026 · HTML first",
+    "colour_note": "Text in blue is a suggestion made by Deepmindz that ABC must confirm; black text is stated in the FRD, the HLD, a workflow or a decision already agreed.",
+    "epic_id": "EPIC-PLT-02",
+    "module": "M001 Platform and Tenant Management (PLT)"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance per screen (allowance.json, 5 Dec 2026)",
+    "screens": 1,
+    "fe_hours_per_screen": 9.1,
+    "be_hours_per_screen": 28.6,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance as supplied (allowance.json)",
+        "9.1",
+        "28.6",
+        "37.7 h"
+      ]
+    ],
+    "observation": "The allowance (1 screen x (9.1 h front end + 28.6 h back end) = 37.7 h) looks small for this epic: 12 stories, 3 contracts and 25 criteria, 10 of them security criteria, and most of the work is on the server (the device-API limit and 429 reply with headers, the allowance rule, the switch check and the daily 80% job), not on the one screen. At 37.7 h an average story gets about 3 hours, which is thin for the two High stories (US-PLT02-003 and US-PLT02-005). Some of the enforcement is shared with EPIC-API-05 and EPIC-SEC-01, which lowers the figure a little. Please review the allowance against the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Console paths follow Annex D.4 (GET /tenants/{id}; limits and features); the picker path and the combined save path are Suggested because the screen has one Save and Annex D has two calls (Appendix B point 9). The device-side reply (429 and headers) is owned by EPIC-API-05. A reference TBD-PLT02-nn means Appendix B point nn of the epic.",
+  "screens": {
+    "PLT-06-main": {
+      "name": "Limits and optional capabilities of one tenant, with the tenant picker",
+      "image": "images/PLT-06-tenant-limits-and-features_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-06-tenant-limits-and-features.html#main"
+    },
+    "PLT-06-unsaved-changes": {
+      "name": "You have unsaved changes",
+      "image": "images/PLT-06-tenant-limits-and-features_unsaved-changes.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-06-tenant-limits-and-features.html#unsaved-changes"
+    },
+    "PLT-06-saved": {
+      "name": "Saved, applied at once",
+      "image": "images/PLT-06-tenant-limits-and-features_saved.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-06-tenant-limits-and-features.html#saved"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-PLT02-01",
+      "method": "GET",
+      "path": "/admin/v1/tenants/{tenant_id}",
+      "purpose": "Read one tenant's limits and optional capabilities",
+      "owner": "US-PLT02-001",
+      "request": [
+        [
+          "tenant_id",
+          "path, tenant identifier",
+          "yes",
+          "Valid identifier format only"
+        ]
+      ],
+      "response": "200 standard body with tenant name and code, status, `requests_per_minute`, `monthly_allowance`, the on or off state of each optional capability and a `version` value (suggested) for the save call; no other tenant's figures",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A tenant role calls this platform route"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such tenant, or an Offboarded tenant"
+        ]
+      ],
+      "notes": "Path and verb from Annex D.4 (GET /tenants/{id}). Reply fields are suggested."
+    },
+    {
+      "id": "C-PLT02-02",
+      "method": "GET",
+      "path": "/admin/v1/tenants/picker (path suggested)",
+      "purpose": "List the tenants that can be chosen on the limits screen",
+      "owner": "US-PLT02-002",
+      "request": [
+        [
+          "(none)",
+          "-",
+          "-",
+          "Platform session only"
+        ]
+      ],
+      "response": "200 standard body with tenant code (TEN-nnn), name and status for every Active and Suspended tenant; Offboarded tenants are not listed",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A tenant role calls this platform route"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Annex D lists no picker call; the list route of EPIC-PLT-01 (C-PLT01-01) returns all statuses, so a short call is suggested."
+    },
+    {
+      "id": "C-PLT02-03",
+      "method": "PUT",
+      "path": "/admin/v1/tenants/{tenant_id}/limits-and-features (path suggested)",
+      "purpose": "Save the request limit, the monthly allowance and the switches in one step",
+      "owner": "US-PLT02-003",
+      "request": [
+        [
+          "tenant_id",
+          "path, tenant identifier",
+          "yes",
+          "Valid identifier format only; an Offboarded tenant is refused"
+        ],
+        [
+          "requests_per_minute",
+          "integer, whole and positive",
+          "yes",
+          "Per API key; allowed range not stated (Appendix B point 2); default 600 in Annex D.1"
+        ],
+        [
+          "monthly_allowance",
+          "integer, whole and positive",
+          "yes",
+          "Checks per month; a check of several photos counts once (decision P-D6, ABC to confirm)"
+        ],
+        [
+          "features",
+          "object of true or false",
+          "yes",
+          "Only switches that exist (infrared check, standalone live-person check); the list is open (Appendix B point 6)"
+        ],
+        [
+          "{blue}version",
+          "string, from C-PLT02-01",
+          "yes",
+          "If another administrator saved since, the call is refused so nothing is silently overwritten"
+        ]
+      ],
+      "response": "200 standard body with the saved values, the new `version` and `applied_from` (the next request); both parts are saved or neither",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "Caller is not a Platform Super Administrator (View-only Support, tenant roles, no session); an audit entry is written"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such tenant, or an Offboarded tenant"
+        ],
+        [
+          "400 VALIDATION_FAILED (code name suggested)",
+          "A number that is empty, zero, negative, a decimal, a text or out of range, or a switch that does not exist; names the field; nothing saved"
+        ],
+        [
+          "409 STALE_VERSION (suggested)",
+          "Another administrator saved first; the page asks the person to reload"
+        ],
+        [
+          "500 standard failure body",
+          "A failure while saving: neither limits nor switches changed"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Annex D.4 has two calls (PUT /tenants/{id}/limits and /features); the screen has one Save, so one combined call in one unit of work is suggested (Appendix B point 9). The two Annex D calls can stay as thin wrappers."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-PLT02-001",
+      "name": "Platform user reads the limits and capabilities of a tenant",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-003.1",
+        "FR-003.3"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 4 (open limits of one tenant)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT02-01"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want to read one tenant's limits and optional capabilities, so that I see the current values before any change.",
+      "actor": "Platform Super Administrator (change); Platform View-only Support (read only)",
+      "trigger": "A platform user opens the limits of a tenant.",
+      "flow": [
+        "The server checks a platform session.",
+        "It checks the identifier format and that the tenant exists and is not Offboarded.",
+        "It returns the request limit, the monthly allowance, the state of each optional capability and a version value."
+      ],
+      "alt": [
+        "Unknown or Offboarded tenant: not found.",
+        "A tenant role calls the route: refused.",
+        "A suspended tenant: readable; whether it can be changed is open (Appendix B point 10, TBD-PLT02-10)."
+      ],
+      "states": "Read only; no state change.",
+      "fields": [],
+      "entities": [
+        "tenant_limits: read",
+        "tenant_features: read"
+      ],
+      "rules": [
+        "The route takes the tenant identifier in the path; it must have the valid identifier format and name an Active or Suspended tenant.",
+        "View-only Support may read (decision P-D7).",
+        "The answer holds only this tenant's figures."
+      ],
+      "vals": [],
+      "integ": [
+        "Role guard `platform_role_dependency` [INTERNAL-CONFIRMED] - reuse of EPIC-PLT-01 and `libs/access`; behaviour tests only"
+      ],
+      "algo": [
+        "Check the session and the platform role.",
+        "Check the identifier format; load the tenant; refuse an unknown or Offboarded tenant.",
+        "Read limits and switches and the version.",
+        "Answer with the presenter's shape."
+      ],
+      "errors": [
+        [
+          "NotFound",
+          "Unknown or Offboarded tenant",
+          "404"
+        ],
+        [
+          "Forbidden",
+          "Tenant role",
+          "403"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT02-001-01",
+          "AC-PLT-06-02",
+          "Given a tenant is chosen, when the read call is made, then it returns the current request limit per minute (per API key), the monthly allowance, and the optional capabilities with their on or off state."
+        ],
+        [
+          "AC-US-PLT02-001-02",
+          "AC-PLT-06-14",
+          "Given a View-only Support user, when they call the read route, then they receive the limits and features; the change route stays closed to them (US-PLT02-003)."
+        ]
+      ],
+      "cls": "limits_router.py (read), limits_service.py, tenant_limits and tenant_features repositories (backend/apps/admin_api/routers/tenants; backend/libs/tenants)",
+      "tbd": [
+        "TBD-PLT02-10"
+      ],
+      "sec_none": "read only; the role check is the shared guard and the restricted change is covered by US-PLT02-003"
+    },
+    {
+      "id": "US-PLT02-002",
+      "name": "Platform user gets the list of tenants for the picker",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-003.1"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 4 (choose a tenant)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT02-02"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want a short list of Active and Suspended tenants, so that I can choose the tenant when I open the screen from the menu.",
+      "actor": "Platform Super Administrator (change); Platform View-only Support (read only)",
+      "trigger": "A platform user opens Tenant Limits and Features from the menu.",
+      "flow": [
+        "The server checks a platform session.",
+        "It returns code, name and status of every Active and Suspended tenant.",
+        "Offboarded tenants are left out; a Suspended one is marked."
+      ],
+      "alt": [
+        "No tenant exists: an empty list; the page shows an empty picker.",
+        "A tenant role calls the route: refused."
+      ],
+      "states": "Read only.",
+      "fields": [],
+      "entities": [
+        "tenants: read"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "Only code, name and status are returned."
+      ],
+      "vals": [],
+      "integ": [
+        "Role guard (EPIC-PLT-01 `libs/access`) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check the session and the platform role.",
+        "Read tenants with status Active or Suspended.",
+        "Return code, name, status in code order."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-002-01",
+          "AC-PLT-06-01",
+          "Given the menu item, when it is chosen, then the picker list is available first and the form stays empty until a tenant is chosen (decision P-D2)."
+        ],
+        [
+          "AC-US-PLT02-002-02",
+          "AC-PLT-06-15",
+          "Given the picker, when it is opened, then Active and Suspended tenants are listed (a suspended one marked) and Offboarded tenants are not."
+        ]
+      ],
+      "cls": "limits_router.py (picker), tenant presenter (backend/apps/admin_api/routers/tenants, presenters/tenants)",
+      "sec_none": "read only; role check is the shared guard and no restricted action of its own"
+    },
+    {
+      "id": "US-PLT02-003",
+      "name": "Platform administrator saves limits and switches together",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-003.1",
+        "FR-003.3"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 4 (change a tenant's limits)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT02-03"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want one save that checks and stores the request limit, the allowance and the switches together, so that a tenant never ends up with half of a change.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator presses Save and apply.",
+      "flow": [
+        "The server checks the caller is a Platform Super Administrator.",
+        "It checks the identifier, that the tenant is not Offboarded, and the version value.",
+        "It checks every number and switch for type and range.",
+        "It saves limits and switches in one unit of work; if one part fails, neither is changed.",
+        "It answers with the saved values and the new version."
+      ],
+      "alt": [
+        "View-only Support, tenant administrator, tenant viewer or no session: refused and an audit entry written; a tenant administrator cannot change the limits of their own tenant.",
+        "A number that is empty, zero, negative, decimal, text or very large, or a switch that does not exist: refused naming the field.",
+        "Two administrators edit at once: the second save is refused with a message to reload (suggested).",
+        "A suspended tenant: allowed (suggested); an Offboarded tenant: refused (Appendix B point 10, TBD-PLT02-10).",
+        "A lower allowance than already used this month: allowed; the tenant is then over the limit at once (Appendix B point 11)."
+      ],
+      "states": "Tenant limits: version n, then version n plus 1 (one save).",
+      "fields": [],
+      "entities": [
+        "tenant_limits: write",
+        "tenant_features: write",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "The route takes the tenant identifier in the path; it must have the valid identifier format and name an Active or Suspended tenant.",
+        "Several rows are written (limits and switches): a forced-failure rollback test is an acceptance criterion.",
+        "Allowed range and defaults: Annex D.1 gives 600 per minute per key; the demo shows 60; the planning load is 15 to 25 checks a second per server (Appendix B point 2, TBD-PLT02-02).",
+        "The tenant limit is the ceiling; a key may be set lower (Appendix B point 8, TBD-PLT02-08).",
+        "Can a call arrive after the user ended the session? Refused without a session."
+      ],
+      "vals": [
+        [
+          "requests_per_minute",
+          "whole positive number within the allowed range",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "monthly_allowance",
+          "whole positive number",
+          "400 VALIDATION_FAILED"
+        ],
+        [
+          "features",
+          "only known switches, true or false",
+          "400 VALIDATION_FAILED"
+        ]
+      ],
+      "integ": [
+        "Shared controls: role guard, input checks, audit writer (EPIC-SEC-01) [INTERNAL-CONFIRMED] - behaviour tests only",
+        "Tenant list and Limits row action (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check the session and role; refuse with an audit entry if not a Super Administrator.",
+        "Check the identifier format and load the tenant; refuse unknown or Offboarded.",
+        "Validate every field; refuse naming the field.",
+        "Compare the version value with the stored one; refuse as stale if different.",
+        "Open one unit of work: write limits, write switches, raise the version, write the audit entry; commit, or roll back on any failure.",
+        "Answer with the saved values."
+      ],
+      "errors": [
+        [
+          "Forbidden",
+          "Not a Super Administrator",
+          "403 and an audit entry"
+        ],
+        [
+          "StaleVersion",
+          "Saved by someone else",
+          "409 reload message"
+        ],
+        [
+          "NotFound",
+          "Unknown or Offboarded tenant",
+          "404"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT02-003-01",
+          "AC-PLT-06-04",
+          "Given valid values, when the save call is sent, then the limits and switches are saved together, and the answer says they apply from the next request."
+        ],
+        [
+          "{blue}AC-US-PLT02-003-02",
+          "AC-PLT-06-05",
+          "{blue}Given a request limit or allowance that is empty, zero, negative, not a whole number or outside the allowed range, when the save call is sent, then the field is named, nothing is saved and the old limits stay in force. The allowed range is not stated."
+        ],
+        [
+          "AC-US-PLT02-003-03",
+          "AC-SEC-PLT-06-01",
+          "Given a user who is not a Platform Super Administrator (View-only Support, tenant administrator, tenant viewer, or no session), when they call the limits or features update directly on the API, then the server refuses with the standard error and writes an audit entry; a tenant administrator cannot change the limits of their own tenant."
+        ],
+        [
+          "AC-US-PLT02-003-04",
+          "AC-SEC-PLT-06-02",
+          "Given a limit, allowance or switch with a wrong type or range (text, decimal, negative, zero, very large, a switch that does not exist), when it is sent, then the server refuses it with the standard error naming the field and nothing is saved."
+        ],
+        [
+          "AC-US-PLT02-003-05",
+          "AC-SEC-PLT-06-03",
+          "Given a tenant identifier in the address that does not exist or belongs to an Offboarded tenant, when a change is sent, then the standard not-found or refusal error is returned and nothing changes."
+        ],
+        [
+          "{blue}AC-US-PLT02-003-06",
+          "AC-SEC-PLT-06-07",
+          "{blue}Given two administrators who opened the same tenant, when the second saves after the first, then the second save is refused with a message to reload instead of silently overwriting."
+        ],
+        [
+          "AC-US-PLT02-003-07",
+          "AC-SEC-PLT-06-08",
+          "Given a failure while saving limits and switches together, when it happens, then neither is changed and the administrator gets the standard error."
+        ]
+      ],
+      "cls": "limits_router.py, limits_schema.py, platform_role_dependency.py, limits_service.py (backend/apps/admin_api; backend/libs/tenants/services)",
+      "tbd": [
+        "TBD-PLT02-02",
+        "TBD-PLT02-08",
+        "TBD-PLT02-10"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-01": [
+          "A01",
+          "A09"
+        ],
+        "AC-SEC-PLT-06-02": [
+          "A03"
+        ],
+        "AC-SEC-PLT-06-03": [
+          "A01",
+          "A04"
+        ],
+        "AC-SEC-PLT-06-07": [
+          "A04"
+        ],
+        "AC-SEC-PLT-06-08": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT02-004",
+      "name": "A saved change applies from the next request and is recorded",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-003.1"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 5 (change applied)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want a saved limit or switch to be in force from the next request and written to the audit log, so that 'applied at once' is true and every change has a name.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A limits and features change is saved.",
+      "flow": [
+        "On commit the limits service makes the new values visible to the rate limiter and the feature check from the next request.",
+        "It writes who, what, when, the tenant, the old and new values and the result.",
+        "The entry cannot be changed unseen."
+      ],
+      "alt": [
+        "Counters already running in the current minute: the new limit applies from the next request; counters restart at the next minute (Appendix B point 15, TBD-PLT02-15).",
+        "A change made while a check that uses a switch is in progress: that check finishes under the old value (Appendix B)."
+      ],
+      "states": "Limits: old value, then new value (in force from the next request).",
+      "fields": [],
+      "entities": [
+        "tenant_limits, tenant_features: read by the limiter and the feature check",
+        "admin_audit_log: append-only write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; internal service.",
+        "The time limit of 'applied at once' is not stated (Appendix B point 15).",
+        "A change of limits or permissions is applied on the next request and is in the audit log (baseline AC-SEC-PLT-04)."
+      ],
+      "vals": [],
+      "integ": [
+        "Rate limiter and feature check readers (EPIC-API-05, EPIC-API-03) [INTERNAL-TBD-Future TBD-PLT02-15] - assumed interface: both read the saved values on every request or on a cache cleared at save; resolves when those epics' LLDs name it",
+        "Audit writer (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "After the commit clear or refresh the cached limits and switches of the tenant.",
+        "Write the audit entry with old and new values.",
+        "Test that the first request after the save sees the new value."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-004-01",
+          "AC-SEC-PLT-06-06",
+          "Given a role or permission change or a limit change, when the next request arrives, then the new value is in force, and an entry with who, what, when, the tenant, the old and new values and the result is written; the entry cannot be changed unseen."
+        ]
+      ],
+      "cls": "limits_service.py, audit_service.py (reuse), cache invalidation (backend/libs/tenants/services; libs/cache)",
+      "tbd": [
+        "TBD-PLT02-15"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-06": [
+          "A09",
+          "A01"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal story used by US-PLT02-003; no screen calls it."
+    },
+    {
+      "id": "US-PLT02-005",
+      "name": "Calls over the tenant's limit are refused with 429 and the quota headers",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-003.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 (effect on the device API)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As an Integrator developer, I want a call over my limit to be refused with a clear reply and headers that show the limit and what is left, so that I can slow down and one busy customer cannot slow the others.",
+      "actor": "Integrator developer; Terminal operator",
+      "trigger": "A key makes more calls in a minute than the tenant's limit.",
+      "flow": [
+        "The rate limiter reads the tenant's limit and counts calls per key per minute.",
+        "Every reply carries the limit and the remaining quota.",
+        "The (N plus 1)th call is refused with HTTP 429 and RATE_LIMIT_EXCEEDED, and a retry hint.",
+        "Another tenant's calls are not counted or slowed.",
+        "If the counter store fails, the call is refused with the standard error, never allowed without a limit."
+      ],
+      "alt": [
+        "Reply code conflict: FR-003.2 says RATE_LIMIT_EXCEEDED, Annex D.5 lists RATE_LIMITED (Appendix B point 1, TBD-PLT02-01).",
+        "The tenant limit and a key's own limit disagree: the tenant limit is the ceiling (assumed; Appendix B point 8).",
+        "A call at the moment of the change uses the old or new value, never both."
+      ],
+      "states": "Key window: counting, then refused until the next minute.",
+      "fields": [],
+      "entities": [
+        "Counter store (cache): requests per key per minute",
+        "tenant_limits: read"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; applies to every /v1 call by key; the tenant comes from the key, never from the body.",
+        "Default 600 per minute per key (Annex D.1); the planning load is 15 to 25 checks a second per server, so the default must be checked against it (Appendix B point 2).",
+        "The refusal carries only this key's figures, no other tenant's and no internal detail."
+      ],
+      "vals": [],
+      "integ": [
+        "Device API reply (EPIC-API-05) [INTERNAL-TBD-Future TBD-PLT02-01] - assumed interface: the rate limiter reads the tenant's limit from the limits service and returns X-RateLimit-Limit, X-RateLimit-Remaining and Retry-After (Annex D.1); resolves when EPIC-API-05 fixes the reply code",
+        "Rate limit service (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Find the key's tenant from the credential.",
+        "Read the tenant limit (and a key's lower limit if present).",
+        "Increment the counter of the key for the current minute; set the headers from it.",
+        "If over the limit answer 429 with RATE_LIMIT_EXCEEDED and the retry hint.",
+        "If the store or the lookup fails, refuse with the standard error."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-005-01",
+          "AC-PLT-06-06",
+          "Given a tenant with a limit of N requests per minute per API key, when a key makes the (N plus 1)th call in that minute, then the call is refused with HTTP 429 and the reply RATE_LIMIT_EXCEEDED."
+        ],
+        [
+          "AC-US-PLT02-005-02",
+          "AC-PLT-06-07",
+          "Given any reply of the device API for a key with a limit, when it is read, then it carries headers showing the limit and the remaining quota; on the refusal it also says when to retry."
+        ],
+        [
+          "AC-US-PLT02-005-03",
+          "AC-PLT-06-08",
+          "Given tenant A is over its limit, when tenant B makes calls, then B's calls are not slowed or refused because of A."
+        ],
+        [
+          "AC-US-PLT02-005-04",
+          "AC-SEC-PLT-06-04",
+          "Given a limit of N per minute per key, when a caller sends more than N calls in a minute with one key, then the extra calls are refused and the reply carries only the limit, the remaining quota and the retry hint, no other tenant's figures and no internal detail."
+        ],
+        [
+          "AC-US-PLT02-005-05",
+          "AC-SEC-PLT-06-09",
+          "Given an error inside the limit or permission check (for example the counter store is down), when a call arrives, then it is refused with the standard error, never allowed without a limit."
+        ]
+      ],
+      "cls": "rate_limit_service.py (reuse), limits_service.py (read side) (backend/libs/cache/services; backend/libs/tenants/services)",
+      "tbd": [
+        "TBD-PLT02-01",
+        "TBD-PLT02-02",
+        "TBD-PLT02-08"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-04": [
+          "A04",
+          "A05"
+        ],
+        "AC-SEC-PLT-06-09": [
+          "A04"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal enforcement story on the device API; the reply shapes are owned by EPIC-API-05."
+    },
+    {
+      "id": "US-PLT02-006",
+      "name": "A tenant that has used its whole monthly allowance is refused",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "size": "Medium",
+      "frd": [
+        "FR-003.2",
+        "FR-003.1"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 (effect on the device API)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want a check refused once the tenant has used its whole monthly allowance, so that the agreed amount is respected.",
+      "actor": "Platform Super Administrator; Integrator developer",
+      "trigger": "A check arrives for a tenant that has used 100% of its monthly allowance.",
+      "flow": [
+        "The service compares the monthly count with the allowance.",
+        "If the allowance is used up, the check is refused with the 429 reply of FR-003.2 (suggested).",
+        "The reply does not show other tenants' figures."
+      ],
+      "alt": [
+        "The FRD only warns at 80%; Annex D.5 lists ALLOWANCE_EXCEEDED; whether checks stop or only warn is open (Appendix B point 3, TBD-PLT02-03).",
+        "A check of several photos counts once (decision P-D6, Q-001 and Q-014 open).",
+        "Lowering the allowance below the used count refuses the next check at once."
+      ],
+      "states": "Allowance: counting, then used up for the month, then reset next month.",
+      "fields": [],
+      "entities": [
+        "usage_monthly: read",
+        "tenant_limits: read"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; applies to device calls by key.",
+        "{blue}The reply code is open (RATE_LIMIT_EXCEEDED or ALLOWANCE_EXCEEDED)."
+      ],
+      "vals": [],
+      "integ": [
+        "Usage counting (EPIC-PLT-03, EPIC-API-02) [INTERNAL-TBD-Future TBD-PLT02-03] - assumed interface: `usage_monthly` is read for the allowance; resolves when ABC answers Q-001 and Q-014"
+      ],
+      "algo": [
+        "Read the monthly count of the tenant and its allowance.",
+        "If count is at or above the allowance, refuse with the agreed reply.",
+        "Otherwise let the check go on."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "{blue}AC-US-PLT02-006-01",
+          "AC-PLT-06-09",
+          "{blue}Given a tenant that has used its whole monthly allowance, when another check arrives, then the check is refused with the 429 reply of FR-003.2. Whether checks stop at the allowance or only warn, and the reply code (Annex D lists ALLOWANCE_EXCEEDED), are open."
+        ]
+      ],
+      "cls": "usage_counter_service.py (reuse), limits_service.py (backend/libs/usage/services; backend/libs/tenants/services)",
+      "tbd": [
+        "TBD-PLT02-03",
+        "TBD-PLT02-04"
+      ],
+      "sec_none": "a business limit; the refusal text carries only the tenant's own figures and the shared failure body covers the rest",
+      "platform": true,
+      "join_note": "Held until ABC decides stop or warn only; built behind a setting."
+    },
+    {
+      "id": "US-PLT02-007",
+      "name": "A capability switched off for a tenant is refused on every route",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-003.3"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 (effect on the device API)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want a capability that is switched off for a tenant to be refused whatever the caller sends, so that a tenant gets only what it bought.",
+      "actor": "Platform Super Administrator; Integrator developer",
+      "trigger": "A caller asks for the infrared check or the standalone live-person check.",
+      "flow": [
+        "Before the capability runs, the feature check reads the tenant's switch.",
+        "If it is off, the call is refused with a clear reply that says the capability is not enabled.",
+        "A capability flag in the request body or another route does not change this.",
+        "Switching on or off applies from the next request."
+      ],
+      "alt": [
+        "A switch is turned off while a check that uses it is in progress: that check finishes.",
+        "Reply code is not defined in Annex D.5; FEATURE_NOT_ENABLED suggested (Appendix B point 7, TBD-PLT02-07).",
+        "The full list of switches is open (Appendix B point 6, TBD-PLT02-06)."
+      ],
+      "states": "Switch: off, then on, then off (per tenant).",
+      "fields": [],
+      "entities": [
+        "tenant_features: read"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the tenant comes from the key.",
+        "A tenant cannot switch a capability on for itself; the body flag is ignored.",
+        "Default on or off for each switch is open (Appendix B point 6)."
+      ],
+      "vals": [],
+      "integ": [
+        "Live-person check (EPIC-API-03) [INTERNAL-TBD-Future TBD-PLT02-06] - assumed interface: a feature flag per tenant read before the infrared or standalone live-person step; resolves when EPIC-API-03 names the flags"
+      ],
+      "algo": [
+        "Read the tenant's switches from the credential's tenant.",
+        "Before each optional step check the switch; refuse if off.",
+        "Ignore any capability flag sent by the caller.",
+        "Answer with a clear reply and a suggested code."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-007-01",
+          "AC-PLT-06-10",
+          "Given the optional capabilities (infrared check, standalone live-person check), when a switch is turned on or off and saved, then the capability is available or not for that tenant from the next request."
+        ],
+        [
+          "{blue}AC-US-PLT02-007-02",
+          "AC-PLT-06-11",
+          "{blue}Given a capability that is switched off for a tenant, when a call asks for it, then the call is refused with a clear reply that says the capability is not enabled; the reply code is not defined in Annex D."
+        ],
+        [
+          "AC-US-PLT02-007-03",
+          "AC-SEC-PLT-06-05",
+          "Given a capability switched off for a tenant, when a caller sends the capability flag in the request body or asks for it by another route, then the call is still refused on the server; a tenant cannot switch a capability on for itself."
+        ]
+      ],
+      "cls": "Feature check (name by LLD) (backend/libs/tenants or libs/access; used by libs/pipeline and libs/liveness)",
+      "tbd": [
+        "TBD-PLT02-06",
+        "TBD-PLT02-07"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-05": [
+          "A01"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal story on the device API; the capability steps are built in EPIC-API-03."
+    },
+    {
+      "id": "US-PLT02-008",
+      "name": "Tenant administrator is warned when 80% of the monthly allowance is used",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "size": "Medium",
+      "frd": [
+        "FR-003.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 (warning)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Tenant Administrator, I want a warning when 80% of the monthly allowance has been used, so that I am not surprised at month end.",
+      "actor": "Tenant Administrator (receives the warning); Platform Super Administrator (sees the near-allowance list)",
+      "trigger": "The daily allowance job runs.",
+      "flow": [
+        "The daily job J3 finds tenants at 80% or more of their monthly allowance.",
+        "It writes a warning flag for each, once per month per tenant.",
+        "The tenant dashboard shows the warning and, if ABC wants, an e-mail goes to that tenant's administrators only.",
+        "The tenant also appears in the Close to their allowance list of the Platform Overview."
+      ],
+      "alt": [
+        "The tenant crosses 80% again in the same month: no second warning (suggested).",
+        "The month changes: the warning can be raised again.",
+        "How the administrator is warned (console, e-mail, or both) is open (Appendix B point 5, TBD-PLT02-05).",
+        "The allowance is lowered below 80% used: the next run warns."
+      ],
+      "states": "Warning: none, then raised (once per month), then reset next month.",
+      "fields": [],
+      "entities": [
+        "usage_monthly: read",
+        "tenant_limits: read",
+        "warning flag (name by LLD): write",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; scheduled job.",
+        "A warning shows only that tenant's figures and goes only to that tenant's administrators.",
+        "The job runs daily (HLD 5.3, J3); the FRD says 'when', to confirm."
+      ],
+      "vals": [],
+      "integ": [
+        "Scheduler job J3 and tenant dashboard allowance panel (EPIC-TEN-01) [INTERNAL-TBD-Future TBD-PLT02-05] - assumed interface: the job writes a warning flag that the dashboard shows and, if ABC wants, an e-mail; resolves when ABC answers the channel question",
+        "Platform Overview near-allowance list (EPIC-PLT-03) [INTERNAL-CONFIRMED]",
+        "E-mail service INT-04 [EXTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Once a day read each tenant's used count and allowance.",
+        "Apply the 80% rule from the warning policy.",
+        "If the tenant is at or above 80% and not yet warned this month, write the flag and send the message to its administrators only.",
+        "Write the audit entry; reset the flag when the month changes."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-008-01",
+          "AC-PLT-06-12",
+          "Given a tenant that has used 80% of its monthly allowance, when the check runs, then the tenant administrator is warned, and the tenant appears in the Close to their allowance list of the Platform Overview."
+        ],
+        [
+          "{blue}AC-US-PLT02-008-02",
+          "AC-PLT-06-13",
+          "{blue}Given the 80% warning, when the month changes, then the warning can be raised again in the new month, once per month per tenant. How the tenant administrator is warned (message in the console, e-mail, or both) is not stated."
+        ],
+        [
+          "{blue}AC-US-PLT02-008-03",
+          "AC-SEC-PLT-06-10",
+          "{blue}Given the warning to the tenant administrator, when it is created or sent, then it shows only that tenant's figures and goes only to that tenant's administrators."
+        ]
+      ],
+      "cls": "allowance_alert_task.py, allowance_warning_policy.py (backend/apps/scheduler/tasks; backend/libs/tenants/policies)",
+      "tbd": [
+        "TBD-PLT02-05"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-10": [
+          "A01",
+          "A02"
+        ]
+      },
+      "platform": true,
+      "join_note": "Scheduler story; it has no screen and no route."
+    },
+    {
+      "id": "US-PLT02-009",
+      "name": "Platform user opens the limits of a tenant from the list or the menu",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-003.1",
+        "FR-003.3",
+        "FR-003.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 4 (open limits of one tenant)",
+      "screens": [
+        "PLT-06 · HF-PLT-06-tenant-limits-and-features.html#main"
+      ],
+      "pictures": [
+        "PLT-06-main"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT02-01",
+        "C-PLT02-02"
+      ],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want to open the limits of one tenant and see its current values, so that I know what is in force.",
+      "actor": "Platform Super Administrator (change); Platform View-only Support (read only)",
+      "trigger": "The user chooses Limits on a tenant row, or the menu item Tenant Limits and Features.",
+      "flow": [
+        "From the Tenant List the page opens for that tenant with 'Tenant Limits and Features · <name>' in the title; from the menu it shows the picker first ('Choose the tenant') and the form is empty until a tenant is chosen.",
+        "The picker lists 'TEN-001 · ABC Industries' and so on; a suspended tenant shows '(suspended)'; an Offboarded tenant is not listed. The hint reads 'From the menu, choose the tenant first. The Limits action in the Tenant List opens this screen for that tenant (P-D2).'",
+        "The page reads C-PLT02-01 and shows Request limit per minute (hint 'Per API key. Over the limit the reply is 429 RATE_LIMIT_EXCEEDED (FR-003.2).'), Monthly allowance (hint 'Checks per month. A check of several photos counts once (P-D6).'), Infrared check ('Needs an infrared-capable camera at the gate.') and Standalone live-person check ('Live-person check without a match.').",
+        "The 80% warning line reads 'The tenant administrator is warned at 80% of the monthly allowance.'",
+        "A View-only Support user sees 'You can read limits and features. Changing them is not available to your role (P-D7).', the fields are disabled and Save and apply is not shown."
+      ],
+      "alt": [
+        "Read fails: the standard error banner.",
+        "The tenant is Offboarded or unknown: not found message.",
+        "A tenant role opening the address: refused.",
+        "Markup in a tenant name is shown as text."
+      ],
+      "states": "Page: choose tenant, then loaded, then editable (Super Administrator) or read only (Support).",
+      "fields": [
+        [
+          "Tenant picker",
+          "select",
+          "C-PLT02-02"
+        ],
+        [
+          "Request limit per minute",
+          "number, required",
+          "C-PLT02-01"
+        ],
+        [
+          "Monthly allowance",
+          "number, required",
+          "C-PLT02-01"
+        ],
+        [
+          "Infrared check",
+          "switch",
+          "C-PLT02-01"
+        ],
+        [
+          "Standalone live-person check",
+          "switch",
+          "C-PLT02-01"
+        ],
+        [
+          "80% warning",
+          "text",
+          "fixed wording"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-PLT02-01 and C-PLT02-02"
+      ],
+      "rules": [
+        "The route takes the tenant identifier in the path; it must have the valid identifier format and name an Active or Suspended tenant.",
+        "The page has no credential or personal data. Hidden controls are a convenience; the server refuses a change by a View-only Support user (US-PLT02-003).",
+        "Can a call arrive after the user ended the session? Refused; the page goes to sign-in.",
+        "HF items not covered here: breadcrumb and menu - console shell; the 'Saved, applied at once' and 'You have unsaved changes' banners - moved to US-PLT02-010; Save and apply and Cancel buttons - moved to US-PLT02-010."
+      ],
+      "vals": [],
+      "integ": [
+        "Backend contracts C-PLT02-01 (US-PLT02-001) and C-PLT02-02 (US-PLT02-002) [INTERNAL-CONFIRMED]",
+        "Tenant List Limits action (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Unknown or Offboarded tenant",
+          "Not found message"
+        ],
+        [
+          "FORBIDDEN",
+          "Tenant role",
+          "Standard message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT02-009-01",
+          "AC-PLT-06-01",
+          "Given the Tenant List, when the Super Administrator chooses Limits on a row, then the screen opens for that tenant with its name and code in the title; and given the menu item, when it is chosen, then a tenant picker comes first and the form is empty until a tenant is chosen (decision P-D2)."
+        ],
+        [
+          "AC-US-PLT02-009-02",
+          "AC-PLT-06-02",
+          "Given a tenant is chosen, when the screen opens, then it shows the current request limit per minute (per API key), the monthly allowance, and the optional capabilities with their on or off state."
+        ],
+        [
+          "AC-US-PLT02-009-03",
+          "AC-PLT-06-12",
+          "Given the 80% rule, when the screen is read, then it states that the tenant administrator is warned at 80% of the monthly allowance."
+        ],
+        [
+          "AC-US-PLT02-009-04",
+          "AC-PLT-06-14",
+          "Given a View-only Support user, when they open the screen, then they read the limits and features, the fields are disabled and Save and apply is not shown (decision P-D7)."
+        ],
+        [
+          "AC-US-PLT02-009-05",
+          "AC-PLT-06-15",
+          "Given the picker, when it is opened, then Active and Suspended tenants are listed (a suspended one marked) and Offboarded tenants are not."
+        ],
+        [
+          "AC-US-PLT02-009-06",
+          "AC-SEC-PLT-06-01",
+          "Given a View-only Support user, a tenant administrator or a tenant viewer, when they look for the change controls, then Save and apply is not shown and a tenant administrator has no such page for their own tenant; the server refusal, not the hidden button, is the control."
+        ]
+      ],
+      "cls": "TenantLimitsPage, TenantLimitsRoute, tenants.service.ts (frontend/src/features/tenants; route app/(platform)/tenants/tenantlimits/[tenantId]/page.tsx)",
+      "tbd": [
+        "TBD-PLT02-10"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-01": [
+          "A01",
+          "A09"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-06-tenant-limits-and-features.html",
+          "states": [
+            "main"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT02-010",
+      "name": "Platform administrator edits limits and switches and saves them",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-003.1",
+        "FR-003.3"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 4 (change a tenant's limits)",
+      "screens": [
+        "PLT-06 · HF-PLT-06-tenant-limits-and-features.html#unsaved-changes",
+        "PLT-06 · HF-PLT-06-tenant-limits-and-features.html#saved"
+      ],
+      "pictures": [
+        "PLT-06-unsaved-changes",
+        "PLT-06-saved"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT02-03"
+      ],
+      "goal": "As a Platform Super Administrator, I want to change the limits and switches, see that they are unsaved, and save them to apply at once, so that the tenant gets what it bought.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator edits a value on the limits screen.",
+      "flow": [
+        "Editing a value shows 'You have unsaved changes': 'Save them to apply, or cancel to keep the current limits. Leaving this page discards them.'",
+        "Cancel brings the saved values back.",
+        "Save and apply sends C-PLT02-03 with the values and the version.",
+        "On success the page says 'Saved, applied at once': 'The new limits are in force for <tenant>. The change is recorded with your name and the time.'",
+        "An empty, zero, negative, decimal or out-of-range value marks the field; nothing is saved and the old limits stay.",
+        "If another administrator saved first, the page says to reload and does not overwrite.",
+        "If saving fails, the page shows the standard error and neither the limits nor the switches changed."
+      ],
+      "alt": [
+        "Leaving with unsaved changes discards them; an ask-before-leaving prompt is suggested (Appendix B point 13, TBD-PLT02-13).",
+        "Save pressed twice: the button is disabled while the call runs.",
+        "Server refusal (403): the standard message; a View-only user never sees the button.",
+        "Session ended: sign-in."
+      ],
+      "states": "Page: clean, then unsaved changes, then saving, then saved or error.",
+      "fields": [
+        [
+          "Request limit per minute",
+          "number, required",
+          "user input"
+        ],
+        [
+          "Monthly allowance",
+          "number, required",
+          "user input"
+        ],
+        [
+          "Infrared check",
+          "switch",
+          "user input"
+        ],
+        [
+          "Standalone live-person check",
+          "switch",
+          "user input"
+        ],
+        [
+          "Save and apply",
+          "button",
+          "C-PLT02-03"
+        ],
+        [
+          "Cancel",
+          "button",
+          "restores saved values"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-PLT02-03"
+      ],
+      "rules": [
+        "The route takes the tenant identifier in the path; it must have the valid identifier format and name an Active or Suspended tenant.",
+        "The form carries numbers and switches only, no credential or personal data.",
+        "Both parts are saved by one call so a failure leaves neither changed (rollback is tested in US-PLT02-003).",
+        "The allowed range is not stated; the page marks the field with the server's message (Appendix B point 2, TBD-PLT02-02).",
+        "HF items not covered here: the tenant picker and read-only banner - moved to US-PLT02-009; the saved banner wording is the HF page's own."
+      ],
+      "vals": [
+        [
+          "Request limit per minute",
+          "whole positive number",
+          "Field marked with the server's message"
+        ],
+        [
+          "Monthly allowance",
+          "whole positive number",
+          "Field marked with the server's message"
+        ]
+      ],
+      "integ": [
+        "Backend contract C-PLT02-03 (US-PLT02-003) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "VALIDATION_FAILED",
+          "Wrong number or switch",
+          "Field marked"
+        ],
+        [
+          "STALE_VERSION",
+          "Saved by someone else",
+          "Reload message"
+        ],
+        [
+          "FORBIDDEN",
+          "Not a Super Administrator",
+          "Standard message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT02-010-01",
+          "AC-PLT-06-03",
+          "Given the administrator changes a value, when they edit it, then the page shows 'You have unsaved changes'; when they press Cancel, then the saved values come back."
+        ],
+        [
+          "AC-US-PLT02-010-02",
+          "AC-PLT-06-04",
+          "Given valid values, when Save and apply is pressed, then the limits and switches are saved together, the page says 'Saved, applied at once', the new limits are used from the next request, and the change is recorded with the administrator's name and the time."
+        ],
+        [
+          "{blue}AC-US-PLT02-010-03",
+          "AC-PLT-06-05",
+          "{blue}Given a request limit or allowance that is empty, zero, negative, not a whole number or outside the allowed range, when Save is pressed, then the field is marked, nothing is saved and the old limits stay in force. The allowed range is not stated."
+        ],
+        [
+          "AC-US-PLT02-010-04",
+          "AC-PLT-06-10",
+          "Given a switch for the infrared check or the standalone live-person check, when it is turned on or off and saved, then the page shows the new state and the capability applies from the next request."
+        ],
+        [
+          "AC-US-PLT02-010-05",
+          "AC-SEC-PLT-06-02",
+          "Given a limit, allowance or switch with a wrong type or range, when it is sent, then the page shows the server's refusal naming the field and nothing is saved."
+        ],
+        [
+          "{blue}AC-US-PLT02-010-06",
+          "AC-SEC-PLT-06-07",
+          "{blue}Given two administrators who opened the same tenant, when the second saves after the first, then the page shows a message to reload instead of silently overwriting."
+        ],
+        [
+          "AC-US-PLT02-010-07",
+          "AC-SEC-PLT-06-08",
+          "Given a failure while saving limits and switches together, when it happens, then the page shows the standard error and both parts keep their old values."
+        ]
+      ],
+      "cls": "TenantLimitsPage, limitsSchema.ts (zod), tenants.service.ts (frontend/src/features/tenants)",
+      "tbd": [
+        "TBD-PLT02-02",
+        "TBD-PLT02-13"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-02": [
+          "A03"
+        ],
+        "AC-SEC-PLT-06-07": [
+          "A04"
+        ],
+        "AC-SEC-PLT-06-08": [
+          "A04"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-06-tenant-limits-and-features.html",
+          "states": [
+            "unsaved-changes",
+            "saved"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT02-011",
+      "name": "Limits, switches and the 80% warning work end to end with the device API and the dashboards",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-003.2",
+        "FR-003.3",
+        "FR-003.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 steps 4, 5 (limits and warning, end to end)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want a saved limit to refuse calls with 429 and the quota headers, a switch to take a capability away, and an 80% warning to show on the dashboards, so that the whole chain works as promised.",
+      "actor": "Platform Super Administrator; Integrator developer; Tenant Administrator",
+      "trigger": "A release candidate is tested.",
+      "flow": [
+        "Save a low request limit for a test tenant and call the device API with one key above it: the call is refused with 429 and the reply headers show the limit and the remaining quota.",
+        "Switch the infrared check off: a call asking for it is refused with the not-enabled reply.",
+        "Fill the monthly count to 80%: the daily job warns the tenant administrator and the tenant appears in the Close to their allowance list of the Platform Overview."
+      ],
+      "alt": [
+        "EPIC-API-05, EPIC-API-03 and EPIC-TEN-01 are not yet built: the test runs against stubs of their assumed interface and is repeated when they exist.",
+        "The reply code differs (RATE_LIMIT_EXCEEDED or RATE_LIMITED): the test reads the code from one place (TBD-PLT02-01)."
+      ],
+      "states": "Test run: prepared, then run, then results saved.",
+      "fields": [],
+      "entities": [
+        "Test data only: tenants, limits, switches, usage_monthly"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? Tests use valid identifiers and one invalid format.",
+        "Tests run on the real contracts, not mocks, where the other epics exist."
+      ],
+      "vals": [],
+      "integ": [
+        "Device API (EPIC-API-05) [INTERNAL-TBD-Future TBD-PLT02-01] - assumed 429 reply and headers",
+        "Live-person check (EPIC-API-03) [INTERNAL-TBD-Future TBD-PLT02-06] - assumed feature flags",
+        "Tenant Dashboard allowance panel (EPIC-TEN-01) and Platform Overview (EPIC-PLT-03) [INTERNAL-TBD-Future TBD-PLT02-05] - assumed warning flag"
+      ],
+      "algo": [
+        "Create a test tenant and key; save a low limit through the screen or the API.",
+        "Call above the limit and read the status and headers.",
+        "Switch a capability off and call for it.",
+        "Raise the usage to 80%, run the job and check the warning and the overview list."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-011-01",
+          "AC-PLT-06-06",
+          "Given a tenant with a limit of N requests per minute per API key, when a key makes the (N plus 1)th call in that minute, then the call is refused with HTTP 429 and the reply RATE_LIMIT_EXCEEDED."
+        ],
+        [
+          "AC-US-PLT02-011-02",
+          "AC-PLT-06-07",
+          "Given any reply of the device API for a key with a limit, when it is read, then it carries headers showing the limit and the remaining quota; on the refusal it also says when to retry."
+        ],
+        [
+          "AC-US-PLT02-011-03",
+          "AC-PLT-06-12",
+          "Given a tenant that has used 80% of its monthly allowance, when the check runs, then the tenant administrator is warned, and the tenant appears in the Close to their allowance list of the Platform Overview."
+        ]
+      ],
+      "cls": "End-to-end tests (tests/api, frontend/tests/e2e; names by LLD)",
+      "tbd": [
+        "TBD-PLT02-01",
+        "TBD-PLT02-05",
+        "TBD-PLT02-06"
+      ],
+      "sec_none": "end-to-end check of behaviour whose security criteria sit in US-PLT02-003, 005 and 007"
+    },
+    {
+      "id": "US-PLT02-012",
+      "name": "Limits test pack: one tenant's overload and a failed counter never open the door",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": null,
+      "frd": [
+        "FR-003.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 (effect on the device API)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want a test pack that proves one tenant's overload does not slow another, and that a failed counter store refuses instead of allowing, so that limits protect the platform.",
+      "actor": "Security reviewer",
+      "trigger": "Before a release.",
+      "flow": [
+        "Drive tenant A over its limit and measure tenant B's calls at the same time.",
+        "Take the counter store down and call: expect the standard refusal.",
+        "Check the extra-call replies carry only the limit, the remaining quota and the retry hint.",
+        "Check the default limit does not block the planning load of FR-042 (Appendix B point 2)."
+      ],
+      "alt": [
+        "The default is below the planning load: the pack reports it for a decision."
+      ],
+      "states": "Test pack: run, then pass or fail per criterion.",
+      "fields": [],
+      "entities": [
+        "Test data only"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? Not applicable.",
+        "The pack carries no build hours (its effort sits in the Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "Rate limiter (EPIC-API-05), non-functional targets (EPIC-API-09) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Prepare tenants A and B with keys.",
+        "Overload A and time B.",
+        "Stop the counter store and call.",
+        "Report each criterion pass or fail."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT02-012-01",
+          "AC-PLT-06-08",
+          "Given tenant A is over its limit, when tenant B makes calls, then B's calls are not slowed or refused because of A."
+        ],
+        [
+          "AC-US-PLT02-012-02",
+          "AC-SEC-PLT-06-04",
+          "Given a limit of N per minute per key, when a caller sends more than N calls in a minute with one key, then the extra calls are refused and the reply carries only the limit, the remaining quota and the retry hint, no other tenant's figures and no internal detail."
+        ],
+        [
+          "AC-US-PLT02-012-03",
+          "AC-SEC-PLT-06-09",
+          "Given an error inside the limit or permission check (for example the counter store is down), when a call arrives, then it is refused with the standard error, never allowed without a limit."
+        ]
+      ],
+      "cls": "Security and load test pack (tests/security, tests/load; names by LLD)",
+      "tbd": [
+        "TBD-PLT02-02"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-06-04": [
+          "A04",
+          "A05"
+        ],
+        "AC-SEC-PLT-06-09": [
+          "A04"
+        ]
+      },
+      "test_pack": true
+    }
+  ]
+}

@@ -1,0 +1,439 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex G — Security and privacy design (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#g1-roles">G.1 Roles</a></li>
+<li><a href="#g2-what-is-protected">G.2 What is protected</a></li>
+<li><a href="#g3-threats-and-controls">G.3 Threats and controls</a></li>
+<li><a href="#g4-cryptography-and-keys">G.4 Cryptography and keys</a></li>
+<li><a href="#g5-privacy-design">G.5 Privacy design</a></li>
+<li><a href="#g6-deletion-and-leaving">G.6 Deletion and leaving</a></li>
+<li><a href="#g7-incident-response-outline">G.7 Incident response (outline)</a></li>
+<li><a href="#g8-logging-and-audit-rules">G.8 Logging and audit rules</a></li>
+<li><a href="#g9-secure-development">G.9 Secure development</a></li>
+<li><a href="#g10-open-items">G.10 Open items</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-g-security-and-privacy-design-fdapi">Annex G — Security and privacy design (FDAPI)</h1>
+<p><strong>Version:</strong> v0.1 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft, belongs to HLD v0.2 (sections 11, 12 and 14)</p>
+<p><strong>Purpose.</strong> A face template is biometric personal data. This annex gathers, in one place, how FDAPI protects it: who holds which role, what can go wrong, which control answers each risk, how privacy duties are met, and what is still open. It supports the secure-coding baseline and the data-protection roadmap (FR-030, OI-003).</p>
+<blockquote>
+<p>This annex describes design intent. It is <strong>not legal advice</strong>. How India's Digital Personal Data Protection Act, 2023 and its rules apply to ABC and to Deepmindz must be confirmed by ABC's legal counsel (HLD Q-015). No certification (for example ISO 27001) is claimed.</p>
+</blockquote>
+<h2 id="g1-roles">G.1 Roles</h2>
+<table>
+<thead>
+<tr>
+<th>Party</th>
+<th>Cloud-hosted option</th>
+<th>On-premise option</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ABC</td>
+<td>decides why and how employee faces are used (the "data fiduciary" under the Act, to be confirmed by counsel)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Deepmindz</td>
+<td>runs the service for ABC (a "data processor", to be confirmed); needs a processing agreement</td>
+<td>supplies and supports the software; does not hold the data unless asked</td>
+</tr>
+<tr>
+<td>Employees</td>
+<td>the people whose faces are enrolled ("data principals"); have rights to information, correction and erasure</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>A data-processing agreement between ABC and Deepmindz covers purpose, instructions, sub-processors (the cloud provider), security measures, breach notice, return and deletion of data, and audits.</p>
+<h2 id="g2-what-is-protected">G.2 What is protected</h2>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Sensitivity</th>
+<th>Held where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Face templates (512-number vectors)</td>
+<td>high: biometric, cannot be changed if leaked</td>
+<td>database only</td>
+</tr>
+<tr>
+<td>Camera images</td>
+<td>high</td>
+<td><strong>not stored</strong>: processed in memory and discarded (FR-028)</td>
+</tr>
+<tr>
+<td>Employee id, name</td>
+<td>medium</td>
+<td>database</td>
+</tr>
+<tr>
+<td>API keys, passwords, second-factor secrets</td>
+<td>high</td>
+<td>hashed or encrypted; secrets service</td>
+</tr>
+<tr>
+<td>Check logs and audit logs</td>
+<td>medium (contain ids and scores, no images)</td>
+<td>database, 3-month retention</td>
+</tr>
+<tr>
+<td>Models and configuration</td>
+<td>medium</td>
+<td>container image</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g3-threats-and-controls">G.3 Threats and controls</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Threat</th>
+<th>Control</th>
+<th>Where it lives</th>
+<th>Checked by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>A photo, screen or replayed video is shown to the camera</td>
+<td>passive models, burst analysis, single-use challenge, optional infrared</td>
+<td><code>liveness</code> (HLD 12.2)</td>
+<td>attack test (15.3)</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>A recorded burst is injected without a real camera</td>
+<td>single-use challenge (45 s), request size and rate limits; device trust is the customer's terminal</td>
+<td><code>access</code>, <code>liveness</code></td>
+<td>replay test</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>Another tenant's data is read</td>
+<td>tenant from the credential, repository filter, row-level security, separate roles</td>
+<td><code>access</code>, database</td>
+<td>cross-tenant test</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>A stolen API key</td>
+<td>keys stored as hashes, shown once, scoped, rate-limited, revocable at once, last-used shown</td>
+<td><code>api_keys</code>, <code>cache</code></td>
+<td>key tests</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>Administrator account takeover</td>
+<td>Argon2id, second factor, lock after 5 failures, 15-minute idle timeout, rotating refresh token</td>
+<td><code>accounts</code></td>
+<td>sign-in tests</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Template theft from the database</td>
+<td>encryption at rest, least-privilege roles, access only through the service, audit</td>
+<td>database, platform</td>
+<td>access review</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>Template misuse after a model change</td>
+<td>versioned templates, old version deleted at the end of a migration</td>
+<td><code>employees</code></td>
+<td>migration test</td>
+</tr>
+<tr>
+<td>T8</td>
+<td>Injection, broken access control and the other common web risks</td>
+<td>parameterised queries only, role and scope on every route, input validation, security headers</td>
+<td>all apps</td>
+<td>secure-coding checks, scans</td>
+</tr>
+<tr>
+<td>T9</td>
+<td>Denial of service by large or many images</td>
+<td>size caps, gzip cap, rate limits, bounded work pool, edge firewall</td>
+<td>edge, <code>ml_runtime</code></td>
+<td>load test</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>Secrets in code, images or logs</td>
+<td>settings only from the environment, <code>.env</code> never in an image, secret service, no biometric or secret data in logs</td>
+<td><code>config/</code>, pipeline</td>
+<td>structure and secret scans</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>Vulnerable packages or images</td>
+<td>dependency and image scans, bill of materials, pinned versions</td>
+<td>pipeline</td>
+<td>scan reports</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>A privileged insider reads biometric data</td>
+<td>separate platform role that cannot read templates, audited actions, approval for support access</td>
+<td><code>accounts</code>, <code>audit</code></td>
+<td>access review</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>Loss of data</td>
+<td>backups, point-in-time recovery, restore tests</td>
+<td>platform</td>
+<td>quarterly restore test</td>
+</tr>
+<tr>
+<td>T14</td>
+<td>A model licence or a model fault creates harm</td>
+<td>licence rule, accuracy and fairness measured on the customer's data across lighting and conditions</td>
+<td>HLD 12.1, 15.3</td>
+<td>validation report</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g4-cryptography-and-keys">G.4 Cryptography and keys</h2>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Method</th>
+<th>Key holder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In transit</td>
+<td>TLS 1.2 or higher; HSTS</td>
+<td>certificate service</td>
+</tr>
+<tr>
+<td>Database and backups at rest</td>
+<td>volume or service encryption with managed keys (KMS in the cloud, disk encryption on-premise)</td>
+<td>key service</td>
+</tr>
+<tr>
+<td>Passwords</td>
+<td>Argon2id with a per-user salt</td>
+<td>not reversible</td>
+</tr>
+<tr>
+<td>API keys</td>
+<td>SHA-256 of the full key (the secret is long and random)</td>
+<td>not reversible</td>
+</tr>
+<tr>
+<td>Second-factor secrets</td>
+<td>application-level encryption with a key from the key service</td>
+<td>key service</td>
+</tr>
+<tr>
+<td>Webhook signatures</td>
+<td>HMAC-SHA256 with a per-tenant secret</td>
+<td>secret service</td>
+</tr>
+<tr>
+<td>Signed update bundle (on-premise)</td>
+<td>digital signature checked before install</td>
+<td>Deepmindz release key</td>
+</tr>
+</tbody>
+</table>
+<p>Keys are rotated on a schedule and on suspicion; rotation of a data key does not need a re-enrolment. Application-level encryption of the template vector is not used because it would stop the index from searching; the protection is G.3 T3, T6 and T12 together (HLD decision G.1-03, to be confirmed with ABC).</p>
+<h2 id="g5-privacy-design">G.5 Privacy design</h2>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>How FDAPI supports it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notice and consent</td>
+<td>the tenant records consent per employee and purpose (<code>consent_records</code>, Phase 3); the console shows the status; withdrawal triggers deletion</td>
+</tr>
+<tr>
+<td>Purpose limitation</td>
+<td>templates are used only for the tenant's checks; no cross-tenant or secondary use; no training of models on customer data</td>
+</tr>
+<tr>
+<td>Data minimisation</td>
+<td>no images stored; only the template, quality figures and the customer's own id and name</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>enrolment quality gate; re-enrolment is easy; employee records editable</td>
+</tr>
+<tr>
+<td>Storage limitation</td>
+<td>check logs 3 months; templates until the employee is deleted or the tenant leaves; retention jobs run daily</td>
+</tr>
+<tr>
+<td>Security safeguards</td>
+<td>G.3 and G.4</td>
+</tr>
+<tr>
+<td>Rights of the individual</td>
+<td>the tenant administrator can find, correct and delete an employee; deletion removes templates and records and writes a deletion record (FR-027); an export of what is held about a person is part of the roadmap (FR-030)</td>
+</tr>
+<tr>
+<td>Children</td>
+<td>not intended; enrolment of minors is a customer decision and would need a consent rule (open)</td>
+</tr>
+<tr>
+<td>Data location</td>
+<td>cloud option stays in India (Mumbai region), subject to ABC's answer (Q-011)</td>
+</tr>
+<tr>
+<td>Breach handling</td>
+<td>G.7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g6-deletion-and-leaving">G.6 Deletion and leaving</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What is removed</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An employee is deleted</td>
+<td>templates, consent records, employee row; log rows keep the id by value unless erasure of logs is requested</td>
+<td>at once, by a queued job; deletion record kept</td>
+</tr>
+<tr>
+<td>Consent withdrawn</td>
+<td>same as above</td>
+<td>on withdrawal</td>
+</tr>
+<tr>
+<td>Check logs reach 3 months</td>
+<td>log partitions</td>
+<td>daily job</td>
+</tr>
+<tr>
+<td>A tenant is offboarded</td>
+<td>all tenant data after an agreed hand-over period (an export is offered first)</td>
+<td>per agreement; ABC's rule is open (Q-016)</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>deleted data leaves backups when the backup expires (7 days)</td>
+<td>automatic</td>
+</tr>
+</tbody>
+</table>
+<p>A deletion certificate (a signed statement of what was deleted and when) is part of the Phase 3 compliance work (FR-030).</p>
+<h2 id="g7-incident-response-outline">G.7 Incident response (outline)</h2>
+<ol>
+<li>Detect: alerts on failed sign-ins, unusual key use, error rates, access by privileged roles.</li>
+<li>Contain: revoke keys, lock accounts, suspend the tenant, isolate the instance.</li>
+<li>Assess: what data, which tenants, how many people, whether biometric data was exposed.</li>
+<li>Notify: the processor tells the customer without delay and as the agreement and law require; the customer notifies the regulator and individuals where required.</li>
+<li>Recover and learn: restore from backup if needed, write the cause and the fix, repeat the relevant test.</li>
+</ol>
+<p>Contacts, timing and roles are fixed in the processing agreement; they are open until ABC answers.</p>
+<h2 id="g8-logging-and-audit-rules">G.8 Logging and audit rules</h2>
+<ul>
+<li>A request id on every call; the tenant id on every log row.</li>
+<li><strong>Never</strong> logged: images, templates, passwords, keys, second-factor codes, tokens.</li>
+<li>Logged: the check outcome, reason code, scores, tier, timings, matched employee id; every administrator action (who, what, when, from where).</li>
+<li>Audit rows are append-only for the application; only the retention job deletes them. A tenant administrator can read and export its own rows.</li>
+</ul>
+<h2 id="g9-secure-development">G.9 Secure development</h2>
+<p>Structure and import rules enforced by a checker; header, lint and type checks; unit and API tests; dependency, image and secret scans in the pipeline; a software bill of materials per release; code review on every change; the secure-coding controls of HLD section 11 mapped to tests. A penetration test is <strong>not</strong> in the build scope; if ABC requires one before go-live it is priced separately (Q-SEC-01).</p>
+<h2 id="g10-open-items">G.10 Open items</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Needed from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Legal position of ABC and Deepmindz under the Act; processing agreement</td>
+<td>ABC counsel, Deepmindz legal</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Consent model and when the privacy features are needed (OI-003, Q-015)</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Keep source photos after enrolment, or templates only (HLD G.1-04)</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Template protection beyond disk encryption (HLD G.1-03)</td>
+<td>ABC security</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Attack level to defend against (print, screen, mask) and independent testing</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Identity provider and password policy of ABC (Q-IAM-01, Q-IAM-02)</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Data ownership and deletion when the agreement ends (Q-016)</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Whether minors may be enrolled</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Penetration test before go-live and who arranges it</td>
+<td>ABC</td>
+</tr>
+</tbody>
+</table></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

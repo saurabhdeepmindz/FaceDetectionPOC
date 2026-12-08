@@ -1,0 +1,674 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product: FaceDetectAPI (FDAPI) — Architecture, Requirements & Cost Proposal</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#0f1b2d;color:#e6edf7;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#1-functional-features">1. Functional Features</a></li>
+<li><a href="#2-non-functional-requirements-nfrs">2. Non-Functional Requirements (NFRs)</a><ul>
+<li><a href="#21-scalability">2.1 Scalability</a></li>
+<li><a href="#22-security">2.2 Security</a></li>
+<li><a href="#23-performance-benchmarks">2.3 Performance Benchmarks</a></li>
+</ul>
+</li>
+<li><a href="#3-architecture-selected-approach-c">3. Architecture (Selected: Approach C)</a><ul>
+<li><a href="#31-architecture-options-evaluated-a-vs-b-vs-c">3.1 Architecture Options Evaluated (A vs B vs C)</a></li>
+<li><a href="#32-approach-c-part-1-vision-models-ml-pipeline">3.2 Approach C — Part 1: Vision Models &amp; ML Pipeline</a></li>
+<li><a href="#33-approach-c-part-2-api-exposure-layer">3.3 Approach C — Part 2: API Exposure Layer</a></li>
+<li><a href="#34-deployment-strategy-dual-delivery-from-one-codebase">3.4 Deployment Strategy (Dual-Delivery from One Codebase)</a></li>
+</ul>
+</li>
+<li><a href="#4-api-details">4. API Details</a><ul>
+<li><a href="#41-complete-endpoint-catalog">4.1 Complete Endpoint Catalog</a></li>
+<li><a href="#42-sample-request-response-post-v1facesidentify-tier-2-burst">4.2 Sample Request &amp; Response (POST /v1/faces/identify — Tier 2 Burst)</a></li>
+<li><a href="#43-deterministic-rejection-codes">4.3 Deterministic Rejection Codes</a></li>
+</ul>
+</li>
+<li><a href="#5-environment">5. Environment</a><ul>
+<li><a href="#51-software-stack">5.1 Software Stack</a></li>
+<li><a href="#52-environment-hardware-sizing-matrix">5.2 Environment &amp; Hardware Sizing Matrix</a></li>
+<li><a href="#53-configuration-secrets-governance">5.3 Configuration &amp; Secrets Governance</a></li>
+</ul>
+</li>
+<li><a href="#6-testing-strategy">6. Testing Strategy</a></li>
+<li><a href="#7-cost-comparison-all-3-architectures-300000-requests-month">7. Cost Comparison — All 3 Architectures (300,000 Requests / Month)</a><ul>
+<li><a href="#71-side-by-side-cost-table-monthly-annual">7.1 Side-by-Side Cost Table (Monthly &amp; Annual)</a></li>
+<li><a href="#72-commercial-win-win-pricing-example-hosted-saas-option">7.2 Commercial Win-Win Pricing Example (Hosted SaaS Option)</a></li>
+<li><a href="#73-official-pricing-sources-cited">7.3 Official Pricing Sources Cited</a></li>
+</ul>
+</li>
+<li><a href="#8-why-client-will-switch-from-their-current-azure-vision-wrapper-to-facedetectapi-fdapi">8. Why Client Will Switch From Their Current Azure Vision Wrapper to FaceDetectAPI (FDAPI)</a><ul>
+<li><a href="#executive-bottom-line-for-mondays-pitch">Executive Bottom Line for Monday's Pitch</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div></nav><main><h1 id="product-facedetectapi-fdapi-architecture-requirements-cost-proposal">Product: FaceDetectAPI (FDAPI) — Architecture, Requirements &amp; Cost Proposal</h1>
+<blockquote>
+<p><strong>Document Purpose:</strong> End-to-end technical specification, architecture rationale (Approach C), official cloud cost comparison across all 3 architectures for <strong>300,000 requests/month</strong>, and executive value proposition explaining why a client currently using an <strong>Azure AI Vision / Face wrapper</strong> should adopt <strong>FaceDetectAPI (FDAPI)</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="1-functional-features">1. Functional Features</h2>
+<p><strong>FaceDetectAPI (FDAPI)</strong> is an API-first biometric facial recognition and anti-spoofing platform engineered to plug directly into existing biometric terminals, attendance portals, and access-control backends.</p>
+<ol>
+<li><strong>Face Enrollment with Strict Quality &amp; Anti-Spoof Gate (<code>POST /v1/faces/enroll</code>)</strong>
+   - Enrolls members against an external user ID (<code>external_user_id</code>), display name, group/site (<code>group_id</code>), and custom metadata.
+   - Blocks blurry, under/over-exposed, off-center, multi-face, or spoofed (photo/phone screen) enrollment attempts before storing a versioned 128-D L2-normalized face embedding in <code>pgvector</code>.</li>
+<li><strong>1:1 Face Verification (<code>POST /v1/faces/verify</code>)</strong>
+   - Verifies a live capture against a single enrolled user ID (ideal for card/PIN + face two-factor gate entry).
+   - Returns deterministic <code>verified</code> boolean, raw cosine similarity (<code>0.0–1.0</code>), active threshold, liveness verdict, and stage timings.</li>
+<li><strong>1:N Face Identification (<code>POST /v1/faces/identify</code>)</strong>
+   - Searches a live capture across an entire tenant/group database using a PostgreSQL <code>pgvector</code> HNSW cosine index (&lt; 5 ms search even at 100,000+ faces).
+   - Returns top-K ranked candidates, <code>matched_user</code>, and full anti-spoofing telemetry.</li>
+<li><strong>Multi-Tier Liveness &amp; Anti-Spoofing / Presentation Attack Detection (PAD)</strong>
+   - <strong>Tier 2 — Multi-Frame Burst (Recommended Default):</strong> Accepts 2–5 frames (~300 ms apart) and combines a dual-scale passive PAD ensemble (<code>MiniFASNetV2 + MiniFASNetV1SE</code>) with temporal anti-static-replay pixel MAD, micro-motion consistency, and specular glare/moiré checks to block printed passport photos, laminated ID cards, and mobile screens.
+   - <strong>Tier 1 — Single-Image Passive Fallback:</strong> Works seamlessly when a legacy client device can only transmit 1 JPEG frame.
+   - <strong>Tier 3 — Hardware RGB + NIR (Infrared) Hook:</strong> Optional <code>ir_image</code> input for dual-lens biometric devices where paper prints and LCD/OLED screens vanish or appear flat in Near-Infrared.</li>
+<li><strong>Anti-Roaming &amp; Intentional-Presence Gate</strong>
+   - Prevents passersby roaming in the background from triggering accidental detections or false matches:<ul>
+<li><strong>Proximity / Face Size Gate:</strong> Enforces minimum face height ratio (<code>&gt;= 18–20%</code> of frame) and pixel size.</li>
+<li><strong>Foreground Dominance Filter:</strong> Automatically ignores smaller background walkers (<code>background_faces_ignored</code>) when one primary user stands in front of the terminal (<code>primary_area / secondary_area &gt;= 1.8x</code>), while blocking two equally close people (<code>MULTIPLE_FOREGROUND_FACES</code>).</li>
+<li><strong>Central ROI Zone:</strong> Rejects off-center edge detections (<code>FACE_OFF_CENTER</code>).</li>
+<li><strong>5-Landmark Frontal Head-Pose Filter:</strong> Estimates <code>yaw</code>, <code>pitch</code>, and <code>roll</code> angles (~0.1 ms) and rejects side-walking or downward-looking faces (<code>HEAD_TURNED_AWAY</code>, <code>HEAD_TILTED_AWAY</code>).</li>
+<li><strong>Device-Side Dwell Trigger:</strong> Live inspection helper (<code>POST /v1/faces/inspect-frame</code>) ensures a face stays aligned for ~0.6 s before firing verification.</li>
+</ul>
+</li>
+<li><strong>Multi-Tenant API Key Lifecycle &amp; Metering</strong>
+   - Self-service API key creation, prefix inspection, per-key RPM rate limits, and instant revocation (<code>GET/POST/DELETE /v1/api-keys</code>).
+   - Immutable verification/spoof audit logs (<code>GET /v1/telemetry/logs</code>) and real-time KPI rollups (<code>GET /v1/telemetry/summary</code>).</li>
+<li><strong>Privacy &amp; Right-to-Delete (<code>DELETE /v1/faces/{external_user_id}</code>)</strong>
+   - Instant erasure of biometric templates per tenant/group for India DPDP Act 2023 / GDPR compliance.</li>
+</ol>
+<hr />
+<h2 id="2-non-functional-requirements-nfrs">2. Non-Functional Requirements (NFRs)</h2>
+<h3 id="21-scalability">2.1 Scalability</h3>
+<ul>
+<li><strong>Target Workload:</strong> <strong>300,000 requests/month</strong> (~10,000/day; <code>0.12 req/sec</code> 24h average; <strong>10–15 req/sec peak burst</strong> during morning/evening shift check-ins across gates).</li>
+<li><strong>Stateless Horizontal Scaling:</strong> Inference API workers hold zero session state (ONNX models loaded in memory at boot). Behind a Load Balancer / Kubernetes HPA (or AWS ECS/Azure Container Apps), pods auto-scale smoothly from <strong>2 replicas (off-peak)</strong> to <strong>6–8 replicas (shift rush)</strong>.</li>
+<li><strong>Non-Blocking Async Execution:</strong> All CPU/GPU-bound OpenCV + ONNX Runtime inference executes in bounded worker thread pools (<code>asyncio.to_thread</code>) with thread-local detector/recognizer instances — preventing event-loop stalls under concurrent bursts.</li>
+<li><strong>Sub-Millisecond Lookup Tier:</strong> Redis caches SHA-256 API key validations (60 s TTL) and enforces atomic per-key rate limits; PostgreSQL <code>pgvector</code> HNSW indexes keep 1:N matching at <code>O(log N)</code> instead of full-table scans.</li>
+</ul>
+<h3 id="22-security">2.2 Security</h3>
+<h4 id="a-authentication-authorization">A. Authentication &amp; Authorization</h4>
+<ul>
+<li><strong>Cryptographic API Keys:</strong> Issued in <code>sk_live_&lt;24-hex-keyId&gt;.&lt;64-hex-secret&gt;</code> format. The raw secret is displayed <strong>once</strong> at creation and <strong>never stored in plaintext</strong> — only its <strong>SHA-256 hash</strong> is persisted.</li>
+<li><strong>Constant-Time Verification:</strong> Key hash comparison uses <code>hmac.compare_digest</code> to prevent timing side-channel attacks.</li>
+<li><strong>Strict Multi-Tenant Isolation:</strong> Every database query (<code>enrolled_faces</code>, <code>verification_logs</code>, <code>api_keys</code>) is strictly scoped by the authenticated <code>tenant_id</code> derived from the verified API key (never trusted from request payloads).</li>
+<li><strong>Per-Key Rate Limiting:</strong> Atomic Redis fixed-window RPM quotas return standard <code>429 Too Many Requests</code> with <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> headers.</li>
+</ul>
+<h4 id="b-encryption-biometric-data-privacy">B. Encryption &amp; Biometric Data Privacy</h4>
+<ul>
+<li><strong>In Transit:</strong> Mandatory <strong>TLS 1.3 (HTTPS)</strong> at the ingress/load balancer for all client-to-API, API-to-DB, and API-to-Redis links.</li>
+<li><strong>At Rest:</strong> <strong>AES-256</strong> disk and backup encryption for PostgreSQL (<code>pgvector</code> biometric embeddings) and audit stores (AWS KMS / Azure Key Vault / LUKS on-prem).</li>
+<li><strong>Zero Raw Image Persistence (RAM-Only Processing):</strong> Live verification images are decoded strictly in RAM (<code>io.BytesIO</code>), scored, and immediately garbage-collected — <strong>no biometric photos are written to disk</strong>, eliminating PII leakage and storage bloat.</li>
+<li><strong>Versioned Mathematical Templates Only:</strong> Only irreversible 128-D float vectors stamped with <code>embed_model_version</code> are persisted; original faces cannot be reconstructed directly from the stored vectors.</li>
+</ul>
+<h4 id="c-owasp-api-security-top-10-alignment">C. OWASP API Security Top 10 Alignment</h4>
+<table>
+<thead>
+<tr>
+<th>OWASP Risk</th>
+<th>FDAPI Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>API1: Broken Object Level Authorization (BOLA)</strong></td>
+<td>All face CRUD, verify, identify, and log queries enforce <code>WHERE tenant_id = &lt;key.tenant_id&gt;</code>.</td>
+</tr>
+<tr>
+<td><strong>API2: Broken Authentication</strong></td>
+<td>SHA-256 hashed API keys, constant-time compare, instant Redis cache invalidation on revoke, <code>401</code> fail-closed.</td>
+</tr>
+<tr>
+<td><strong>API3: Broken Object Property Level Auth</strong></td>
+<td>Strict Pydantic v2 response filtering — raw <code>embedding</code> vectors and <code>key_hash</code> are never returned by list/verify APIs.</td>
+</tr>
+<tr>
+<td><strong>API4: Unrestricted Resource Consumption</strong></td>
+<td>Redis per-key RPM rate limits, 12 MB decoded image cap, 1280 px auto-downscale, 50 MB gzip bomb cap (<code>413 Payload Too Large</code>).</td>
+</tr>
+<tr>
+<td><strong>API5: Broken Function Level Authorization</strong></td>
+<td>Key revocation prohibits self-revocation; admin/tenant management separated cleanly from inference paths.</td>
+</tr>
+<tr>
+<td><strong>API7: Server-Side Request Forgery (SSRF)</strong></td>
+<td>API accepts inline base64/binary payloads only — <strong>never fetches client-supplied remote image URLs</strong>.</td>
+</tr>
+<tr>
+<td><strong>API8: Security Misconfiguration</strong></td>
+<td>Explicit CORS allowlist, minimal <code>python:3.12-slim</code> headless container, zero committed secrets, pre-baked offline models.</td>
+</tr>
+<tr>
+<td><strong>API9/10: Inventory &amp; Logging/Monitoring</strong></td>
+<td>Auto-generated OpenAPI 3 (<code>/docs</code>), <code>X-Request-Id</code> tracing, immutable <code>verification_logs</code>, and Prometheus <code>/metrics</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-performance-benchmarks">2.3 Performance Benchmarks</h3>
+<h4 id="measured-live-cpu-benchmarks-fdapi-poc-docker-on-cpu-no-gpu">Measured Live CPU Benchmarks (FDAPI POC — Docker on CPU, No GPU)</h4>
+<table>
+<thead>
+<tr>
+<th>Pipeline Operation</th>
+<th style="text-align: right;">Measured Latency (Warmed CPU)</th>
+<th>Breakdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1 Passive Liveness (<code>MiniFASNetV2 + V1SE</code>)</strong></td>
+<td style="text-align: right;"><strong>31.9 ms</strong></td>
+<td>Decode <code>2.0 ms</code> • Detect/Gate <code>9.3 ms</code> • Liveness <code>19.4 ms</code></td>
+</tr>
+<tr>
+<td><strong>1:1 Face Verification (<code>YuNet + SFace</code>)</strong></td>
+<td style="text-align: right;"><strong>60.6 ms</strong></td>
+<td>Decode <code>2.1 ms</code> • Detect/Gate <code>13.6 ms</code> • Embed <code>40.2 ms</code></td>
+</tr>
+<tr>
+<td><strong>1:N Identification (3-Frame Burst + <code>pgvector</code> HNSW)</strong></td>
+<td style="text-align: right;"><strong>103.6 ms</strong></td>
+<td>Decode <code>5.9 ms</code> • 3× Gate <code>47.0 ms</code> • Embed <code>45.8 ms</code> • HNSW Search <code>3.1 ms</code></td>
+</tr>
+<tr>
+<td><strong>Full Tier 2 Burst + Liveness + 1:N Identify (Projected)</strong></td>
+<td style="text-align: right;"><strong>~145–180 ms (CPU)</strong> / <strong>~20–30 ms (T4 GPU)</strong></td>
+<td>Heavy embedding runs <strong>only once</strong> on the sharpest valid burst frame</td>
+</tr>
+</tbody>
+</table>
+<h4 id="throughput-accuracy-targets">Throughput &amp; Accuracy Targets</h4>
+<ul>
+<li><strong>Throughput per Node:</strong> 1× 8-vCPU node (<code>c7i.2xlarge</code> / <code>F8s_v2</code>) sustains <strong>15–25 req/sec</strong> (~40M+ req/month raw capacity); 1× NVIDIA T4 GPU sustains <strong>40–60 req/sec</strong> (~100M+ req/month capacity).</li>
+<li><strong>Recognition Accuracy:</strong> OpenCV SFace achieves <strong>99.60% LFW</strong> (5-point affine aligned); target production operating point <strong>FAR &lt; 0.01%</strong>, <strong>FRR &lt; 1.5%</strong> (tunable via <code>RECOGNITION_THRESHOLD</code>).</li>
+<li><strong>Anti-Spoofing Targets:</strong> <strong>APCER</strong> (spoofs falsely accepted) <code>&lt; 2–5%</code> on Tier 2 burst (passport photos / ID cards / static phone screens), <strong>BPCER</strong> (genuine users falsely rejected) <code>&lt; 2%</code>.</li>
+</ul>
+<hr />
+<h2 id="3-architecture-selected-approach-c">3. Architecture (Selected: Approach C)</h2>
+<h3 id="31-architecture-options-evaluated-a-vs-b-vs-c">3.1 Architecture Options Evaluated (A vs B vs C)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Approach A: 3rd-Party Cloud Wrapper (Azure Face / AWS Rekognition)</th>
+<th>Approach B: Legacy Monolith Reuse (<code>prod/</code> TensorFlow Stack)</th>
+<th>Approach C: <strong>FDAPI New Series (Clean ONNX Engine + Cherry-Pick)</strong> ⭐</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core Engine</strong></td>
+<td>Black-box Azure / AWS APIs</td>
+<td>TensorFlow 2.16 + MTCNN + keras-facenet + NestJS + MongoDB + 2 React SPAs</td>
+<td>Python 3.12 + FastAPI + <strong>ONNX Runtime</strong> + <code>pgvector</code> + Redis</td>
+</tr>
+<tr>
+<td><strong>Liveness / Anti-Spoofing</strong></td>
+<td>Strong, but forces Client SDK lock-in &amp; costs <strong>$15–$15.50 / 1K tx</strong></td>
+<td><strong>0% implemented</strong> (accepts passport photos)</td>
+<td><strong>Tier 2 (3-frame) + Tier 1 (1-frame) + Tier 3 (IR hook)</strong> built-in</td>
+</tr>
+<tr>
+<td><strong>Anti-Roaming Gate</strong></td>
+<td>Not built-in (bills every passerby frame)</td>
+<td>Enrollment-only; no pose or foreground filter</td>
+<td>Full 5-point gate (size, ROI, yaw/pitch/roll, background ignore)</td>
+</tr>
+<tr>
+<td><strong>On-Premise Delivery</strong></td>
+<td>❌ <strong>Impossible</strong> for Azure/AWS Liveness</td>
+<td>⚠️ Heavy (&gt;2 GB TF image, 5 containers, UI bloat)</td>
+<td>✅ <strong>41 MB pre-baked models</strong>, 1-command air-gapped Docker/Helm</td>
+</tr>
+<tr>
+<td><strong>Cost @ 300K req/mo</strong></td>
+<td><strong>$4,650 – $5,100 / month</strong></td>
+<td>~$650 – $1,100 / month (heavy CPU, slow)</td>
+<td><strong>$380 – $550 / month (CPU HA)</strong> or <strong>$0 cloud bill On-Prem</strong></td>
+</tr>
+<tr>
+<td><strong>What We Reused</strong></td>
+<td>None</td>
+<td>Entire legacy codebase (+ 7 P0 security bugs &amp; 49–85% dead UI code)</td>
+<td><strong>Cherry-picked only proven patterns</strong> from <code>prod/</code>: SHA-256 <code>sk_*</code> keys, quality error codes, provider contract, gzip middleware, log schemas</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-approach-c-part-1-vision-models-ml-pipeline">3.2 Approach C — Part 1: Vision Models &amp; ML Pipeline</h3>
+<p>All <strong>4 vision models</strong> are <strong>100% commercial-safe (MIT / Apache-2.0)</strong>, pre-baked inside the Docker image (<strong>~41 MB total</strong>), and run on <strong>ONNX Runtime / OpenCV DNN</strong> (avoiding non-commercial research-only InsightFace <code>buffalo_l</code> packs).</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Model &amp; Artifact</th>
+<th style="text-align: right;">Size</th>
+<th>License</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Detection &amp; Pose</strong></td>
+<td><strong>OpenCV YuNet</strong> (<code>face_detection_yunet_2023mar.onnx</code>)</td>
+<td style="text-align: right;">228 KB</td>
+<td><strong>MIT</strong></td>
+<td>Bounding box + 5 facial landmarks → Anti-Roaming Gate (<code>size</code>, <code>ROI</code>, <code>yaw/pitch/roll</code>, foreground dominance)</td>
+</tr>
+<tr>
+<td><strong>2. Liveness (Tight Crop)</strong></td>
+<td><strong>MiniFASNetV2</strong> (<code>MiniFASNetV2.onnx</code>, <code>2.7×</code> crop, <code>80×80</code> BGR)</td>
+<td style="text-align: right;">1.7 MB</td>
+<td><strong>Apache-2.0</strong></td>
+<td>Skin texture, print halftone, paper/screen surface artifacts</td>
+</tr>
+<tr>
+<td><strong>3. Liveness (Wide Crop)</strong></td>
+<td><strong>MiniFASNetV1SE</strong> (<code>MiniFASNetV1SE.onnx</code>, <code>4.0×</code> crop, <code>80×80</code> BGR)</td>
+<td style="text-align: right;">1.7 MB</td>
+<td><strong>Apache-2.0</strong></td>
+<td>Phone bezel, passport/ID card edges, lighting inconsistency</td>
+</tr>
+<tr>
+<td><strong>4. Alignment &amp; Embedding</strong></td>
+<td><strong>OpenCV SFace</strong> (<code>face_recognition_sface_2021dec.onnx</code>, MobileFaceNet)</td>
+<td style="text-align: right;">37 MB</td>
+<td><strong>Apache-2.0</strong></td>
+<td>5-point affine alignment (<code>112×112</code>) → 128-D L2-normalized embedding (<strong>99.60% LFW</strong>)</td>
+</tr>
+</tbody>
+</table>
+<div class="mermaid">
+flowchart LR
+    Device["Biometric Device / Client App"] -->|"HTTPS + X-API-Key (Gzipped 1 Frame, 3-Frame Burst, or +IR)"| API["FDAPI FastAPI Gateway"]
+    API -->|"Sub-1ms Auth + RPM Quota"| Redis[("Redis Cache")]
+    API -->|"Stage 1: YuNet ONNX (~10ms)"| Gate["5-Point Anti-Roaming & Quality Gate"]
+    Gate -->|"Pass (BG walkers ignored)"| Live["Stage 2: Multi-Tier Liveness (MiniFASNet V2+V1SE + Temporal MAD + IR Hook)"]
+    Live -->|"LIVE Confirmed"| Rec["Stage 3: 5-pt Align + SFace 128-D Embedder (Sharpest Frame Only)"]
+    Rec -->|"Stage 4: HNSW Cosine Search (~3ms)"| DB[("PostgreSQL 16 + pgvector")]
+    API -->|"Async Audit + Metrics"| Obs["Verification Logs + Prometheus / Grafana"]
+</div>
+
+<h3 id="33-approach-c-part-2-api-exposure-layer">3.3 Approach C — Part 2: API Exposure Layer</h3>
+<ul>
+<li><strong>Clean RESTful Interface:</strong> Built with <strong>FastAPI (Python 3.12)</strong> + Pydantic v2 validation + auto-generated <strong>OpenAPI 3 / Swagger UI (<code>/docs</code>)</strong>.</li>
+<li><strong>Single Unified Contract for All 3 Liveness Tiers:</strong> Clients call the same <code>/v1/faces/identify</code> or <code>/v1/faces/verify</code> endpoint — passing <code>frames: [f1, f2, f3]</code> activates <strong>Tier 2</strong>, passing <code>image</code> activates <strong>Tier 1</strong>, and adding <code>ir_image</code> activates <strong>Tier 3</strong>.</li>
+<li><strong>Bandwidth &amp; Latency Optimizations:</strong> Bidirectional Gzip compression (<code>GzipRequestMiddleware</code> + <code>GZipMiddleware</code>) cuts base64 image payload transfer by ~30–40%, and recognition embedding runs <strong>only on the sharpest burst frame</strong>.</li>
+<li><strong>Observability Out-of-the-Box:</strong> Every response includes <code>X-Request-Id</code>, <code>X-Process-Time-Ms</code>, <code>X-RateLimit-Remaining</code>, and <code>stage_timings_ms</code>, backed by Prometheus histograms at <code>/metrics</code>.</li>
+</ul>
+<h3 id="34-deployment-strategy-dual-delivery-from-one-codebase">3.4 Deployment Strategy (Dual-Delivery from One Codebase)</h3>
+<table>
+<thead>
+<tr>
+<th>Delivery Mode</th>
+<th>Target Infrastructure</th>
+<th>How It Deploys</th>
+<th>Best Fit For Client</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Option 1: Cloud Hosted SaaS API</strong></td>
+<td>AWS ECS/EKS, Azure AKS/Container Apps, or GCP Cloud Run/GKE (India Mumbai / Central India region)</td>
+<td>CI/CD pushes immutable container images; HPA scales <code>api</code> pods from 2 → 8 on CPU/RPS; Managed PostgreSQL (<code>pgvector</code>) + Managed Redis + TLS ALB</td>
+<td>Zero ops for client; pay-per-tier monthly SaaS pricing</td>
+</tr>
+<tr>
+<td><strong>Option 2: Air-Gapped On-Premise Container</strong></td>
+<td>Client's own Linux server or Private VPC (1× 8-core CPU server or 1× NVIDIA T4/RTX GPU box)</td>
+<td>Single <code>docker compose up -d</code> or Helm Chart; all 4 ONNX models (~41 MB) are <strong>pre-baked inside the image</strong> — zero outbound internet needed</td>
+<td>Strict biometric data sovereignty, zero per-request cloud fees, annual license + AMC</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-api-details">4. API Details</h2>
+<h3 id="41-complete-endpoint-catalog">4.1 Complete Endpoint Catalog</h3>
+<table>
+<thead>
+<tr>
+<th>Method &amp; Path</th>
+<th>Auth</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/faces/enroll</code></td>
+<td><code>X-API-Key</code></td>
+<td>Enroll/update user face with Quality + Liveness gate into <code>pgvector</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/verify</code></td>
+<td><code>X-API-Key</code></td>
+<td><strong>1:1 Verification</strong> (Anti-Roaming + Tier 2/1/3 Liveness + SFace match)</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/identify</code></td>
+<td><code>X-API-Key</code></td>
+<td><strong>1:N Identification</strong> (Anti-Roaming + Tier 2/1/3 Liveness + HNSW top-K search)</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/liveness</code></td>
+<td><code>X-API-Key</code></td>
+<td>Standalone liveness / anti-spoofing check (Tier 2 / 1 / 3)</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/inspect-frame</code></td>
+<td><code>X-API-Key</code></td>
+<td>Ultra-fast (~15 ms) webcam guide for dwell trigger &amp; anti-roaming overlay</td>
+</tr>
+<tr>
+<td><code>GET /v1/faces</code></td>
+<td><code>X-API-Key</code></td>
+<td>List enrolled members for tenant/group (embeddings never leaked)</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/faces/{external_user_id}</code></td>
+<td><code>X-API-Key</code></td>
+<td>Delete member biometric template (DPDP / GDPR compliance)</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/summary</code> &amp; <code>/logs</code></td>
+<td><code>X-API-Key</code></td>
+<td>Live KPI rollups (spoofs blocked, roaming filtered, p95 latency) &amp; audit logs</td>
+</tr>
+<tr>
+<td><code>GET/POST/DELETE /v1/api-keys</code></td>
+<td><code>X-API-Key</code></td>
+<td>Create (one-time secret), list, and revoke tenant API keys</td>
+</tr>
+<tr>
+<td><code>GET /health/live</code>, <code>/health/ready</code>, <code>/metrics</code></td>
+<td>Public / Internal</td>
+<td>Kubernetes probes, model license manifest, and Prometheus metrics</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-sample-request-response-post-v1facesidentify-tier-2-burst">4.2 Sample Request &amp; Response (<code>POST /v1/faces/identify</code> — Tier 2 Burst)</h3>
+<p><strong>Request:</strong></p>
+<pre><code class="language-json">{
+  &quot;group_id&quot;: &quot;hq-gate-1&quot;,
+  &quot;frames&quot;: [&quot;&lt;base64_frame_1&gt;&quot;, &quot;&lt;base64_frame_2&gt;&quot;, &quot;&lt;base64_frame_3&gt;&quot;],
+  &quot;threshold&quot;: 0.42,
+  &quot;require_liveness&quot;: true,
+  &quot;enforce_anti_roaming&quot;: true
+}
+</code></pre>
+<p><strong>Response (<code>200 OK</code>):</strong></p>
+<pre><code class="language-json">{
+  &quot;request_id&quot;: &quot;req_8f2c4a1d9b0e317a&quot;,
+  &quot;status&quot;: &quot;matched&quot;,
+  &quot;matched&quot;: true,
+  &quot;threshold&quot;: 0.42,
+  &quot;embed_model_version&quot;: &quot;sface-2021dec-onnx-v1&quot;,
+  &quot;anti_roaming&quot;: {
+    &quot;passed&quot;: true,
+    &quot;background_faces_ignored&quot;: 1,
+    &quot;metrics&quot;: { &quot;face_height_ratio&quot;: 0.34, &quot;yaw_deg&quot;: 2.1, &quot;pitch_deg&quot;: 4.3, &quot;sharpness&quot;: 248.5 }
+  },
+  &quot;liveness&quot;: {
+    &quot;is_live&quot;: true,
+    &quot;tier_used&quot;: &quot;tier2_multi_frame&quot;,
+    &quot;score&quot;: 0.8642,
+    &quot;reason&quot;: &quot;LIVE_MULTI_FRAME_VERIFIED&quot;,
+    &quot;model_version&quot;: &quot;minifasnet-v2-v1se-onnx-v1&quot;
+  },
+  &quot;matched_user&quot;: {
+    &quot;external_user_id&quot;: &quot;EMP-1001&quot;,
+    &quot;full_name&quot;: &quot;Sarthak Parashar&quot;,
+    &quot;cosine_similarity&quot;: 0.9124
+  },
+  &quot;stage_timings_ms&quot;: {
+    &quot;decode_ms&quot;: 4.8,
+    &quot;detect_gate_ms&quot;: 38.2,
+    &quot;liveness_ms&quot;: 58.1,
+    &quot;embed_ms&quot;: 42.6,
+    &quot;vector_search_ms&quot;: 3.1,
+    &quot;total_ms&quot;: 148.4
+  }
+}
+</code></pre>
+<h3 id="43-deterministic-rejection-codes">4.3 Deterministic Rejection Codes</h3>
+<ul>
+<li><strong>Anti-Roaming / Quality:</strong> <code>NO_FACE</code>, <code>ROAMING_TOO_FAR</code>, <code>FACE_OFF_CENTER</code>, <code>HEAD_TURNED_AWAY</code>, <code>HEAD_TILTED_AWAY</code>, <code>MULTIPLE_FOREGROUND_FACES</code>, <code>TOO_BLURRY</code>, <code>TOO_DARK</code>, <code>TOO_BRIGHT</code></li>
+<li><strong>Anti-Spoofing:</strong> <code>SPOOF_DETECTED_MULTI_FRAME_PAD</code>, <code>SPOOF_DETECTED_PASSIVE_PAD</code>, <code>STATIC_REPLAY_DETECTED</code>, <code>SCREEN_GLARE_SPOOF_SUSPECTED</code>, <code>IR_NO_LIVE_FACE</code>, <code>IR_FLAT_SURFACE_SPOOF</code></li>
+<li><strong>Security / Quota:</strong> <code>401 MISSING_API_KEY</code> / <code>INVALID_API_KEY</code>, <code>413 PAYLOAD_TOO_LARGE</code>, <code>429 RATE_LIMIT_EXCEEDED</code></li>
+</ul>
+<hr />
+<h2 id="5-environment">5. Environment</h2>
+<h3 id="51-software-stack">5.1 Software Stack</h3>
+<ul>
+<li><strong>Inference Engine:</strong> Python <code>3.12-slim</code>, FastAPI <code>0.115</code>, Uvicorn (<code>--workers 2+</code>), ONNX Runtime <code>1.21</code>, OpenCV Headless <code>4.11</code>, Pillow <code>11.1</code>, Prometheus Client.</li>
+<li><strong>Vector &amp; Relational Store:</strong> PostgreSQL <code>16</code> with <code>pgvector</code> extension (HNSW cosine index).</li>
+<li><strong>Cache &amp; Rate Limiter:</strong> Redis <code>7-alpine</code>.</li>
+<li><strong>Edge / Demo Console:</strong> Nginx <code>1.27-alpine</code> reverse proxy.</li>
+</ul>
+<h3 id="52-environment-hardware-sizing-matrix">5.2 Environment &amp; Hardware Sizing Matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Compute</th>
+<th>Database &amp; Cache</th>
+<th>Target Capacity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local / POC (Current)</strong></td>
+<td>Docker Desktop (4 vCPU, 4 GB RAM)</td>
+<td>Containerized <code>pgvector</code> + Redis</td>
+<td>Demo &amp; functional validation (~10 RPS)</td>
+</tr>
+<tr>
+<td><strong>Staging / QA</strong></td>
+<td>1× 4 vCPU / 8 GB RAM VM</td>
+<td>Managed Postgres (2 vCPU) + Redis Basic</td>
+<td>Integration, golden dataset eval &amp; load testing</td>
+</tr>
+<tr>
+<td><strong>Production Cloud — CPU HA</strong></td>
+<td>2× 4–8 vCPU nodes (HPA up to 6 nodes) — Azure <code>Standard_D4s_v5</code> / <code>F8s_v2</code> or AWS <code>c7i.xlarge</code> / <code>c7i.2xlarge</code></td>
+<td>Managed PostgreSQL HA (<code>pgvector</code>) + Redis HA + ALB</td>
+<td><strong>300K → 5M req/month</strong> (30–60 RPS burst)</td>
+</tr>
+<tr>
+<td><strong>Production Cloud — GPU HA</strong></td>
+<td>1–2× NVIDIA T4 nodes — Azure <code>Standard_NC4as_T4_v3</code> or AWS <code>g4dn.xlarge</code></td>
+<td>Managed PostgreSQL HA (<code>pgvector</code>) + Redis HA + ALB</td>
+<td><strong>30M → 100M req/month</strong> (40–100+ RPS burst)</td>
+</tr>
+<tr>
+<td><strong>Client On-Premise Server</strong></td>
+<td>1× 8-core x86_64 Linux server (16 GB RAM, optional RTX/T4 GPU)</td>
+<td>Local Docker/K8s Postgres + Redis (SSD + encrypted backups)</td>
+<td><strong>300K → 3M req/month</strong> zero cloud dependency</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-configuration-secrets-governance">5.3 Configuration &amp; Secrets Governance</h3>
+<ul>
+<li>All tunable thresholds (<code>RECOGNITION_THRESHOLD</code>, <code>LIVENESS_PASSIVE_THRESHOLD</code>, <code>ANTI_ROAMING_*</code>, <code>RATE_LIMIT_RPM</code>) are injected via environment variables — zero code changes needed to calibrate per client site.</li>
+<li>Production secrets (<code>DATABASE_URL</code>, <code>REDIS_URL</code>, <code>ADMIN_MASTER_KEY</code>, TLS certs) are injected via <strong>Azure Key Vault / AWS Secrets Manager / Kubernetes Secrets</strong> — never committed to Git.</li>
+</ul>
+<hr />
+<h2 id="6-testing-strategy">6. Testing Strategy</h2>
+<ol>
+<li><strong>Automated Unit &amp; API Integration Testing (<code>pytest</code> + <code>httpx</code>)</strong>
+   - Auth guard (<code>401</code> on missing/invalid/revoked keys), Redis rate limiting (<code>429</code>), gzip decompression &amp; 50 MB bomb rejection (<code>413</code>), malformed base64 (<code>400</code>), tenant isolation cross-access denial, and full <code>Enroll → Identify → Verify → Delete</code> lifecycle.</li>
+<li><strong>Biometric &amp; Anti-Spoofing Golden Dataset Evaluation (MLOps Gate)</strong>
+   - Before every model or threshold release, run an automated benchmark suite across real office/gate conditions:<ul>
+<li><strong>Genuine Set (BPCER / FRR):</strong> Real employees across bright sunlight, dim corridors, glasses, facial hair, slight pose variations.</li>
+<li><strong>Impostor Set (FAR):</strong> Cross-matching 1,000+ non-matching face pairs to verify <code>FAR &lt; 0.01%</code>.</li>
+<li><strong>Spoof Attack Set (APCER):</strong> Printed matte/glossy passport photos, laminated employee ID cards, mobile phone OLED/LCD photo displays, identical-frame API replays, and blank/flat IR frames.</li>
+<li><strong>Anti-Roaming Set:</strong> Background people walking behind the primary user, distant passersby (&lt; 18% frame height), and side-walking heads (<code>yaw &gt; 25°</code>).</li>
+</ul>
+</li>
+<li><strong>Load, Concurrency &amp; Soak Testing (<code>k6</code> / <code>Locust</code>)</strong>
+   - Simulate realistic morning shift rush (<strong>15 RPS sustained for 30 min</strong> + <strong>50 RPS peak spike</strong>) verifying <code>p95 latency &lt; 250 ms</code>, <code>0% 5xx errors</code>, stable RAM usage (confirming zero raw-image memory leaks), and HPA autoscaling recovery.</li>
+<li><strong>Security &amp; OWASP Verification</strong>
+   - Container vulnerability scanning (<code>Trivy</code>), dependency audit (<code>pip-audit</code>), OWASP API Top 10 checklist verification, and penetration test of API-key &amp; tenant boundaries.</li>
+</ol>
+<hr />
+<h2 id="7-cost-comparison-all-3-architectures-300000-requests-month">7. Cost Comparison — All 3 Architectures (300,000 Requests / Month)</h2>
+<blockquote>
+<p><strong>Workload Baseline:</strong> <strong>300,000 verification requests/month</strong> (10,000/day, peak rush 10–15 req/sec). All cloud prices below are verified against official provider pricing pages (East US / standard Linux 730 hrs/month baseline).</p>
+</blockquote>
+<h3 id="71-side-by-side-cost-table-monthly-annual">7.1 Side-by-Side Cost Table (Monthly &amp; Annual)</h3>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Infrastructure / Billing Model</th>
+<th style="text-align: right;">Monthly Cost @ 300K req</th>
+<th style="text-align: right;">Cost per Request</th>
+<th style="text-align: right;">1-Year Cost</th>
+<th style="text-align: center;">On-Prem Ready?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Arch A1: Azure AI Face + Liveness Wrapper</strong> <em>(Client's current ecosystem + Liveness)</em></td>
+<td>Azure Face Liveness + Verify (<code>$15.50 / 1K tx</code>) + optional 1:N Identify (<code>$1.00 / 1K tx</code>)</td>
+<td style="text-align: right;"><strong>$4,650 – $4,950 / mo</strong> <em>(~₹3.9L – ₹4.2L/mo)</em></td>
+<td style="text-align: right;"><strong>$0.0155 – $0.0165</strong> <em>(~₹1.30 – ₹1.40)</em></td>
+<td style="text-align: right;"><strong>$55,800 – $59,400 / yr</strong></td>
+<td style="text-align: center;">❌ No</td>
+</tr>
+<tr>
+<td><strong>Arch A2: AWS Rekognition + Face Liveness</strong></td>
+<td><code>SearchFacesByImage</code> (<code>$1.00 / 1K</code> = <code>$300</code>) + <code>Face Liveness</code> (<code>$15.00 / 1K</code> = <code>$4,500</code>)</td>
+<td style="text-align: right;"><strong>$4,800 / mo</strong> <em>(~₹4.0L/mo)</em></td>
+<td style="text-align: right;"><strong>$0.0160</strong> <em>(~₹1.35)</em></td>
+<td style="text-align: right;"><strong>$57,600 / yr</strong></td>
+<td style="text-align: center;">❌ No</td>
+</tr>
+<tr>
+<td><strong>Arch B: Legacy TensorFlow Stack (<code>prod/</code> patched)</strong></td>
+<td>Heavy TF 2.16 CPU nodes (3–4× 8-vCPU needed for bursts) + MongoDB + 5 containers</td>
+<td style="text-align: right;"><strong>~$750 – $1,100 / mo</strong> <em>(+ high maintenance debt)</em></td>
+<td style="text-align: right;"><strong>$0.0025 – $0.0037</strong></td>
+<td style="text-align: right;"><strong>$9,000 – $13,200 / yr</strong></td>
+<td style="text-align: center;">⚠️ Bloated</td>
+</tr>
+<tr>
+<td><strong>Arch C (FDAPI) — Hosted CPU HA (Recommended)</strong> ⭐</td>
+<td>2× Azure <code>Standard_D4s_v5</code> (<code>2 × $140</code> on-demand, or <code>2 × $86.50</code> 1-yr RI) <strong>OR</strong> 2× AWS <code>c7i.xlarge</code> + Managed PG (<code>pgvector</code>) + Redis + LB + Monitoring</td>
+<td style="text-align: right;"><strong>$380 – $550 / mo</strong> <em>(~₹32K – ₹46K/mo)</em></td>
+<td style="text-align: right;"><strong>$0.0013 – $0.0018</strong> <em>(~₹0.11 – ₹0.15)</em></td>
+<td style="text-align: right;"><strong>$4,560 – $6,600 / yr</strong></td>
+<td style="text-align: center;">✅ Same Image</td>
+</tr>
+<tr>
+<td><strong>Arch C (FDAPI) — Hosted GPU HA (Ultra-Scale)</strong></td>
+<td>1–2× NVIDIA T4 (<code>Azure NC4as_T4_v3</code> <code>$384</code> OD / <code>$226</code> 1-yr RI, or <code>AWS g4dn.xlarge</code> <code>$384</code> OD / <code>$242</code> 1-yr RI) + Managed PG + Redis + LB</td>
+<td style="text-align: right;"><strong>$600 – $950 / mo</strong> <em>(~₹50K – ₹80K/mo)</em></td>
+<td style="text-align: right;"><strong>$0.0020 – $0.0032</strong> <em>(~₹0.17 – ₹0.27)</em></td>
+<td style="text-align: right;"><strong>$7,200 – $11,400 / yr</strong></td>
+<td style="text-align: center;">✅ Same Image</td>
+</tr>
+<tr>
+<td><strong>Arch C (FDAPI) — Client On-Premise</strong></td>
+<td>Deployed on client's own 8-core server (or 1× <code>Standard_F8s_v2</code> @ <code>$247/mo</code>)</td>
+<td style="text-align: right;"><strong>$0 per-request API fee</strong> <em>(License + AMC model)</em></td>
+<td style="text-align: right;"><strong>~Fixed / Near-Zero</strong></td>
+<td style="text-align: right;"><strong>License + AMC only</strong></td>
+<td style="text-align: center;">✅ Air-Gapped</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-commercial-win-win-pricing-example-hosted-saas-option">7.2 Commercial Win-Win Pricing Example (Hosted SaaS Option)</h3>
+<ul>
+<li><strong>Client's cost on Azure Face + Liveness:</strong> <strong>~$4,650–$4,950 / month</strong> (~$56K/year)</li>
+<li><strong>Our FDAPI Hosted Infra Cost (CPU HA):</strong> <strong>~$450 / month</strong></li>
+<li><strong>Proposed Client SaaS Quote (Example @ $0.005/req = $1,500/month for 300K tier):</strong></li>
+<li><strong>Client saves ~$3,150–$3,450 / month (~$38,000+ / year = 68% cost reduction!)</strong></li>
+<li><strong>Our gross margin stays ~70%</strong> while scaling effortlessly as client grows to 1M+ requests/month.</li>
+</ul>
+<h3 id="73-official-pricing-sources-cited">7.3 Official Pricing Sources Cited</h3>
+<ol>
+<li><strong>Microsoft Azure AI Face API &amp; Face Liveness Pricing</strong> (<code>$1.00 / 1K</code> standard S0 Detect/Verify/Identify; <code>$15.00 / 1K</code> Face Liveness; <code>$15.50 / 1K</code> Face Liveness + Verification):
+   - https://azure.microsoft.com/en-us/pricing/details/cognitive-services/face-api/</li>
+<li><strong>Microsoft Azure Virtual Machines Pricing</strong> (<code>Standard_D4s_v5</code> <code>$140.16/mo</code> OD / <code>$86.50/mo</code> 1-yr RI; <code>Standard_F8s_v2</code> <code>$246.74/mo</code> OD; <code>Standard_NC4as_T4_v3</code> <code>$383.98/mo</code> OD / <code>$225.75/mo</code> 1-yr RI):
+   - https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/</li>
+<li><strong>AWS Rekognition &amp; Face Liveness Pricing</strong> (<code>SearchFacesByImage</code> <code>$0.001/image</code> first 1M; <code>Face Liveness</code> <code>$0.015/check</code> first 500K; face metadata <code>$0.01/1K/mo</code>):
+   - https://aws.amazon.com/rekognition/pricing/</li>
+<li><strong>AWS EC2 On-Demand &amp; Reserved Pricing</strong> (<code>c7i.2xlarge</code> <code>$260.61/mo</code> OD / <code>$172.40/mo</code> 1-yr RI; <code>g4dn.xlarge</code> <code>$384.00/mo</code> OD / <code>$241.60/mo</code> 1-yr RI):
+   - https://aws.amazon.com/ec2/pricing/on-demand/</li>
+</ol>
+<hr />
+<h2 id="8-why-client-will-switch-from-their-current-azure-vision-wrapper-to-facedetectapi-fdapi">8. Why Client Will Switch From Their Current Azure Vision Wrapper to FaceDetectAPI (FDAPI)</h2>
+<p>Even though the client already uses an <strong>Azure Vision / Face wrapper</strong>, moving to <strong>FaceDetectAPI (FDAPI)</strong> solves <strong>7 concrete business and technical blockers</strong> that Azure cannot solve cost-effectively:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Pain Point with Client's Current Azure Wrapper</th>
+<th>How FaceDetectAPI (FDAPI) Solves It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 10×–15× Bill Shock When Adding Liveness</strong></td>
+<td>Basic Azure Face Detect/Identify costs <code>$1/1K</code> (~<code>$300–$600/mo</code>), <strong>with zero anti-spoofing</strong>. The moment client enables <strong>Azure Face Liveness</strong> to stop passport-photo fraud, Azure jumps to <strong><code>$15.50 / 1K</code></strong> = <strong><code>$4,650–$4,950/month</code> (~₹4 Lakh/mo)</strong>!</td>
+<td>FDAPI includes <strong>Tier 2 + Tier 1 + Tier 3 Liveness</strong> at <strong><code>$0.0013–$0.0018/req</code> infra</strong> — delivering <strong>65–85% annual savings ($38K–$50K/year)</strong> even at managed SaaS pricing.</td>
+</tr>
+<tr>
+<td><strong>2. Azure Liveness CANNOT Run On-Premise</strong></td>
+<td>Microsoft <strong>does not offer an on-premise Docker container</strong> for Azure Face Liveness — every check must stream live frames/video to Azure Cloud. Client loses their On-Premise option completely.</td>
+<td>FDAPI ships as a <strong>self-contained Docker/Helm image with 41 MB pre-baked ONNX models</strong> — runs <strong>100% air-gapped on-premise</strong> OR cloud-hosted with zero code change.</td>
+</tr>
+<tr>
+<td><strong>3. Azure Liveness Breaks Simple REST Wrappers (SDK Lock-In)</strong></td>
+<td>Azure Face Liveness cannot be invoked by simply POSTing frames from a custom backend or Linux biometric terminal — Microsoft mandates embedding their proprietary <strong>Azure Face Client SDK</strong> (Android/iOS/Web).</td>
+<td>FDAPI is a <strong>pure, vendor-agnostic REST API</strong> (<code>POST /v1/faces/identify</code> with 3-frame burst or 1-frame fallback) — integrates into any hardware kiosk, web app, or backend in hours.</td>
+</tr>
+<tr>
+<td><strong>4. Azure Charges for Every Roaming &amp; Failed Frame</strong></td>
+<td>Azure has no built-in kiosk anti-roaming gate and <strong>bills for every transaction</strong> (including passersby, blurry frames, and failed spoof retries). Background traffic at busy entry gates can easily double their 300K bill to <strong>$9,000+/mo</strong>.</td>
+<td>FDAPI's <strong>5-Point Anti-Roaming Gate</strong> (face size, center ROI, 5-landmark <code>yaw/pitch/roll</code>, foreground dominance ignoring background walkers, + dwell trigger) filters roaming noise upfront and prevents wasted billing.</td>
+</tr>
+<tr>
+<td><strong>5. Limited Access Gating &amp; 10 TPS Default Ceiling</strong></td>
+<td>Azure Face API &amp; Liveness require formal Microsoft <strong>Limited Access approval</strong> (slow compliance hurdles) and default to <strong>10 TPS on S0</strong>, risking throttling during morning shift rush.</td>
+<td>Zero vendor approval delays, immediate horizontal scaling to <strong>30–60+ RPS</strong>, and full control over SLAs.</td>
+</tr>
+<tr>
+<td><strong>6. Biometric Data Sovereignty (DPDP Act 2023)</strong></td>
+<td>Every employee face image/video session leaves the client's boundary into Microsoft's multi-tenant AI endpoints.</td>
+<td>FDAPI processes live frames <strong>strictly in RAM</strong> (zero disk writes), stores only irreversible versioned vectors in client's region or own data center, and provides instant <code>DELETE /v1/faces/{id}</code>.</td>
+</tr>
+<tr>
+<td><strong>7. Zero Hardware / Site Customizability in Azure</strong></td>
+<td>Azure is a black box — cannot plug in client's <strong>NIR/IR dual-lens biometric camera</strong> or tune pose/glare/liveness thresholds for specific Indian factory/office lighting.</td>
+<td>FDAPI offers a ready <strong>Tier 3 RGB+IR hook</strong>, configurable env thresholds per site, and white-label full IP control.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="executive-bottom-line-for-mondays-pitch">Executive Bottom Line for Monday's Pitch</h3>
+<blockquote>
+<p><em>"Aapka current Azure wrapper basic face detection ke liye theek tha, par jaise hi aap <strong>anti-spoofing (liveness)</strong> aur <strong>anti-roaming</strong> add karoge, Azure ka bill <strong>~$500/mo se seedha ~$4,800/mo</strong> jump kar jayega, aapko mandatory Microsoft SDK lock-in milega, aur <strong>On-Premise deployment impossible</strong> ho jayega. <strong>FaceDetectAPI (FDAPI)</strong> aapko <strong>ek clean REST API</strong> deta hai jisme Multi-Tier Liveness + Anti-Roaming built-in hai, <strong>65–85% kam cost</strong> par, aur <strong>Cloud ya On-Premise</strong> dono mein deploy ho sakta hai."</em></p>
+</blockquote></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

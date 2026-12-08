@@ -1,0 +1,1656 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-API-01-Enrolment-API-v0.1",
+    "title": "User Stories · EPIC-API-01 Enrolment API",
+    "subtitle": "FaceDetectAPI (FDAPI) · Phase 1 · API-only epic (no screens) · M003 Employee Enrollment · Draft v0.1 · 5 Dec 2026 · HTML first",
+    "colour_note": "Colours: black text is stated in the FRD, the HLD or a workflow, or agreed by ABC. Blue text is Suggested by Deepmindz - ABC to confirm.",
+    "epic_id": "EPIC-API-01",
+    "module": "M003 Employee Enrollment"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance (API-only epic: no front-end hours)",
+    "screens": 1,
+    "fe_hours_per_screen": 0.0,
+    "be_hours_per_screen": 72.0,
+    "reference": [
+      [
+        "Workbook allowance (current estimate)",
+        "0",
+        "72",
+        "72.0 h"
+      ]
+    ],
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "observation": "The workbook gives this API-only epic 72 h (back end only) for 15 stories, 27 points (2.7 h per point). The enrolment call itself is one route, but the detail asks for the stricter gate, the live-person hand-off, an all-or-nothing replace with a rollback test, idempotency, and 17 security criteria. The shared guards, limits and log writer are built once in EPIC-SEC-01, so the wiring stories are small; the gate, live-person and model work sits in EPIC-API-03 and EPIC-API-04. On that basis the allowance looks tight but possible, and it is too small if EPIC-SEC-01 is late. The epic itself says the estimate prices 72 build hours and 52 test hours for all baseline controls and may be exceeded (gap G-1). Please review with the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths and replies follow Annex D (D.1 to D.5, `/v1` device API). Where Annex D and the generated OpenAPI file differ, the OpenAPI file wins. The reply shape is the generic one of Annex D D.2. Field rules the sources do not state are in blue and listed in Appendix B item 12 of the epic.",
+  "screens": {},
+  "contracts": [
+    {
+      "id": "C-API01-01",
+      "method": "POST",
+      "path": "/v1/faces/enroll",
+      "purpose": "Enrol one employee with the quality gate and the live-person check; enrolling an existing ID replaces the stored face",
+      "owner": "US-API01-001",
+      "request": [
+        [
+          "X-API-Key",
+          "header, `key_id.secret`",
+          "yes",
+          "Tenant and scope come from the key only, never from the body or path"
+        ],
+        [
+          "Idempotency-Key",
+          "header, text",
+          "no",
+          "{blue}Lifetime and whether it is required are open (Appendix B item 12). The same key returns the first result"
+        ],
+        [
+          "X-Request-Id",
+          "header, text",
+          "no",
+          "Echoed in the reply; made by the server when missing"
+        ],
+        [
+          "Content-Encoding",
+          "header, `gzip`",
+          "no",
+          "Request up to 50 MB compressed"
+        ],
+        [
+          "external_user_id",
+          "text",
+          "yes",
+          "The customer's own employee ID. Suggested: 1 to 64 plain-text characters (suggested, Q-010)"
+        ],
+        [
+          "full_name",
+          "text",
+          "yes",
+          "Display name. Suggested: 1 to 200 plain-text characters (suggested; rule not stated)"
+        ],
+        [
+          "group_id",
+          "text",
+          "yes",
+          "A group of the tenant. Suggested: Must exist; default group when it is missing is open (Appendix B item 12)"
+        ],
+        [
+          "frames",
+          "list of base64 images",
+          "frames or image",
+          "2 to 5 photos about 300 ms apart (3 recommended); JPEG, PNG or WebP; 12 MB each. Fewer than 2 or more than 5: 400 naming the field"
+        ],
+        [
+          "image",
+          "base64 image",
+          "frames or image",
+          "Single-photo fallback, used when frames is absent. Suggested: Both sent: frames wins (suggested)"
+        ],
+        [
+          "ir_image",
+          "base64 image",
+          "no",
+          "Adds the infrared tier"
+        ],
+        [
+          "challenge_id",
+          "text",
+          "no",
+          "Single use, lives 45 seconds. Whether it is required at enrolment is open (Appendix B item 5)"
+        ],
+        [
+          "metadata",
+          "object of plain text",
+          "no",
+          "{blue}Small plain-text allow-list; size not stated (Appendix B item 12)"
+        ],
+        [
+          "require_liveness",
+          "boolean",
+          "no",
+          "Can only make the check stricter; the tenant policy decides (Appendix B item 3)"
+        ]
+      ],
+      "response": "200 `{request_id, outcome, data:{enrolled, template_version, quality:{...figures}, liveness:{tier, is_live, reason}}, error:null}`; Suggested: the outcome value `enrolled` is assumed (Appendix B item 7). Headers X-Request-Id, X-RateLimit-Limit, X-RateLimit-Remaining. A refusal has `outcome` rejected or error and `error:{code, message, hint}`. No photo, template, vector or key secret is ever in a reply.",
+      "errors": [
+        [
+          "400 BAD_REQUEST",
+          "A field is missing, has the wrong type, length or range, or frames has fewer than 2 or more than 5 photos; the field is named"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Key missing, unknown or revoked, or only a console cookie is sent"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The key's scope does not allow this call"
+        ],
+        [
+          "403 TENANT_SUSPENDED",
+          "{blue}The tenant is suspended (status 403 is suggested; Annex D D.5 names the code only)"
+        ],
+        [
+          "413 PAYLOAD_TOO_LARGE",
+          "An image is over 12 MB or the request over 50 MB compressed (not in the Annex D status list: Appendix B item 7)"
+        ],
+        [
+          "422 rejected, picture quality",
+          "TOO_BLURRY, TOO_DARK, TOO_BRIGHT, INVALID_IMAGE"
+        ],
+        [
+          "422 rejected, face position",
+          "NO_FACE, MULTIPLE_FACES, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL"
+        ],
+        [
+          "422 rejected, live person",
+          "SPOOF_DETECTED_PASSIVE_PAD, SPOOF_DETECTED_MULTI_FRAME_PAD, STATIC_REPLAY_DETECTED, SCREEN_GLARE_SPOOF_SUSPECTED, PLANAR_MOTION_SPOOF_DETECTED, BORDERLINE_LOW_MOTION_SPOOF, IR_NO_LIVE_FACE, IR_FLAT_SURFACE_SPOOF"
+        ],
+        [
+          "422 rejected, challenge",
+          "INVALID_OR_REPLAYED_CHALLENGE: unknown, older than 45 seconds or already used"
+        ],
+        [
+          "429 RATE_LIMITED / ALLOWANCE_EXCEEDED",
+          "Over 600 requests a minute (default) with Retry-After, or the monthly allowance is used up"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "A dependency is down; nothing is written"
+        ]
+      ],
+      "notes": "Order of work (HLD 12.4): key, tenant and limit; decode; detect; stricter enrolment gate; live-person decision; best photo embedded; template stored with model version and quality figures; log row. A refusal at any step ends the call."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-API01-001",
+      "name": "Integrator developer enrols an employee with one photo or a burst",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 1, 2, 6",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-API01-01"
+      ],
+      "uses": [],
+      "goal": "As an integrator developer, I want to send one employee's ID, name, group and photo(s) to POST /v1/faces/enroll, so that the employee can be recognised later at a gate.",
+      "actor": "Integrator developer",
+      "trigger": "The customer's application has an employee ID and a photo (or 2 to 5 photos, with an optional infrared image) to register.",
+      "flow": [
+        "The caller sends the call with its key, the employee ID, name, group and the photos (burst, single photo or photo plus infrared image), and optional custom details.",
+        "The route checks every field against the schema before any work is done.",
+        "The route passes the request to the enrolment service, which runs the quality gate, the live-person check and the storage (US-API01-002 to US-API01-005).",
+        "On success the reply is HTTP 200 with the outcome, the template version, the quality figures and the live-person result, and states which live-person tier ran.",
+        "The custom details are kept with the employee and shown by the employee list (EPIC-TEN-02)."
+      ],
+      "alt": [
+        "Fewer than 2 or more than 5 photos in frames: 400 naming the field; nothing is processed.",
+        "Both frames and image sent.",
+        "{blue}Frames wins (suggested, EPIC-API-03 Appendix B item 4).",
+        "A field of the wrong type, length or range: 400 naming the field; hostile text is kept as plain text.",
+        "A web address where an image is expected: refused as INVALID_IMAGE; the server makes no outside call (US-API01-007).",
+        "The employee ID already exists: the face is replaced (US-API01-005)."
+      ],
+      "states": "Request: Received -> Checked -> Accepted for processing -> Answered (enrolled) or Answered (refused or failed).",
+      "fields": [
+        [
+          "external_user_id",
+          "text",
+          "Request"
+        ],
+        [
+          "full_name",
+          "text",
+          "Request"
+        ],
+        [
+          "group_id",
+          "text",
+          "Request"
+        ],
+        [
+          "frames / image / ir_image",
+          "base64 images",
+          "Request"
+        ],
+        [
+          "metadata",
+          "object",
+          "Request"
+        ],
+        [
+          "template version, quality figures, liveness tier and reason",
+          "reply data",
+          "Pipeline (US-API01-004)"
+        ]
+      ],
+      "entities": [
+        "employee (tenant, group_id, external_user_id, full_name, metadata) - read and write",
+        "face_template - written by US-API01-004"
+      ],
+      "rules": [
+        "The route takes no identifier in the path; the tenant comes from the key. The employee ID is a body field of plain text.",
+        "{blue}A length limit of 64 characters is a suggestion (Q-010).",
+        "The call is a POST and the key travels in the X-API-Key header, never in the address; photos and personal data are in the body and are not logged.",
+        "The tenant is taken from the key only; a tenant name or group of another tenant in the body is never used (US-API01-006).",
+        "Custom details (metadata) are kept as plain text.",
+        "{blue}Allowed size and content are a suggestion until Appendix B item 12 is answered.",
+        "The reply never holds a photo, template, vector or key secret."
+      ],
+      "vals": [
+        [
+          "external_user_id",
+          "required, plain text, Suggested: 1 to 64 characters",
+          "400 naming external_user_id"
+        ],
+        [
+          "full_name",
+          "required, plain text",
+          "400 naming full_name"
+        ],
+        [
+          "group_id",
+          "required, a group of the tenant",
+          "400 naming group_id"
+        ],
+        [
+          "frames / image",
+          "frames 2 to 5, or image alone; JPEG, PNG or WebP; at most 12 MB each",
+          "400 naming the field; INVALID_IMAGE; 413"
+        ],
+        [
+          "challenge_id, metadata, require_liveness",
+          "types as in the contract",
+          "400 naming the field"
+        ]
+      ],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Employee list (EPIC-TEN-02) [INTERNAL-CONFIRMED]: reads the employees created by this call",
+        "Quality gate and live-person check: see US-API01-002 and US-API01-003 [INTERNAL-TBD-Future TBD-API01-01]",
+        "Request validation: uses `enroll_request_schema` and the request validation of AC-SEC-PLT-12, 13, 17 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Read and check the headers and the body against the request schema; refuse with 400 and the field name on the first failure.",
+        "Check that frames holds 2 to 5 photos, or that image is present; note whether ir_image is present.",
+        "Hand the checked request to the enrolment pipeline together with the tenant and key taken from the key.",
+        "Collect the outcome of the pipeline (template version, quality figures, tier, reason).",
+        "Shape the reply with the presenter; add the request ID and rate-limit headers; return HTTP 200 or the refusal."
+      ],
+      "errors": [
+        [
+          "BadRequest",
+          "A field is wrong or missing",
+          "400 with the field name"
+        ],
+        [
+          "PhotoRejected",
+          "The pipeline refuses the photo",
+          "422 with the reason code (US-API01-002, US-API01-003)"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-001-01",
+          "AC-API-01-01",
+          "Given a valid key of the tenant and a request with external_user_id, full_name, group_id and one good photo (frames of 2 to 5, or image), when the caller posts to /v1/faces/enroll, then the reply is HTTP 200 with outcome enrolled and carries the template version, the quality figures and the live-person result, and the employee can then be verified and identified in that group."
+        ],
+        [
+          "AC-US-API01-001-02",
+          "AC-API-01-02",
+          "Given optional custom details (metadata), when enrolment succeeds, then they are kept with the employee and are shown by the employee list (EPIC-TEN-02)."
+        ],
+        [
+          "AC-US-API01-001-03",
+          "AC-API-01-03",
+          "Given a burst of 2 to 5 photos, one single photo, or a photo with an infrared image (ir_image), when it is sent to the same call, then it is accepted and the reply states which live-person tier ran; a frames list with fewer than 2 or more than 5 photos is refused with 400 naming the field."
+        ],
+        [
+          "AC-US-API01-001-04",
+          "AC-SEC-API-01-04",
+          "Given a request with a field of the wrong type, length, format or range (external_user_id, full_name, group_id, frames, metadata, challenge_id), when it is sent, then the server answers 400 naming the field and nothing is saved; hostile text (quotes, comment marks, line breaks, script) in any text field is kept as plain text, changes no query and no log line."
+        ],
+        [
+          "AC-US-API01-001-05",
+          "AC-SEC-API-01-06",
+          "Given a request that carries a web address where an image is expected, when it is sent, then it is refused with INVALID_IMAGE and the server makes no outside call to that address."
+        ]
+      ],
+      "cls": "`faces_router.py`, `enroll_request_schema.py`, `enroll_response_schema.py`, `enroll_response_presenter.py` (apps/recognition_api); `enrollment_service.py` (libs/employees)",
+      "size": "High",
+      "owasp": {
+        "AC-SEC-API-01-04": [
+          "A03"
+        ],
+        "AC-SEC-API-01-06": [
+          "A10"
+        ]
+      }
+    },
+    {
+      "id": "US-API01-002",
+      "name": "Integrator developer gets a clear reason when a photo is not good enough",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)"
+      ],
+      "basis": "Stated",
+      "frd": [
+        "FR-011.2",
+        "FR-011.4"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 4, 7, 8, 9, 10",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want a photo that is blurry, dark, off-centre, too small or shows more than one face to be refused with a clear reason code, so that my application can ask the person for the right retake.",
+      "actor": "Integrator developer",
+      "trigger": "A photo reaches the enrolment pipeline and fails the stricter enrolment gate.",
+      "flow": [
+        "The pipeline decodes the photo(s) and finds the faces.",
+        "It applies the stricter enrolment gate: face height at least 20 percent of the frame and 80 pixels, sharpness 45, brightness 38 to 225, a second face of 20 percent or more of the main face refused.",
+        "On the first failing check the pipeline stops and no template work is done.",
+        "The reply is HTTP 422 with outcome rejected, the matching reason code, a message and a hint.",
+        "The application shows the hint and sends another photo."
+      ],
+      "alt": [
+        "No face or an unreadable image: NO_FACE or INVALID_IMAGE.",
+        "A second face whose area is 20 percent or more of the main face: MULTIPLE_FACES.",
+        "A photo that would pass a check at the gate (face 18 percent, sharpness 30) is refused at enrolment.",
+        "An employee already enrolled: a refused photo leaves the old face unchanged (US-API01-005).",
+        "{blue}Digital HR photos may be refused by the gate; the handling is an open decision (Appendix B item 11)."
+      ],
+      "states": "Photo: Received -> Decoded -> Gate passed, or Refused with one code (end).",
+      "fields": [],
+      "entities": [
+        "No table is written when a photo is refused"
+      ],
+      "rules": [
+        "Enrolment uses a stricter gate than a check (face height 20 percent instead of 18, sharpness 45 instead of 30); the figures are POC defaults held as settings and calibrated on ABC pictures before go-live (HLD 12.3).",
+        "Every refusal carries a code from the Annex D D.5 list, the person-facing message and the hint; there is never an empty or silent failure.",
+        "Codes are stable once released; new codes are added, existing ones are not renamed.",
+        "A refusal is logged as well as a success (US-API01-010)."
+      ],
+      "vals": [
+        [
+          "Picture",
+          "face height >= 20 percent of the frame and >= 80 px; sharpness >= 45; brightness 38 to 225",
+          "422 TOO_BLURRY, TOO_DARK, TOO_BRIGHT, ROAMING_TOO_FAR"
+        ],
+        [
+          "Face",
+          "one face; a second face under 20 percent of the main face; centred; head within limits",
+          "422 NO_FACE, MULTIPLE_FACES, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL"
+        ]
+      ],
+      "integ": [
+        "Presence gate (EPIC-API-04) [INTERNAL-TBD-Future TBD-API01-01]: assumed port that returns a verdict, a reason code and the gate figures; enrolment passes the stricter settings",
+        "Image decode and face detection: `libs/ml_runtime` behind ports [INTERNAL-CONFIRMED]",
+        "Image content check: uses the image check of AC-SEC-PLT-15 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Decode each photo in memory; refuse an unreadable one with INVALID_IMAGE.",
+        "Detect faces; refuse NO_FACE or MULTIPLE_FACES (second face 20 percent or more of the main face).",
+        "Measure size, sharpness, brightness, centre and head pose of the best photo against the enrolment settings.",
+        "Return the first failing code with its message and hint.",
+        "Never compute or store a template for a refused photo."
+      ],
+      "errors": [
+        [
+          "PhotoRejectedException",
+          "Any gate check fails",
+          "422 rejected with code, message and hint; nothing written"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-002-01",
+          "AC-API-01-05",
+          "Given a photo that is blurry, too dark, too bright, too small in the frame, off-centre or with the head turned or tilted beyond the limit, when it is enrolled, then the reply is HTTP 422 with outcome rejected and the matching code (TOO_BLURRY, TOO_DARK, TOO_BRIGHT, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY or HEAD_TILTED_ROLL), a message and a hint, and no employee or template is written."
+        ],
+        [
+          "AC-US-API01-002-02",
+          "AC-API-01-06",
+          "Given a photo with no face, an unreadable image, or a second face whose area is 20 percent or more of the main face, when it is enrolled, then the reply is rejected with NO_FACE, INVALID_IMAGE or MULTIPLE_FACES and nothing is stored."
+        ],
+        [
+          "AC-US-API01-002-03",
+          "AC-API-01-08",
+          "Given a photo that would pass a gate check at the gate, when the face is under 20 percent of the frame height or the sharpness is under 45, then it is refused at enrolment, because enrolment uses a stricter gate than a check (face height 20 percent instead of 18, sharpness 45 instead of 30)."
+        ],
+        [
+          "AC-US-API01-002-04",
+          "AC-API-01-09",
+          "Given any refusal, when the reply is made, then it carries a reason code from the rejection-code list (Annex D D.5), the person-facing message and the hint; there is never an empty or silent failure."
+        ]
+      ],
+      "cls": "`enrollment_pipeline_service.py`, `quality_gate_port.py`, `photo_rejected_exception.py` (libs/pipeline, libs/employees)",
+      "size": "High",
+      "platform": true,
+      "sec_none": "the story only refuses weak photos and takes no restricted action; the access, input and log security criteria of this route sit in US-API01-001, 007, 008, 009 and 010",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-003",
+      "name": "Integrator developer is stopped from enrolling a photo of a photo or a phone screen",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.2"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 4, 7",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want a spoofed photo (print or phone screen) to be refused at enrolment, and a replayed challenge to be refused, so that no one can be enrolled with someone else's picture.",
+      "actor": "Integrator developer",
+      "trigger": "Photos pass the quality gate and reach the live-person decision, or the call carries a challenge_id.",
+      "flow": [
+        "If the call carries a challenge_id, the pipeline consumes it first; an unknown, expired or used challenge ends the call.",
+        "The pipeline runs the live-person check that matches the input: burst, single photo or infrared (EPIC-API-03).",
+        "A spoof ends the call with HTTP 422 and the matching code; no template is computed.",
+        "A pass lets the pipeline continue to the embedding and the storage (US-API01-004).",
+        "The reply states which live-person tier ran."
+      ],
+      "alt": [
+        "Single photo spoof: SPOOF_DETECTED_PASSIVE_PAD. Burst spoof: SPOOF_DETECTED_MULTI_FRAME_PAD, STATIC_REPLAY_DETECTED or SCREEN_GLARE_SPOOF_SUSPECTED. Infrared: IR_NO_LIVE_FACE or IR_FLAT_SURFACE_SPOOF.",
+        "Challenge older than 45 seconds, used before or unknown: INVALID_OR_REPLAYED_CHALLENGE and nothing is stored.",
+        "{blue}A caller sets require_liveness to false or sends fewer photos than the tenant policy needs: the policy still applies; a caller can only make checks stricter.",
+        "The live-person engine is not yet built: the pipeline works against the assumed port (see integrations)."
+      ],
+      "states": "Challenge: Issued -> Consumed (once) or Expired. Photo: Gate passed -> Live (continue) or Spoof (refused).",
+      "fields": [],
+      "entities": [
+        "No table is written when a photo or challenge is refused"
+      ],
+      "rules": [
+        "No template is computed for a spoof.",
+        "A challenge works once and lives 45 seconds; the expiry is compared with a clock that a test can set (clock test).",
+        "{blue}A caller can only make the live-person check stricter; the tenant policy decides whether it is on (Appendix B item 3).",
+        "{blue}Whether the challenge is required at enrolment is open (Appendix B item 5)."
+      ],
+      "vals": [],
+      "integ": [
+        "Live-person check (EPIC-API-03) [INTERNAL-TBD-Future TBD-API01-01]: assumed port in `libs/liveness` returning is_live, tier, score and reason code",
+        "Challenge store: uses `libs/cache` and the single-use rule of AC-SEC-PLT-20, 23 (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Tenant policy (EPIC-TEN-06) [INTERNAL-TBD-Future TBD-API01-01]: whether the check is on for the tenant"
+      ],
+      "algo": [
+        "If challenge_id is present, read and delete it in one step; refuse when it is missing, expired or belongs to another tenant.",
+        "Choose the tier from the input: frames (burst), image (single photo), ir_image added.",
+        "Call the live-person port; a failed infrared check overrides a pass.",
+        "Compute the policy: the tenant policy sets the minimum; the caller's require_liveness can only raise it.",
+        "On a spoof return the code, message and hint with HTTP 422 and stop."
+      ],
+      "errors": [
+        [
+          "SpoofRejectedException",
+          "The live-person check refuses",
+          "422 with the spoof code, message and hint"
+        ],
+        [
+          "InvalidChallengeException",
+          "Challenge unknown, expired or used",
+          "422 INVALID_OR_REPLAYED_CHALLENGE"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-003-01",
+          "AC-API-01-04",
+          "Given the call is sent with a challenge_id, when the challenge is unknown, expired (older than 45 seconds) or already used, then the call is refused with INVALID_OR_REPLAYED_CHALLENGE and nothing is stored."
+        ],
+        [
+          "AC-US-API01-003-02",
+          "AC-API-01-07",
+          "Given a photo of a photo or of a phone screen, when it is enrolled, then it is refused with SPOOF_DETECTED_PASSIVE_PAD (single photo), SPOOF_DETECTED_MULTI_FRAME_PAD, STATIC_REPLAY_DETECTED or SCREEN_GLARE_SPOOF_SUSPECTED (burst), or IR_NO_LIVE_FACE or IR_FLAT_SURFACE_SPOOF (infrared), and no template is computed or stored."
+        ],
+        [
+          "{blue}AC-US-API01-003-03",
+          "AC-SEC-API-01-14",
+          "{blue}Given a caller who sets require_liveness to false, sends fewer photos than the tenant policy needs, or adds any field that would loosen a check, when the call is made, then the photo and live-person refusals that the tenant policy requires still apply; a caller can only make the checks stricter."
+        ]
+      ],
+      "cls": "`enrollment_pipeline_service.py`, challenge service (libs/liveness, libs/cache); ports to `libs/liveness`",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-14": [
+          "A04",
+          "A01"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-004",
+      "name": "Integrator developer can trust that only a face template is kept, never the photo",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-011.3"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 step 5",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want only a versioned face template and the quality figures to be stored, so that the customer's privacy risk is as low as possible.",
+      "actor": "Integrator developer",
+      "trigger": "Photos have passed the quality gate and the live-person check.",
+      "flow": [
+        "The pipeline picks the best photo and computes one length-normalised template with the model.",
+        "The service writes the employee fields and the template with its model version and quality figures.",
+        "The photo, the burst and the infrared image are discarded from memory; none is written to disk, database, cache or log.",
+        "The reply carries the template version and the quality figures, never the template."
+      ],
+      "alt": [
+        "The template size differs between the FRD (128 numbers) and the HLD (512, model auraface-v1-r100-512d); the build follows the HLD and the FRD wording is to be corrected (Appendix B item 1).",
+        "A later change of model needs re-enrolment of every employee (out of scope; HLD risk 7).",
+        "A database failure before the write ends the call with 503 and nothing is stored (US-API01-009)."
+      ],
+      "states": "Template: Computed -> Stored as the current template of the employee. Photo: Held in memory only -> Discarded.",
+      "fields": [],
+      "entities": [
+        "face_template (tenant, employee, vector, model_version, quality figures, is_current) - write",
+        "employee - read and write"
+      ],
+      "rules": [
+        "Images are decoded and discarded in memory; they are never written (FR-028.1).",
+        "One current template per employee; the model version is recorded with it.",
+        "The template is never part of any reply, log line or error; a database row is protected by the tenant filter and row-level security (AC-SEC-PLT-02).",
+        "{blue}The template is stored as a plain vector today; encryption at rest and the baseline gap G-5 are in the secure coding baseline (HLD 15.2 risk 1)."
+      ],
+      "vals": [],
+      "integ": [
+        "PostgreSQL 16 with pgvector [INTERNAL-CONFIRMED]: employee and face_template tables (Annex C C.2, C.4)",
+        "Image models behind `libs/ml_runtime` [INTERNAL-CONFIRMED]: embedding of the best photo",
+        "Response presenters: uses the presenters of AC-SEC-PLT-09 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Choose the best photo by the gate figures.",
+        "Embed it into one length-normalised vector with the model; record the model version.",
+        "Write the template for the employee and mark it current (in the same unit of work as the employee, US-API01-005).",
+        "Release the images from memory.",
+        "Build the reply from the version and the quality figures only."
+      ],
+      "errors": [
+        [
+          "PersistenceException",
+          "The write fails",
+          "503 SERVICE_UNAVAILABLE, nothing stored"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-004-01",
+          "AC-API-01-10",
+          "Given a successful enrolment, when the data is read back, then only the face template (versioned, length-normalised), its quality figures and the employee fields are stored; the photo, the burst and the infrared image are not written to disk, database, cache or log."
+        ],
+        [
+          "AC-US-API01-004-02",
+          "AC-API-01-11",
+          "Given a stored template, when it is read, then it carries the model version (for example auraface-v1-r100-512d) and one template per employee is marked current; the template is never part of any reply. The size of the template (128 in the FRD, 512 in the HLD) is an open point (Appendix B, item 1)."
+        ],
+        [
+          "AC-US-API01-004-03",
+          "AC-SEC-API-01-08",
+          "Given any reply, error body, log line or trace of POST /v1/faces/enroll, when it is read, then it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none."
+        ],
+        [
+          "AC-US-API01-004-04",
+          "AC-SEC-API-01-16",
+          "Given a database query that forgets the tenant (a defect), when the tenant tests run against two tenants, then every table returns nothing across tenants, so a face template of tenant B is never read or replaced by a call of tenant A."
+        ]
+      ],
+      "cls": "`enrollment_service.py`, `employee` and `face_template` repositories, `face_template_model.py` (libs/employees)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-08": [
+          "A02",
+          "A05"
+        ],
+        "AC-SEC-API-01-16": [
+          "A01"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-005",
+      "name": "Integrator developer enrols an existing ID again and the face is replaced, all or nothing",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-03 (Appendix B items 2 and 10: same ID in another group; deactivated employee)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.4",
+        "FR-011.1"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 2, 5, 6, 7",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want enrolling an existing employee ID to replace the stored face, and a failed attempt to leave the old face as it was, so that the employee is never left half-changed.",
+      "actor": "Integrator developer",
+      "trigger": "The application sends an enrolment for an employee ID that already exists in the group, or a database failure interrupts an enrolment.",
+      "flow": [
+        "The service looks up the employee by tenant, group and external_user_id.",
+        "If it exists and the photo is accepted, the old template is replaced by the new one; there is still one current template and the number of employees is unchanged.",
+        "If it does not exist, the employee and the template are created.",
+        "Employee and template are written in one unit of work: both or none.",
+        "A later check matches the new face and no longer the old one."
+      ],
+      "alt": [
+        "A refused photo for an existing employee leaves the old face unchanged and still matching.",
+        "The database is down: 503 SERVICE_UNAVAILABLE, nothing is half-written.",
+        "Two calls for the same new ID at the same moment: exactly one employee is created (US-API01-006).",
+        "{blue}Same ID in another group of the tenant: new employee or update is an open decision (Appendix B item 2).",
+        "{blue}A deactivated employee is enrolled again: refuse or reactivate is an open decision (Appendix B item 10)."
+      ],
+      "states": "Employee: (none) -> Enrolled with one current template -> Enrolled with a new current template. A failed write leaves the state as it was.",
+      "fields": [],
+      "entities": [
+        "employee - read, create or update",
+        "face_template - old row set not current or removed, new row created, in one unit of work"
+      ],
+      "rules": [
+        "The key of an employee is (tenant, group_id, external_user_id) (Annex C C.2).",
+        "Employee and template are written together or not at all; a failure undoes every step.",
+        "A refused photo never changes the stored face.",
+        "{blue}Rollback test: a failure injected after the employee row and before the template row leaves both rows as they were (acceptance criterion)."
+      ],
+      "vals": [],
+      "integ": [
+        "PostgreSQL 16 [INTERNAL-CONFIRMED]: one transaction over employee and face_template (Annex C C.6)",
+        "Employee list (EPIC-TEN-02) [INTERNAL-CONFIRMED]: shows the employee once after a replace",
+        "Same-ID and deactivated-employee rules [INTERNAL-TBD-Future TBD-API01-03]: assumed behaviour is the update of the one ID of the group and a refusal for a deactivated employee until a decision is made"
+      ],
+      "algo": [
+        "Open a unit of work for the tenant.",
+        "Read the employee by (tenant, group_id, external_user_id) with a row lock.",
+        "Create the employee, or update its name and details.",
+        "Mark the old template not current and write the new current template.",
+        "Commit; on any failure roll back everything and return 503; on a refused photo write nothing."
+      ],
+      "errors": [
+        [
+          "PersistenceException",
+          "A step of the write fails",
+          "503 SERVICE_UNAVAILABLE and a complete rollback"
+        ],
+        [
+          "DuplicateEmployeeException",
+          "Two calls create the same ID together",
+          "The second call gets the first result or a refusal"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-005-01",
+          "AC-API-01-12",
+          "Given an employee already enrolled in the group under that external_user_id, when the same ID is enrolled again with an accepted photo, then the stored face is replaced (one current template), the number of employees is unchanged, and a later check matches the new face and no longer the old one."
+        ],
+        [
+          "{blue}AC-US-API01-005-02",
+          "AC-API-01-13",
+          "{blue}Given an employee already enrolled and a new photo that is refused, when the call returns, then the face stored before is left unchanged and still matches."
+        ],
+        [
+          "AC-US-API01-005-03",
+          "AC-API-01-15",
+          "Given the database is unavailable, when an enrolment is sent, then the reply is HTTP 503 SERVICE_UNAVAILABLE and nothing is half-written (employee and template are written together or not at all)."
+        ],
+        [
+          "AC-US-API01-005-04",
+          "AC-SEC-API-01-11",
+          "Given an error inside a security check (key lookup, scope check, cache) or in the service, when the request is handled, then it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely."
+        ]
+      ],
+      "cls": "`enrollment_service.py`, `duplicate_employee_exception.py`, repositories (libs/employees)",
+      "size": "High",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-11": [
+          "A04",
+          "A05"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-006",
+      "name": "Integrator developer can retry an enrolment safely",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1",
+        "FR-011.4"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 step 2",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want a repeated call with the same Idempotency-Key to return the first result, so that a retry or a double send never creates a second employee, template or log entry.",
+      "actor": "Integrator developer",
+      "trigger": "The application retries an enrolment, or two calls for the same new ID arrive at the same moment.",
+      "flow": [
+        "The route reads the Idempotency-Key header.",
+        "The first call with a key runs normally and its result is stored against the key.",
+        "A second call with the same key returns that first result; no second employee, template or log entry is created.",
+        "Two calls for the same new ID that arrive together are serialised: one creates the employee, the other gets the first result or a refusal."
+      ],
+      "alt": [
+        "No Idempotency-Key: the call runs normally.",
+        "{blue}Whether the key is required is open (Appendix B item 12).",
+        "The same key with a different body.",
+        "{blue}Refused with 400 (suggested).",
+        "The cache is unavailable: the call is not allowed through without the check; see US-API01-009."
+      ],
+      "states": "Idempotency key: Unseen -> In progress -> Done with a stored result (kept for its lifetime).",
+      "fields": [],
+      "entities": [
+        "Idempotency store (libs/cache) - read and write; no table of this epic"
+      ],
+      "rules": [
+        "The same Idempotency-Key returns the first result (Annex D D.1).",
+        "{blue}The key lifetime is a suggestion until Appendix B item 12 is answered (suggested 24 hours).",
+        "The double send never creates two current templates."
+      ],
+      "vals": [],
+      "integ": [
+        "Idempotency store: uses the single-use and replay rule of AC-SEC-PLT-20 (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Redis [INTERNAL-CONFIRMED]: short-lived values (HLD 5.6)"
+      ],
+      "algo": [
+        "Read the Idempotency-Key; when absent run the call normally.",
+        "Try to take the key (set if absent) in the cache; if taken and done, return the stored result.",
+        "If taken and in progress, wait for the first call or return its outcome.",
+        "Run the call; store the result against the key with its lifetime.",
+        "Combined with a row lock on the employee so that two keys for the same new ID still create one employee."
+      ],
+      "errors": [
+        [
+          "IdempotencyConflict",
+          "{blue}Same key with a different body",
+          "{blue}400 (suggested)"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-006-01",
+          "AC-API-01-14",
+          "Given the same Idempotency-Key is sent twice (retry or double send), when the second call arrives, then the first result is returned and no second employee, template or log entry is created."
+        ],
+        [
+          "AC-US-API01-006-02",
+          "AC-SEC-API-01-15",
+          "Given two enrolment calls for the same new ID arrive at the same moment, when both are processed, then exactly one employee exists afterwards and the other call gets the first result or a refusal; the double send never creates two current templates."
+        ]
+      ],
+      "cls": "Idempotency store (libs/cache; name fixed by the LLD), `enrollment_service.py`",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-15": [
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-007",
+      "name": "Integrator developer is refused unless the key, scope and tenant are right",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want the enrolment route to accept only a valid device key of an active tenant, so that no one can enrol faces into another company's account.",
+      "actor": "Integrator developer",
+      "trigger": "Any call reaches POST /v1/faces/enroll.",
+      "flow": [
+        "The guard reads the X-API-Key header and finds the key by its hash.",
+        "It refuses a missing, unknown or revoked key with 401 and writes a security-log entry; a console session cookie alone is refused.",
+        "It checks the scope of the key against the route and refuses a wrong scope with 403.",
+        "It takes the tenant from the key; a tenant name, group or ID of another tenant in the body is ignored.",
+        "A suspended tenant is refused with TENANT_SUSPENDED and nothing is stored."
+      ],
+      "alt": [
+        "A key revoked just now is refused within 60 seconds and at once when the revoke call returns.",
+        "The reply to a wrong key does not say whether the key ID exists.",
+        "Repeated wrong keys from one source are limited and an alert goes to the operations list.",
+        "A database query that forgets the tenant is stopped by row-level security (US-API01-004)."
+      ],
+      "states": "Call: Received -> Authenticated -> Authorised -> Tenant fixed, or Refused (401, 403, TENANT_SUSPENDED).",
+      "fields": [],
+      "entities": [
+        "api_key (hash only) - read",
+        "tenant (status) - read",
+        "security log - write"
+      ],
+      "rules": [
+        "Every route has a guard; the check is done on the route itself, not only by the caller's software (uses AC-SEC-PLT-01, 03).",
+        "Tenant is taken from the key, never from the body or the path.",
+        "Keys are held as hashes; a key secret is never logged or returned.",
+        "Only keys are accepted on /v1; a console session is refused (Appendix B item 13)."
+      ],
+      "vals": [],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Security log: uses `libs/audit` (AC-SEC-PLT-47, 49) [INTERNAL-CONFIRMED]",
+        "Tenant status (EPIC-PLT-01) [INTERNAL-CONFIRMED]: suspended tenants are refused",
+        "API keys (EPIC-TEN-05) [INTERNAL-CONFIRMED]: creation and revocation of the key used here"
+      ],
+      "algo": [
+        "Read the key header; refuse when absent.",
+        "Look up the hash of the secret; refuse unknown or revoked keys with the same 401 body.",
+        "Compare the scope with the route; refuse with 403.",
+        "Set the tenant of the request from the key; refuse a suspended tenant.",
+        "Count failures per source and raise the alert when the threshold is passed."
+      ],
+      "errors": [
+        [
+          "UnauthorizedException",
+          "Key missing, unknown, revoked",
+          "401 UNAUTHORIZED, standard body, security-log entry"
+        ],
+        [
+          "ForbiddenException",
+          "Scope not allowed",
+          "403 FORBIDDEN, logged"
+        ],
+        [
+          "TenantSuspendedException",
+          "Tenant is suspended",
+          "TENANT_SUSPENDED, nothing stored"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-007-01",
+          "AC-API-01-16",
+          "Given the tenant is suspended, when an enrolment is sent, then it is refused with TENANT_SUSPENDED and nothing is stored."
+        ],
+        [
+          "AC-US-API01-007-02",
+          "AC-SEC-API-01-01",
+          "Given a call to POST /v1/faces/enroll with no key, an unknown key, a revoked key or only a console session cookie, when it is sent, then the server answers 401 UNAUTHORIZED with the standard failure body, nothing is stored, and writes a security-log entry; a key that is revoked is refused within 60 seconds and at once when the revoke call returns."
+        ],
+        [
+          "AC-US-API01-007-03",
+          "AC-SEC-API-01-02",
+          "Given a key whose scope does not allow this call (for example a key of another scope), when the call is made, then the server answers 403 FORBIDDEN, nothing is stored and the refusal is logged; the check is done on the route itself, not only by the caller's software."
+        ],
+        [
+          "AC-US-API01-007-04",
+          "AC-SEC-API-01-03",
+          "Given two tenants, when a key of tenant A sends POST /v1/faces/enroll (including a tenant name, a group of tenant B or an ID that exists only in tenant B in the body), then the tenant is taken from the key only, the employee is created or replaced only inside the tenant of the key, and nothing of tenant B is read, changed or described in the reply."
+        ],
+        [
+          "AC-US-API01-007-05",
+          "AC-SEC-API-01-12",
+          "Given repeated calls with wrong keys or a sudden jump in refusals from one key, when the stated threshold is passed, then the calls are limited, the reply does not say whether the key ID exists, and an alert goes to the operations list."
+        ]
+      ],
+      "cls": "`api_key_dependency.py`, `tenant_dependency.py` (shared, EPIC-SEC-01); `faces_router.py` guard wiring",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-01": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-API-01-02": [
+          "A01"
+        ],
+        "AC-SEC-API-01-03": [
+          "A01"
+        ],
+        "AC-SEC-API-01-12": [
+          "A07",
+          "A09"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-008",
+      "name": "Integrator developer is protected by size, image-type and rate limits",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-011.1"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want oversized or wrong-type requests and over-limit callers to be refused cleanly, so that the service stays available for everyone and no hostile file is processed.",
+      "actor": "Integrator developer",
+      "trigger": "A request arrives with an oversized or damaged image, or a key has used its requests for the minute.",
+      "flow": [
+        "The body-size check refuses a request over 50 MB compressed with 413 before it is read.",
+        "The image check refuses an image that is not JPEG, PNG or WebP by its content, is damaged, or is over 12 MB.",
+        "The rate-limit check counts calls per key per minute (default 600) and refuses the next call with 429 and Retry-After.",
+        "A monthly allowance that is used up is refused with ALLOWANCE_EXCEEDED.",
+        "Every reply, including a refusal, carries X-Request-Id and the rate-limit headers X-RateLimit-Limit and X-RateLimit-Remaining."
+      ],
+      "alt": [
+        "The caller's own X-Request-Id is kept; the server makes one when it is missing.",
+        "A refused call does no image work and writes no file.",
+        "The count restarts with the next minute.",
+        "{blue}A test key (sk_test_...) works in the sandbox tenant only and is never visible to a live key (US-API01-012)."
+      ],
+      "states": "Key counter: Counting -> Over the limit (refuse with Retry-After) -> Counting again (next minute).",
+      "fields": [],
+      "entities": [
+        "No table; counters in the cache"
+      ],
+      "rules": [
+        "Limits: 12 MB per image, 50 MB per compressed request, 600 requests a minute per key (default; set per tenant in EPIC-PLT-02).",
+        "Damaged or wrong-type images give INVALID_IMAGE; oversized ones give 413.",
+        "Date and time in headers and logs are UTC; the monthly allowance month is worked out by the shared day helper (clock test)."
+      ],
+      "vals": [],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "`body_size_middleware`, `request_id_middleware` (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Tenant limits (EPIC-PLT-02) [INTERNAL-CONFIRMED]: request limit and monthly allowance",
+        "Image check: uses AC-SEC-PLT-15, 21 (EPIC-SEC-01)"
+      ],
+      "algo": [
+        "Refuse an oversized body before it is read.",
+        "Read the request limit of the key and the allowance of the tenant.",
+        "Add one to the minute counter; refuse over the limit with 429 and Retry-After.",
+        "Check each image by its content type and size; refuse as described.",
+        "Set X-Request-Id and the rate-limit headers on every reply."
+      ],
+      "errors": [
+        [
+          "PayloadTooLargeException",
+          "Image or request too large",
+          "413"
+        ],
+        [
+          "RateLimitedException",
+          "Limit passed",
+          "429 with Retry-After"
+        ],
+        [
+          "AllowanceExceededException",
+          "Monthly allowance used",
+          "ALLOWANCE_EXCEEDED"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-008-01",
+          "AC-API-01-17",
+          "Given any reply, when it is received, then it carries X-Request-Id (the caller's own if sent) and the rate-limit headers X-RateLimit-Limit and X-RateLimit-Remaining."
+        ],
+        [
+          "AC-US-API01-008-02",
+          "AC-SEC-API-01-05",
+          "Given an image that is not JPEG, PNG or WebP by its content, is damaged, is larger than 12 MB, or a request larger than 50 MB compressed, when it is sent, then damaged or wrong-type images are refused with INVALID_IMAGE, oversized ones with 413, nothing is processed and no file is written."
+        ],
+        [
+          "AC-US-API01-008-03",
+          "AC-SEC-API-01-07",
+          "Given a key that has used its requests per minute (default 600), when another call arrives in the same minute, then the server answers 429 with Retry-After and the rate-limit headers, does no image work, and the count restarts with the next minute; a monthly allowance that is used up refuses with ALLOWANCE_EXCEEDED."
+        ]
+      ],
+      "cls": "`body_size_middleware.py`, `request_id_middleware.py`, `rate_limit_dependency.py` (shared, EPIC-SEC-01)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-05": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-API-01-07": [
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-009",
+      "name": "Integrator developer gets safe replies and no half-written data when something fails",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1",
+        "FR-011.3"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 2, 3, 5",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want every failure to end in the standard error body and every reply to be free of secrets, so that nothing sensitive leaks and no check is ever allowed by mistake.",
+      "actor": "Integrator developer",
+      "trigger": "A dependency fails (database, cache, model), or any reply, error or log line of the call is read.",
+      "flow": [
+        "Any error inside a security check (key lookup, scope check, cache) or the service ends in a refusal or a 503 with the standard failure body.",
+        "The reply, the error body, the logs and the traces carry no photo, template, key secret, token, stack, query, path or library name.",
+        "The entry point refuses or redirects a plain-HTTP request before any image is read.",
+        "The database, cache and outside connections use secure transport.",
+        "A multi-step write that fails is undone completely."
+      ],
+      "alt": [
+        "The database is unavailable: HTTP 503 SERVICE_UNAVAILABLE and nothing is half-written.",
+        "The cache is unavailable: limits and the challenge fail closed; the call is never allowed through.",
+        "{blue}The minimum TLS version is open (TLS 1.2 or higher is built; Appendix B item 9)."
+      ],
+      "states": "Call: Running -> Failed safely (503 or refusal) - never Allowed by an error.",
+      "fields": [],
+      "entities": [
+        "No table; logs and traces are scanned"
+      ],
+      "rules": [
+        "Fail closed: an error in a security check is a refusal, never an allow.",
+        "The log scan of the pipeline finds no photo, template, secret or token.",
+        "Error bodies use the standard failure shape and give the request ID so a developer can trace the call."
+      ],
+      "vals": [],
+      "integ": [
+        "Error and response presenters: uses AC-SEC-PLT-09, 28 (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Secure transport: uses AC-SEC-PLT-05 (EPIC-SEC-01)",
+        "Log scan: uses AC-SEC-PLT-48 (EPIC-SEC-01)"
+      ],
+      "algo": [
+        "Wrap the route so that an unexpected error becomes the standard failure body.",
+        "Map a security-check error to refuse or 503, never to allow.",
+        "Roll back the unit of work on any failure.",
+        "Redact images, templates and secrets in every log and trace.",
+        "Refuse or redirect plain HTTP at the entry point."
+      ],
+      "errors": [
+        [
+          "ServiceUnavailableException",
+          "Database, cache or model is down",
+          "503 SERVICE_UNAVAILABLE, standard body, nothing written"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API01-009-01",
+          "AC-API-01-15",
+          "Given the database is unavailable, when an enrolment is sent, then the reply is HTTP 503 SERVICE_UNAVAILABLE and nothing is half-written (employee and template are written together or not at all)."
+        ],
+        [
+          "AC-US-API01-009-02",
+          "AC-SEC-API-01-08",
+          "Given any reply, error body, log line or trace of POST /v1/faces/enroll, when it is read, then it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none."
+        ],
+        [
+          "AC-US-API01-009-03",
+          "AC-SEC-API-01-09",
+          "Given a request made over plain HTTP, when it reaches the entry point, then it is refused or redirected and no image is read; the database, cache and outside connections use secure transport."
+        ],
+        [
+          "AC-US-API01-009-04",
+          "AC-SEC-API-01-11",
+          "Given an error inside a security check (key lookup, scope check, cache) or in the service, when the request is handled, then it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely."
+        ]
+      ],
+      "cls": "Error handler and presenters (apps/recognition_api; shared, EPIC-SEC-01); `enrollment_service.py` unit of work",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-08": [
+          "A02",
+          "A05"
+        ],
+        "AC-SEC-API-01-09": [
+          "A02"
+        ],
+        "AC-SEC-API-01-11": [
+          "A04",
+          "A05"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-010",
+      "name": "Tenant Admin can see every enrolment in the log, including refusals and replaced faces",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-02 (EPIC-TEN-07 and EPIC-TEN-08 log and usage; Q-014)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1",
+        "FR-011.4"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 6, 7",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As a Tenant Admin, I want one unchangeable log entry for every enrolment call, so that I can trace who enrolled or replaced a face, and a refused photo is as visible as an accepted one.",
+      "actor": "Tenant Admin",
+      "trigger": "An enrolment call ends (accepted, refused or failed).",
+      "flow": [
+        "When the call ends, the log writer records one entry: time, tenant, key prefix, group, outcome, reason code, request ID and stage timings.",
+        "The entry holds no image and no template and cannot be changed afterwards.",
+        "{blue}When an existing face is replaced the entry records the old and new template version, never the content.",
+        "The entry is shown by the audit log of EPIC-TEN-07."
+      ],
+      "alt": [
+        "A refusal is logged as well as a success.",
+        "A failed call (503) is logged with the reason code SERVICE_UNAVAILABLE.",
+        "{blue}Whether an enrolment counts against the monthly allowance is open: suggested to log every enrolment and not count it (Appendix B item 6, Q-014)."
+      ],
+      "states": "Log entry: Written once -> Never changed (append only).",
+      "fields": [],
+      "entities": [
+        "check_log - write (one row per call), append only",
+        "usage count - write only if Q-014 decides so"
+      ],
+      "rules": [
+        "One entry per call, whatever the result.",
+        "The entry is written without images or templates and is append-only.",
+        "{blue}A replaced template is recorded as old and new version.",
+        "Time is stored in UTC (ISO 8601); the console shows IST."
+      ],
+      "vals": [],
+      "integ": [
+        "Check log: uses `check_log_service` (libs/audit, AC-SEC-PLT-45, 47; EPIC-TEN-07) [INTERNAL-TBD-Future TBD-API01-02]: what counts as a check is Q-014; assumed interface `check_log_service.write(row)`",
+        "Audit log viewer (EPIC-TEN-07) [INTERNAL-CONFIRMED]: reads these rows",
+        "Tenant usage (EPIC-TEN-08) [INTERNAL-TBD-Future TBD-API01-02]: counting of enrolments awaits Q-014"
+      ],
+      "algo": [
+        "Collect the stage timings and the outcome while the call runs.",
+        "When the call ends, build the log row without image or template data.",
+        "Add the old and new template version when a face was replaced.",
+        "Write the row through the audit writer; a failure to write is raised for the operations list.",
+        "Return; the reply is not delayed by the log beyond the write."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API01-010-01",
+          "AC-SEC-API-01-10",
+          "Given each enrolment call is made, when it ends (accepted, refused or failed), then one log entry with time, tenant, key prefix, group, outcome, reason code, request ID and stage timings is written, without any image or template, and it cannot be changed afterwards; a refusal is logged as well as a success."
+        ],
+        [
+          "{blue}AC-US-API01-010-02",
+          "AC-SEC-API-01-17",
+          "{blue}Given an enrolment replaces an existing face, when it completes, then the log entry records that a template was replaced (old and new template version, no template content), so that a changed face can be traced to a key and a time."
+        ]
+      ],
+      "cls": "`check_log_service.py` (libs/audit; shared, EPIC-TEN-07)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-10": [
+          "A09"
+        ],
+        "AC-SEC-API-01-17": [
+          "A09"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-011",
+      "name": "Security reviewer sees the service refuse to start with a tampered model or a risky dependency",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-011.2"
+      ],
+      "workflow": "W5",
+      "wf_steps": "none (platform control)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want the service to stay not-ready when a model file differs from its recorded checksum, and the build to stop for a known critical or high dependency finding, so that enrolment never runs on altered or vulnerable parts.",
+      "actor": "Security reviewer",
+      "trigger": "The service starts or a build is made.",
+      "flow": [
+        "At start the service reads the recorded checksum of each model file.",
+        "It compares the file with the record; a difference keeps the readiness probe failing.",
+        "The build runs the dependency audit; a critical or high finding that has a fix stops the build.",
+        "A ready service accepts calls."
+      ],
+      "alt": [
+        "A missing model file also keeps the service not ready.",
+        "A dependency finding without a fix is recorded and reviewed, not blocking."
+      ],
+      "states": "Service: Starting -> Ready (checksums match) or Not ready.",
+      "fields": [],
+      "entities": [
+        "No table; model checksum record (configuration)"
+      ],
+      "rules": [
+        "The controls belong to EPIC-SEC-01; this story checks that the enrolment service is wired to them.",
+        "Models come from the model store with a recorded checksum."
+      ],
+      "vals": [],
+      "integ": [
+        "Model checksum test: uses AC-SEC-PLT-44 (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Dependency audit in the build: uses AC-SEC-PLT-31 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "On start read each model file and compute its checksum.",
+        "Compare with the recorded value.",
+        "Set the readiness probe to ready only when all match.",
+        "In the build run the dependency audit and stop on a critical or high finding with a fix."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API01-011-01",
+          "AC-SEC-API-01-13",
+          "Given the service starts or a build is made, when a model file differs from its recorded checksum, or a dependency has a known critical or high finding with a fix, then the service does not become ready, or the build stops."
+        ]
+      ],
+      "cls": "Readiness check and model loader (`libs/ml_runtime`; shared, EPIC-SEC-01)",
+      "size": "Low",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-01-13": [
+          "A06",
+          "A08"
+        ]
+      },
+      "join_note": "Owns no contract: a start-up and build control of the service that serves C-API01-01."
+    },
+    {
+      "id": "US-API01-012",
+      "name": "Integrator developer can try enrolment with a test key in a sandbox",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-04 (sandbox tenant and test keys; FR-033 is a suggestion)"
+      ],
+      "basis": "Suggested",
+      "frd": [
+        "FR-011.1"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 2, 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want a test key (sk_test_...) to enrol employees into a sandbox tenant only, so that I can build and test my application without touching live data.",
+      "actor": "Integrator developer",
+      "trigger": "The application calls the enrolment route with a test key.",
+      "flow": [
+        "The guard reads the key prefix and recognises a test key.",
+        "The employee and the template are created in the sandbox tenant of the key.",
+        "A live key never sees the sandbox employee; a test key never sees live data.",
+        "The reply has the same shape as a live reply."
+      ],
+      "alt": [
+        "A test key used on a live-only route is refused with 403.",
+        "Sandbox checks are not counted against the allowance (Annex D D.7)."
+      ],
+      "states": "Key: Test key -> works on the sandbox tenant only.",
+      "fields": [],
+      "entities": [
+        "employee and face_template in the sandbox tenant - write"
+      ],
+      "rules": [
+        "{blue}This criterion follows Annex D D.7; FR-033 (sandbox) is a suggestion in the FRD, so the story is a suggestion for ABC to confirm.",
+        "Test keys are visibly different from live keys (`sk_test_...` and `sk_live_...`)."
+      ],
+      "vals": [],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Sandbox tenant (Annex D D.7) [INTERNAL-TBD-Future TBD-API01-04]: the sandbox tenant and its keys are not covered by another epic yet; assumed to be created with the tenant"
+      ],
+      "algo": [
+        "Read the key prefix.",
+        "Select the sandbox tenant bound to the test key.",
+        "Run the same pipeline against the sandbox tenant.",
+        "Skip the allowance count for a sandbox call."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "{blue}AC-US-API01-012-01",
+          "AC-API-01-18",
+          "{blue}Given a test key (sk_test_...), when it enrols, then the employee is created in the sandbox tenant only and is never visible to a live key."
+        ]
+      ],
+      "cls": "`api_key_dependency.py` (shared); tenant selection in `tenant_dependency.py`",
+      "size": "Low",
+      "platform": true,
+      "sec_none": "the isolation of the sandbox tenant is checked by the tenant-boundary tests of US-API01-014; this story adds no restricted action of its own",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the call C-API01-01 (owner US-API01-001) and are checked by the contract test of that call."
+    },
+    {
+      "id": "US-API01-013",
+      "name": "Integrator developer checks the whole path: enrol, then verify and see the employee in the list",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API01-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1",
+        "FR-011.4"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 1 to 8",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As an integrator developer, I want to run an enrolment end to end and see that the employee can be verified and identified and appears in the employee list, so that I know the call does what the workflow W5 promises.",
+      "actor": "Integrator developer",
+      "trigger": "A new key and a good photo are available in a test tenant.",
+      "flow": [
+        "Create a test tenant, a group and a device key (EPIC-PLT-01, EPIC-TEN-04, EPIC-TEN-05).",
+        "Enrol an employee with a good burst; check the 200 reply.",
+        "Verify and identify the employee with a live capture of the same person (EPIC-API-02); the employee matches.",
+        "Open the employee list (EPIC-TEN-02) and see the employee with the custom details.",
+        "Enrol a bad photo and read the reason code in the reply."
+      ],
+      "alt": [
+        "The terminal make and model, and whether it enrols at all, are not known (OI-002, Q-002); the check runs with a test client, not the terminal.",
+        "If EPIC-API-03 or EPIC-API-04 are not yet built the check uses stand-in ports (see integrations)."
+      ],
+      "states": "Test run: Prepared -> Enrolled -> Verified -> Listed -> Done.",
+      "fields": [],
+      "entities": [
+        "Test tenant data only"
+      ],
+      "rules": [
+        "Integration check only; it adds no rule of its own.",
+        "The terminal hand-off waits for OI-002 and Q-002 (Appendix B item 16)."
+      ],
+      "vals": [],
+      "integ": [
+        "Terminal or integrator application to FDAPI (INT-A) [EXTERNAL-CONFIRMED]: REST contract confirmed; device unknown (OI-002)",
+        "Verify and identify (EPIC-API-02), employee list (EPIC-TEN-02), keys (EPIC-TEN-05) [INTERNAL-CONFIRMED]",
+        "Live-person and presence gate (EPIC-API-03, EPIC-API-04) [INTERNAL-TBD-Future TBD-API01-01]"
+      ],
+      "algo": [
+        "Prepare the test tenant, group and key.",
+        "Send the enrolment calls (good and bad) with a test client.",
+        "Send verify and identify for the same person.",
+        "Read the employee list and the log rows.",
+        "Record the result of each step in the test report."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API01-013-01",
+          "AC-API-01-01",
+          "Given an employee enrolled through the call, when the same person is verified and identified in the group and the employee list is opened, then the match succeeds and the employee is shown with the custom details."
+        ],
+        [
+          "AC-US-API01-013-02",
+          "AC-API-01-02",
+          "Given custom details sent at enrolment, when the employee list of EPIC-TEN-02 is opened, then the details are shown for that employee."
+        ]
+      ],
+      "cls": "End-to-end test client and `test_enroll.py` (tests/api)",
+      "size": "Medium",
+      "sec_none": "end-to-end check only; the security criteria are tested in US-API01-014"
+    },
+    {
+      "id": "US-API01-014",
+      "name": "Security reviewer runs the key, tenant and input tests on the enrolment call",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-011.1",
+        "FR-011.2",
+        "FR-011.3"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 steps 2, 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As a security reviewer, I want a fixed test pack for the enrolment route, so that the key, tenant, input and concurrency controls are proved before release.",
+      "actor": "Security reviewer",
+      "trigger": "Before each release of the recognition API.",
+      "flow": [
+        "Run the key tests: no key, unknown key, revoked key, console cookie, wrong scope.",
+        "Run the two-tenant tests: body fields naming tenant B, a query that forgets the tenant.",
+        "Run the input tests: wrong type, length, range, hostile text, a web address as image, wrong-type and oversized images.",
+        "Run the concurrency test: two calls for the same new ID at once.",
+        "Save the results to the security test-results folder."
+      ],
+      "alt": [
+        "A failing test blocks the release."
+      ],
+      "states": "Test pack: Planned -> Run -> Passed or Failed.",
+      "fields": [],
+      "entities": [
+        "Test tenant data only"
+      ],
+      "rules": [
+        "Test pack only: it has no build hours (its effort sits in the Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "Tests live in `tests/security` and `tests/api`; they use the shared tenant-boundary test kit of EPIC-SEC-01 [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Prepare two tenants with keys and an identical face in each.",
+        "Run each group of tests against POST /v1/faces/enroll.",
+        "Collect the results and screenshots or logs.",
+        "Report any failure as a defect of the owner story."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API01-014-01",
+          "AC-SEC-API-01-03",
+          "Given two tenants with a key each, when tenant A enrols with the name, a group or an ID of tenant B in the body, then the employee is created only inside tenant A and nothing of tenant B is read, changed or described."
+        ],
+        [
+          "AC-US-API01-014-02",
+          "AC-SEC-API-01-16",
+          "Given a query that forgets the tenant, when the tenant tests run against two tenants, then every table returns nothing across tenants."
+        ],
+        [
+          "AC-US-API01-014-03",
+          "AC-SEC-API-01-01",
+          "Given no key, an unknown key, a revoked key or only a console cookie, when enrolment is called, then 401 is returned and a security-log entry is written."
+        ],
+        [
+          "AC-US-API01-014-04",
+          "AC-SEC-API-01-04",
+          "Given wrong types, lengths, ranges and hostile text in every text field, when the call is made, then 400 names the field and nothing is saved."
+        ],
+        [
+          "AC-US-API01-014-05",
+          "AC-SEC-API-01-15",
+          "Given two enrolment calls for the same new ID at the same moment, when both are processed, then exactly one employee exists afterwards."
+        ]
+      ],
+      "cls": "`test_tenant_boundary_enroll.py`, `test_enroll.py` (tests/security, tests/api)",
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-API-01-03": [
+          "A01"
+        ],
+        "AC-SEC-API-01-16": [
+          "A01"
+        ],
+        "AC-SEC-API-01-01": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-API-01-04": [
+          "A03"
+        ],
+        "AC-SEC-API-01-15": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-API01-015",
+      "name": "Test engineer measures the quality gate and the enrolment time on ABC pictures",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-011.1",
+        "FR-011.2"
+      ],
+      "workflow": "W5",
+      "wf_steps": "W5 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API01-01"
+      ],
+      "goal": "As a test engineer, I want a quality-set run and a timing run for enrolment, so that the gate settings and the speed are measured before they become a promise.",
+      "actor": "Test engineer",
+      "trigger": "Before go-live, and again when the gate settings change.",
+      "flow": [
+        "Prepare a set of good, poor and spoofed pictures, including ABC pictures when available.",
+        "Run the set through the enrolment call and compare each result with the expected reason code.",
+        "Send 1,000 enrolment requests on a warm service on the reference server.",
+        "Report mean, p50, p95, p99 and the stage times.",
+        "Hand the figures to EPIC-API-09 for acceptance."
+      ],
+      "alt": [
+        "No target time is stated for enrolment (Requires Customer Input)."
+      ],
+      "states": "Run: Planned -> Executed -> Reported.",
+      "fields": [],
+      "entities": [
+        "Test data only"
+      ],
+      "rules": [
+        "Test pack only: no build hours (Testing line).",
+        "The gate figures are POC defaults; calibration on ABC pictures follows Annex E."
+      ],
+      "vals": [],
+      "integ": [
+        "Test pictures and the evaluation kit (Annex E) [INTERNAL-CONFIRMED]",
+        "Acceptance of speed and accuracy: EPIC-API-09 [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Load the quality set.",
+        "Send each picture and record the reply code.",
+        "Run the timing batch with the load tool.",
+        "Write the figures to the report."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API01-015-01",
+          "AC-API-01-05",
+          "Given pictures that are blurry, dark, bright, small or off-centre, when each is enrolled, then the matching code is returned for each and no employee or template is written."
+        ],
+        [
+          "AC-US-API01-015-02",
+          "AC-API-01-06",
+          "Given pictures with no face, a damaged file or a second face of 20 percent or more, when each is enrolled, then NO_FACE, INVALID_IMAGE or MULTIPLE_FACES is returned and nothing is stored."
+        ],
+        [
+          "AC-US-API01-015-03",
+          "AC-API-01-07",
+          "Given printed photos and phone screens, when each is enrolled, then a spoof code is returned and no template is stored."
+        ],
+        [
+          "{blue}AC-US-API01-015-04",
+          "AC-API-01-19",
+          "{blue}Given 1,000 enrolment requests on a warm service on the reference server, when they are timed, then the mean, p50, p95, p99 and the stage times are reported; no target time is stated for enrolment (Requires Customer Input)."
+        ]
+      ],
+      "cls": "`test_enrollment_quality_set.py` (tests/accuracy), load script (tests/load)",
+      "test_pack": true
+    }
+  ]
+}

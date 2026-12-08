@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R43 - Admin application, part 15 (EPIC-LGN-01, EPIC-PLT-01): User lists with Unlock, sessions end on suspend</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R43 - Admin application, part 15 (EPIC-LGN-01, EPIC-PLT-01): User lists with Unlock, sessions end on suspend</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R43 as you recommend". After R42 a locked person could be unlocked only if they had asked for a reset. This release adds the user lists (Tenant Users and Roles, Platform Administrator Users) with an Unlock action for anyone the signed-in person may manage, and makes a suspend or an offboard end the open console sessions of the tenant's accounts.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-LGN01-003</td>
+<td>Named approver sees the accounts they manage and unlocks a locked one</td>
+<td>S85, S86</td>
+</tr>
+<tr>
+<td>US-PLT01-004</td>
+<td>A suspend or an offboard ends the console sessions of the tenant's accounts</td>
+<td>S85</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S85</td>
+<td>Repository list, list service, unlock by account id, two routes, defect fix in the reset list, sessions ended on suspend and offboard, whole-stack journey</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3084, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S86</td>
+<td>Users reading, service, hook, page, route and two page files, browser and look-and-layout tests, gates</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 634, Playwright 131)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What the pages do</h2>
+<ol>
+<li><strong>Tenant Users and Roles</strong> (tenant Administrator): the viewers of the tenant, with role, state, a Locked mark and an Unlock button for a locked person.</li>
+<li><strong>Platform Administrator Users</strong> (Super Administrator): the tenant Administrators and the platform users they manage (not themselves), same columns and Unlock.</li>
+<li>Both lists are cut on the server by the same rule that guards the approval and the unlock (rule L-D3). Support and viewers get an empty list. A locked person's own session is refused, so nobody can unlock themselves.</li>
+<li><strong>Suspend / offboard</strong> now also ends every open console session of the tenant's accounts in the same step; reactivating ends nothing.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li><strong>A defect from R41:</strong> the Reset Requests list never showed the Locked mark, because it read the status and the sign-in lock sets the lock time (status stays active). Fixed and tested with the real shape of the data.</li>
+<li>On PostgreSQL the suspended tenant's administrator received 401 on the next call, which proves the sessions ended.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>Ready for a walk-through (see <code>Docs/runbook/RUN-LOCAL.md</code> steps 8 and 9): lock a viewer with five wrong passwords; sign in as the tenant's Administrator; open Tenant Users and Roles and press Unlock; as Super Administrator open Platform Administrator Users; suspend a tenant and watch its administrator's next page load end at Session ended.</p>
+<h2>Open points</h2>
+<ul>
+<li>Mail provider settings (<code>SMTP_*</code>, <code>CONSOLE_BASE_URL</code>): Deepmindz IT will supply them; until set, an approval answers 503.</li>
+<li>A suspended tenant's administrators can still sign in again (their sessions end, new sign-ins are not refused). Refusing sign-in by tenant state is proposed for the next release.</li>
+<li>Invite, disable and role change of an account (the rest of the user pages).</li>
+<li>The limits are stored; reading them into the key limiter and the monthly counter is the platform settings release.</li>
+<li><code>PasswordService.request_reset</code> (earlier sprint) issues a link with no approver; nothing calls it; remove it in a clean-up.</li>
+<li>The cache is in memory in one API process; a Redis-backed store is for the deployment release.</li>
+<li>Two error shapes (<code>code</code> at the top level on login, code, refresh; <code>error.code</code> on the credential and tenant routes).</li>
+<li>Audit entries are written after the commit (a failure there is logged, the action stands).</li>
+<li>Wording <code>[S]</code> of the new pages still goes to ABC for confirmation.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3084 passed, 0 skipped, 3 xfailed; Vitest 634)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 131 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; both lists and both unlocks cut by rule L-D3, refusals audited, support and viewers see nobody, names as text, ids checked before sending, sessions of a suspended tenant ended)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes the user list, the unlock from it and the ended sessions)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

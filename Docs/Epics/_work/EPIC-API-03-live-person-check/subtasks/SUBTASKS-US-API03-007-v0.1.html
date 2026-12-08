@@ -1,0 +1,345 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-API03-007 Integrator developer is never let through when the cache is down</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-API03-007 Integrator developer is never let through when the cache is down</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-api03-007-be-01-weakertierpolicy-and-the-fail-closed-path'>ST-API03-007-BE-01 WeakerTierPolicy and the fail-closed path</a></li><li><a href='#st-api03-007-be-02-unit-tests-of-the-weaker-tier-policy'>ST-API03-007-BE-02 Unit tests of the weaker-tier policy</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-api03-007-integrator-developer-is-never-let-through-when-the-cache-is-down">Sub-tasks US-API03-007 Integrator developer is never let through when the cache is down</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026 - Deepmindz</p>
+<p>Colours: black is stated or agreed. <span class="blue">Blue is Suggested - to confirm.</span> Back end only: this story has no screen.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>As an integrator developer, I want a burst call whose challenge cannot be checked to be refused (the rate limit falls back to the in-process counter and limits it), so that a cache failure never opens a way past the check.</p>
+<p>This document breaks the story into sub-tasks. Each card names the file, class and method, what to do, what it needs, the test written first and when it is done. The ids come from the LLD and are never changed here. Sizes are relative; hours are shared out at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-API03-007 Integrator developer is never let through when the cache is down</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-03 Live-person check</td>
+</tr>
+<tr>
+<td>Story type</td>
+<td>BE (back end)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-API-03-live-person-check-v0.1.md (sections 6, 7a, 8, 10); stories.json v0.1; epic.json v0.1; decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01..DR-22; the register wins where it differs)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>owns: none; uses: C-API03-01</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>2 (<code>ST-API03-007-BE-01</code> to <code>ST-API03-007-BE-02</code>)</td>
+</tr>
+<tr>
+<td>Test cases</td>
+<td>4 (C, J, P, S)</td>
+</tr>
+<tr>
+<td>Test-pack card</td>
+<td><code>ST-API03-007-BE-02</code> closes the story's tests</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 Dec 2026, draft (pass 1: pseudo-code does not exist yet; it comes in pass 2 of the LLD)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case id form: <code>TC-API03-007-&lt;letter&gt;&lt;nn&gt;</code>. Letters: J unit test (pytest, beside the code), P API test (pytest with httpx), E journey (pytest with httpx, DR-19: no Playwright in an API-only epic), C contract test, S security test. Security criteria are counted apart: S01, S02, ... The J, P and E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-US-API03-007-01</td>
+<td>AC-API-03-20</td>
+<td>it fails closed (refused with SERVICE_UNAVAILABLE), and the single-photo tier can still be used; the call is never allowed without the challenge check.</td>
+<td><code>TC-API03-007-J01</code> unit (pytest); <code>TC-API03-007-P01</code> API (pytest + httpx)</td>
+<td><code>ST-API03-007-BE-01</code>, <code>ST-API03-007-BE-02</code></td>
+</tr>
+<tr>
+<td><span class="blue">AC-US-API03-007-02</span></td>
+<td>AC-SEC-API-03-15</td>
+<td><span class="blue">the burst call whose challenge cannot be checked is refused and never allowed through; when Redis is down the rate limit falls back to the in-process counter (DR-15) and the burst is limited, not refused by that alone; the single-photo tier is offered only if the tenant policy allows the weaker tier (downgrade is not chosen by the caller).</span></td>
+<td><code>TC-API03-007-S01</code> security (pytest)</td>
+<td><code>ST-API03-007-BE-01</code>, <code>ST-API03-007-BE-02</code></td>
+</tr>
+<tr>
+<td>Contract of the story</td>
+<td>C-API03-01</td>
+<td>Reply and errors match the OpenAPI file</td>
+<td><code>TC-API03-007-C01</code> contract (pytest)</td>
+<td><code>ST-API03-001-BE-09</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each security criterion is tested by one S case and is made true by the cards that carry an OWASP row.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD reserves no foundation id with story number 000 for this epic. The thin foundation of slice 6.0 is reserved under story numbers (see the LLD file tables); the cards of this story need the items below. Platform classes are reused, never rebuilt.</p>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why this story needs it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-API03-001-BE-02</code> Live-person check port and value classes</td>
+<td>this epic, slice 6.0 (story US-API03-001)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td>Reuse PolicyReaderPort (EPIC-API-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+<tr>
+<td>Reuse CallRecordService (EPIC-API-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 writes every test case of the story as a failing placeholder from the criteria (the test-pack card). Every later card starts by making its own tests real, then writes the code. The test-pack card is closed last, when all cases pass.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ST-API03-007-BE-02</code></td>
+<td>all test cases of the story: TC-API03-007-C01, TC-API03-007-J01, TC-API03-007-P01, TC-API03-007-S01</td>
+<td>no production code yet: placeholders only</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ST-API03-007-BE-01</code></td>
+<td><code>TC-API03-007-J01</code>, <code>TC-API03-007-P01</code>, <code>TC-API03-007-S01</code></td>
+<td>WeakerTierPolicy.allow</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-api03-007-be-01-weakertierpolicy-and-the-fail-closed-path">ST-API03-007-BE-01 WeakerTierPolicy and the fail-closed path</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/liveness/policies/weaker_tier_policy.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>WeakerTierPolicy.allow</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>WeakerTierPolicy.allow</code>: the single-photo downgrade is offered only if the tenant policy allows it; the caller never chooses and every downgrade is marked in the log row. The burst is never let through when the challenge cannot be checked; the rate limit alone never refuses it.<br>Steps (from the LLD, plain words):<br>1. Try to read the challenge. The rate counter is read from the cache, or from the in-process counter when the cache is down (DR-15). When the cache answers, nothing changes. [calls LivePersonStageService.consume_challenge]<br>2. When the cache is down and the call is a burst and its challenge cannot be checked: refuse with SERVICE_UNAVAILABLE. It is never allowed through. The rate limit is not a reason to refuse: it falls back to the in-process counter. [calls LivePersonStageService.check]<br>3. When the cache is down and the call is a single photo: allow it only if the tenant policy allows the weaker tier; the caller does not choose. [calls WeakerTierPolicy.allow]<br>4. Mark the downgrade in the log row. [calls CallRecordService.record]<br><strong>Per DR-17:</strong> the weaker-tier flag is read through the policy port; its stand-in (<code>DefaultPolicyReader</code>, weaker tier allowed) is bound only when <code>PIPELINE_STAND_INS=true</code>.<br><strong>Register DR-15:</strong> when Redis is down the device API rate limit falls back to an in-process counter and does not refuse by itself; the burst is refused only because its challenge cannot be checked. Decided 5 Dec 2026: the burst/rate limit falls back to the in-process counter and is not refused; sign-in elsewhere stays fail-closed.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-02</code>; Reuse PolicyReaderPort (EPIC-API-01); Reuse CallRecordService (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-007-J01</code>, <code>TC-API03-007-P01</code>, <code>TC-API03-007-S01</code> (AC-US-API03-007-01, AC-US-API03-007-02). Written in the files named by the test-pack card <code>ST-API03-007-BE-02</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4, table "Steps: WeakerTierPolicy.allow and the fail-closed path (US-API03-007)"</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A04 · AC-SEC-API-03-15 · When the cache is down a burst whose challenge cannot be checked is refused and never allowed (the rate limit falls back to the in-process counter, DR-15); the single-photo tier is offered only if the tenant policy allows it</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-007-J01, TC-API03-007-P01, TC-API03-007-S01 pass; the security test S01 of AC-SEC-API-03-15 passes, and <code>@owasp A04 AC-SEC-API-03-15</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-007-be-02-unit-tests-of-the-weaker-tier-policy">ST-API03-007-BE-02 Unit tests of the weaker-tier policy</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/liveness/policies/test_weaker_tier_policy.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TestWeakerTier.test_cache_down_burst_refused; TestWeakerTier.test_cache_down_rate_limit_uses_in_process_counter; TestWeakerTier.test_single_photo_only_if_policy_allows</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>test_cache_down_burst_refused</code>, <code>test_cache_down_rate_limit_uses_in_process_counter</code> (with the cache down and the challenge readable, the call is counted in process and not refused) and <code>test_single_photo_only_if_policy_allows</code> first, with a cache fake that fails.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-007-BE-01</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, from the criteria, as failing placeholders: <code>TC-API03-007-C01</code>, <code>TC-API03-007-J01</code>, <code>TC-API03-007-P01</code>, <code>TC-API03-007-S01</code>. Files: J cases in <code>backend/libs/liveness/policies/test_weaker_tier_policy.py</code> (ST-API03-007-BE-02); P cases in <code>backend/tests/api/test_liveness.py</code> (file reserved by ST-API03-014-IN-01; the card that needs it first creates it); S cases in <span class="blue"><code>backend/tests/security/test_liveness_controls.py</code> (Suggested file: the LLD reserves no security test file for this story)</span>, saved under <code>test-results/security/</code>; C case in <code>backend/tests/api/test_liveness_contract.py</code> (ST-API03-001-BE-09).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test case of the story is real and passes, and the results are saved under <code>test-results/</code> (security cases under <code>test-results/security/</code>); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-API03-007-BE-01</code></td>
+<td>AC-US-API03-007-01, AC-US-API03-007-02</td>
+<td>TC-API03-007-J01, TC-API03-007-P01, TC-API03-007-S01</td>
+<td>backend/libs/liveness/policies/weaker_tier_policy.py</td>
+<td>LLD 6.4</td>
+</tr>
+<tr>
+<td><code>ST-API03-007-BE-02</code></td>
+<td>AC-US-API03-007-01, AC-US-API03-007-02</td>
+<td>TC-API03-007-J01, TC-API03-007-P01, TC-API03-007-S01</td>
+<td>backend/libs/liveness/policies/test_weaker_tier_policy.py</td>
+<td>LLD 6.4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code once pass 2 exists: copy it into the class, then write the code. Until then use the numbered steps of the card (taken from the LLD).</li>
+<li>Test first: write the card's test cases from the test-pack card before the code. A test that cannot fail is not a test.</li>
+<li>Update the LLD with the code: if the real method differs from the LLD, change the LLD in the same pull request.</li>
+<li>Status values in the class block: <code>pseudo</code> -&gt; <code>elaborated</code> -&gt; <code>built</code>. Do not mark <code>built</code> before the card's Done when is true.</li>
+<li>No secrets in logs, replies or tests: no photo, key secret, token, threshold or model name. Images stay in memory.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 and the classes of the other epics named in the cards. Do not write a second copy (DR-01).</li>
+<li>Stand-ins (fake gate, default policy reader) are bound only when <code>PIPELINE_STAND_INS=true</code>; the production profile refuses them (DR-17).</li>
+<li>Write "secure coding baseline" in comments and documents, and say only what the tests show.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="blue">Register DR-15</span> on <code>ST-API03-007-BE-01</code>: the register says: when Redis is down the device API rate limit falls back to an in-process counter and does not refuse by itself; the burst is refused because its challenge cannot be checked. LLD says: the cache-down path tries to read the challenge and the rate counter and refuses the burst when either fails.</td>
+<td><span class="blue">Follow the register; the LLD is corrected in v0.2.</span></td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Story criterion AC-SEC-API-03-15 used to say the burst is refused when the rate limit cannot be checked; DR-15 says the device rate limit falls back to an in-process counter.</td>
+<td><span class="blue">Decided 5 Dec 2026: fall back to the in-process counter; criterion wording amended (stories, epic, LLD).</span></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document from LLD v0.1 (pass 1, no pseudo-code yet) and the decision register v0.1.</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

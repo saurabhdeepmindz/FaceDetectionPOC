@@ -1,0 +1,666 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-LGN01-006 Sign-in, lock, reset and registration events are recorded and failed sign-ins raise an alert (v0.1)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-LGN01-006 Sign-in, lock, reset and registration events are recorded and failed sign-ins raise an alert (v0.1)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-lgn01-006-be-01-authauditservicerecord_sign_in'>ST-LGN01-006-BE-01 AuthAuditService.record_sign_in ...</a></li><li><a href='#st-lgn01-006-be-02-autheventsign_in_ok'>ST-LGN01-006-BE-02 AuthEvent.SIGN_IN_OK ...</a></li><li><a href='#st-lgn01-006-be-03-auditfieldfilterstrip_secrets'>ST-LGN01-006-BE-03 AuditFieldFilter.strip_secrets</a></li><li><a href='#st-lgn01-006-be-04-auditservicerecord_event'>ST-LGN01-006-BE-04 AuditService.record_event</a></li><li><a href='#st-lgn01-006-be-05-metricsserviceincrement'>ST-LGN01-006-BE-05 MetricsService.increment</a></li><li><a href='#st-lgn01-006-be-06-failedsigninalertrulethreshold'>ST-LGN01-006-BE-06 FailedSignInAlertRule.threshold ...</a></li><li><a href='#st-lgn01-006-be-07-test_auth_auditpy'>ST-LGN01-006-BE-07 test_auth_audit.py</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-lgn01-006-sign-in-lock-reset-and-registration-events-are-recorded-and-failed-sign-ins-raise-an-alert-v01">Sub-tasks US-LGN01-006 Sign-in, lock, reset and registration events are recorded and failed sign-ins raise an alert (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Text in <span class="blue">blue</span> is Suggested - to confirm; black is stated or agreed.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>One card per sub-task id that the LLD reserved for this story. A card names the file, the class and method, what to do, what it needs, the test written first and when it is done. The ids are fixed by the LLD and are not changed here. Hours are shared out at sprint planning, never here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-LGN01-006 Sign-in, lock, reset and registration events are recorded and failed sign-ins raise an alert (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-LGN-01 Administrator sign-in and recovery</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>Story set v0.1 (<code>stories.json</code>), LLD EPIC-LGN-01 v0.1 (slice S6), decision register <code>DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22; the register wins where it differs from the LLD)</td>
+</tr>
+<tr>
+<td>Sub-task count</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>2 (2 security)</td>
+</tr>
+<tr>
+<td>Story size (from the story)</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Each card names the LLD table its steps come from.</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case ids use the form <code>TC-LGN01-006-&lt;letter&gt;&lt;nn&gt;</code>. Letters for this story: J = Unit test (pytest, beside the code); P = API test (pytest, httpx); S = security test (one per security criterion, in the security suite). Security criteria are counted separately.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>What it says</th>
+<th>Test case(s)</th>
+<th>Test name or file</th>
+<th>Sub-tasks that make it pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-US-LGN01-006-01</td>
+<td>AC-SEC-LGN-01-16</td>
+<td>Given a sign-in success or failure, a lock, an unlock, a reset request, an approval, a password set or a second-factor registration, when it happens, then an entry with who, what, when and result is written; the entry never holds a password or code; a past entry cannot be changed unseen.</td>
+<td>TC-LGN01-006-S01 (S)</td>
+<td><code>test_ac_sec_lgn_01_16</code> in <code>backend/tests/security/test_auth_audit.py</code></td>
+<td><code>ST-LGN01-006-BE-01</code>, <code>ST-LGN01-006-BE-02</code>, <code>ST-LGN01-006-BE-03</code>, <code>ST-LGN01-006-BE-04</code>, <code>ST-LGN01-006-BE-07</code> (test pack)</td>
+</tr>
+<tr>
+<td><span class="blue">AC-US-LGN01-006-02</span></td>
+<td>AC-SEC-LGN-01-17</td>
+<td><span class="blue">Given failed sign-ins above a threshold in a short time, when it is passed, then an alert goes to the named operations owner. The threshold is a suggestion.</span></td>
+<td>TC-LGN01-006-S02 (S)</td>
+<td><code>test_ac_sec_lgn_01_17</code> in <code>backend/tests/security/test_auth_audit.py</code></td>
+<td><code>ST-LGN01-006-BE-02</code>, <code>ST-LGN01-006-BE-05</code>, <code>ST-LGN01-006-BE-06</code>, <code>ST-LGN01-006-BE-07</code> (test pack)</td>
+</tr>
+</tbody>
+</table>
+<p>This story has no non-security criterion, so there are no J, P or E cases; the S case of each criterion is the test.</p>
+<p>The test-pack card of this story is <code>ST-LGN01-006-BE-07</code>. It is not done last: every other card starts by writing its own tests from it.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>No foundation sub-tasks <code>ST-LGN01-000-..</code> are reserved in the LLD (section 6.0 lists no ids). What the cards of this story need that is not built by this story:</p>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AuditService</code> (called, not rebuilt)</td>
+<td>EPIC-SEC-01</td>
+<td>Plain fake in <code>tests/</code> with the same method names (LLD 6.0)</td>
+</tr>
+<tr>
+<td><code>MetricsService</code> (called, not rebuilt)</td>
+<td>EPIC-SEC-01</td>
+<td>Plain fake in <code>tests/</code> with the same method names (LLD 6.0)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>ST-LGN01-006-BE-07</code></td>
+<td>All cases of section 2, as failing tests (S cases as placeholders)</td>
+<td>Closes last; written first</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>ST-LGN01-006-BE-02</code></td>
+<td>Unit test of the card; TC-LGN01-006-S01, TC-LGN01-006-S02</td>
+<td>AuthEvent.SIGN_IN_OK ...</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ST-LGN01-006-BE-03</code></td>
+<td>Unit test of the card; TC-LGN01-006-S01</td>
+<td>AuditFieldFilter.strip_secrets</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ST-LGN01-006-BE-01</code></td>
+<td>Unit test of the card; TC-LGN01-006-S01</td>
+<td>AuthAuditService.record_sign_in ...</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ST-LGN01-006-BE-04</code></td>
+<td>Unit test of the card; TC-LGN01-006-S01</td>
+<td>AuditService.record_event</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ST-LGN01-006-BE-05</code></td>
+<td>Unit test of the card; TC-LGN01-006-S02</td>
+<td>MetricsService.increment</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ST-LGN01-006-BE-06</code></td>
+<td>Unit test of the card; TC-LGN01-006-S02</td>
+<td>FailedSignInAlertRule.threshold ...</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<p>Each card has the rows: Relative size, Files, Classes and methods, What to do, Depends on, Test first, Pseudo-code, OWASP (only where the LLD control table gives the card a control), Done when, Prevention checks. Cards follow the LLD order.</p>
+<h3 id="st-lgn01-006-be-01-authauditservicerecord_sign_in">ST-LGN01-006-BE-01 AuthAuditService.record_sign_in ...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/accounts/services/auth_audit_service.py</code> : New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>AuthAuditService: record_sign_in, record_lock, record_unlock, record_reset_request, record_approval, record_password_set, record_registration, count_failed_sign_ins (one door for the event names; a failed write refuses the request (Suggested, point D11))</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service method(s) named, following the steps below. Call the repositories, policies and platform classes listed under 'Depends on'; keep each method under 30 lines and the class under 250.<br>Steps (LLD S6, 'Steps: AuthAuditService and the alert (US-LGN01-006)'), all of them:<br>1. Each sign-in, lock, unlock, reset request, approval, password set and registration calls one method with who, what, when and result.<br>2. Strip every secret field before the write (control step for AC-SEC-LGN-01-16).<br>3. Count each failed sign-in; the alert rule fires over the threshold in the window and goes to the operations list (control step for AC-SEC-LGN-01-17).<br>Rules from the LLD: one door for the event names; a failed write refuses the request (Suggested, point D11).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-LGN01-006-BE-03 (AuditFieldFilter); ST-LGN01-006-BE-04 (Reuse AuditService (EPIC-SEC-01)); ST-LGN01-006-BE-05 (Reuse MetricsService (EPIC-SEC-01)); ST-LGN01-006-BE-06 (FailedSignInAlertRule); ST-LGN01-006-BE-02 (AuthEvent)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: unit test beside the code: <code>backend/libs/accounts/services/test_auth_audit_service.py</code> (G7); test cases it helps pass: TC-LGN01-006-S01; the API or journey cases are in the test-pack card ST-LGN01-006-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, table 'Steps: AuthAuditService and the alert (US-LGN01-006)'</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A09 · AC-SEC-LGN-01-16 · Every sign-in, lock, unlock, reset request, approval, password set and registration is written with who, what, when and result, never a password or code</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>The unit test of this card passes and the test cases it serves (see Test first) are green; the security test TC-LGN01-006-S01 of <code>AC-SEC-LGN-01-16</code> passes, and <code>@owasp A09 AC-SEC-LGN-01-16</code> is in the class block of the pseudo-code; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-lgn01-006-be-02-autheventsign_in_ok">ST-LGN01-006-BE-02 AuthEvent.SIGN_IN_OK ...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/accounts/enums/auth_event_enum.py</code> : New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>AuthEvent: SIGN_IN_OK, SIGN_IN_FAILED, LOCKED, UNLOCKED, RESET_REQUESTED, RESET_APPROVED, PASSWORD_SET, FACTOR_REGISTERED, SIGNED_OUT</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the enum class(es) named, with the members listed. Plain constants; no logic.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other card of this epic</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: unit test beside the code: <code>backend/libs/accounts/enums/test_auth_event_enum.py</code> (G7); test cases it helps pass: TC-LGN01-006-S01, TC-LGN01-006-S02; the API or journey cases are in the test-pack card ST-LGN01-006-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, file table row ST-LGN01-006-BE-02 (no steps table for this item; the 'Classes and methods' text is the brief)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>The unit test of this card passes and the test cases it serves (see Test first) are green; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-lgn01-006-be-03-auditfieldfilterstrip_secrets">ST-LGN01-006-BE-03 AuditFieldFilter.strip_secrets</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/accounts/utils/audit_field_filter_util.py</code> : New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>AuditFieldFilter: strip_secrets (password, code, link value and secret never reach an entry)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the helper method(s) named as small pure functions.<br>Your part of the steps (LLD S6, 'Steps: AuthAuditService and the alert (US-LGN01-006)'):<br>2. Strip every secret field before the write (control step for AC-SEC-LGN-01-16).<br>Rules from the LLD: password, code, link value and secret never reach an entry.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other card of this epic</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: unit test beside the code: <code>backend/libs/accounts/utils/test_audit_field_filter_util.py</code> (G7); test cases it helps pass: TC-LGN01-006-S01; the API or journey cases are in the test-pack card ST-LGN01-006-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, table 'Steps: AuthAuditService and the alert (US-LGN01-006)'</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A09 · AC-SEC-LGN-01-16 · Secret fields are stripped before an entry is written</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>The unit test of this card passes and the test cases it serves (see Test first) are green; the security test TC-LGN01-006-S01 of <code>AC-SEC-LGN-01-16</code> passes, and <code>@owasp A09 AC-SEC-LGN-01-16</code> is in the class block of the pseudo-code; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-lgn01-006-be-04-auditservicerecord_event">ST-LGN01-006-BE-04 AuditService.record_event</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/audit/services/audit_service.py</code> : Reuse (EPIC-SEC-01) - call and test<br><strong>Register DR-18:</strong> Audit tamper rule is a row MAC plus a daily sealed digest, no hash chain. LLD says hash-chained.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>AuditService: record_event (append-only, hash-chained)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Do not rebuild <code>AuditService</code>. Call the EPIC-SEC-01 class from the flow and write the test that proves the behaviour this story needs from it. Until it exists, use the plain fake in <code>tests/</code> with the same method names (LLD 6.0); the flow code does not change when the real class arrives.<br>Your part of the steps (LLD S6, 'Steps: AuthAuditService and the alert (US-LGN01-006)'):<br>2. Strip every secret field before the write (control step for AC-SEC-LGN-01-16).<br>Rules from the LLD: append-only, hash-chained.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-LGN01-006-BE-02 (AuthEvent); Reuse AuditService (EPIC-SEC-01), or its fake in tests/ until it exists</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: the call test in <code>backend/libs/audit/services/test_audit_service.py</code> (a test of the behaviour this story needs from the platform class); test cases it helps pass: TC-LGN01-006-S01; the API or journey cases are in the test-pack card ST-LGN01-006-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, table 'Steps: AuthAuditService and the alert (US-LGN01-006)'</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>The unit test of this card passes and the test cases it serves (see Test first) are green; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-lgn01-006-be-05-metricsserviceincrement">ST-LGN01-006-BE-05 MetricsService.increment</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/observability/services/metrics_service.py</code> : Reuse (EPIC-SEC-01) - call and test</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>MetricsService: increment (counter <code>failed_sign_ins_total</code>)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Do not rebuild <code>MetricsService</code>. Call the EPIC-SEC-01 class from the flow and write the test that proves the behaviour this story needs from it. Until it exists, use the plain fake in <code>tests/</code> with the same method names (LLD 6.0); the flow code does not change when the real class arrives.<br>Your part of the steps (LLD S6, 'Steps: AuthAuditService and the alert (US-LGN01-006)'):<br>3. Count each failed sign-in; the alert rule fires over the threshold in the window and goes to the operations list (control step for AC-SEC-LGN-01-17).<br>Rules from the LLD: counter <code>failed_sign_ins_total</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-LGN01-006-BE-02 (AuthEvent); Reuse MetricsService (EPIC-SEC-01), or its fake in tests/ until it exists</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: the call test in <code>backend/libs/observability/services/test_metrics_service.py</code> (a test of the behaviour this story needs from the platform class); test cases it helps pass: TC-LGN01-006-S02; the API or journey cases are in the test-pack card ST-LGN01-006-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, table 'Steps: AuthAuditService and the alert (US-LGN01-006)'</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>The unit test of this card passes and the test cases it serves (see Test first) are green; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-lgn01-006-be-06-failedsigninalertrulethreshold">ST-LGN01-006-BE-06 FailedSignInAlertRule.threshold ...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>deploy/monitoring/failed_sign_in_alert.rules.yml</code> : New (location Suggested; SEC-01 owns the monitoring tree)<br><strong>Register DR-21:</strong> Monitoring rules live in the new top-level folder deploy/monitoring/. LLD says infra/monitoring/.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>FailedSignInAlertRule: threshold, window, receiver (<span class="blue">threshold is a suggestion (baseline AC-SEC-PLT-49)</span>)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the alert rule file: a threshold, a window and a receiver, all taken from settings values (the threshold is a suggestion).<br>Your part of the steps (LLD S6, 'Steps: AuthAuditService and the alert (US-LGN01-006)'):<br>3. Count each failed sign-in; the alert rule fires over the threshold in the window and goes to the operations list (control step for AC-SEC-LGN-01-17).<br>Rules from the LLD: <span class="blue">threshold is a suggestion (baseline AC-SEC-PLT-49)</span>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other card of this epic; platform: Reuse MetricsService (EPIC-SEC-01); the threshold is Suggested</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: <code>test_alert_fires_over_threshold</code> in <code>backend/tests/security/test_auth_audit.py</code> (and a rule test with promtool beside the rule file, Suggested); test cases it helps pass: TC-LGN01-006-S02; the cases are in the test-pack card ST-LGN01-006-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, table 'Steps: AuthAuditService and the alert (US-LGN01-006)'</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A09 · AC-SEC-LGN-01-17 · Failed sign-ins above a threshold in a short time raise an alert to the named operations owner</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>The unit test of this card passes and the test cases it serves (see Test first) are green; the security test TC-LGN01-006-S02 of <code>AC-SEC-LGN-01-17</code> passes, and <code>@owasp A09 AC-SEC-LGN-01-17</code> is in the class block of the pseudo-code; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-lgn01-006-be-07-test_auth_auditpy">ST-LGN01-006-BE-07 test_auth_audit.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/security/test_auth_audit.py</code> : New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>test_each_event_has_who_what_when_result, test_no_secret_in_entry, test_past_entry_cannot_change, test_audit_failure_refuses, test_alert_fires_over_threshold</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>This is the test-pack card of the story (it closes the story's tests). Write every case below first, each from the Given / When / Then of its criterion (section 2), as a failing test; the case turns green as the other cards of the story are built.<br>Cases named in the LLD: <code>test_each_event_has_who_what_when_result</code>; <code>test_no_secret_in_entry</code>; <code>test_past_entry_cannot_change</code>; <code>test_audit_failure_refuses</code>; <code>test_alert_fires_over_threshold</code>.<br>Security tests: S01 (<code>test_ac_sec_lgn_01_16</code>), S02 (<code>test_ac_sec_lgn_01_17</code>). Each is written first as a placeholder from the criterion's Given / When / Then, runs in the security suite and saves under <code>.../test-results/security/</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other card of this epic</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>All cases of the story, in file <code>backend/tests/security/test_auth_audit.py</code>: TC-LGN01-006-S01, TC-LGN01-006-S02.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S6, file table row ST-LGN01-006-BE-07 (no steps table for this item; the 'Classes and methods' text is the brief)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>Every case of section 2 exists in the file and passes once the other cards of the story are built; the S cases are in the security suite; the pseudo-code is copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date compare, no identifier in the path, no credential form and no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-LGN01-006-BE-01</code></td>
+<td>AC-SEC-LGN-01-16</td>
+<td>TC-LGN01-006-S01</td>
+<td><code>backend/libs/accounts/services/auth_audit_service.py</code></td>
+<td>LLD S6</td>
+</tr>
+<tr>
+<td><code>ST-LGN01-006-BE-02</code></td>
+<td>AC-SEC-LGN-01-16, AC-SEC-LGN-01-17</td>
+<td>TC-LGN01-006-S01, TC-LGN01-006-S02</td>
+<td><code>backend/libs/accounts/enums/auth_event_enum.py</code></td>
+<td>LLD S6</td>
+</tr>
+<tr>
+<td><code>ST-LGN01-006-BE-03</code></td>
+<td>AC-SEC-LGN-01-16</td>
+<td>TC-LGN01-006-S01</td>
+<td><code>backend/libs/accounts/utils/audit_field_filter_util.py</code></td>
+<td>LLD S6</td>
+</tr>
+<tr>
+<td><code>ST-LGN01-006-BE-04</code></td>
+<td>AC-SEC-LGN-01-16</td>
+<td>TC-LGN01-006-S01</td>
+<td><code>backend/libs/audit/services/audit_service.py</code></td>
+<td>LLD S6</td>
+</tr>
+<tr>
+<td><code>ST-LGN01-006-BE-05</code></td>
+<td>AC-SEC-LGN-01-17</td>
+<td>TC-LGN01-006-S02</td>
+<td><code>backend/libs/observability/services/metrics_service.py</code></td>
+<td>LLD S6</td>
+</tr>
+<tr>
+<td><code>ST-LGN01-006-BE-06</code></td>
+<td>AC-SEC-LGN-01-17</td>
+<td>TC-LGN01-006-S02</td>
+<td><code>deploy/monitoring/failed_sign_in_alert.rules.yml</code></td>
+<td>LLD S6</td>
+</tr>
+<tr>
+<td><code>ST-LGN01-006-BE-07</code></td>
+<td>all</td>
+<td>all</td>
+<td><code>backend/tests/security/test_auth_audit.py</code></td>
+<td>LLD S6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD (pass 2). Until it exists, build from the 'What to do' steps of the card.</li>
+<li>Test first: write the tests of the card before the code; the test-pack card holds the cases of the story.</li>
+<li>Update the LLD with the code: if the build differs, change the LLD file table and tell the owner.</li>
+<li>Status values in the class block: pseudo, then elaborated, then built. A card with an OWASP row is not marked built until its security test passes and <code>@owasp</code> is in the class block.</li>
+<li>No secrets in logs: a password, a code, a link value or a secret never reaches a log line, an address, a body or an audit entry.</li>
+<li>Reuse the EPIC-SEC-01 classes; do not copy them. Where the decision register (DR-nn) and the LLD differ, the register applies.</li>
+<li>Limits: no file over 250 lines, no method over 30 lines.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>TBD-LGN01-21: Retention of sign-in audit</td>
+<td><span class="blue">Not set here; follows the audit setting of EPIC-SEC-01</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>2</td>
+<td>DR-18: audit tamper rule is a row MAC plus a daily sealed digest, no hash chain; the alert threshold of 20 refusals in 5 minutes is for the device API, not for sign-in.</td>
+<td><span class="blue">Keep the sign-in alert threshold a suggestion (settings)</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>3</td>
+<td>DR-21: the rule file goes to deploy/monitoring/.</td>
+<td><span class="blue">As the register states</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LLD now names the table audit_log as the register (0003) does. Cards write only through AuditService.</td>
+<td><span class="blue">Use the register name</span></td>
+<td>Decided (DR-16 pass)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ST-LGN01-006-BE-04</code>: register DR-18 applied; says hash-chained.</td>
+<td><span class="blue">Card follows the register</span></td>
+<td>Decided by register</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ST-LGN01-006-BE-06</code>: register DR-21 applied; says infra/monitoring/.</td>
+<td><span class="blue">Card follows the register</span></td>
+<td>Decided by register</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>First draft of the sub-task cards (pass 1; pseudo-code not yet written)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

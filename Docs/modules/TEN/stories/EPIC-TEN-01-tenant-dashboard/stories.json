@@ -1,0 +1,2199 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-TEN-01-v0.1",
+    "title": "User Stories - EPIC-TEN-01 Tenant dashboard",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 - Draft v0.1 - 5 Dec 2026 - HTML first",
+    "colour_note": "Colours: black text is stated in the FRD, the HLD, a workflow or a decision already agreed. Blue text is suggested by Deepmindz - ABC to confirm.",
+    "epic_id": "EPIC-TEN-01",
+    "module": "TEN - M007 Audit, Monitoring and Reporting (dashboard part); usage meter from M001/M002"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance (allowance.json)",
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 25.0,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Workbook allowance (current)",
+        "23.0",
+        "25.0",
+        "48.0 h"
+      ]
+    ],
+    "observation": "The workbook gives 48.0 h for 18 stories, about 1.5 h a story. For one screen that is a small allowance against what the epic describes: eight panels in FR-024.3 (three drawn, five not), graph and table views of each, a CSV export with formula protection, a roll-up job, four states and nine security criteria, with the front end at 23 h for a screen with this many panels. The allowance looks too small. Review it with the estimation workbook before the sprint plan; the five panels not drawn on the high-fidelity page (Appendix B-02) are a separate risk of effort."
+  },
+  "contract_note": "Paths follow Annex D: `GET /v1/telemetry/summary` and `/series` are device-API calls with a key (Annex D.3) and are kept for integrators; the console reads `GET /admin/v1/kpis` (Annex D.4, Appendix B-05). Parameters and replies of the console calls, the series sub-path, the CSV export and the own-tenant usage read are suggested (shown in blue). Replies use the envelope of Annex D.2. The error code name `VALIDATION_FAILED` is suggested. The tenant always comes from the key or the session, never from the request.",
+  "screens": {
+    "TEN-03": {
+      "name": "TEN-03 Tenant Dashboard",
+      "image": "images/TEN-03-tenant-dashboard_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-03-tenant-dashboard.html#main"
+    },
+    "TEN-03-table": {
+      "name": "TEN-03 Tenant Dashboard - table view",
+      "image": "images/TEN-03-tenant-dashboard_table-view.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-03-tenant-dashboard.html#table-view"
+    },
+    "TEN-03-nodata": {
+      "name": "TEN-03 Tenant Dashboard - no data yet",
+      "image": "images/TEN-03-tenant-dashboard_no-data-yet.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-03-tenant-dashboard.html#no-data-yet"
+    },
+    "TEN-03-susp": {
+      "name": "TEN-03 Tenant Dashboard - tenant suspended",
+      "image": "images/TEN-03-tenant-dashboard_tenant-suspended.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-03-tenant-dashboard.html#tenant-suspended"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN01-01",
+      "method": "GET",
+      "path": "/v1/telemetry/summary",
+      "purpose": "Counts and percentiles for the tenant (integrator call, admin-scope key)",
+      "owner": "US-TEN01-001",
+      "request": [
+        [
+          "period",
+          "string",
+          "yes",
+          "`today`, `week` or `month` (Annex D.3 says only `period`); {blue}a date range `from` and `to` is suggested for FR-024.7"
+        ],
+        [
+          "gate",
+          "string, group id",
+          "no",
+          "{blue}A group of the tenant, or left out for all gates (Appendix B-04)"
+        ]
+      ],
+      "response": "200 `data`: `{checks, matched, refused, spoofs_blocked, roaming_filtered, latency_mean_ms, latency_p95_ms, data_to}`. {blue}Field names suggested; 'passers-by filtered' on the page is 'roaming filtered' in FR-024.1 (Appendix B-03). Counts and times only",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid credential, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A platform role, or a role that may not read this tenant's figures (refusal audited)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A period, gate, metric or step is wrong in type or range, or the metric is not on the list; the answer names the field (code name suggested)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many requests or a period longer than the stated limit; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "The tenant comes from the key, never from the request. Used by integrators; the console reads `/admin/v1/kpis` (Appendix B-05).",
+      "internal": true
+    },
+    {
+      "id": "C-TEN01-02",
+      "method": "GET",
+      "path": "/v1/telemetry/series",
+      "purpose": "One time series for a graph (integrator call, admin-scope key)",
+      "owner": "US-TEN01-002",
+      "request": [
+        [
+          "metric",
+          "string",
+          "yes",
+          "One of checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors"
+        ],
+        [
+          "from",
+          "datetime, UTC",
+          "yes",
+          "Start of the range; not after `to`"
+        ],
+        [
+          "to",
+          "datetime, UTC",
+          "yes",
+          "End of the range; not in the future; at most the stated period"
+        ],
+        [
+          "gate",
+          "string, group id",
+          "no",
+          "{blue}One gate of the tenant, or all"
+        ],
+        [
+          "step",
+          "string",
+          "no",
+          "`hour` or `day`"
+        ]
+      ],
+      "response": "200 `data`: points `{t, value}` or a table, read from `check_rollups` (Annex D.3). Counts, shares and times only",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid credential, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A platform role, or a role that may not read this tenant's figures (refusal audited)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A period, gate, metric or step is wrong in type or range, or the metric is not on the list; the answer names the field (code name suggested)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many requests or a period longer than the stated limit; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "Annex D.3 also lists `format=csv` for this call; the console CSV is its own contract (C-TEN01-05).",
+      "internal": true
+    },
+    {
+      "id": "C-TEN01-03",
+      "method": "GET",
+      "path": "/admin/v1/kpis",
+      "purpose": "{blue}Tiles and state of the dashboard for the signed-in tenant",
+      "owner": "US-TEN01-003",
+      "request": [
+        [
+          "from",
+          "date, yyyy-mm-dd",
+          "yes",
+          "{blue}First day of the period (IST day, shared day helper); today, this week or this month are sent as dates; a chosen range is suggested (FR-024.7, Appendix B-01)"
+        ],
+        [
+          "to",
+          "date, yyyy-mm-dd",
+          "yes",
+          "{blue}Last day; not after today; at most the stated period"
+        ],
+        [
+          "gate",
+          "string, group id",
+          "no",
+          "{blue}A group of the tenant; left out means all gates. The id is checked against the tenant's own groups"
+        ]
+      ],
+      "response": "{blue}200 `data`: `{checks, spoofs_blocked, refused, refused_percent, latency_p95_ms, latency_target_ms, has_data, tenant_status, gates:[{id,name}], data_to}`. Counts, shares and times only; no image, template or employee name",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid credential, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A platform role, or a role that may not read this tenant's figures (refusal audited)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A period, gate, metric or step is wrong in type or range, or the metric is not on the list; the answer names the field (code name suggested)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many requests or a period longer than the stated limit; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "{blue}Annex D.4 names `GET /admin/v1/kpis` without parameters or reply; parameters and reply are suggested. The tenant comes from the session. A platform role is refused unless ABC decides otherwise (Appendix B-07)."
+    },
+    {
+      "id": "C-TEN01-04",
+      "method": "GET",
+      "path": "/admin/v1/kpis/series",
+      "purpose": "{blue}Series of one panel for the signed-in tenant",
+      "owner": "US-TEN01-004",
+      "request": [
+        [
+          "metric",
+          "string",
+          "yes",
+          "One of checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors"
+        ],
+        [
+          "from",
+          "date, yyyy-mm-dd",
+          "yes",
+          "{blue}As C-TEN01-03"
+        ],
+        [
+          "to",
+          "date, yyyy-mm-dd",
+          "yes",
+          "{blue}As C-TEN01-03"
+        ],
+        [
+          "gate",
+          "string, group id",
+          "no",
+          "{blue}As C-TEN01-03"
+        ],
+        [
+          "step",
+          "string",
+          "no",
+          "`hour` or `day`"
+        ]
+      ],
+      "response": "{blue}200 `data`: `{metric, step, points:[{t, value, ...}], data_to}`; for `outcome` and `reason` the points are shares that add up to 100%; for `latency_*` an average and a p95 per step with the target line value",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid credential, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A platform role, or a role that may not read this tenant's figures (refusal audited)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A period, gate, metric or step is wrong in type or range, or the metric is not on the list; the answer names the field (code name suggested)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many requests or a period longer than the stated limit; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "{blue}Sub-path suggested (Appendix B-05). The same payload draws the graph and the table, so the table always holds the numbers of the graph."
+    },
+    {
+      "id": "C-TEN01-05",
+      "method": "GET",
+      "path": "/admin/v1/kpis/series?format=csv",
+      "purpose": "{blue}Download the table of one panel as a CSV file",
+      "owner": "US-TEN01-005",
+      "request": [
+        [
+          "metric",
+          "string",
+          "yes",
+          "One of checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors"
+        ],
+        [
+          "from",
+          "date, yyyy-mm-dd",
+          "yes",
+          "As C-TEN01-04"
+        ],
+        [
+          "to",
+          "date, yyyy-mm-dd",
+          "yes",
+          "As C-TEN01-04"
+        ],
+        [
+          "gate",
+          "string, group id",
+          "no",
+          "As C-TEN01-04"
+        ],
+        [
+          "step",
+          "string",
+          "no",
+          "`hour` or `day`"
+        ],
+        [
+          "format",
+          "string",
+          "yes",
+          "{blue}Only `csv`"
+        ]
+      ],
+      "response": "{blue}200 `text/csv`, UTF-8, the same rows, period and gate as the table; a cell that starts with = + - or @ is made safe; `Cache-Control: no-store`; file name holds the panel, period and gate and no personal data",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid credential, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A platform role, or a role that may not read this tenant's figures (refusal audited)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A period, gate, metric or step is wrong in type or range, or the metric is not on the list; the answer names the field (code name suggested)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many requests or a period longer than the stated limit; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "{blue}Path suggested. An audit entry (who, panel, period, gate, time) is written for each export (AC-SEC-TEN-03-08)."
+    },
+    {
+      "id": "C-TEN01-06",
+      "method": "GET",
+      "path": "/admin/v1/usage",
+      "purpose": "Reference only. Owned by EPIC-TEN-08 (C-TEN08-01): the own-tenant usage read is owned by the tenant usage epic; the dashboard reads it for the allowance meter. {blue}Checks used this month against the monthly allowance of the tenant (own-tenant usage, owned in substance by EPIC-TEN-08)",
+      "owner": "US-TEN01-007",
+      "request": [
+        [
+          "(none)",
+          "-",
+          "-",
+          "{blue}No parameter; the month is the current IST month; the tenant comes from the session"
+        ]
+      ],
+      "response": "{blue}200 `data`: `{month, checks_used, monthly_allowance, percent_used, data_to}`. FR-010.1 gives the real figure; this is the assumed interface",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid credential, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A platform role, or a role that may not read this tenant's figures (refusal audited)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many requests or a period longer than the stated limit; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "Annex D.4 names `GET /admin/v1/usage` (own tenant). Assumed interface [INTERNAL-TBD-Future TBD-TEN01-01]; resolves when the EPIC-TEN-08 LLD fixes the call. Does not block.",
+      "internal": true,
+      "owned_by": "EPIC-TEN-08 C-TEN08-01"
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN01-001",
+      "name": "Integrator developer reads the summary figures of the tenant",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.1"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [],
+      "goal": "As an Integrator developer, I want the summary figures through GET /v1/telemetry/summary, so that my own tools can show checks, matches, spoofs blocked, passers-by filtered and response-time percentiles.",
+      "actor": "Integrator developer",
+      "trigger": "A caller with an admin-scope key asks for the summary.",
+      "flow": [
+        "The API checks the key and its admin scope and takes the tenant from the key.",
+        "It checks `period` (and the optional gate).",
+        "It adds up the hourly roll-ups of the tenant for the period and gate.",
+        "It answers with checks, matched, refused, spoofs blocked, roaming filtered, the response-time figures and the 'data to' time."
+      ],
+      "alt": [
+        "No check in the period: zeros, not an error.",
+        "A gate of another tenant: refused as not found.",
+        "A key without admin scope: 403.",
+        "The key is revoked: 401."
+      ],
+      "states": "No state: a read.",
+      "entities": [
+        "check_rollups - read - hourly roll-ups of the tenant"
+      ],
+      "rules": [
+        "The tenant comes from the key, never from the request.",
+        "Figures are counts and times only; no face image, template or employee name.",
+        "A check of several photos counts once (P-D6, to confirm).",
+        "Dates use the shared day helper.",
+        "No identifier in the path; the gate id is a query value checked against the tenant's own groups."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses the key guard and tenant filter of `libs/access`, the shared validation and the standard error body",
+        "Check log and roll-ups (EPIC-API-02, EPIC-API-06) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-001-01",
+          "AC-TEN-03-02",
+          "Given checks were made today, when the summary is read (GET /v1/telemetry/summary), then the reply carries the number of checks, matches, spoofs blocked, passers-by (roaming) filtered and the response-time percentiles, and the tile figures equal those values for the same period."
+        ],
+        [
+          "AC-US-TEN01-001-02",
+          "AC-SEC-TEN-03-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier, gate or any ID in a summary call to one of tenant B, then no figure of tenant B is returned and the answer is the standard refusal; the tenant always comes from the sign-in, never from the request."
+        ],
+        [
+          "AC-US-TEN01-001-03",
+          "AC-SEC-TEN-03-02",
+          "Given a caller with no valid sign-in or an expired one, when they call the summary, then the server refuses with the standard error, returns no figure and writes a security-log entry."
+        ],
+        [
+          "AC-US-TEN01-001-04",
+          "AC-SEC-TEN-03-04",
+          "Given a period or gate value that is wrong in type or range, when it is sent, then the server refuses it with the standard error naming the field and returns no data."
+        ],
+        [
+          "AC-US-TEN01-001-05",
+          "AC-SEC-TEN-03-06",
+          "Given any dashboard reply, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name."
+        ]
+      ],
+      "cls": "summary_router, SummaryService, CheckRollupRepository (apps/recognition_api/routers/telemetry, libs/telemetry)",
+      "tbd": [
+        "TBD-TEN01-04"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "period",
+          "today, week or month",
+          "400 VALIDATION_FAILED naming `period`"
+        ],
+        [
+          "gate",
+          "a group of the tenant",
+          "404 NOT_FOUND"
+        ]
+      ],
+      "errors": [
+        [
+          "UnauthorizedError",
+          "Missing, wrong or expired key",
+          "401, logged"
+        ],
+        [
+          "ForbiddenError",
+          "Key scope too small",
+          "403, audited"
+        ]
+      ],
+      "owns": [
+        "C-TEN01-01"
+      ],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Check the key, its scope and the tenant.",
+        "Validate `period` and `gate`.",
+        "Sum the roll-ups of the period for the tenant and gate.",
+        "Return the figures and the 'data to' time."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-03-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-03-02": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-03-04": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-06": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-002",
+      "name": "Integrator developer reads one series for a graph",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.1",
+        "{blue}FR-024.3"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [],
+      "goal": "As an Integrator developer, I want one time series per graph through GET /v1/telemetry/series, so that I can draw the same panels as the console.",
+      "actor": "Integrator developer",
+      "trigger": "A caller asks for a metric over a range.",
+      "flow": [
+        "The API checks the key and takes the tenant from it.",
+        "It checks `metric` against the list (checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors), the dates, the gate and the step.",
+        "It reads the hourly roll-ups of the tenant and builds the points.",
+        "It answers with the points or the table."
+      ],
+      "alt": [
+        "A metric that is not on the list: refused.",
+        "A range beyond the limit: refused or limited with the standard error.",
+        "No data: an empty series, not an error.",
+        "Reason codes that are not in the table (new codes are added, none renamed, Annex D.5): shown as they come."
+      ],
+      "states": "No state: a read.",
+      "entities": [
+        "check_rollups - read"
+      ],
+      "rules": [
+        "Metrics are an allowed list; a metric name is never put into a query as text.",
+        "The tenant comes from the key.",
+        "Counts, shares and times only.",
+        "A request limit and a longest range protect other tenants."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - key guard, tenant filter, shared validation, rate limit",
+        "Check log and roll-ups (EPIC-API-02, EPIC-API-06) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "{blue}AC-US-TEN01-002-01",
+          "AC-TEN-03-07",
+          "{blue}Given FR-024.3 also names checks over time, spoofs stopped by reason, busiest minute (throughput) and server errors, when the series call is made, then each of these metrics is available."
+        ],
+        [
+          "AC-US-TEN01-002-02",
+          "AC-SEC-TEN-03-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier, gate or any ID in a series call to one of tenant B, then no figure of tenant B is returned and the answer is the standard refusal; the tenant always comes from the sign-in, never from the request."
+        ],
+        [
+          "AC-US-TEN01-002-03",
+          "AC-SEC-TEN-03-02",
+          "Given a caller with no valid sign-in or an expired one, when they call the series, then the server refuses with the standard error, returns no figure and writes a security-log entry."
+        ],
+        [
+          "AC-US-TEN01-002-04",
+          "AC-SEC-TEN-03-04",
+          "Given a period, gate, metric or step value that is wrong in type or range, or a metric name that is not on the allowed list (checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors), when it is sent, then the server refuses it with the standard error naming the field and returns no data."
+        ],
+        [
+          "AC-US-TEN01-002-05",
+          "AC-SEC-TEN-03-06",
+          "Given any series reply, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name."
+        ],
+        [
+          "AC-US-TEN01-002-06",
+          "AC-SEC-TEN-03-07",
+          "Given repeated series requests beyond the stated rate or a period beyond the stated limit, when they arrive, then they are limited or refused with the standard error and the service stays responsive for other tenants."
+        ]
+      ],
+      "cls": "series route, SeriesService, request schemas (apps/recognition_api/routers/telemetry, libs/telemetry)",
+      "tbd": [
+        "TBD-TEN01-05"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "metric",
+          "one of the eight names",
+          "400 VALIDATION_FAILED naming `metric`"
+        ],
+        [
+          "from / to",
+          "real dates, not after `to`, not in the future, within the limit",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "step",
+          "hour or day",
+          "400 VALIDATION_FAILED naming `step`"
+        ]
+      ],
+      "errors": [
+        [
+          "UnauthorizedError",
+          "Missing or expired key",
+          "401, logged"
+        ],
+        [
+          "RateLimitedError",
+          "Too many requests",
+          "429 with Retry-After"
+        ]
+      ],
+      "owns": [
+        "C-TEN01-02"
+      ],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Check the key and tenant.",
+        "Validate metric, dates, gate, step against the allowed values and the longest range.",
+        "Read the roll-ups and build the points for the metric.",
+        "Return the points."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-03-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-03-02": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-03-04": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-06": [
+          "A02"
+        ],
+        "AC-SEC-TEN-03-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-003",
+      "name": "Tenant user: figures of the dashboard tiles for a period and gate",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.1",
+        "FR-024.2",
+        "{blue}FR-024.7"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2; W11 step 6",
+      "screens": [
+        "TEN-03",
+        "TEN-03-nodata",
+        "TEN-03-susp"
+      ],
+      "pictures": [],
+      "goal": "As a Tenant Admin or Viewer, I want the tiles for my tenant for a period and gate, with the state of the tenant, so that the dashboard shows how the gates perform.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The dashboard opens or the period or gate changes.",
+      "flow": [
+        "The API takes the tenant from the session and checks the role (Tenant Admin or Viewer; platform roles are refused).",
+        "It checks the period and the gate (a group of this tenant).",
+        "It adds the roll-ups for the period and gate: checks, spoofs blocked, refused with its share, p95 response time against the 250 ms target.",
+        "It adds the tenant's state (active or suspended), the list of gates, whether any check exists, and the 'data to' time.",
+        "It answers with counts, shares and times only."
+      ],
+      "alt": [
+        "No check ever: `has_data` is false and the page shows 'No checks yet'.",
+        "No check in the chosen period but some before: zeros, not an error.",
+        "Tenant suspended: figures can still be read; every route that changes data is refused (EPIC-PLT-01).",
+        "A Viewer reads the same figures as a Tenant Admin.",
+        "A platform user calls a tenant's dashboard through the tenant route: refused unless the owner decides otherwise.",
+        "The session has been idle for more than 15 minutes, or has ended: 401, no figures.",
+        "All gates: the figures of all gates of the tenant are added up."
+      ],
+      "states": "No state: a read.",
+      "entities": [
+        "check_rollups - read",
+        "tenants - read - status",
+        "groups - read - names of gates"
+      ],
+      "rules": [
+        "The tenant comes from the session, never from the request; the gate id is checked against the tenant's own groups.",
+        "A gate is a group (suggested, Appendix B-04).",
+        "{blue}A date range other than today, week or month is accepted (FR-024.7; Appendix B-01).",
+        "{blue}The 'data to' time is the time up to which the roll-up is complete; the figures are read again on page load and by a button (suggested, Appendix B-06).",
+        "{blue}A platform role (10001, 10002) is refused on the tenant routes (suggested, Appendix B-07).",
+        "Dates use the shared day helper (IST) with a clock test; the API itself is UTC.",
+        "A call after the session has ended is refused; nothing is returned.",
+        "The reading calls carry no credential in the address; the period and gate are query values."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `tenant_dependency`, the role guard, the shared validation, the session rule and the standard error body",
+        "Tenant suspension state (EPIC-PLT-01) [INTERNAL-CONFIRMED]",
+        "Roll-up (US-TEN01-006) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-003-01",
+          "AC-TEN-03-01",
+          "Given a Tenant Admin or Viewer has signed in, when the console opens, then the figures of the tiles (checks this month, spoof attempts blocked, response time p95 against the 250 ms target and refused (all reasons)) are returned for the signed-in user's tenant."
+        ],
+        [
+          "AC-US-TEN01-003-02",
+          "AC-TEN-03-03",
+          "Given the user picks today, this week or this month and one gate, when the choice is applied, then the figures cover only that period and gate; with 'All gates' the figures of all gates of the tenant are added up."
+        ],
+        [
+          "{blue}AC-US-TEN01-003-03",
+          "AC-TEN-03-04",
+          "{blue}Given the user wants a period that is not today, week or month, when they choose a date range, then the figures cover that range."
+        ],
+        [
+          "AC-US-TEN01-003-04",
+          "AC-TEN-03-10",
+          "Given the tenant has made no check yet, when the figures are read, then the reply says there is no data, so that the page can show 'No checks yet'."
+        ],
+        [
+          "AC-US-TEN01-003-05",
+          "AC-TEN-03-11",
+          "Given the platform administrator has suspended the tenant, when a tenant user reads the dashboard, then the figures can still be read and the reply states that the tenant is suspended; every call that changes data is refused (P-D4)."
+        ],
+        [
+          "AC-US-TEN01-003-06",
+          "AC-TEN-03-13",
+          "Given a user with the Viewer role, when they read the dashboard, then they get the same figures as a Tenant Admin."
+        ],
+        [
+          "{blue}AC-US-TEN01-003-07",
+          "AC-TEN-03-14",
+          "{blue}Given the dashboard is open, when new checks arrive, then the reply carries the 'data to' time so the page shows how fresh the figures are."
+        ],
+        [
+          "AC-US-TEN01-003-08",
+          "AC-SEC-TEN-03-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier, gate or any ID in a summary call to one of tenant B, then no figure of tenant B is returned and the answer is the standard refusal; the tenant always comes from the sign-in, never from the request."
+        ],
+        [
+          "AC-US-TEN01-003-09",
+          "AC-SEC-TEN-03-02",
+          "Given a caller with no valid sign-in or an expired one, when they call any dashboard data call, then the server refuses with the standard error, returns no figure and writes a security-log entry."
+        ],
+        [
+          "AC-US-TEN01-003-10",
+          "AC-SEC-TEN-03-03",
+          "Given a session idle for more than 15 minutes, when the user acts on the dashboard, then the request is refused; after sign-out the dashboard data calls are refused."
+        ],
+        [
+          "AC-US-TEN01-003-11",
+          "AC-SEC-TEN-03-04",
+          "Given a period or gate value that is wrong in type or range, when it is sent, then the server refuses it with the standard error naming the field and returns no data."
+        ],
+        [
+          "AC-US-TEN01-003-12",
+          "AC-SEC-TEN-03-06",
+          "Given any dashboard reply, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name."
+        ],
+        [
+          "{blue}AC-US-TEN01-003-13",
+          "AC-SEC-TEN-03-09",
+          "{blue}Given a signed-in platform user (Platform Super Admin 10001 or Platform Support 10002), when they call the tenant dashboard data of a tenant through the tenant routes, then the call is refused unless the owner decides otherwise (role rule not stated, Appendix B)."
+        ]
+      ],
+      "cls": "kpis_router (monitoring), SummaryService, request schemas (apps/admin_api/routers/monitoring, libs/telemetry)",
+      "tbd": [
+        "TBD-TEN01-02",
+        "TBD-TEN01-03",
+        "TBD-TEN01-04"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "from / to",
+          "real dates, `from` <= `to`, not in the future, within the limit",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "gate",
+          "a group of the signed-in tenant",
+          "404 NOT_FOUND"
+        ]
+      ],
+      "errors": [
+        [
+          "UnauthorizedError",
+          "No valid or an expired session",
+          "401, logged"
+        ],
+        [
+          "ForbiddenError",
+          "A platform role on a tenant route",
+          "403, audited"
+        ],
+        [
+          "RateLimitedError",
+          "Too many requests",
+          "429"
+        ]
+      ],
+      "owns": [
+        "C-TEN01-03"
+      ],
+      "uses": [],
+      "size": "High",
+      "algo": [
+        "Take the tenant and role from the session; refuse platform roles and ended or idle sessions.",
+        "Validate the period (dates) and the gate against the tenant's groups.",
+        "Sum the roll-ups of the period and gate.",
+        "Read the tenant state, the gates and whether any check exists.",
+        "Return the figures and the 'data to' time."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-03-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-03-02": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-03-03": [
+          "A07"
+        ],
+        "AC-SEC-TEN-03-04": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-06": [
+          "A02"
+        ],
+        "AC-SEC-TEN-03-09": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-004",
+      "name": "Tenant user: series of each panel for a period and gate",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.2",
+        "{blue}FR-024.3"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [],
+      "goal": "As a Tenant Admin or Viewer, I want the series of each panel (outcome mix, refusals by reason, response time, and the other FR-024.3 panels) for my tenant, so that the dashboard can draw each graph and its table.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "A panel loads or the period or gate changes.",
+      "flow": [
+        "The API takes the tenant from the session and checks the role.",
+        "It checks the metric against the allowed list, the dates, the gate and the step.",
+        "It reads the hourly roll-ups of the tenant and builds the points of the metric.",
+        "For `outcome` it returns the shares of verified, spoof blocked, passers-by filtered and no match that add up to 100%; for `reason` the share per reason code; for `latency_avg` and `latency_p95` the values per step with the 250 ms target.",
+        "It answers with the points and the 'data to' time."
+      ],
+      "alt": [
+        "No check in the period: an empty series.",
+        "A reason code that is not in the table: returned as it is (Annex D.5).",
+        "A metric that is not on the list: refused.",
+        "A range beyond the limit, or repeated requests: limited with the standard error."
+      ],
+      "states": "No state: a read.",
+      "entities": [
+        "check_rollups - read"
+      ],
+      "rules": [
+        "The five panels of FR-024.3 that the HF page does not draw (checks over time, spoofs stopped by reason, busiest minute, server errors, step split) are served by the same call (Appendix B-02).",
+        "Shares add up to 100% for the outcome mix.",
+        "The metric is an allowed list; the tenant comes from the session.",
+        "A check of several photos counts once (P-D6, to confirm).",
+        "Dates use the shared day helper."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - `tenant_dependency`, shared validation, rate limit, standard error body",
+        "Roll-up (US-TEN01-006) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-004-01",
+          "AC-TEN-03-05",
+          "Given checks exist in the period, when the panels are read, then the outcome mix holds the shares verified, spoof blocked, passers-by filtered and no match adding up to 100%, and refusals by reason hold the share per reason code."
+        ],
+        [
+          "AC-US-TEN01-004-02",
+          "AC-TEN-03-06",
+          "Given checks exist in the period, when the response-time series is read, then it holds the average and the p95 over time with the 250 ms target value."
+        ],
+        [
+          "{blue}AC-US-TEN01-004-03",
+          "AC-TEN-03-07",
+          "{blue}Given FR-024.3 also names checks over time, spoofs stopped by reason, busiest minute (throughput) and server errors, when the series is read, then each of them is available as a series."
+        ],
+        [
+          "AC-US-TEN01-004-04",
+          "AC-SEC-TEN-03-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier, gate or any ID in a series call to one of tenant B, then no figure of tenant B is returned and the answer is the standard refusal; the tenant always comes from the sign-in, never from the request."
+        ],
+        [
+          "AC-US-TEN01-004-05",
+          "AC-SEC-TEN-03-02",
+          "Given a caller with no valid sign-in or an expired one, when they call any dashboard data call, then the server refuses with the standard error, returns no figure and writes a security-log entry."
+        ],
+        [
+          "AC-US-TEN01-004-06",
+          "AC-SEC-TEN-03-04",
+          "Given a period, gate, metric or step value that is wrong in type or range, or a metric name that is not on the allowed list (checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors), when it is sent, then the server refuses it with the standard error naming the field and returns no data."
+        ],
+        [
+          "AC-US-TEN01-004-07",
+          "AC-SEC-TEN-03-06",
+          "Given any dashboard reply, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name."
+        ],
+        [
+          "AC-US-TEN01-004-08",
+          "AC-SEC-TEN-03-07",
+          "Given repeated series requests beyond the stated rate or a period beyond the stated limit, when they arrive, then they are limited or refused with the standard error and the service stays responsive for other tenants."
+        ]
+      ],
+      "cls": "kpis series route, SeriesService, request schemas (apps/admin_api/routers/monitoring, libs/telemetry)",
+      "tbd": [
+        "TBD-TEN01-05"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "metric",
+          "one of the eight names",
+          "400 VALIDATION_FAILED naming `metric`"
+        ],
+        [
+          "step",
+          "hour or day",
+          "400 VALIDATION_FAILED naming `step`"
+        ]
+      ],
+      "errors": [
+        [
+          "UnauthorizedError",
+          "No valid or an expired session",
+          "401, logged"
+        ],
+        [
+          "RateLimitedError",
+          "Too many requests",
+          "429"
+        ]
+      ],
+      "owns": [
+        "C-TEN01-04"
+      ],
+      "uses": [],
+      "size": "High",
+      "algo": [
+        "Take tenant and role from the session.",
+        "Validate metric, dates, gate, step against the allowed values and the longest range.",
+        "Read the roll-ups and build the points; for shares make them add up to 100%.",
+        "Return the points and the 'data to' time."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-03-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-03-02": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-03-04": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-06": [
+          "A02"
+        ],
+        "AC-SEC-TEN-03-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-005",
+      "name": "Tenant user: the table of a panel as a CSV file",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-024.5"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03",
+        "TEN-03-table"
+      ],
+      "pictures": [],
+      "goal": "As a Tenant Admin or Viewer, I want the table of a panel as a CSV file, so that I can reuse the numbers in my own reports.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The user presses Export CSV on a panel.",
+      "flow": [
+        "The API runs the same session, role and parameter checks as the series call.",
+        "It builds the same rows as the table for the period and gate.",
+        "It makes every cell that starts with = + - or @ safe so a spreadsheet shows text.",
+        "It writes an audit entry with who, panel, period, gate and time.",
+        "It returns the file with a name made from panel, period and gate and a header that tells the browser not to store it."
+      ],
+      "alt": [
+        "Empty period: a header-only file.",
+        "Repeated exports: limited with 429.",
+        "A gate name or reason text with markup or a leading = is exported as text.",
+        "Tenant suspended: export still works (read only)."
+      ],
+      "states": "No state: a read that writes one audit entry.",
+      "entities": [
+        "check_rollups - read",
+        "audit_log - write - export entry"
+      ],
+      "rules": [
+        "The file holds counts, shares and times only; the file name holds no personal data.",
+        "{blue}Every export is audited (suggested, Appendix B-08).",
+        "The tenant comes from the session.",
+        "The audit entry is written in the same unit of work as the export; if it cannot be written the export is refused."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - `tenant_dependency`, shared validation, `audit_service`, safe CSV text",
+        "Audit log viewer (EPIC-TEN-07) [INTERNAL-CONFIRMED] - lists the export entry (suggested)"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-005-01",
+          "AC-TEN-03-09",
+          "Given a panel in table view, when the user chooses Export CSV, then a CSV file of exactly that table is downloaded, with the same rows, period and gate."
+        ],
+        [
+          "AC-US-TEN01-005-02",
+          "AC-SEC-TEN-03-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier, gate or any ID in an export call to one of tenant B, then no figure of tenant B is returned and the answer is the standard refusal; the tenant always comes from the sign-in, never from the request."
+        ],
+        [
+          "AC-US-TEN01-005-03",
+          "AC-SEC-TEN-03-04",
+          "Given a period, gate, metric or step value that is wrong in type or range, or a metric name that is not on the allowed list, when it is sent to the export, then the server refuses it with the standard error naming the field and returns no data."
+        ],
+        [
+          "{blue}AC-US-TEN01-005-04",
+          "AC-SEC-TEN-03-05",
+          "{blue}Given a gate name or reason text that contains markup, quotes or a leading = + - @, when it is written to a CSV, then in the CSV it opens as text and not as a formula."
+        ],
+        [
+          "AC-US-TEN01-005-05",
+          "AC-SEC-TEN-03-06",
+          "Given any CSV, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name."
+        ],
+        [
+          "AC-US-TEN01-005-06",
+          "AC-SEC-TEN-03-07",
+          "Given repeated export requests beyond the stated rate or a period beyond the stated limit, when they arrive, then they are limited or refused with the standard error and the service stays responsive for other tenants."
+        ],
+        [
+          "{blue}AC-US-TEN01-005-07",
+          "AC-SEC-TEN-03-08",
+          "{blue}Given a CSV export, when it is made, then an entry with who, what (panel, period, gate) and when is written to the audit log."
+        ]
+      ],
+      "cls": "CsvExportService, kpis export route (libs/telemetry/services, apps/admin_api/routers/monitoring)",
+      "tbd": [
+        "TBD-TEN01-05"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "metric / from / to / gate / step",
+          "as C-TEN01-04",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "format",
+          "only `csv`",
+          "400 VALIDATION_FAILED naming `format`"
+        ]
+      ],
+      "errors": [
+        [
+          "RateLimitedError",
+          "Too many exports",
+          "429 with Retry-After"
+        ],
+        [
+          "UnauthorizedError",
+          "No valid session",
+          "401, logged"
+        ]
+      ],
+      "owns": [
+        "C-TEN01-05"
+      ],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Run the session, role and parameter checks.",
+        "Read the series of the panel.",
+        "Write the header and the rows; prefix a cell that starts with = + - or @.",
+        "Write the audit entry; refuse the export if this fails.",
+        "Return the file."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-03-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-03-04": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-06": [
+          "A02"
+        ],
+        "AC-SEC-TEN-03-07": [
+          "A04"
+        ],
+        "AC-SEC-TEN-03-08": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-006",
+      "name": "Check log is rolled up every minute and feeds the dashboard",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.1",
+        "FR-024.2"
+      ],
+      "workflow": "W16",
+      "wf_steps": "none (hand-off from EPIC-API-02 and EPIC-API-06)",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [],
+      "goal": "As a Tenant Admin, I want the dashboard figures to be built from my tenant's own check log through hourly roll-ups, so that they are fresh and never mix tenants.",
+      "actor": "Tenant Admin",
+      "trigger": "The scheduler runs the roll-up job (every minute per HLD 20.4) or a test is run.",
+      "flow": [
+        "The recognition API writes one log row per check.",
+        "The roll-up job adds new rows into hourly roll-ups per tenant, gate and outcome and notes the time up to which they are complete.",
+        "The dashboard calls read the roll-ups and show that time as 'data to'.",
+        "A new check shows in the figures after the next run."
+      ],
+      "alt": [
+        "The job fails part-way: the earlier roll-ups stay and the next run continues from the last good time.",
+        "A reason code that is new: it appears in the roll-up without a code change.",
+        "Log rows older than 3 months (cloud option) are gone but the roll-ups stay (retention is open, OI-004)."
+      ],
+      "states": "No state.",
+      "entities": [
+        "check_rollups - write - hour, tenant, gate, outcome, reason, latency sums and counts",
+        "check log - read"
+      ],
+      "rules": [
+        "Roll-ups carry the tenant and are read through the tenant filter and row-level security.",
+        "The job writes counts and times only; no image or template.",
+        "Dates use the shared day helper; a clock test fixes the hour and day boundaries.",
+        "A rebuild is one transaction with a rollback test."
+      ],
+      "integ": [
+        "Check log and roll-ups (EPIC-API-02, EPIC-API-06) [INTERNAL-CONFIRMED] - one log row per check; roll-up job (HLD 20.4)",
+        "Scheduler app [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "{blue}AC-US-TEN01-006-01",
+          "AC-TEN-03-14",
+          "{blue}Given the dashboard is open, when new checks arrive, then the 'data to' time on the page shows how fresh the figures are and the figures are refreshed at a stated interval (the roll-up job runs every minute)."
+        ],
+        [
+          "AC-US-TEN01-006-02",
+          "AC-TEN-03-02",
+          "Given checks were made today, when the summary is read, then the figures equal the sum of the checks of the log for the same period, tenant and gate."
+        ],
+        [
+          "AC-US-TEN01-006-03",
+          "AC-SEC-TEN-03-06",
+          "Given a roll-up row, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name."
+        ]
+      ],
+      "cls": "usage_rollup_task, CheckRollupRepository (apps/scheduler/tasks, libs/telemetry)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Find the last good 'complete up to' time.",
+        "Read the log rows after it and add them to the hourly roll-ups by tenant, gate and outcome.",
+        "Write the new time inside the same transaction.",
+        "On failure undo and retry at the next run."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-03-06": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-007",
+      "name": "Allowance figure of the month comes from the tenant usage view",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.2"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [],
+      "goal": "As a Tenant Admin, I want the allowance meter to use the usage figure of the tenant usage epic, so that the dashboard never calculates usage itself.",
+      "actor": "Tenant Admin",
+      "trigger": "The dashboard loads the allowance meter.",
+      "flow": [
+        "The page asks for the usage of the current month (C-TEN01-06).",
+        "The reply gives checks used and the monthly allowance.",
+        "The meter shows used against the allowance and the percentage."
+      ],
+      "alt": [
+        "EPIC-TEN-08 is not yet built: the meter is hidden and the rest of the page works.",
+        "The allowance is not set: the meter shows used only.",
+        "The call fails: the meter shows the standard message and the page stays usable."
+      ],
+      "states": "No state.",
+      "entities": [
+        "usage_monthly - read (through the EPIC-TEN-08 service)"
+      ],
+      "rules": [
+        "The dashboard shows the figure of FR-010.1 and does not calculate usage itself.",
+        "The tenant comes from the session.",
+        "The 300,000 may count checks or photos (OI-001, Q-001, Q-014): the unit is shown on the meter."
+      ],
+      "integ": [
+        "Tenant usage (EPIC-TEN-08, FR-010.1) [INTERNAL-TBD-Future TBD-TEN01-01] - assumed interface: a read call for the usage of the month (checks used, monthly allowance); resolves when the EPIC-TEN-08 LLD fixes the call. Does not block: the meter can be hidden until then"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-007-01",
+          "AC-TEN-03-12",
+          "Given the allowance meter, when the dashboard loads, then it shows checks so far against the monthly allowance using the usage figure of EPIC-TEN-08 (FR-010.1); the dashboard does not calculate usage itself."
+        ]
+      ],
+      "cls": "Usage read client for the allowance meter (libs/usage; frontend usage service)",
+      "tbd": [
+        "TBD-TEN01-01"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [
+        "C-TEN01-06"
+      ],
+      "uses": [],
+      "size": "Low",
+      "algo": [
+        "Call the usage read of EPIC-TEN-08 for the tenant of the session.",
+        "Return checks used, the allowance and the percentage.",
+        "If the call is not available, answer that the meter has no data."
+      ],
+      "sec_none": "Read of one figure through the same session and tenant rules as the other dashboard calls (tested in US-TEN01-018); no new input."
+    },
+    {
+      "id": "US-TEN01-008",
+      "name": "Tenant user reads the dashboard tiles and chooses period and gate",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.2",
+        "{blue}FR-024.7",
+        "FR-024.1"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2; W11 step 6",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want the dashboard to open after sign-in with tiles for my tenant and a choice of period and gate, so that I see how the gates perform at a glance.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The user signs in (the dashboard is the landing page) or opens Dashboard from the menu, or changes the period or gate.",
+      "flow": [
+        "The page asks for the tiles (C-TEN01-03) and shows 'Dashboard' with 'How the gates are performing. Each graph can be read as a table and exported as CSV.'.",
+        "The period list offers Today, This week, This month; the gate list offers All gates and the gates of the tenant (for example Pune Plant - Gate 1, Chennai Plant).",
+        "A line shows the month and 'data to' time, for example 'December 2026 - data to 05-Dec 10:00'.",
+        "Tiles: Checks this month (with 'a check of several photos counts as one (P-D6)'), Spoof attempts blocked ('photo or screen attempts stopped'), Response time p95 (against 'target 250 ms', 'met' or not) and Refused (all reasons) (with its percentage of checks).",
+        "{blue}A date range is offered besides the three periods (FR-024.7, Appendix B-01).",
+        "Changing period or gate reads every tile and panel again; the choice stays in the page address."
+      ],
+      "alt": [
+        "The call fails: the standard message and no figures.",
+        "The session is idle for more than 15 minutes or has ended: the page goes to sign-in.",
+        "A gate or reason name with markup is shown as text.",
+        "The p95 is above 250 ms: the tile says the target is not met (wording to confirm).",
+        "The target is labelled as a target until ABC's validation run (OI-005)."
+      ],
+      "states": "Loading -> loaded; empty (US-TEN01-014); suspended (US-TEN01-015); failed.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The page sends only the period and gate (C-TEN01-03) and shows what the server returns; it checks input for comfort only.",
+        "The period and gate are query values and the page address; no credential and no personal data.",
+        "After the session ends the next call is refused and the page returns to sign-in.",
+        "Dates are IST days; the choices are built by the shared day helper."
+      ],
+      "integ": [
+        "C-TEN01-03 [INTERNAL-CONFIRMED] - tiles",
+        "Session and roles (EPIC-LGN-01, EPIC-TEN-09) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-008-01",
+          "AC-TEN-03-01",
+          "Given a Tenant Admin or Viewer has signed in, when the console opens, then the Tenant Dashboard is the landing page and shows the tiles checks this month, spoof attempts blocked, response time p95 against the 250 ms target and refused (all reasons), for the signed-in user's tenant."
+        ],
+        [
+          "AC-US-TEN01-008-02",
+          "AC-TEN-03-02",
+          "Given checks were made today, when the summary is read, then the tile figures equal the values of the summary for the same period."
+        ],
+        [
+          "AC-US-TEN01-008-03",
+          "AC-TEN-03-03",
+          "Given the user picks today, this week or this month and one gate, when the choice is applied, then every tile and panel shows only that period and gate; with 'All gates' the figures of all gates of the tenant are added up."
+        ],
+        [
+          "{blue}AC-US-TEN01-008-04",
+          "AC-TEN-03-04",
+          "{blue}Given the user wants a period that is not today, week or month, when they choose a date range, then the dashboard shows that range."
+        ],
+        [
+          "{blue}AC-US-TEN01-008-05",
+          "AC-TEN-03-14",
+          "{blue}Given the dashboard is open, when new checks arrive, then the 'data to' time on the page shows how fresh the figures are and the figures are refreshed at a stated interval."
+        ],
+        [
+          "AC-US-TEN01-008-06",
+          "AC-SEC-TEN-03-03",
+          "Given a session idle for more than 15 minutes, when the user acts on the dashboard, then the request is refused and the user is taken to sign-in; after sign-out the dashboard data calls are refused."
+        ],
+        [
+          "{blue}AC-US-TEN01-008-07",
+          "AC-SEC-TEN-03-05",
+          "{blue}Given a gate name that contains markup, quotes or a leading = + - @, when it is shown on the dashboard, then it is shown as plain text."
+        ]
+      ],
+      "cls": "DashboardPage, KpiTiles, PeriodGateFilter, useTelemetrySeries, telemetry.service.ts, telemetrySchema.ts (frontend/src/features/monitoring)",
+      "tbd": [
+        "TBD-TEN01-02",
+        "TBD-TEN01-03"
+      ],
+      "fields": [
+        [
+          "Period",
+          "list: Today, This week, This month",
+          "Chosen; sent as `from` and `to`"
+        ],
+        [
+          "Gate",
+          "list: All gates or a gate",
+          "C-TEN01-03 gates; sent as `gate`"
+        ],
+        [
+          "Checks this month, Spoof attempts blocked, Response time p95, Refused (all reasons)",
+          "numbers, percent, ms",
+          "C-TEN01-03"
+        ],
+        [
+          "Data to",
+          "date and time",
+          "C-TEN01-03 data_to"
+        ]
+      ],
+      "vals": [],
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "Session ended or idle",
+          "Go to sign-in"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "Wrong period or gate",
+          "Field message"
+        ],
+        [
+          "Any failure",
+          "Call fails",
+          "Standard message"
+        ]
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN01-03"
+      ],
+      "size": "High",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the title and subtitle, period and gate lists, the month and 'data to' line and the four tiles. Moved to US-TEN01-009 - Outcome mix and Refusals by reason. Moved to US-TEN01-010 - Response time over time. Moved to US-TEN01-012 and US-TEN01-013 - Graph/Table switch and Export CSV. Moved to US-TEN01-014 - No checks yet. Moved to US-TEN01-015 - the suspended banner. Moved to US-TEN01-016 - Allowance used. Moved to US-TEN01-017 - the Viewer note. Out of scope - the side menu and top bar (shared console shell).",
+      "owasp": {
+        "AC-SEC-TEN-03-03": [
+          "A07"
+        ],
+        "AC-SEC-TEN-03-05": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-009",
+      "name": "Tenant user reads the outcome mix and the refusals by reason",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.3"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2; W11 step 6",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want the outcome mix and the refusals by reason, so that I can see why checks fail before a genuine employee complains.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The dashboard loads or the period or gate changes.",
+      "flow": [
+        "'Outcome mix' shows Verified, Passers-by filtered, No match and Spoof blocked as shares in a donut, adding up to 100%.",
+        "'Refusals by reason' shows 'Share per reason code' as bars, for example HEAD_TURNED_AWAY, FACE_TOO_SMALL, LOW_LIGHT, SPOOF_SUSPECTED, MULTIPLE_FACES, with their percentages.",
+        "Colours are checked for contrast (WCAG 2.1 AA), light and dark."
+      ],
+      "alt": [
+        "No data: the panel shows nothing drawn and the page shows 'No checks yet' (US-TEN01-014).",
+        "A reason code that is not in the table is shown as it comes.",
+        "The call fails: the standard message in the panel."
+      ],
+      "states": "Loading -> drawn; or failed.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The panels use the series call (C-TEN01-04) with `outcome` and `reason`; the page does not calculate shares.",
+        "Reason codes are shown as plain text."
+      ],
+      "integ": [
+        "C-TEN01-04 [INTERNAL-CONFIRMED] - series"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-009-01",
+          "AC-TEN-03-05",
+          "Given checks exist in the period, when the panels load, then the outcome mix shows the shares verified, spoof blocked, passers-by filtered and no match adding up to 100%, and refusals by reason show the share per reason code."
+        ],
+        [
+          "{blue}AC-US-TEN01-009-02",
+          "AC-SEC-TEN-03-05",
+          "{blue}Given a reason text that contains markup, quotes or a leading = + - @, when it is shown on the dashboard, then it is shown as plain text."
+        ]
+      ],
+      "cls": "OutcomeMixDonut, RefusalsByReasonList (frontend/src/features/monitoring/components)",
+      "tbd": [],
+      "fields": [
+        [
+          "Outcome",
+          "Verified / Passers-by filtered / No match / Spoof blocked",
+          "C-TEN01-04 metric outcome"
+        ],
+        [
+          "Reason code and share",
+          "code, percent",
+          "C-TEN01-04 metric reason"
+        ]
+      ],
+      "vals": [],
+      "errors": [
+        [
+          "Any failure",
+          "Call fails",
+          "Standard message in the panel"
+        ]
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN01-04"
+      ],
+      "size": "Medium",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - both panels and their titles. Nothing left out.",
+      "owasp": {
+        "AC-SEC-TEN-03-05": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-010",
+      "name": "Tenant user reads the response time over time",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.3"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want the average and p95 response time through the day with the 250 ms target line, so that I see whether the gates answer fast enough.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The dashboard loads or the period or gate changes.",
+      "flow": [
+        "'Response time over time' draws a line chart with the Average and the p95 per hour (hours of the chosen day on the axis, milliseconds on the other) and the '250 ms target line'.",
+        "Hovering a point shows its hour and values."
+      ],
+      "alt": [
+        "No data: no chart.",
+        "The call fails: the standard message in the panel.",
+        "The target is shown as a target, not a commitment, until ABC's validation run (OI-005)."
+      ],
+      "states": "Loading -> drawn; or failed.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The panel uses the series call (C-TEN01-04) with `latency_avg` and `latency_p95`.",
+        "Times are IST hours; contrast is checked (WCAG 2.1 AA)."
+      ],
+      "integ": [
+        "C-TEN01-04 [INTERNAL-CONFIRMED] - series"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-010-01",
+          "AC-TEN-03-06",
+          "Given checks exist in the period, when the response-time panel loads, then it shows the average and the p95 over time with the 250 ms target line."
+        ]
+      ],
+      "cls": "ResponseTimeLineChart (frontend/src/features/monitoring/components)",
+      "tbd": [],
+      "fields": [
+        [
+          "Hour, Average (ms), p95 (ms)",
+          "time, numbers",
+          "C-TEN01-04 metrics latency_avg, latency_p95"
+        ]
+      ],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-04"
+      ],
+      "size": "Medium",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the panel title, the average and p95 lines, the 250 ms target line. Nothing left out.",
+      "sec_none": "Display of numbers returned by the server; plain-text and access rules are tested in US-TEN01-009 and US-TEN01-003/004."
+    },
+    {
+      "id": "US-TEN01-011",
+      "name": "Tenant user reads the other panels of the FRD list",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "{blue}FR-024.3"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want checks over time, spoofs stopped by reason, busiest minute and server errors as panels, so that the dashboard shows everything FR-024.3 lists.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The dashboard loads or the period or gate changes.",
+      "flow": [
+        "{blue}Four more panels are drawn, each with a graph and a table view: checks over time, spoofs stopped by reason, busiest minute (throughput) and server errors.",
+        "{blue}Each panel uses the series call with its metric (`checks`, `reason` filtered to spoof reasons, `throughput`, `errors`)."
+      ],
+      "alt": [
+        "The panels are not drawn on the high-fidelity page: they are reviewed and drawn before build, or moved to EPIC-TEN-10 (Appendix B-02).",
+        "No data: no chart."
+      ],
+      "states": "Loading -> drawn; or failed.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "{blue}Suggested: the four panels are added to TEN-03; the step split (decode, detect, live-person check, embed, search, record) stays on the accuracy screen (EPIC-TEN-10).",
+        "The panels use the same call as the drawn panels; no new contract."
+      ],
+      "integ": [
+        "C-TEN01-04 [INTERNAL-TBD-Future TBD-TEN01-05] - panels not drawn yet; does not block"
+      ],
+      "ac": [
+        [
+          "{blue}AC-US-TEN01-011-01",
+          "AC-TEN-03-07",
+          "{blue}Given FR-024.3 also names checks over time, spoofs stopped by reason, busiest minute (throughput) and server errors, when the dashboard is reviewed, then each is shown as a panel with a graph and a table view."
+        ]
+      ],
+      "cls": "ChecksOverTime, SpoofsByReason, BusiestMinute, ServerErrors panels (frontend/src/features/monitoring/components)",
+      "tbd": [
+        "TBD-TEN01-05"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-04"
+      ],
+      "size": "High",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main (panels not drawn)"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: these panels are not on the page. The page elements that are drawn are covered in US-TEN01-008, 009 and 010.",
+      "sec_none": "Display of numbers returned by the server; access and validation rules are tested in the backend stories."
+    },
+    {
+      "id": "US-TEN01-012",
+      "name": "Tenant user switches a panel between graph and table",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.5"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03",
+        "TEN-03-table"
+      ],
+      "pictures": [
+        "TEN-03-table"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want to switch a panel between Graph and Table, so that I can read the exact numbers.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The user presses Graph or Table.",
+      "flow": [
+        "The switch 'Graph | Table' changes the panels of the page.",
+        "In Table view each panel is a table of the same numbers: 'Outcome' and 'Share'; 'Hour', 'Average (ms)' and 'p95 (ms)'; 'Reason code' and 'Share'.",
+        "The subtitle in table view is 'The same numbers as a table.'.",
+        "Switching back shows the graphs again."
+      ],
+      "alt": [
+        "The panel has no data: the table is empty with the same message as the graph."
+      ],
+      "states": "Graph <-> Table (the choice stays in the page address).",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The table is built from the same reply as the graph (C-TEN01-04); no second call.",
+        "Period and gate are unchanged by the switch."
+      ],
+      "integ": [
+        "C-TEN01-04 [INTERNAL-CONFIRMED] - series"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-012-01",
+          "AC-TEN-03-08",
+          "Given any panel, when the user switches from Graph to Table, then the same numbers are listed as a table with the same period and gate, and switching back shows the graph again."
+        ]
+      ],
+      "cls": "GraphTableSwitch (frontend/src/features/monitoring/components)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-04"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "table-view"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the Graph/Table switch and the three tables of the table view. Nothing left out.",
+      "sec_none": "Display switch with no input and no new call."
+    },
+    {
+      "id": "US-TEN01-013",
+      "name": "Tenant user exports a panel as a CSV file",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.5"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03-table"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want to press Export CSV and get the table of a panel as a file, so that I can reuse the numbers in my reports.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The user presses Export CSV.",
+      "flow": [
+        "The page calls the export with the panel, period and gate shown (C-TEN01-05).",
+        "The browser downloads the file.",
+        "If the server limits the export, the page shows the standard message and no file."
+      ],
+      "alt": [
+        "Too many exports: the message shows the retry time.",
+        "A Viewer exports: allowed (T-D9).",
+        "A suspended tenant exports: allowed (read only)."
+      ],
+      "states": "Idle -> downloading -> idle.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The file is made on the server from the same figures as the table.",
+        "No credential or personal data in the address."
+      ],
+      "integ": [
+        "C-TEN01-05 [INTERNAL-TBD-Future TBD-TEN01-05] - export path suggested; does not block"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-013-01",
+          "AC-TEN-03-09",
+          "Given a panel in table view, when the user chooses Export CSV, then a CSV file of exactly that table is downloaded, with the same rows, period and gate."
+        ],
+        [
+          "AC-US-TEN01-013-02",
+          "AC-SEC-TEN-03-07",
+          "Given repeated export requests beyond the stated rate or a period beyond the stated limit, when the server limits them, then the page shows the standard error and the user can try again later."
+        ]
+      ],
+      "cls": "ExportCsvButton (frontend/src/features/monitoring/components)",
+      "tbd": [
+        "TBD-TEN01-05"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [
+        [
+          "429 RATE_LIMITED",
+          "Too many exports",
+          "Try again later message"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Session ended",
+          "Go to sign-in"
+        ]
+      ],
+      "owns": [],
+      "uses": [
+        "C-TEN01-05"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main",
+            "table-view"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the Export CSV button. Nothing left out.",
+      "owasp": {
+        "AC-SEC-TEN-03-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN01-014",
+      "name": "Tenant user sees 'No checks yet' with a link to API Keys",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-024.2"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03",
+        "TEN-03-nodata"
+      ],
+      "pictures": [
+        "TEN-03-nodata"
+      ],
+      "goal": "As a Tenant Admin, I want a clear first-use message with a way forward, so that I know to create an API key and connect a terminal.",
+      "actor": "Tenant Admin",
+      "trigger": "The dashboard opens and the tenant has made no check yet.",
+      "flow": [
+        "Instead of empty graphs the page shows 'No checks yet' and 'The figures appear as soon as the first device sends a check. Create an API key and connect a terminal first.'.",
+        "The button 'Go to API Keys' opens the API Keys page (EPIC-TEN-05)."
+      ],
+      "alt": [
+        "A Viewer sees the message; whether the button is shown to a Viewer follows the API Keys page rule (EPIC-TEN-05).",
+        "The call fails: the standard message instead."
+      ],
+      "states": "No data -> data (after the first check).",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The state is chosen by the server's `has_data` flag (C-TEN01-03); the page does not count checks itself."
+      ],
+      "integ": [
+        "C-TEN01-03 [INTERNAL-CONFIRMED] - `has_data`",
+        "API Keys page (EPIC-TEN-05) [INTERNAL-CONFIRMED] - link only"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-014-01",
+          "AC-TEN-03-10",
+          "Given the tenant has made no check yet, when the dashboard opens, then it shows 'No checks yet' with a button to API Keys instead of empty graphs."
+        ]
+      ],
+      "cls": "NoDataYetPanel, EmptyState (frontend/src/features/monitoring/components; components/console)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-03"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "no-data-yet"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the title, the message and the Go to API Keys button. Nothing left out.",
+      "sec_none": "Display state with no input of its own."
+    },
+    {
+      "id": "US-TEN01-015",
+      "name": "Tenant user sees the 'tenant is suspended' banner",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-024.2"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03",
+        "TEN-03-susp"
+      ],
+      "pictures": [
+        "TEN-03-susp"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want a banner when my tenant is suspended, with the figures still readable, so that I understand why devices have stopped.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The dashboard opens and the tenant is suspended.",
+      "flow": [
+        "A banner 'This tenant is suspended' says: 'The platform administrator suspended <tenant>. Its administrators can sign in and read everything here, but nothing can be changed and device calls are stopped (P-D4).'.",
+        "All figures can still be read and exported.",
+        "No control that changes data is offered."
+      ],
+      "alt": [
+        "The tenant is reactivated: the banner goes at the next load."
+      ],
+      "states": "Active <-> Suspended (set by EPIC-PLT-01).",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The banner follows the `tenant_status` field of C-TEN01-03; the page does not decide it.",
+        "Writes are refused by the server whatever the page shows."
+      ],
+      "integ": [
+        "C-TEN01-03 [INTERNAL-CONFIRMED] - `tenant_status`",
+        "Tenant suspension state (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-015-01",
+          "AC-TEN-03-11",
+          "Given the platform administrator has suspended the tenant, when a tenant user opens the dashboard, then a banner says the tenant is suspended, all figures can still be read and exported, and no control that changes data is offered (P-D4)."
+        ]
+      ],
+      "cls": "SuspendedBanner (frontend/src/features/monitoring/components)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-03"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "tenant-suspended"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the banner title and text. Nothing left out.",
+      "sec_none": "Display state; refusal of writes for a suspended tenant is made and tested on the server (US-TEN01-003 and EPIC-PLT-01)."
+    },
+    {
+      "id": "US-TEN01-016",
+      "name": "Tenant user reads the allowance meter",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.2"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03"
+      ],
+      "goal": "As a Tenant Admin or Viewer, I want to see how much of the monthly allowance is used, so that there is no surprise at the end of the month.",
+      "actor": "Tenant Admin or Viewer",
+      "trigger": "The dashboard loads.",
+      "flow": [
+        "The 'Allowance' card shows 'Allowance used' as a percentage and a meter, and '<used> of <allowance> checks this month.'.",
+        "{blue}A warning at 80% is shown, marked as a suggestion on the page ('A warning at 80% is a suggestion [S]').",
+        "The unit is shown on the meter (checks), because the 300,000 may count checks or photos (OI-001)."
+      ],
+      "alt": [
+        "The usage call is not available: the meter is hidden and the rest of the page works.",
+        "The allowance is not set: used only."
+      ],
+      "states": "No state.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The meter shows the figure of C-TEN01-06; the page does not calculate usage.",
+        "{blue}The 80% warning has no FRD requirement (Appendix B-10); keep it as a suggestion."
+      ],
+      "integ": [
+        "C-TEN01-06 [INTERNAL-TBD-Future TBD-TEN01-01] - usage figure of EPIC-TEN-08; does not block"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-016-01",
+          "AC-TEN-03-12",
+          "Given the allowance meter, when the dashboard loads, then it shows checks so far against the monthly allowance using the usage figure of EPIC-TEN-08 (FR-010.1); the dashboard does not calculate usage itself."
+        ]
+      ],
+      "cls": "AllowanceMeter (frontend/src/features/usage/components; shared with EPIC-TEN-08)",
+      "tbd": [
+        "TBD-TEN01-01"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-06"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the Allowance card, the percentage, the 'of 300,000' line and the 80% warning note. Nothing left out.",
+      "sec_none": "Display of one figure returned by the server; no input."
+    },
+    {
+      "id": "US-TEN01-017",
+      "name": "Tenant Viewer reads the dashboard but cannot change anything",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-024.2",
+        "{blue}FR-024.7"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [
+        "TEN-03"
+      ],
+      "goal": "As a Tenant Viewer, I want to read and export the dashboard and be told that I cannot change anything, so that I know what my role allows.",
+      "actor": "Viewer",
+      "trigger": "A Viewer opens the dashboard.",
+      "flow": [
+        "The page shows the same figures as for a Tenant Admin and the Graph/Table switch and Export CSV.",
+        "A note 'Read only' says: 'You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).'."
+      ],
+      "alt": [
+        "A direct call that changes data is refused by the server (EPIC-TEN-09 and the other tenant epics)."
+      ],
+      "states": "No state.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The role comes from the session, not from the address."
+      ],
+      "integ": [
+        "C-TEN01-03 [INTERNAL-CONFIRMED] - same figures",
+        "Session and role (EPIC-TEN-09) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-017-01",
+          "AC-TEN-03-13",
+          "Given a user with the Viewer role, when they open the dashboard, then they see the same figures as a Tenant Admin, may switch Graph/Table and export CSV, and see the note that they cannot change anything (T-D9)."
+        ]
+      ],
+      "cls": "ViewerNote (frontend/src/features/monitoring/components)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-TEN01-03"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-TEN-03-tenant-dashboard.html",
+          "states": [
+            "main (Viewer variant)"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the 'Read only' note. Nothing left out.",
+      "sec_none": "Display note; the role rule is made on the server and tested in US-TEN01-018."
+    },
+    {
+      "id": "US-TEN01-018",
+      "name": "Test pack: dashboard calls refuse other tenants, ended sessions and platform roles",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-024.1",
+        "FR-024.2",
+        "{blue}FR-024.7"
+      ],
+      "workflow": "W16",
+      "wf_steps": "W16 step 2",
+      "screens": [
+        "TEN-03"
+      ],
+      "pictures": [],
+      "goal": "As a Security reviewer, I want a repeatable test set on the dashboard calls, so that tenant isolation, session rules and role rules are proven.",
+      "actor": "Security reviewer",
+      "trigger": "Before each release and after any change to the dashboard routes.",
+      "flow": [
+        "Call summary, series, kpis, kpis series and export as tenant A with the identifiers of tenant B.",
+        "Call with no session, an expired session and after sign-out.",
+        "Call as a platform user through the tenant routes.",
+        "Send wrong periods, gates, metrics and steps.",
+        "Check that no reply holds anything beyond counts, shares and times."
+      ],
+      "alt": [
+        "The audit log is down: the export is refused."
+      ],
+      "states": "No state.",
+      "entities": [
+        "audit_log - read in the test"
+      ],
+      "rules": [
+        "Uses the shared guards and validator of EPIC-SEC-01; only behaviour is tested.",
+        "The test pack carries no build hours; its effort is in the Testing line."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - `tenant_dependency`, role guard, session rule"
+      ],
+      "ac": [
+        [
+          "AC-US-TEN01-018-01",
+          "AC-SEC-TEN-03-01",
+          "Given a signed-in user of tenant A, when they change a tenant identifier, gate or any ID in a summary, series or export call to one of tenant B, then no figure of tenant B is returned and the answer is the standard refusal; the tenant always comes from the sign-in, never from the request."
+        ],
+        [
+          "AC-US-TEN01-018-02",
+          "AC-SEC-TEN-03-02",
+          "Given a caller with no valid sign-in or an expired one, when they call any dashboard data or export call, then the server refuses with the standard error, returns no figure and writes a security-log entry."
+        ],
+        [
+          "AC-US-TEN01-018-03",
+          "AC-SEC-TEN-03-03",
+          "Given a session idle for more than 15 minutes, when the user acts on the dashboard, then the request is refused and the user is taken to sign-in; after sign-out the dashboard data calls are refused."
+        ],
+        [
+          "AC-US-TEN01-018-04",
+          "AC-SEC-TEN-03-04",
+          "Given a period, gate, metric or step value that is wrong in type or range, or a metric name that is not on the allowed list, when it is sent, then the server refuses it with the standard error naming the field and returns no data."
+        ],
+        [
+          "{blue}AC-US-TEN01-018-05",
+          "AC-SEC-TEN-03-09",
+          "{blue}Given a signed-in platform user (Platform Super Admin 10001 or Platform Support 10002), when they call the tenant dashboard data of a tenant through the tenant routes, then the call is refused unless the owner decides otherwise."
+        ]
+      ],
+      "cls": "Security test pack (pytest API)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "algo": [
+        "Build the matrix of callers (tenant A, tenant B, none, expired, platform) and routes.",
+        "Call each route as each caller with mixed identifiers.",
+        "Assert refusal, standard error body, security-log entry and absence of figures."
+      ],
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-TEN-03-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-03-02": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-03-03": [
+          "A07"
+        ],
+        "AC-SEC-TEN-03-04": [
+          "A03"
+        ],
+        "AC-SEC-TEN-03-09": [
+          "A01"
+        ]
+      }
+    }
+  ]
+}

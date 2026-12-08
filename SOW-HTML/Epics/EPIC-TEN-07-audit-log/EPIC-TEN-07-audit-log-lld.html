@@ -1,0 +1,2734 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-TEN-07 Audit log</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-TEN-07 Audit log</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-platform-reuse-not-built-here'>3.1 Platform (reuse, not built here)</a></li><li><a href='#32-domain-this-epic'>3.2 Domain (this epic)</a></li><li><a href='#33-platform-vs-domain-change-register'>3.3 Platform vs domain change register</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end'>4.1 Back end</a></li><li><a href='#42-row-life-status-diagram'>4.2 Row life (status diagram)</a></li><li><a href='#43-export-status-diagram'>4.3 Export (status diagram)</a></li><li><a href='#44-front-end-folders'>4.4 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a><ul><li><a href='#51-read-and-write-by-story'>5.1 Read and write by story</a></li><li><a href='#52-columns-used-against-annex-c-verification_logs'>5.2 Columns used (against Annex C verification_logs)</a></li></ul></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-shared-thin'>6.0 Foundation (shared, thin)</a></li><li><a href='#61-slice-a-write-one-row-per-check-us-ten07-001-c-ten07-05'>6.1 Slice A: write one row per check (US-TEN07-001, C-TEN07-05)</a></li><li><a href='#62-slice-b-read-and-filter-and-detail-us-ten07-002-003-c-ten07-01-02'>6.2 Slice B: read and filter, and detail (US-TEN07-002, 003; C-TEN07-01, 02)</a></li><li><a href='#63-slice-c-csv-export-us-ten07-004-c-ten07-03'>6.3 Slice C: CSV export (US-TEN07-004, C-TEN07-03)</a></li><li><a href='#64-slice-d-key-based-read-us-ten07-005-c-ten07-04'>6.4 Slice D: key-based read (US-TEN07-005, C-TEN07-04)</a></li><li><a href='#65-slice-e-retention-us-ten07-006-c-ten07-06'>6.5 Slice E: retention (US-TEN07-006, C-TEN07-06)</a></li><li><a href='#66-slice-f-front-end-screen-ten-14-us-ten07-007-to-013'>6.6 Slice F: front end, screen TEN-14 (US-TEN07-007 to 013)</a></li><li><a href='#67-slice-g-integration-and-security-packs-us-ten07-014-015'>6.7 Slice G: integration and security packs (US-TEN07-014, 015)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-tbd-future-of-the-stories-port-and-stand-in'>8.2 TBD-Future of the stories: port and stand-in</a></li><li><a href='#83-what-other-epics-need-from-this-one'>8.3 What other epics need from this one</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order-by-dependency'>9. Build order (by dependency)</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a><ul><li><a href='#101-by-test-type'>10.1 By test type</a></li><li><a href='#102-by-story-from-the-stories-test-plans'>10.2 By story (from the stories&#x27; test plans)</a></li></ul></li><li><a href='#11-open-points-with-a-suggested-answer'>11. Open points with a suggested answer</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-ten-07-audit-log-facedetectapi-phase-1">LLD EPIC-TEN-07 Audit log (FaceDetectAPI, Phase 1)</h1>
+<p><span class="blue">Text in blue is Suggested by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.</span></p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the low-level design of EPIC-TEN-07 Audit log: the screen TEN-14 Audit Log Viewer (wireframe WF-14), the write side of the check log, its two read routes, the CSV export and the daily retention job. It serves FR-023.1 to FR-023.4 (module M007).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User stories</td>
+<td>15 (6 back end, 7 front end, 2 integration and test pack)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>6, all owned by this epic (C-TEN07-01 to C-TEN07-06)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>1 (TEN-14), 3 drawn states (main, no results, detail panel) plus the Viewer banner and the export toast of the high-fidelity page</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>7 (A write side, B console read, C CSV export, D key-based read, E retention, F front end, G integration and security packs), on one thin shared foundation (6.0)</td>
+</tr>
+<tr>
+<td>Files in the slice tables</td>
+<td>72 (one row per source file; a component folder row also stands for its <code>index.ts</code> and <code>*.test.tsx</code>)</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>72 (<code>ST-TEN07-&lt;story&gt;-&lt;kind&gt;-&lt;nn&gt;</code> (kind BE, FE or IN))</td>
+</tr>
+<tr>
+<td>Security criteria</td>
+<td>17 (<code>AC-SEC-TEN-14-01</code> to <code>-17</code>), all in the OWASP control table (7a)</td>
+</tr>
+<tr>
+<td>Test cases counted from the stories</td>
+<td>108 (J 29, P 17, E 18, C 14, S 30)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sources and versions:</strong> epic v0.1 and stories v0.1 (<code>EPIC-TEN-07-audit-log</code>, 5 December 2026); HLD v0.9 with Annex C (data model), Annex D (API), Annex G (security); secure coding baseline v0.1 (<code>source-code/docs/foundation/SECURITY-BASELINE-v0.1.md</code>); project structure v0.2; the platform security classes of EPIC-SEC-01 (its LLD is written in parallel, so the classes are cited by the names of its section 9c); high-fidelity page <code>HF-TEN-14-audit-log-viewer.html</code>.</p>
+<p><strong>Status:</strong> draft v0.1 for review. Pass 1 only: no pseudo-code files yet.</p>
+<p><strong>Test letters.</strong> J is the unit test letter of the stories. For this Python back end it means a pytest unit test (the letter is kept; "Jest" in the skill is only an example). P is a pytest API test, E a Playwright end-to-end test, C a contract test, S a security test, UX a screen-state test.</p>
+<p><strong>Not in scope:</strong> Phase 2 reports, a screen for administrator actions, any edit or delete of an entry, any photo or face data, live gate monitoring.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The sign-in, role guard, tenant filter, rate limit, standard error body, audit writer and no-store header are platform controls of EPIC-SEC-01. This epic names them and builds none of them again.</li>
+<li><strong>One store, two doors.</strong> The console route <code>GET /admin/v1/logs</code> and the key-based route <code>GET /v1/telemetry/logs</code> call the same <code>CheckLogService.read</code>. The filter rules live once, in <code>LogFilterPolicy</code>.</li>
+<li><strong>Thin routers.</strong> A router holds the route, the guard, the request schema and one service call. The query is built only in the repository.</li>
+<li><strong>The log cannot be changed by the application.</strong> No update or delete method exists in the service or the repository. The application database role may only insert and select. Only the retention job (a separate role) drops whole monthly partitions.</li>
+<li><strong>Nothing sensitive is stored.</strong> The write input <code>CheckFacts</code> has no field for a photo, template, password, key secret or token, so there is nothing to leak.</li>
+<li><strong>One owner per contract.</strong> C-TEN07-01 to 06 are owned here. The key-based route is also listed in EPIC-API-05 (C-API05-08) as reference-only.</li>
+<li><strong>Assume, never block.</strong> What other epics will build (group names, the shared filter bar, the step bar, the audit writer) is reached through a named port or a named shared component with a stand-in (section 8).</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>The skeleton under <code>source-code</code> was listed with <code>ls</code>. Only empty files exist for this epic: the two <code>logs_router.py</code> files, <code>libs/audit/__init__.py</code>, <code>features/monitoring/index.ts</code>, and the <code>.gitkeep</code> folders. Nothing else is claimed as existing.</p>
+<h3 id="31-platform-reuse-not-built-here">3.1 Platform (reuse, not built here)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>From</th>
+<th>Used for</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SessionAuthenticationService</code>, console session and role guards (<code>apps/admin_api/dependencies/</code>)</td>
+<td>EPIC-SEC-01 (AC-SEC-PLT-01, 03, 38)</td>
+<td>Who is calling, role check on the console route</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>ApiKeyAuthenticationService</code>, <code>api_key_dependency</code>, <code>rate_limit_dependency</code> (<code>apps/recognition_api/dependencies/</code>)</td>
+<td>EPIC-SEC-01 (AC-SEC-PLT-01, 21, 23); key rules from EPIC-TEN-05 (<code>KeyVerificationService</code>, C-TEN05-07)</td>
+<td>Key sign-in, admin scope, requests per minute</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>RolePermissionPolicy</code></td>
+<td>EPIC-SEC-01 (AC-SEC-PLT-03, 04)</td>
+<td>Tenant Admin 20001 and Viewer 20002 may read; platform users 10001, 10002 refused</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>TenantScopeService</code></td>
+<td>EPIC-SEC-01 (AC-SEC-PLT-02)</td>
+<td>Turns the session or key into the tenant filter</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>ExceptionHandler</code> and the standard failure body (C-SEC01-01)</td>
+<td>EPIC-SEC-01 (AC-SEC-PLT-28)</td>
+<td>One error body, no stack</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>AuditService</code> (append-only, hash chain, <code>record</code>)</td>
+<td>EPIC-SEC-01 (US-SEC01-018, AC-SEC-PLT-45, 47)</td>
+<td>Audit entry of an export</td>
+<td>Reuse (built by EPIC-SEC-01 in <code>libs/audit/services/audit_service.py</code>; the epic 9c table calls it "existing", the skeleton shows it does not exist yet)</td>
+</tr>
+<tr>
+<td><code>RateLimitService</code>, <code>body_size_middleware</code>, no-store middleware</td>
+<td>EPIC-SEC-01 (AC-SEC-PLT-10, 21)</td>
+<td>Limits and headers</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>SessionService</code> of <code>libs/database</code> (sets <code>app.tenant_id</code> for row-level security)</td>
+<td>EPIC-SEC-01 (US-SEC01-002)</td>
+<td>Second lock on the table</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>DependencyAuditGate</code> (pipeline gates)</td>
+<td>EPIC-SEC-01 (US-SEC01-023, AC-SEC-PLT-31 to 34)</td>
+<td>Dependency audit in <code>make check</code></td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>TenantShell</code>, side menu, <code>Toast</code>, <code>Button</code>, <code>Input</code>, <code>Select</code>, <code>Pill</code>, <code>Alert</code> (<code>components/layout</code>, <code>components/ui</code>)</td>
+<td>EPIC-LGN-01 and the first console epic</td>
+<td>Frame and pieces of the page</td>
+<td>Reuse; built by the first epic that needs them</td>
+</tr>
+<tr>
+<td><code>FilterBar</code> (<code>components/console/FilterBar</code>)</td>
+<td>EPIC-TEN-02</td>
+<td>Row of filter inputs</td>
+<td>Reuse; stand-in in 8.1</td>
+</tr>
+<tr>
+<td><code>StepTimeBar</code> (<code>components/console</code>)</td>
+<td>EPIC-TEN-10</td>
+<td>Stacked bar of times by step</td>
+<td>Reuse; stand-in in 8.1</td>
+</tr>
+<tr>
+<td><code>api-client.ts</code>, session store, <code>addressMap.ts</code>, <code>lib/time.ts</code></td>
+<td>Shared front-end foundation</td>
+<td>HTTP, role, address, IST helper</td>
+<td>Reuse; <code>addressMap.ts</code> and <code>lib/time.ts</code> are empty folders today, built by the first epic that needs them</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-domain-this-epic">3.2 Domain (this epic)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libs/audit</code> (<code>__init__.py</code> only today)</td>
+<td>Extend</td>
+<td>Holds the check log next to the audit writer: one library for records of what happened (project structure 1.3)</td>
+</tr>
+<tr>
+<td>Check log service, repositories, policies, ports, errors (slices A, B, C, E)</td>
+<td>New</td>
+<td>None exists</td>
+</tr>
+<tr>
+<td>Table <code>verification_logs</code></td>
+<td>New (Annex C.2) with 3 added columns</td>
+<td>See 5.2</td>
+</tr>
+<tr>
+<td><code>logs_router.py</code> of <code>admin_api/routers/monitoring</code> and of <code>recognition_api/routers/telemetry</code></td>
+<td>Extend</td>
+<td>Skeleton with prefix <code>/logs</code> only</td>
+</tr>
+<tr>
+<td><code>apps/scheduler/tasks/log_retention_task.py</code>, <code>log_integrity_task.py</code></td>
+<td>New</td>
+<td><code>tasks/.gitkeep</code> only today</td>
+</tr>
+<tr>
+<td><code>features/monitoring</code> (front end)</td>
+<td>Extend</td>
+<td>The structure doc gives the module M007 console to <code>monitoring</code> (tenant dashboard and audit logs). <span class="blue">The epic 9c says <code>features/audit-logs</code>; no such folder exists and the structure doc has none. Suggested: use <code>monitoring</code> (open point 12).</span></td>
+</tr>
+<tr>
+<td><code>AuditSettings</code> in <code>config/audit.py</code></td>
+<td>New</td>
+<td><code>config/</code> is empty</td>
+</tr>
+<tr>
+<td>EPIC-TEN-06 policy change records on this screen</td>
+<td>Not built</td>
+<td>Appendix B point 7; out of scope</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-platform-vs-domain-change-register">3.3 Platform vs domain change register</h3>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Platform or domain</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row MAC and daily seal of <code>verification_logs</code></td>
+<td>Domain, uses the platform hash-chain rule</td>
+<td><span class="blue">Epic-specific: <code>CheckLogSealService</code> calls the platform chain helper of <code>AuditService</code> for the daily seal. If EPIC-SEC-01 offers no helper, the seal is a local hash chain of the days. Open point 14.</span></td>
+</tr>
+<tr>
+<td>Signed cursor (<code>LogCursorService</code>)</td>
+<td>Domain</td>
+<td><span class="blue">Epic-specific; replace with the platform paging helper if EPIC-SEC-01 builds one (AC-SEC-PLT-21).</span></td>
+</tr>
+<tr>
+<td>Group names for rows</td>
+<td>Domain port</td>
+<td><code>GroupNamePort</code> filled from <code>libs/sites</code> (EPIC-TEN-04)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end">4.1 Back end</h3>
+<pre class="mermaid">flowchart LR
+  subgraph apps
+    ADM[admin_api logs_router]
+    DEV[recognition_api telemetry logs_router]
+    SCH[scheduler: LogRetentionTask, LogIntegrityTask]
+    PIPE[pipeline: check path of EPIC-API-02]
+  end
+  subgraph libs_audit[libs/audit]
+    SVC[CheckLogService]
+    EXP[LogExportService]
+    POL[LogFilterPolicy, LogOutcomePolicy, LogRetentionPolicy]
+    SEAL[CheckLogSealService]
+    PART[LogPartitionService]
+    REPO[CheckLogRepository]
+    AUD[AuditService EPIC-SEC-01]
+  end
+  DB[(PostgreSQL verification_logs, monthly partitions, row-level security)]
+  PIPE --&gt;|write| SVC
+  ADM --&gt;|read, read_one| SVC
+  ADM --&gt;|csv| EXP
+  DEV --&gt;|read| SVC
+  SVC --&gt; POL
+  SVC --&gt; REPO
+  EXP --&gt; SVC
+  EXP --&gt; AUD
+  SCH --&gt; PART
+  SCH --&gt; SEAL
+  REPO --&gt; DB
+  PART --&gt; DB
+</pre>
+<p>Layers (rule B3): the apps use <code>libs.audit</code> through its <code>__init__</code>. <code>libs/audit</code> is in the technical layer and imports only <code>common</code> and <code>database</code>. It does not import <code>libs/sites</code>; the group name comes through <code>GroupNamePort</code>, filled by the app (domain library <code>sites</code> is above <code>audit</code>).</p>
+<h3 id="42-row-life-status-diagram">4.2 Row life (status diagram)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Written: CheckLogService.write in the check transaction
+  Written --&gt; Sealed: LogIntegrityTask seals the day
+  Sealed --&gt; Readable: inside the retention period
+  Written --&gt; Readable
+  Readable --&gt; Dropped: LogRetentionTask drops the monthly partition
+  Dropped --&gt; [*]
+  Readable --&gt; Tampered: change behind the application
+  Tampered --&gt; Readable: detected by LogIntegrityTask, alert raised, row not repaired
+</pre>
+<h3 id="43-export-status-diagram">4.3 Export (status diagram)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Idle
+  Idle --&gt; Exporting: Export CSV pressed, filters valid
+  Exporting --&gt; Done: file streamed, audit entry written
+  Exporting --&gt; Refused: period or rows over the limit (EXPORT_TOO_LARGE)
+  Refused --&gt; Idle
+  Done --&gt; Idle
+</pre>
+<h3 id="44-front-end-folders">4.4 Front-end folders</h3>
+<pre><code class="language-text">frontend/src/
+  app/(tenant)/monitoring/auditlogs/page.tsx        thin route
+  constants/addressMap.ts                           ROUTES.monitoring.auditlogs
+  lib/time.ts                                       UTC to IST helper
+  features/monitoring/
+    components/AuditLogsPage  LogFilterBar  LogTable  CheckDetailDrawer
+               LogsEmptyState  RetentionNote  ViewerBanner
+    hooks/useAuditLogs.ts  useCheckDetail.ts  useExportLogs.ts  monitoring.keys.ts
+    services/logs.service.ts      schemas/logFilterSchema.ts
+    types/log.types.ts            constants/logs.constants.ts      index.ts
+</code></pre>
+<h2 id="5-data">5. Data</h2>
+<p>The schema is in HLD Annex C (C.2 table list, C.5 retention, C.6 transaction rule). It is not repeated here.</p>
+<h3 id="51-read-and-write-by-story">5.1 Read and write by story</h3>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN07-001</td>
+<td>none</td>
+<td><code>verification_logs</code> (insert only), seal rows of the day</td>
+</tr>
+<tr>
+<td>US-TEN07-002</td>
+<td><code>verification_logs</code> (tenant, retention window)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>US-TEN07-003</td>
+<td><code>verification_logs</code> by <code>(tenant_id, request_id)</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>US-TEN07-004</td>
+<td><code>verification_logs</code> (streamed)</td>
+<td><code>admin_audit_log</code> (one entry per export, through <code>AuditService</code>)</td>
+</tr>
+<tr>
+<td>US-TEN07-005</td>
+<td>same as 002</td>
+<td>none</td>
+</tr>
+<tr>
+<td>US-TEN07-006</td>
+<td>partition list</td>
+<td>drops partitions older than the period; creates the next two</td>
+</tr>
+<tr>
+<td>US-TEN07-007 to 013</td>
+<td>the replies of C-TEN07-01 to 03</td>
+<td>none (browser memory only)</td>
+</tr>
+<tr>
+<td>US-TEN07-014, 015</td>
+<td>all of the above</td>
+<td>test data in the test database only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-columns-used-against-annex-c-verification_logs">5.2 Columns used (against Annex C <code>verification_logs</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Contract field</th>
+<th>Column</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check_id</code></td>
+<td><code>request_id</code></td>
+<td>Exists in Annex C; index <code>(tenant_id, request_id)</code> added</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td><code>created_at</code> (UTC)</td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>key_prefix</code></td>
+<td><code>key_prefix</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>employee_id</code></td>
+<td><code>matched_user_id</code> (by value, no foreign key, T-D6)</td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td><code>group_id</code>; name through <code>GroupNamePort</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>outcome</code></td>
+<td><code>outcome</code> (matched, no-match, rejected, error) mapped by <code>LogOutcomePolicy</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>reason_code</code></td>
+<td><code>error_code</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>score</code>, <code>match_score</code></td>
+<td><code>similarity</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>liveness_score</code></td>
+<td><code>liveness_score</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>duration_ms</code>, <code>total_ms</code></td>
+<td><code>latency_ms</code></td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><code>stage_timings</code> (jsonb: decode, detect, liveness, embed, search, record)</td>
+<td>Exists</td>
+</tr>
+<tr>
+<td><code>strictness</code></td>
+<td><span class="blue"><code>strictness_used</code> (double): the strictness used at the time of the check</span></td>
+<td>Added; stored with the check, not read from today's policy (story rule)</td>
+</tr>
+<tr>
+<td><code>pass_mark</code></td>
+<td><span class="blue"><code>liveness_pass_mark</code> (double)</span></td>
+<td>Added</td>
+</tr>
+<tr>
+<td><code>photos_count</code></td>
+<td><span class="blue"><code>photos_count</code> (int)</span></td>
+<td>Added</td>
+</tr>
+<tr>
+<td>tamper</td>
+<td><span class="blue"><code>row_mac</code> (text, HMAC-SHA256 of the row fields)</span></td>
+<td>Added</td>
+</tr>
+</tbody>
+</table>
+<p>Indexes: <code>(tenant_id, created_at desc)</code> and <code>(tenant_id, outcome, created_at)</code> from Annex C, plus <span class="blue"><code>(tenant_id, request_id)</code></span>. Partitioned by month on <code>created_at</code>; primary key <code>(id, created_at)</code>.</p>
+<h2 id="6-slices">6. Slices</h2>
+<p>Seven slices on one thin foundation. Each slice has a file table (real repo path, state, class and methods, story, contract, reserved sub-task), a steps table for each non-trivial method, and a diagram for the key flows. A file used by two stories has one row per story. Class limits hold: no service passes 250 lines, no method passes 30 lines (the long ones are split in the steps tables).</p>
+<h3 id="60-foundation-shared-thin">6.0 Foundation (shared, thin)</h3>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it gives</th>
+<th>Where</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform guards, tenant scope, standard error, audit writer, rate limit, no-store</td>
+<td>Access, isolation, errors, audit</td>
+<td>EPIC-SEC-01 classes (3.1)</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td>Shared frame</td>
+<td><code>TenantShell</code>, side menu (group Monitoring, page Audit Log Viewer), top bar</td>
+<td><code>components/layout</code></td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td>Ported stylesheet</td>
+<td>Tokens of <code>HF-Mockups/.../assets/hf-tokens.css</code> into <code>frontend/tokens/</code>; component classes of <code>hf-ui.css</code> (<code>card</code>, <code>toolbar</code>, <code>tbl</code>, <code>badge</code>, <code>drawer</code>, <code>alert</code>, <code>toasts</code>) into Tailwind classes in <code>src/styles/</code></td>
+<td>listed once for the whole IA 02</td>
+<td>Reuse; built by the first console epic</td>
+</tr>
+<tr>
+<td><code>FilterBar</code>, <code>StepTimeBar</code></td>
+<td>Filter row, stacked time bar</td>
+<td><code>components/console</code></td>
+<td>Reuse (EPIC-TEN-02, EPIC-TEN-10)</td>
+</tr>
+<tr>
+<td><code>CheckLogRepository</code> and the table</td>
+<td>The one reader and writer of <code>verification_logs</code></td>
+<td>slice A</td>
+<td>New (all slices read through it)</td>
+</tr>
+<tr>
+<td><code>LogFilterPolicy</code></td>
+<td>One rule set for both read routes</td>
+<td>slice B</td>
+<td>New</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="61-slice-a-write-one-row-per-check-us-ten07-001-c-ten07-05">6.1 Slice A: write one row per check (US-TEN07-001, C-TEN07-05)</h3>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/migrations/versions/0005_verification_logs.py</code></td>
+<td>New</td>
+<td><code>upgrade</code>, <code>downgrade</code>: table <code>verification_logs</code> partitioned by month, indexes, row-level security, INSERT and SELECT only for the application role</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/models/check_log_model.py</code></td>
+<td>New</td>
+<td><code>CheckLogModel</code> (columns of the table; no image, template or secret column)</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/models/check_facts_model.py</code></td>
+<td>New</td>
+<td><code>CheckFacts</code> (frozen dataclass, the only input of <code>write</code>; plain data, not a table)</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/repositories/check_log/contract.py</code></td>
+<td>New</td>
+<td><code>CheckLogRepository</code> (Protocol): <code>add</code>, <code>page</code>, <code>get_one</code>, <code>stream</code></td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/repositories/check_log/database.py</code></td>
+<td>New</td>
+<td><code>DatabaseCheckLogRepository</code>: <code>add</code>, <code>page</code>, <code>get_one</code>, <code>stream</code> (the only code that touches the table; every method takes the tenant)</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/repositories/check_log/__init__.py</code></td>
+<td>New</td>
+<td>exports <code>CheckLogRepository</code>, <code>DatabaseCheckLogRepository</code></td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/check_log_service.py</code></td>
+<td>New</td>
+<td><code>CheckLogService.write(tenant_id, facts)</code> (the read methods are rows of slice B)</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/check_log_seal_service.py</code></td>
+<td>New</td>
+<td><code>CheckLogSealService</code>: <code>row_mac</code>, <code>seal_day</code>, <code>verify_day</code></td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/errors/log_write_failed_exception.py</code></td>
+<td>New</td>
+<td><code>LogWriteFailedException</code> (code LOG_WRITE_FAILED)</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/tasks/log_integrity_task.py</code></td>
+<td>New</td>
+<td><code>LogIntegrityTask.run</code>: daily check of yesterday's rows, seal of the day</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-10</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/__init__.py</code></td>
+<td>Extend (skeleton, empty <code>__all__</code>)</td>
+<td><code>__all__</code> gets the public names of this epic</td>
+<td>US-TEN07-001</td>
+<td>C-TEN07-05</td>
+<td><code>ST-TEN07-001-BE-11</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>CheckLogService.write(tenant_id, facts)</code></strong> (called by the check pipeline of EPIC-API-02 inside its transaction)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Take <code>facts</code> (a <code>CheckFacts</code> dataclass: request id, key prefix, endpoint, group id, outcome, reason code, scores, strictness used, pass mark, photos count, step times, matched employee id)</td>
+<td><code>CheckFacts</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Control step (A02): refuse the write when <code>facts</code> carries a field outside the allowed list, or a value that looks like an image, template or secret (length and prefix check); raise <code>LogWriteFailedException</code></td>
+<td><code>_assert_plain_facts</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Build the row with <code>tenant_id</code>, <code>created_at</code> = now in UTC</td>
+<td><code>ClockService</code> (libs/common)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Compute <code>row_mac</code> over the fields and the tenant</td>
+<td><code>CheckLogSealService.row_mac</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Insert in the monthly partition on the caller's session (same transaction as the usage count)</td>
+<td><code>CheckLogRepository.add</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>On any database error raise <code>LogWriteFailedException</code>; the pipeline decides the check outcome; no partial row remains because the transaction rolls back</td>
+<td>pipeline of EPIC-API-02</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>CheckLogSealService</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>row_mac(row)</code></td>
+<td>Join the fixed field list in a fixed order; HMAC-SHA256 with the key from <code>AuditSettings</code> (A08)</td>
+</tr>
+<tr>
+<td><code>seal_day(tenant_id, day)</code></td>
+<td>Read the day's <code>row_mac</code> values in order; hash them into one digest; write one seal entry through <code>AuditService.record</code> (chained by the platform)</td>
+</tr>
+<tr>
+<td><code>verify_day(tenant_id, day)</code></td>
+<td>Recompute each <code>row_mac</code> and the day digest; compare with the stored seal; return the list of differing row ids or a missing-rows flag</td>
+</tr>
+</tbody>
+</table>
+<p><code>LogIntegrityTask.run</code> (daily, yesterday): for each tenant call <code>verify_day</code>; when it returns a difference raise an alert to the named owner (AC-SEC-PLT-49) and write an audit entry; then call <code>seal_day</code>. <span class="blue">Suggested rule; see open point 14.</span></p>
+<p><strong>Migration <code>0005_verification_logs.py</code>:</strong> creates the partitioned table and the first three partitions; enables row-level security with the policy <code>tenant_id = current_setting('app.tenant_id')</code>; grants INSERT and SELECT only to the application role and none of UPDATE, DELETE, TRUNCATE; creates the retention role that owns partition drops.</p>
+<pre class="mermaid">sequenceDiagram
+  participant P as Check pipeline (EPIC-API-02)
+  participant S as CheckLogService
+  participant M as CheckLogSealService
+  participant R as CheckLogRepository
+  participant D as PostgreSQL
+  P-&gt;&gt;S: write(tenant_id, facts)
+  S-&gt;&gt;S: refuse unknown or image-like fields
+  S-&gt;&gt;M: row_mac(row)
+  S-&gt;&gt;R: add(tenant_id, row)
+  R-&gt;&gt;D: INSERT into monthly partition (same transaction as usage)
+  D--&gt;&gt;R: ok
+  R--&gt;&gt;S: ok
+  S--&gt;&gt;P: done (error: LOG_WRITE_FAILED, rollback)
+</pre>
+<hr />
+<h3 id="62-slice-b-read-and-filter-and-detail-us-ten07-002-003-c-ten07-01-02">6.2 Slice B: read and filter, and detail (US-TEN07-002, 003; C-TEN07-01, 02)</h3>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/config/audit.py</code></td>
+<td>New</td>
+<td><code>AuditSettings</code> (retention months, deployment, page limits, export limits, cursor and row-seal keys read from the environment)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/policies/log_filter_policy.py</code></td>
+<td>New</td>
+<td><code>LogFilterPolicy.validate(raw, now)</code> returns <code>CheckLogFilter</code></td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/policies/log_outcome_policy.py</code></td>
+<td>New</td>
+<td><code>LogOutcomePolicy</code>: <code>to_stored</code>, <code>to_view</code></td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/policies/log_retention_policy.py</code></td>
+<td>New</td>
+<td><code>LogRetentionPolicy</code>: <code>months</code>, <code>oldest_available(now)</code></td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/models/check_log_view_model.py</code></td>
+<td>New</td>
+<td><code>CheckLogFilter</code>, <code>CheckLogRowView</code>, <code>CheckLogDetailView</code>, <code>CheckLogPage</code> (read shapes, plain data)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/log_cursor_service.py</code></td>
+<td>New</td>
+<td><code>LogCursorService</code>: <code>encode</code>, <code>decode</code> (signed opaque cursor)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/check_log_service.py</code></td>
+<td>New (same file as <code>write</code>)</td>
+<td><code>CheckLogService.read(tenant_id, flt, group_names)</code></td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/ports/group_name_port.py</code></td>
+<td>New</td>
+<td><code>GroupNamePort.names(tenant_id, group_ids)</code> (Protocol)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/group_name_dependency.py</code></td>
+<td>New</td>
+<td><code>get_group_names</code> (fills the port from <code>libs.sites</code>; stand-in <code>IdAsNameGroupNames</code>)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/monitoring/log_query_schema.py</code></td>
+<td>New</td>
+<td><code>LogQuerySchema</code> (field types and lengths), <code>LogQuerySchema.to_filter</code></td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-10</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/monitoring/log_page_schema.py</code></td>
+<td>New</td>
+<td><code>LogRowSchema</code>, <code>LogMetaSchema</code>, <code>LogPageSchema</code> (reply shapes)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-11</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/log_row_presenter.py</code></td>
+<td>New</td>
+<td><code>LogRowPresenter.present_page(page)</code></td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-12</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/monitoring/logs_router.py</code></td>
+<td>Extend (skeleton, <code>APIRouter(prefix="/logs")</code>)</td>
+<td><code>logs_router.list_logs</code> (guard, <code>LogQuerySchema</code>, one service call)</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-13</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Extend (skeleton, <code>create_app</code> not built)</td>
+<td><code>create_app</code> includes the monitoring router</td>
+<td>US-TEN07-002</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-002-BE-14</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/check_log_service.py</code></td>
+<td>New (same file)</td>
+<td><code>CheckLogService.read_one(tenant_id, check_id, group_names)</code></td>
+<td>US-TEN07-003</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-003-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/errors/check_not_found_exception.py</code></td>
+<td>New</td>
+<td><code>CheckNotFoundException</code> (code NOT_FOUND, same body for unknown and foreign ids)</td>
+<td>US-TEN07-003</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-003-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/monitoring/log_detail_schema.py</code></td>
+<td>New</td>
+<td><code>LogDetailSchema</code>, <code>LogStepsSchema</code></td>
+<td>US-TEN07-003</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-003-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/log_row_presenter.py</code></td>
+<td>New (same file)</td>
+<td><code>LogRowPresenter.present_detail(view)</code></td>
+<td>US-TEN07-003</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-003-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/monitoring/logs_router.py</code></td>
+<td>Extend (same file)</td>
+<td><code>logs_router.get_log_detail</code></td>
+<td>US-TEN07-003</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-003-BE-05</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>logs_router.list_logs</code></strong> (thin)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: session valid and role 20001 or 20002; platform roles refused (A01)</td>
+<td><code>SessionAuthenticationService.authenticate</code>, <code>RolePermissionPolicy.allows</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tenant from the session, never from the request</td>
+<td><code>TenantScopeService.scope_for</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Schema: types, lengths, characters, <code>limit</code> at most 200</td>
+<td><code>LogQuerySchema</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Turn the schema into a checked filter</td>
+<td><code>LogQuerySchema.to_filter</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>format=csv</code> goes to slice C, otherwise one call</td>
+<td><code>CheckLogService.read</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Shape the reply, no secret</td>
+<td><code>LogRowPresenter.present_page</code></td>
+</tr>
+</tbody>
+</table>
+<p>Only GET exists on the path. PUT, PATCH, POST and DELETE are not routed and answer 405 through the standard body; a Viewer who tries them is also refused by the guard.</p>
+<p><strong>Steps: <code>LogQuerySchema.to_filter</code> and <code>LogFilterPolicy.validate(raw, now)</code></strong> (the control step of A03, A01 retention)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Accept only the names <code>from, to, employee_id, group_id, outcome, reason_code, limit, cursor, format</code>; any other name gives VALIDATION_ERROR naming it</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>employee_id</code>: 1 to 64 characters of letters, digits, dash, underscore, dot; <code>reason_code</code>: <code>^[A-Z0-9_]{1,64}$</code>; <code>outcome</code> on the list of <code>LogOutcomePolicy</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>from</code>, <code>to</code> parsed as UTC ISO 8601; <code>to</code> not before <code>from</code>; otherwise VALIDATION_ERROR on the field</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Clamp <code>from</code> to <code>LogRetentionPolicy.oldest_available(now)</code>; when <code>to</code> is before it the page is empty and <code>meta.oldest_available</code> says why (A01, AC-SEC-TEN-14-05)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>limit</code> default 50; above 200 is refused, not clamped (A04)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Return a frozen <code>CheckLogFilter</code>; values stay plain data and are passed only as query parameters</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>CheckLogService.read(tenant_id, flt, group_names)</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Decode the cursor when given; a bad signature gives VALIDATION_ERROR on <code>cursor</code></td>
+<td><code>LogCursorService.decode</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Map the outcome filter to the stored predicate</td>
+<td><code>LogOutcomePolicy.to_stored</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Run one parameterised query with the tenant, the period, the filters, order <code>created_at desc, id desc</code>, <code>limit + 1</code> rows (A01, A03)</td>
+<td><code>CheckLogRepository.page</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Resolve group names for the ids on the page in one call</td>
+<td><code>GroupNamePort.names</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Build <code>CheckLogRowView</code> rows (outcome mapped to the view value, employee empty when null)</td>
+<td><code>LogOutcomePolicy.to_view</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Make the next cursor from the last row when there is one more</td>
+<td><code>LogCursorService.encode</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Return <code>CheckLogPage</code> with <code>meta</code> (retention months, deployment, oldest available)</td>
+<td><code>LogRetentionPolicy</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>CheckLogService.read_one(tenant_id, check_id, group_names)</code>: validate the id as text of at most 64 characters; <code>CheckLogRepository.get_one(tenant_id, check_id, not_before=oldest_available)</code>; no row (unknown, other tenant, expired) raises <code>CheckNotFoundException</code> with one and the same body; build <code>CheckLogDetailView</code> from stored values (strictness and pass mark as stored). The refused attempt is recorded by the platform guard audit (AC-SEC-PLT-47).</p>
+<p><strong>Outcome mapping (<code>LogOutcomePolicy</code>)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Stored (<code>outcome</code>)</th>
+<th>View value</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>matched</td>
+<td>verified</td>
+<td></td>
+</tr>
+<tr>
+<td>rejected with a spoof code (for example SPOOF_SUSPECTED)</td>
+<td>spoof_blocked</td>
+<td>list of spoof codes held in the policy</td>
+</tr>
+<tr>
+<td>rejected, other code; error</td>
+<td>refused</td>
+<td></td>
+</tr>
+<tr>
+<td>no-match</td>
+<td><span class="blue">not_matched</span></td>
+<td>Shown on the row; the filter accepts it only after open point 3 is decided</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant B as Browser (TEN-14)
+  participant R as logs_router
+  participant G as Platform guards
+  participant S as CheckLogService
+  participant P as LogFilterPolicy
+  participant Q as CheckLogRepository
+  B-&gt;&gt;R: GET /admin/v1/logs?from&amp;to&amp;employee_id...
+  R-&gt;&gt;G: session, role, tenant
+  G--&gt;&gt;R: tenant_id (or 401 / 403, attempt audited)
+  R-&gt;&gt;P: to_filter (names, values, retention)
+  P--&gt;&gt;R: CheckLogFilter (or VALIDATION_ERROR)
+  R-&gt;&gt;S: read(tenant_id, filter, group_names)
+  S-&gt;&gt;Q: page(tenant_id, filter, cursor)
+  Q--&gt;&gt;S: rows
+  S--&gt;&gt;R: CheckLogPage
+  R--&gt;&gt;B: data.rows, data.next_cursor, data.meta
+</pre>
+<hr />
+<h3 id="63-slice-c-csv-export-us-ten07-004-c-ten07-03">6.3 Slice C: CSV export (US-TEN07-004, C-TEN07-03)</h3>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/audit/services/log_export_service.py</code></td>
+<td>New</td>
+<td><code>LogExportService.export_csv(tenant_id, actor, flt)</code>, <code>_check_size</code></td>
+<td>US-TEN07-004</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-004-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/ports/large_export_port.py</code></td>
+<td>New</td>
+<td><code>LargeExportPort.submit</code> (Protocol; stand-in <code>RefuseLargeExport</code>)</td>
+<td>US-TEN07-004</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-004-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/errors/export_too_large_exception.py</code></td>
+<td>New</td>
+<td><code>ExportTooLargeException</code> (code EXPORT_TOO_LARGE)</td>
+<td>US-TEN07-004</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-004-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/log_csv_presenter.py</code></td>
+<td>New</td>
+<td><code>LogCsvPresenter</code>: <code>header_row</code>, <code>data_row</code>, <code>neutralise</code>, <code>response_headers</code></td>
+<td>US-TEN07-004</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-004-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/monitoring/logs_router.py</code></td>
+<td>Extend (same file)</td>
+<td><code>logs_router.list_logs</code> branch <code>format=csv</code> calls <code>LogExportService.export_csv</code></td>
+<td>US-TEN07-004</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-004-BE-05</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>LogExportService.export_csv(tenant_id, actor, flt)</code></strong> (the 30-line method is split: <code>_check_size</code> and <code>_rows</code> are private helpers)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Validate the filter as for the list (same schema and policy)</td>
+<td><code>LogFilterPolicy.validate</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Control step (A04): refuse when the period is over <code>export_max_days</code> or the counted rows are over <code>export_max_rows</code>; raise <code>ExportTooLargeException</code>. <span class="blue">Start values 31 days and 100,000 rows (open point 15).</span> A larger export would go to <code>LargeExportPort.submit</code>; the stand-in refuses</td>
+<td><code>LogExportService._check_size</code>, <code>LargeExportPort.submit</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stream rows in batches of 1,000 by keyset, so memory stays small and no long lock is held</td>
+<td><code>CheckLogRepository.stream</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>For each row write the CSV line; every text cell goes through <code>neutralise</code></td>
+<td><code>LogCsvPresenter.data_row</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Write one administrator audit entry: who, what (period and filters), when, result (A09). A refused export is written with result refused</td>
+<td><code>AuditService.record</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Return the stream with <code>Content-Type: text/csv</code>, <code>Cache-Control: no-store</code>, <code>Content-Disposition: attachment</code> (A02)</td>
+<td><code>LogCsvPresenter.response_headers</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>LogCsvPresenter.neutralise(cell)</code>:</strong> when the text starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> (or a tab or carriage return) put a single quote before it; double any quote and wrap in quotes when the text holds a comma, quote or line break. Numbers are written as numbers (negative numbers are written by the number path, not by the text path).</p>
+<pre class="mermaid">sequenceDiagram
+  participant B as Browser
+  participant R as logs_router
+  participant X as LogExportService
+  participant Q as CheckLogRepository
+  participant A as AuditService
+  B-&gt;&gt;R: GET /admin/v1/logs?format=csv (filters)
+  R-&gt;&gt;X: export_csv(tenant_id, actor, filter)
+  X-&gt;&gt;X: _check_size (period, rows)
+  X-&gt;&gt;Q: stream(tenant_id, filter, batch 1000)
+  Q--&gt;&gt;X: batches
+  X-&gt;&gt;A: record(actor, log.export, period+filters, ok)
+  X--&gt;&gt;R: CSV stream
+  R--&gt;&gt;B: 200 text/csv no-store attachment
+</pre>
+<hr />
+<h3 id="64-slice-d-key-based-read-us-ten07-005-c-ten07-04">6.4 Slice D: key-based read (US-TEN07-005, C-TEN07-04)</h3>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/telemetry/log_query_schema.py</code></td>
+<td>New</td>
+<td><code>DeviceLogQuerySchema.to_filter</code> (same rules, calls the same <code>LogFilterPolicy</code>)</td>
+<td>US-TEN07-005</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-005-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/telemetry/log_page_schema.py</code></td>
+<td>New</td>
+<td><code>DeviceLogPageSchema</code> (envelope <code>data.rows[]</code>, <code>data.next_cursor</code>)</td>
+<td>US-TEN07-005</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-005-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/log_page_presenter.py</code></td>
+<td>New</td>
+<td><code>DeviceLogPagePresenter.present(page, request_id)</code></td>
+<td>US-TEN07-005</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-005-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/group_name_dependency.py</code></td>
+<td>New</td>
+<td><code>get_group_names</code> (same port, same stand-in)</td>
+<td>US-TEN07-005</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-005-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/routers/telemetry/logs_router.py</code></td>
+<td>Extend (skeleton)</td>
+<td><code>logs_router.list_logs</code> (key guard, admin scope, rate limit, one service call)</td>
+<td>US-TEN07-005</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-005-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td>Extend (skeleton)</td>
+<td><code>create_app</code> includes the telemetry logs router</td>
+<td>US-TEN07-005</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-005-BE-06</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>logs_router.list_logs</code> (device API)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Key in <code>X-API-Key</code>; refuse missing, wrong, revoked (401); tenant and scope come from the key (A01)</td>
+<td><code>ApiKeyAuthenticationService.authenticate</code> (uses <code>KeyVerificationService.verify</code>, EPIC-TEN-05)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Require scope <code>admin</code>; a device-scope key gets 403</td>
+<td><code>RolePermissionPolicy.allows</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Requests per minute per key; over the limit gives 429 with <code>Retry-After</code> (A04)</td>
+<td><code>RateLimitService.check</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Same schema rules and the same policy as the console</td>
+<td><code>DeviceLogQuerySchema.to_filter</code>, <code>LogFilterPolicy.validate</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Same query</td>
+<td><code>CheckLogService.read</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Reply in the EPIC-API-05 envelope with <code>request_id</code>; no image</td>
+<td><code>DeviceLogPagePresenter.present</code></td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Which scope may call the route is open point 1 (Suggested: administrator-scope key only).</span></p>
+<hr />
+<h3 id="65-slice-e-retention-us-ten07-006-c-ten07-06">6.5 Slice E: retention (US-TEN07-006, C-TEN07-06)</h3>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/audit/repositories/log_partition/contract.py</code></td>
+<td>New</td>
+<td><code>LogPartitionRepository</code> (Protocol): <code>list_partitions</code>, <code>create_partition</code>, <code>drop_partition</code></td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/repositories/log_partition/database.py</code></td>
+<td>New</td>
+<td><code>DatabaseLogPartitionRepository</code> (DDL only, run by the retention role)</td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/repositories/log_partition/__init__.py</code></td>
+<td>New</td>
+<td>exports</td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/log_partition_service.py</code></td>
+<td>New</td>
+<td><code>LogPartitionService</code>: <code>ensure_ahead(now)</code>, <code>drop_expired(now)</code></td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/errors/log_job_failed_exception.py</code></td>
+<td>New</td>
+<td><code>LogJobFailedException</code> (code JOB_FAILED)</td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/tasks/log_retention_task.py</code></td>
+<td>New</td>
+<td><code>LogRetentionTask.run</code></td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/main.py</code></td>
+<td>Extend (skeleton)</td>
+<td>registers <code>LogRetentionTask</code> (daily) and <code>LogIntegrityTask</code> (daily)</td>
+<td>US-TEN07-006</td>
+<td>C-TEN07-06</td>
+<td><code>ST-TEN07-006-BE-07</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: <code>LogPartitionService.drop_expired(now)</code></strong> (A08: only this job removes entries)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Class.method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the period (3 months; on premise the configured value, <span class="blue">start value 3 months, open point 2</span>)</td>
+<td><code>LogRetentionPolicy.months</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>List the partitions of <code>verification_logs</code></td>
+<td><code>LogPartitionRepository.list_partitions</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>A partition is dropped only when its whole month is older than the period</td>
+<td><code>LogRetentionPolicy.oldest_available</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Drop each one as the retention role; the application role cannot</td>
+<td><code>LogPartitionRepository.drop_partition</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Record the number removed in the job log and one audit entry (A09)</td>
+<td><code>AuditService.record</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>On any failure raise <code>LogJobFailedException</code>; the scheduler alerts the named owner; nothing is retried in a way that could drop a wrong partition</td>
+<td><code>LogRetentionTask.run</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>LogPartitionService.ensure_ahead(now)</code> creates the partitions of the next two months, so a write never fails on a missing partition. <code>LogRetentionTask.run</code> calls <code>ensure_ahead</code> first, then <code>drop_expired</code>. Dropping whole partitions leaves rows up to 3 months plus the part of a month; the read side hides rows older than the period, so a person never reads an expired row (AC-SEC-TEN-14-05).</p>
+<hr />
+<h3 id="66-slice-f-front-end-screen-ten-14-us-ten07-007-to-013">6.6 Slice F: front end, screen TEN-14 (US-TEN07-007 to 013)</h3>
+<p><strong>HF page:</strong> <code>Docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code> (states: <code>main</code>, <code>no-results</code>, <code>detail-panel-for-one-check</code>; the page also holds a hidden Viewer note and an export toast). Images: <code>EPIC-TEN-07-audit-log/images/TEN-14-audit-log-viewer_*.png</code>.</p>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/app/(tenant)/monitoring/auditlogs/page.tsx</code></td>
+<td>New</td>
+<td><code>page.tsx</code> renders <code>AuditLogsPage</code> (thin, rule F1)</td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>New or extend (shared file; folder holds <code>.gitkeep</code> only)</td>
+<td><code>ROUTES.monitoring.auditlogs</code> = <code>/monitoring/auditlogs</code></td>
+<td>US-TEN07-007</td>
+<td>-</td>
+<td><code>ST-TEN07-007-FE-02</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/lib/time.ts</code></td>
+<td>New or reuse (shared day helper, first epic to need it builds it)</td>
+<td><code>toUtcIso(istLocal)</code>, <code>formatIst(utcIso)</code>, <code>todayRangeIst()</code></td>
+<td>US-TEN07-007</td>
+<td>-</td>
+<td><code>ST-TEN07-007-FE-03</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/types/log.types.ts</code></td>
+<td>New</td>
+<td><code>LogRow</code>, <code>LogPage</code>, <code>LogFilter</code>, <code>LogDetail</code></td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-04</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/constants/logs.constants.ts</code></td>
+<td>New</td>
+<td><code>OUTCOME_OPTIONS</code>, <code>PAGE_SIZE</code> (50), <code>DEFAULT_RETENTION_TEXT</code></td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-05</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/hooks/monitoring.keys.ts</code></td>
+<td>New or extend (shared with the tenant dashboard)</td>
+<td><code>monitoringKeys.logs(filter)</code>, <code>monitoringKeys.logDetail(id)</code></td>
+<td>US-TEN07-007</td>
+<td>-</td>
+<td><code>ST-TEN07-007-FE-06</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/services/logs.service.ts</code></td>
+<td>New</td>
+<td><code>listLogs(filter, cursor)</code>, <code>getLog(checkId)</code>, <code>exportLogs(filter)</code></td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-07</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/hooks/useAuditLogs.ts</code></td>
+<td>New</td>
+<td><code>useAuditLogs(filter)</code> (TanStack infinite query)</td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-08</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/AuditLogsPage/AuditLogsPage.tsx</code></td>
+<td>New</td>
+<td><code>AuditLogsPage</code>: <code>render</code> (states: loading, rows, no results, error)</td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/LogTable/LogTable.tsx</code></td>
+<td>New</td>
+<td><code>LogTable</code>: <code>render</code>, <code>onOpen(checkId)</code>; cells as text only</td>
+<td>US-TEN07-007</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-007-FE-10</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/schemas/logFilterSchema.ts</code></td>
+<td>New</td>
+<td><code>logFilterSchema</code> (zod: lengths, characters, end not before start)</td>
+<td>US-TEN07-008</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-008-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/LogFilterBar/LogFilterBar.tsx</code></td>
+<td>New</td>
+<td><code>LogFilterBar</code>: <code>onChange</code>, <code>onClear</code>; built on the shared <code>FilterBar</code></td>
+<td>US-TEN07-008</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-008-FE-02</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/LogsEmptyState/LogsEmptyState.tsx</code></td>
+<td>New</td>
+<td><code>LogsEmptyState</code>: message, Clear filters</td>
+<td>US-TEN07-009</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-009-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/hooks/useCheckDetail.ts</code></td>
+<td>New</td>
+<td><code>useCheckDetail(checkId)</code></td>
+<td>US-TEN07-010</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-010-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/CheckDetailDrawer/CheckDetailDrawer.tsx</code></td>
+<td>New</td>
+<td><code>CheckDetailDrawer</code>: <code>render</code>, <code>onClose</code>; uses the shared <code>StepTimeBar</code></td>
+<td>US-TEN07-010</td>
+<td>C-TEN07-02</td>
+<td><code>ST-TEN07-010-FE-02</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/hooks/useExportLogs.ts</code></td>
+<td>New</td>
+<td><code>useExportLogs()</code> (one press, one export; disabled while running)</td>
+<td>US-TEN07-011</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-011-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/LogFilterBar/LogFilterBar.tsx</code></td>
+<td>New (same file)</td>
+<td><code>LogFilterBar.onExport</code></td>
+<td>US-TEN07-011</td>
+<td>C-TEN07-03</td>
+<td><code>ST-TEN07-011-FE-02</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/RetentionNote/RetentionNote.tsx</code></td>
+<td>New</td>
+<td><code>RetentionNote.render(months)</code></td>
+<td>US-TEN07-012</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-012-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/components/ViewerBanner/ViewerBanner.tsx</code></td>
+<td>New</td>
+<td><code>ViewerBanner.render</code> (shown for role 20002)</td>
+<td>US-TEN07-013</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-013-FE-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/src/features/monitoring/index.ts</code></td>
+<td>Extend (skeleton, <code>export {}</code>)</td>
+<td>exports <code>AuditLogsPage</code> (rule F7)</td>
+<td>US-TEN07-007</td>
+<td>-</td>
+<td><code>ST-TEN07-007-FE-11</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>HF block to component</strong></p>
+<table>
+<thead>
+<tr>
+<th>HF block (class in the page)</th>
+<th>State</th>
+<th>Component that draws it</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head (<code>page-head</code>, title and line)</td>
+<td>main, no-results</td>
+<td><code>AuditLogsPage</code></td>
+<td>007</td>
+</tr>
+<tr>
+<td>Read only note (<code>viewer-note</code> with <code>alert info</code>)</td>
+<td>viewer</td>
+<td><code>ViewerBanner</code></td>
+<td>013</td>
+</tr>
+<tr>
+<td>Filter row (<code>toolbar</code>: two <code>datetime-local</code>, Employee ID, Group, Outcome, Reason code)</td>
+<td>main, no-results</td>
+<td><code>LogFilterBar</code> on <code>FilterBar</code></td>
+<td>008</td>
+</tr>
+<tr>
+<td>Export CSV button (<code>data-csv</code>) and toast "CSV exported"</td>
+<td>main</td>
+<td><code>LogFilterBar.onExport</code>, shared <code>Toast</code></td>
+<td>011</td>
+</tr>
+<tr>
+<td>Table (<code>tbl</code>: Time, Key, Employee, Group, Outcome, Reason code, Score, Time taken)</td>
+<td>main</td>
+<td><code>LogTable</code> (outcome drawn by shared <code>Pill</code>)</td>
+<td>007</td>
+</tr>
+<tr>
+<td>"deleted employee, ID only" small note on a row</td>
+<td>main</td>
+<td><span class="blue"><code>LogTable</code> shows the ID and no name for every row; the small note needs a stored flag that does not exist (open point 4)</span></td>
+<td>007</td>
+</tr>
+<tr>
+<td>Card foot (retention sentences)</td>
+<td>main</td>
+<td><code>RetentionNote</code></td>
+<td>012</td>
+</tr>
+<tr>
+<td>No-results block (message, Clear filters)</td>
+<td>no-results</td>
+<td><code>LogsEmptyState</code></td>
+<td>009</td>
+</tr>
+<tr>
+<td>Drawer (<code>drawer</code>, <code>dl</code>, step bar, legend, two muted lines)</td>
+<td>detail panel</td>
+<td><code>CheckDetailDrawer</code> with <code>StepTimeBar</code></td>
+<td>010</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: front-end methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AuditLogsPage.render</code></td>
+<td>1 Read the role from the session store; 2 show <code>ViewerBanner</code> for 20002; 3 default filter = today 00:00 to 23:59 IST through <code>todayRangeIst</code>; 4 <code>useAuditLogs(filter)</code>; 5 loading shows a skeleton, error shows the message and Retry with no stale rows, empty shows <code>LogsEmptyState</code>, rows show <code>LogTable</code>; 6 a call after the session ended is not sent (the client sends the user to sign-in)</td>
+</tr>
+<tr>
+<td><code>LogFilterBar.onChange</code></td>
+<td>1 Check the value with <code>logFilterSchema</code> (comfort only; the server decides); 2 show the message beside the field; 3 on a valid change convert IST input to UTC with <code>toUtcIso</code>; 4 update the filter, which reloads the list</td>
+</tr>
+<tr>
+<td><code>LogFilterBar.onExport</code></td>
+<td>1 Disable the button; 2 <code>useExportLogs</code> sends the same filters as GET values; 3 on success save the file and show the toast; 4 EXPORT_TOO_LARGE shows "narrow the filters"; 5 enable the button</td>
+</tr>
+<tr>
+<td><code>LogTable.render</code></td>
+<td>One row per check; every cell is a React text node (no <code>dangerouslySetInnerHTML</code>); long employee ID cut with a tooltip; time shown in IST by <code>formatIst</code>; the time is a link that calls <code>onOpen(checkId)</code>; "More" reads the next page by cursor</td>
+</tr>
+<tr>
+<td><code>CheckDetailDrawer.render</code></td>
+<td><code>useCheckDetail(checkId)</code>; fields as plain text; steps drawn by <code>StepTimeBar</code>; line "Total N ms" (<span class="blue">the HF line "on average" is wrong for one check, open point 8</span>); NOT_FOUND shows "entry no longer available"</td>
+</tr>
+<tr>
+<td><code>RetentionNote.render(months)</code></td>
+<td>Three sentences; months from <code>meta.retention_months</code>, else 3</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant U as Admin or Viewer
+  participant P as AuditLogsPage
+  participant H as useAuditLogs
+  participant S as logs.service
+  participant API as GET /admin/v1/logs
+  U-&gt;&gt;P: opens Monitoring, Audit Log Viewer
+  P-&gt;&gt;H: filter = today (IST to UTC)
+  H-&gt;&gt;S: listLogs(filter)
+  S-&gt;&gt;API: GET with query values
+  API--&gt;&gt;S: rows, next_cursor, meta
+  S--&gt;&gt;P: LogPage
+  U-&gt;&gt;P: opens a time link
+  P-&gt;&gt;S: getLog(checkId) via useCheckDetail
+  S--&gt;&gt;P: detail, drawer opens
+</pre>
+<p>Frontend security notes (A03): all values are text nodes; filter values go as GET query values and are not put in the address bar of the page; the check id of a row is held in memory and is not in the address; the browser checks are a convenience, the server decides.</p>
+<hr />
+<h3 id="67-slice-g-integration-and-security-packs-us-ten07-014-015">6.7 Slice G: integration and security packs (US-TEN07-014, 015)</h3>
+<table>
+<thead>
+<tr>
+<th>File (real repo path)</th>
+<th>State</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/test_audit_log_journey.py</code></td>
+<td>New</td>
+<td>journey: three checks, both routes, delete employee, compare rows, two tenants</td>
+<td>US-TEN07-014</td>
+<td>C-TEN07-04</td>
+<td><code>ST-TEN07-014-IN-01</code></td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/audit-log-journey.spec.ts</code></td>
+<td>New</td>
+<td>Playwright: rows on the page match the API</td>
+<td>US-TEN07-014</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-014-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_audit_log_security.py</code></td>
+<td>New</td>
+<td>cross-tenant, platform user, hostile strings, tamper attempts</td>
+<td>US-TEN07-015</td>
+<td>C-TEN07-01</td>
+<td><code>ST-TEN07-015-IN-01</code></td>
+</tr>
+<tr>
+<td><code>scripts/check.sh</code></td>
+<td>Keep (exists; <code>make check</code> runs the dependency audit of EPIC-SEC-01)</td>
+<td><code>DependencyAuditGate.run</code> (platform gate; no library added by this epic)</td>
+<td>US-TEN07-015</td>
+<td>-</td>
+<td><code>ST-TEN07-015-IN-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Journey (US-TEN07-014):</strong> make a verified, a refused and a spoof-blocked check for tenant 1 and one check for tenant 2; read through both routes; delete the employee (EPIC-API-07, EPIC-TEN-02); read again (the ID stays, no face data); compare the rows between the routes; confirm tenant 2 sees none of tenant 1. <strong>Security pack (US-TEN07-015):</strong> cross-tenant list, detail and export; platform-user attempts; hostile strings; attempts to change or remove an entry through the application and behind it (a direct UPDATE as the application role fails; a change as an owner is found by <code>verify_day</code>); dependency audit in <code>make check</code>.</p>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>All six contracts of the stories are owned by this epic. The tables of fields and errors are in <code>stories.json</code> and in the story pages; they are not repeated here.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route or call</th>
+<th>Owner story</th>
+<th>Slice</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-TEN07-01</td>
+<td><code>GET /admin/v1/logs</code> (list, filter, page)</td>
+<td>US-TEN07-002</td>
+<td>B</td>
+<td>Console; Annex D.4</td>
+</tr>
+<tr>
+<td>C-TEN07-02</td>
+<td><code>GET /admin/v1/logs/{check_id}</code></td>
+<td>US-TEN07-003</td>
+<td>B</td>
+<td><span class="blue">Path suggested; Annex D is silent</span></td>
+</tr>
+<tr>
+<td>C-TEN07-03</td>
+<td><code>GET /admin/v1/logs?format=csv</code></td>
+<td>US-TEN07-004</td>
+<td>C</td>
+<td><span class="blue">Path and parameter suggested (open point 6, 19)</span></td>
+</tr>
+<tr>
+<td>C-TEN07-04</td>
+<td><code>GET /v1/telemetry/logs</code></td>
+<td>US-TEN07-005</td>
+<td>D</td>
+<td>Annex D.3. EPIC-API-05 holds C-API05-08 for the same route as reference-only; owned by EPIC-TEN-07 (settled in <code>contract-overlaps.md</code>)</td>
+</tr>
+<tr>
+<td>C-TEN07-05</td>
+<td><code>check_log_service.write(check)</code> (internal)</td>
+<td>US-TEN07-001</td>
+<td>A</td>
+<td>Called by the check pipeline of EPIC-API-02</td>
+</tr>
+<tr>
+<td>C-TEN07-06</td>
+<td><code>log_retention_task</code> (daily job)</td>
+<td>US-TEN07-006</td>
+<td>E</td>
+<td>Scheduler</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Called, not owned:</strong> C-TEN05-07 key verification (owned by EPIC-TEN-05, used by slice D through <code>ApiKeyAuthenticationService</code>; stand-in until it exists: a fake key store in <code>tests/</code>); C-SEC01-01 standard failure body (EPIC-SEC-01); the reply envelope of EPIC-API-05; the group list of EPIC-TEN-04 (through <code>GroupNamePort</code>).</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>Secure coding baseline of EPIC-SEC-01 (internal code letters A01 to A10; this is not a claim of compliance or certification). Controls built ahead of the change request keep the <span class="blue">CR-baseline</span> mark of the epic. Platform classes are named with their epic; this epic builds no platform control.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Tenant comes from the session, every query filtered by tenant; foreign check or tenant id gives nothing</td>
+<td>US-TEN07-002, 003</td>
+<td>CheckLogService.read</td>
+<td><code>ST-TEN07-002-BE-07</code></td>
+<td>AC-SEC-TEN-14-01</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01) for the filter; New: the query in the repository and the cross-tenant test</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Detail by id: unknown and foreign ids give the same NOT_FOUND</td>
+<td>US-TEN07-003</td>
+<td>CheckLogService.read_one</td>
+<td><code>ST-TEN07-003-BE-01</code></td>
+<td>AC-SEC-TEN-14-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Viewer may read and export; no write route exists; any write is refused</td>
+<td>US-TEN07-002</td>
+<td>RolePermissionPolicy.allows</td>
+<td><code>ST-TEN07-002-BE-13</code></td>
+<td>AC-SEC-TEN-14-02</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Platform Super Admin and Support are refused on the tenant log</td>
+<td>US-TEN07-002</td>
+<td>RolePermissionPolicy.allows</td>
+<td><code>ST-TEN07-002-BE-13</code></td>
+<td>AC-SEC-TEN-14-03</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Key-based route: missing, wrong, revoked or device-scope key refused; tenant is the key's tenant</td>
+<td>US-TEN07-005</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td><code>ST-TEN07-005-BE-05</code></td>
+<td>AC-SEC-TEN-14-04</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01; key rules of EPIC-TEN-05)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Nothing older than the retention period is returned, even on a direct call</td>
+<td>US-TEN07-002</td>
+<td>LogFilterPolicy.validate</td>
+<td><code>ST-TEN07-002-BE-02</code></td>
+<td>AC-SEC-TEN-14-05</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No photo, template, password, key secret or token in a row, reply, detail or export; key shows its prefix only</td>
+<td>US-TEN07-001</td>
+<td>CheckLogService.write</td>
+<td><code>ST-TEN07-001-BE-07</code></td>
+<td>AC-SEC-TEN-14-12</td>
+<td>New: the write input has no such field and unknown fields are refused</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Reply shapes carry only the allowed fields</td>
+<td>US-TEN07-002, 003</td>
+<td>LogRowPresenter.present_page</td>
+<td><code>ST-TEN07-002-BE-12</code></td>
+<td>AC-SEC-TEN-14-12</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>CSV reply tells browsers and proxies not to store it</td>
+<td>US-TEN07-004</td>
+<td>LogCsvPresenter.response_headers</td>
+<td><code>ST-TEN07-004-BE-04</code></td>
+<td>AC-SEC-TEN-14-13</td>
+<td>Reuse no-store middleware (EPIC-SEC-01, AC-SEC-PLT-10); New: the header is also set by the presenter</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Invalid filter value, unknown filter or sort name, end before start: refused naming the field</td>
+<td>US-TEN07-002</td>
+<td>LogQuerySchema.to_filter</td>
+<td><code>ST-TEN07-002-BE-10</code></td>
+<td>AC-SEC-TEN-14-06</td>
+<td>Reuse request-schema rules (EPIC-SEC-01, AC-SEC-PLT-12, 16); New: the filter list of this log</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile strings are plain text: parameterised query only</td>
+<td>US-TEN07-001</td>
+<td>DatabaseCheckLogRepository.page</td>
+<td><code>ST-TEN07-001-BE-05</code></td>
+<td>AC-SEC-TEN-14-07</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Markup or script in an employee ID or reason text is shown as text (table)</td>
+<td>US-TEN07-007</td>
+<td>LogTable.render</td>
+<td><code>ST-TEN07-007-FE-10</code></td>
+<td>AC-SEC-TEN-14-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Same for the detail panel</td>
+<td>US-TEN07-010</td>
+<td>CheckDetailDrawer.render</td>
+<td><code>ST-TEN07-010-FE-02</code></td>
+<td>AC-SEC-TEN-14-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td><span class="blue">Cells that start with = + - @ are neutralised in the CSV</span></td>
+<td>US-TEN07-004</td>
+<td>LogCsvPresenter.neutralise</td>
+<td><code>ST-TEN07-004-BE-04</code></td>
+<td>AC-SEC-TEN-14-09</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Page size above 200 refused; rate per minute limited (429 with the wait time)</td>
+<td>US-TEN07-002, 005</td>
+<td>LogQuerySchema.to_filter</td>
+<td><code>ST-TEN07-002-BE-10</code></td>
+<td>AC-SEC-TEN-14-10</td>
+<td>Reuse RateLimitService (EPIC-SEC-01, AC-SEC-PLT-21); New: the page limit</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Key-based route is rate limited per key</td>
+<td>US-TEN07-005</td>
+<td>RateLimitService.check</td>
+<td><code>ST-TEN07-005-BE-05</code></td>
+<td>AC-SEC-TEN-14-10</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">Export limited by period and rows; very large exports go to the queue port, never run inline</span></td>
+<td>US-TEN07-004</td>
+<td>LogExportService.export_csv</td>
+<td><code>ST-TEN07-004-BE-01</code></td>
+<td>AC-SEC-TEN-14-11</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Any failure of the log routes gives the standard failure body: no stack, query or path</td>
+<td>US-TEN07-002</td>
+<td>ExceptionHandler.handle</td>
+<td><code>ST-TEN07-002-BE-13</code></td>
+<td>AC-SEC-TEN-14-16</td>
+<td>Reuse ExceptionHandler (EPIC-SEC-01, C-SEC01-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td><span class="blue">Dependency audit stops the build on critical or high findings; no new library</span></td>
+<td>US-TEN07-015</td>
+<td>DependencyAuditGate.run</td>
+<td><code>ST-TEN07-015-IN-02</code></td>
+<td>AC-SEC-TEN-14-17</td>
+<td>Reuse DependencyAuditGate (EPIC-SEC-01, US-SEC01-023)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Sign-in, second factor, session and passwords are platform controls (EPIC-LGN-01, EPIC-SEC-01); this epic has no sign-in and no credential of its own, and no AC-SEC criterion of its stories names A07</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Existing entry cannot be changed or removed through the application; a change behind it is detected</td>
+<td>US-TEN07-001</td>
+<td>CheckLogSealService.verify_day</td>
+<td><code>ST-TEN07-001-BE-08</code></td>
+<td>AC-SEC-TEN-14-14</td>
+<td>New: row MAC and daily seal; uses the platform chain rule</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Application role has INSERT and SELECT only; no update or delete method exists</td>
+<td>US-TEN07-001</td>
+<td>CheckLogRepository.add</td>
+<td><code>ST-TEN07-001-BE-04</code></td>
+<td>AC-SEC-TEN-14-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Only the retention job removes entries</td>
+<td>US-TEN07-006</td>
+<td>LogPartitionService.drop_expired</td>
+<td><code>ST-TEN07-006-BE-04</code></td>
+<td>AC-SEC-TEN-14-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td><span class="blue">Export and refused requests are audited: who, what, when, result</span></td>
+<td>US-TEN07-004</td>
+<td>AuditService.record</td>
+<td><code>ST-TEN07-004-BE-01</code></td>
+<td>AC-SEC-TEN-14-15</td>
+<td>Reuse AuditService (EPIC-SEC-01, AC-SEC-PLT-47)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>This epic makes no call to another address on a user's behalf: it reads its own table and returns the reply</td>
+</tr>
+</tbody>
+</table>
+<p>Notes for the table. A refused request on the log is written by the platform guards (AC-SEC-PLT-47); the export entry is written by <code>LogExportService.export_csv</code>. Blue text in a row is a suggestion that the criterion itself carries. The platform LLD (EPIC-SEC-01) names the exact classes; if a name differs there, this table is corrected, not the design.</p>
+<p><strong>Control steps inside the methods</strong> are in the steps tables of slices A to E (steps 2 of <code>write</code>, 1 and 4 of <code>to_filter</code>, 2 of <code>export_csv</code>, 4 of <code>drop_expired</code>).</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Owner</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check pipeline calls <code>CheckLogService.write</code></td>
+<td>EPIC-API-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slice A</td>
+<td><code>libs.audit</code> public door</td>
+<td>A pytest fake pipeline calls <code>write</code> in the tests of slice A and G</td>
+</tr>
+<tr>
+<td>Console session, role guards, tenant scope</td>
+<td>EPIC-LGN-01, EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slices B, C</td>
+<td>Guards of <code>admin_api</code></td>
+<td>Test guard that fixes a tenant and role</td>
+</tr>
+<tr>
+<td>Key verification and admin scope</td>
+<td>EPIC-TEN-05 (C-TEN05-07), EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slice D</td>
+<td><code>ApiKeyAuthenticationService</code></td>
+<td>Fake key store in tests</td>
+</tr>
+<tr>
+<td>Audit writer <code>AuditService</code></td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slices A, C, E</td>
+<td><code>libs.audit</code></td>
+<td><code>InMemoryAuditService</code> in <code>audit_fakes.py</code></td>
+</tr>
+<tr>
+<td>Group names (and group list for the filter)</td>
+<td>EPIC-TEN-04</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slices B, D, F</td>
+<td>Port <code>GroupNamePort</code>; front end calls the groups route of EPIC-TEN-04</td>
+<td><code>IdAsNameGroupNames</code> returns the id as the name; the filter shows "All groups" only</td>
+</tr>
+<tr>
+<td>Shared <code>FilterBar</code></td>
+<td>EPIC-TEN-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slice F</td>
+<td><code>components/console/FilterBar</code></td>
+<td>A local row of inputs in <code>LogFilterBar</code>, swapped when the shared one lands</td>
+</tr>
+<tr>
+<td>Shared <code>StepTimeBar</code></td>
+<td>EPIC-TEN-10</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slice F</td>
+<td><code>components/console/StepTimeBar</code></td>
+<td>A local bar in <code>CheckDetailDrawer</code>, swapped later</td>
+</tr>
+<tr>
+<td>Standard error body, envelope</td>
+<td>EPIC-SEC-01, EPIC-API-05</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>B, D</td>
+<td>Exception handler, envelope presenter</td>
+<td>Plain JSON body in tests</td>
+</tr>
+<tr>
+<td>Employee deletion keeps the ID by value</td>
+<td>EPIC-API-07, EPIC-TEN-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slice A, G</td>
+<td>No link; <code>matched_user_id</code> is text</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>Viewer role definition</td>
+<td>EPIC-TEN-09</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Slice F</td>
+<td>Role code 20002 in the session</td>
+<td>Role read from the test session</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-tbd-future-of-the-stories-port-and-stand-in">8.2 TBD-Future of the stories: port and stand-in</h3>
+<table>
+<thead>
+<tr>
+<th>TBD-Future (from the stories)</th>
+<th>Story</th>
+<th>Port (named interface)</th>
+<th>Stand-in</th>
+<th>Resolution trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-Future: tamper rule for verification_logs and erasure on request (Appendix B points 4 and 9)</td>
+<td>001</td>
+<td><code>CheckLogSealService</code> (row MAC and daily seal) and a flag column reserved for erasure</td>
+<td>Row MAC and daily seal as designed; no erasure</td>
+<td>ABC counsel (4), architect (9)</td>
+</tr>
+<tr>
+<td>TBD-Future: platform and Viewer rules (Appendix B point 5); outcome list (point 3)</td>
+<td>002</td>
+<td><code>RolePermissionPolicy.allows</code>; <code>LogOutcomePolicy</code></td>
+<td>Platform roles refused; Viewer reads; list of three plus <code>not_matched</code> on the row only</td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>TBD-Future: detail path (Appendix B point 1)</td>
+<td>003</td>
+<td>Router path constant <code>LOG_DETAIL_PATH</code></td>
+<td><code>/admin/v1/logs/{check_id}</code></td>
+<td>Architect</td>
+</tr>
+<tr>
+<td>TBD-Future: CSV size limit and format parameter (Appendix B point 6)</td>
+<td>004</td>
+<td><code>LargeExportPort.submit</code>, <code>AuditSettings.export_max_days</code>, <code>export_max_rows</code></td>
+<td><code>RefuseLargeExport</code>; 31 days and 100,000 rows</td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>TBD-Future: which scope may call it (Appendix B point 1)</td>
+<td>005</td>
+<td><code>RolePermissionPolicy.allows</code> (scope)</td>
+<td>Administrator scope only</td>
+<td>Architect</td>
+</tr>
+<tr>
+<td>TBD-Future: on-premise retention (Q-003, Appendix B point 2); retention of administrator audit (point 7)</td>
+<td>006</td>
+<td><code>LogRetentionPolicy.months</code> reading <code>AuditSettings.retention_months</code></td>
+<td>3 months; 12 months for the administrator audit stays suggested and is not built here</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>TBD-Future: time-zone label and outcome list (Appendix B points 3 and 8)</td>
+<td>007</td>
+<td><code>lib/time.ts</code> <code>formatIst</code>, <code>OUTCOME_OPTIONS</code></td>
+<td>Label "IST" (blue) in the column head; three options</td>
+<td>Design, product owner</td>
+</tr>
+<tr>
+<td>TBD-Future: outcome list (Appendix B point 3)</td>
+<td>008</td>
+<td><code>OUTCOME_OPTIONS</code></td>
+<td>Three options</td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>TBD-Future: export size limit (Appendix B point 6)</td>
+<td>011</td>
+<td>Message for EXPORT_TOO_LARGE</td>
+<td>Generic "narrow the filters"</td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>TBD-Future: on-premise retention (Q-003, Appendix B point 2)</td>
+<td>012</td>
+<td><code>meta.retention_months</code></td>
+<td>3 months text</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>TBD-Future: Viewer rule in the HLD role table (Appendix B point 5)</td>
+<td>013</td>
+<td>Role code in the session store</td>
+<td>20002 shows the banner</td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>EPIC-TEN-06 policy change records are not shown on this screen (INTERNAL-TBD-Future, Appendix B point 7)</td>
+<td>epic</td>
+<td><code>AuditService</code> read side (not built)</td>
+<td>Not shown; no tab</td>
+<td>Product owner</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-02</td>
+<td><code>CheckLogService.write</code> inside the check transaction</td>
+<td>Slice A (C-TEN07-05)</td>
+</tr>
+<tr>
+<td>EPIC-API-05</td>
+<td>The route <code>GET /v1/telemetry/logs</code> (C-API05-08 references C-TEN07-04)</td>
+<td>Slice D</td>
+</tr>
+<tr>
+<td>EPIC-API-06</td>
+<td>Operations calls on the same telemetry group; no change to this route</td>
+<td>Slice D</td>
+</tr>
+<tr>
+<td>EPIC-TEN-10</td>
+<td>Rows of <code>verification_logs</code> to build <code>check_rollups</code> (read through <code>libs.audit</code> or the table, decided by EPIC-TEN-10)</td>
+<td>Slice A</td>
+</tr>
+<tr>
+<td>EPIC-TEN-08</td>
+<td>Nothing in code; navigation only</td>
+<td>none</td>
+</tr>
+<tr>
+<td>EPIC-API-07</td>
+<td>Rows keep the employee ID by value</td>
+<td>Slice A (T-D6)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Console path and key-based call not aligned (point 1)</td>
+<td>Two sign-ins for one data set</td>
+<td>Both call <code>CheckLogService.read</code>; the path decision changes the router only</td>
+</tr>
+<tr>
+<td>A row MAC on every insert adds time to the check</td>
+<td>Slower check</td>
+<td>One HMAC of a short string; measure in the load test (15 to 25 checks per second)</td>
+</tr>
+<tr>
+<td>Export holds the table busy</td>
+<td>Slower checks</td>
+<td>Keyset batches, size limit, queue port</td>
+</tr>
+<tr>
+<td>Partition missing on the 1st of a month</td>
+<td>Write fails</td>
+<td><code>ensure_ahead</code> creates two months ahead; alert on failure</td>
+</tr>
+<tr>
+<td>Old partitions kept up to one extra month</td>
+<td>A reader could see an expired row</td>
+<td>The read side clamps to <code>oldest_available</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order-by-dependency">9. Build order (by dependency)</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Why first</th>
+<th>Stories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>AuditSettings</code>, migration <code>0005_verification_logs</code>, <code>CheckLogModel</code>, <code>CheckFacts</code>, repository (contract, database), <code>CheckLogSealService</code>, <code>CheckLogService.write</code></td>
+<td>Everything reads what this writes; the check pipeline needs it</td>
+<td>001</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Policies (<code>LogFilterPolicy</code>, <code>LogOutcomePolicy</code>, <code>LogRetentionPolicy</code>), <code>LogCursorService</code>, read shapes, <code>GroupNamePort</code> with its stand-in</td>
+<td>One rule set for both routes</td>
+<td>002</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>CheckLogService.read</code>, <code>read_one</code>, schemas, presenter, console router</td>
+<td>First thing the page needs</td>
+<td>002, 003</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Partition service, <code>LogRetentionTask</code>, <code>LogIntegrityTask</code></td>
+<td>Needed before the first month ends</td>
+<td>006 (and 001 for the integrity task)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Key-based router</td>
+<td>Same service, new door</td>
+<td>005</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Export service, CSV presenter, router branch</td>
+<td>Needs the filter and read path</td>
+<td>004</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Front end: route, types, service, hooks, <code>LogTable</code>, <code>AuditLogsPage</code></td>
+<td>Needs step 3</td>
+<td>007</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>LogFilterBar</code>, <code>LogsEmptyState</code>, <code>RetentionNote</code>, <code>ViewerBanner</code></td>
+<td>Page parts</td>
+<td>008, 009, 012, 013</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>CheckDetailDrawer</code></td>
+<td>Needs C-TEN07-02</td>
+<td>010</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Export button</td>
+<td>Needs step 6</td>
+<td>011</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Journey and security packs</td>
+<td>Last</td>
+<td>014, 015</td>
+</tr>
+</tbody>
+</table>
+<p>Sprint allocation comes at sprint planning. The estimation workbook allows 48.0 h for this screen; the stories note that the total looks small (17 security criteria, two routes, export, retention, tamper rule). <span class="blue">Suggested: review it after open points 1, 6 and 9 are decided.</span></p>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counts are taken from the test plans in <code>EPIC-TEN-07-audit-log-stories.html</code> (108 cases). Tools: pytest (back end), Vitest and Playwright (front end). Result folders follow the stories: <code>docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/&lt;type&gt;/</code>.</p>
+<h3 id="101-by-test-type">10.1 By test type</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Letter</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Counted from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit</td>
+<td>J</td>
+<td>pytest (back end), Vitest (front end)</td>
+<td>29</td>
+<td>Stories' test plans</td>
+</tr>
+<tr>
+<td>API</td>
+<td>P</td>
+<td>pytest with the test client</td>
+<td>17</td>
+<td>Stories' test plans</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>E</td>
+<td>Playwright</td>
+<td>18</td>
+<td>Stories' test plans</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>C</td>
+<td>pytest against the OpenAPI export (<code>docs/openapi/</code>)</td>
+<td>14</td>
+<td>Stories' test plans (one per story except 015)</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>S</td>
+<td>pytest in <code>tests/security</code>, one case per criterion at least</td>
+<td>30</td>
+<td>Stories' test plans; they cover the 17 criteria of 7a (the table adds no case that the stories do not have)</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>UX</td>
+<td>Playwright with screen comparison (<code>tests/ux</code>, <code>tests/visual</code>)</td>
+<td>5</td>
+<td><span class="blue">Suggested from the HF states, not in the stories: UX-TEN14-main, UX-TEN14-no-results, UX-TEN14-detail-panel, UX-TEN14-viewer, UX-TEN14-export-toast</span></td>
+</tr>
+<tr>
+<td>Workflow journey</td>
+<td>WF</td>
+<td>Playwright</td>
+<td>1</td>
+<td>WF-14 and workflow W10 (filter, read, export, go to usage)</td>
+</tr>
+<tr>
+<td>Integration journey</td>
+<td>IT</td>
+<td>pytest and Playwright</td>
+<td>1</td>
+<td>US-TEN07-014 (check to log to both routes; 3 P and 3 E cases are in the 108)</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed here by name once their skills exist. A load case for the write path (row MAC cost at 15 to 25 checks per second) is <span class="blue">suggested in <code>tests/load</code></span>.</p>
+<h3 id="102-by-story-from-the-stories-test-plans">10.2 By story (from the stories' test plans)</h3>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN07-001</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>11</td>
+</tr>
+<tr>
+<td>US-TEN07-002</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>8</td>
+<td>17</td>
+</tr>
+<tr>
+<td>US-TEN07-003</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN07-004</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN07-005</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-TEN07-006</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN07-007</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-TEN07-008</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN07-009</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-TEN07-010</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN07-011</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-TEN07-012</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN07-013</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-TEN07-014</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-TEN07-015</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>The per-story figures add to 108. Coverage rules: every story has at least one C case except US-TEN07-015 (S only); every back-end story has J, P and S cases; every front-end story has E cases and J cases.</p>
+<h2 id="11-open-points-with-a-suggested-answer">11. Open points with a suggested answer</h2>
+<p>Points 1 to 11 are Appendix B of the epic. Points 12 to 20 are design questions found while writing this LLD. Nothing here is decided by this document.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Console path against key-based path (Appendix B 1)</td>
+<td><span class="blue">Console uses <code>/admin/v1/logs</code>; <code>/v1/telemetry/logs</code> is for integrators with an administrator-scope key. Both call one service.</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>On-premise retention (Appendix B 2; Q-003)</td>
+<td><span class="blue">3 months start value in <code>AuditSettings</code>, changeable by ABC's administrator.</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Outcome list (Appendix B 3)</td>
+<td><span class="blue">Add Not matched to the filter; the row already shows it.</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rows after deletion and erasure on request (Appendix B 4)</td>
+<td><span class="blue">Confirm T-D6; reserve a nullable erasure flag column now so no migration is needed later.</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Viewer and platform roles (Appendix B 5)</td>
+<td><span class="blue">Add Viewer to the HLD roles; platform roles refused on the tenant log.</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>CSV export and its limits (Appendix B 6)</td>
+<td><span class="blue">Add <code>format=csv</code> to FR-023.2; 31 days and 100,000 rows to start.</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Administrator action log on TEN-14 (Appendix B 7)</td>
+<td><span class="blue">Not on this screen in Phase 1; state that Deepmindz reads it; keep 12 months.</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Wording and time zone (Appendix B 8)</td>
+<td><span class="blue">"Total 186 ms"; label times IST.</span></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Tamper rule for check logs (Appendix B 9)</td>
+<td><span class="blue">Same append-only rule; see 14 for the design.</span></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Baseline as change request (Appendix B 10)</td>
+<td><span class="blue">Keep and list as CR-baseline.</span></td>
+</tr>
+<tr>
+<td>11</td>
+<td>TLS wording (Appendix B 11)</td>
+<td><span class="blue">Align to TLS 1.2 or higher.</span></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Front-end feature folder: epic says <code>features/audit-logs</code>; structure v0.2 has no such folder and gives M007 to <code>features/monitoring</code></td>
+<td><span class="blue">Use <code>monitoring</code> (rules F6, F17). If the team prefers a separate feature, add it to the module map first.</span></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Annex C has no columns for strictness used, pass mark, photo count; <code>check_id</code> has no column</td>
+<td><span class="blue">Add <code>strictness_used</code>, <code>liveness_pass_mark</code>, <code>photos_count</code>; use <code>request_id</code> as <code>check_id</code>. Update Annex C.</span></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Tamper design: a hash chain per row would make every check wait for the previous one</td>
+<td><span class="blue">Row MAC at write plus a daily seal chained by the platform audit helper; a daily job verifies. Confirm with the architect.</span></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Export limits and queued export</td>
+<td><span class="blue">31 days and 100,000 rows; queued export as a later item behind <code>LargeExportPort</code>.</span></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Group names: <code>audit</code> cannot import <code>sites</code> (layers)</td>
+<td><span class="blue"><code>GroupNamePort</code> filled by the app; alternative is to store the group name with each row (then a renamed group would show the old name).</span></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Migration numbering: Annex C puts the log tables in revision 0005 together with usage tables</td>
+<td><span class="blue">One revision file per table group (<code>0005_verification_logs</code>), same revision number prefix; confirm with the owner of the usage tables.</span></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Cursor format</td>
+<td><span class="blue">Signed opaque cursor of created time and id; replace by the platform paging helper if one is built.</span></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Export on the same path with <code>format=csv</code> against its own path</td>
+<td><span class="blue">Keep the same path as the contract says; the router branches on the validated <code>format</code> value.</span></td>
+</tr>
+<tr>
+<td>20</td>
+<td>Retention role: who owns the partitions</td>
+<td><span class="blue">A separate database role for the retention job (drop rights); the application role cannot drop. Confirm with operations.</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft: 12 sections, 7 slices, OWASP control table, open points</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,168 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Design decisions across the epic LLDs (DR v0.1)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Design decisions across the epic LLDs (DR v0.1)</h1><p>FaceDetectAPI (FDAPI) - Phase 1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#a-cross-epic-ownership'>A. Cross-epic ownership</a></li><li><a href='#b-data-and-migrations'>B. Data and migrations</a></li><li><a href='#c-security-and-platform'>C. Security and platform</a></li><li><a href='#d-structure-and-tooling'>D. Structure and tooling</a></li><li><a href='#documents-to-amend-owner-approves-before-anything-goes-to-abc'>Documents to amend (owner approves before anything goes to ABC)</a></li></ul></nav><div class='wrap'><h1 id="design-decisions-across-the-epic-llds-register-dr-v01-5-december-2026">Design decisions across the epic LLDs (register DR, v0.1, 5 December 2026)</h1>
+<p>Status: <strong>decided by Deepmindz for the build</strong> (technical, internal). They bind the sub-tasks (S19) and the next version of each LLD (v0.2 folds them in when the LLDs are accepted). Where a decision changes a document the customer holds (HLD, Annex C, Annex D), the change is listed in "Documents to amend" and is not sent to ABC without the owner.</p>
+<p>Not settled here, because they need ABC or a commercial decision: template size (128 or 512), minimum TLS version, the billable-check unit (Q-001, Q-014), the FR-026 report phase, the webhook (Q-009), terminal details (Q-002), retention periods (Q-003, Q-016), the key format and default key limit, the group model on the customer side, and the effort excess of gap G-1 (a commercial matter for the owner). Until answered, the epic's suggested answer (blue) applies.</p>
+<h2 id="a-cross-epic-ownership">A. Cross-epic ownership</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Epics affected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DR-01</td>
+<td><strong>One owner per route and per class.</strong> Routes: employee delete, series, usage, health, logs, key creation as in <code>docs/Epics/_work/contract-overlaps.md</code>. A second epic calls the owner's class through a port or the owner's contract; it never builds a copy.</td>
+<td>all</td>
+</tr>
+<tr>
+<td>DR-02</td>
+<td><strong><code>GET /admin/v1/usage</code> is one route with two scopes by role</strong> (platform roles: all tenants, EPIC-PLT-03; tenant roles: own tenant, EPIC-TEN-08). One router function dispatches on the session role; the tenant guard always refuses a platform session on the tenant scope and the reverse.</td>
+<td>PLT-03, TEN-08, TEN-01</td>
+</tr>
+<tr>
+<td>DR-03</td>
+<td><strong>Series routes are owned by EPIC-TEN-01</strong> (<code>/admin/v1/kpis/series</code> and its CSV). EPIC-TEN-10 uses them; its contracts C-TEN10-03, C-TEN10-04 and the <code>/v1/telemetry/series</code> copy C-TEN10-07 become reference-only.</td>
+<td>TEN-01, TEN-10</td>
+</tr>
+<tr>
+<td>DR-04</td>
+<td><strong>One link table <code>auth_links</code></strong> (invitation, password reset, second-factor re-register; column <code>purpose</code>) and one <code>MailSenderPort</code>, both owned by EPIC-LGN-01. EPIC-TEN-09 and PLT-04 use them; the <code>invitations</code> table of TEN-09 is dropped. The public redeem route is added to the public route list of EPIC-SEC-01 (now six routes).</td>
+<td>LGN-01, TEN-09, PLT-04, SEC-01</td>
+</tr>
+<tr>
+<td>DR-05</td>
+<td><strong>Key classes.</strong> EPIC-TEN-05 owns <code>KeyService</code>, <code>KeyVerificationService</code>, <code>KeyCacheService</code>; EPIC-SEC-01 supplies only the secure token helper (<code>SecureTokenService</code>). <strong>User classes.</strong> EPIC-SEC-01 owns the rules (<code>AccountLockPolicy</code>, password policy, session rules); EPIC-LGN-01 owns the flows and repositories (<code>SignInService</code>, <code>MfaService</code>, <code>UserService</code>); PLT-04 and TEN-09 add small services beside, not into, <code>UserService</code>.</td>
+<td>SEC-01, TEN-05, LGN-01, PLT-04, TEN-09</td>
+</tr>
+<tr>
+<td>DR-06</td>
+<td><strong>Shared console pieces.</strong> EPIC-LGN-01 builds first the console base: ported HF stylesheets (<code>hf-tokens.css</code>, <code>hf-ui.css</code>), <code>ApiClient</code>, <code>proxy.ts</code>, ui kit, address map. EPIC-PLT-03 builds <code>PlatformShell</code>; EPIC-TEN-01 builds <code>TenantShell</code>, <code>EmptyState</code>, <code>FilterBar</code>, and the one read-only notice named <strong><code>ViewerNote</code></strong> (the name <code>ReadOnlyNotice</code> is retired). EPIC-SEC-01 supplies <code>SafeText</code>, <code>SafeLink</code>, <code>ConfirmWithReason</code>, <code>SecretShownOnce</code>.</td>
+<td>LGN-01, PLT-03, TEN-01, TEN-02, TEN-05, TEN-06, TEN-08..10</td>
+</tr>
+<tr>
+<td>DR-07</td>
+<td><strong>Reset requests.</strong> EPIC-LGN-01 owns the reset-request table, the approve call (<code>approve</code>, and <code>approve_direct</code> for a tenant administrator re-registering a user) and the open-request read. EPIC-PLT-04 adds a read contract and an approve control for platform users and tenant administrators; EPIC-TEN-09 adds them for tenant users (Re-register action carries the request id). Self-approval is refused by the server.</td>
+<td>LGN-01, PLT-04, TEN-09</td>
+</tr>
+<tr>
+<td>DR-08</td>
+<td><strong>Group model.</strong> The flat model of the FRD stands: the <code>sites</code> table is the one entry table and the group id a terminal sends is the <code>site_id</code> as text. The Annex C <code>groups</code> table is not built in Phase 1. One group per employee in Phase 1.</td>
+<td>TEN-02, TEN-04, API-02</td>
+</tr>
+<tr>
+<td>DR-09</td>
+<td><strong>Deletion.</strong> EPIC-TEN-02 builds the console delete route first; EPIC-API-07 builds the deletion service (<code>libs/privacy</code>) behind <code>PrivacyDeletionPort</code>, adapter in <code>libs/pipeline</code>. API-07 ships a stand-in function with a fixed name until then.</td>
+<td>TEN-02, API-07</td>
+</tr>
+<tr>
+<td>DR-10</td>
+<td><strong>Common services.</strong> Request-id header safety: <code>SafeHeaderService</code> (API-05) is the one owner; <code>TracingService</code> (API-06) calls it. <code>SecretCipherService</code> (SEC-01), <code>MetricsService</code>, <code>RequestIdMiddleware</code>, <code>InvalidImageException</code>, <code>PayloadTooLargeException</code> belong to SEC-01; other epics list them as <code>Reuse (EPIC-SEC-01)</code>. The error body is <code>ErrorBodyService</code> and <code>ErrorPresenter</code> (SEC-01); the API-05 <code>ErrorHandlerUtil</code> is a thin adapter that calls them.</td>
+<td>SEC-01, API-05, API-06, API-07, API-08, API-09</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b-data-and-migrations">B. Data and migrations</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DR-11</td>
+<td><strong>Migration register</strong> (one number per file, in dependency order; a LLD that names another number is corrected): 0000 tenants_base (SEC-01) · 0001 accounts_tables, with sessions and second factors (SEC-01) · 0002 idempotency_records (SEC-01; <code>api_keys</code> is not here) · 0003 audit_log (SEC-01) · 0004 row_level_security (SEC-01) · 0005 auth_links_and_reset_requests (LGN-01) · 0006 tenant_lifecycle (PLT-01) · 0007 tenant_limits_and_features (PLT-02) · 0008 sites (TEN-04) · 0009 api_keys (TEN-05) · 0010 site_policies (TEN-06) · 0011 biometrics: employees and face templates (API-01) · 0012 enrolment_jobs_and_rows (TEN-03) · 0013 verification_logs (TEN-07) · 0014 employee_edit_columns (TEN-02) · 0015 usage_rollups (PLT-03) · 0016 check_rollups (TEN-01) · 0017 check_rollup_speed_columns (TEN-10) · 0018 evaluation_runs (TEN-10) · 0019 privacy_deletion_records (API-07) · 0020 webhooks (API-05, optional) · 0021 report_jobs_and_schedules (API-06). Annex C's single "workspace" migration is split as above.</td>
+</tr>
+<tr>
+<td>DR-12</td>
+<td><strong>Columns missing in Annex C, now added:</strong> <code>site_policies</code>: <code>centre_zone_pct</code>, <code>dominance_ratio</code>, <code>min_face_px</code> (TEN-06 owns, API-04 reads); <code>verification_logs</code>: <code>gate_figures</code> (JSON), <code>strictness_used</code>, <code>liveness_pass_mark</code>, <code>photos_count</code>, <code>is_test</code> (TEN-07 owns); <code>employees.version</code> (TEN-02); <code>admin_users.status</code>; <code>check_rollups</code> latency histogram per hour (TEN-01) and stage columns (TEN-10); <code>evaluation_runs.kind</code> and <code>result_digest</code> (TEN-10); <code>usage_rollup_state</code> and <code>check_rollup_state</code> watermark rows.</td>
+</tr>
+<tr>
+<td>DR-13</td>
+<td><strong>Double counting.</strong> The check transaction writes the daily and monthly usage rows (counter); the roll-up job recomputes the month from the daily sum under a row lock, never adds (PLT-03). Percentiles come from a latency histogram per hour in <code>check_rollups</code>, not from sums.</td>
+</tr>
+<tr>
+<td>DR-14</td>
+<td><strong>Photo staging for bulk enrolment</strong> is an encrypted Redis slot with a time limit behind <code>PhotoStagingPort</code>; images never touch disk (FR-028). The bulk route takes multipart; the job table and report storage are owned by TEN-03; job states are <code>queued</code>, <code>running</code>, <code>done</code>, <code>failed</code> (the API says <code>done</code>; the word <code>finished</code> is retired).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c-security-and-platform">C. Security and platform</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DR-15</td>
+<td><strong>Sessions</strong> are opaque and server-side (no signed token; <code>JWT_SECRET</code> removed from <code>.env.example</code>). Rate limit when Redis is down: the device API falls back to an in-process counter; sign-in fails closed. A locked account gets the same message as a wrong password. Second factor is required for all four console roles (a setting, on by default). The only Platform Super Administrator is unlocked by a host-run <code>UnlockAccountCommand</code>.</td>
+</tr>
+<tr>
+<td>DR-16</td>
+<td><strong>Reason codes</strong> added to Annex D.5: <code>INVALID_REQUEST</code>, <code>PAYLOAD_TOO_LARGE</code> (413), <code>CONFLICT</code>, <code>INTERNAL_ERROR</code>, <code>GROUP_INACTIVE</code>, and the photo codes the HF page shows (<code>FACE_TOO_SMALL</code>, <code>SPOOF_SUSPECTED</code>) mapped to the Annex D codes in <code>RejectionCode</code>. One <code>PhotoRejectedException</code> carries a <code>RejectionCode</code> (no file per code).</td>
+</tr>
+<tr>
+<td>DR-17</td>
+<td><strong>Pipeline.</strong> The quality-gate port lives in <code>libs/pipeline/ports</code>; <code>libs/recognition</code> reads templates through a read-only <code>TemplateIndexRow</code>; the bulk job table belongs to TEN-03. Stand-ins are bound only when <code>PIPELINE_STAND_INS=true</code>, refused by the production profile. Standalone live-person check: HTTP 200 with <code>is_live: false</code>; inside enrol, verify and identify the refusal is 422. The challenge is optional for a burst, behind a setting that is off by default.</td>
+</tr>
+<tr>
+<td>DR-18</td>
+<td><strong>Alerts and limits (suggested values, in settings):</strong> refusal alert at 20 refusals from one key in 5 minutes; export limit 31 days and 100,000 rows; audit tamper rule: a row MAC plus a daily sealed digest (no hash chain).</td>
+</tr>
+<tr>
+<td>DR-19</td>
+<td><strong>API-only epics use pytest journeys with httpx</strong> (<code>backend/tests/e2e</code>) in place of Playwright; the test letter <code>E</code> is kept.</td>
+</tr>
+<tr>
+<td>DR-20</td>
+<td><strong>Platform roles on tenant data.</strong> Platform Super Administrator and Platform Support are refused on tenant routes (tenant data is for tenant roles). Viewer reads lists read-only; no Viewer export.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="d-structure-and-tooling">D. Structure and tooling</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DR-21</td>
+<td>New top-level folders added to the Project Structure (v0.3): <code>infra/terraform/</code>, <code>deploy/onprem/</code>, <code>deploy/monitoring/</code>, <code>deploy/environments/</code>, <code>docs/modules/SEC/</code>. New library <code>libs/deployment</code> (layer 1) with one line in <code>structure.config.json</code>. New dependency <code>cryptography</code> (Ed25519 signing of the on-premise bundle).</td>
+</tr>
+<tr>
+<td>DR-22</td>
+<td>Front-end feature folder for dashboards is <code>features/monitoring</code> (not <code>dashboards</code>); component names follow EPIC-TEN-01 (<code>ExportCsvButton</code>, <code>GraphTableSwitch</code>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="documents-to-amend-owner-approves-before-anything-goes-to-abc">Documents to amend (owner approves before anything goes to ABC)</h2>
+<p>Project Structure v0.3 (DR-21) · HLD Annex C (DR-08, 11, 12) · HLD Annex D.5 reason codes (DR-16) and the public route list (DR-04) · SECURITY-BASELINE (public routes, sessions, DR-15).</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

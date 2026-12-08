@@ -1,0 +1,55 @@
+# The whole solution on one machine: PostgreSQL (pgvector), Redis, the migrations (run once) and the recognition API.
+# Start: docker compose up --build   (set the names listed in .env.example in your shell first).
+# This is a development profile: plain HTTP on 127.0.0.1:8000 and no model files yet, so the calls that need the
+# pipelines answer 503 until the real models arrive (item 4 of the master to-do). Production uses HTTPS and its own settings.
+# Original header: PostgreSQL (pgvector) and Redis for a laptop. Values for local use only; real settings come from the environment.
+# Passwords are read from your shell (see .env.example for the names); none is stored in this file.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: fdapi
+      POSTGRES_USER: fdapi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your shell}
+      FDAPI_APP_PASSWORD: ${FDAPI_APP_PASSWORD:?set FDAPI_APP_PASSWORD in your shell}
+      FDAPI_PLATFORM_PASSWORD: ${FDAPI_PLATFORM_PASSWORD:?set FDAPI_PLATFORM_PASSWORD in your shell}
+      FDAPI_RETENTION_PASSWORD: ${FDAPI_RETENTION_PASSWORD:?set FDAPI_RETENTION_PASSWORD in your shell}
+    ports: ["127.0.0.1:${FDAPI_PG_PORT:-5432}:5432"]
+    volumes:
+      - ./scripts/db/init_roles.sql:/docker-entrypoint-initdb.d/10_init_roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fdapi -d fdapi && psql -U fdapi -d fdapi -tAc \"select count(*) from pg_roles where rolname like 'fdapi_%'\" | grep -q 3"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7
+    ports: ["127.0.0.1:${FDAPI_REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  migrate:
+    build: ./backend
+    command: ["alembic", "-x", "owner_url=postgresql+psycopg://fdapi:${POSTGRES_PASSWORD}@postgres:5432/fdapi", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  api:
+    build: ./backend
+    ports: ["127.0.0.1:${FDAPI_API_PORT:-8000}:8000"]
+    environment:
+      ENVIRONMENT: development
+      DOCS_ENABLED: "true"
+      PIPELINE_STAND_INS: "false"
+      DATABASE_URL: postgresql+asyncpg://fdapi_app:${FDAPI_APP_PASSWORD}@postgres:5432/fdapi
+      REDIS_URL: redis://redis:6379/0
+      REDIS_TLS: "false"
+      DATABASE_SSL_MODE: prefer
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?set AUDIT_HMAC_KEY in your shell (at least 32 characters)}
+      MODEL_DIR: /app/models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy

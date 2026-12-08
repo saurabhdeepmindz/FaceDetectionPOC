@@ -1,0 +1,29 @@
+# Config of the gitleaks stage in the pipeline (ST-SEC01-023-BE-01, AC-SEC-PLT-08).
+# The Python gate backend/scripts/gate_secrets_scan.py applies the same rules offline.
+title = "FDAPI secrets scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "fdapi-assigned-secret"
+description = "A password, secret, key or token assigned a literal value"
+regex = '''(?i)\b\w*(?:password|passwd|secret|api[_-]?key|token|private[_-]?key)\w*["']?\s*[:=]\s*["']?[A-Za-z0-9/+_=.\-]{12,}'''
+keywords = ["password", "passwd", "secret", "api_key", "api-key", "apikey", "token", "private_key", "private-key"]
+
+[[rules]]
+id = "fdapi-base64-image"
+description = "An image embedded as base64 text"
+regex = '''data:image/[a-z+]+;base64,[A-Za-z0-9+/=]{100,}'''
+keywords = ["base64"]
+
+[allowlist]
+description = "Made-up fixture values start with test-only-; build output and lock folders are not scanned"
+regexes = ['''(?i)test-only-''']
+paths = [
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.git/''',
+  '''(^|/)uv\.lock$''',
+  '''(^|/)package-lock\.json$''',
+]

@@ -1,0 +1,18 @@
+/**
+ * @file     src/features/console/components/ComingSoonPage/index.ts
+ * @module   Console
+ * @description
+ *   Door of the ComingSoonPage folder.
+ *   In plain words: exports the page.
+ * @author   Project team
+ * @version  0.1.0
+ * @lld      EPIC-LGN-01
+ * @lld-file docs/modules/LGN/lld/EPIC-LGN-01/LLD-EPIC-LGN-01-admin-sign-in-and-recovery-v0.1.md
+ * @pseudo-source docs/modules/LGN/lld/EPIC-LGN-01/pseudo-code/src/features/console/components/ComingSoonPage/index.ts
+ * @lld-synced v0.1
+ * @status   built
+ * @story    US-LGN01-021
+ * @subtask  ST-LGN01-021-FE-12
+ */
+export { ComingSoonPage } from './ComingSoonPage';
+export type { ComingSoonPageProps } from './ComingSoonPage';

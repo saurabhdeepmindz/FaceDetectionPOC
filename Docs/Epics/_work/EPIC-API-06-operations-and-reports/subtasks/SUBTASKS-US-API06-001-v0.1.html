@@ -1,0 +1,468 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-API06-001 Liveness route</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-API06-001 Liveness route</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-api06-001-be-01-healthrouter-router-extend'>ST-API06-001-BE-01 HealthRouter (router, extend)</a></li><li><a href='#st-api06-001-be-02-publicroutelimitdependency-dependency-new'>ST-API06-001-BE-02 PublicRouteLimitDependency (dependency, new)</a></li><li><a href='#st-api06-001-be-03-adminhealthrouter-router-new'>ST-API06-001-BE-03 AdminHealthRouter (router, new)</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-api06-001-liveness-route-v01">Sub-tasks US-API06-001 Liveness route (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1. Colour rule: black is stated or agreed; <span class="blue">blue is Suggested, to confirm</span>. Paths are relative to <code>source-code/</code>. Tests: J unit (pytest, beside the code), P API test in <code>tests/api</code>, E journey (pytest with httpx in <code>tests/e2e</code>, DR-19), C contract, S security (<code>tests/security</code>).</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>As a Platform operator I want a route that says the process is running, so that the load balancer can tell a dead instance from a live one.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-API06-001 Liveness route</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-06 Operations and reports</td>
+</tr>
+<tr>
+<td>Story type</td>
+<td>BE (back end; no screen)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD EPIC-API-06 v0.1 (slices A), stories v0.1, decision register DR-01 to DR-22 (the register wins where it differs)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>C-API06-01</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>3 (ST-API06-001-BE-01 to ST-API06-001-BE-03)</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>4 (1 functional, 3 security)</td>
+</tr>
+<tr>
+<td>Version and status</td>
+<td>v0.1, draft. Pass 1: pseudo-code is not yet written (pass 2 follows the LLD acceptance).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Each criterion has its tests named; the card that makes it pass is in the last column. Every test is written first. A criterion that no card names on its own is made to pass by the card that closes the story's tests (<strong>ST-API06-001-BE-01</strong>).</p>
+<table>
+<thead>
+<tr>
+<th>Story criterion</th>
+<th>Epic criterion</th>
+<th>What it means</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC-API06-001-01</td>
+<td>AC-API-06-01</td>
+<td>Given the service process is running, when <code>GET /health/live</code> is called, then it answers 200 with a status; it does not test the database or other dependencies.</td>
+<td><code>TC-API06-001-J01</code>, <code>TC-API06-001-P01</code></td>
+<td>ST-API06-001-BE-01</td>
+</tr>
+<tr>
+<td>SC-API06-001-02</td>
+<td>AC-SEC-API-06-01 (security)</td>
+<td>Given a caller with no key or session, when it calls <code>/health/live</code> or <code>/health/ready</code>, then the call is answered (these are on the written public list) and the body holds only a status: no version, host name, dependency address or error text.</td>
+<td><code>TC-API06-001-S01</code></td>
+<td>ST-API06-001-BE-01</td>
+</tr>
+<tr>
+<td>SC-API06-001-03</td>
+<td>AC-SEC-API-06-05 (security)</td>
+<td>Given the production configuration, when the routes are listed, then no debug endpoint or default credential exists, and the health and metrics routes answer only on their paths.</td>
+<td><code>TC-API06-001-S02</code></td>
+<td>ST-API06-001-BE-01</td>
+</tr>
+<tr>
+<td>SC-API06-001-04</td>
+<td>AC-SEC-API-06-06 (security)</td>
+<td><span class="blue">Given many calls to the public health routes from one source, when the limit is passed, then they are limited with 429 so the routes cannot be used to overload the service.</td>
+<td><code>TC-API06-001-S03</code></td>
+<td>ST-API06-001-BE-01, ST-API06-001-BE-02</td>
+</tr>
+</tbody>
+</table>
+<p>Contract tests of the story (letter C):</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Test case</th>
+<th>Written in</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API06-01</td>
+<td><code>TC-API06-001-C01</code></td>
+<td><code>backend/tests/api/test_health_routes.py</code></td>
+<td>ST-API06-001-BE-01</td>
+</tr>
+</tbody>
+</table>
+<p>Test layers: J is a pytest unit test beside the code; P an API test in <code>backend/tests/api</code>; E a pytest journey with httpx in <code>backend/tests/e2e</code> (DR-19); C a contract check through the API client; S a security test in <code>backend/tests/security</code>, saved under <code>.../test-results/security/</code>. Supporting tests without a case id of their own are allowed; they carry the story and the criterion.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD of EPIC-API-06 reserves no foundation sub-tasks (no story number 000). What this story needs is already built, is built by another epic, or has a stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Needed first</th>
+<th>Used by cards</th>
+<th>If it is not built yet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse <code>PublicRoutePolicy.is_public</code> (EPIC-SEC-01)</td>
+<td>ST-API06-001-BE-01</td>
+<td>build it in its own epic first, or use the stand-in below</td>
+</tr>
+<tr>
+<td>Reuse <code>RateLimitService.hit</code> (EPIC-SEC-01)</td>
+<td>ST-API06-001-BE-02</td>
+<td>build it in its own epic first, or use the stand-in below</td>
+</tr>
+<tr>
+<td>ST-API06-002-BE-03 <code>HealthService</code></td>
+<td>ST-API06-001-BE-01</td>
+<td>build that card first (LLD build order)</td>
+</tr>
+</tbody>
+</table>
+<p>Stand-ins from the LLD (section 8.1) for the slices of this story:</p>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guards, route registry, validator, repeat protection, audit, log masking, queue schema, no-store header, outside-call client</td>
+<td>EPIC-SEC-01</td>
+<td>fakes in <code>tests/api/support</code></td>
+</tr>
+<tr>
+<td>Monitoring tool and load balancer; alert owner</td>
+<td>platform operations</td>
+<td>none needed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 writes the failing tests of the whole story. After that every card starts by writing its own tests from that list, then writes its code.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-API06-001-BE-01</td>
+<td><code>TC-API06-001-C01</code>, <code>TC-API06-001-J01</code>, <code>TC-API06-001-P01</code>, <code>TC-API06-001-S01</code>, <code>TC-API06-001-S02</code>, <code>TC-API06-001-S03</code> (the full list of the story)</td>
+<td>router <code>health_router.py</code> (HealthRouter)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-API06-001-BE-02</td>
+<td><code>TC-API06-001-S03</code></td>
+<td>dependency <code>public_route_limit_dependency.py</code> (PublicRouteLimitDependency)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-API06-001-BE-03</td>
+<td>supporting test (no case id)</td>
+<td>router <code>health_router.py</code> (AdminHealthRouter)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-api06-001-be-01-healthrouter-router-extend">ST-API06-001-BE-01 HealthRouter (router, extend)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/routers/health/health_router.py</code> (Extend)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>HealthRouter</code>: <code>live</code>, <code>ready</code>, <code>metrics</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td><strong><code>HealthRouter.live</code></strong><br>1. Control (A01, A05, AC-SEC-API-06-01): the route is on the written public list (<code>PublicRoutePolicy.is_public</code>); no key or session is needed.<br>2. Apply <code>PublicRouteLimitDependency</code> ({blue}per source address, AC-SEC-API-06-06</span>).<br>3. Call <code>HealthService.liveness</code>; return 200 and the body of <code>HealthStatus.as_body</code> (status only: no version, host name, dependency address or error text).<br><strong><code>HealthRouter.ready</code></strong><br>1. Same guard and limit as <code>live</code>.<br>2. Call <code>HealthService.readiness</code>; 200 with the status body when ready, 503 with the same short body when not (never a stack or a dependency name).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse <code>PublicRoutePolicy.is_public</code> (EPIC-SEC-01); ST-API06-001-BE-02 <code>PublicRouteLimitDependency</code>; ST-API06-002-BE-03 <code>HealthService</code>; this card writes the story's tests first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API06-001-C01</code> in <code>backend/tests/api/test_health_routes.py</code>; <code>TC-API06-001-J01</code> in <code>backend/apps/recognition_api/routers/health/test_health_router.py</code>; <code>TC-API06-001-P01</code> in <code>backend/tests/api/test_health_routes.py</code>; <code>TC-API06-001-S01</code> in <code>backend/tests/security/test_ops_security.py</code>; <code>TC-API06-001-S02</code> in <code>backend/tests/security/test_ops_security.py</code>; <code>TC-API06-001-S03</code> in <code>backend/tests/security/test_ops_security.py</code><br>This card closes the story's tests: every other card of the story starts from this list.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 slice A, steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-API-06-01 · The health routes are on the written public list; the body holds only a status; A05 · AC-SEC-API-06-05 · The health routes answer with a status only (no version, host name, address or error text); no debug route or default credential in production</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: not applicable (not a shared guard or client); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests under Test first pass; the security test S01/S02 of AC-SEC-API-06-01, AC-SEC-API-06-05 passes, and <code>@owasp A01 AC-SEC-API-06-01</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api06-001-be-02-publicroutelimitdependency-dependency-new">ST-API06-001-BE-02 PublicRouteLimitDependency (dependency, new)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/dependencies/public_route_limit_dependency.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>PublicRouteLimitDependency</code>: <code>__call__</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td><strong><code>PublicRouteLimitDependency.__call__</code></strong><br>1. <span class="blue">Take the caller address from the trusted proxy header only; call <code>RateLimitService.hit(source, bucket public_health)</code>; over the limit gives 429 <code>RATE_LIMITED</code> (suggested 60 per source per minute).</span> Control (A04, AC-SEC-API-06-06).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse <code>RateLimitService.hit</code> (EPIC-SEC-01); ST-API06-001-BE-01 (the story's tests are written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API06-001-S03</code> in <code>backend/tests/security/test_ops_security.py</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 slice A, steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A04 · AC-SEC-API-06-06 · <span class="blue">Many calls to the public health routes from one source are limited with 429</span></td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 429 over the limit; source address from the trusted proxy header only, each with its own case (ids under Test first); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests under Test first pass; the security test S03 of AC-SEC-API-06-06 passes, and <code>@owasp A04 AC-SEC-API-06-06</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api06-001-be-03-adminhealthrouter-router-new">ST-API06-001-BE-03 AdminHealthRouter (router, new)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/routers/health/health_router.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>AdminHealthRouter</code>: <code>live</code>, <code>ready</code>, <code>metrics</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create the same three routes on <code>admin_api</code> (<code>live</code>, <code>ready</code>, <code>metrics</code>) as <code>AdminHealthRouter</code>, with the same guards, limit and bodies as <code>HealthRouter</code> (blue: Appendix B 8).<br>2. Use the same <code>HealthService</code> and <code>MetricsService</code>; no second copy of the logic.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API06-001-BE-01 (the story's tests are written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test in <code>backend/apps/admin_api/routers/health/test_health_router.py</code> (no case id of its own; carries US-API06-001).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 slice A</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: not applicable (not a shared guard or client); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting test passes; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-API06-001-BE-01</td>
+<td>AC-API-06-01, AC-SEC-API-06-01, AC-SEC-API-06-05, AC-SEC-API-06-06</td>
+<td>TC-API06-001-C01, TC-API06-001-J01, TC-API06-001-P01, TC-API06-001-S01, TC-API06-001-S02, TC-API06-001-S03</td>
+<td><code>backend/apps/recognition_api/routers/health/health_router.py</code></td>
+<td>6.1 slice A</td>
+</tr>
+<tr>
+<td>ST-API06-001-BE-02</td>
+<td>AC-SEC-API-06-06</td>
+<td>TC-API06-001-S03</td>
+<td><code>backend/apps/recognition_api/dependencies/public_route_limit_dependency.py</code></td>
+<td>6.1 slice A</td>
+</tr>
+<tr>
+<td>ST-API06-001-BE-03</td>
+<td>-</td>
+<td>supporting</td>
+<td><code>backend/apps/admin_api/routers/health/health_router.py</code></td>
+<td>6.1 slice A</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD steps; when pass 2 of the LLD exists the card gains the file path, and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</li>
+<li>Test first: write the failing test of the card from the criterion's Given / When / Then, then the code, then run it green.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 (and the owners named by the decision register); never build a copy.</li>
+<li>Limits: 250 lines a class, 30 lines a method; one job per class; the router stays thin.</li>
+<li>Update the LLD with the code when a file, class or method changes; the sub-task id never changes.</li>
+<li>No secret, key, image, template or token in a log line, a reply or a test fixture; use test values only.</li>
+<li>A control card is not marked built until its security test passes and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>What readiness checks (LLD point 6)</td>
+<td><span class="blue">Models loaded and database reachable; Redis and the queue shown on an internal route only.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Probes on <code>admin_api</code> as well (LLD point 8)</td>
+<td><span class="blue">Same three routes on both apps (rows in slice A are blue).</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>3</td>
+<td>No workflow for FR-025 or FR-026 (LLD point 14)</td>
+<td><span class="blue">Add an operations workflow if ABC wants one.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rate limit of the public health routes (LLD point 20)</td>
+<td><span class="blue">60 per source per minute; ABC or operations to confirm.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Method names of the platform classes (<code>is_public</code>, <code>assert_inventory</code>, <code>allows</code>, <code>record</code>, <code>mask</code>, <code>hit</code>) (LLD point 24)</td>
+<td><span class="blue">Align this LLD with the LLD of EPIC-SEC-01 when it is published.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft: one card per reserved sub-task id of the LLD; pseudo-code not yet written (pass 2)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,2355 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-PLT-02 Tenant limits and features</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-PLT-02 Tenant limits and features</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-thin-shared-not-built-here'>6.0 Foundation (thin, shared, not built here)</a></li><li><a href='#61-slice-s1-read-side-one-tenants-limits-and-the-picker-be-stories-001-and-002'>6.1 Slice S1 - Read side: one tenant&#x27;s limits and the picker (BE, stories 001 and 002)</a></li><li><a href='#62-slice-s2-save-limits-and-switches-together-be-story-003'>6.2 Slice S2 - Save limits and switches together (BE, story 003)</a></li><li><a href='#63-slice-s3-a-saved-change-applies-from-the-next-request-be-stories-004-005-006-007'>6.3 Slice S3 - A saved change applies from the next request (BE, stories 004, 005, 006, 007)</a></li><li><a href='#64-slice-s4-daily-80-warning-be-story-008'>6.4 Slice S4 - Daily 80% warning (BE, story 008)</a></li><li><a href='#65-slice-s5-screen-plt-06-tenant-limits-and-features-fe-stories-009-and-010'>6.5 Slice S5 - Screen PLT-06 Tenant Limits and Features (FE, stories 009 and 010)</a></li><li><a href='#66-slice-s6-end-to-end-and-test-packs-int-stories-011-and-012'>6.6 Slice S6 - End to end and test packs (INT, stories 011 and 012)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li><li><a href='#84-references-to-open-decisions-tbd-and-what-the-design-does-meanwhile'>8.4 References to open decisions (TBD) and what the design does meanwhile</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-plt-02-tenant-limits-and-features-v01">LLD EPIC-PLT-02 Tenant limits and features (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Text in <span class="blue">blue</span> is Suggested - to confirm; black is stated or agreed.</p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p><strong>Purpose.</strong> Design the back end, the front end and the tests for the screen PLT-06 <em>Tenant Limits and Features</em> and for the rules behind it: request limit per minute per key, monthly allowance, optional capabilities, the 429 reply, the allowance rule and the 80% warning (FR-003.1 to FR-003.4).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>12 (8 BE, 2 FE, 2 INT)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>3, all owned here (C-PLT02-01 to 03); none reference-only</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>1 screen, 3 HF states (main, unsaved-changes, saved)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>6 (S1 to S6)</td>
+</tr>
+<tr>
+<td>File rows / classes / sub-tasks</td>
+<td>87 file rows, 55 named classes or modules, 87 reserved sub-tasks (56 BE, 25 FE, 6 IN)</td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>Epic v0.1, stories v0.1 (5 Dec 2026), HLD v0.9 with Annexes C, D and G, secure coding baseline v0.1, project structure v0.2, HF pages of 5 Dec 2026</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review. Pass 1 only: no pseudo-code files yet.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope.</strong> In: the limits and features routes, the save in one unit of work, the reader the device API uses, the allowance rule, the capability check, the daily 80% job, the PLT-06 page, the test packs. Out: the 429 reply shape and headers (EPIC-API-05), the capability steps themselves (EPIC-API-03), the usage counting (EPIC-PLT-03, EPIC-API-02), the tenant dashboard warning panel (EPIC-TEN-01), a change-history view (EPIC-PLT-04). Allowed to build behind a setting: stop or warn at 100% of the allowance (TBD-PLT02-03).</p>
+<p><strong>Letters used in section 10.</strong> J is kept for back-end unit tests (pytest); the skill names Jest, which this project does not use.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How it shows here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse first</td>
+<td>Guards, audit writer, rate limiter, unit-of-work helper, standard failure body come from EPIC-SEC-01 and EPIC-PLT-01. This epic writes only what is about limits.</td>
+</tr>
+<tr>
+<td>Thin routers</td>
+<td><code>limits_router.py</code> has three routes and calls one service method each (B4).</td>
+</tr>
+<tr>
+<td>Small classes</td>
+<td>Limits are split by job: <code>LimitsService</code> (read, save), <code>LimitsChangeService</code> (audit, cache), <code>EffectiveLimitService</code> (the number the device API reads), <code>AllowanceService</code>, <code>FeatureCheckService</code>, <code>AllowanceWarningService</code>. None passes 250 lines; no method passes 30.</td>
+</tr>
+<tr>
+<td>One contract owner</td>
+<td>Each contract has one owner story; no contract here is shared (section 7).</td>
+</tr>
+<tr>
+<td>Never block</td>
+<td>Work that waits for EPIC-API-05, API-03, TEN-01 or the e-mail channel is reached through a named port with a stand-in (section 8).</td>
+</tr>
+<tr>
+<td>Fail closed</td>
+<td>A failed limit lookup or counter store refuses the call. A failed save changes nothing.</td>
+</tr>
+<tr>
+<td>Applied at once</td>
+<td>A save refreshes the cached values after commit; the next request reads the new value. Counters restart at the next minute (Suggested, point 15).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Names of EPIC-SEC-01 classes are as listed in its epic section 9c; its LLD is written in parallel, so method names of platform classes are suggested and are checked when that LLD exists.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Layer</th>
+<th>Exists now</th>
+<th>Action</th>
+<th>Owner epic</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>domain (app)</td>
+<td>Yes, skeleton</td>
+<td>Keep</td>
+<td>EPIC-PLT-01</td>
+<td>Not touched here. Limits routes go in a new file.</td>
+</tr>
+<tr>
+<td><code>limits_router.py</code></td>
+<td>domain (app)</td>
+<td>No</td>
+<td>New</td>
+<td>EPIC-PLT-02</td>
+<td>Named in structure 4.3.</td>
+</tr>
+<tr>
+<td><code>platform_role_dependency.py</code></td>
+<td>platform guard (app)</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-PLT-01 over RolePermissionPolicy (EPIC-SEC-01)</td>
+<td>Guard file may be renamed by the SEC-01 LLD; rows then follow it.</td>
+</tr>
+<tr>
+<td>RolePermissionPolicy, AuditService, UnitOfWork, RateLimitService, KeyCacheService, TenantScopeService, standard exception handler</td>
+<td>platform</td>
+<td>No (SEC-01 not built)</td>
+<td>Reuse</td>
+<td>EPIC-SEC-01</td>
+<td>Never redesigned here.</td>
+</tr>
+<tr>
+<td><code>rate_limit_dependency.py</code> (device API)</td>
+<td>platform</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-SEC-01, EPIC-API-05</td>
+<td>We add only <code>limits_reader_dependency.py</code>.</td>
+</tr>
+<tr>
+<td><code>libs/tenants</code> (<code>__init__.py</code>)</td>
+<td>domain</td>
+<td>Yes, empty <code>__all__</code></td>
+<td>Extend</td>
+<td>EPIC-PLT-01 first, then here</td>
+<td>Export <code>LimitsService</code>, <code>EffectiveLimitService</code>, <code>AllowanceService</code>, <code>AllowanceWarningPolicy</code>, <code>FeatureCheckService</code> and the ports.</td>
+</tr>
+<tr>
+<td><code>tenant_limits</code> repository and model</td>
+<td>domain</td>
+<td>No</td>
+<td>Extend (made by EPIC-PLT-01)</td>
+<td>EPIC-PLT-01</td>
+<td>Here: <code>get</code>, <code>update_if_version</code>, column <code>version</code>.</td>
+</tr>
+<tr>
+<td><code>tenant_features</code> repository and model</td>
+<td>domain</td>
+<td>No</td>
+<td>New</td>
+<td>EPIC-PLT-02</td>
+<td>Table is in Annex C base revision.</td>
+</tr>
+<tr>
+<td><code>allowance_warnings</code> table</td>
+<td>domain</td>
+<td>No</td>
+<td>New</td>
+<td>EPIC-PLT-02</td>
+<td><span class="blue">Suggested: small table, unique (tenant, month)</span>.</td>
+</tr>
+<tr>
+<td><code>libs/usage</code> month counts</td>
+<td>domain</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-PLT-03, EPIC-API-02</td>
+<td>Read only.</td>
+</tr>
+<tr>
+<td><code>apps/scheduler/main.py</code></td>
+<td>app</td>
+<td>Yes, skeleton</td>
+<td>Extend</td>
+<td>EPIC-PLT-02</td>
+<td>Registers job J3.</td>
+</tr>
+<tr>
+<td>Front end: <code>features/tenants</code> (<code>index.ts</code> and empty folders)</td>
+<td>feature</td>
+<td>Yes, skeleton</td>
+<td>Extend</td>
+<td>EPIC-PLT-01 first</td>
+<td>Other folders get files here.</td>
+</tr>
+<tr>
+<td><code>PlatformShell</code>, <code>Card</code>, <code>Alert</code>, <code>Button</code>, <code>Input</code>, <code>Select</code>, <code>Toast</code></td>
+<td>shared</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-PLT-03 (shell); first front-end epics for the rest</td>
+<td>Listed in 6.0. Stand-in below.</td>
+</tr>
+<tr>
+<td><code>Switch</code> (ui)</td>
+<td>shared</td>
+<td>No</td>
+<td>New (shared)</td>
+<td>EPIC-PLT-02</td>
+<td>First needed here; later screens reuse it.</td>
+</tr>
+<tr>
+<td>HF stylesheets <code>hf-tokens.css</code>, <code>hf-ui.css</code></td>
+<td>shared</td>
+<td>No</td>
+<td>Port once</td>
+<td>EPIC-LGN-01 (first FE epic)</td>
+<td>Ported to <code>frontend/src/styles/</code>; see 6.0.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<pre class="mermaid">flowchart LR
+  subgraph Apps
+    ADM[admin_api: limits_router]
+    REC[recognition_api: limits_reader_dependency, rate_limit_dependency]
+    SCH[scheduler: allowance_warning_task]
+  end
+  subgraph Core
+    PIPE[pipeline - EPIC-API-02, 03]
+  end
+  subgraph Domain
+    TEN[tenants: LimitsService, EffectiveLimitService, AllowanceService, FeatureCheckService, AllowanceWarningService]
+    USG[usage: UsageCounterService]
+    ACC[accounts - admin contacts]
+  end
+  subgraph Technical
+    CAC[cache: RateLimitService]
+    AUD[audit: AuditService]
+    DB[(PostgreSQL: tenant_limits, tenant_features, allowance_warnings)]
+  end
+  ADM --&gt; TEN
+  REC --&gt; TEN
+  REC --&gt; CAC
+  SCH --&gt; TEN
+  SCH --&gt; USG
+  SCH -. TenantAdminContactPort .-&gt; ACC
+  PIPE --&gt; TEN
+  PIPE --&gt; USG
+  TEN --&gt; AUD
+  TEN --&gt; DB
+</pre>
+<p>Layer rule (B3): <code>tenants</code>, <code>usage</code> and <code>accounts</code> are domain peers and do not import each other, so admin contacts come through <code>TenantAdminContactPort</code>. <code>tenants</code> does not import <code>cache</code> or <code>access</code>, so the cache refresh uses <code>LimitsCachePort</code> and the rate limiter gets its number from a thin dependency of the app.</p>
+<p><strong>Status diagrams</strong> are in slices S1 (limits version), S4 (warning flag) and S5 (page states).</p>
+<p><strong>Front-end folders</strong> (feature <code>tenants</code>, route group <code>(platform)</code>):</p>
+<pre><code class="language-text">frontend/src/
+  app/(platform)/tenants/tenantlimits/page.tsx            menu entry, picker first (Suggested)
+  app/(platform)/tenants/tenantlimits/[tenantId]/page.tsx  from the Tenant List
+  features/tenants/
+    components/TenantLimitsRoute, TenantLimitsPage, TenantPicker, LimitsForm, CapabilitySwitches, LimitsStatusBanners
+    hooks/       useTenantLimits.ts useTenantPicker.ts useLimitsForm.ts useSaveLimits.ts tenants.keys.ts
+    services/    limits.service.ts
+    schemas/     limitsSchema.ts
+    types/       limits.types.ts
+    constants/   limits.constants.ts
+  components/ui/Switch/
+</code></pre>
+<h2 id="5-data">5. Data</h2>
+<p>Tables are described in HLD v0.9 Appendix A and Annex C: <code>tenants</code>, <code>tenant_limits</code>, <code>tenant_features</code>, <code>usage_monthly</code>, <code>admin_audit_log</code>. They are not repeated here. Changes by this epic:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Table</th>
+<th>Why</th>
+<th>Slice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add column <code>version</code> int not null default 1</td>
+<td>tenant_limits</td>
+<td><span class="blue">Stale-save check (Suggested); HLD A.1 has no version column</span></td>
+<td>S2</td>
+</tr>
+<tr>
+<td>New table <code>allowance_warnings</code> (tenant_id, month, raised_at; unique tenant and month)</td>
+<td>allowance_warnings</td>
+<td><span class="blue">One warning per month per tenant (Suggested)</span></td>
+<td>S4</td>
+</tr>
+<tr>
+<td>No change</td>
+<td>tenant_features</td>
+<td>Table is in base revision 0001 of Annex C; only the model file is new here</td>
+<td>S1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Read and write per story</strong> (from the stories):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Layer</th>
+<th>Tables and data touched (from the story)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT02-001</td>
+<td>BE</td>
+<td>tenant_limits: read; tenant_features: read</td>
+</tr>
+<tr>
+<td>US-PLT02-002</td>
+<td>BE</td>
+<td>tenants: read</td>
+</tr>
+<tr>
+<td>US-PLT02-003</td>
+<td>BE</td>
+<td>tenant_limits: write; tenant_features: write; admin_audit_log: write</td>
+</tr>
+<tr>
+<td>US-PLT02-004</td>
+<td>BE</td>
+<td>tenant_limits, tenant_features: read by the limiter and the feature check; admin_audit_log: append-only write</td>
+</tr>
+<tr>
+<td>US-PLT02-005</td>
+<td>BE</td>
+<td>Counter store (cache): requests per key per minute; tenant_limits: read</td>
+</tr>
+<tr>
+<td>US-PLT02-006</td>
+<td>BE</td>
+<td>usage_monthly: read; tenant_limits: read</td>
+</tr>
+<tr>
+<td>US-PLT02-007</td>
+<td>BE</td>
+<td>tenant_features: read</td>
+</tr>
+<tr>
+<td>US-PLT02-008</td>
+<td>BE</td>
+<td>usage_monthly: read; tenant_limits: read; warning flag (name by LLD): write; admin_audit_log: write</td>
+</tr>
+<tr>
+<td>US-PLT02-009</td>
+<td>FE</td>
+<td>No direct database access; the page works through C-PLT02-01 and C-PLT02-02</td>
+</tr>
+<tr>
+<td>US-PLT02-010</td>
+<td>FE</td>
+<td>No direct database access; the page works through C-PLT02-03</td>
+</tr>
+<tr>
+<td>US-PLT02-011</td>
+<td>INT</td>
+<td>Test data only: tenants, limits, switches, usage_monthly</td>
+</tr>
+<tr>
+<td>US-PLT02-012</td>
+<td>INT</td>
+<td>Test data only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-foundation-thin-shared-not-built-here">6.0 Foundation (thin, shared, not built here)</h3>
+<p>Every file row below has its test beside the code (<code>test_*.py</code>, <code>Name.test.tsx</code>, G7) under the same sub-task; those files are not listed again.</p>
+<table>
+<thead>
+<tr>
+<th>Foundation item</th>
+<th>Owner</th>
+<th>Used by slice</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session guard <code>session_dependency.py</code> and platform role guard <code>platform_role_dependency.py</code></td>
+<td>EPIC-LGN-01 and EPIC-PLT-01 over EPIC-SEC-01 classes</td>
+<td>S1, S2</td>
+<td>Test fixture that signs a fake platform session; no product stand-in</td>
+</tr>
+<tr>
+<td><code>TenantRepository</code>, <code>TenantNotFoundException</code>, <code>TenantPresenter</code>, <code>tenant_limits</code> folder with <code>create</code></td>
+<td>EPIC-PLT-01</td>
+<td>S1, S2</td>
+<td>None needed: build order puts PLT-01 first</td>
+</tr>
+<tr>
+<td>Standard failure body and exception handler; UnitOfWork; AuditService</td>
+<td>EPIC-SEC-01</td>
+<td>S2, S3, S4</td>
+<td>In-memory fakes in <code>tests/</code> only</td>
+</tr>
+<tr>
+<td>Console shell <code>PlatformShell</code> (side menu, top bar, crumbs)</td>
+<td>EPIC-PLT-03</td>
+<td>S5</td>
+<td>A minimal <code>PlatformShell</code> placeholder made by EPIC-LGN-01 or PLT-01 if PLT-03 is later</td>
+</tr>
+<tr>
+<td>Ported HF stylesheet <code>frontend/src/styles/hf-tokens.css</code>, <code>hf-ui.css</code> (blocks used here: card, field, input, select, help, err, alert, btn, toasts)</td>
+<td>EPIC-LGN-01 (first front-end epic)</td>
+<td>S5</td>
+<td>Copy from <code>docs/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/assets/</code> if not yet ported</td>
+</tr>
+<tr>
+<td>Shared ui <code>Card</code>, <code>Alert</code>, <code>Button</code>, <code>Input</code>, <code>Select</code>, <code>Toast</code></td>
+<td>first front-end epics (LGN-01, PLT-01)</td>
+<td>S5</td>
+<td>Plain markup with the HF classes</td>
+</tr>
+<tr>
+<td><code>frontend/src/lib/api-client.ts</code>, <code>store</code> with the session role</td>
+<td>EPIC-LGN-01</td>
+<td>S5</td>
+<td>None; the role comes from the signed-in session</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-slice-s1-read-side-one-tenants-limits-and-the-picker-be-stories-001-and-002">6.1 Slice S1 - Read side: one tenant's limits and the picker (BE, stories 001 and 002)</h3>
+<p>Two read-only routes of <code>admin_api</code>. Thin router, one service call, a presenter that shapes the answer. The route <code>/admin/v1/tenants/picker</code> must be registered before <code>/admin/v1/tenants/{tenant_id}</code> so that the word picker is not read as an identifier.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/limits_router.py</code></td>
+<td>New (named in structure 4.3)</td>
+<td>limits_router: get_tenant_limits</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/limits_response_schema.py</code></td>
+<td>New</td>
+<td>LimitsResponseSchema: model_validate</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/tenants/limits_presenter.py</code></td>
+<td>New</td>
+<td>LimitsPresenter: present</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/limits_service.py</code></td>
+<td>New (named in structure)</td>
+<td>LimitsService: read_limits, list_picker_tenants</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/tenant_limits/</code></td>
+<td>Extend (folder made by EPIC-PLT-01)</td>
+<td>TenantLimitsRepository: get (contract.py, database.py, <strong>init</strong>.py)</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/tenant_features/</code></td>
+<td>New</td>
+<td>TenantFeaturesRepository: list_for_tenant, replace_all (contract.py, database.py, <strong>init</strong>.py)</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/models/tenant_feature_model.py</code></td>
+<td>New</td>
+<td>TenantFeatureModel</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/enums/feature_enum.py</code></td>
+<td>New</td>
+<td>Feature: INFRARED, STANDALONE_LIVENESS</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_limits_read_api.py</code></td>
+<td>New</td>
+<td>test_read_limits_ok, test_read_limits_tenant_role_refused, test_read_unknown_or_offboarded_404, test_support_may_read</td>
+<td>US-PLT02-001</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-001-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/limits_router.py</code></td>
+<td>Extend (same file as above)</td>
+<td>limits_router: get_tenant_picker</td>
+<td>US-PLT02-002</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-002-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_picker_schema.py</code></td>
+<td>New</td>
+<td>TenantPickerItemSchema: model_validate</td>
+<td>US-PLT02-002</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-002-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/tenants/tenant_presenter.py</code></td>
+<td>Extend (file made by EPIC-PLT-01)</td>
+<td>TenantPresenter: present_picker_item</td>
+<td>US-PLT02-002</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-002-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/tenant/</code></td>
+<td>Extend (folder made by EPIC-PLT-01)</td>
+<td>TenantRepository: list_selectable (Active and Suspended only, order by display code)</td>
+<td>US-PLT02-002</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-002-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_tenant_picker_api.py</code></td>
+<td>New</td>
+<td>test_picker_lists_active_and_suspended, test_picker_hides_offboarded, test_picker_empty_list</td>
+<td>US-PLT02-002</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-002-BE-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: LimitsService.read_limits (US-PLT02-001)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The guard has already checked the platform session and role (Super Administrator or View-only Support).</td>
+<td>platform_role_dependency.require_platform_read</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Check that the tenant identifier has the valid format; load the tenant; refuse an unknown or Offboarded tenant with NotFound.</td>
+<td>TenantRepository.get_by_id (EPIC-PLT-01), TenantNotFoundException</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Read limits and the switches of this tenant only.</td>
+<td>TenantLimitsRepository.get, TenantFeaturesRepository.list_for_tenant</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Answer with the presenter shape: name, code, status, requests_per_minute, monthly_allowance, one entry per Feature, version.</td>
+<td>LimitsPresenter.present</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status of one tenant's limits record (version grows with every save)</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; V1: tenant created (EPIC-PLT-01)
+    V1 --&gt; V2: save and apply
+    V2 --&gt; Vn: save and apply
+    Vn --&gt; Vn: stale save refused (409)
+</pre>
+<h3 id="62-slice-s2-save-limits-and-switches-together-be-story-003">6.2 Slice S2 - Save limits and switches together (BE, story 003)</h3>
+<p>One combined call in one unit of work (Suggested, Appendix B point 9); the two Annex D calls stay as thin wrappers. The save carries the <code>version</code> read earlier: a stale version is refused (Suggested).</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/limits_router.py</code></td>
+<td>Extend (same file)</td>
+<td>limits_router: put_limits_and_features, put_limits, put_features (put_limits and put_features are Annex D D.4 wrappers over the same service call)</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/limits_save_schema.py</code></td>
+<td>New</td>
+<td>LimitsSaveSchema: validate_numbers, validate_features</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/platform_role_dependency.py</code></td>
+<td>Reuse (EPIC-PLT-01) - wire and test</td>
+<td>platform_role_dependency: require_super_admin (behaviour test only: View-only Support, tenant roles and no session refused with an audit entry)</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/limits_service.py</code></td>
+<td>Extend (same file as S1)</td>
+<td>LimitsService: save_limits_and_features, load_editable_tenant, compare_version</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/tenant_limits/</code></td>
+<td>Extend (same folder)</td>
+<td>TenantLimitsRepository: update_if_version (compare-and-set on version, raises StaleVersionException)</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/stale_version_exception.py</code></td>
+<td>New</td>
+<td>StaleVersionException</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/models/tenant_limits_model.py</code></td>
+<td>Extend (file made by EPIC-PLT-01)</td>
+<td>TenantLimitsModel: version</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/{rev}_plt02_limits_version.py</code></td>
+<td>New (Alembic, additive)</td>
+<td>upgrade: add tenant_limits.version int not null default 1</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_limits_save_api.py</code></td>
+<td>New</td>
+<td>test_save_ok, test_save_rollback_forced_failure, test_save_stale_version_409, test_save_validation_names_field, test_save_refused_for_non_super_admin, test_save_offboarded_404</td>
+<td>US-PLT02-003</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-003-BE-09</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: LimitsService.save_limits_and_features (US-PLT02-003)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: only a Platform Super Administrator passes; any other caller is refused and an audit entry is written (control step for AC-SEC-PLT-06-01).</td>
+<td>platform_role_dependency.require_super_admin, RolePermissionPolicy.authorize, AuditService.record_event</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Schema: every number whole and positive within the range, only known switches, true or false (control step for AC-SEC-PLT-06-02). Refuse naming the field.</td>
+<td>LimitsSaveSchema.validate_numbers, LimitsSaveSchema.validate_features</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Load the tenant; refuse an unknown or Offboarded tenant; a Suspended one is allowed (Suggested, point 10) (control step for AC-SEC-PLT-06-03).</td>
+<td>LimitsService.load_editable_tenant, TenantRepository.get_by_id</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Open one unit of work. Compare the posted version with the stored one while writing; a difference raises StaleVersionException (control step for AC-SEC-PLT-06-07).</td>
+<td>UnitOfWork.run (EPIC-SEC-01), TenantLimitsRepository.update_if_version, LimitsService.compare_version</td>
+</tr>
+<tr>
+<td>5</td>
+<td>In the same unit of work replace the switches and write the audit entry with old and new values; a failure anywhere undoes both parts (control step for AC-SEC-PLT-06-08).</td>
+<td>TenantFeaturesRepository.replace_all, LimitsChangeService.record_change</td>
+</tr>
+<tr>
+<td>6</td>
+<td>After the commit ask for the cache refresh (slice S3) and answer with the saved values, the new version and applied_from.</td>
+<td>LimitsChangeService.refresh_after_commit, LimitsPresenter.present</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Save and apply (key flow)</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant UI as TenantLimitsPage
+    participant R as limits_router
+    participant G as platform_role_dependency
+    participant S as LimitsService
+    participant U as UnitOfWork
+    participant C as LimitsChangeService
+    UI-&gt;&gt;R: PUT limits-and-features (values, version)
+    R-&gt;&gt;G: require_super_admin
+    G--&gt;&gt;R: ok or 403 plus audit entry
+    R-&gt;&gt;S: save_limits_and_features
+    S-&gt;&gt;U: run
+    U-&gt;&gt;U: update_if_version, replace_all, record_change
+    U--&gt;&gt;S: commit or rollback
+    S-&gt;&gt;C: refresh_after_commit
+    S--&gt;&gt;R: saved values, version, applied_from
+    R--&gt;&gt;UI: 200 or 400, 403, 404, 409
+</pre>
+<h3 id="63-slice-s3-a-saved-change-applies-from-the-next-request-be-stories-004-005-006-007">6.3 Slice S3 - A saved change applies from the next request (BE, stories 004, 005, 006, 007)</h3>
+<p>Enforcement lives on the device API; this epic gives it one reader of the limits. The library <code>tenants</code> cannot import <code>cache</code> or <code>access</code> upwards, and <code>cache</code> cannot import <code>tenants</code>: so the rate limiter gets the number through a thin dependency of <code>recognition_api</code> that calls <code>EffectiveLimitService</code>. If the lookup fails the call is refused (AC-SEC-PLT-06-09).</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/tenants/services/limits_change_service.py</code></td>
+<td>New</td>
+<td>LimitsChangeService: record_change, refresh_after_commit</td>
+<td>US-PLT02-004</td>
+<td>-</td>
+<td>ST-PLT02-004-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/limits_cache_port.py</code></td>
+<td>New</td>
+<td>LimitsCachePort: invalidate (Protocol; adapter in the app wiring)</td>
+<td>US-PLT02-004</td>
+<td>-</td>
+<td>ST-PLT02-004-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/limits_wiring_dependency.py</code></td>
+<td>New</td>
+<td>limits_wiring_dependency: build_limits_service, LimitsCacheAdapter.invalidate (adapter calls KeyCacheService of libs/cache)</td>
+<td>US-PLT02-004</td>
+<td>-</td>
+<td>ST-PLT02-004-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/audit_service.py</code></td>
+<td>Reuse (EPIC-SEC-01) - call and test</td>
+<td>AuditService: record_event (no new code; behaviour test: entry with who, what, when, tenant, old and new values, result)</td>
+<td>US-PLT02-004</td>
+<td>-</td>
+<td>ST-PLT02-004-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_limits_apply_api.py</code></td>
+<td>New</td>
+<td>test_first_request_after_save_sees_new_value, test_audit_entry_has_old_and_new</td>
+<td>US-PLT02-004</td>
+<td>-</td>
+<td>ST-PLT02-004-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/effective_limit_service.py</code></td>
+<td>New</td>
+<td>EffectiveLimitService: rate_limit_for, allowance_for</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/limits_reader_port.py</code></td>
+<td>New</td>
+<td>LimitsReaderPort: rate_limit_for, allowance_for (Protocol for EPIC-API-05)</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/enums/limit_reply_code_enum.py</code></td>
+<td>New</td>
+<td>LimitReplyCode: RATE_LIMIT_EXCEEDED, ALLOWANCE_EXCEEDED, FEATURE_NOT_ENABLED (the one place the codes are read (TBD-PLT02-01))</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/limit_check_failed_exception.py</code></td>
+<td>New</td>
+<td>LimitCheckFailedException</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/limits_reader_dependency.py</code></td>
+<td>New</td>
+<td>limits_reader_dependency: read_effective_limit (fails closed)</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/rate_limit_dependency.py</code></td>
+<td>Reuse (EPIC-SEC-01, EPIC-API-05) - wire and test</td>
+<td>rate_limit_dependency: apply_limit, set_limit_headers (headers carry only this key's limit, remaining, retry hint)</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/rate_limit_service.py</code></td>
+<td>Reuse (EPIC-SEC-01)</td>
+<td>RateLimitService: check (count per key per minute; fail closed)</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_rate_limit_api.py</code></td>
+<td>New</td>
+<td>test_n_plus_one_is_429, test_headers_on_every_reply, test_tenant_b_not_slowed, test_counter_store_down_refuses</td>
+<td>US-PLT02-005</td>
+<td>-</td>
+<td>ST-PLT02-005-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/allowance_service.py</code></td>
+<td>New</td>
+<td>AllowanceService: is_exhausted, decide</td>
+<td>US-PLT02-006</td>
+<td>-</td>
+<td>ST-PLT02-006-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/config/limits.py</code></td>
+<td>New (structure 2.3 names limits)</td>
+<td>LimitsSettings: allowance_enforcement, default_rate_limit_rpm (allowance_enforcement is stop or warn; default per Appendix B point 3)</td>
+<td>US-PLT02-006</td>
+<td>-</td>
+<td>ST-PLT02-006-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/services/usage_counter_service.py</code></td>
+<td>Reuse (EPIC-PLT-03, EPIC-API-02)</td>
+<td>UsageCounterService: month_total (read only; stand-in rows in test data until the owner exists)</td>
+<td>US-PLT02-006</td>
+<td>-</td>
+<td>ST-PLT02-006-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_allowance_api.py</code></td>
+<td>New</td>
+<td>test_refused_when_used_up_in_stop_mode, test_warn_mode_lets_check_pass, test_lowered_allowance_refuses_next</td>
+<td>US-PLT02-006</td>
+<td>-</td>
+<td>ST-PLT02-006-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/feature_check_service.py</code></td>
+<td>New</td>
+<td>FeatureCheckService: is_enabled, require_enabled</td>
+<td>US-PLT02-007</td>
+<td>-</td>
+<td>ST-PLT02-007-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/feature_gate_port.py</code></td>
+<td>New</td>
+<td>FeatureGatePort: is_enabled, require_enabled (Protocol for EPIC-API-03)</td>
+<td>US-PLT02-007</td>
+<td>-</td>
+<td>ST-PLT02-007-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/feature_not_enabled_exception.py</code></td>
+<td>New</td>
+<td>FeatureNotEnabledException (code FEATURE_NOT_ENABLED is suggested (TBD-PLT02-07))</td>
+<td>US-PLT02-007</td>
+<td>-</td>
+<td>ST-PLT02-007-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_feature_check_api.py</code></td>
+<td>New</td>
+<td>test_switch_off_refuses, test_body_flag_ignored, test_switch_on_after_save</td>
+<td>US-PLT02-007</td>
+<td>-</td>
+<td>ST-PLT02-007-BE-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: EffectiveLimitService.rate_limit_for (US-PLT02-005)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The tenant comes from the verified key, never from the body.</td>
+<td>TenantScopeService.resolve_tenant (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the tenant's requests_per_minute (default 600 when absent, Annex D.1).</td>
+<td>TenantLimitsRepository.get, LimitsSettings.default_rate_limit_rpm</td>
+</tr>
+<tr>
+<td>3</td>
+<td>If the key carries its own lower value, use the lower; the tenant value is the ceiling (assumed, TBD-PLT02-08).</td>
+<td>EffectiveLimitService.rate_limit_for</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Any error in the lookup raises LimitCheckFailedException; the dependency refuses with the standard error (control step for AC-SEC-PLT-06-09).</td>
+<td>limits_reader_dependency.read_effective_limit</td>
+</tr>
+<tr>
+<td>5</td>
+<td>RateLimitService counts the call for this key and this minute; over the limit gives 429 with the code from LimitReplyCode (control step for AC-SEC-PLT-06-04).</td>
+<td>RateLimitService.check, rate_limit_dependency.set_limit_headers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: AllowanceService.decide and FeatureCheckService.require_enabled (US-PLT02-006, 007)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The pipeline asks with the tenant, the used count of this month and the capability it is about to run.</td>
+<td>libs/pipeline (EPIC-API-02, EPIC-API-03)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Allowance: compare used with monthly_allowance; at or above gives the refusal when allowance_enforcement is stop, only a flag when it is warn.</td>
+<td>AllowanceService.is_exhausted, LimitsSettings.allowance_enforcement</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Switch: read the tenant's row for the capability; no row means the default (off, Suggested); off raises FeatureNotEnabledException (control step for AC-SEC-PLT-06-05).</td>
+<td>FeatureCheckService.require_enabled, TenantFeaturesRepository.list_for_tenant</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A capability flag in the request body is never read; only the server row decides.</td>
+<td>FeatureCheckService.is_enabled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A call over the limit, with the counter store down (fail closed)</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant T as Terminal
+    participant D as rate_limit_dependency
+    participant L as limits_reader_dependency
+    participant E as EffectiveLimitService
+    participant R as RateLimitService
+    T-&gt;&gt;D: call with key
+    D-&gt;&gt;L: read_effective_limit
+    L-&gt;&gt;E: rate_limit_for
+    E--&gt;&gt;L: N
+    D-&gt;&gt;R: check (key, N)
+    alt store down or lookup error
+        R--&gt;&gt;D: error
+        D--&gt;&gt;T: standard error, call refused
+    else over N
+        D--&gt;&gt;T: 429 plus limit, remaining, retry hint
+    else within N
+        D--&gt;&gt;T: call continues, headers added
+    end
+</pre>
+<h3 id="64-slice-s4-daily-80-warning-be-story-008">6.4 Slice S4 - Daily 80% warning (BE, story 008)</h3>
+<p>Job J3 of the scheduler. The rule sits in a policy; the job only loops. One warning per tenant per month, kept in a small table so a second run does nothing. The channel (console flag, e-mail, both) is open (TBD-PLT02-05): the default writes the flag only.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/scheduler/tasks/allowance_warning_task.py</code></td>
+<td>New (name from structure 2.3; the epic said allowance_alert_task.py)</td>
+<td>allowance_warning_task: run</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/allowance_warning_service.py</code></td>
+<td>New</td>
+<td>AllowanceWarningService: evaluate_all, warn_tenant, notify_tenant_admins</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/policies/allowance_warning_policy.py</code></td>
+<td>New (named in structure)</td>
+<td>AllowanceWarningPolicy: is_near, should_warn (80% rule in one place; PLT-03 and TEN-01 reuse is_near)</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/warning_notifier_port.py</code></td>
+<td>New</td>
+<td>WarningNotifierPort: notify</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/tenant_admin_contact_port.py</code></td>
+<td>New</td>
+<td>TenantAdminContactPort: admin_contacts (tenants and accounts are peers, so a port)</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/console_flag_notifier_service.py</code></td>
+<td>New (stand-in for the e-mail channel)</td>
+<td>ConsoleFlagNotifier: notify (flag only; the dashboard shows it)</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/utils/tenant_admin_contact_util.py</code></td>
+<td>New</td>
+<td>TenantAdminContactAdapter: admin_contacts (reads libs/accounts; only that tenant's administrators)</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/allowance_warning/</code></td>
+<td>New</td>
+<td>AllowanceWarningRepository: insert_once, exists_for_month (contract.py, database.py, <strong>init</strong>.py)</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/models/allowance_warning_model.py</code></td>
+<td>New</td>
+<td>AllowanceWarningModel (unique (tenant_id, month))</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/{rev}_plt02_allowance_warnings.py</code></td>
+<td>New (Alembic, additive)</td>
+<td>upgrade: create allowance_warnings</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/main.py</code></td>
+<td>Extend (skeleton)</td>
+<td>main: register_jobs (J3 daily)</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/tasks/test_allowance_warning_task.py</code></td>
+<td>New</td>
+<td>test_warns_once_per_month, test_resets_next_month, test_only_that_tenants_admins, test_lowered_allowance_warns_next_run</td>
+<td>US-PLT02-008</td>
+<td>-</td>
+<td>ST-PLT02-008-BE-12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: AllowanceWarningService.evaluate_all (US-PLT02-008)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Once a day read each active tenant's limits and its used count of this month.</td>
+<td>TenantLimitsRepository.get, UsageCounterService.month_total</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Apply the 80% rule; a tenant without an allowance is skipped.</td>
+<td>AllowanceWarningPolicy.should_warn</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Insert the month's flag once; if it already exists nothing more happens (one warning per month).</td>
+<td>AllowanceWarningRepository.insert_once</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Notify only the administrators of this tenant, with this tenant's figures only (control step for AC-SEC-PLT-06-10).</td>
+<td>AllowanceWarningService.notify_tenant_admins, TenantAdminContactPort.admin_contacts, WarningNotifierPort.notify</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Write the audit entry; when the month changes the new month has no flag, so a new warning can come.</td>
+<td>AuditService.record_event</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Warning flag of one tenant</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; None
+    None --&gt; Raised: 80% reached, once per month
+    Raised --&gt; Raised: later runs in the month do nothing
+    Raised --&gt; None: month changes
+</pre>
+<p><strong>Daily job J3</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant J as allowance_warning_task
+    participant S as AllowanceWarningService
+    participant P as AllowanceWarningPolicy
+    participant U as UsageCounterService
+    participant N as WarningNotifierPort
+    J-&gt;&gt;S: evaluate_all
+    loop each active tenant
+        S-&gt;&gt;U: month_total
+        S-&gt;&gt;P: should_warn
+        alt near and not yet warned
+            S-&gt;&gt;N: notify (that tenant only)
+        end
+    end
+</pre>
+<h3 id="65-slice-s5-screen-plt-06-tenant-limits-and-features-fe-stories-009-and-010">6.5 Slice S5 - Screen PLT-06 Tenant Limits and Features (FE, stories 009 and 010)</h3>
+<p>HF page <code>HF-PLT-06-tenant-limits-and-features.html</code>, states <code>main</code>, <code>unsaved-changes</code>, <code>saved</code>. Components are in <code>features/tenants/components/&lt;Name&gt;/</code> with <code>Name.tsx</code> and <code>index.ts</code> (F2). Server data goes through hooks and one service (F8). Hidden Save is a convenience only; the server refusal is the control.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/app/(platform)/tenants/tenantlimits/[tenantId]/page.tsx</code></td>
+<td>New (named in structure 2.2)</td>
+<td>page: default export renders TenantLimitsRoute</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-009-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/app/(platform)/tenants/tenantlimits/page.tsx</code></td>
+<td>New (Suggested: menu address with no tenant yet)</td>
+<td>page: default export renders TenantLimitsRoute</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-009-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>Extend (file made by the first front-end epic, EPIC-LGN-01)</td>
+<td>ROUTES: tenantLimits, tenantLimitsFor</td>
+<td>US-PLT02-009</td>
+<td>-</td>
+<td>ST-PLT02-009-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantLimitsRoute/TenantLimitsRoute.tsx</code></td>
+<td>New</td>
+<td>TenantLimitsRoute: render</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-009-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantLimitsPage/TenantLimitsPage.tsx</code></td>
+<td>New (named in structure 4.3)</td>
+<td>TenantLimitsPage: render, canEdit (HF blocks page-head, card, alerts; canEdit is from the session role)</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-009-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantPicker/TenantPicker.tsx</code></td>
+<td>New</td>
+<td>TenantPicker: render, onChoose (HF select with hint text)</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-009-FE-06</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/LimitsStatusBanners/LimitsStatusBanners.tsx</code></td>
+<td>New</td>
+<td>LimitsStatusBanners: renderReadOnly, renderError (HF alert info and alert warning)</td>
+<td>US-PLT02-009</td>
+<td>-</td>
+<td>ST-PLT02-009-FE-07</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useTenantLimits.ts</code></td>
+<td>New</td>
+<td>useTenantLimits: query</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-009-FE-08</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useTenantPicker.ts</code></td>
+<td>New</td>
+<td>useTenantPicker: query</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-02</td>
+<td>ST-PLT02-009-FE-09</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/tenants.keys.ts</code></td>
+<td>Extend (file made by EPIC-PLT-01)</td>
+<td>tenantKeys: limits, picker</td>
+<td>US-PLT02-009</td>
+<td>-</td>
+<td>ST-PLT02-009-FE-10</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/limits.service.ts</code></td>
+<td>New (the epic said tenants.service.ts; a second file keeps both small)</td>
+<td>limitsService: getLimits, getPicker</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-009-FE-11</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/types/limits.types.ts</code></td>
+<td>New</td>
+<td>LimitsView, PickerItem, FeatureState</td>
+<td>US-PLT02-009</td>
+<td>-</td>
+<td>ST-PLT02-009-FE-12</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/constants/limits.constants.ts</code></td>
+<td>New</td>
+<td>LIMITS_TEXT: HF wording (hints, 80% line, read-only note)</td>
+<td>US-PLT02-009</td>
+<td>-</td>
+<td>ST-PLT02-009-FE-13</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-limits-open.spec.ts</code></td>
+<td>New</td>
+<td>open from list, open from menu with picker, view-only read</td>
+<td>US-PLT02-009</td>
+<td>C-PLT02-01</td>
+<td>ST-PLT02-009-FE-14</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/LimitsForm/LimitsForm.tsx</code></td>
+<td>New</td>
+<td>LimitsForm: render, onSave, onCancel (react-hook-form with limitsSchema; HF fields rpm and allow, buttons Save and apply, Cancel)</td>
+<td>US-PLT02-010</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-010-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/CapabilitySwitches/CapabilitySwitches.tsx</code></td>
+<td>New</td>
+<td>CapabilitySwitches: render (HF switches cInfra and cLive)</td>
+<td>US-PLT02-010</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-010-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ui/Switch/Switch.tsx</code></td>
+<td>New (shared ui, first needed here)</td>
+<td>Switch: render</td>
+<td>US-PLT02-010</td>
+<td>-</td>
+<td>ST-PLT02-010-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/LimitsStatusBanners/LimitsStatusBanners.tsx</code></td>
+<td>Extend (same file as above)</td>
+<td>LimitsStatusBanners: renderUnsaved, renderSaved, renderStale (HF alert warning and alert success)</td>
+<td>US-PLT02-010</td>
+<td>-</td>
+<td>ST-PLT02-010-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/schemas/limitsSchema.ts</code></td>
+<td>New</td>
+<td>limitsSchema: parse</td>
+<td>US-PLT02-010</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-010-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useLimitsForm.ts</code></td>
+<td>New</td>
+<td>useLimitsForm: isDirty, reset</td>
+<td>US-PLT02-010</td>
+<td>-</td>
+<td>ST-PLT02-010-FE-06</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useSaveLimits.ts</code></td>
+<td>New</td>
+<td>useSaveLimits: mutate (disables Save while the call runs)</td>
+<td>US-PLT02-010</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-010-FE-07</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/limits.service.ts</code></td>
+<td>Extend (same file)</td>
+<td>limitsService: saveLimitsAndFeatures</td>
+<td>US-PLT02-010</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-010-FE-08</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-limits-save.spec.ts</code></td>
+<td>New</td>
+<td>unsaved banner, cancel, save, stale reload, server field message</td>
+<td>US-PLT02-010</td>
+<td>C-PLT02-03</td>
+<td>ST-PLT02-010-FE-09</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-limits.ux.spec.ts</code></td>
+<td>New</td>
+<td>UX-PLT-06-main, UX-PLT-06-unsaved-changes, UX-PLT-06-saved (and read-only variant)</td>
+<td>US-PLT02-010</td>
+<td>-</td>
+<td>ST-PLT02-010-FE-10</td>
+</tr>
+<tr>
+<td><code>frontend/tests/visual/tenant-limits.visual.spec.ts</code></td>
+<td>New</td>
+<td>compare the three states with the HF page</td>
+<td>US-PLT02-010</td>
+<td>-</td>
+<td>ST-PLT02-010-FE-11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: TenantLimitsPage states (US-PLT02-009, 010)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Menu entry: no tenant id, show TenantPicker and an empty form; a Tenant List row opens the page for that tenant.</td>
+<td>TenantLimitsRoute.render, useTenantPicker.query</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Load the tenant's values; keep the <code>version</code> in form state.</td>
+<td>useTenantLimits.query, limitsService.getLimits</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Super Administrator: fields editable; other roles: fields disabled, Save hidden, read-only note shown.</td>
+<td>TenantLimitsPage.canEdit, LimitsStatusBanners.renderReadOnly</td>
+</tr>
+<tr>
+<td>4</td>
+<td>An edit shows 'You have unsaved changes'; Cancel restores the saved values.</td>
+<td>useLimitsForm.isDirty, useLimitsForm.reset, LimitsStatusBanners.renderUnsaved</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Save and apply: check with limitsSchema, send once (button disabled), then show 'Saved, applied at once' or the server message under the field; stale version shows the reload message.</td>
+<td>limitsSchema.parse, useSaveLimits.mutate, LimitsStatusBanners.renderSaved, LimitsStatusBanners.renderStale</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Page states of PLT-06</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; ChooseTenant: opened from the menu
+    [*] --&gt; Loaded: opened from the Tenant List
+    ChooseTenant --&gt; Loaded: tenant chosen
+    Loaded --&gt; Unsaved: a value edited
+    Unsaved --&gt; Loaded: Cancel
+    Unsaved --&gt; Saving: Save and apply
+    Saving --&gt; Saved: 200
+    Saving --&gt; Unsaved: 400 or 409 shown
+    Saved --&gt; Unsaved: another edit
+    Loaded --&gt; ReadOnly: View-only Support
+</pre>
+<h3 id="66-slice-s6-end-to-end-and-test-packs-int-stories-011-and-012">6.6 Slice S6 - End to end and test packs (INT, stories 011 and 012)</h3>
+<p>No product code. The chain runs on stand-ins for EPIC-API-05, EPIC-API-03 and EPIC-TEN-01 until they exist, and is repeated on the real parts. The packs carry no build hours.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/limits_chain_fakes.py</code></td>
+<td>New</td>
+<td>FakeDeviceApi, FakeLivenessCaller, FakeDashboardReader (stand-ins; the code is read from LimitReplyCode)</td>
+<td>US-PLT02-011</td>
+<td>-</td>
+<td>ST-PLT02-011-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_limits_chain_api.py</code></td>
+<td>New</td>
+<td>test_limit_429_and_headers, test_switch_off_refused, test_80_percent_flag_and_overview</td>
+<td>US-PLT02-011</td>
+<td>-</td>
+<td>ST-PLT02-011-IN-02</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-limits-chain.spec.ts</code></td>
+<td>New</td>
+<td>save a low limit in the screen, then call the API</td>
+<td>US-PLT02-011</td>
+<td>-</td>
+<td>ST-PLT02-011-IN-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_limits_controls.py</code></td>
+<td>New</td>
+<td>one test per AC-SEC-PLT-06-nn (see section 10)</td>
+<td>US-PLT02-012</td>
+<td>-</td>
+<td>ST-PLT02-012-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_limit_fail_closed.py</code></td>
+<td>New</td>
+<td>test_counter_store_down_refuses, test_permission_lookup_error_refuses</td>
+<td>US-PLT02-012</td>
+<td>-</td>
+<td>ST-PLT02-012-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/load/test_limits_isolation.py</code></td>
+<td>New</td>
+<td>test_tenant_a_overload_does_not_slow_b, test_default_600_vs_planning_load</td>
+<td>US-PLT02-012</td>
+<td>-</td>
+<td>ST-PLT02-012-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>Contract tables are in the stories and are not repeated. Each contract has one owner.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Method and path</th>
+<th>Owner story</th>
+<th>Used by</th>
+<th>Owner epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-PLT02-01</td>
+<td>GET /admin/v1/tenants/{tenant_id}</td>
+<td>US-PLT02-001</td>
+<td>US-PLT02-009</td>
+<td>EPIC-PLT-02 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT02-02</td>
+<td>GET /admin/v1/tenants/picker (path suggested)</td>
+<td>US-PLT02-002</td>
+<td>US-PLT02-009</td>
+<td>EPIC-PLT-02 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT02-03</td>
+<td>PUT /admin/v1/tenants/{tenant_id}/limits-and-features (path suggested)</td>
+<td>US-PLT02-003</td>
+<td>US-PLT02-010</td>
+<td>EPIC-PLT-02 (owned here)</td>
+</tr>
+</tbody>
+</table>
+<p>Reference-only items: the 429 reply with headers of FR-003.2 is owned by EPIC-API-05 (no C- id yet); the stand-in is <code>FakeDeviceApi</code> in <code>limits_chain_fakes.py</code>. The Tenant List row action Limits is owned by EPIC-PLT-01 and only links here. Annex D wrappers <code>PUT /tenants/{id}/limits</code> and <code>/features</code> belong to C-PLT02-03.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline. Codes are an internal tag; this is not a compliance claim. Reuse rows name the platform class and EPIC-SEC-01 as its source.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Platform Super Administrator may change limits; any other caller is refused on the server and the refusal is written to the audit log</td>
+<td>US-PLT02-003, C-PLT02-03</td>
+<td>platform_role_dependency.require_super_admin</td>
+<td>ST-PLT02-003-BE-03</td>
+<td>AC-SEC-PLT-06-01</td>
+<td>Reuse platform_role_dependency (EPIC-PLT-01) over RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The Save button is hidden for other roles; this is only a convenience, the server refusal is the control</td>
+<td>US-PLT02-009</td>
+<td>TenantLimitsPage.canEdit</td>
+<td>ST-PLT02-009-FE-05</td>
+<td>AC-SEC-PLT-06-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Unknown or Offboarded tenant identifier: standard not-found, nothing changes</td>
+<td>US-PLT02-003</td>
+<td>LimitsService.load_editable_tenant</td>
+<td>ST-PLT02-003-BE-04</td>
+<td>AC-SEC-PLT-06-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A capability switched off is refused on the server whatever the body or route says; a tenant cannot switch a capability on for itself</td>
+<td>US-PLT02-007</td>
+<td>FeatureCheckService.require_enabled</td>
+<td>ST-PLT02-007-BE-01</td>
+<td>AC-SEC-PLT-06-05</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A warning goes only to that tenant's administrators and shows only that tenant's figures</td>
+<td>US-PLT02-008</td>
+<td>AllowanceWarningService.notify_tenant_admins</td>
+<td>ST-PLT02-008-BE-02</td>
+<td>AC-SEC-PLT-06-10</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Contact addresses of tenant administrators are used only for that tenant's warning and never written to a log or another tenant's reply</td>
+<td>US-PLT02-008</td>
+<td>TenantAdminContactAdapter.admin_contacts</td>
+<td>ST-PLT02-008-BE-07</td>
+<td>AC-SEC-PLT-06-10</td>
+<td>New (adapter); logging masks by Logging filter (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Every limit, allowance and switch is checked for type and range on the server; the field is named; nothing is saved</td>
+<td>US-PLT02-003, C-PLT02-03</td>
+<td>LimitsSaveSchema.validate_numbers</td>
+<td>ST-PLT02-003-BE-02</td>
+<td>AC-SEC-PLT-06-02</td>
+<td>New - follows Request schemas (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The page checks the same rules before sending and shows the server message under the field</td>
+<td>US-PLT02-010</td>
+<td>limitsSchema.parse</td>
+<td>ST-PLT02-010-FE-05</td>
+<td>AC-SEC-PLT-06-02</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A call over the limit is refused with 429; the reply carries only this key's limit, remaining quota and retry hint</td>
+<td>US-PLT02-005</td>
+<td>RateLimitService.check</td>
+<td>ST-PLT02-005-BE-07</td>
+<td>AC-SEC-PLT-06-04</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A save with an old version is refused so two administrators never overwrite each other silently</td>
+<td>US-PLT02-003</td>
+<td>TenantLimitsRepository.update_if_version</td>
+<td>ST-PLT02-003-BE-05</td>
+<td>AC-SEC-PLT-06-07</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The page shows a reload message on a stale save instead of overwriting</td>
+<td>US-PLT02-010</td>
+<td>LimitsStatusBanners.renderStale</td>
+<td>ST-PLT02-010-FE-04</td>
+<td>AC-SEC-PLT-06-07</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Limits and switches are saved in one unit of work; a failure leaves both unchanged</td>
+<td>US-PLT02-003</td>
+<td>LimitsService.save_limits_and_features</td>
+<td>ST-PLT02-003-BE-04</td>
+<td>AC-SEC-PLT-06-08</td>
+<td>New - uses UnitOfWork (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The page sends one request and shows the standard error when the save fails</td>
+<td>US-PLT02-010</td>
+<td>useSaveLimits.mutate</td>
+<td>ST-PLT02-010-FE-07</td>
+<td>AC-SEC-PLT-06-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failed limit lookup or counter store refuses the call and never allows it without a limit</td>
+<td>US-PLT02-005</td>
+<td>limits_reader_dependency.read_effective_limit</td>
+<td>ST-PLT02-005-BE-05</td>
+<td>AC-SEC-PLT-06-09</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Over-limit reply headers hold only limit, remaining and retry hint; no internal detail or other tenant's figure</td>
+<td>US-PLT02-005</td>
+<td>rate_limit_dependency.set_limit_headers</td>
+<td>ST-PLT02-005-BE-06</td>
+<td>AC-SEC-PLT-06-04</td>
+<td>Reuse rate_limit_dependency (EPIC-SEC-01, EPIC-API-05)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No library is added by this epic; dependency audit and lock files are EPIC-SEC-01 (AC-SEC-PLT-31 to 33)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No sign-in or session logic here; the platform session guard is EPIC-LGN-01 and EPIC-SEC-01</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No file, update or outside data enters; the append-only audit chain is EPIC-SEC-01 (AC-SEC-PLT-45)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Each change of limits or switches is recorded with who, what, when, tenant, old and new values and result; the entry cannot be changed unseen</td>
+<td>US-PLT02-004</td>
+<td>LimitsChangeService.record_change</td>
+<td>ST-PLT02-004-BE-01</td>
+<td>AC-SEC-PLT-06-06</td>
+<td>New - writes through AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>The new value is in force from the next request, and the first request after a save is tested to see it</td>
+<td>US-PLT02-004</td>
+<td>LimitsChangeService.refresh_after_commit</td>
+<td>ST-PLT02-004-BE-01</td>
+<td>AC-SEC-PLT-06-06</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No call to an address chosen by a user; the warning e-mail channel is open (TBD-PLT02-05) and, if chosen, uses the shared outside-call client (AC-SEC-PLT-52, 53)</td>
+</tr>
+</tbody>
+</table>
+<p>Wording note: every row is a control of the secure coding baseline built into the code. Controls built ahead of a change request keep the CR-baseline mark of the epic.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached (port)</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform guards, audit writer, unit of work, standard error body</td>
+<td>EPIC-SEC-01, EPIC-LGN-01, EPIC-PLT-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S1 to S4</td>
+<td>Direct reuse through each library door</td>
+<td>Fakes in tests; no product stand-in</td>
+</tr>
+<tr>
+<td>429 reply code and headers on the device API (TBD-PLT02-01)</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S3</td>
+<td><code>LimitsReaderPort</code> (rate_limit_for, allowance_for) and <code>LimitReplyCode</code></td>
+<td><code>FakeDeviceApi</code> in <code>limits_chain_fakes.py</code>; code RATE_LIMIT_EXCEEDED read from one enum</td>
+</tr>
+<tr>
+<td>Capability steps that read the switches (TBD-PLT02-06, 07)</td>
+<td>EPIC-API-03</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S3</td>
+<td><code>FeatureGatePort</code> (is_enabled, require_enabled)</td>
+<td><code>FakeLivenessCaller</code>; code FEATURE_NOT_ENABLED is suggested</td>
+</tr>
+<tr>
+<td>Monthly usage counts (TBD-PLT02-03, 04)</td>
+<td>EPIC-PLT-03, EPIC-API-02</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S3, S4</td>
+<td><code>UsageCounterService.month_total</code> (read)</td>
+<td>Rows seeded in <code>usage_monthly</code> by test data</td>
+</tr>
+<tr>
+<td>Warning panel and near-allowance list (TBD-PLT02-05)</td>
+<td>EPIC-TEN-01, EPIC-PLT-03</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S4</td>
+<td><code>WarningNotifierPort</code> and the <code>allowance_warnings</code> table, read by those epics</td>
+<td><code>ConsoleFlagNotifier</code> writes the flag only; <code>FakeDashboardReader</code> in tests</td>
+</tr>
+<tr>
+<td>E-mail to tenant administrators (INT-04)</td>
+<td>EPIC-LGN-01 e-mail sender, EPIC-SEC-01 outside-call client</td>
+<td>EXTERNAL-CONFIRMED</td>
+<td>S4</td>
+<td><code>WarningNotifierPort</code> (e-mail adapter later)</td>
+<td>Console flag only</td>
+</tr>
+<tr>
+<td>Administrator contacts of a tenant</td>
+<td>EPIC-LGN-01 / libs/accounts</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S4</td>
+<td><code>TenantAdminContactPort</code></td>
+<td>Fixed list in test</td>
+</tr>
+<tr>
+<td>Cache refresh of limits (TBD-PLT02-15)</td>
+<td>EPIC-SEC-01 KeyCacheService, EPIC-API-05</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S3</td>
+<td><code>LimitsCachePort.invalidate</code></td>
+<td>No cache: the reader reads the table every request (always correct, slower)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-05, EPIC-SEC-01</td>
+<td>The tenant's request limit, and the reply codes</td>
+<td><code>EffectiveLimitService.rate_limit_for</code> via <code>LimitsReaderPort</code>; <code>LimitReplyCode</code></td>
+</tr>
+<tr>
+<td>EPIC-API-02, EPIC-API-03</td>
+<td>Allowance decision; capability switches</td>
+<td><code>AllowanceService.decide</code>; <code>FeatureCheckService.require_enabled</code> via <code>FeatureGatePort</code></td>
+</tr>
+<tr>
+<td>EPIC-PLT-03, EPIC-TEN-01, EPIC-TEN-08</td>
+<td>The one 80% rule and the month's warning flag</td>
+<td><code>AllowanceWarningPolicy.is_near</code>; <code>AllowanceWarningRepository.exists_for_month</code></td>
+</tr>
+<tr>
+<td>EPIC-PLT-01</td>
+<td>A target for the Limits row action and the Review limits button</td>
+<td>Route <code>/tenants/tenantlimits/{tenantId}</code> in <code>ROUTES.tenantLimitsFor</code></td>
+</tr>
+<tr>
+<td>EPIC-PLT-04</td>
+<td>Limit changes in the platform audit record</td>
+<td>Entries from <code>LimitsChangeService.record_change</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default 600 per minute is below the 15 to 25 checks a second planning load (900 to 1,500 a minute)</td>
+<td>Genuine checks refused</td>
+<td>Test pack <code>test_default_600_vs_planning_load</code> reports it; default is a setting (TBD-PLT02-02)</td>
+</tr>
+<tr>
+<td>Meaning of allowance (check or photo) open</td>
+<td>Wrong refusals</td>
+<td>Rule built behind <code>allowance_enforcement</code>; counted by the owner of usage (TBD-PLT02-03, 04)</td>
+</tr>
+<tr>
+<td>Effort of shared controls may exceed the estimate</td>
+<td>Change request</td>
+<td>Controls tagged CR-baseline in the epic stay marked (baseline G-1)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-references-to-open-decisions-tbd-and-what-the-design-does-meanwhile">8.4 References to open decisions (TBD) and what the design does meanwhile</h3>
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Decision pending</th>
+<th>Design meanwhile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-PLT02-01</td>
+<td>Reply code RATE_LIMIT_EXCEEDED or RATE_LIMITED</td>
+<td>One enum <code>LimitReplyCode</code>; default RATE_LIMIT_EXCEEDED</td>
+</tr>
+<tr>
+<td>TBD-PLT02-02</td>
+<td>Defaults and allowed range of the limits</td>
+<td>Range checks read from <code>LimitsSettings</code>; default 600; range <span class="blue">1 to 100000 per minute (Suggested)</span></td>
+</tr>
+<tr>
+<td>TBD-PLT02-03</td>
+<td>Stop at 100% or warn only</td>
+<td><code>allowance_enforcement</code> setting; story 006 is built behind it</td>
+</tr>
+<tr>
+<td>TBD-PLT02-04</td>
+<td>What counts toward the allowance</td>
+<td><code>AllowanceService</code> takes the count from the usage owner; one check counts once (P-D6)</td>
+</tr>
+<tr>
+<td>TBD-PLT02-05</td>
+<td>How the tenant administrator is warned</td>
+<td>Console flag by default; e-mail adapter behind <code>WarningNotifierPort</code></td>
+</tr>
+<tr>
+<td>TBD-PLT02-06</td>
+<td>List of optional capabilities and defaults</td>
+<td><code>Feature</code> enum has two members; absent row means off</td>
+</tr>
+<tr>
+<td>TBD-PLT02-07</td>
+<td>Reply for a switched-off capability</td>
+<td><code>FEATURE_NOT_ENABLED</code> in <code>LimitReplyCode</code></td>
+</tr>
+<tr>
+<td>TBD-PLT02-08</td>
+<td>Tenant limit or key limit</td>
+<td>Tenant limit is the ceiling; the lower value wins</td>
+</tr>
+<tr>
+<td>TBD-PLT02-10</td>
+<td>Change limits of a Suspended tenant</td>
+<td>Read allowed; change allowed for Suspended, refused for Offboarded</td>
+</tr>
+<tr>
+<td>TBD-PLT02-13</td>
+<td>Prompt before leaving with unsaved changes</td>
+<td>Discard as the HF page says; a prompt is an add-on in <code>LimitsForm</code></td>
+</tr>
+<tr>
+<td>TBD-PLT02-15</td>
+<td>Time limit of 'applied at once'</td>
+<td>Apply from the next request; counters restart at the next minute</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Needs first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Migration <code>limits_version</code> and the <code>version</code> column; <code>tenant_feature_model</code>, <code>Feature</code> enum, feature repository</td>
+<td>EPIC-PLT-01 tables and repositories</td>
+</tr>
+<tr>
+<td>2</td>
+<td>S1 read routes (001, 002)</td>
+<td>Step 1; EPIC-PLT-01 guard and presenter</td>
+</tr>
+<tr>
+<td>3</td>
+<td>S2 save in one unit of work (003)</td>
+<td>Step 2; UnitOfWork and AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>S3 apply: <code>LimitsChangeService</code>, <code>EffectiveLimitService</code>, ports, reader dependency (004, 005)</td>
+<td>Step 3; <code>RateLimitService</code> (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>S3 allowance and feature check (006, 007)</td>
+<td>Step 4; usage counts (stand-in rows)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>S4 warning table, policy, service, job (008)</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>S5 screen: ui <code>Switch</code>, hooks, service, page, banners (009, 010)</td>
+<td>Steps 2 and 3 for the routes; shell and HF stylesheet</td>
+</tr>
+<tr>
+<td>8</td>
+<td>S6 chain test and test packs (011, 012)</td>
+<td>Steps 1 to 7; repeat on the real EPIC-API-05, API-03, TEN-01 when they exist</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>The stories carry no separate test-plan field. Counts are taken from the stories' acceptance criteria and from the file tables of section 6; the formula is in the table.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>How counted</th>
+<th>Count</th>
+<th>Result folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>pytest unit (J = back-end unit tests; the letter is kept from the skill, which names Jest)</td>
+<td>one test per new or extended method in the file tables (min. 1 each)</td>
+<td>93</td>
+<td>beside the code, test_*.py (G7)</td>
+</tr>
+<tr>
+<td>P</td>
+<td>pytest API (httpx against the app)</td>
+<td>one test per functional criterion of a BE story</td>
+<td>14</td>
+<td>backend/tests/api</td>
+</tr>
+<tr>
+<td>C</td>
+<td>contract test against the committed OpenAPI</td>
+<td>one per contract this epic owns (reference-only: none here)</td>
+<td>3</td>
+<td>backend/tests/api, docs/openapi</td>
+</tr>
+<tr>
+<td>S</td>
+<td>security (pytest, tests/security)</td>
+<td>one per distinct AC-SEC criterion served by a BE or INT story; rows of the OWASP table</td>
+<td>10</td>
+<td>backend/tests/security</td>
+</tr>
+<tr>
+<td>S-FE</td>
+<td>security in the browser (Playwright)</td>
+<td>one per AC-SEC criterion row of an FE story</td>
+<td>4</td>
+<td>frontend/tests/e2e</td>
+</tr>
+<tr>
+<td>V</td>
+<td>Vitest unit (front end)</td>
+<td>one per new component, hook, schema or service file</td>
+<td>13</td>
+<td>beside the code, Name.test.tsx</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Playwright journey</td>
+<td>one per FE story</td>
+<td>2</td>
+<td>frontend/tests/e2e</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>UX state test per HF screen state</td>
+<td>one per screen state of stories.json (screens list)</td>
+<td>3</td>
+<td>frontend/tests/ux (+ tests/visual against the HF page)</td>
+</tr>
+<tr>
+<td>WF/IT</td>
+<td>workflow or integration journey</td>
+<td>one per INT story (the test packs count here too)</td>
+<td>2</td>
+<td>backend/tests/api, tests/security, tests/load, frontend/tests/e2e</td>
+</tr>
+<tr>
+<td>O, N, F</td>
+<td>dedicated OWASP, negative-case and performance suites</td>
+<td>named in the skill; not written yet. <code>test_limits_isolation.py</code> is the first performance file</td>
+<td>0</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Security tests by criterion (S).</strong> One test per row of section 7a; the pack file is <code>backend/tests/security/test_limits_controls.py</code> (sub-task ST-PLT02-012-IN-01).</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Stories</th>
+<th>Test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-SEC-PLT-06-01</td>
+<td>US-PLT02-003, US-PLT02-009</td>
+<td>test_ac_sec_plt_06_01</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-02</td>
+<td>US-PLT02-003, US-PLT02-010</td>
+<td>test_ac_sec_plt_06_02</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-03</td>
+<td>US-PLT02-003</td>
+<td>test_ac_sec_plt_06_03</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-04</td>
+<td>US-PLT02-005, US-PLT02-012</td>
+<td>test_ac_sec_plt_06_04</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-05</td>
+<td>US-PLT02-007</td>
+<td>test_ac_sec_plt_06_05</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-06</td>
+<td>US-PLT02-004</td>
+<td>test_ac_sec_plt_06_06</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-07</td>
+<td>US-PLT02-003, US-PLT02-010</td>
+<td>test_ac_sec_plt_06_07</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-08</td>
+<td>US-PLT02-003, US-PLT02-010</td>
+<td>test_ac_sec_plt_06_08</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-09</td>
+<td>US-PLT02-005, US-PLT02-012</td>
+<td>test_ac_sec_plt_06_09</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-06-10</td>
+<td>US-PLT02-008</td>
+<td>test_ac_sec_plt_06_10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>UX tests (one per screen state).</strong> UX-PLT-06-main, UX-PLT-06-unsaved-changes, UX-PLT-06-saved, plus the read-only variant of main (View-only Support).</p>
+<p><strong>Journeys.</strong> IT-PLT02-01 limit 429 and headers; IT-PLT02-02 switch off; IT-PLT02-03 80% warning and Overview list (US-PLT02-011); IT-PLT02-04 isolation and fail-closed (US-PLT02-012). The 80% journey and the near-allowance list repeat when EPIC-PLT-03 and EPIC-TEN-01 exist.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p>From Appendix B of the epic (suggested answers in blue) and the design questions met while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point (epic Appendix B)</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reply code RATE_LIMIT_EXCEEDED (FRD) or RATE_LIMITED (Annex D.5)</td>
+<td><span class="blue">Use RATE_LIMIT_EXCEEDED; correct Annex D</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>No default or range for the limits; 600 in Annex D, 60 in the demo, 900 to 1,500 a minute needed</td>
+<td><span class="blue">Default 600 as a setting; range 1 to 100,000; check against the planning load</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stop at 100% of the allowance or warn only</td>
+<td><span class="blue">Stop at 100%, ABC to confirm; built behind a setting</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>What counts toward the allowance (check or photo)</td>
+<td><span class="blue">One check counts once (P-D6); answer Q-001 and Q-014</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>How the tenant administrator is warned</td>
+<td><span class="blue">Console flag and e-mail, once a month; job runs daily</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Full list of optional capabilities and defaults</td>
+<td><span class="blue">List every switch in the FRD; default off</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Reply for a switched-off capability</td>
+<td><span class="blue">Add FEATURE_NOT_ENABLED to Annex D.5</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tenant limit or key limit</td>
+<td><span class="blue">Tenant limit is the ceiling; a key may be lower</span></td>
+</tr>
+<tr>
+<td>9</td>
+<td>One Save but two Annex D calls</td>
+<td><span class="blue">One combined call in one unit of work; keep the two Annex D calls as wrappers</span></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Change limits of a Suspended tenant</td>
+<td><span class="blue">Allow read and change; refuse for Offboarded</span></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Allowance lowered below what is used</td>
+<td><span class="blue">Allow; the tenant is over at once</span></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Change-history view</td>
+<td><span class="blue">Decide with EPIC-PLT-04 (FR-005.4)</span></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Prompt before leaving with unsaved changes</td>
+<td><span class="blue">Ask before leaving</span></td>
+</tr>
+<tr>
+<td>14</td>
+<td>View-only Support role is not in HLD section 11 or Annex D</td>
+<td><span class="blue">Add the role to both</span></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Time limit of 'applied at once'</td>
+<td><span class="blue">From the next request; counters restart at the next minute</span></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Id format AC-SEC-PLT-06-nn next to AC-SEC-PLT-nn</td>
+<td><span class="blue">Confirm four blocks for screens; the checker script of the skill needs a one-line change to accept them</span></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Baseline gaps G-1 (effort) and G-2 (penetration test wording)</td>
+<td><span class="blue">Project owner decides as in the baseline</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design questions found while writing this LLD</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><code>/admin/v1/tenants/picker</code> and <code>/admin/v1/tenants/{tenant_id}</code> can clash</td>
+<td><span class="blue">Register picker first and also validate the identifier format; or rename to <code>/tenants/selectable</code></span></td>
+</tr>
+<tr>
+<td>D2</td>
+<td>The tenant limits table has no <code>version</code> column (HLD A.1)</td>
+<td><span class="blue">Add <code>version</code> int with a migration; the other choice is <code>updated_at</code>, which can repeat within a second</span></td>
+</tr>
+<tr>
+<td>D3</td>
+<td>The menu opens the screen with no tenant, but the structure has only <code>tenantlimits/[tenantId]</code></td>
+<td><span class="blue">Add <code>tenantlimits/page.tsx</code> and a <code>ROUTES</code> entry</span></td>
+</tr>
+<tr>
+<td>D4</td>
+<td><code>tenants</code> cannot import <code>accounts</code>, <code>cache</code> or <code>access</code> (B3)</td>
+<td><span class="blue">Three ports in <code>libs/tenants/ports</code> with adapters in the app; confirm</span></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Who builds the shared guard files and ui pieces (EPIC-SEC-01, LGN-01, PLT-01 all name them)</td>
+<td><span class="blue">Build order decides: LGN-01 makes <code>session_dependency</code> and the HF port, PLT-01 makes <code>platform_role_dependency</code>; adjust when the SEC-01 LLD exists</span></td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Epic file names differ from the structure (<code>allowance_alert_task.py</code>, <code>limits_schema.py</code>, <code>tenants.service.ts</code>)</td>
+<td><span class="blue">Structure names kept; B8 asks one schema per file</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>First draft of the epic LLD, pass 1 (no pseudo-code)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

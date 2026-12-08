@@ -1,0 +1,2827 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-08 Deployment and tenancy</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-08 Deployment and tenancy</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-shared-thin'>6.0 Foundation (shared, thin)</a></li><li><a href='#61-health-and-metrics-calls'>6.1 Health and metrics calls</a></li><li><a href='#62-tenants-are-kept-apart-on-every-call'>6.2 Tenants are kept apart on every call</a></li><li><a href='#63-cache-entries-and-stored-objects-are-tenant-prefixed'>6.3 Cache entries and stored objects are tenant-prefixed</a></li><li><a href='#64-cloud-service-in-india-managed-closed-data-stores'>6.4 Cloud service in India: managed, closed data stores</a></li><li><a href='#65-closed-production-configuration-and-encryption-settings'>6.5 Closed production configuration and encryption settings</a></li><li><a href='#66-scale-out-with-load-without-session-state'>6.6 Scale out with load, without session state</a></li><li><a href='#67-confirm-the-hosting-provider-and-region'>6.7 Confirm the hosting provider and region</a></li><li><a href='#68-one-command-on-premise-package-no-outside-connection'>6.8 One-command on-premise package, no outside connection</a></li><li><a href='#69-signed-update-bundle-checked-model-files-components-list'>6.9 Signed update bundle, checked model files, components list</a></li><li><a href='#610-same-features-in-both-delivery-modes-same-security-controls'>6.10 Same features in both delivery modes, same security controls</a></li><li><a href='#611-reference-server-load-run'>6.11 Reference server load run</a></li><li><a href='#612-thresholds-and-limits-come-from-settings-bad-values-stop-the-start'>6.12 Thresholds and limits come from settings; bad values stop the start</a></li><li><a href='#613-secrets-come-from-the-secret-store-and-never-from-code'>6.13 Secrets come from the secret store and never from code</a></li><li><a href='#614-record-a-change-of-a-threshold-or-limit'>6.14 Record a change of a threshold or limit</a></li><li><a href='#615-hosting-mode-test-pack'>6.15 Hosting-mode test pack</a></li><li><a href='#6z-story-to-slice-map'>6.Z Story to slice map</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-tbd-references-ports-and-stand-ins'>8.3 TBD references, ports and stand-ins</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points-with-a-suggested-answer'>11. Open points with a suggested answer</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-08-deployment-and-tenancy-v01">LLD EPIC-API-08 Deployment and tenancy (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Colour: black is stated or agreed; <span class="blue">blue</span> is Suggested, to confirm.</p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This LLD designs how FDAPI runs: as a cloud-hosted multi-tenant service in an Indian data centre (FR-039), as a self-contained on-premise package (FR-040), and how its limits and secrets are supplied (FR-041). It is module M011 and is API-only: no screen, no front-end file. Tenant separation in the data is built once by EPIC-SEC-01 and is only proved here. Hosting provider and region are an assumption until ABC answers Q-011. The document makes no claim of certification.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>15 (BE, INT; ids in section 6.Z)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>6 (3 owned here, 3 reference-only, owned by another epic)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic; no front-end slice, no HF page)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>15 (plus the foundation list 6.0)</td>
+</tr>
+<tr>
+<td>Files in the slice tables</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Classes (distinct names)</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Security criteria (AC-SEC)</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>v0.1 (5 Dec 2026)</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>v0.1 (5 Dec 2026)</td>
+</tr>
+<tr>
+<td>HLD</td>
+<td>v0.9 and annexes C, D, F, G</td>
+</tr>
+<tr>
+<td>Secure coding baseline</td>
+<td>v0.1 (<code>docs/foundation/SECURITY-BASELINE-v0.1.md</code>)</td>
+</tr>
+<tr>
+<td>Project Structure</td>
+<td>v0.2</td>
+</tr>
+<tr>
+<td>Platform security LLD</td>
+<td>EPIC-SEC-01 (written in parallel; platform classes are cited by the names of its section 9c)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review, pass 1 (no pseudo-code yet)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope.</strong> In: slices 6.1 to 6.15. Out: tenant onboarding and limits (EPIC-PLT-01, PLT-02), the security baseline classes (EPIC-SEC-01), load, accuracy and security test execution (EPIC-API-09), network layout beyond what the criteria need, multi-region and disaster recovery, price of hosting.</p>
+<p><strong>Conventions used in this document.</strong> A router or guard is a module of functions, not a class; this LLD writes it as a class name (for example <code>FacesRouter</code>) and its route function as the method, because the security table needs <code>Class.method</code>. Test classes follow the pytest style (<code>TestX.test_y</code>). <code>J</code> is the letter of a back-end unit test (pytest); a <code>Jest unit</code> of the story test plans is read as pytest unit. Platform method names (for example <code>RolePermissionPolicy.is_allowed</code>) are suggestions until the EPIC-SEC-01 LLD fixes them.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The skeleton has a <code>Dockerfile</code> (6 lines), a laptop <code>docker-compose.yml</code> (PostgreSQL and Redis), a <code>.env.example</code> (7 names), empty <code>config/</code>, <code>migrations/versions/</code>, <code>models/</code> and <code>tests/*</code> folders, and <code>libs/*/__init__.py</code> doors. The three health and metrics routes are owned by EPIC-API-06.</li>
+<li><strong>Same product, two modes.</strong> One image set; the modes differ by settings and by the package around the images, never by code paths or routes.</li>
+<li><strong>Settings are typed and checked at start.</strong> Six small settings classes, one loader, one production profile check. A bad value or a missing secret stops the start and names the setting; there is no default for a secret.</li>
+<li><strong>Stateless instances.</strong> Nothing about a user lives on a server, so scaling is adding instances.</li>
+<li><strong>Infrastructure as code.</strong> A new <code>infra/terraform/</code> folder holds the cloud definition; policy tests read its plan without a cloud account.</li>
+<li><strong>Signed delivery.</strong> The on-premise bundle is signed at release and verified before anything is installed; models are hash-checked at start (EPIC-SEC-01).</li>
+<li><strong>Assume, never block.</strong> Provider, on-premise substitutes, the platform console on-premise and the secret store on-premise each get a named switch and a stand-in (section 8.3).</li>
+<li><strong>Small classes.</strong> No service passes 250 lines or 30 lines per method.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Action: keep, extend, replace, new. A file is called existing only when it was seen in the skeleton on 5 Dec 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Action</th>
+<th>Where (real path)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dockerfile</td>
+<td>Delivery</td>
+<td>extend</td>
+<td>backend/Dockerfile</td>
+<td>6 lines today; hardened</td>
+</tr>
+<tr>
+<td>docker-compose.yml</td>
+<td>Delivery</td>
+<td>keep</td>
+<td>source-code/docker-compose.yml</td>
+<td>Laptop file; the on-premise package has its own file</td>
+</tr>
+<tr>
+<td>.env.example</td>
+<td>Back end</td>
+<td>extend</td>
+<td>source-code/.env.example</td>
+<td>Names only</td>
+</tr>
+<tr>
+<td>pyproject.toml</td>
+<td>Back end</td>
+<td>extend</td>
+<td>backend/pyproject.toml</td>
+<td>Add <code>cryptography</code> only</td>
+</tr>
+<tr>
+<td>structure.config.json</td>
+<td>Back end</td>
+<td>extend</td>
+<td>backend/structure.config.json</td>
+<td>Add <code>deployment</code> to layer 1</td>
+</tr>
+<tr>
+<td>faces_router health router (recognition_api)</td>
+<td>Domain</td>
+<td>extend</td>
+<td>backend/apps/recognition_api/routers/health/health_router.py</td>
+<td>Skeleton; routes owned by EPIC-API-06</td>
+</tr>
+<tr>
+<td>Health router (admin_api)</td>
+<td>Domain</td>
+<td>new</td>
+<td>backend/apps/admin_api/routers/health/</td>
+<td>No <code>health</code> folder in the skeleton</td>
+</tr>
+<tr>
+<td>Settings classes, loader, production profile, secret source</td>
+<td>Platform / epic-specific</td>
+<td>new</td>
+<td>backend/config/</td>
+<td>Folder holds <code>.gitkeep</code> only</td>
+</tr>
+<tr>
+<td>CacheKeyService</td>
+<td>Technical</td>
+<td>new</td>
+<td>backend/libs/cache/services/</td>
+<td>Epic-specific; cache services of EPIC-SEC-01 call it</td>
+</tr>
+<tr>
+<td>InternalNetworkPolicy, MetricsAccessDependency</td>
+<td>Platform / epic-specific</td>
+<td>new</td>
+<td>backend/libs/access/policies/, apps/*/dependencies/</td>
+<td><span class="blue">Suggested</span> guard of <code>/metrics</code></td>
+</tr>
+<tr>
+<td>libs/deployment (preflight, bundle sign and verify, inventory, config change, mode and release policies)</td>
+<td>Technical</td>
+<td>new library</td>
+<td>backend/libs/deployment/</td>
+<td>Named 'if needed' in the Project Structure; needed now</td>
+</tr>
+<tr>
+<td>Commands: preflight, sign bundle, verify bundle, record config change</td>
+<td>Apps</td>
+<td>new</td>
+<td>backend/apps/control_panel/commands/</td>
+<td>Folder holds <code>.gitkeep</code> only</td>
+</tr>
+<tr>
+<td>Terraform files</td>
+<td>Delivery</td>
+<td>new</td>
+<td>infra/terraform/</td>
+<td>New top-level folder (design question Q1)</td>
+</tr>
+<tr>
+<td>On-premise package</td>
+<td>Delivery</td>
+<td>new</td>
+<td>deploy/onprem/</td>
+<td>New top-level folder (design question Q1)</td>
+</tr>
+<tr>
+<td>Model manifest</td>
+<td>Delivery</td>
+<td>new</td>
+<td>backend/models/model_manifest.json</td>
+<td>Models themselves are never committed</td>
+</tr>
+<tr>
+<td>Tenant filter, row-level security, session service, cache services, key cache, model integrity check, base exception handler, secrets-scan and image-scan gates, Jenkinsfile</td>
+<td>Platform (EPIC-SEC-01, EPIC-TEN-05, EPIC-API-06)</td>
+<td>reuse (named; some extended by one call)</td>
+<td>see 6.0</td>
+<td>Never redesigned here</td>
+</tr>
+<tr>
+<td>Test files</td>
+<td>Tests</td>
+<td>new</td>
+<td>backend/tests/{api,e2e,security,load}/</td>
+<td>Folders exist with <code>.gitkeep</code></td>
+</tr>
+<tr>
+<td>Decision record and install guide</td>
+<td>Documents</td>
+<td>new</td>
+<td>docs/modules/API/decisions/, deploy/onprem/</td>
+<td>No pseudo-code</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<p>One set of images, two ways to run it. The settings loader is the only door to configuration. The same guards and tenant filter run in both modes.</p>
+<p><strong>Cloud and on-premise from one release</strong></p>
+<pre class="mermaid">flowchart LR
+    REL[Release: images, bundle manifest, inventory] --&gt; CI[Pipeline gates EPIC-SEC-01]
+    CI --&gt; CLOUD[Cloud: infra/terraform]
+    CI --&gt; BUNDLE[Signed on-premise bundle]
+    CLOUD --&gt; LB[Load balancer, only public item]
+    LB --&gt; TASKS[recognition_api, admin_api, worker tasks]
+    TASKS --&gt; DB[(Managed PostgreSQL + pgvector)]
+    TASKS --&gt; RD[(Managed Redis)]
+    SS[Secret store] --&gt;|injected at start| TASKS
+    BUNDLE --&gt; INST[install.sh: preflight, verify, load, start]
+    INST --&gt; NG[Nginx with customer certificate]
+    NG --&gt; OPT[Same containers on one server]
+    OPT --&gt; LDB[(Local PostgreSQL on encrypted volume)]
+    OPT --&gt; LRD[(Local Redis)]
+</pre>
+<p><strong>Settings flow at start</strong></p>
+<pre class="mermaid">flowchart TB
+    ENV[Environment / secret source] --&gt; FS[FdapiSettings]
+    FS --&gt; SL[SettingsLoader.load_settings]
+    SL --&gt; PP[ProductionProfile.check]
+    SL --&gt; LV[LimitSettings.validate_production]
+    PP --&gt; OK{Problems?}
+    LV --&gt; OK
+    OK --&gt;|none| APPS[apps: create_app]
+    OK --&gt;|some| STOP[Stop, name each setting, no default used]
+</pre>
+<p><strong>Front-end folders.</strong> None. No file is added under <code>frontend/src</code>.</p>
+<h2 id="5-data">5. Data</h2>
+<p>No table of its own. Tenant tables and row-level security are in Annex C (C.3) and migration 0006 of EPIC-SEC-01. This epic reads <code>employees</code>, logs and keys only in its tests.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Entities (from the story)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API08-001</td>
+<td>readiness: database, cache, model state</td>
+<td>-</td>
+<td>None of its own; it reads or writes through the shared repositories.</td>
+</tr>
+<tr>
+<td>US-API08-002</td>
+<td>every tenant table (tests)</td>
+<td>-</td>
+<td>Every tenant table (tenant column and row-level security policy)</td>
+</tr>
+<tr>
+<td>US-API08-003</td>
+<td>Redis keys, object paths</td>
+<td>Redis keys (through key builder)</td>
+<td>Redis keys, object paths</td>
+</tr>
+<tr>
+<td>US-API08-004</td>
+<td>-</td>
+<td>infrastructure only</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-005</td>
+<td>settings</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-006</td>
+<td>-</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-007</td>
+<td>decision record</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-008</td>
+<td>-</td>
+<td>local database volume (package)</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-009</td>
+<td>bundle manifest, model manifest</td>
+<td>release inventory file</td>
+<td>Release inventory file</td>
+</tr>
+<tr>
+<td>US-API08-010</td>
+<td>route lists</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-011</td>
+<td>-</td>
+<td>load report</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-012</td>
+<td>environment, secret source</td>
+<td>-</td>
+<td>None (settings)</td>
+</tr>
+<tr>
+<td>US-API08-013</td>
+<td>secret source</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API08-014</td>
+<td>old and new values</td>
+<td>change record line</td>
+<td>Change record</td>
+</tr>
+<tr>
+<td>US-API08-015</td>
+<td>test reports</td>
+<td>pack report</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-foundation-shared-thin">6.0 Foundation (shared, thin)</h3>
+<p>Platform items used by many slices. They are built by EPIC-SEC-01 or the epic named; this epic reuses them by the names of the EPIC-SEC-01 section 9c until its LLD is published. No sub-task is reserved here for them.</p>
+<table>
+<thead>
+<tr>
+<th>Shared item</th>
+<th>Comes from</th>
+<th>Used by slices</th>
+<th>Action here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TenantScopeService</code>, <code>SessionService</code>, parameterised repositories, row-level security (migration 0006)</td>
+<td>EPIC-SEC-01</td>
+<td>6.2</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>KeyCacheService</code>, <code>RateLimitService</code></td>
+<td>EPIC-SEC-01, EPIC-TEN-05</td>
+<td>6.3</td>
+<td>Extend (key only)</td>
+</tr>
+<tr>
+<td><code>ModelIntegrityService</code> (suggested name; model fetch and integrity check)</td>
+<td>EPIC-SEC-01</td>
+<td>6.1, 6.8, 6.9</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>ErrorPresenter</code> (base exception and standard failure body)</td>
+<td>EPIC-SEC-01</td>
+<td>6.1, 6.5, 6.12, 6.13</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td>Pipeline gates (secrets scan, dependency audit, image scan, bill of materials) and <code>Jenkinsfile</code></td>
+<td>EPIC-SEC-01</td>
+<td>6.9, 6.13, 6.14</td>
+<td>Reuse; stage added in 6.14</td>
+</tr>
+<tr>
+<td>Container and infrastructure settings (non-root, least privilege, encryption)</td>
+<td>EPIC-SEC-01</td>
+<td>6.5</td>
+<td>Reuse; written here as code</td>
+</tr>
+<tr>
+<td><code>HealthService</code>, <code>MetricsService</code></td>
+<td>EPIC-API-06</td>
+<td>6.1</td>
+<td>Extend (status-only rule)</td>
+</tr>
+<tr>
+<td><code>TransportSettings</code>, <code>TransportPolicy</code></td>
+<td>EPIC-API-07</td>
+<td>6.5</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td>Locust profile and load report</td>
+<td>EPIC-API-09</td>
+<td>6.6, 6.11</td>
+<td>Reuse; stand-in in 6.11</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-health-and-metrics-calls">6.1 Health and metrics calls</h3>
+<p>The three calls (<code>/health/live</code>, <code>/health/ready</code>, <code>/metrics</code>) are owned by EPIC-API-06 (C-API06-01 to -03); here they are reference-only. This epic adds what its criteria need: replies carry a status only, and <code>/metrics</code> is reachable from the platform network only (suggested; TBD-API08-B09). The stand-in until EPIC-API-06 builds the services is a router that returns a fixed status.</p>
+<p><strong>Layer:</strong> Back end, both apps, <code>libs/access</code>, <code>libs/observability</code>. <strong>Stories:</strong> US-API08-001.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/health/health_router.py</code></td>
+<td>extend (keep: skeleton with <code>router = APIRouter(prefix="/health")</code>)</td>
+<td><code>HealthRouter</code>: <code>live</code>, <code>ready</code>, <code>metrics</code>. Reference-only contracts, owned by EPIC-API-06. Stand-in: the three functions return the fixed status until <code>HealthService</code> and <code>MetricsService</code> exist</td>
+<td>US-API08-001</td>
+<td>C-API08-01, C-API08-02, C-API08-03</td>
+<td>ST-API08-001-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/health/health_router.py</code></td>
+<td>new (skeleton of <code>admin_api</code> has no <code>health</code> folder)</td>
+<td><code>HealthRouter</code>: <code>live</code>, <code>ready</code>, <code>metrics</code>. Same thin module for the console API; calls the same two services (an app never imports another app)</td>
+<td>US-API08-001</td>
+<td>C-API08-01, C-API08-02, C-API08-03</td>
+<td>ST-API08-001-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/services/health_service.py</code></td>
+<td>extend (file is created by EPIC-API-06 US-API06-002; this epic adds the 'status only' rule)</td>
+<td><code>HealthService</code>: <code>live</code>, <code>ready</code>. Reply holds the status only; no version, setting or dependency detail; <code>ready</code> stays 'not ready' until models are loaded</td>
+<td>US-API08-001</td>
+<td>C-API08-02</td>
+<td>ST-API08-001-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/services/metrics_service.py</code></td>
+<td>extend (file is created by EPIC-API-06 US-API06-003; no change here beyond the guard call)</td>
+<td><code>MetricsService</code>: <code>render</code>. Prometheus text format</td>
+<td>US-API08-001</td>
+<td>C-API08-03</td>
+<td>ST-API08-001-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/access/policies/internal_network_policy.py</code></td>
+<td>new</td>
+<td><code>InternalNetworkPolicy</code>: <code>is_internal</code>. <span class="blue">Suggested</span>: caller address inside the list <code>METRICS_ALLOWED_CIDRS</code> of the settings (TBD-API08-B09)</td>
+<td>US-API08-001</td>
+<td>C-API08-03</td>
+<td>ST-API08-001-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/metrics_access_dependency.py</code></td>
+<td>new</td>
+<td><code>MetricsAccessDependency</code>: <code>require_internal</code>. Thin: one call to <code>InternalNetworkPolicy.is_internal</code>; refusal is <code>FORBIDDEN</code> in the standard body</td>
+<td>US-API08-001</td>
+<td>C-API08-03</td>
+<td>ST-API08-001-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/metrics_access_dependency.py</code></td>
+<td>new</td>
+<td><code>MetricsAccessDependency</code>: <code>require_internal</code>. Same thin class for the console API</td>
+<td>US-API08-001</td>
+<td>C-API08-03</td>
+<td>ST-API08-001-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/libs/access/policies/test_internal_network_policy.py</code></td>
+<td>new</td>
+<td><code>TestInternalNetworkPolicy</code>: <code>test_inside_and_outside_addresses</code></td>
+<td>US-API08-001</td>
+<td>C-API08-03</td>
+<td>ST-API08-001-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_probe_routes.py</code></td>
+<td>new</td>
+<td><code>TestProbeRoutes</code>: <code>test_metrics_refused_outside_platform_network</code>, <code>test_live_and_ready_return_status_only</code>, <code>test_failure_body_is_standard_without_stack_or_setting</code></td>
+<td>US-API08-001</td>
+<td>C-API08-01, C-API08-02, C-API08-03</td>
+<td>ST-API08-001-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_health_metrics_contract.py</code></td>
+<td>new</td>
+<td><code>TestHealthMetricsContract</code>: <code>test_live_always_answers</code>, <code>test_ready_503_when_dependency_down</code>, <code>test_metrics_prometheus_format</code></td>
+<td>US-API08-001</td>
+<td>C-API08-01, C-API08-02, C-API08-03</td>
+<td>ST-API08-001-BE-10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>HealthRouter.metrics (guard added here)</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>MetricsAccessDependency.require_internal</code> reads the caller address and calls the policy (control A01, A05).</td>
+<td>InternalNetworkPolicy.is_internal</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Outside the allowed list: <code>FORBIDDEN</code> in the standard failure body, no detail (control A05).</td>
+<td>base exception handler (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Inside: <code>MetricsService.render</code> returns the counters in Prometheus format.</td>
+<td>MetricsService.render (EPIC-API-06)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>HealthService.ready</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Check database, cache and model state (models loaded; hash check passed).</td>
+<td>SessionService, cache client, ModelIntegrityService.verify_all</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Return <code>{status: ready}</code> or <code>SERVICE_UNAVAILABLE</code> (503) with no dependency name in the body (control A05).</td>
+<td>standard failure body</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-tenants-are-kept-apart-on-every-call">6.2 Tenants are kept apart on every call</h3>
+<p>The tenant filter and row-level security are platform classes of EPIC-SEC-01 (<code>TenantScopeService</code>, <code>SessionService</code>, migration 0006). This epic reuses them and adds the two-tenant proof for the cloud service. It builds no filter of its own.</p>
+<p><strong>Layer:</strong> Proof of platform controls (tests) and one unit test. <strong>Stories:</strong> US-API08-002.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/database/services/test_session_tenant_setting.py</code></td>
+<td>new</td>
+<td><code>TestSessionTenantSetting</code>: <code>test_tenant_is_set_per_transaction</code>. Unit test of the contract with <code>SessionService.begin_for_tenant</code> (EPIC-SEC-01)</td>
+<td>US-API08-002</td>
+<td>-</td>
+<td>ST-API08-002-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/unfiltered_query_util.py</code></td>
+<td>new</td>
+<td><code>UnfilteredQuery</code>: <code>run</code>. Runs a query written without the tenant filter, to prove the second lock</td>
+<td>US-API08-002</td>
+<td>-</td>
+<td>ST-API08-002-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_isolation.py</code></td>
+<td>new</td>
+<td><code>TestTenantIsolation</code>: <code>test_other_tenant_id_in_path_query_body_ignored_or_refused</code>, <code>test_each_api_returns_only_own_data</code></td>
+<td>US-API08-002</td>
+<td>-</td>
+<td>ST-API08-002-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_row_level_safety_net.py</code></td>
+<td>new</td>
+<td><code>TestRowLevelSafetyNet</code>: <code>test_unfiltered_query_returns_no_foreign_row</code></td>
+<td>US-API08-002</td>
+<td>-</td>
+<td>ST-API08-002-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_two_tenants_cloud.py</code></td>
+<td>new</td>
+<td><code>TestTwoTenantsCloud</code>: <code>test_tenants_a_and_b_see_only_own_employees_logs_keys_figures</code></td>
+<td>US-API08-002</td>
+<td>-</td>
+<td>ST-API08-002-BE-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>TestRowLevelSafetyNet.test_unfiltered_query_returns_no_foreign_row</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Create tenants A and B with rows in every tenant table.</td>
+<td>tests/data seed (guard: test or staging only)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Open a session for tenant A through <code>SessionService.begin_for_tenant</code>.</td>
+<td>SessionService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Run <code>UnfilteredQuery.run</code> on each table (no tenant condition).</td>
+<td>UnfilteredQuery.run</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Assert that no row of tenant B returns (control A01: row-level security is the second lock).</td>
+<td>migration 0006</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-cache-entries-and-stored-objects-are-tenant-prefixed">6.3 Cache entries and stored objects are tenant-prefixed</h3>
+<p>One class builds every Redis key and every object path, so a key always starts with the tenant. The two cache services of EPIC-SEC-01 are changed to call it.</p>
+<p><strong>Layer:</strong> Back end, <code>libs/cache</code> (technical). <strong>Stories:</strong> US-API08-003.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/cache/services/cache_key_service.py</code></td>
+<td>new (skeleton: <code>libs/cache/__init__.py</code> only)</td>
+<td><code>CacheKeyService</code>: <code>build_key</code>, <code>build_object_path</code>, <code>assert_prefixed</code>. <code>build_key(tenant, name)</code> returns <code>&lt;tenant&gt;:&lt;name&gt;</code>; refuses an empty tenant or a name that holds the separator</td>
+<td>US-API08-003</td>
+<td>C-API08-04</td>
+<td>ST-API08-003-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/key_cache_service.py</code></td>
+<td>extend (file is created by EPIC-SEC-01 / EPIC-TEN-05; this epic changes only the key it uses)</td>
+<td><code>KeyCacheService</code>: <code>get</code>, <code>put</code>, <code>drop</code>. Calls <code>CacheKeyService.build_key</code>; the key cache of API keys keeps its 60-second life</td>
+<td>US-API08-003</td>
+<td>C-API08-04</td>
+<td>ST-API08-003-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/rate_limit_service.py</code></td>
+<td>extend (file is created by EPIC-SEC-01; this epic changes only the key it uses)</td>
+<td><code>RateLimitService</code>: <code>check</code>. Counter key is built by <code>CacheKeyService</code></td>
+<td>US-API08-003</td>
+<td>C-API08-04</td>
+<td>ST-API08-003-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/test_cache_key_service.py</code></td>
+<td>new</td>
+<td><code>TestCacheKeyService</code>: <code>test_key_starts_with_tenant</code>, <code>test_empty_tenant_refused</code></td>
+<td>US-API08-003</td>
+<td>C-API08-04</td>
+<td>ST-API08-003-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_cache_prefix.py</code></td>
+<td>new</td>
+<td><code>TestCachePrefix</code>: <code>test_every_cache_key_and_object_path_starts_with_tenant</code>, <code>test_tenant_a_cannot_read_tenant_b_entry</code></td>
+<td>US-API08-003</td>
+<td>C-API08-04</td>
+<td>ST-API08-003-BE-05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-cloud-service-in-india-managed-closed-data-stores">6.4 Cloud service in India: managed, closed data stores</h3>
+<p>The infrastructure code creates the network, the edge, the managed database and cache and the task definitions in the region of the decision record (assumed AWS ap-south-1 until Q-011; TBD-API08-B01). The folder <code>infra/terraform/</code> is new and sits beside <code>backend/</code> and <code>frontend/</code> (design question in section 11). Only the load balancer is public.</p>
+<p><strong>Layer:</strong> Delivery: infrastructure code (Terraform) and tests. <strong>Stories:</strong> US-API08-004.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>infra/terraform/variables.tf</code></td>
+<td>new</td>
+<td><code>region</code> (default <code>ap-south-1</code>, <span class="blue">suggested</span>), environment, instance sizes, scaling limits</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-01</td>
+</tr>
+<tr>
+<td><code>infra/terraform/network.tf</code></td>
+<td>new</td>
+<td>Private subnets for tasks, database and cache; security groups allow the application zone only</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-02</td>
+</tr>
+<tr>
+<td><code>infra/terraform/edge.tf</code></td>
+<td>new</td>
+<td>DNS, web firewall, load balancer (the only public item)</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-03</td>
+</tr>
+<tr>
+<td><code>infra/terraform/compute.tf</code></td>
+<td>new</td>
+<td>Task definitions: <code>recognition_api</code> 2 x 4 vCPU 8 GB, <code>admin_api</code> 2 x 1 vCPU, console 2 x 0.5 vCPU, <code>worker</code> 1 x 2 vCPU (HLD 7.11)</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-04</td>
+</tr>
+<tr>
+<td><code>infra/terraform/database.tf</code></td>
+<td>new</td>
+<td>PostgreSQL 16 with pgvector, Multi-AZ, backups 7 days, point-in-time recovery, in the same region</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-05</td>
+</tr>
+<tr>
+<td><code>infra/terraform/cache.tf</code></td>
+<td>new</td>
+<td>Managed Redis with a replica, not public</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-06</td>
+</tr>
+<tr>
+<td><code>infra/terraform/outputs.tf</code></td>
+<td>new</td>
+<td>Values the test reads: region, public endpoints</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_cloud_plan_policy.py</code></td>
+<td>new</td>
+<td><code>TestCloudPlanPolicy</code>: <code>test_every_resource_in_india</code>, <code>test_database_and_cache_not_public</code>, <code>test_backups_in_region</code>. Reads the plan in JSON form (<code>terraform show -json</code>); runs without a cloud account</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_public_exposure.py</code></td>
+<td>new</td>
+<td><code>TestPublicExposure</code>: <code>test_only_load_balancer_answers</code>. Probe from outside against the test environment</td>
+<td>US-API08-004</td>
+<td>-</td>
+<td>ST-API08-004-BE-09</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>TestPublicExposure.test_only_load_balancer_answers</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Resolve the endpoints from <code>outputs.tf</code> of the test environment.</td>
+<td>outputs.tf</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Probe the database, cache and task addresses from outside the application network; each must refuse (control A05).</td>
+<td>network.tf security groups</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Probe the load balancer; it answers on the secure port only.</td>
+<td>edge.tf</td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-closed-production-configuration-and-encryption-settings">6.5 Closed production configuration and encryption settings</h3>
+<p>Typed settings classes read the environment (rule B12). A production profile check refuses a start with default credentials, documentation endpoints on or a missing secure transport. The container runs as a non-root user and the cloud roles are least-privilege.</p>
+<p><strong>Layer:</strong> Back end <code>config/</code>, container, infrastructure. <strong>Stories:</strong> US-API08-005.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/config/app.py</code></td>
+<td>new (folder holds <code>.gitkeep</code> only)</td>
+<td><code>AppSettings</code>: <code>environment</code>, <code>deployment_mode</code>, <code>docs_enabled</code>. <code>deployment_mode</code> is <code>cloud</code> or <code>onprem</code></td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/config/auth.py</code></td>
+<td>new</td>
+<td><code>AuthSettings</code>: <code>admin_session_minutes</code>, <code>key_cache_seconds</code>. No default credential value exists; the field has no default</td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/config/database.py</code></td>
+<td>new</td>
+<td><code>DatabaseSettings</code>: <code>url</code>. Address comes from the secret source (story 013)</td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/config/cache.py</code></td>
+<td>new</td>
+<td><code>CacheSettings</code>: <code>url</code></td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/config/models.py</code></td>
+<td>new</td>
+<td><code>ModelSettings</code>: <code>model_dir</code>, <code>embed_model_version</code></td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/config/production_profile.py</code></td>
+<td>new</td>
+<td><code>ProductionProfile</code>: <code>check</code>, <code>_no_default_credentials</code>, <code>_docs_off</code>, <code>_secure_transport_on</code>. Collects every problem and returns the list; the loader (story 012) refuses to start when the list is not empty</td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/Dockerfile</code></td>
+<td>extend (keep: 6 lines, <code>python:3.12-slim</code>, copies <code>apps</code>, <code>libs</code>, <code>config</code>)</td>
+<td>Add non-root user, <code>HEALTHCHECK</code> on <code>/health/live</code>, models baked in by the fetch step (EPIC-SEC-01), no <code>.env</code> (see <code>.dockerignore</code>)</td>
+<td>US-API08-005</td>
+<td>-</td>
+<td>ST-API08-005-BE-07</td>
+</tr>
+<tr>
+<td><code>infra/terraform/kms.tf</code></td>
+<td>new</td>
+<td>Managed keys for database, backups and object storage; transport settings of edge, database and cache</td>
+<td>US-API08-005</td>
+<td>-</td>
+<td>ST-API08-005-BE-08</td>
+</tr>
+<tr>
+<td><code>infra/terraform/iam.tf</code></td>
+<td>new</td>
+<td>Least-privilege task roles and the migration role (the application role has no <code>BYPASSRLS</code>)</td>
+<td>US-API08-005</td>
+<td>-</td>
+<td>ST-API08-005-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/config/test_production_profile.py</code></td>
+<td>new</td>
+<td><code>TestProductionProfile</code>: <code>test_default_credential_refused</code>, <code>test_docs_on_refused</code>, <code>test_clean_profile_passes</code></td>
+<td>US-API08-005</td>
+<td>C-API08-05</td>
+<td>ST-API08-005-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_production_profile_deployed.py</code></td>
+<td>new</td>
+<td><code>TestProductionProfileDeployed</code>: <code>test_no_default_credentials_outside_sandbox</code>, <code>test_docs_endpoints_off</code>, <code>test_container_non_root</code>, <code>test_roles_least_privilege</code></td>
+<td>US-API08-005</td>
+<td>-</td>
+<td>ST-API08-005-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_encryption_settings.py</code></td>
+<td>new</td>
+<td><code>TestEncryptionSettings</code>: <code>test_database_backups_object_storage_encrypted_with_managed_keys</code>, <code>test_transport_secure_edge_database_cache</code></td>
+<td>US-API08-005</td>
+<td>-</td>
+<td>ST-API08-005-BE-12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>ProductionProfile.check</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Return an empty list outside production.</td>
+<td>AppSettings.environment</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>_no_default_credentials</code>: every credential field must come from the secret source; any value equal to a known default (or the sandbox tenant's key outside the sandbox) is a problem (control A05).</td>
+<td>SecretSource.read</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>_docs_off</code>: documentation endpoints must be off (control A05).</td>
+<td>AppSettings.docs_enabled</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>_secure_transport_on</code>: <code>TransportSettings.require_https</code> must be true (EPIC-API-07).</td>
+<td>TransportSettings</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Return the list; the caller names each setting and stops.</td>
+<td>SettingsLoader.load_settings</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-scale-out-with-load-without-session-state">6.6 Scale out with load, without session state</h3>
+<p>Instances keep no per-user state, so any instance can serve any request. The scaling rule per service is set in variables and tuned after the load test (TBD-API08-B02).</p>
+<p><strong>Layer:</strong> Delivery and tests. <strong>Stories:</strong> US-API08-006.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>infra/terraform/autoscaling.tf</code></td>
+<td>new</td>
+<td>Target-tracking rule per service: <code>recognition_api</code> 2 to 8 (<span class="blue">suggested upper limit 8</span>), <code>worker</code> 1 to 3; the measure that triggers it is a variable</td>
+<td>US-API08-006</td>
+<td>-</td>
+<td>ST-API08-006-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_no_server_state.py</code></td>
+<td>new</td>
+<td><code>TestNoServerState</code>: <code>test_no_module_level_user_state</code>, <code>test_second_instance_serves_without_new_sign_in</code>. Static scan for module-level mutable state plus a two-instance request test</td>
+<td>US-API08-006</td>
+<td>-</td>
+<td>ST-API08-006-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_scale_out.py</code></td>
+<td>new</td>
+<td><code>TestScaleOut</code>: <code>test_instances_added_and_removed_under_load_without_failures</code>. Runs against the test environment with the load profile of EPIC-API-09; records instance count, errors, latency</td>
+<td>US-API08-006</td>
+<td>-</td>
+<td>ST-API08-006-BE-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="67-confirm-the-hosting-provider-and-region">6.7 Confirm the hosting provider and region</h3>
+<p>A short record of ABC's answer to Q-011. Until it exists the HLD assumption (AWS Mumbai) stays in <code>variables.tf</code> marked as an assumption.</p>
+<p><strong>Layer:</strong> Decision record and tests. <strong>Stories:</strong> US-API08-007.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/modules/API/decisions/DR-API08-01-hosting-provider-and-region.md</code></td>
+<td>new (folder <code>docs/modules/API/</code> exists: <code>MODULE-HOME.md</code>, <code>epics</code>, <code>stories</code>)</td>
+<td>Document: provider, region, account owner, date of ABC's answer; or 'open, assumed AWS ap-south-1'</td>
+<td>US-API08-007</td>
+<td>-</td>
+<td>ST-API08-007-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_decision_record_present.py</code></td>
+<td>new</td>
+<td><code>TestDecisionRecordPresent</code>: <code>test_record_exists_and_names_region_or_open</code></td>
+<td>US-API08-007</td>
+<td>-</td>
+<td>ST-API08-007-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_region_matches_decision.py</code></td>
+<td>new</td>
+<td><code>TestRegionMatchesDecision</code>: <code>test_production_region_equals_recorded_answer</code>. Fails when the region in the plan differs from the record; passes with a note while the record says 'open'</td>
+<td>US-API08-007</td>
+<td>-</td>
+<td>ST-API08-007-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="68-one-command-on-premise-package-no-outside-connection">6.8 One-command on-premise package, no outside connection</h3>
+<p>The on-premise package is a set of the same container images plus a compose file, a reverse proxy and one install script, with all models inside. The library <code>libs/deployment</code> (named later-if-needed in the Project Structure) is created here for the preflight and bundle checks; it needs a line in <code>structure.config.json</code>.</p>
+<p><strong>Layer:</strong> Delivery: package definition, install script, preflight check, library <code>libs/deployment</code>. <strong>Stories:</strong> US-API08-008.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker-compose.yml</code></td>
+<td>keep (12 lines: PostgreSQL pgvector and Redis for a laptop; not changed)</td>
+<td>The package uses its own file below so the laptop file stays simple</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-01</td>
+</tr>
+<tr>
+<td><code>deploy/onprem/compose.onprem.yml</code></td>
+<td>new</td>
+<td><code>recognition_api</code> (4 cores, 6 GB), <code>admin_api</code>, <code>worker</code>, <code>scheduler</code>, PostgreSQL 16 with pgvector on a local encrypted volume, local Redis, Nginx; images loaded from the bundle, no pull from outside</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-02</td>
+</tr>
+<tr>
+<td><code>deploy/onprem/install.sh</code></td>
+<td>new</td>
+<td>The single command: preflight, verify bundle, load images, start, wait for <code>/health/ready</code></td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-03</td>
+</tr>
+<tr>
+<td><code>deploy/onprem/nginx.conf</code></td>
+<td>new</td>
+<td>TLS reverse proxy; certificate supplied by the customer (TBD-API08-B04)</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-04</td>
+</tr>
+<tr>
+<td><code>deploy/onprem/INSTALL-GUIDE.md</code></td>
+<td>new</td>
+<td>Document: who sets up disk encryption, backups, mail relay, time source (HLD 7.6.2)</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/__init__.py</code></td>
+<td>new</td>
+<td>Public door; exports <code>PreflightService</code>, <code>BundleVerificationService</code>, <code>BundleSigningService</code>, <code>ConfigChangeService</code></td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/services/preflight_service.py</code></td>
+<td>new</td>
+<td><code>PreflightService</code>: <code>check</code>, <code>_cores_and_memory</code>, <code>_disk_encryption_on</code>, <code>_ports_free</code>. Pure function of host facts passed in; the command collects the facts</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/apps/control_panel/commands/preflight_command.py</code></td>
+<td>new (folder holds <code>.gitkeep</code> only)</td>
+<td><code>PreflightCommand</code>: <code>run</code>. Reads cores, memory, disk flags, ports; calls the service; prints the result</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/structure.config.json</code></td>
+<td>extend (keep layers; add <code>deployment</code> to layer 1 'technical')</td>
+<td>Needed so <code>make lint-structure</code> accepts the new library</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/services/test_preflight_service.py</code></td>
+<td>new</td>
+<td><code>TestPreflightService</code>: <code>test_small_server_refused</code>, <code>test_unencrypted_disk_reported</code>, <code>test_reference_server_passes</code></td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_onprem_ready.py</code></td>
+<td>new</td>
+<td><code>TestOnPremReady</code>: <code>test_ready_probe_after_install</code></td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_onprem_install.py</code></td>
+<td>new</td>
+<td><code>TestOnPremInstall</code>: <code>test_one_command_reaches_ready</code>, <code>test_enrol_verify_identify_with_network_off</code>. Clean virtual server of 8 cores and 16 GB; network switched off after the images are loaded</td>
+<td>US-API08-008</td>
+<td>-</td>
+<td>ST-API08-008-BE-11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>install.sh (the single command)</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Run <code>PreflightCommand</code>: 8 cores, 16 GB, ports free, disk encryption flag reported (control A02, blue).</td>
+<td>PreflightService.check</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Run <code>VerifyBundleCommand</code> on the bundle; refuse and stop on a bad signature (control A08).</td>
+<td>BundleVerificationService.verify_update_bundle (story 009)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Load the images from the bundle; no outside pull.</td>
+<td>compose.onprem.yml</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Start the services; models are inside the image; the ready probe stays 'not ready' until they are loaded and hash-checked.</td>
+<td>ModelIntegrityService.verify_all</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Wait for <code>/health/ready</code>; print the address and where the guide is.</td>
+<td>HealthService.ready</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status: start of one instance</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Starting
+    Starting --&gt; CheckingSettings: process up
+    CheckingSettings --&gt; Refused: bad value or missing secret (names the setting)
+    CheckingSettings --&gt; LoadingModels: settings and secrets valid
+    LoadingModels --&gt; Refused: model hash does not match
+    LoadingModels --&gt; NotReady: models loading
+    NotReady --&gt; Ready: models loaded, database and cache reachable
+    Ready --&gt; NotReady: a dependency goes down
+    Refused --&gt; [*]: clear message, no default used
+</pre>
+<h3 id="69-signed-update-bundle-checked-model-files-components-list">6.9 Signed update bundle, checked model files, components list</h3>
+<p>The bundle is signed at release and verified before install (Ed25519, <span class="blue">suggested</span>; needs the library <code>cryptography</code>, a new dependency covered by the dependency audit). Model hash checks at start belong to EPIC-SEC-01 and are reused; this epic adds the manifest and the proof.</p>
+<p><strong>Layer:</strong> Back end library <code>libs/deployment</code>, commands, scripts. <strong>Stories:</strong> US-API08-009.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/deployment/services/bundle_signing_service.py</code></td>
+<td>new</td>
+<td><code>BundleSigningService</code>: <code>sign</code>. Run in the pipeline at release; the private key comes from <code>SigningKeyPort</code></td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/services/bundle_verification_service.py</code></td>
+<td>new</td>
+<td><code>BundleVerificationService</code>: <code>verify_update_bundle</code>, <code>_check_signature</code>, <code>_check_file_hashes</code>. Refuses an unsigned or changed bundle and changes nothing</td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/errors/bundle_signature_exception.py</code></td>
+<td>new</td>
+<td><code>BundleSignatureException</code>. One reason per file (rule B7)</td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/ports/signing_key_port.py</code></td>
+<td>new</td>
+<td><code>SigningKeyPort</code>: <code>private_key</code>, <code>public_key</code>. Private key from the pipeline secret store; public key is inside the package</td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/ports/signing_key_fakes.py</code></td>
+<td>new</td>
+<td><code>InMemorySigningKey</code>: <code>private_key</code>, <code>public_key</code>. Test stand-in</td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/services/release_inventory_service.py</code></td>
+<td>new</td>
+<td><code>ReleaseInventoryService</code>: <code>build</code>. Components and versions of the package, attached to the release</td>
+<td>US-API08-009</td>
+<td>-</td>
+<td>ST-API08-009-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/apps/control_panel/commands/sign_bundle_command.py</code></td>
+<td>new</td>
+<td><code>SignBundleCommand</code>: <code>run</code></td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/apps/control_panel/commands/verify_bundle_command.py</code></td>
+<td>new</td>
+<td><code>VerifyBundleCommand</code>: <code>run</code>. Called by <code>install.sh</code> before anything is installed</td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/models/model_manifest.json</code></td>
+<td>new (folder holds <code>.gitkeep</code>; the <code>.onnx</code> files are fetched at build and never committed)</td>
+<td>Name and SHA-256 of each model file; read by <code>ModelIntegrityService.verify_all</code> of EPIC-SEC-01</td>
+<td>US-API08-009</td>
+<td>-</td>
+<td>ST-API08-009-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/pyproject.toml</code></td>
+<td>extend (keep dependencies; add <code>cryptography</code>)</td>
+<td>One new library; the lock file is regenerated with <code>uv lock</code></td>
+<td>US-API08-009</td>
+<td>-</td>
+<td>ST-API08-009-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_update_bundle.py</code></td>
+<td>new</td>
+<td><code>TestUpdateBundle</code>: <code>test_unsigned_bundle_refused_nothing_changes</code>, <code>test_changed_bundle_refused</code></td>
+<td>US-API08-009</td>
+<td>C-API08-06</td>
+<td>ST-API08-009-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_model_hash_check.py</code></td>
+<td>new</td>
+<td><code>TestModelHashCheck</code>: <code>test_changed_model_file_refuses_start_with_clear_message</code></td>
+<td>US-API08-009</td>
+<td>-</td>
+<td>ST-API08-009-BE-12</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_release_inventory.py</code></td>
+<td>new</td>
+<td><code>TestReleaseInventory</code>: <code>test_components_list_exists_and_scan_has_no_critical_or_high_with_fix</code></td>
+<td>US-API08-009</td>
+<td>-</td>
+<td>ST-API08-009-BE-13</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>BundleVerificationService.verify_update_bundle</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the manifest and the signature file from the bundle.</td>
+<td>bundle layout</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>_check_signature</code>: verify the signature over the manifest with the public key inside the package; failure raises <code>BundleSignatureException</code> (control A08).</td>
+<td>SigningKeyPort.public_key</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>_check_file_hashes</code>: compare the SHA-256 of every file with the manifest; any difference raises the same exception (control A08).</td>
+<td>hashlib</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Only after both checks return control to the install script; nothing was written before this point.</td>
+<td>install.sh</td>
+</tr>
+</tbody>
+</table>
+<h3 id="610-same-features-in-both-delivery-modes-same-security-controls">6.10 Same features in both delivery modes, same security controls</h3>
+<p>Both modes come from one release. The proof compares the generated route lists and the console menus and runs the cloud security suite against the on-premise instance. Whether the platform console ships on-premise is open (TBD-API08-B05); a small policy holds the answer so it is one switch, not scattered code.</p>
+<p><strong>Layer:</strong> Tests and one policy. <strong>Stories:</strong> US-API08-010.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/deployment/policies/deployment_mode_policy.py</code></td>
+<td>new</td>
+<td><code>DeploymentModePolicy</code>: <code>is_platform_console_enabled</code>. Stand-in answer: <code>True</code> in both modes; <span class="blue">suggested</span>: on-premise ships one tenant and a local platform administrator (TBD-API08-B05)</td>
+<td>US-API08-010</td>
+<td>-</td>
+<td>ST-API08-010-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_route_parity.py</code></td>
+<td>new</td>
+<td><code>TestRouteParity</code>: <code>test_openapi_routes_identical_cloud_and_onprem</code>, <code>test_console_menus_identical</code></td>
+<td>US-API08-010</td>
+<td>-</td>
+<td>ST-API08-010-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_onprem_security_suite.py</code></td>
+<td>new</td>
+<td><code>TestOnPremSecuritySuite</code>: <code>test_same_refusals_tenant_checks_and_error_bodies</code></td>
+<td>US-API08-010</td>
+<td>-</td>
+<td>ST-API08-010-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_mode_policy.py</code></td>
+<td>new</td>
+<td><code>TestModePolicy</code>: <code>test_only_settings_differ</code></td>
+<td>US-API08-010</td>
+<td>-</td>
+<td>ST-API08-010-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="611-reference-server-load-run">6.11 Reference server load run</h3>
+<p>A run on the reference server (8 cores, 16 GB) reports the measured checks a second against the target 15 to 25. The load tool and profile belong to EPIC-API-09 (US-API09-016, 017); until they exist a small request loop is the stand-in.</p>
+<p><strong>Layer:</strong> Test script and report. <strong>Stories:</strong> US-API08-011.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/load/reference_server_run.py</code></td>
+<td>new (folder holds <code>.gitkeep</code> only)</td>
+<td><code>ReferenceServerRun</code>: <code>execute</code>, <code>_simple_loop</code>. Uses the Locust profile of EPIC-API-09 when it exists; <code>_simple_loop</code> is the stand-in</td>
+<td>US-API08-011</td>
+<td>-</td>
+<td>ST-API08-011-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_reference_run_report.py</code></td>
+<td>new</td>
+<td><code>TestReferenceRunReport</code>: <code>test_report_states_measured_figure_against_target</code></td>
+<td>US-API08-011</td>
+<td>-</td>
+<td>ST-API08-011-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_reference_run_install.py</code></td>
+<td>new</td>
+<td><code>TestReferenceRunInstall</code>: <code>test_run_starts_after_install</code></td>
+<td>US-API08-011</td>
+<td>-</td>
+<td>ST-API08-011-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="612-thresholds-and-limits-come-from-settings-bad-values-stop-the-start">6.12 Thresholds and limits come from settings; bad values stop the start</h3>
+<p>The loader builds every settings class, validates type and range and refuses to start when anything is wrong, naming each setting (contract C-API08-05). Global defaults are settings (a restart applies a change); per-site and per-tenant values stay stored data in the database (TBD-API08-B06).</p>
+<p><strong>Layer:</strong> Back end <code>config/</code>. <strong>Stories:</strong> US-API08-012.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/config/base.py</code></td>
+<td>new</td>
+<td><code>FdapiSettings</code>. Base of the six settings classes; reads environment variables with <code>pydantic-settings</code>; only place that reads the environment (rule B12)</td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/config/limits.py</code></td>
+<td>new</td>
+<td><code>LimitSettings</code>: <code>match_threshold</code>, <code>live_pass_mark</code>, <code>presence_limits</code>, <code>request_limit_per_minute</code>, <code>bulk_upload_max</code>, <code>key_cache_seconds</code>, <code>validate_production</code>. Defaults: 0.42, HLD 12.2 thresholds, detector 0.72, face height 18 % (20 % at enrolment), centre zone 32 %, pose 22/22/20, dominance 1.8, 600 a minute, 500 photos, 60 s</td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/config/loader.py</code></td>
+<td>new</td>
+<td><code>SettingsLoader</code>: <code>load_settings</code>, <code>_collect_problems</code>. Owner of C-API08-05; the only way the apps get settings</td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-03</td>
+</tr>
+<tr>
+<td><code>.env.example</code></td>
+<td>extend (keep: 7 names with empty values)</td>
+<td>Names only; add the limit names and <code>SECRET_SOURCE</code>; never a value</td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/config/test_loader.py</code></td>
+<td>new</td>
+<td><code>TestSettingsLoader</code>: <code>test_bad_value_names_the_setting</code>, <code>test_valid_values_load</code></td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_settings_change_without_build.py</code></td>
+<td>new</td>
+<td><code>TestSettingsChangeWithoutBuild</code>: <code>test_new_threshold_applies_after_restart_without_build</code></td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_settings_only_in_config.py</code></td>
+<td>new</td>
+<td><code>TestSettingsOnlyInConfig</code>: <code>test_no_environment_read_outside_config</code>, <code>test_no_production_value_in_repository</code>. Backed by the structure checker rule B12 (<code>make lint-structure</code>)</td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_limits_not_off_in_production.py</code></td>
+<td>new</td>
+<td><code>TestLimitsNotOffInProduction</code>: <code>test_zero_unlimited_or_disabled_refuses_start</code></td>
+<td>US-API08-012</td>
+<td>C-API08-05</td>
+<td>ST-API08-012-BE-08</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>SettingsLoader.load_settings(environment)</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the environment through <code>FdapiSettings</code> (the only reader).</td>
+<td>FdapiSettings</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Build <code>AppSettings</code>, <code>AuthSettings</code>, <code>DatabaseSettings</code>, <code>CacheSettings</code>, <code>ModelSettings</code>, <code>LimitSettings</code>; a missing or non-numeric value is a problem naming the setting (control A05).</td>
+<td>settings classes of slices 6.5 and 6.12</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>LimitSettings.validate_production</code>: a request, size or bulk limit of zero, unlimited or disabled is a problem in production (control A04, blue).</td>
+<td>LimitSettings.validate_production</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ProductionProfile.check</code> adds its problems.</td>
+<td>ProductionProfile.check</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>_collect_problems</code> returns all of them; when not empty raise one start-up error that lists them; the service stops and no default is used.</td>
+<td>standard failure body (no stack, no secret)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="613-secrets-come-from-the-secret-store-and-never-from-code">6.13 Secrets come from the secret store and never from code</h3>
+<p>In the cloud the task definition injects each secret from the managed secret store as an environment value at start, so the application needs no cloud library. On-premise the secrets are files with owner-only rights read through <code>FileSecretSource</code> (suggested; TBD-API08-B08). The 'admin master key' is not defined in any document (TBD-API08-B07), so no setting is created for it.</p>
+<p><strong>Layer:</strong> Back end <code>config/</code>, infrastructure, tests. <strong>Stories:</strong> US-API08-013.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/config/secret_source.py</code></td>
+<td>new</td>
+<td><code>EnvSecretSource</code>: <code>read</code>; <code>FileSecretSource</code>: <code>read</code>. <code>read(name)</code> returns the value or raises <code>MissingSecretException</code>; <code>FileSecretSource</code> reads <code>&lt;NAME&gt;_FILE</code></td>
+<td>US-API08-013</td>
+<td>C-API08-05</td>
+<td>ST-API08-013-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/errors/missing_secret_exception.py</code></td>
+<td>new (extends the base exception of EPIC-SEC-01)</td>
+<td><code>MissingSecretException</code>. Message names the secret, never a value</td>
+<td>US-API08-013</td>
+<td>C-API08-05</td>
+<td>ST-API08-013-BE-02</td>
+</tr>
+<tr>
+<td><code>infra/terraform/secrets.tf</code></td>
+<td>new</td>
+<td>Secret store entries and the injection into the task definitions</td>
+<td>US-API08-013</td>
+<td>-</td>
+<td>ST-API08-013-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/config/test_secret_source.py</code></td>
+<td>new</td>
+<td><code>TestSecretSource</code>: <code>test_env_value_read</code>, <code>test_file_value_read</code>, <code>test_missing_secret_raises</code></td>
+<td>US-API08-013</td>
+<td>C-API08-05</td>
+<td>ST-API08-013-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_secret_rotation.py</code></td>
+<td>new</td>
+<td><code>TestSecretRotation</code>: <code>test_rotated_secret_used_after_restart_without_rebuild</code>, <code>test_missing_secret_stops_start</code>, <code>test_missing_secret_message_clear</code></td>
+<td>US-API08-013</td>
+<td>C-API08-05</td>
+<td>ST-API08-013-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_no_secret_in_repo.py</code></td>
+<td>new</td>
+<td><code>TestNoSecretInRepo</code>: <code>test_repo_images_fixtures_logs_hold_no_secret</code>, <code>test_env_example_holds_names_only</code>. Runs the secrets-scan gate of EPIC-SEC-01 and the name-only check</td>
+<td>US-API08-013</td>
+<td>-</td>
+<td>ST-API08-013-BE-06</td>
+</tr>
+</tbody>
+</table>
+<h3 id="614-record-a-change-of-a-threshold-or-limit">6.14 Record a change of a threshold or limit</h3>
+<p><span class="blue">Suggested</span>: a change of a threshold or limit in production leaves a line (who, what, old value, new value, when) in the change record that is attached to the release. The stage is added to the pipeline definition that EPIC-SEC-01 creates.</p>
+<p><strong>Layer:</strong> Library service, command, pipeline stage. <strong>Stories:</strong> US-API08-014.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/deployment/services/config_change_service.py</code></td>
+<td>new</td>
+<td><code>ConfigChangeService</code>: <code>record</code>. Appends one JSON line; no secret value is written (only the setting name and, for limits, the numbers)</td>
+<td>US-API08-014</td>
+<td>-</td>
+<td>ST-API08-014-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/control_panel/commands/record_config_change_command.py</code></td>
+<td>new</td>
+<td><code>RecordConfigChangeCommand</code>: <code>run</code>. Called by the pipeline stage</td>
+<td>US-API08-014</td>
+<td>-</td>
+<td>ST-API08-014-BE-02</td>
+</tr>
+<tr>
+<td><code>Jenkinsfile</code></td>
+<td>extend (file is created by EPIC-SEC-01 'Pipeline gates'; this epic adds the stage <code>record-config-change</code>)</td>
+<td>Stand-in until the file exists: the stage is written as a script step in this epic's own <code>deploy/pipeline/record_config_change.groovy</code></td>
+<td>US-API08-014</td>
+<td>-</td>
+<td>ST-API08-014-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_config_change_record.py</code></td>
+<td>new</td>
+<td><code>TestConfigChangeRecord</code>: <code>test_change_leaves_who_what_when_old_new</code>, <code>test_no_secret_value_in_record</code></td>
+<td>US-API08-014</td>
+<td>-</td>
+<td>ST-API08-014-BE-04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="615-hosting-mode-test-pack">6.15 Hosting-mode test pack</h3>
+<p>One pack collects the contract, e2e and API checks of this epic for both modes and compares them with the criteria. It adds no product class.</p>
+<p><strong>Layer:</strong> Test pack. <strong>Stories:</strong> US-API08-015.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/test_contracts_api08.py</code></td>
+<td>new</td>
+<td><code>TestContractsApi08</code>: <code>test_c_api08_01_live</code>, <code>test_c_api08_02_ready</code>, <code>test_c_api08_03_metrics</code>, <code>test_c_api08_04_build_key</code>, <code>test_c_api08_05_load_settings</code>, <code>test_c_api08_06_verify_bundle</code></td>
+<td>US-API08-015</td>
+<td>C-API08-01, C-API08-02, C-API08-03, C-API08-04, C-API08-05, C-API08-06</td>
+<td>ST-API08-015-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_hosting_mode_pack.py</code></td>
+<td>new</td>
+<td><code>TestHostingModePack</code>: <code>test_cloud_mode_reports_meet_criteria</code>, <code>test_onprem_mode_reports_meet_criteria</code></td>
+<td>US-API08-015</td>
+<td>-</td>
+<td>ST-API08-015-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_pack_collects_reports.py</code></td>
+<td>new</td>
+<td><code>TestPackCollectsReports</code>: <code>test_all_stories_reports_present</code></td>
+<td>US-API08-015</td>
+<td>-</td>
+<td>ST-API08-015-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="6z-story-to-slice-map">6.Z Story to slice map</h3>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Name</th>
+<th>Slice</th>
+<th>Sub-tasks</th>
+<th>Story criteria served</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API08-001</td>
+<td>Health and metrics calls</td>
+<td>6.1</td>
+<td>ST-API08-001-BE-01, ST-API08-001-BE-02, ST-API08-001-BE-03, ST-API08-001-BE-04, ST-API08-001-BE-05, ST-API08-001-BE-06, ST-API08-001-BE-07, ST-API08-001-BE-08, ST-API08-001-BE-09, ST-API08-001-BE-10</td>
+<td>AC-API08-001-01, AC-API08-001-02</td>
+</tr>
+<tr>
+<td>US-API08-002</td>
+<td>Tenants are kept apart on every call</td>
+<td>6.2</td>
+<td>ST-API08-002-BE-01, ST-API08-002-BE-02, ST-API08-002-BE-03, ST-API08-002-BE-04, ST-API08-002-BE-05</td>
+<td>AC-API08-002-01, AC-API08-002-02, AC-API08-002-03</td>
+</tr>
+<tr>
+<td>US-API08-003</td>
+<td>Cache entries and stored objects are tenant-prefixed</td>
+<td>6.3</td>
+<td>ST-API08-003-BE-01, ST-API08-003-BE-02, ST-API08-003-BE-03, ST-API08-003-BE-04, ST-API08-003-BE-05</td>
+<td>AC-API08-003-01</td>
+</tr>
+<tr>
+<td>US-API08-004</td>
+<td>Cloud service in India with managed, closed data stores</td>
+<td>6.4</td>
+<td>ST-API08-004-BE-01, ST-API08-004-BE-02, ST-API08-004-BE-03, ST-API08-004-BE-04, ST-API08-004-BE-05, ST-API08-004-BE-06, ST-API08-004-BE-07, ST-API08-004-BE-08, ST-API08-004-BE-09</td>
+<td>AC-API08-004-01, AC-API08-004-02, AC-API08-004-03</td>
+</tr>
+<tr>
+<td>US-API08-005</td>
+<td>Closed production configuration and encryption settings</td>
+<td>6.5</td>
+<td>ST-API08-005-BE-01, ST-API08-005-BE-02, ST-API08-005-BE-03, ST-API08-005-BE-04, ST-API08-005-BE-05, ST-API08-005-BE-06, ST-API08-005-BE-07, ST-API08-005-BE-08, ST-API08-005-BE-09, ST-API08-005-BE-10, ST-API08-005-BE-11, ST-API08-005-BE-12</td>
+<td>AC-API08-005-01, AC-API08-005-02</td>
+</tr>
+<tr>
+<td>US-API08-006</td>
+<td>Scale out with load without session state</td>
+<td>6.6</td>
+<td>ST-API08-006-BE-01, ST-API08-006-BE-02, ST-API08-006-BE-03</td>
+<td>AC-API08-006-01</td>
+</tr>
+<tr>
+<td>US-API08-007</td>
+<td>Confirm the hosting provider and region</td>
+<td>6.7</td>
+<td>ST-API08-007-IN-01, ST-API08-007-IN-02, ST-API08-007-IN-03</td>
+<td>AC-API08-007-01</td>
+</tr>
+<tr>
+<td>US-API08-008</td>
+<td>One-command on-premise package that needs no outside connection</td>
+<td>6.8</td>
+<td>ST-API08-008-BE-01, ST-API08-008-BE-02, ST-API08-008-BE-03, ST-API08-008-BE-04, ST-API08-008-IN-01, ST-API08-008-BE-05, ST-API08-008-BE-06, ST-API08-008-BE-07, ST-API08-008-BE-08, ST-API08-008-BE-09, ST-API08-008-BE-10, ST-API08-008-BE-11</td>
+<td>AC-API08-008-01, AC-API08-008-02, AC-API08-008-03</td>
+</tr>
+<tr>
+<td>US-API08-009</td>
+<td>Signed update bundle and checked model files</td>
+<td>6.9</td>
+<td>ST-API08-009-BE-01, ST-API08-009-BE-02, ST-API08-009-BE-03, ST-API08-009-BE-04, ST-API08-009-BE-05, ST-API08-009-BE-06, ST-API08-009-BE-07, ST-API08-009-BE-08, ST-API08-009-BE-09, ST-API08-009-BE-10, ST-API08-009-BE-11, ST-API08-009-BE-12, ST-API08-009-BE-13</td>
+<td>AC-API08-009-01, AC-API08-009-02, AC-API08-009-03</td>
+</tr>
+<tr>
+<td>US-API08-010</td>
+<td>Same features in both delivery modes and same security controls</td>
+<td>6.10</td>
+<td>ST-API08-010-BE-01, ST-API08-010-IN-01, ST-API08-010-IN-02, ST-API08-010-IN-03</td>
+<td>AC-API08-010-01, AC-API08-010-02</td>
+</tr>
+<tr>
+<td>US-API08-011</td>
+<td>Reference server load run</td>
+<td>6.11</td>
+<td>ST-API08-011-IN-01, ST-API08-011-IN-02, ST-API08-011-IN-03</td>
+<td>AC-API08-011-01</td>
+</tr>
+<tr>
+<td>US-API08-012</td>
+<td>Thresholds and limits come from settings and bad values stop the start</td>
+<td>6.12</td>
+<td>ST-API08-012-BE-01, ST-API08-012-BE-02, ST-API08-012-BE-03, ST-API08-012-BE-04, ST-API08-012-BE-05, ST-API08-012-BE-06, ST-API08-012-BE-07, ST-API08-012-BE-08</td>
+<td>AC-API08-012-01, AC-API08-012-02, AC-API08-012-03, AC-API08-012-04</td>
+</tr>
+<tr>
+<td>US-API08-013</td>
+<td>Secrets come from the secret store and never from code</td>
+<td>6.13</td>
+<td>ST-API08-013-BE-01, ST-API08-013-BE-02, ST-API08-013-BE-03, ST-API08-013-BE-04, ST-API08-013-BE-05, ST-API08-013-BE-06</td>
+<td>AC-API08-013-01, AC-API08-013-02, AC-API08-013-03, AC-API08-013-04</td>
+</tr>
+<tr>
+<td>US-API08-014</td>
+<td>Record a change of a threshold or limit</td>
+<td>6.14</td>
+<td>ST-API08-014-BE-01, ST-API08-014-BE-02, ST-API08-014-BE-03, ST-API08-014-BE-04</td>
+<td>AC-API08-014-01</td>
+</tr>
+<tr>
+<td>US-API08-015</td>
+<td>Hosting-mode test pack</td>
+<td>6.15</td>
+<td>ST-API08-015-IN-01, ST-API08-015-IN-02, ST-API08-015-IN-03</td>
+<td>AC-API08-015-01, AC-API08-015-02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>Contract tables are not repeated; they are in <code>stories.json</code> and the stories document. One owner per contract.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route or call</th>
+<th>Owner</th>
+<th>Slice</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API08-01</td>
+<td>GET /health/live</td>
+<td>Owned by EPIC-API-06 C-API06-01; reference-only here (stand-in: fixed-status <code>live</code> function in <code>health_router.py</code> of slice 6.1)</td>
+<td>6.1</td>
+<td>ST-API08-001-BE-01</td>
+</tr>
+<tr>
+<td>C-API08-02</td>
+<td>GET /health/ready</td>
+<td>Owned by EPIC-API-06 C-API06-02; reference-only here (stand-in: fixed-status <code>ready</code> function in slice 6.1)</td>
+<td>6.1</td>
+<td>ST-API08-001-BE-01</td>
+</tr>
+<tr>
+<td>C-API08-03</td>
+<td>GET /metrics</td>
+<td>Owned by EPIC-API-06 C-API06-03; reference-only here (stand-in: fixed-text <code>metrics</code> function behind <code>MetricsAccessDependency</code> in slice 6.1)</td>
+<td>6.1</td>
+<td>ST-API08-001-BE-01</td>
+</tr>
+<tr>
+<td>C-API08-04</td>
+<td>CALL libs/cache: build_key(tenant, name)</td>
+<td>This epic (US-API08-003)</td>
+<td>6.3</td>
+<td>ST-API08-003-BE-01</td>
+</tr>
+<tr>
+<td>C-API08-05</td>
+<td>CALL config: load_settings(environment)</td>
+<td>This epic (US-API08-012)</td>
+<td>6.12</td>
+<td>ST-API08-012-BE-01</td>
+</tr>
+<tr>
+<td>C-API08-06</td>
+<td>CALL deployment: verify_update_bundle(bundle)</td>
+<td>This epic (US-API08-009)</td>
+<td>6.9</td>
+<td>ST-API08-009-BE-01</td>
+</tr>
+</tbody>
+</table>
+<p>C-API08-04, -05 and -06 are calls inside the product (key builder, settings loader, bundle check), written as contracts so each has one owner and a contract test. C-API08-05 is also used by slices 6.5 and 6.13 (settings classes and secret source); its owner story is US-API08-012.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped by code. Codes are an internal tag of the secure coding baseline; this is not a statement of compliance or certification. <code>Reuse</code> rows name the platform class and its epic (EPIC-SEC-01 unless stated); the sub-task is the row of this LLD that wires or proves the control.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Tenant comes from the credential; a tenant id in path, query or body is ignored or refused</td>
+<td>US-API08-002</td>
+<td>TenantScopeService.resolve_tenant</td>
+<td>ST-API08-002-BE-03</td>
+<td>AC-SEC-API-08-01</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Row-level security is the second lock when a query has no tenant filter</td>
+<td>US-API08-002</td>
+<td>SessionService.begin_for_tenant</td>
+<td>ST-API08-002-BE-04</td>
+<td>AC-SEC-API-08-02</td>
+<td>Reuse SessionService and migration 0006 (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Cache keys and object paths start with the tenant; tenant A cannot read tenant B's entry</td>
+<td>US-API08-003 / C-API08-04</td>
+<td>CacheKeyService.build_key</td>
+<td>ST-API08-003-BE-01</td>
+<td>AC-SEC-API-08-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue"><code>/metrics</code> is refused outside the platform network</span></td>
+<td>US-API08-001 / C-API08-03</td>
+<td>InternalNetworkPolicy.is_internal</td>
+<td>ST-API08-001-BE-05</td>
+<td>AC-SEC-API-08-07</td>
+<td><span class="blue">New</span></td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The on-premise instance gives the same refusals and tenant checks as the cloud</td>
+<td>US-API08-010</td>
+<td>TestOnPremSecuritySuite.test_same_refusals_tenant_checks_and_error_bodies</td>
+<td>ST-API08-010-IN-02</td>
+<td>AC-SEC-API-08-11</td>
+<td>New (test over the controls of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Database, backups and object storage encrypted with managed keys; secure transport at edge, database and cache</td>
+<td>US-API08-005</td>
+<td>TestEncryptionSettings.test_database_backups_object_storage_encrypted_with_managed_keys</td>
+<td>ST-API08-005-BE-12</td>
+<td>AC-SEC-API-08-06</td>
+<td>Reuse Container and infrastructure settings (EPIC-SEC-01); written in kms.tf</td>
+</tr>
+<tr>
+<td>A02</td>
+<td><span class="blue">On-premise database disk and backups are encrypted; the guide says who sets it up</span></td>
+<td>US-API08-008</td>
+<td>PreflightService._disk_encryption_on</td>
+<td>ST-API08-008-BE-06</td>
+<td>AC-SEC-API-08-12</td>
+<td><span class="blue">New</span></td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No secret in repository, images, fixtures or logs; secrets arrive from the store</td>
+<td>US-API08-013</td>
+<td>EnvSecretSource.read</td>
+<td>ST-API08-013-BE-01</td>
+<td>AC-SEC-API-08-13</td>
+<td>New (scan gate reused from EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">A request, size or bulk limit set to zero, unlimited or disabled stops the start in production</span></td>
+<td>US-API08-012 / C-API08-05</td>
+<td>LimitSettings.validate_production</td>
+<td>ST-API08-012-BE-02</td>
+<td>AC-SEC-API-08-15</td>
+<td><span class="blue">New</span></td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Only the load balancer is public; database, cache and tasks accept the application zone only</td>
+<td>US-API08-004</td>
+<td>TestPublicExposure.test_only_load_balancer_answers</td>
+<td>ST-API08-004-BE-09</td>
+<td>AC-SEC-API-08-04</td>
+<td>New (network.tf); proof test</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Production profile is closed: no default credentials, docs off, non-root, least privilege</td>
+<td>US-API08-005 / C-API08-05</td>
+<td>ProductionProfile.check</td>
+<td>ST-API08-005-BE-06</td>
+<td>AC-SEC-API-08-05</td>
+<td>New (with container settings of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td><span class="blue"><code>/health/live</code> and <code>/health/ready</code> answer with a status only; no version, setting or dependency detail</span></td>
+<td>US-API08-001 / C-API08-01, C-API08-02</td>
+<td>HealthService.ready</td>
+<td>ST-API08-001-BE-03</td>
+<td>AC-SEC-API-08-07</td>
+<td><span class="blue">New</span> (extends EPIC-API-06 service)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Same security controls and error bodies in the on-premise instance</td>
+<td>US-API08-010</td>
+<td>ErrorPresenter.present</td>
+<td>ST-API08-010-IN-02</td>
+<td>AC-SEC-API-08-11</td>
+<td>Reuse ErrorPresenter (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>No secret value or setting in any failure body; <code>.env.example</code> holds names only</td>
+<td>US-API08-013</td>
+<td>TestNoSecretInRepo.test_env_example_holds_names_only</td>
+<td>ST-API08-013-BE-06</td>
+<td>AC-SEC-API-08-13</td>
+<td>New (test)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Settings are read only in the configuration folder; no production value in the repository</td>
+<td>US-API08-012 / C-API08-05</td>
+<td>SettingsLoader.load_settings</td>
+<td>ST-API08-012-BE-03</td>
+<td>AC-SEC-API-08-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Any start-up or call failure gives the standard failure body without stack, path, setting or secret</td>
+<td>US-API08-001</td>
+<td>ErrorPresenter.present</td>
+<td>ST-API08-001-BE-09</td>
+<td>AC-SEC-API-08-17</td>
+<td>Reuse ErrorPresenter (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Components list per release; image scan has no critical or high finding with a fix</td>
+<td>US-API08-009</td>
+<td>ReleaseInventoryService.build</td>
+<td>ST-API08-009-BE-06</td>
+<td>AC-SEC-API-08-10</td>
+<td>New (scan and bill of materials gates reused from EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>An unsigned or changed update bundle is refused and nothing changes</td>
+<td>US-API08-009 / C-API08-06</td>
+<td>BundleVerificationService.verify_update_bundle</td>
+<td>ST-API08-009-BE-02</td>
+<td>AC-SEC-API-08-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A changed model file refuses the start with a clear message (hash checked at start)</td>
+<td>US-API08-009</td>
+<td>ModelIntegrityService.verify_all</td>
+<td>ST-API08-009-BE-12</td>
+<td>AC-SEC-API-08-09</td>
+<td>Reuse ModelIntegrityService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td><span class="blue">A change of a threshold or limit is recorded (who, what, when)  in the change record</span></td>
+<td>US-API08-014</td>
+<td>ConfigChangeService.record</td>
+<td>ST-API08-014-BE-01</td>
+<td>AC-SEC-API-08-16</td>
+<td><span class="blue">New</span></td>
+</tr>
+<tr>
+<td>A03</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>This epic adds no request field or form; validation of settings at start is under A05 (AC-SEC-API-08-14, 15) and request schemas are EPIC-SEC-01</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No sign-in route is added; console sign-in is EPIC-LGN-01</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>The service calls only addresses in its configuration; outside-call timeouts and limits are EPIC-SEC-01 (AC-SEC-PLT-52, 53)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From (epic)</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tenant filter, row-level security, session service, header set, standard error body, scan gates</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED (LLD in parallel)</td>
+<td>6.2, 6.3, 6.5, 6.9, 6.13</td>
+<td>Public doors of <code>libs.access</code>, <code>libs.database</code>, <code>libs.common</code></td>
+<td>Fakes in tests; <code>FileSecretSource</code> and in-memory settings</td>
+</tr>
+<tr>
+<td>Health and metrics routes and services</td>
+<td>EPIC-API-06</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.1</td>
+<td>C-API06-01 to -03</td>
+<td>Fixed-status functions in <code>health_router.py</code></td>
+</tr>
+<tr>
+<td>Limits and per-site policy stored as data</td>
+<td>EPIC-PLT-02, EPIC-TEN-06</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.12</td>
+<td>Database, read by <code>libs.tenants</code>, <code>libs.policy</code></td>
+<td>Defaults in <code>LimitSettings</code> only</td>
+</tr>
+<tr>
+<td>Load, security and install tests</td>
+<td>EPIC-API-09</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.6, 6.11, 6.15</td>
+<td>Test folders</td>
+<td><code>ReferenceServerRun._simple_loop</code></td>
+</tr>
+<tr>
+<td>Hosting provider, region and account</td>
+<td>ABC (Q-011, G.1-01); AWS Mumbai assumed</td>
+<td>EXTERNAL-CONFIRMED (assumption)</td>
+<td>6.4, 6.7</td>
+<td><code>variables.tf</code> default</td>
+<td>Assumed region marked 'to confirm'</td>
+</tr>
+<tr>
+<td>Customer server, backup storage, mail relay (on-premise)</td>
+<td>Customer (HLD 7.6.2)</td>
+<td>EXTERNAL-CONFIRMED</td>
+<td>6.8</td>
+<td>Install guide</td>
+<td>Substitutes listed in 8.3</td>
+</tr>
+<tr>
+<td>Preview and benchmark platforms (Railway, Modal)</td>
+<td>HLD 7.6.3</td>
+<td>EXTERNAL-CONFIRMED</td>
+<td>6.15</td>
+<td>Previews only; never customer production data</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Monitoring (Prometheus, CloudWatch, Grafana)</td>
+<td>HLD 7.10</td>
+<td>EXTERNAL-CONFIRMED</td>
+<td>6.1</td>
+<td>Scrapes <code>/metrics</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>Identity provider (optional)</td>
+<td>EPIC-LGN-01 if ABC chooses single sign-on (Q-IAM-01)</td>
+<td>INTERNAL-TBD-Future</td>
+<td>-</td>
+<td>OIDC or SAML port</td>
+<td>None built; see 8.3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>What this epic gives</th>
+<th>Slice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-07</td>
+<td>TLS, encryption at rest and key handling set up (proved there)</td>
+<td><code>kms.tf</code>, <code>TransportSettings</code> hooks, <code>ProductionProfile</code></td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>EPIC-API-09</td>
+<td>Environments, scaling and the on-premise package under test</td>
+<td><code>autoscaling.tf</code>, <code>compose.onprem.yml</code>, <code>install.sh</code></td>
+<td>6.6, 6.8</td>
+</tr>
+<tr>
+<td>EPIC-API-05</td>
+<td>Same health routes and contract in both modes</td>
+<td>Route parity test</td>
+<td>6.10</td>
+</tr>
+<tr>
+<td>EPIC-TEN-05, EPIC-SEC-01</td>
+<td>Tenant-prefixed cache keys</td>
+<td><code>CacheKeyService</code></td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>EPIC-PLT-01, PLT-02, TEN-06</td>
+<td>Global defaults from settings</td>
+<td><code>LimitSettings</code></td>
+<td>6.12</td>
+</tr>
+<tr>
+<td>All epics</td>
+<td>Typed settings and secrets</td>
+<td><code>SettingsLoader</code>, <code>SecretSource</code></td>
+<td>6.12, 6.13</td>
+</tr>
+<tr>
+<td>EPIC-TEN-07</td>
+<td>Audit retention differs on-premise (OI-004)</td>
+<td>Log retention setting, default 3 months, changed by the customer (Appendix B B-11)</td>
+<td>6.12</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-tbd-references-ports-and-stand-ins">8.3 TBD references, ports and stand-ins</h3>
+<p>Every TBD of the stories and every TBD-Future of the epic is listed. A port is a named interface; the stand-in lets work go on. Nothing here blocks the build.</p>
+<table>
+<thead>
+<tr>
+<th>TBD</th>
+<th>What is open</th>
+<th>Port or setting (named interface)</th>
+<th>Stand-in</th>
+<th>Resolved when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-API08-B09</td>
+<td>Guard of <code>/metrics</code> (B-09)</td>
+<td><code>MetricsAccessDependency</code>, <code>InternalNetworkPolicy</code>, setting <code>METRICS_ALLOWED_CIDRS</code></td>
+<td>Platform network only</td>
+<td>Confirmed in this LLD review</td>
+</tr>
+<tr>
+<td>TBD-API08-B01</td>
+<td>Provider and region (B-01, Q-011)</td>
+<td>Variable <code>region</code> in <code>variables.tf</code>; decision record</td>
+<td>AWS <code>ap-south-1</code> assumed, marked 'to confirm'</td>
+<td>ABC answers Q-011</td>
+</tr>
+<tr>
+<td>TBD-API08-B02</td>
+<td>Scaling rules (B-02)</td>
+<td>Variables of <code>autoscaling.tf</code></td>
+<td><code>recognition_api</code> 2 to 8, <code>worker</code> 1 to 3</td>
+<td>Tuned after the load test (HLD 7.3)</td>
+</tr>
+<tr>
+<td>TBD-API08-B03</td>
+<td>Package form and install tool (B-03)</td>
+<td><code>install.sh</code> and <code>compose.onprem.yml</code></td>
+<td>Docker Compose on one server, one install script, no licence check</td>
+<td>ABC and the on-premise customer decide</td>
+</tr>
+<tr>
+<td>TBD-API08-B04</td>
+<td>On-premise substitutes for outside services (B-04)</td>
+<td>Settings <code>MAIL_RELAY</code>, <code>TIME_SOURCE</code>; customer certificate in <code>nginx.conf</code></td>
+<td>Customer mail relay, local time source, customer certificate</td>
+<td>Customer answers</td>
+</tr>
+<tr>
+<td>TBD-API08-B05</td>
+<td>Platform console on-premise (B-05)</td>
+<td><code>DeploymentModePolicy.is_platform_console_enabled</code></td>
+<td>Returns true; <span class="blue">suggested</span>: one tenant and a local platform administrator</td>
+<td>ABC answers</td>
+</tr>
+<tr>
+<td>TBD-API08-B06</td>
+<td>Split between settings and stored policy (B-06)</td>
+<td><code>LimitSettings</code> for global defaults; database for per-site and per-tenant values</td>
+<td>Defaults in settings (restart applies), per-site and per-tenant in the database (no restart)</td>
+<td>List confirmed in this LLD review</td>
+</tr>
+<tr>
+<td>TBD-API08-B07</td>
+<td>Meaning of the 'admin master key' (B-07)</td>
+<td>No setting created</td>
+<td>Not read at start; the name is kept out of <code>.env.example</code></td>
+<td>ABC or HLD defines it, or the name is removed</td>
+</tr>
+<tr>
+<td>TBD-API08-B08</td>
+<td>On-premise secret store (B-08)</td>
+<td><code>SecretSource</code> with <code>FileSecretSource</code></td>
+<td>Files with owner-only rights read through <code>&lt;NAME&gt;_FILE</code></td>
+<td>Customer vault named</td>
+</tr>
+<tr>
+<td>TBD-Future (identity provider)</td>
+<td>Single sign-on through OIDC or SAML (Q-IAM-01)</td>
+<td><code>IdentityProviderPort</code> named in EPIC-LGN-01; none created here</td>
+<td>Local sign-in only (EPIC-LGN-01)</td>
+<td>ABC chooses single sign-on</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling in the design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Provider, region and account not confirmed (Q-011)</td>
+<td>Cost, responsibility and data residency may change</td>
+<td>One variable and a decision record; plan test passes with a note while open</td>
+</tr>
+<tr>
+<td>Model licences may block commercial or on-premise delivery (HLD 15.2 risk 2)</td>
+<td>On-premise package cannot ship</td>
+<td>Model port stays open (rule B18); manifest lists each file</td>
+</tr>
+<tr>
+<td>Cold start with models delays failover</td>
+<td>Slow recovery in a rush</td>
+<td>Models baked in; ready probe stays 'not ready' until loaded</td>
+</tr>
+<tr>
+<td><span class="blue">On-premise server is a single point of failure</span></td>
+<td><span class="blue">Availability depends on the customer</span></td>
+<td><span class="blue">Stated in the install guide; second server offered</span></td>
+</tr>
+<tr>
+<td>New library <code>cryptography</code> and a new top-level folder</td>
+<td>Dependency and structure surprises</td>
+<td>Dependency audit gate (EPIC-SEC-01); folders raised as design question Q1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Needs first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Settings classes, loader, production profile, secret source</td>
+<td>US-API08-005, 012, 013</td>
+<td>Base exception (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cache key builder and cache service change</td>
+<td>US-API08-003</td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Health router stand-ins and metrics guard</td>
+<td>US-API08-001</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dockerfile, infrastructure code (network, edge, compute, database, cache, kms, iam, secrets, autoscaling)</td>
+<td>US-API08-004, 005, 006, 013</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>libs/deployment</code>: preflight, signing, verification, inventory, policies, config change</td>
+<td>US-API08-008, 009, 010, 014</td>
+<td>Step 1; structure line</td>
+</tr>
+<tr>
+<td>6</td>
+<td>On-premise package and install script</td>
+<td>US-API08-008</td>
+<td>Step 5; models baked in (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Isolation, parity and security proof tests</td>
+<td>US-API08-002, 010</td>
+<td>Steps 1 to 6; EPIC-SEC-01</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Decision record, reference run, test pack</td>
+<td>US-API08-007, 011, 015</td>
+<td>Steps 4 and 6; EPIC-API-09 load profile</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counts are taken from the test plans of the 15 stories (<code>TC-API08-nnn-&lt;letter&gt;nn</code>). Each AC-SEC criterion of section 7a has an S case.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Letter</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Source of the count</th>
+<th>Result folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (back end)</td>
+<td>J</td>
+<td>pytest</td>
+<td>11</td>
+<td>Stories' test plans (the stories say Jest unit; read as pytest unit)</td>
+<td>docs/releases/R<n>/sprints/S<nn>/test-results/unit-backend/</td>
+</tr>
+<tr>
+<td>API</td>
+<td>P</td>
+<td>pytest + httpx</td>
+<td>16</td>
+<td>Stories' test plans</td>
+<td>.../test-results/api-pytest/</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>E</td>
+<td>pytest e2e; Playwright for console journeys</td>
+<td>5</td>
+<td>Stories' test plans</td>
+<td>.../test-results/e2e/</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>C</td>
+<td>pytest contract tests</td>
+<td>12</td>
+<td>Stories' test plans</td>
+<td>.../test-results/api-pytest/</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>S</td>
+<td>pytest (tests/security)</td>
+<td>17</td>
+<td>Stories' test plans; each AC-SEC criterion of section 7a has one S case</td>
+<td>.../test-results/security/</td>
+</tr>
+<tr>
+<td>UX per screen state</td>
+<td>UX</td>
+<td>Playwright</td>
+<td>0</td>
+<td>No screen in this epic</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>Total cases in the stories' test plans: <strong>61</strong>. The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed by name once their skills exist; until then the S cases of section 7a stand in.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API08-001</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API08-002</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API08-003</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API08-004</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API08-005</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API08-006</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API08-007</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API08-008</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API08-009</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API08-010</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API08-011</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API08-012</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API08-013</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API08-014</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>US-API08-015</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>6</td>
+<td>0</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Journeys.</strong> No <code>WF-</code> journey is crossed (no screen). <code>IT</code> journeys: the install-to-ready journey (<code>TestOnPremInstall</code>) and the cloud two-tenant journey (<code>TestTwoTenantsCloud</code>) are the integration journeys of this epic.</p>
+<p><strong>Where each type lives.</strong> J beside the code (<code>config/test_*.py</code>, <code>libs/*/services/test_*.py</code>), P in <code>backend/tests/api</code>, E in <code>backend/tests/e2e</code>, C as <code>TestContractsApi08</code> (6 contracts) and the health contract cases, S in <code>backend/tests/security</code>. No UX case.</p>
+<h2 id="11-open-points-with-a-suggested-answer">11. Open points with a suggested answer</h2>
+<p>From Appendix B of the epic and the design questions met while writing this LLD. The answer is Suggested; the owner decides.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-01</td>
+<td>Hosting provider, region and account (Q-011).</td>
+<td><span class="blue">Keep AWS <code>ap-south-1</code> assumed; mark FR-039.3 open until ABC answers.</span></td>
+</tr>
+<tr>
+<td>B-02</td>
+<td>Which services scale, on what measure, to what limit.</td>
+<td><span class="blue"><code>recognition_api</code> 2 to 8 and <code>worker</code> 1 to 3; measure set after the load test.</span></td>
+</tr>
+<tr>
+<td>B-03</td>
+<td>Package form and install tool on-premise.</td>
+<td><span class="blue">Docker Compose on one server and one install script; no licence check.</span></td>
+</tr>
+<tr>
+<td>B-04</td>
+<td>'No outside connection' against mail, certificates, time.</td>
+<td><span class="blue">Customer mail relay, local time source, customer-supplied certificate.</span></td>
+</tr>
+<tr>
+<td>B-05</td>
+<td>Platform console on-premise.</td>
+<td><span class="blue">One tenant and a local platform administrator.</span></td>
+</tr>
+<tr>
+<td>B-06</td>
+<td>Settings against stored policy.</td>
+<td><span class="blue">Global defaults and service limits in settings (restart allowed); per-site and per-tenant values in the database.</span></td>
+</tr>
+<tr>
+<td>B-07</td>
+<td>'Admin master key' is not defined.</td>
+<td><span class="blue">Ask what it protects, or remove the name from FR-041.2.</span></td>
+</tr>
+<tr>
+<td>B-08</td>
+<td>On-premise secret store.</td>
+<td><span class="blue">Files with owner-only rights; note on customer vaults.</span></td>
+</tr>
+<tr>
+<td>B-09</td>
+<td><code>/metrics</code> scope.</td>
+<td><span class="blue">Platform network only; confirm.</span></td>
+</tr>
+<tr>
+<td>B-10, B-11, B-12, B-13</td>
+<td>Availability numbers, on-premise log retention, environments list, on-premise backup rule.</td>
+<td><span class="blue">Wait for Q-017; retention a setting with default 3 months; one environments list (see EPIC-API-09 B-03); install check that backup and disk encryption are on.</span></td>
+</tr>
+<tr>
+<td>Q1 (design)</td>
+<td>Two new top-level folders <code>infra/terraform/</code> and <code>deploy/onprem/</code> are outside <code>backend/</code> and <code>frontend/</code>; the Project Structure does not list them.</td>
+<td><span class="blue">Add them to the structure document and keep <code>make check</code> unchanged (it checks only <code>backend</code> and <code>frontend</code>).</span></td>
+</tr>
+<tr>
+<td>Q2 (design)</td>
+<td><code>libs/deployment</code> is created now (layer 1) instead of 'if needed'.</td>
+<td><span class="blue">Accept; one line in <code>structure.config.json</code>.</span></td>
+</tr>
+<tr>
+<td>Q3 (design)</td>
+<td>Ed25519 signing needs <code>cryptography</code>.</td>
+<td><span class="blue">Accept; dependency audit covers it. Alternative: sign with the platform's code-signing tool and verify with <code>openssl</code> in <code>install.sh</code>.</span></td>
+</tr>
+<tr>
+<td>Q4 (design)</td>
+<td><code>Jenkinsfile</code> is created by EPIC-SEC-01; stage <code>record-config-change</code> is added here.</td>
+<td><span class="blue">Keep the stage as a separate script file until the Jenkinsfile exists.</span></td>
+</tr>
+<tr>
+<td>Q5 (design)</td>
+<td><code>HealthRouter</code> is repeated in <code>admin_api</code> (an app never imports another app).</td>
+<td><span class="blue">Accept the thin repetition; services are shared in <code>libs/observability</code>.</span></td>
+</tr>
+<tr>
+<td>Q6 (design)</td>
+<td>Epic section 9c says the Dockerfile is 'existing, to harden'; the skeleton Dockerfile has six lines and no user or health check.</td>
+<td><span class="blue">Treat as extend.</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First draft of the epic LLD (pass 1, no pseudo-code).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,264 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>OWASP web probe plan</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>OWASP web probe plan</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-scope-and-environment'>1. Scope and environment</a></li><li><a href='#2-probes-per-a-code'>2. Probes per A-code</a></li><li><a href='#3-abuse-cases-by-epic-the-a01-a03-a04-and-a07-probes-run-these'>3. Abuse cases by epic (the A01, A03, A04 and A07 probes run these)</a></li><li><a href='#4-rules'>4. Rules</a></li><li><a href='#5-report-per-release-filled-after-each-run'>5. Report per release (filled after each run)</a></li></ul></nav><div class='wrap'><h1 id="owasp-web-probe-plan-facedetectapi-fdapi-v01">OWASP web probe plan - FaceDetectAPI (FDAPI) (v0.1)</h1>
+<p>Version 0.1 | 6 December 2026 | made with create-test-cases-owasp-web v1.0, on top of the security cases v0.4 (S23). Plain words. Blue "Suggested" marks are for the owner to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-scope-and-environment">1. Scope and environment</a></li>
+<li><a href="#2-probes-per-a-code">2. Probes per A-code</a></li>
+<li><a href="#3-abuse-cases-by-epic-the-a01-a03-a04-and-a07-probes-run-these">3. Abuse cases by epic (the A01, A03, A04 and A07 probes run these)</a></li>
+<li><a href="#4-rules">4. Rules</a></li>
+<li><a href="#5-report-per-release-filled-after-each-run">5. Report per release (filled after each run)</a></li>
+</ul>
+</div>
+<h2 id="1-scope-and-environment">1. Scope and environment</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is probed</td>
+<td>The running admin console and the two APIs (device API <code>/v1</code>, console API <code>/admin/v1</code>) from outside, with the roles and data of the test data pack (accounts ACC-P1 to ACC-S4, data sets DS-01 to DS-08)</td>
+</tr>
+<tr>
+<td>Where</td>
+<td>Staging owned by the project only. Never a customer production system without written permission (rule 1)</td>
+</tr>
+<tr>
+<td>When</td>
+<td>Per release, after the code controls pass (S23 cases) and before the release gate</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>pytest with httpx, Playwright, OWASP ZAP baseline scan, Semgrep or Bandit and Ruff security rules, Trivy, pip-audit and npm audit (named in the secure coding baseline section 5; ZAP and Semgrep are Suggested)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Nothing has been run: there is no running application yet. Every probe below is Proposed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-probes-per-a-code">2. Probes per A-code</h2>
+<table>
+<thead>
+<tr>
+<th>A-code</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Where in FDAPI</th>
+<th>Cases it reuses (S23)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01 Broken access control</td>
+<td>Every route with another role and another company; forged ids; direct URL to a hidden page</td>
+<td>Playwright and pytest role matrix</td>
+<td>Abuse cases: no credential, wrong role or scope, wrong company, forged id (all epics)</td>
+<td>TC-SEC01-001-S01, TC-SEC01-002-S01, TC-SEC01-003-S01, TC-SEC01-004-S01, TC-SEC01-028-S01, TC-SEC01-028-S02 (N/A: SC-A01-04)</td>
+</tr>
+<tr>
+<td>A02 Cryptographic failures</td>
+<td>Cookie flags (Secure, HttpOnly, SameSite), TLS only, no secret in replies, no-store on sensitive pages</td>
+<td>pytest header check; Playwright cookie read</td>
+<td>Sign-in, key creation and export replies; plain HTTP redirect</td>
+<td>TC-SEC01-013-S01, TC-SEC01-013-S02, TC-SEC01-017-S01, TC-SEC01-020-S01, TC-SEC01-020-S02, TC-SEC01-021-S01, TC-SEC01-023-S01</td>
+</tr>
+<tr>
+<td>A03 Injection</td>
+<td>SQL, script, header and log injection strings in every text field and query</td>
+<td>pytest with the payload list; ZAP baseline; Playwright for stored markup</td>
+<td>Abuse case: injected control characters; route sweep (TC-SEC01-028)</td>
+<td>TC-SEC01-005-S01, TC-SEC01-005-S02, TC-SEC01-006-S01, TC-SEC01-006-S02, TC-SEC01-006-S03, TC-SEC01-007-S01, TC-SEC01-008-S01</td>
+</tr>
+<tr>
+<td>A04 Insecure design</td>
+<td>Abuse of the workflow: skip a step, repeat, race</td>
+<td>Playwright journeys; pytest concurrent calls</td>
+<td>Journeys of S22; abuse case: repeated attempts; idempotency tests</td>
+<td>TC-SEC01-001-S02, TC-SEC01-009-S01, TC-SEC01-010-S01, TC-SEC01-010-S02, TC-SEC01-011-S01, TC-SEC01-025-S01</td>
+</tr>
+<tr>
+<td>A05 Security misconfiguration</td>
+<td>Header set, error pages without stack traces, default accounts, open ports, CORS, no docs endpoint in production</td>
+<td>pytest header check; ZAP baseline; Trivy</td>
+<td>Every page and route of staging</td>
+<td>TC-SEC01-021-S02, TC-SEC01-021-S03, TC-SEC01-022-S01, TC-SEC01-022-S02, TC-SEC01-022-S03, TC-SEC01-026-S01</td>
+</tr>
+<tr>
+<td>A06 Vulnerable and outdated components</td>
+<td>Production dependency audit; component list for the release</td>
+<td>pip-audit, npm audit --omit=dev, SBOM check</td>
+<td>Pipeline gate (SC-A06-01 to 05)</td>
+<td>TC-SEC01-023-S02, TC-SEC01-023-S03, TC-SEC01-023-S04, TC-SEC01-024-S01, TC-SEC01-024-S02</td>
+</tr>
+<tr>
+<td>A07 Identification and authentication failures</td>
+<td>Lock-out, session expiry, refresh rotation, password rules, reset links, second factor</td>
+<td>pytest; Playwright</td>
+<td>Sign-in status matrix of EPIC-LGN-01 (54 cells); abuse case: no credential</td>
+<td>TC-SEC01-014-S01, TC-SEC01-014-S02, TC-SEC01-014-S03, TC-SEC01-015-S01, TC-SEC01-015-S02, TC-SEC01-016-S01, TC-SEC01-016-S02 (N/A: SC-A07-05)</td>
+</tr>
+<tr>
+<td>A08 Software and data integrity failures</td>
+<td>Pipeline-only image builds, checked model files, audit chain, lock files</td>
+<td>static checks; tamper test</td>
+<td>SC-A08-01, 02, 03, 06; SC-A08-04, 05, 07 are N/A</td>
+<td>TC-SEC01-012-S01, TC-SEC01-018-S01, TC-SEC01-024-S03, TC-SEC01-024-S04 (N/A: SC-A08-04, SC-A08-05, SC-A08-07)</td>
+</tr>
+<tr>
+<td>A09 Security logging and monitoring failures</td>
+<td>Audit record for every sign-in and administrator action; no password, key or template in logs; alert on repeated failures</td>
+<td>pytest on the audit store; log scan</td>
+<td>SC-A09-01 to 05</td>
+<td>TC-SEC01-017-S02, TC-SEC01-018-S02, TC-SEC01-019-S01, TC-SEC01-019-S02, TC-SEC01-019-S03</td>
+</tr>
+<tr>
+<td>A10 Server-side request forgery</td>
+<td>Outbound calls only to allow-listed hosts; a web address where an image is expected is refused</td>
+<td>pytest with blocked hosts</td>
+<td>INVALID_IMAGE case of the device routes; SC-A10-01 is N/A (no feature fetches a user-given address)</td>
+<td>TC-SEC01-027-S01, TC-SEC01-027-S02 (N/A: SC-A10-01)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-abuse-cases-by-epic-the-a01-a03-a04-and-a07-probes-run-these">3. Abuse cases by epic (the A01, A03, A04 and A07 probes run these)</h2>
+<table>
+<thead>
+<tr>
+<th>Abuse case</th>
+<th>Epic and case id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No credential</td>
+<td>API-01 TC-API01-014-S06; API-02 TC-API02-016-S07; API-03 TC-API03-016-S06; API-04 TC-API04-007-S04; API-05 TC-API05-015-S01; API-06 TC-API06-011-S05; API-07 TC-API07-013-S04; API-08 TC-API08-015-S04; LGN-01 TC-LGN01-023-S04; PLT-01 TC-PLT01-014-S05; PLT-02 TC-PLT02-012-S07; PLT-03 TC-PLT03-014-S09; PLT-04 TC-PLT04-016-S08; TEN-01 TC-TEN01-018-S10; TEN-02 TC-TEN02-012-S09; TEN-03 TC-TEN03-011-S09; TEN-04 TC-TEN04-012-S10; TEN-05 TC-TEN05-014-S09; TEN-06 TC-TEN06-014-S09; TEN-07 TC-TEN07-015-S08; TEN-08 TC-TEN08-008-S07; TEN-09 TC-TEN09-009-S07; TEN-10 TC-TEN10-008-S07</td>
+</tr>
+<tr>
+<td>Wrong role or scope</td>
+<td>API-01 TC-API01-014-S07; API-02 TC-API02-016-S08; API-03 TC-API03-016-S07; API-04 TC-API04-007-S05; API-05 TC-API05-015-S02; API-06 TC-API06-011-S06; API-07 TC-API07-013-S05; API-08 TC-API08-015-S05; LGN-01 TC-LGN01-023-S05; PLT-01 TC-PLT01-014-S06; PLT-02 TC-PLT02-012-S08; PLT-03 TC-PLT03-014-S10; PLT-04 TC-PLT04-016-S09; TEN-01 TC-TEN01-018-S11; TEN-02 TC-TEN02-012-S10; TEN-03 TC-TEN03-011-S10; TEN-04 TC-TEN04-012-S11; TEN-05 TC-TEN05-014-S10; TEN-06 TC-TEN06-014-S10; TEN-07 TC-TEN07-015-S09; TEN-08 TC-TEN08-008-S08; TEN-09 TC-TEN09-009-S08; TEN-10 TC-TEN10-008-S08</td>
+</tr>
+<tr>
+<td>Wrong company</td>
+<td>API-01 TC-API01-014-S08; API-02 TC-API02-016-S09; API-03 TC-API03-016-S08; API-04 TC-API04-007-S06; API-05 TC-API05-015-S03; API-06 TC-API06-011-S07; API-07 TC-API07-013-S06; API-08 TC-API08-015-S06; LGN-01 TC-LGN01-023-S06; PLT-01 TC-PLT01-014-S07; PLT-02 TC-PLT02-012-S09; PLT-03 TC-PLT03-014-S11; PLT-04 TC-PLT04-016-S10; TEN-01 TC-TEN01-018-S12; TEN-02 TC-TEN02-012-S11; TEN-03 TC-TEN03-011-S11; TEN-04 TC-TEN04-012-S12; TEN-05 TC-TEN05-014-S11; TEN-06 TC-TEN06-014-S11; TEN-07 TC-TEN07-015-S10; TEN-08 TC-TEN08-008-S09; TEN-09 TC-TEN09-009-S09; TEN-10 TC-TEN10-008-S09</td>
+</tr>
+<tr>
+<td>Forged id in the path</td>
+<td>API-01 TC-API01-014-S09; API-02 TC-API02-016-S10; API-03 TC-API03-016-S09; API-04 TC-API04-007-S07; API-05 TC-API05-015-S04; API-06 TC-API06-011-S08; API-07 TC-API07-013-S07; API-08 TC-API08-015-S07; LGN-01 TC-LGN01-023-S07; PLT-01 TC-PLT01-014-S08; PLT-02 TC-PLT02-012-S10; PLT-03 TC-PLT03-014-S12; PLT-04 TC-PLT04-016-S11; TEN-01 TC-TEN01-018-S13; TEN-02 TC-TEN02-012-S12; TEN-03 TC-TEN03-011-S12; TEN-04 TC-TEN04-012-S13; TEN-05 TC-TEN05-014-S12; TEN-06 TC-TEN06-014-S12; TEN-07 TC-TEN07-015-S11; TEN-08 TC-TEN08-008-S10; TEN-09 TC-TEN09-009-S10; TEN-10 TC-TEN10-008-S10</td>
+</tr>
+<tr>
+<td>Repeated attempts</td>
+<td>API-01 TC-API01-014-S10; API-02 TC-API02-016-S11; API-03 TC-API03-016-S10; API-04 TC-API04-007-S08; API-05 TC-API05-015-S05; API-06 TC-API06-011-S09; API-07 TC-API07-013-S08; API-08 TC-API08-015-S08; LGN-01 TC-LGN01-023-S08; PLT-01 TC-PLT01-014-S09; PLT-02 TC-PLT02-012-S11; PLT-03 TC-PLT03-014-S13; PLT-04 TC-PLT04-016-S12; TEN-01 TC-TEN01-018-S14; TEN-02 TC-TEN02-012-S13; TEN-03 TC-TEN03-011-S13; TEN-04 TC-TEN04-012-S14; TEN-05 TC-TEN05-014-S13; TEN-06 TC-TEN06-014-S13; TEN-07 TC-TEN07-015-S12; TEN-08 TC-TEN08-008-S11; TEN-09 TC-TEN09-009-S11; TEN-10 TC-TEN10-008-S11</td>
+</tr>
+<tr>
+<td>Oversized and malformed input</td>
+<td>API-01 TC-API01-014-S11; API-02 TC-API02-016-S12; API-03 TC-API03-016-S11; API-04 TC-API04-007-S09; API-05 TC-API05-015-S06; API-06 TC-API06-011-S10; API-07 TC-API07-013-S09; API-08 TC-API08-015-S09; LGN-01 TC-LGN01-023-S09; PLT-01 TC-PLT01-014-S10; PLT-02 TC-PLT02-012-S12; PLT-03 TC-PLT03-014-S14; PLT-04 TC-PLT04-016-S13; TEN-01 TC-TEN01-018-S15; TEN-02 TC-TEN02-012-S14; TEN-03 TC-TEN03-011-S14; TEN-04 TC-TEN04-012-S15; TEN-05 TC-TEN05-014-S14; TEN-06 TC-TEN06-014-S14; TEN-07 TC-TEN07-015-S13; TEN-08 TC-TEN08-008-S12; TEN-09 TC-TEN09-009-S12; TEN-10 TC-TEN10-008-S12</td>
+</tr>
+<tr>
+<td>Injected control characters</td>
+<td>API-01 TC-API01-014-S12; API-02 TC-API02-016-S13; API-03 TC-API03-016-S12; API-04 TC-API04-007-S10; API-05 TC-API05-015-S07; API-06 TC-API06-011-S11; API-07 TC-API07-013-S10; API-08 TC-API08-015-S10; LGN-01 TC-LGN01-023-S10; PLT-01 TC-PLT01-014-S11; PLT-02 TC-PLT02-012-S13; PLT-03 TC-PLT03-014-S15; PLT-04 TC-PLT04-016-S14; TEN-01 TC-TEN01-018-S16; TEN-02 TC-TEN02-012-S15; TEN-03 TC-TEN03-011-S15; TEN-04 TC-TEN04-012-S16; TEN-05 TC-TEN05-014-S15; TEN-06 TC-TEN06-014-S15; TEN-07 TC-TEN07-015-S14; TEN-08 TC-TEN08-008-S13; TEN-09 TC-TEN09-009-S13; TEN-10 TC-TEN10-008-S13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-rules">4. Rules</h2>
+<ol>
+<li>A finding is a defect: severity from DEFECT-SEVERITY, an evidence file, and the control it breaks (SC-Axx-nn). S1 and S2 stop the release.</li>
+<li>A tool warning that is not a real defect is logged as an accepted risk with a reason, never deleted.</li>
+<li>A probe that needs the real environment (headers behind the load balancer, certificates, container user) runs on staging; where it cannot, it is a named skip with the owner below.</li>
+</ol>
+<h2 id="5-report-per-release-filled-after-each-run">5. Report per release (filled after each run)</h2>
+<table>
+<thead>
+<tr>
+<th>A-code</th>
+<th>Probes run</th>
+<th>Findings</th>
+<th>Skips and owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>not run</td>
+<td>none yet</td>
+<td>none</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>not run</td>
+<td>none yet</td>
+<td>Certificates and headers at the load balancer: DevOps engineer</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>not run</td>
+<td>none yet</td>
+<td>none</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>not run</td>
+<td>none yet</td>
+<td>none</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>not run</td>
+<td>none yet</td>
+<td>Open ports and container user: DevOps engineer</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>not run</td>
+<td>none yet</td>
+<td>Component list per release: Team lead</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>not run</td>
+<td>none yet</td>
+<td>none</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>not run</td>
+<td>none yet</td>
+<td>Branch rules and runner settings: Team lead</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>not run</td>
+<td>none yet</td>
+<td>Log store settings and alert delivery: DevOps engineer</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>not run</td>
+<td>none yet</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

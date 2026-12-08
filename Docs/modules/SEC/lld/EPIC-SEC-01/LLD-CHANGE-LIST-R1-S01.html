@@ -1,0 +1,115 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD change list from sprint R1 / S01 (to go into LLD v0.2)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD change list from sprint R1 / S01 (to go into LLD v0.2)</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="lld-change-list-from-sprint-r1-s01-to-go-into-lld-v02">LLD change list from sprint R1 / S01 (to go into LLD v0.2)</h1>
+<p>6 December 2026. Written by <code>/dev</code> (S29). The LLD v0.1 and the pseudo-code were <strong>not</strong> edited; this list is the input for v0.2 (the living-LLD step). Items marked DR follow a decision already taken.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>Difference</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Audit (018)</td>
+<td>Row MAC plus daily seal instead of a hash chain: table <code>audit_log</code> with <code>row_mac</code>; no <code>audit_chain_head</code>, no <code>prev_hash</code>/<code>entry_hash</code>, no head lock; <code>AuditChainService.link(None, entry)</code> returns the MAC; new <code>AuditSealStorePort</code>, <code>seal_day</code>; <code>AuditRetentionService</code> writes a checkpoint entry. The seal table is still open</td>
+<td>DR-18</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Errors (026)</td>
+<td>Body is <code>{request_id, outcome, data, error:{code,message,hint}}</code>; exceptions carry code/http_status/message/hint; Unauthorized/Forbidden live in <code>libs/common/errors</code> (layer rule B3) and subclass BaseApiException</td>
+<td>LLD 6.x, B3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Added card</td>
+<td>ConflictException (009-BE-04) is a prerequisite of KeyStatusPolicy and was built in S01</td>
+<td>story graph</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Access (001)</td>
+<td><code>AccessGuardService(key_authentication, session_authentication, role_policy, recorder)</code> plus new <code>RefusalRecorderService</code> (4-parameter rule); keys are checked by scope name; dependencies take <code>(guard, permission)</code></td>
+<td>rules</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tenant (002)</td>
+<td><code>TenantScopeService</code> platform role without route tenant gets <code>platform_wide</code>; <code>UnitOfWorkService</code> is async and binds platform scopes; <code>RlsHelper</code> adds <code>disable_for_table</code>, a <code>platform_access</code> policy for <code>fdapi_platform</code>, and casts <code>tenant_id::text</code></td>
+<td>DR-20</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Repositories</td>
+<td>Async (<code>AsyncSession</code>); <code>admin_users</code>, <code>admin_sessions</code> columns chosen from the LLD list plus <code>status</code> (DR-12) and <code>password_changed_at</code></td>
+<td>asyncpg</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Settings</td>
+<td><code>LogSettings</code> fields <code>log_sink_name</code>, <code>log_write_only_role</code>, <code>log_retention_days</code>; <code>SecuritySettings.environment</code> defaults to production; <code>.env.example</code> needs <code>LOG_SINK_NAME</code>, <code>LOG_WRITE_ONLY_ROLE</code>, <code>MODEL_FETCH_BASE_URL</code></td>
+<td>config</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Outside calls (027)</td>
+<td><code>RetryPolicy</code> is its own class (next_delay, should_retry); <code>OutsideSystemPort/Fake</code> synchronous</td>
+<td>one class per file</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Headers (021)</td>
+<td><code>buildCsp</code> and <code>buildSecurityHeaders</code> both in <code>security-headers.ts</code>; static headers carry no content policy (per-request nonce)</td>
+<td>Next.js</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Request id (DR-10)</td>
+<td><code>TracingService</code> owns <code>new_request_id</code>/<code>accept_request_id</code> (the pseudo-code header said MetricsService); validation local until <code>SafeHeaderService</code> (API-05) exists</td>
+<td>LLD row</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Roles</td>
+<td><code>RoleCode</code> names PLATFORM_SUPER_ADMIN 10001, PLATFORM_SUPPORT 10002, TENANT_ADMIN 20001, VIEWER 20002; <code>PermissionCode</code> starter set; DB role <code>fdapi_platform</code></td>
+<td>Suggested</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Gates</td>
+<td>Gate scripts are self-contained (add the backend path); secrets scan skips <code>docs/releases/**/test-results</code></td>
+<td>Jenkinsfile</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Doors</td>
+<td>All library doors now export what other code imports; cross-library imports go through the door</td>
+<td>rule B17</td>
+</tr>
+</tbody>
+</table>
+<h2 id="addendum-from-sprint-s15-6-december-2026">Addendum from sprint S15 (6 December 2026)</h2>
+<ol start="14">
+<li><strong>Dependency list incomplete.</strong> <code>pyproject.toml</code> lacked <code>prometheus-client</code>, <code>argon2-cffi</code>, <code>pyotp</code> and <code>pyyaml</code>; added. The LLD tooling section should name them.</li>
+<li><strong>Gate scripts on Windows.</strong> <code>gate_sbom.py</code> and <code>gate_dependency_audit.py</code> could not start <code>npm</code> and <code>npx</code> (.cmd files) and <code>gate_sbom.py</code> decoded JSON as cp1252; both fixed. The SBOM gate must run from <code>backend/</code> (it looks for <code>../frontend</code>).</li>
+<li><strong>Migrations 0000 to 0002 are separate cards.</strong> The migration chain on PostgreSQL cannot run until migration 0002 is built, so the full proof of DEF-SEC-001 and DEF-SEC-002 moves to that sprint.</li>
+<li><strong>Pseudo-code copied early.</strong> Copying the pseudo-code of every sprint at once makes the whole-repo test run red; <code>backend/conftest.py</code> and <code>frontend/scripts/run-unit-tests.mjs</code> skip files with <code>@status pseudo</code>. <code>prd-from-lld</code> should copy only the sprint's own stories (it says so; the SEC-01 plan broke the rule).</li>
+<li><strong>semgrep</strong> is not in the lock file: its dependencies (mcp, wcmatch) have open CVEs; run it from a separate tool environment.</li>
+</ol></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

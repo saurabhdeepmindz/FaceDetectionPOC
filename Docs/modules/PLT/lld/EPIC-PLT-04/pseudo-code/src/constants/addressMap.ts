@@ -1,0 +1,28 @@
+/**
+ * @file     src/constants/addressMap.ts
+ * @module   Platform security
+ * @description
+ *   Super Administrator reads the table of platform administrators.
+ *   In plain words: Super Administrator reads the table of platform administrators. Bodies are TODO steps; /dev fills them in.
+ * @author   Project team
+ * @version  0.1.0
+ * @lld      EPIC-PLT-04
+ * @lld-file docs/modules/PLT/lld/EPIC-PLT-04/LLD-EPIC-PLT-04-platform-administrators-v0.1.md
+ * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-04/pseudo-code/src/constants/addressMap.ts
+ * @lld-synced v0.1
+ * @status   pseudo
+ * @story    US-PLT04-008
+ * @subtask  ST-PLT04-008-FE-04
+ */
+
+/**
+ * @class ROUTES
+ * @story US-PLT04-008
+ * @subtask ST-PLT04-008-FE-04
+ * In plain words: Super Administrator reads the table of platform administrators.
+ */
+export function platformUsers() {
+  // TODO: steps as the LLD says
+  throw new Error("not built");
+}
+

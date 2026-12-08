@@ -1,0 +1,800 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-SEC01-002 Access control: tenant scope and record isolation</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-SEC01-002 Access control: tenant scope and record isolation</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-sec01-002-be-01-tenantscope'>ST-SEC01-002-BE-01 - TenantScope</a></li><li><a href='#st-sec01-002-be-02-tenantscopeservice'>ST-SEC01-002-BE-02 - TenantScopeService</a></li><li><a href='#st-sec01-002-be-03-tenantdependency'>ST-SEC01-002-BE-03 - TenantDependency</a></li><li><a href='#st-sec01-002-be-04-admintenantdependency'>ST-SEC01-002-BE-04 - AdminTenantDependency</a></li><li><a href='#st-sec01-002-be-05-tenantscopedqueryservice'>ST-SEC01-002-BE-05 - TenantScopedQueryService</a></li><li><a href='#st-sec01-002-be-06-tenantcontextservice'>ST-SEC01-002-BE-06 - TenantContextService</a></li><li><a href='#st-sec01-002-be-07-rlshelper'>ST-SEC01-002-BE-07 - RlsHelper</a></li><li><a href='#st-sec01-002-be-08-testtenantboundary'>ST-SEC01-002-BE-08 - TestTenantBoundary</a></li><li><a href='#st-sec01-002-be-09-alembic-set-up'>ST-SEC01-002-BE-09 - (Alembic set-up)</a></li><li><a href='#st-sec01-002-be-10-migration'>ST-SEC01-002-BE-10 - (migration)</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-sec01-002-access-control-tenant-scope-and-record-isolation-v01">Sub-tasks US-SEC01-002 Access control: tenant scope and record isolation - v0.1</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026. Author: Deepmindz. Status: draft for review. Colours: black is stated or agreed; <span class="blue">blue is Suggested - to confirm</span>.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document splits the story into the smallest pieces a developer picks up. Each card names the file, the class and method, what to do, what it needs, the test written first and when it is done. The ids come from the LLD and are not changed. Sizes are relative; hours are shared out at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-SEC01-002 Access control: tenant scope and record isolation (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-SEC-01 Security baseline</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td><code>LLD-EPIC-SEC-01-security-baseline-v0.1.md</code> (reserved ids, file tables, steps, section 7a), <code>stories.json</code> (criteria), decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22; the register wins)</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>10 (002-BE-01, 002-BE-02, 002-BE-03, 002-BE-04, 002-BE-05, 002-BE-06, 002-BE-07, 002-BE-08, 002-BE-09, 002-BE-10)</td>
+</tr>
+<tr>
+<td>Cards changed by the register</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2); each card points to the LLD steps table</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Story.</strong> As a Tenant Admin I want a changed id in a request to never return or change another user's or tenant's record so that tenants stay apart.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case ids: <code>TC-SEC01-002-&lt;letter&gt;&lt;nn&gt;</code>. S = security test (marker <code>security</code>, saved under <code>test-results/security/</code>). Security criteria are counted separately (S01, S02, ...); the J, P and E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test case ids</th>
+<th>Test file and methods</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-SEC01-002-01</td>
+<td>AC-SEC-PLT-02 (security)</td>
+<td>Given a signed-in user, when they change an ID in the request to another user's or another tenant's record, then the record is not returned or changed.</td>
+<td>TC-SEC01-002-S01</td>
+<td><code>TC-SEC01-002-S01</code>: <code>backend/tests/security/test_tenant_boundary.py</code> (ST-SEC01-002-BE-08): <code>test_changed_id_returns_nothing</code>, <code>test_rls_second_lock</code></td>
+<td>ST-SEC01-002-BE-05, ST-SEC01-002-BE-07, ST-SEC01-002-BE-08</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>No foundation sub-tasks (story number 000) are reserved in the LLD for this epic; section 6.0 of the LLD lists shared items only. What must exist before or beside this story:</p>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>Where it comes from</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-SEC01-028-IN-01</td>
+<td>US-SEC01-028 - SecurityTestKit</td>
+<td>ST-SEC01-002-BE-08</td>
+</tr>
+</tbody>
+</table>
+<p>Stand-ins, ports and open items from the LLD (section 8) that touch this story are in section 8 of this document.</p>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 is the test-pack card ST-SEC01-002-BE-08: it writes every test of the story as a placeholder. Every other card then starts by writing its own tests from it. The pack card closes last, when all cases pass.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Code to write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-SEC01-002-BE-08</td>
+<td>TC-SEC01-002-S01 (all cases of the story, as placeholders)</td>
+<td><code>backend/tests/security/test_tenant_boundary.py</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-SEC01-002-BE-01</td>
+<td>unit file <code>test_tenant_scope_model.py</code></td>
+<td>TenantScope</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-SEC01-002-BE-03</td>
+<td>unit file <code>test_tenant_dependency.py</code></td>
+<td>TenantDependency</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-SEC01-002-BE-04</td>
+<td>unit file <code>test_admin_tenant_dependency.py</code></td>
+<td>AdminTenantDependency</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-SEC01-002-BE-06</td>
+<td>unit file <code>test_tenant_context_service.py</code></td>
+<td>TenantContextService</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-SEC01-002-BE-02</td>
+<td>unit file <code>test_tenant_scope_service.py</code></td>
+<td>TenantScopeService</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-SEC01-002-BE-05</td>
+<td>TC-SEC01-002-S01; unit file <code>test_tenant_scoped_query_service.py</code></td>
+<td>TenantScopedQueryService</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-SEC01-002-BE-09</td>
+<td>supporting test only</td>
+<td>(Alembic set-up)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-SEC01-002-BE-07</td>
+<td>TC-SEC01-002-S01</td>
+<td>RlsHelper</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-SEC01-002-BE-10</td>
+<td>supporting test only</td>
+<td>(migration)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-sec01-002-be-01-tenantscope">ST-SEC01-002-BE-01 - TenantScope</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/common/models/tenant_scope_model.py</code> - New<br><code>backend/libs/common/models/test_tenant_scope_model.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TenantScope</strong>: <code>for_tenant(tenant_id, actor_id)</code>, <code>platform_wide(actor_id)</code>, <code>require_same_tenant(other_id)</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/common/models/test_tenant_scope_model.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/common/models/tenant_scope_model.py</code>.<br>3. Build what the LLD names: TenantScope: <code>for_tenant(tenant_id, actor_id)</code>, <code>platform_wide(actor_id)</code>, <code>require_same_tenant(other_id)</code>.<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/common/models/test_tenant_scope_model.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-02-tenantscopeservice">ST-SEC01-002-BE-02 - TenantScopeService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/access/services/tenant_scope_service.py</code> - New<br><code>backend/libs/access/services/test_tenant_scope_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TenantScopeService</strong>: <code>scope_for(principal, route_tenant_id=None)</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/access/services/test_tenant_scope_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/access/services/tenant_scope_service.py</code>.<br>3. Build what the LLD names: TenantScopeService: <code>scope_for(principal, route_tenant_id=None)</code>.<br>4. Steps of <code>TenantScopeService.scope_for</code> (LLD 6.1): 1. Key principal: scope is the key's tenant 2. Tenant user: scope is the user's tenant; <strong>a route tenant that differs is refused and logged</strong> 3. Platform role with a tenant in the route: scope is that tenant, the audit entry names it 4. Platform role with no tenant: <code>platform_wide</code> scope, only for routes marked platform<br>5. <strong>Register DR-20:</strong> Platform Super Administrator and Platform Support are refused on tenant routes: step 3 of the LLD (platform role with a tenant in the route gets that tenant scope) is replaced by a refusal that is logged. <code>platform_wide</code> scope stays only for routes marked platform.<br>6. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-002-BE-01 (TenantScope)<br>ST-SEC01-002-BE-06 (TenantContextService)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/access/services/test_tenant_scope_service.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table (<code>TenantScopeService.scope_for</code>)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401, 403, 500, network failure, late call; one supporting case each (see ST-SEC01-002-BE-08); <span class="blue">test_<branch> names are Suggested</span><br>Identifiers in the path: format <code>^[A-Za-z0-9_-]{1,64}$</code> refused by <code>IdentifierPolicy</code> before the service; the route joins the hostile-input sweep and the company-scope manifest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-03-tenantdependency">ST-SEC01-002-BE-03 - TenantDependency</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/dependencies/tenant_dependency.py</code> - New<br><code>backend/apps/recognition_api/dependencies/test_tenant_dependency.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TenantDependency</strong>: <code>__call__(principal)</code> returns the <code>TenantScope</code> from the key</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/apps/recognition_api/dependencies/test_tenant_dependency.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/apps/recognition_api/dependencies/tenant_dependency.py</code>.<br>3. Build what the LLD names: TenantDependency: <code>__call__(principal)</code> returns the <code>TenantScope</code> from the key.<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-002-BE-01 (TenantScope)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/apps/recognition_api/dependencies/test_tenant_dependency.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401, 403, 500, network failure, late call; one supporting case each (see ST-SEC01-002-BE-08); <span class="blue">test_<branch> names are Suggested</span><br>Identifiers in the path: format <code>^[A-Za-z0-9_-]{1,64}$</code> refused by <code>IdentifierPolicy</code> before the service; the route joins the hostile-input sweep and the company-scope manifest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-04-admintenantdependency">ST-SEC01-002-BE-04 - AdminTenantDependency</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/dependencies/admin_tenant_dependency.py</code> - New<br><code>backend/apps/admin_api/dependencies/test_admin_tenant_dependency.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>AdminTenantDependency</strong>: <code>__call__(principal, tenant_id_from_route)</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/apps/admin_api/dependencies/test_admin_tenant_dependency.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/apps/admin_api/dependencies/admin_tenant_dependency.py</code>.<br>3. Build what the LLD names: AdminTenantDependency: <code>__call__(principal, tenant_id_from_route)</code>.<br>4. <strong>Register DR-20:</strong> <code>AdminTenantDependency</code> passes a platform session on a tenant route to <code>TenantScopeService</code>, which refuses it (and the reverse for a tenant role on a platform route).<br>5. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/apps/admin_api/dependencies/test_admin_tenant_dependency.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401, 403, 500, network failure, late call; one supporting case each (see ST-SEC01-002-BE-08); <span class="blue">test_<branch> names are Suggested</span><br>Identifiers in the path: format <code>^[A-Za-z0-9_-]{1,64}$</code> refused by <code>IdentifierPolicy</code> before the service; the route joins the hostile-input sweep and the company-scope manifest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-05-tenantscopedqueryservice">ST-SEC01-002-BE-05 - TenantScopedQueryService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/database/services/tenant_scoped_query_service.py</code> - New<br><code>backend/libs/database/services/test_tenant_scoped_query_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TenantScopedQueryService</strong>: <code>apply(statement, model, scope)</code> adds the tenant filter and refuses a missing scope</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/database/services/test_tenant_scoped_query_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/database/services/tenant_scoped_query_service.py</code>.<br>3. Build what the LLD names: TenantScopedQueryService: <code>apply(statement, model, scope)</code> adds the tenant filter and refuses a missing scope.<br>4. Steps of <code>TenantScopedQueryService.apply</code> (LLD 6.1): 1. Add <code>tenant_id = :tenant</code> to the statement; <strong>refuse a call without a scope</strong> 2. The service has set <code>app.tenant_id</code> for row-level security, the second lock<br>5. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-002-BE-01 (TenantScope)<br>ST-SEC01-002-BE-06 (TenantContextService)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/database/services/test_tenant_scoped_query_service.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).<br><code>TC-SEC01-002-S01</code> (AC-SEC-PLT-02) in <code>backend/tests/security/test_tenant_boundary.py</code> (card ST-SEC01-002-BE-08)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table (<code>TenantScopedQueryService.apply</code>)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-PLT-02 · Tenant filter on every query; tenant comes from the credential, never the body (TenantScopedQueryService.apply)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-02</code> passes, and <code>@owasp A01 AC-SEC-PLT-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-06-tenantcontextservice">ST-SEC01-002-BE-06 - TenantContextService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/database/services/tenant_context_service.py</code> - New<br><code>backend/libs/database/services/test_tenant_context_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TenantContextService</strong>: <code>bind(session, scope)</code> sets <code>app.tenant_id</code> per transaction; <code>bind_platform(session)</code> uses the audited platform role</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/database/services/test_tenant_context_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/database/services/tenant_context_service.py</code>.<br>3. Build what the LLD names: TenantContextService: <code>bind(session, scope)</code> sets <code>app.tenant_id</code> per transaction; <code>bind_platform(session)</code> uses the audited platform role.<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/database/services/test_tenant_context_service.py</code> (supporting, no TC id; carries US-SEC01-002 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-07-rlshelper">ST-SEC01-002-BE-07 - RlsHelper</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/rls_helper.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>RlsHelper</strong>: <code>enable_for_table(op, table)</code> switches row-level security on and adds the <code>tenant_isolation</code> policy (every epic's migration calls it)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/migrations/rls_helper.py</code>. Write <code>upgrade()</code> as described in the row above and a matching <code>downgrade()</code>. Run upgrade, downgrade, upgrade on an empty PostgreSQL; call <code>RlsHelper.enable_for_table</code> for each tenant table where the LLD says so.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-002-BE-09 (Alembic set-up)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-SEC01-002-S01</code> (AC-SEC-PLT-02) in <code>backend/tests/security/test_tenant_boundary.py</code> (card ST-SEC01-002-BE-08)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-PLT-02 · Row-level security is the second lock under the repository filter (RlsHelper.enable_for_table)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the security test <code>S01</code> of <code>AC-SEC-PLT-02</code> passes, and <code>@owasp A01 AC-SEC-PLT-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-08-testtenantboundary">ST-SEC01-002-BE-08 - TestTenantBoundary</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/security/test_tenant_boundary.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TestTenantBoundary</strong>: <code>test_changed_id_returns_nothing(resource)</code>, <code>test_rls_second_lock(table)</code> (two tenants, every table, every role)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/security/test_tenant_boundary.py</code>. Write one test per name in the row above, each a placeholder named from the Given / When / Then of its criterion; it turns real as the control cards are built.<br>2. Mark the tests with the pytest marker <code>security</code> (frontend specs: Playwright). Results are saved under <code>test-results/security/</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card holds the tests; write them first.<br><code>TC-SEC01-002-S01</code> (AC-SEC-PLT-02): <code>test_changed_id_returns_nothing</code>, <code>test_rls_second_lock</code><br>This is the test-pack card of the story: it closes the story's tests and lists every case (section 2). It is started first and closed when all of them pass.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-002-S01; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Identifiers in the path: format <code>^[A-Za-z0-9_-]{1,64}$</code> refused by <code>IdentifierPolicy</code> before the service; the route joins the hostile-input sweep and the company-scope manifest</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-09-alembic-set-up">ST-SEC01-002-BE-09 - (Alembic set-up)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/env.py</code> - New<br><code>backend/alembic.ini</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>(Alembic set-up): <code>env.py</code> imports the models only through <code>libs.database</code>; runs as the owner role, never as <code>fdapi_app</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/migrations/env.py</code>. Write <code>upgrade()</code> as described in the row above and a matching <code>downgrade()</code>. Run upgrade, downgrade, upgrade on an empty PostgreSQL; call <code>RlsHelper.enable_for_table</code> for each tenant table where the LLD says so.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test case of its own. Supporting test (no TC id): <span class="blue">an upgrade, downgrade, upgrade check on an empty database</span> that carries US-SEC01-002; the story's cases are closed in ST-SEC01-002-BE-08.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-002-be-10-migration">ST-SEC01-002-BE-10 - (migration)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0004_row_level_security.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>(migration): <code>upgrade()</code> calls <code>RlsHelper.enable_for_table</code> for every tenant table above; <code>downgrade()</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/migrations/versions/0004_row_level_security.py</code>. Write <code>upgrade()</code> as described in the row above and a matching <code>downgrade()</code>. Run upgrade, downgrade, upgrade on an empty PostgreSQL; call <code>RlsHelper.enable_for_table</code> for each tenant table where the LLD says so.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-002-BE-07 (RlsHelper)<br>ST-SEC01-002-BE-09 (Alembic set-up)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test case of its own. Supporting test (no TC id): <span class="blue">an upgrade, downgrade, upgrade check on an empty database</span> that carries US-SEC01-002; the story's cases are closed in ST-SEC01-002-BE-08.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files (first)</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-SEC01-002-BE-01</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/common/models/tenant_scope_model.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-02</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/access/services/tenant_scope_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-03</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/apps/recognition_api/dependencies/tenant_dependency.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-04</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/apps/admin_api/dependencies/admin_tenant_dependency.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-05</td>
+<td>AC-SEC01-002-01</td>
+<td>TC-SEC01-002-S01</td>
+<td><code>backend/libs/database/services/tenant_scoped_query_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-06</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/database/services/tenant_context_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-07</td>
+<td>AC-SEC01-002-01</td>
+<td>TC-SEC01-002-S01</td>
+<td><code>backend/migrations/rls_helper.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-08</td>
+<td>AC-SEC01-002-01</td>
+<td>TC-SEC01-002-S01</td>
+<td><code>backend/tests/security/test_tenant_boundary.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-09</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/migrations/env.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-10</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/migrations/versions/0004_row_level_security.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD (pass 2 adds it to each card). Until then use the LLD steps table named in the card.</li>
+<li>Write the test first. The test-pack card holds the cases; each other card starts by turning its own cases from placeholder to real.</li>
+<li>Reuse, do not rebuild: where a card says <code>Reuse &lt;class&gt; (EPIC-...)</code>, call the class and test only the behaviour (DR-01).</li>
+<li>Update the LLD with the code. Status values in the class block: <code>pseudo</code>, <code>elaborated</code>, <code>built</code>. A control class is not <code>built</code> before its security test passes and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in its block.</li>
+<li>No secret, key, token, image or template in a log line, a reply or a test report.</li>
+<li>Class under 250 lines, method under 30 lines. Where the decision register and the LLD differ, the register applies.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-SEC01-002-BE-02: register DR-20 applied. LLD says: step 3: platform role with a route tenant gets that tenant's scope.</td>
+<td><span class="blue">Written as the register says: Platform Super Administrator and Platform Support are refused on tenant routes: step 3 of the LLD (platform role with a tenant in the route gets that tenant scope) is replaced by a refusal that is logged. <code>platform_wide</code> scope stays only for routes marked platform.</span></td>
+<td>Register DR-20 (decided)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-SEC01-002-BE-04: register DR-20 applied. LLD says: platform role may act on a route tenant.</td>
+<td><span class="blue">Written as the register says: <code>AdminTenantDependency</code> passes a platform session on a tenant route to <code>TenantScopeService</code>, which refuses it (and the reverse for a tenant role on a platform route).</span></td>
+<td>Register DR-20 (decided)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>LLD point 14: Plain data classes under <code>libs/common/models</code> (the structure document uses <code>models/</code> for tables)</td>
+<td><span class="blue">Allow plain data classes there, or move them to <code>libs/common/ports</code>; the checker only needs the suffix</span></td>
+<td>Open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft from the LLD v0.1, stories v0.1 and the decision register (no pseudo-code yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

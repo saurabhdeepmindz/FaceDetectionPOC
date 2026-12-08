@@ -1,0 +1,37 @@
+"""
+@file     libs/telemetry/errors/invalid_range_exception.py
+@module   Platform security
+@description
+  Tenant user: figures of the dashboard tiles for a period and gate.
+  In plain words: Tenant user: figures of the dashboard tiles for a period and gate. Bodies are TODO steps; /dev fills them in.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-TEN-01
+@lld-file docs/modules/TEN/lld/EPIC-TEN-01/LLD-EPIC-TEN-01-tenant-dashboard-v0.1.md
+@pseudo-source docs/modules/TEN/lld/EPIC-TEN-01/pseudo-code/libs/telemetry/errors/invalid_range_exception.py
+@lld-synced v0.1
+@status   pseudo
+@story    US-TEN01-003
+@subtask  ST-TEN01-003-BE-04
+@contract C-TEN01-03
+"""
+
+class InvalidRangeException:
+    """
+    @class InvalidRangeException
+    @story US-TEN01-003
+    @subtask ST-TEN01-003-BE-04
+    @contract C-TEN01-03
+    In plain words: Tenant user: figures of the dashboard tiles for a period and gate.
+    @dependencies none
+    Class RTM: US-TEN01-003 | ST-TEN01-003-BE-04 | C-TEN01-03
+    """
+
+    def run(self):
+        """
+        @method InvalidRangeException.run
+        @story US-TEN01-003
+        """
+        # TODO: steps of InvalidRangeException.run as the LLD slice describes them
+        raise NotImplementedError
+

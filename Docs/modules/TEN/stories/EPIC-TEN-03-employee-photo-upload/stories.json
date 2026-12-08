@@ -1,0 +1,1730 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-TEN-03-employee-photo-upload",
+    "title": "User Stories - EPIC-TEN-03 Employee photo upload",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 - Tenant Admin (IA 02) - Draft v0.1 - 5 Dec 2026 - HTML first",
+    "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+    "epic_id": "EPIC-TEN-03",
+    "module": "TEN - M003 Employee Enrollment (console part)"
+  },
+  "sizing": {
+    "baseline": "allowance.json of 5 Dec 2026 (estimation workbook allowance for this epic)",
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 20.0,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance used (allowance.json)",
+        "23.0",
+        "20.0",
+        "43.0 h"
+      ],
+      [
+        "{blue}Medium and High scenario figures",
+        "{blue}not supplied for this epic",
+        "{blue}not supplied for this epic",
+        "{blue}ask the estimator"
+      ]
+    ],
+    "observation": "Allowance: 1 screen x (23 h front end + 20 h back end) = 43 h for 11 stories (10 build stories and 1 test pack), about 4.3 h per build story. The epic has 27 criteria (14 functional, 13 security), four server calls, a worker job, a quality gate hand-off, rollback and idempotency rules and photos that must never be kept. Both the front end (three states, file drops, polling) and especially the back end (20 h) look too small. Please review against the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths follow Annex D.4 (`/admin/v1/employees`, `/employees/{id}/photos`, `/employees/bulk`, `/jobs/{id}`). Field names, reply fields, the body shape of the bulk upload and the error codes marked blue are suggested and are fixed in the LLD. The tenant always comes from the session, never from the request. Group choices come from the group list of EPIC-TEN-04 (contract C-TEN04-01 in that epic's story set).",
+  "screens": {
+    "TEN-10": {
+      "name": "Employee Photo Upload - main (One employee, Many employees)",
+      "image": "images/TEN-10-employee-photo-upload_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-10-employee-photo-upload.html"
+    },
+    "TEN-10-progress": {
+      "name": "Employee Photo Upload - upload in progress with result report",
+      "image": "images/TEN-10-employee-photo-upload_upload-in-progress.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-10-employee-photo-upload.html"
+    },
+    "TEN-10-large": {
+      "name": "Employee Photo Upload - large upload (612 photos)",
+      "image": "images/TEN-10-employee-photo-upload_large-upload.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-10-employee-photo-upload.html"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN03-01",
+      "method": "POST",
+      "path": "/admin/v1/employees",
+      "purpose": "Enrol one employee with a photo",
+      "owner": "US-TEN03-001",
+      "request": [
+        [
+          "employee_id",
+          "string 1 to 64 of letters, digits . - _",
+          "yes",
+          "New in the tenant"
+        ],
+        [
+          "name",
+          "string 1 to 100",
+          "yes",
+          "Plain text"
+        ],
+        [
+          "group_id",
+          "string",
+          "yes",
+          "A group of the tenant"
+        ],
+        [
+          "photo",
+          "image, JPEG or PNG by content, up to 12 MB",
+          "yes",
+          "In the body (base64 in JSON per Annex D.1); processed in memory, not kept"
+        ],
+        [
+          "Idempotency-Key (header)",
+          "string",
+          "yes",
+          "The same key returns the first result"
+        ]
+      ],
+      "response": "201 `{data:{employee_id, group_id, quality, tier}}` with the quality figures and the tier of the check that ran; no photo and no template in the reply.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the limit per key per minute (429, Retry-After)."
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "The tenant is suspended; writes are refused, reads stay (P-D4)."
+        ],
+        [
+          "PHOTO_REFUSED (reason code)",
+          "The quality or live-person gate refused the photo (422); the body carries the Annex D.5 reason code and hint."
+        ],
+        [
+          "{blue}DUPLICATE_EMPLOYEE_ID",
+          "{blue}The ID exists in the tenant (409), code suggested."
+        ],
+        [
+          "{blue}PAYLOAD_TOO_LARGE",
+          "{blue}Picture or body over the limit (413), code suggested."
+        ]
+      ],
+      "notes": "Path from Annex D.4. {blue}Field names are suggested. The page examples FACE_TOO_SMALL and SPOOF_SUSPECTED are not Annex D.5 codes; the names are aligned in the LLD."
+    },
+    {
+      "id": "C-TEN03-02",
+      "method": "POST",
+      "path": "/admin/v1/employees/{employee_id}/photos",
+      "purpose": "Replace an employee's photo; the earlier face record is superseded",
+      "owner": "US-TEN03-002",
+      "request": [
+        [
+          "employee_id (path)",
+          "string 1 to 64 of letters, digits . - _",
+          "yes",
+          "An employee of the tenant"
+        ],
+        [
+          "photo",
+          "image, JPEG or PNG by content, up to 12 MB",
+          "yes",
+          "In the body; not kept"
+        ],
+        [
+          "Idempotency-Key (header)",
+          "string",
+          "yes",
+          "The same key returns the first result"
+        ]
+      ],
+      "response": "200 `{data:{employee_id, quality, tier}}`; no photo and no template in the reply.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "NOT_FOUND",
+          "The employee is not found in this tenant (404)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "The tenant is suspended; writes are refused, reads stay (P-D4)."
+        ],
+        [
+          "PHOTO_REFUSED (reason code)",
+          "The quality or live-person gate refused the photo (422); the body carries the Annex D.5 reason code and hint."
+        ]
+      ],
+      "notes": "Path from Annex D.4. {blue}Reply fields suggested.",
+      "internal": true
+    },
+    {
+      "id": "C-TEN03-03",
+      "method": "POST",
+      "path": "/admin/v1/employees/bulk",
+      "purpose": "Start a bulk upload job from photos and a list",
+      "owner": "US-TEN03-003",
+      "request": [
+        [
+          "list",
+          "CSV file of employee_id, name, group_id",
+          "yes",
+          "{blue}Format suggested (B-03); rows checked one by one"
+        ],
+        [
+          "photos",
+          "up to 500 images, JPEG or PNG by content, 12 MB each",
+          "yes",
+          "{blue}Each file named by the employee ID (B-03)"
+        ],
+        [
+          "Idempotency-Key (header)",
+          "string",
+          "yes",
+          "The same key returns the first job"
+        ]
+      ],
+      "response": "202 `{data:{job_id, rows_accepted}}` at once; the work continues in the worker.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "{blue}VALIDATION_FAILED",
+          "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the limit per key per minute (429, Retry-After)."
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "The tenant is suspended; writes are refused, reads stay (P-D4)."
+        ],
+        [
+          "{blue}TOO_MANY_PHOTOS",
+          "{blue}More than 500 photos (400 or 413), code suggested."
+        ],
+        [
+          "{blue}LIST_ROW_INVALID",
+          "{blue}A list row is wrong; names the row and field."
+        ]
+      ],
+      "notes": "Path from Annex D.4. {blue}Body shape suggested (multipart rather than base64 in JSON because of 500 photos; Annex D.1 says base64 in JSON)."
+    },
+    {
+      "id": "C-TEN03-04",
+      "method": "GET",
+      "path": "/admin/v1/jobs/{job_id}",
+      "purpose": "Read the progress and the per-employee result report of an upload job",
+      "owner": "US-TEN03-004",
+      "request": [
+        [
+          "job_id (path)",
+          "opaque string given by the server",
+          "yes",
+          "Must belong to the signed-in tenant"
+        ]
+      ],
+      "response": "200 `{data:{job_id, state: queued|running|finished, total, processed, accepted, refused, rows:[{employee_id, name, result, reason_code, hint}]}}`; no photo, no template; no-store headers.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or the session has ended (401)."
+        ],
+        [
+          "FORBIDDEN",
+          "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+        ],
+        [
+          "NOT_FOUND",
+          "The employee is not found in this tenant (404)."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the limit per key per minute (429, Retry-After)."
+        ]
+      ],
+      "notes": "Path from Annex D.4 (progress and per-photo results). {blue}Reply fields suggested."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN03-001",
+      "name": "Tenant Admin enrols one employee with a photo (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.1",
+        "FR-012.4"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 steps 2, 4, 5 (single employee variant)",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want to enrol one employee with ID, name, group and a photo, so that the person can be recognised at the gates.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin chooses Enrol employee on the One employee tab.",
+      "flow": [
+        "Check session, role and tenant; check the tenant is not suspended.",
+        "Validate employee ID, name, group and the picture (type by content, size, picture dimensions).",
+        "Refuse if the employee ID already exists in the tenant.",
+        "Run the quality and live-person gate on the photo in memory (same pipeline as the enrolment API).",
+        "In one transaction create the employee, store the face template and quality figures, and write the audit entry; drop the photo from memory.",
+        "Return the employee and the quality figures, or the reason code and hint."
+      ],
+      "alt": [
+        "Photo refused by the gate (NO_FACE, MULTIPLE_FACES, too small, spoof suspected): no employee, reply with code and hint.",
+        "Same Idempotency-Key repeated: the first result is returned.",
+        "Group unknown or of another tenant: refused naming `group_id`.",
+        "{blue}Duplicate employee ID: refused with a message (B-06); no replace.",
+        "Tenant suspended: TENANT_SUSPENDED, nothing created."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "employees (insert).",
+        "face_templates (insert, is_current): template and quality figures only.",
+        "audit_log (insert)."
+      ],
+      "rules": [
+        "The employee is named by the tenant's employee ID (1 to 64 letters, digits, dot, dash or underscore; format suggested, Q-010 asks how ABC writes IDs); anything else gets VALIDATION_FAILED before any work.",
+        "The photo travels in the body of a POST and is never put in the address, a log line, a queue message or a report. Photos are processed in memory and not kept (FR-012.4).",
+        "Picture types by content: JPEG or PNG; 12 MB per picture (413 above) (CQ-01 open).",
+        "Rollback: the employee, the face record and the audit entry commit together; a forced failure of the face-record write leaves no employee (a rollback test is part of the acceptance criteria).",
+        "A single photo gives the single-image check (Tier 1) which is weaker than the burst of the API (B-08); the reply states the tier.",
+        "The call is not a read: it needs an Idempotency-Key header.",
+        "No date is compared in this story.",
+        "{blue}Console and device paths are two routes to one pipeline service (B-09)."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, upload size guard, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-21`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Quality and live-person gate of EPIC-API-01 and EPIC-API-03 [INTERNAL-CONFIRMED].",
+        "Group data of EPIC-TEN-04 [INTERNAL-CONFIRMED].",
+        "Allowance (EPIC-TEN-08, EPIC-PLT-02): assumed that enrolment is not counted (Q-014) [INTERNAL-TBD-Future]."
+      ],
+      "ac": [
+        [
+          "TEN03-001-A1",
+          "AC-TEN-10-02",
+          "Given valid employee ID, name, group and a photo that passes the quality and live-person check, when the admin enrols, then the employee is created in that group with a face record and appears in Employee List. The employee, the face record and the audit entry are written together; if one cannot be written, none remains."
+        ],
+        [
+          "TEN03-001-A2",
+          "AC-TEN-10-03",
+          "Given a single photo that is refused by the quality or live-person check, when the admin enrols it, then no employee is created and the reply shows the reason code and a hint."
+        ],
+        [
+          "TEN03-001-A3",
+          "AC-TEN-10-04",
+          "Given a file that is not a JPEG or PNG picture, when it is sent, then it is refused with a clear message and nothing is sent for processing."
+        ],
+        [
+          "TEN03-001-A4",
+          "AC-TEN-10-10",
+          "Given any upload, when the face record has been made or the photo refused, then the photo is not kept anywhere (no file, database field, queue message, log line or report holds the image); only the face template and quality figures are kept."
+        ],
+        [
+          "TEN03-001-A5",
+          "AC-TEN-10-12",
+          "{blue}Given an employee ID that already exists in the group, when the admin enrols it, then the reply says so and no second employee is created; replacing the photo is done through FR-012.5."
+        ],
+        [
+          "TEN03-001-A6",
+          "AC-TEN-10-13",
+          "{blue}Given a user with the Viewer role, when they send an enrolment, then the server refuses it and nothing is created."
+        ],
+        [
+          "TEN03-001-A7",
+          "AC-TEN-10-14",
+          "{blue}Given the tenant is suspended, when an admin tries to enrol, then the action is refused with the tenant-suspended reason and nothing is created (P-D4)."
+        ],
+        [
+          "TEN03-001-A8",
+          "AC-SEC-TEN-10-01",
+          "Given a Viewer (20002), or any role without the right, when they call single enrolment directly on the API, then the server refuses with the standard error, creates nothing and writes a security-log entry."
+        ],
+        [
+          "TEN03-001-A9",
+          "AC-SEC-TEN-10-02",
+          "Given a signed-in user of tenant A, when they send a group or employee identifier of tenant B, then nothing of tenant B is created, changed or returned."
+        ],
+        [
+          "TEN03-001-A10",
+          "AC-SEC-TEN-10-03",
+          "Given a call with no valid sign-in or an expired session, when it posts a photo, then it is refused and the photo is not read."
+        ],
+        [
+          "TEN03-001-A11",
+          "AC-SEC-TEN-10-04",
+          "Given a file that is not a JPEG or PNG by its content (whatever its name), is damaged, has an unsafe name, is larger than the stated size (12 MB per picture, 413) or has a picture size that would exhaust memory, when it is uploaded, then it is refused with the standard error and a reason code, and nothing is processed."
+        ],
+        [
+          "TEN03-001-A12",
+          "AC-SEC-TEN-10-07",
+          "Given Enrol is sent twice (double click, retry, replay with the same idempotency key), when the second arrives, then it has no second effect: one employee only."
+        ],
+        [
+          "TEN03-001-A13",
+          "AC-SEC-TEN-10-09",
+          "Given the logs, error replies, job results and storage after an upload, when they are scanned, then no photo, face template or vector is found, and error messages do not echo the photo."
+        ],
+        [
+          "TEN03-001-A14",
+          "AC-SEC-TEN-10-11",
+          "Given a single enrolment or a refusal, when it happens, then an entry with who, what, when and result is written to the audit log without the picture."
+        ],
+        [
+          "TEN03-001-A15",
+          "AC-SEC-TEN-10-13",
+          "{blue}Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they try to enrol for a tenant, then it is refused."
+        ]
+      ],
+      "cls": "photo_upload_router (POST), employee_schema, EnrollmentService, EnrollmentPipelineService, quality_gate_port, AuditService",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: EPIC-API-01 and EPIC-API-03 LLD (shared pipeline interface); B-08 and B-09 of EPIC-TEN-03 Appendix B"
+      ],
+      "owns": [
+        "C-TEN03-01"
+      ],
+      "vals": [
+        [
+          "employee_id",
+          "Required, 1 to 64 letters, digits . - _",
+          "VALIDATION_FAILED naming the field"
+        ],
+        [
+          "name",
+          "Required, 1 to 100 characters",
+          "VALIDATION_FAILED"
+        ],
+        [
+          "group_id",
+          "Required, group of the tenant",
+          "VALIDATION_FAILED"
+        ],
+        [
+          "photo",
+          "JPEG or PNG by content, up to 12 MB",
+          "413 or INVALID_IMAGE"
+        ]
+      ],
+      "algo": [
+        "Check session, role, tenant state and idempotency key.",
+        "Validate the fields and sniff the picture content, size and dimensions.",
+        "Check the ID is new in the tenant and the group belongs to it.",
+        "Call the pipeline: quality gate, live-person check, template.",
+        "Transaction: insert employee and template, write audit; commit; discard the photo.",
+        "Return the result; on any failure roll back and return the reason."
+      ],
+      "errors": [
+        [
+          "PHOTO_REFUSED (reason code)",
+          "Gate refused the photo",
+          "Code and hint, nothing created"
+        ],
+        [
+          "{blue}DUPLICATE_EMPLOYEE_ID",
+          "ID exists in the tenant",
+          "Message, nothing created"
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "Tenant suspended",
+          "Nothing created"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-10-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-10-04": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-TEN-10-07": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-09": [
+          "A02"
+        ],
+        "AC-SEC-TEN-10-11": [
+          "A09"
+        ],
+        "AC-SEC-TEN-10-13": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-002",
+      "name": "Tenant Admin replaces an employee's photo (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-012.5",
+        "FR-012.4"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 (replace variant, not drawn)",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want to replace an employee's photo, so that a poor or old photo can be corrected.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin replaces a photo (no screen control is drawn yet, B-01).",
+      "flow": [
+        "Check session, role, tenant and idempotency key.",
+        "Validate the picture as for a new enrolment.",
+        "Run the quality and live-person gate in memory.",
+        "In one transaction mark the earlier face record as not current, store the new one and write the audit entry.",
+        "Return the new quality figures or the refusal reason."
+      ],
+      "alt": [
+        "Photo refused: the earlier face record stays current; nothing changes.",
+        "Employee not found in the tenant: NOT_FOUND.",
+        "Same Idempotency-Key repeated: the first result is returned."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "face_templates (update is_current, insert).",
+        "audit_log (insert)."
+      ],
+      "rules": [
+        "The employee is named by the tenant's employee ID (1 to 64 letters, digits, dot, dash or underscore; format suggested, Q-010 asks how ABC writes IDs); anything else gets VALIDATION_FAILED before any work.",
+        "The photo travels in the body of a POST and is never put in the address, a log line, a queue message or a report.",
+        "A superseded face record is kept as not current for audit and is never used for recognition (HLD A.4 is_current).",
+        "Rollback: marking the old record, storing the new one and the audit entry commit together; a failure leaves the old record current (rollback test is an acceptance criterion).",
+        "{blue}No screen control for replace exists (B-01); the call is built so the control can be added to Employee List or this page.",
+        "No date is compared in this story."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, upload size guard, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-21`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Quality and live-person gate of EPIC-API-01 and EPIC-API-03 [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN03-002-A1",
+          "AC-TEN-10-11",
+          "{blue}Given an enrolled employee, when the admin replaces the photo and the new photo passes the check, then the earlier face record is superseded (no longer used for recognition), the new one is used, and the change is written to the audit log."
+        ],
+        [
+          "TEN03-002-A2",
+          "AC-TEN-10-10",
+          "Given the replacement, when the new face record has been made or the photo refused, then the photo is not kept anywhere; only the face template and quality figures are kept."
+        ],
+        [
+          "TEN03-002-A3",
+          "AC-SEC-TEN-10-01",
+          "Given a Viewer (20002), or any role without the right, when they call photo replacement directly on the API, then the server refuses with the standard error, creates nothing and writes a security-log entry."
+        ],
+        [
+          "TEN03-002-A4",
+          "AC-SEC-TEN-10-02",
+          "Given a signed-in user of tenant A, when they send an employee identifier of tenant B to replace a photo, then nothing of tenant B is created, changed or returned."
+        ],
+        [
+          "TEN03-002-A5",
+          "AC-SEC-TEN-10-11",
+          "Given a photo replacement or a refusal, when it happens, then an entry with who, what, when and result is written to the audit log without the picture."
+        ]
+      ],
+      "cls": "photo_upload_router (POST photos), EnrollmentService.replace_photo, AuditService",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: B-01 of EPIC-TEN-03 Appendix B (no screen control for replace)"
+      ],
+      "owns": [
+        "C-TEN03-02"
+      ],
+      "algo": [
+        "Check session, role, tenant and key.",
+        "Validate the picture.",
+        "Run the gate in memory.",
+        "Transaction: supersede, insert, audit.",
+        "Return the result."
+      ],
+      "errors": [
+        [
+          "PHOTO_REFUSED (reason code)",
+          "Gate refused the photo",
+          "Earlier record stays"
+        ],
+        [
+          "NOT_FOUND",
+          "Employee not in the tenant",
+          "Standard body"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-10-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-11": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-003",
+      "name": "Tenant Admin starts a bulk upload of photos and a list (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.2"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 steps 2, 3",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want to send many photos with a list in one upload, so that all my employees are enrolled without developer help.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin chooses Start upload on the Many employees tab.",
+      "flow": [
+        "Check session, role, tenant state and idempotency key.",
+        "Count the photos and the total size; refuse above 500 photos or the size limit.",
+        "Read the list (employee ID, name, group), refuse bad rows by row and field, and match each photo to its list row.",
+        "Create the upload job for the tenant with the validated rows and queue it (job J4 bulk_enrol).",
+        "Write the audit entry for the start and return the job id at once."
+      ],
+      "alt": [
+        "More than 500 photos: refused, no job.",
+        "A list row without a photo, or a photo without a list row: that row is refused in the report (B-03).",
+        "The same employee ID twice in one list: the second row is refused as a duplicate.",
+        "A group named in the list that does not exist: that row is refused.",
+        "Worker down or slow: the job stays queued and the job call says so (suggested)."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "upload_jobs (insert): tenant, who, counts, state.",
+        "audit_log (insert)."
+      ],
+      "rules": [
+        "The employee is named by the tenant's employee ID (1 to 64 letters, digits, dot, dash or underscore; format suggested, Q-010 asks how ABC writes IDs); anything else gets VALIDATION_FAILED before any work.",
+        "The photo travels in the body of a POST and is never put in the address, a log line, a queue message or a report. Photos are held in memory or a short-lived queue slot and are removed when the photo is processed.",
+        "Limits: 500 photos per upload (T-D3), 12 MB per picture, 50 MB compressed body (Annex D.1); assumptions until ABC answers CQ-01.",
+        "{blue}Matching: the list is a CSV with employee ID, name, group and each photo file is named by the employee ID (B-03).",
+        "The job record and its audit entry are written together (rollback test is part of the acceptance criteria); a job is never half-created.",
+        "A cell starting with = + - @ is stored as text and shown as text, never as a formula (also in any later file download).",
+        "No date is compared in this story."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, upload size guard, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-21`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Job queue and worker (HLD 5.3, job J4) [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN03-003-A1",
+          "AC-TEN-10-05",
+          "{blue}Given a set of photos and a list of employee ID, name and group, when the admin starts the upload, then one upload job starts and each list row is processed with its photo."
+        ],
+        [
+          "TEN03-003-A2",
+          "AC-TEN-10-06",
+          "Given more than 500 photos, when the upload is sent, then the server refuses an upload over 500 photos and no job starts (T-D3, CQ-01)."
+        ],
+        [
+          "TEN03-003-A3",
+          "AC-TEN-10-10",
+          "Given a bulk upload, when the photos are received, then they are held for processing only and are not kept anywhere after the face record is made or the photo refused."
+        ],
+        [
+          "TEN03-003-A4",
+          "AC-TEN-10-13",
+          "{blue}Given a user with the Viewer role, when they send a bulk upload, then the server refuses it."
+        ],
+        [
+          "TEN03-003-A5",
+          "AC-TEN-10-14",
+          "{blue}Given the tenant is suspended, when an admin starts a bulk upload, then it is refused with the tenant-suspended reason and nothing is created (P-D4)."
+        ],
+        [
+          "TEN03-003-A6",
+          "AC-SEC-TEN-10-01",
+          "Given a Viewer (20002), or any role without the right, when they call bulk upload directly on the API, then the server refuses with the standard error, creates nothing and writes a security-log entry."
+        ],
+        [
+          "TEN03-003-A7",
+          "AC-SEC-TEN-10-02",
+          "Given a signed-in user of tenant A, when they send a group identifier of tenant B in the list, then nothing of tenant B is created, changed or returned."
+        ],
+        [
+          "TEN03-003-A8",
+          "AC-SEC-TEN-10-03",
+          "Given a call with no valid sign-in or an expired session, when it posts photos, then it is refused and the photos are not read."
+        ],
+        [
+          "TEN03-003-A9",
+          "AC-SEC-TEN-10-04",
+          "Given a file that is not a JPEG or PNG by its content, is damaged, has an unsafe name, is larger than 12 MB or has a picture size that would exhaust memory, when it is uploaded, then it is refused with the standard error and a reason code, and nothing is processed."
+        ],
+        [
+          "TEN03-003-A10",
+          "AC-SEC-TEN-10-05",
+          "Given a list with a wrong column, a wrong type, too long a value, a line-break character or text starting with = + - @, when it is uploaded, then the offending rows are refused naming the row and field, and what is kept is shown later as plain text and never as a formula."
+        ],
+        [
+          "TEN03-003-A11",
+          "AC-SEC-TEN-10-06",
+          "Given an upload of more than 500 photos or more than the stated total size, or too many uploads in a short time, when it is sent straight to the API, then it is refused or limited with the standard error, not only on the page."
+        ],
+        [
+          "TEN03-003-A12",
+          "AC-SEC-TEN-10-07",
+          "Given Start upload is sent twice (double click, retry, replay with the same idempotency key), when the second arrives, then it has no second effect: one upload job only."
+        ],
+        [
+          "TEN03-003-A13",
+          "AC-SEC-TEN-10-11",
+          "Given a bulk upload start (and its end with counts), when it happens, then an entry with who, what, when and result is written to the audit log without the pictures."
+        ],
+        [
+          "TEN03-003-A14",
+          "AC-SEC-TEN-10-13",
+          "{blue}Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they try to upload for a tenant, then it is refused."
+        ]
+      ],
+      "cls": "photo_upload_router (bulk), bulk_upload_schema, employee_schema, queue port, AuditService",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: B-03 and B-04 of EPIC-TEN-03 Appendix B (list format, limits)"
+      ],
+      "owns": [
+        "C-TEN03-03"
+      ],
+      "vals": [
+        [
+          "photos",
+          "At most 500; JPEG or PNG by content; 12 MB each",
+          "TOO_MANY_PHOTOS or INVALID_IMAGE"
+        ],
+        [
+          "list row",
+          "Employee ID, name, group present, no line break, no leading = + - @",
+          "Row refused naming row and field"
+        ]
+      ],
+      "algo": [
+        "Check session, role, tenant state and idempotency key.",
+        "Refuse over-limit uploads by count and size.",
+        "Validate the list rows and sniff each picture; pair photos and rows.",
+        "Transaction: insert the job and write the audit entry; queue the job.",
+        "Return the job id and the number of rows accepted for processing."
+      ],
+      "errors": [
+        [
+          "TOO_MANY_PHOTOS",
+          "More than 500 photos",
+          "Refused, no job"
+        ],
+        [
+          "{blue}LIST_ROW_INVALID",
+          "A row is wrong",
+          "Names the row and field"
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "Tenant suspended",
+          "Nothing created"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-10-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-10-04": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-TEN-10-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-10-06": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-07": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-11": [
+          "A09"
+        ],
+        "AC-SEC-TEN-10-13": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-004",
+      "name": "The bulk job runs photo by photo and the result report is served (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.3",
+        "FR-012.4"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 steps 4 to 8",
+      "screens": [],
+      "goal": "As a Tenant Admin, I want every photo of a bulk upload checked on its own and a clear report, so that I know whom to re-photograph.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The queued job runs; the admin or the page asks for progress.",
+      "flow": [
+        "The worker takes the job and handles one list row at a time with a bounded pool.",
+        "For each row it runs the quality and live-person gate in memory.",
+        "In one transaction per row it creates the employee and face record, or records the refusal with reason code and hint; the photo is dropped.",
+        "It updates the counts (processed, accepted, refused) after each row.",
+        "At the end it writes the audit entry with the counts; the report stays with the job.",
+        "The job call returns progress and the per-employee rows to a user of the same tenant."
+      ],
+      "alt": [
+        "One photo fails inside processing: that row is refused with a reason and the job continues.",
+        "The browser is closed or the user signs out: the job continues and the report is kept; reading it later needs a new sign-in.",
+        "The worker stops: the job stays queued or running and the call says so (suggested).",
+        "The job id belongs to another tenant: the standard refusal."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "upload_jobs (update counts).",
+        "upload_job_rows (insert result per employee).",
+        "employees, face_templates (insert per accepted row).",
+        "audit_log (insert)."
+      ],
+      "rules": [
+        "The job id in the path is an opaque id given by the server; any other form gets VALIDATION_FAILED, and it must belong to the signed-in tenant.",
+        "The report holds ID, name, result, reason code and hint only.",
+        "One row is one transaction, so a failure leaves no half record (rollback test is an acceptance criterion).",
+        "{blue}The report is kept with the job for 3 months and is deleted with the tenant (B-05, B-10, suggested); a CSV download is suggested.",
+        "A call after the user has ended the session gets UNAUTHORIZED and returns nothing; the job itself is not stopped by sign-out.",
+        "No date is compared in this story."
+      ],
+      "integ": [
+        "Uses the shared role guard, tenant filter, upload size guard, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-21`, `AC-SEC-PLT-47`); tests only the behaviour here.",
+        "Job queue and worker [INTERNAL-CONFIRMED]; quality and live-person gate of EPIC-API-01 and EPIC-API-03 [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN03-004-A1",
+          "AC-TEN-10-07",
+          "{blue}Given a bulk upload, when each photo is processed, then it passes the same quality and live-person gate as one made through the API (FR-011), and a refusal of one photo does not stop the others."
+        ],
+        [
+          "TEN03-004-A2",
+          "AC-TEN-10-08",
+          "{blue}Given a bulk upload is running, when the progress is asked, then the reply gives how many photos are processed, accepted and refused, and the report is still there when the admin returns."
+        ],
+        [
+          "TEN03-004-A3",
+          "AC-TEN-10-09",
+          "{blue}Given a finished bulk upload, when the report is read, then it lists every employee as Accepted or Refused, with the reason code and hint for each refusal, and the counts agree with the rows."
+        ],
+        [
+          "TEN03-004-A4",
+          "AC-TEN-10-10",
+          "Given any bulk photo, when the face record has been made or the photo refused, then the photo is not kept anywhere; only the face template and quality figures are kept."
+        ],
+        [
+          "TEN03-004-A5",
+          "AC-SEC-TEN-10-02",
+          "Given a signed-in user of tenant A, when they send an upload job identifier of tenant B, then nothing of tenant B is returned."
+        ],
+        [
+          "TEN03-004-A6",
+          "AC-SEC-TEN-10-03",
+          "Given a call with no valid sign-in or an expired session, when it reads an upload report, then it is refused."
+        ],
+        [
+          "TEN03-004-A7",
+          "AC-SEC-TEN-10-08",
+          "{blue}Given one photo of a bulk upload fails inside processing, when the job continues, then that employee is refused with a reason and no half-made record remains (no employee without a face record, no face record without employee); the other employees are not affected."
+        ],
+        [
+          "TEN03-004-A8",
+          "AC-SEC-TEN-10-09",
+          "Given the logs, error replies, job results and storage after an upload, when they are scanned, then no photo, face template or vector is found, and error messages do not echo the photo."
+        ],
+        [
+          "TEN03-004-A9",
+          "AC-SEC-TEN-10-10",
+          "Given a result report that lists employee IDs and names, when it is returned, then it holds only ID, name, result and reason, and tells browsers and proxies not to store it."
+        ],
+        [
+          "TEN03-004-A10",
+          "AC-SEC-TEN-10-11",
+          "Given a bulk upload, when it ends, then an entry with who, what, when, the counts and the result is written to the audit log without the pictures."
+        ]
+      ],
+      "cls": "bulk_enrol_task, EnrollmentService, jobs route (GET), AuditService",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: EPIC-API-06 LLD (worker and job operations); B-05 and B-10 of EPIC-TEN-03 Appendix B"
+      ],
+      "owns": [
+        "C-TEN03-04"
+      ],
+      "algo": [
+        "Take the job; loop over the rows with a bounded pool.",
+        "Run the gate in memory; on pass, transaction: employee, template, row result; on refusal, store the reason.",
+        "Update the counts after each row.",
+        "When the last row is done, write the audit entry and mark the job finished.",
+        "For the job call: check tenant and sign-in, return counts and rows with no-store headers."
+      ],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Job not in the tenant",
+          "Standard refusal"
+        ],
+        [
+          "UNAUTHORIZED",
+          "No sign-in",
+          "Standard error"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-10-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-10-08": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-09": [
+          "A02"
+        ],
+        "AC-SEC-TEN-10-10": [
+          "A02"
+        ],
+        "AC-SEC-TEN-10-11": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-005",
+      "name": "Tenant Admin enrols one employee with a photo",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.1"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 step 2 (single employee)",
+      "screens": [
+        "TEN-10 Employee Photo Upload (WF-10), One employee tab"
+      ],
+      "goal": "As a Tenant Admin, I want to enrol one person by typing the details and dropping a photo, so that the person can be recognised at the gates.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin opens Employees > Employee Photo Upload and uses the One employee tab.",
+      "flow": [
+        "The page shows the tab One employee with Employee ID*, Name*, Group* and the drop area.",
+        "The admin enters the details and drops a photo.",
+        "Enrol employee sends C-TEN03-01.",
+        "The page shows the result: a confirmation, or the reason code and hint.",
+        "A link leads to Employee List."
+      ],
+      "alt": [
+        "Photo refused: the reason code and hint are shown; the details stay filled so a new photo can be dropped.",
+        "File is not JPEG or PNG: refused on the page before sending (comfort only; the server checks again).",
+        "Duplicate ID: a message is shown.",
+        "The server refuses (tenant suspended, Viewer): the message is shown (see US-TEN03-008).",
+        "Session ended (401): sign-in."
+      ],
+      "states": "Form: empty, filled, sending, accepted, refused, error.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "The photo travels in the body of a POST and is never put in the address, a log line, a queue message or a report.",
+        "The page says the photo is processed in memory and not kept (FR-012.4).",
+        "The Enrol button is disabled while the call runs; one idempotency key is made per attempt and reused on a retry.",
+        "Group choices come from the group list of EPIC-TEN-04 (contract C-TEN04-01 of that epic).",
+        "The screen checks for comfort only; the server decides."
+      ],
+      "integ": [
+        "C-TEN03-01 [CONFIRMED-PARTIAL] single enrolment."
+      ],
+      "ac": [
+        [
+          "TEN03-005-A1",
+          "AC-TEN-10-01",
+          "Given a Tenant Admin opens Employee Photo Upload, when the page loads, then the tabs 'One employee' and 'Many employees' are offered, and the One employee tab asks for Employee ID, Name and Group (all required) and a photo."
+        ],
+        [
+          "TEN03-005-A2",
+          "AC-TEN-10-02",
+          "Given valid employee ID, name, group and a photo that passes the check, when the admin chooses Enrol employee, then a confirmation is shown and the employee appears in Employee List."
+        ],
+        [
+          "TEN03-005-A3",
+          "AC-TEN-10-03",
+          "Given a single photo that is refused by the quality or live-person check, when the admin enrols it, then the page shows the reason code and a hint (for example move the camera closer) and no employee is created."
+        ],
+        [
+          "TEN03-005-A4",
+          "AC-TEN-10-04",
+          "Given a file that is not a JPEG or PNG picture, when it is dropped, then the page refuses it with a clear message and nothing is sent."
+        ],
+        [
+          "TEN03-005-A5",
+          "AC-TEN-10-12",
+          "{blue}Given an employee ID that already exists in the group, when the admin enrols it, then the page says so and does not create a second employee."
+        ],
+        [
+          "TEN03-005-A6",
+          "AC-SEC-TEN-10-03",
+          "Given an expired session, when the admin chooses Enrol employee, then the page takes the user to sign-in and the photo is not sent again without a new sign-in."
+        ],
+        [
+          "TEN03-005-A7",
+          "AC-SEC-TEN-10-04",
+          "Given a file that is not a JPEG or PNG, is damaged or is too large, when it is dropped or the server refuses it, then the page shows the reason and the file is not processed."
+        ],
+        [
+          "TEN03-005-A8",
+          "AC-SEC-TEN-10-07",
+          "Given Enrol employee is chosen twice quickly, when the second click arrives, then the page sends one call with one idempotency key, so one employee is created."
+        ]
+      ],
+      "cls": "PhotoUploadPage, SinglePhotoForm, enrollSchema.ts, useEnrollEmployee, enrollment.service.ts",
+      "size": "Medium",
+      "pictures": [
+        "TEN-10"
+      ],
+      "uses": [
+        "C-TEN03-01"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-10-employee-photo-upload.html",
+          "states": [
+            "main (One employee tab)"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Employee ID",
+          "text, required",
+          "C-TEN03-01 employee_id"
+        ],
+        [
+          "Name",
+          "text, required",
+          "C-TEN03-01 name"
+        ],
+        [
+          "Group",
+          "dropdown, required",
+          "tenant groups"
+        ],
+        [
+          "Photo",
+          "file drop, JPEG or PNG",
+          "C-TEN03-01 photo"
+        ]
+      ],
+      "vals": [
+        [
+          "Employee ID",
+          "Required, 1 to 64 letters, digits . - _",
+          "Message under the field"
+        ],
+        [
+          "Name",
+          "Required, 1 to 100 characters",
+          "Message under the field"
+        ],
+        [
+          "Group",
+          "Required",
+          "Message under the field"
+        ],
+        [
+          "Photo",
+          "JPEG or PNG, up to 12 MB",
+          "Page refuses with a message"
+        ]
+      ],
+      "errors": [
+        [
+          "PHOTO_REFUSED",
+          "Gate refused the photo",
+          "Reason code and hint shown"
+        ],
+        [
+          "DUPLICATE_EMPLOYEE_ID",
+          "ID exists",
+          "Message"
+        ],
+        [
+          "TENANT_SUSPENDED / FORBIDDEN",
+          "Tenant or role",
+          "Message"
+        ]
+      ],
+      "join_note": "HF coverage: heading and subtitle 'Add one employee with a photo, or many with photos and a list.', the tabs, 'Quality and live-person check run on the photo', the three fields, the drop area 'Drop a photo here or choose a file' with 'JPEG or PNG - the photo is processed in memory and not kept (FR-012.4)' and the button Enrol employee are covered here. The Many employees tab and its states are moved to US-TEN03-006 and US-TEN03-007. Not drawn on the page and not covered: the result of one single enrolment (shown as in the criteria above, suggested) and the Viewer state (US-TEN03-008).",
+      "owasp": {
+        "AC-SEC-TEN-10-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-10-04": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-TEN-10-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-006",
+      "name": "Tenant Admin starts a bulk upload",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.2"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 steps 1, 2",
+      "screens": [
+        "TEN-10 Employee Photo Upload (WF-10), Many employees tab and large-upload state"
+      ],
+      "goal": "As a Tenant Admin, I want to drop many photos and a list and start one upload, so that all my employees are enrolled in one go.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The admin opens the Many employees tab.",
+      "flow": [
+        "The tab shows 'Photos plus a list of employee ID, name and group' and the drop area 'Drop photos and the list here'.",
+        "The admin drops the photos and the list.",
+        "The page counts the photos and checks the 500 limit.",
+        "Start upload sends C-TEN03-03.",
+        "The page shows the upload in progress (US-TEN03-007)."
+      ],
+      "alt": [
+        "More than 500 photos: the message 'Too many photos for one upload' with the count, no call is sent.",
+        "Rows refused by the server: the page lists row and field.",
+        "The server refuses (tenant suspended, Viewer): message shown.",
+        "Session ended (401): sign-in."
+      ],
+      "states": "Tab: empty, photos chosen, too many photos, starting, started, error.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "The photo travels in the body of a POST and is never put in the address, a log line, a queue message or a report.",
+        "The text 'JPEG or PNG - up to 500 photos in one upload (T-D3) - the list holds employee ID, name and group' and 'Before go-live ABC supplies about 200 employees' pictures for the first measurement of accuracy (T-D7).' are shown as on the page.",
+        "The list is a CSV with employee ID, name and group; photo files are named by employee ID (B-03, suggested).",
+        "One idempotency key per attempt, reused on a retry.",
+        "The screen checks for comfort only; the server decides."
+      ],
+      "integ": [
+        "C-TEN03-03 [CONFIRMED-PARTIAL] start bulk upload."
+      ],
+      "ac": [
+        [
+          "TEN03-006-A1",
+          "AC-TEN-10-05",
+          "{blue}Given the Many employees tab, a set of photos and a list of employee ID, name and group, when the admin chooses Start upload, then one upload job starts and the page shows the job."
+        ],
+        [
+          "TEN03-006-A2",
+          "AC-TEN-10-06",
+          "Given more than 500 photos are chosen (612 on the page), when the admin tries to start, then the page says 'Too many photos for one upload', suggests splitting the list in two and uploading one after the other, and no job starts."
+        ],
+        [
+          "TEN03-006-A3",
+          "AC-SEC-TEN-10-04",
+          "Given a file that is not a JPEG or PNG, is damaged or is too large, when it is dropped, then the page shows the reason and the file is not sent."
+        ],
+        [
+          "TEN03-006-A4",
+          "AC-SEC-TEN-10-05",
+          "Given a list with a wrong column, a wrong type, too long a value, a line-break character or text starting with = + - @, when the server refuses rows, then the page names the row and field, and the stored text is shown later as plain text and never as a formula."
+        ],
+        [
+          "TEN03-006-A5",
+          "AC-SEC-TEN-10-06",
+          "Given more than 500 photos, when the page stops them, then it says so on the page and the server still refuses the same upload if it is sent straight to the API."
+        ],
+        [
+          "TEN03-006-A6",
+          "AC-SEC-TEN-10-07",
+          "Given Start upload is chosen twice quickly, when the second click arrives, then the page sends one call with one idempotency key, so one upload job starts."
+        ]
+      ],
+      "cls": "BulkUploadPanel, parseBulkList.ts, useBulkEnroll, enrollment.service.ts",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: B-03 and B-04 of EPIC-TEN-03 Appendix B (list template, limits)"
+      ],
+      "pictures": [
+        "TEN-10-large"
+      ],
+      "uses": [
+        "C-TEN03-03"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-10-employee-photo-upload.html",
+          "states": [
+            "main (Many employees tab)",
+            "large-upload"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Photos",
+          "file drop, JPEG or PNG, up to 500",
+          "chosen by the admin"
+        ],
+        [
+          "List",
+          "file drop, CSV (suggested)",
+          "chosen by the admin"
+        ]
+      ],
+      "vals": [
+        [
+          "Photos",
+          "At most 500, JPEG or PNG, up to 12 MB each",
+          "'Too many photos for one upload'"
+        ],
+        [
+          "List",
+          "Employee ID, name, group per row",
+          "Row and field named"
+        ]
+      ],
+      "errors": [
+        [
+          "TOO_MANY_PHOTOS",
+          "More than 500",
+          "Message, no job"
+        ],
+        [
+          "TENANT_SUSPENDED / FORBIDDEN",
+          "Tenant or role",
+          "Message"
+        ]
+      ],
+      "join_note": "HF coverage: the Many employees tab text, drop area, the 500 photos line, the T-D7 note, Start upload and the 'Too many photos for one upload' message ('612 photos were chosen. One upload takes up to 500 photos (T-D3). Split the list in two and upload them one after the other.') are covered here. The upload in progress state is moved to US-TEN03-007. The list template is not drawn (B-03): suggested CSV, covered here as blue.",
+      "owasp": {
+        "AC-SEC-TEN-10-04": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-TEN-10-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-10-06": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-007",
+      "name": "Tenant Admin follows the upload and reads the result report",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.3"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 steps 7, 8, 9, 10",
+      "screens": [
+        "TEN-10 Employee Photo Upload (WF-10), upload in progress with result report"
+      ],
+      "goal": "As a Tenant Admin, I want to see how the upload is going and which photos were refused, so that I can re-photograph the right people.",
+      "actor": "Tenant Admin (20001)",
+      "trigger": "The upload has started, or the admin comes back to the page.",
+      "flow": [
+        "The page asks C-TEN03-04 every few seconds while the job runs.",
+        "It shows 'Bulk upload - n photos' and the counts.",
+        "When the job finishes, the report shows each employee with Result and Reason.",
+        "Refused rows show the reason code and a hint.",
+        "The admin may leave and come back; the report is read again from the job."
+      ],
+      "alt": [
+        "The worker is slow or down: the page says the job is waiting (suggested).",
+        "The job id is unknown: a message says the report was not found.",
+        "The call fails: a message with Retry; the counts shown stay as they were.",
+        "{blue}A CSV download of the report is suggested (B-05) and is not built here until agreed."
+      ],
+      "states": "Report: loading, running, finished, not found, error.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "The page never shows a photo or face data; only ID, name, result and reason.",
+        "Result is shown in words, not colour alone.",
+        "Polling stops when the page is left or the job has finished.",
+        "The job id is held in the page route, not the employee data.",
+        "The screen shows what the server returned; counts are never computed from the rows by the page."
+      ],
+      "integ": [
+        "C-TEN03-04 [CONFIRMED-PARTIAL] job progress and report."
+      ],
+      "ac": [
+        [
+          "TEN03-007-A1",
+          "AC-TEN-10-08",
+          "{blue}Given a bulk upload is running, when the admin looks at the page, then it shows 'Upload in progress. You can leave this page; the report is kept.' with how many photos are processed, accepted and refused (for example '149 of 240 processed - 141 accepted, 8 refused'), and the report is still there when they return."
+        ],
+        [
+          "TEN03-007-A2",
+          "AC-TEN-10-09",
+          "{blue}Given a finished bulk upload, when the report is read, then it lists every employee as Accepted or Refused (columns Employee ID, Name, Result, Reason), with the reason code and hint for each refusal such as 'FACE_TOO_SMALL - move the camera closer', and the counts agree with the rows."
+        ],
+        [
+          "TEN03-007-A3",
+          "AC-SEC-TEN-10-03",
+          "Given an expired session, when the admin returns to the report, then the page takes the user to sign-in and shows no report until the user has signed in again."
+        ],
+        [
+          "TEN03-007-A4",
+          "AC-SEC-TEN-10-05",
+          "Given names and IDs from the list in the report, when they are shown, then they are shown as plain text and never as a formula or markup."
+        ]
+      ],
+      "cls": "UploadResultReport, useBulkEnroll (poll), enrollment.service.ts",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: B-05 of EPIC-TEN-03 Appendix B (report retention and download)"
+      ],
+      "pictures": [
+        "TEN-10-progress"
+      ],
+      "uses": [
+        "C-TEN03-04"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-10-employee-photo-upload.html",
+          "states": [
+            "upload-in-progress"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Employee ID",
+          "text",
+          "C-TEN03-04 rows"
+        ],
+        [
+          "Name",
+          "text",
+          "C-TEN03-04 rows"
+        ],
+        [
+          "Result",
+          "Accepted or Refused",
+          "C-TEN03-04 rows"
+        ],
+        [
+          "Reason",
+          "code and hint",
+          "C-TEN03-04 rows"
+        ],
+        [
+          "Counts",
+          "processed, accepted, refused",
+          "C-TEN03-04 counts"
+        ]
+      ],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Job not in the tenant",
+          "Message"
+        ],
+        [
+          "UNAUTHORIZED",
+          "Session ended",
+          "Sign-in"
+        ]
+      ],
+      "join_note": "HF coverage: the progress line, the 'Result report: each employee accepted or refused, with the reason' heading, the table Employee ID, Name, Result, Reason and the counts are covered here. Out of scope with reason: nothing else is drawn on this state.",
+      "owasp": {
+        "AC-SEC-TEN-10-03": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-10-05": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-008",
+      "name": "Viewer or suspended tenant is not offered the upload",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-012.1"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 (access, not drawn)",
+      "screens": [
+        "TEN-10 Employee Photo Upload (WF-10), Viewer state (not drawn)"
+      ],
+      "goal": "As a Viewer, I want the page to say clearly that I cannot upload, so that I do not try.",
+      "actor": "Viewer (20002)",
+      "trigger": "A Viewer opens Employees > Employee Photo Upload, or an admin of a suspended tenant tries to enrol.",
+      "flow": [
+        "The page reads the role from the session.",
+        "For a Viewer it shows the read-only note in the same words as the Viewer note of Employee List and no form.",
+        "For a suspended tenant the Enrol and Start buttons show the TENANT_SUSPENDED message when used.",
+        "Add employees from Employee List leads here only for a Tenant Admin."
+      ],
+      "alt": [
+        "Role changes while the page is open: the next refused call shows the refusal message."
+      ],
+      "states": "Page: Tenant Admin view, Viewer view, suspended message.",
+      "entities": [
+        "No direct database access."
+      ],
+      "rules": [
+        "Hiding is for comfort; the server refuses every upload from a Viewer (`AC-SEC-TEN-10-01`).",
+        "{blue}The page has no Viewer state drawn (B-02); the note is suggested and reuses the note of Employee List."
+      ],
+      "integ": [
+        "C-TEN03-01 [CONFIRMED-PARTIAL] refusals of a Viewer and of a suspended tenant."
+      ],
+      "ac": [
+        [
+          "TEN03-008-A1",
+          "AC-TEN-10-13",
+          "{blue}Given a user with the Viewer role, when they open Employee Photo Upload, then they are not offered the upload (the page shows a read-only note or leads back)."
+        ],
+        [
+          "TEN03-008-A2",
+          "AC-TEN-10-14",
+          "{blue}Given the tenant is suspended, when an admin tries to enrol or upload, then the page shows the tenant-suspended message and nothing is created."
+        ],
+        [
+          "TEN03-008-A3",
+          "AC-SEC-TEN-10-01",
+          "Given a Viewer (20002), when a change is tried directly on the API, then the page shows the server's refusal and nothing changes."
+        ]
+      ],
+      "cls": "PhotoUploadPage (role-aware)",
+      "size": "Low",
+      "tbd": [
+        "TBD-Future: B-02 of EPIC-TEN-03 Appendix B (Viewer state not drawn)"
+      ],
+      "uses": [
+        "C-TEN03-01"
+      ],
+      "hf": [
+        {
+          "file": "HF-TEN-10-employee-photo-upload.html",
+          "states": [
+            "none drawn; Viewer state to be added (B-02)"
+          ]
+        }
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Role not allowed",
+          "Read-only note"
+        ],
+        [
+          "TENANT_SUSPENDED",
+          "Tenant suspended",
+          "Message"
+        ]
+      ],
+      "join_note": "HF coverage: the page draws no Viewer or suspended state; this story is suggested and listed as a gap for the design team.",
+      "owasp": {
+        "AC-SEC-TEN-10-01": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-009",
+      "name": "Uploads use the same quality and live-person gate as the enrolment API",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.3",
+        "FR-012.4"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 steps 4, 5, 6",
+      "screens": [],
+      "goal": "As an Integrator developer, I want the console and the terminals to use one pipeline, so that a face record has the same quality whichever way it was made.",
+      "actor": "Integrator developer",
+      "trigger": "A test run compares console and API enrolment.",
+      "flow": [
+        "Pick sample photos: good, no face, two faces, too small, a photo of a photo.",
+        "Enrol each through the console single call, the bulk upload and the enrolment API.",
+        "Compare the reason codes and the quality figures.",
+        "Scan logs, queue, storage and reports for photo bytes."
+      ],
+      "alt": [
+        "The page examples FACE_TOO_SMALL and SPOOF_SUSPECTED are not in Annex D.5 (which has ROAMING_TOO_FAR and SPOOF_DETECTED_*): the test fails until the names are aligned."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "employees, face_templates, upload_jobs, logs (read for the scan)."
+      ],
+      "rules": [
+        "Console and device paths call one pipeline service (B-09, suggested).",
+        "Single photos run the single-image check, weaker than the burst of the API (B-08); the test records the tier."
+      ],
+      "integ": [
+        "Quality and live-person gate of EPIC-API-01 and EPIC-API-03 [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN03-009-A1",
+          "AC-TEN-10-03",
+          "Given a single photo that is refused by the quality or live-person check, when the admin enrols it through the console, then it is refused with the same reason code as the same photo sent to the enrolment API."
+        ],
+        [
+          "TEN03-009-A2",
+          "AC-TEN-10-07",
+          "{blue}Given a bulk upload, when each photo is processed, then it passes the same gate as one made through the API (FR-011), and a refusal of one photo does not stop the others."
+        ],
+        [
+          "TEN03-009-A3",
+          "AC-SEC-TEN-10-09",
+          "Given the logs, error replies, job results and storage after a single and a bulk upload, when they are scanned, then no photo, face template or vector is found, and error messages do not echo the photo."
+        ]
+      ],
+      "cls": "Integration test across employees, pipeline and ml_runtime",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-API-01 and EPIC-API-03 LLD (shared pipeline); B-08 and B-09 of EPIC-TEN-03 Appendix B"
+      ],
+      "algo": [
+        "Prepare the sample photos in one tenant.",
+        "Run them through the three routes.",
+        "Assert the same reason codes and no photo bytes anywhere.",
+        "Record the tier of each run."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-10-09": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-010",
+      "name": "Picture and list reading libraries are scanned and locked",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.2"
+      ],
+      "workflow": "W4",
+      "wf_steps": "none (build control)",
+      "screens": [],
+      "goal": "As a Security reviewer, I want the libraries that read photos and lists to be scanned and locked, so that a known flaw in them cannot be used with an uploaded file.",
+      "actor": "Security reviewer",
+      "trigger": "The build of the upload code runs.",
+      "flow": [
+        "List the picture and list reading libraries used by the upload code.",
+        "Check their versions are locked.",
+        "Run the dependency scan of the shared build.",
+        "Fail the build on a critical or high finding that has a fix."
+      ],
+      "alt": [
+        "A finding without a fix: it is recorded and reviewed, the build is not stopped (as in the shared rule)."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "No database access."
+      ],
+      "rules": [
+        "Uses the shared dependency scan (`AC-SEC-PLT-31`); this story only names the libraries of this epic in its scope.",
+        "No hours beyond naming the libraries; the scan is a shared build step."
+      ],
+      "integ": [
+        "Shared dependency scan of EPIC-SEC-01 (`AC-SEC-PLT-31`) [INTERNAL-CONFIRMED]."
+      ],
+      "ac": [
+        [
+          "TEN03-010-A1",
+          "AC-SEC-TEN-10-12",
+          "Given the picture and list reading libraries used by this epic, when the build runs, then known critical and high findings with a fix stop the build, and versions are locked."
+        ]
+      ],
+      "cls": "Build step (dependency scan) over the employees and worker packages",
+      "size": "Low",
+      "algo": [
+        "Collect the libraries that open pictures and read lists.",
+        "Confirm each is pinned in the lock file.",
+        "Run the shared scan and read the result.",
+        "Fail the build on critical or high findings with a fix."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-10-12": [
+          "A06"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN03-011",
+      "name": "Test pack: bulk upload journey, access rules and limits",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-012.1",
+        "FR-012.2",
+        "FR-012.3",
+        "FR-012.5"
+      ],
+      "workflow": "W4",
+      "wf_steps": "W4 (all steps)",
+      "screens": [],
+      "goal": "As a Security reviewer, I want one test pack that runs a whole bulk upload and the access and limit rules, so that the epic is proved together.",
+      "actor": "Security reviewer",
+      "trigger": "The pack runs in the security suite before release.",
+      "flow": [
+        "Prepare two tenants, a Tenant Admin, a Viewer, a platform user and sample photos and lists.",
+        "Run single, bulk and replace as each role with own and foreign identifiers.",
+        "Run the limit and rate cases.",
+        "Close the browser during a bulk upload and read the report afterwards."
+      ],
+      "alt": [
+        "A role or sample missing in the test data: the pack fails and says which."
+      ],
+      "states": "Request: received, checked, done or refused.",
+      "entities": [
+        "No database access of its own."
+      ],
+      "rules": [
+        "No build hours; the effort sits in the Testing line."
+      ],
+      "integ": [
+        "Contracts C-TEN03-01 to C-TEN03-04 [CONFIRMED-PARTIAL]; role guard of EPIC-SEC-01."
+      ],
+      "ac": [
+        [
+          "TEN03-011-A1",
+          "AC-TEN-10-06",
+          "Given 501 photos and 500 photos, when each is sent to the API, then 501 is refused and no job starts, and 500 starts one job."
+        ],
+        [
+          "TEN03-011-A2",
+          "AC-TEN-10-11",
+          "{blue}Given an enrolled employee, when the photo is replaced, then the earlier face record no longer matches and the new one does."
+        ],
+        [
+          "TEN03-011-A3",
+          "AC-SEC-TEN-10-01",
+          "Given a Viewer or a role without the right, when single enrolment, bulk upload and photo replacement are called, then each is refused with a security-log entry."
+        ],
+        [
+          "TEN03-011-A4",
+          "AC-SEC-TEN-10-02",
+          "Given a user of tenant A, when identifiers of tenant B are sent (group, employee, job), then nothing of tenant B is created, changed or returned."
+        ],
+        [
+          "TEN03-011-A5",
+          "AC-SEC-TEN-10-06",
+          "Given too many uploads in a short time, when they are sent to the API, then they are limited with the standard error."
+        ],
+        [
+          "TEN03-011-A6",
+          "AC-SEC-TEN-10-08",
+          "{blue}Given a bulk job where one photo fails, when the job ends, then no half-made record remains and the others are accepted."
+        ],
+        [
+          "TEN03-011-A7",
+          "AC-SEC-TEN-10-13",
+          "{blue}Given a platform user, when they try to enrol or upload for a tenant, then it is refused."
+        ]
+      ],
+      "cls": "Test pack (pytest API and Playwright)",
+      "algo": [
+        "Build the role, tenant and sample matrix.",
+        "Run every contract for every row.",
+        "Assert the result, the refusal and the audit and security-log entries."
+      ],
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-TEN-10-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-10-06": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-08": [
+          "A04"
+        ],
+        "AC-SEC-TEN-10-13": [
+          "A01"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1044 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-PLT01-001 Platform administrator reads the tenant list with search and status filter (v0.1)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-PLT01-001 Platform administrator reads the tenant list with search and status filter (v0.1)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-plt01-001-be-01-tenants_router-list_tenants'>ST-PLT01-001-BE-01 tenants_router: list_tenants</a></li><li><a href='#st-plt01-001-be-02-platform_role_dependency-require_platform_read-require_super_admin'>ST-PLT01-001-BE-02 platform_role_dependency: require_platform_read, require_super_admin</a></li><li><a href='#st-plt01-001-be-03-tenantlistqueryschema-validate_q-validate_status'>ST-PLT01-001-BE-03 TenantListQuerySchema: validate_q, validate_status</a></li><li><a href='#st-plt01-001-be-04-tenantlistitemschema-model_validate'>ST-PLT01-001-BE-04 TenantListItemSchema: model_validate</a></li><li><a href='#st-plt01-001-be-05-tenantpresenter-present_list_item-present_created'>ST-PLT01-001-BE-05 TenantPresenter: present_list_item, present_created</a></li><li><a href='#st-plt01-001-be-06-tenantlistservice-list_tenants'>ST-PLT01-001-BE-06 TenantListService: list_tenants</a></li><li><a href='#st-plt01-001-be-07-tenantrepository-list_page-get_by_id-get_by_short_code_ci'>ST-PLT01-001-BE-07 TenantRepository: list_page, get_by_id, get_by_short_code_ci ...</a></li><li><a href='#st-plt01-001-be-08-tenantmodel'>ST-PLT01-001-BE-08 TenantModel</a></li><li><a href='#st-plt01-001-be-09-tenantstatus-active-suspended-offboarded-deliverytype-cloud_hosted-on_premise'>ST-PLT01-001-BE-09 TenantStatus: ACTIVE, SUSPENDED, OFFBOARDED; DeliveryType: CLOUD_HOSTED, ON_PREMISE</a></li><li><a href='#st-plt01-001-be-10-lastactivityport-last_activity_for'>ST-PLT01-001-BE-10 LastActivityPort: last_activity_for</a></li><li><a href='#st-plt01-001-be-11-lastactivityadapter-last_activity_for-keycacheadapter-clear_tenant-tenantdataremova'>ST-PLT01-001-BE-11 LastActivityAdapter: last_activity_for; KeyCacheAdapter: clear_tenant; TenantDataRemova...</a></li><li><a href='#st-plt01-001-be-12-0006_tenant_lifecycle_and_limitspy'>ST-PLT01-001-BE-12 0006_tenant_lifecycle_and_limits.py</a></li><li><a href='#st-plt01-001-be-13-test_tenant_list_apipy'>ST-PLT01-001-BE-13 test_tenant_list_api.py</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-plt01-001-platform-administrator-reads-the-tenant-list-with-search-and-status-filter-v01">Sub-tasks US-PLT01-001 Platform administrator reads the tenant list with search and status filter (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Text in <span class="blue">blue</span> is Suggested - to confirm; black is stated or agreed. Sub-task IDs are fixed by the LLD; this document adds the detail and never changes an ID.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>A sub-task is the smallest piece a developer picks up. This document gives one card per sub-task id that the LLD reserved for story US-PLT01-001. Pseudo-code does not exist yet (pass 2 of the LLD): each card says where its method steps are and gains the pseudo-code path later.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-PLT01-001 - Platform administrator reads the tenant list with search and status filter (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-PLT-01 Tenant onboarding and lifecycle</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD <code>LLD-EPIC-PLT-01-tenant-onboarding-and-lifecycle-v0.1.md</code> (pass 1, 5 Dec 2026); <code>stories.json</code>; decision register <code>DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22, the register wins where the LLD differs); skill create-subtasks v1.3</td>
+</tr>
+<tr>
+<td>Sub-tasks (cards)</td>
+<td>13: 001-BE-01 to 001-BE-13</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>6 (1 security)</td>
+</tr>
+<tr>
+<td>Contracts used</td>
+<td>C-PLT01-01</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026 (draft)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case ids have the form <code>TC-PLT01-001-&lt;letter&gt;&lt;nn&gt;</code>. J: unit test beside the code (pytest); P: pytest API or chain test in <code>backend/tests/api</code>; S: security test in <code>backend/tests/security</code> (back end) or the Playwright security case of the story (front end); results are saved under <code>test-results/security/</code>. Security criteria are counted separately; the J/P/E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>What it means</th>
+<th>Unit test (J)</th>
+<th>API test (P)</th>
+<th>Sub-task that makes it pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-US-PLT01-001-01</td>
+<td>AC-PLT-04-01</td>
+<td>Given tenants exist, when a platform user calls the list, then every tenant is returned with name, code, delivery type, status (Active, Suspended or Offboarded) and last activity.</td>
+<td>TC-PLT01-001-J01</td>
+<td>TC-PLT01-001-P01</td>
+<td>ST-PLT01-001-BE-01, ST-PLT01-001-BE-04, ST-PLT01-001-BE-05, ST-PLT01-001-BE-06, ST-PLT01-001-BE-07, ST-PLT01-001-BE-08, ST-PLT01-001-BE-09; tests in ST-PLT01-001-BE-13</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-001-02</td>
+<td>AC-PLT-04-02</td>
+<td>Given the list, when q holds part of a name or code, or status is given, then only matching tenants are returned; when nothing matches, the answer is an empty list.</td>
+<td>TC-PLT01-001-J02</td>
+<td>TC-PLT01-001-P02</td>
+<td>ST-PLT01-001-BE-03, ST-PLT01-001-BE-06, ST-PLT01-001-BE-07; tests in ST-PLT01-001-BE-13</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-001-03</td>
+<td>AC-PLT-04-13</td>
+<td>Given a View-only Support user, when they call the list, then they can read it; the answer is the same list.</td>
+<td>TC-PLT01-001-J03</td>
+<td>TC-PLT01-001-P03</td>
+<td>ST-PLT01-001-BE-02; tests in ST-PLT01-001-BE-13</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-001-04</td>
+<td>AC-PLT-04-15</td>
+<td><span class="blue">Given the Last activity field, when it is returned, then it holds the time of the tenant's most recent check or sign-in. The meaning is not defined in the FRD.</span></td>
+<td>TC-PLT01-001-J04</td>
+<td>TC-PLT01-001-P04</td>
+<td>ST-PLT01-001-BE-06, ST-PLT01-001-BE-10, ST-PLT01-001-BE-11; tests in ST-PLT01-001-BE-13</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-001-05</td>
+<td>AC-PLT-05-09</td>
+<td>Given a new tenant, when the list is called, then it appears with status Active.</td>
+<td>TC-PLT01-001-J05</td>
+<td>TC-PLT01-001-P05</td>
+<td>ST-PLT01-001-BE-07, ST-PLT01-001-BE-09, ST-PLT01-001-BE-12; tests in ST-PLT01-001-BE-13</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-001-06</td>
+<td>AC-SEC-PLT-04-09</td>
+<td>Given a search text or a status name that is not on the list, when it is sent, then the status is refused and the search text is treated as plain text (hostile strings do not change the query).</td>
+<td>TC-PLT01-001-S01 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-001-BE-03; tests in ST-PLT01-001-BE-13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>Foundation and stand-ins from LLD section 6.0 that this story's tests depend on. This epic reserves no foundation sub-task (no <code>ST-PLT01-000-..</code> ids); each item is built by the owner shown or replaced by the stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Foundation item</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session guard <code>session_dependency.py</code></td>
+<td>EPIC-LGN-01 over SessionAuthenticationService (EPIC-SEC-01)</td>
+<td>Test fixture signing a fake platform session</td>
+</tr>
+<tr>
+<td>Standard failure body, exception handler, AuditService, IdempotencyGuard, UnitOfWork, KeyCacheService, TenantScopeService</td>
+<td>EPIC-SEC-01</td>
+<td>In-memory fakes in <code>tests/</code> only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>The test-pack card goes first; every other card starts by turning its own cases from that card into real tests, then writes the code.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-PLT01-001-BE-13</td>
+<td>all cases of the story (section 2), as failing placeholders</td>
+<td>the test files named in the card</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-PLT01-001-BE-12</td>
+<td>TC-PLT01-001-J05, TC-PLT01-001-P05</td>
+<td>upgrade.tenants short_code, upgrade.display_no, upgrade.delivery_type ...</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-PLT01-001-BE-09</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J05, TC-PLT01-001-P05</td>
+<td>TenantStatus.ACTIVE, TenantStatus.SUSPENDED, TenantStatus.OFFBOARDED ...</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-PLT01-001-BE-08</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td>TenantModel</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-PLT01-001-BE-10</td>
+<td>TC-PLT01-001-J04, TC-PLT01-001-P04</td>
+<td>LastActivityPort.last_activity_for</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-PLT01-001-BE-07</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J05, TC-PLT01-001-P05</td>
+<td>TenantRepository.list_page, TenantRepository.get_by_id, TenantRepository.get_by_short_code_ci ...</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-PLT01-001-BE-03</td>
+<td>TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-S01</td>
+<td>TenantListQuerySchema.validate_q, TenantListQuerySchema.validate_status</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-PLT01-001-BE-04</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td>TenantListItemSchema.model_validate</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-PLT01-001-BE-05</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td>TenantPresenter.present_list_item, TenantPresenter.present_created</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-PLT01-001-BE-06</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J04, TC-PLT01-001-P04</td>
+<td>TenantListService.list_tenants</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-PLT01-001-BE-11</td>
+<td>TC-PLT01-001-J04, TC-PLT01-001-P04</td>
+<td>LastActivityAdapter.last_activity_for, KeyCacheAdapter.clear_tenant, TenantDataRemovalAdapter.delete_all_for_tenant</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ST-PLT01-001-BE-02</td>
+<td>TC-PLT01-001-J03, TC-PLT01-001-P03</td>
+<td>platform_role_dependency.require_platform_read, platform_role_dependency.require_super_admin</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ST-PLT01-001-BE-01</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td>tenants_router.list_tenants</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<p>Sizes are relative (Small, Medium, Large); hours are shared out at sprint planning, never here.</p>
+<h3 id="st-plt01-001-be-01-tenants_router-list_tenants">ST-PLT01-001-BE-01 tenants_router: list_tenants</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code> - Extend (skeleton exists, no route yet) [exists on disk]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>tenants_router: list_tenants</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Extend the router file <code>backend/apps/admin_api/routers/tenants/tenants_router.py</code> with the route function(s) tenants_router.list_tenants. Each one is a guard, a schema and one service call; no logic in the router (B4). Register the route with the standard failure handler.<br>2. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 1: Guard has checked a platform session; Super Administrator and View-only Support may read.<br>- LLD S1, steps of TenantListService.list_tenants, step 2: Check q (0 to 100 characters, plain text) and status (one of three); refuse naming the field (control step for AC-SEC-PLT-04-09).<br>- LLD S1, steps of TenantListService.list_tenants, step 3: Read one page with bound parameters: q matches name, display code and short code; the cursor is opaque.<br>- LLD S1, steps of TenantListService.list_tenants, step 4: Join the last activity of each tenant; a missing value is shown as empty until the source exists.<br>- LLD S1, steps of TenantListService.list_tenants, step 5: Shape each item; an Offboarded tenant carries <code>data_deleted</code>; internal values are left out.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-PLT01-001-BE-06 (TenantListService); ST-PLT01-001-BE-02 (platform_role_dependency); ST-PLT01-001-BE-03 (TenantListQuerySchema); ST-PLT01-001-BE-05 (TenantPresenter)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/apps/admin_api/routers/tenants/test_tenants_router.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-02-platform_role_dependency-require_platform_read-require_super_admin">ST-PLT01-001-BE-02 platform_role_dependency: require_platform_read, require_super_admin</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/dependencies/platform_role_dependency.py</code> - New (reuses libs/access) [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>platform_role_dependency: require_platform_read, require_super_admin (thin: calls RolePermissionPolicy.authorize (EPIC-SEC-01) and writes the refusal audit entry)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/dependencies/platform_role_dependency.py</code> with platform_role_dependency.require_platform_read, platform_role_dependency.require_super_admin. A thin function: call the platform class, return or refuse; no business rule.<br>2. LLD note: thin: calls RolePermissionPolicy.authorize (EPIC-SEC-01) and writes the refusal audit entry.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 1: Guard has checked a platform session; Super Administrator and View-only Support may read.<br>- LLD S2, steps of OnboardingService.create_tenant, step 1: Guard: Super Administrator only; any other caller is refused and logged (control step for AC-SEC-PLT-05-01).<br>- LLD S4, steps of OffboardService.offboard, step 1: Role, identifier format, Idempotency-Key (as in apply_step).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J03, TC-PLT01-001-P03. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/apps/admin_api/dependencies/test_platform_role_dependency.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)' (steps that call this class); LLD S2, table 'Steps: OnboardingService.create_tenant (US-PLT01-002)' (steps that call this class); LLD S4, table 'Steps: OffboardService.offboard (US-PLT01-005)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-PLT-05-01 · Only a Platform Super Administrator may create, suspend, reactivate or offboard; any other caller is refused on the server and the refusal is written to the audit log<br>A01 · AC-SEC-PLT-04-01 · The same guard on suspend and reactivate; hiding the buttons is not the control</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-002-S01</code> of <code>AC-SEC-PLT-05-01</code> (kept in the document of its own story) passes, and <code>@owasp A01 AC-SEC-PLT-05-01</code> is in the class block of the pseudo-code; the security test <code>TC-PLT01-004-S01</code> of <code>AC-SEC-PLT-04-01</code> (kept in the document of its own story) passes, and <code>@owasp A01 AC-SEC-PLT-04-01</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: no session -&gt; 401 (test S of AC-SEC-PLT-05-01, case no session); wrong role -&gt; 403 plus audit entry (case View-only Support, case tenant role); lookup error -&gt; 500 standard body; a call that arrives late after the session ended -&gt; refused as 401. Each branch has its own test id in the security pack ST-PLT01-014-IN-03. Date rule, rollback, credential: not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-03-tenantlistqueryschema-validate_q-validate_status">ST-PLT01-001-BE-03 TenantListQuerySchema: validate_q, validate_status</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_list_query_schema.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantListQuerySchema: validate_q, validate_status</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/schemas/tenants/tenant_list_query_schema.py</code> with TenantListQuerySchema.validate_q, TenantListQuerySchema.validate_status. Check every field for type, length, format and range; name each wrong field and return all of them together; nothing is saved when a field is wrong.<br>2. Refusals use the failure code INVALID_REQUEST (DR-16).<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 2: Check q (0 to 100 characters, plain text) and status (one of three); refuse naming the field (control step for AC-SEC-PLT-04-09).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-S01. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/apps/admin_api/schemas/tenants/test_tenant_list_query_schema.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A03 · AC-SEC-PLT-04-09 · Search text and status are checked; search text is plain text and bound as a parameter</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-001-S01</code> of <code>AC-SEC-PLT-04-09</code> passes, and <code>@owasp A03 AC-SEC-PLT-04-09</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-04-tenantlistitemschema-model_validate">ST-PLT01-001-BE-04 TenantListItemSchema: model_validate</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_list_response_schema.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantListItemSchema: model_validate</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/schemas/tenants/tenant_list_response_schema.py</code> with TenantListItemSchema.model_validate. Check every field for type, length, format and range; name each wrong field and return all of them together; nothing is saved when a field is wrong.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/apps/admin_api/schemas/tenants/test_tenant_list_response_schema.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-05-tenantpresenter-present_list_item-present_created">ST-PLT01-001-BE-05 TenantPresenter: present_list_item, present_created</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/presenters/tenants/tenant_presenter.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantPresenter: present_list_item, present_created (no internal id, no hash; present_created is used by story 002)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/presenters/tenants/tenant_presenter.py</code> with TenantPresenter.present_list_item, TenantPresenter.present_created. Shape the answer for the screen; leave out internal values.<br>2. LLD note: no internal id, no hash; present_created is used by story 002.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 5: Shape each item; an Offboarded tenant carries <code>data_deleted</code>; internal values are left out.<br>- LLD S2, steps of OnboardingService.create_tenant, step 7: Write the audit entry: who, when, tenant, delivery type, starting limits, invitation result (control step for AC-SEC-PLT-05-10). Answer 201 with the presenter shape.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/apps/admin_api/presenters/tenants/test_tenant_presenter.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)' (steps that call this class); LLD S2, table 'Steps: OnboardingService.create_tenant (US-PLT01-002)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-PLT-05-07 · The first administrator's name and e-mail are shown only on the platform pages, masked or left out of logs, and the invitation holds no password</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-002-S06</code> of <code>AC-SEC-PLT-05-07</code> (kept in the document of its own story) passes, and <code>@owasp A02 AC-SEC-PLT-05-07</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-06-tenantlistservice-list_tenants">ST-PLT01-001-BE-06 TenantListService: list_tenants</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/services/tenant_list_service.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantListService: list_tenants</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/services/tenant_list_service.py</code> with TenantListService.list_tenants. Keep the class under 250 lines and each method under 30; call the repositories, ports and platform classes named in the steps below.<br>2. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 1: Guard has checked a platform session; Super Administrator and View-only Support may read.<br>- LLD S1, steps of TenantListService.list_tenants, step 2: Check q (0 to 100 characters, plain text) and status (one of three); refuse naming the field (control step for AC-SEC-PLT-04-09).<br>- LLD S1, steps of TenantListService.list_tenants, step 3: Read one page with bound parameters: q matches name, display code and short code; the cursor is opaque.<br>- LLD S1, steps of TenantListService.list_tenants, step 4: Join the last activity of each tenant; a missing value is shown as empty until the source exists.<br>- LLD S1, steps of TenantListService.list_tenants, step 5: Shape each item; an Offboarded tenant carries <code>data_deleted</code>; internal values are left out.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-PLT01-001-BE-02 (platform_role_dependency); ST-PLT01-001-BE-03 (TenantListQuerySchema); ST-PLT01-001-BE-07 (TenantRepository); ST-PLT01-001-BE-10 (LastActivityPort); ST-PLT01-001-BE-05 (TenantPresenter)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J04, TC-PLT01-001-P04. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/libs/tenants/services/test_tenant_list_service.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)'. When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-07-tenantrepository-list_page-get_by_id-get_by_short_code_ci">ST-PLT01-001-BE-07 TenantRepository: list_page, get_by_id, get_by_short_code_ci ...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/repositories/tenant/</code> - New (named in structure) [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantRepository: list_page, get_by_id, get_by_short_code_ci, insert, update_status (contract.py, database.py, <strong>init</strong>.py; bound parameters only)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create the repository folder <code>backend/libs/tenants/repositories/tenant/</code> (contract.py, database.py, <strong>init</strong>.py) with TenantRepository.list_page, TenantRepository.get_by_id, TenantRepository.get_by_short_code_ci, TenantRepository.insert, TenantRepository.update_status. Bound parameters only; no string-built query.<br>2. LLD note: contract.py, database.py, <strong>init</strong>.py; bound parameters only.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 3: Read one page with bound parameters: q matches name, display code and short code; the cursor is opaque.<br>- LLD S2, steps of OnboardingService.create_tenant, step 4: Check the short code case-insensitively against every tenant, Offboarded ones included; the unique index closes the race of two calls at once (control step for AC-SEC-PLT-05-04).<br>- LLD S2, steps of OnboardingService.create_tenant, step 5: In one unit of work: insert the tenant (Active) and its limits, create the first administrator without a password, store the key; any failure undoes all (control step for AC-SEC-PLT-05-05).<br>- LLD S3, steps of LifecycleService.apply_step, step 5: In one unit of work change the status and write the entry with who, what, when, tenant, old and new status, reason and result (control step for AC-SEC-PLT-04-10).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-PLT01-001-BE-08 (tenant_model.py); ST-PLT01-001-BE-09 (TenantStatus)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J05, TC-PLT01-001-P05. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/libs/tenants/repositories/tenant/test_repository.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)' (steps that call this class); LLD S2, table 'Steps: OnboardingService.create_tenant (US-PLT01-002)' (steps that call this class); LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A03 · AC-SEC-PLT-05-03 · Hostile strings are kept as plain text and no query is altered<br>A04 · AC-SEC-PLT-05-04 · Two creates with the same short code arrive together and only one succeeds, because of a unique case-insensitive index</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-002-S03</code> of <code>AC-SEC-PLT-05-03</code> (kept in the document of its own story) passes, and <code>@owasp A03 AC-SEC-PLT-05-03</code> is in the class block of the pseudo-code; the security test <code>TC-PLT01-002-S04</code> of <code>AC-SEC-PLT-05-04</code> (kept in the document of its own story) passes, and <code>@owasp A04 AC-SEC-PLT-05-04</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-08-tenantmodel">ST-PLT01-001-BE-08 TenantModel</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/models/tenant_model.py</code> - New (named in structure) [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantModel</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/models/tenant_model.py</code> with TenantModel: the table columns as the data section of the LLD lists them.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/libs/tenants/models/test_tenant_model.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-09-tenantstatus-active-suspended-offboarded-deliverytype-cloud_hosted-on_premise">ST-PLT01-001-BE-09 TenantStatus: ACTIVE, SUSPENDED, OFFBOARDED; DeliveryType: CLOUD_HOSTED, ON_PREMISE</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/enums/tenant_status_enum.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantStatus: ACTIVE, SUSPENDED, OFFBOARDED; DeliveryType: CLOUD_HOSTED, ON_PREMISE</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/enums/tenant_status_enum.py</code> with TenantStatus.ACTIVE, TenantStatus.SUSPENDED, TenantStatus.OFFBOARDED, DeliveryType.CLOUD_HOSTED, DeliveryType.ON_PREMISE. Values only; no logic.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J05, TC-PLT01-001-P05. Closing card: ST-PLT01-001-BE-13. No unit test of its own (declarations only); covered by the cases above.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-10-lastactivityport-last_activity_for">ST-PLT01-001-BE-10 LastActivityPort: last_activity_for</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/ports/last_activity_port.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LastActivityPort: last_activity_for (Protocol; adapter reads usage and logs)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/ports/last_activity_port.py</code> with LastActivityPort.last_activity_for as a Protocol. The library calls the port; the adapter in the app wires the other library (layer rule B3).<br>2. LLD note: Protocol; adapter reads usage and logs.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S1, steps of TenantListService.list_tenants, step 4: Join the last activity of each tenant; a missing value is shown as empty until the source exists.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J04, TC-PLT01-001-P04. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/libs/tenants/ports/test_last_activity_port.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1, table 'Steps: TenantListService.list_tenants (US-PLT01-001)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-11-lastactivityadapter-last_activity_for-keycacheadapter-clear_tenant-tenantdataremova">ST-PLT01-001-BE-11 LastActivityAdapter: last_activity_for; KeyCacheAdapter: clear_tenant; TenantDataRemova...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/utils/tenant_data_adapters_util.py</code> - New (per DR-05; LLD says KeyCacheService owned by EPIC-SEC-01 and EPIC-API-05; removal through <code>libs/employees</code> and <code>libs/api_keys</code>) [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LastActivityAdapter: last_activity_for; KeyCacheAdapter: clear_tenant; TenantDataRemovalAdapter: delete_all_for_tenant (adapters of the ports; the app may import several libs)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/utils/tenant_data_adapters_util.py</code> with LastActivityAdapter.last_activity_for, KeyCacheAdapter.clear_tenant, TenantDataRemovalAdapter.delete_all_for_tenant. The app wires the library port to the other library here (the app may import several libs).<br>2. LLD note: adapters of the ports; the app may import several libs.<br>3. Per DR-05: KeyCacheAdapter.clear_tenant calls KeyCacheService, which EPIC-TEN-05 owns (EPIC-SEC-01 supplies only the secure token helper). TenantDataRemovalAdapter calls the deletion service of EPIC-API-07 (DR-09) and the key removal of EPIC-TEN-05 (DR-05).<br>4. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 6: After the commit clear the key cache for every key of the tenant; calls with any key are refused from the next request (control step for AC-SEC-PLT-04-06).<br>- LLD S4, steps of OffboardService.offboard, step 5: After the commit clear the key cache; templates and keys no longer exist for any role (control step for AC-SEC-PLT-04-07).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J04, TC-PLT01-001-P04. Closing card: ST-PLT01-001-BE-13. Own unit test beside the code: <code>backend/apps/admin_api/utils/test_tenant_data_adapters_util.py</code> (no TC id of its own; it carries story US-PLT01-001 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class); LLD S4, table 'Steps: OffboardService.offboard (US-PLT01-005)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-PLT-04-06 · A suspended or offboarded tenant's keys are refused from the next request, including a cached key, because the cache is cleared on every status change<br>A02 · AC-SEC-PLT-04-07 · After offboarding the face templates and API keys no longer exist; no role can read them</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-006-S03</code> of <code>AC-SEC-PLT-04-06</code> (kept in the document of its own story) passes, and <code>@owasp A01 AC-SEC-PLT-04-06</code> is in the class block of the pseudo-code; the security test <code>TC-PLT01-005-S03</code> of <code>AC-SEC-PLT-04-07</code> (kept in the document of its own story) passes, and <code>@owasp A02 AC-SEC-PLT-04-07</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-12-0006_tenant_lifecycle_and_limitspy">ST-PLT01-001-BE-12 0006_tenant_lifecycle_and_limits.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0006_tenant_lifecycle_and_limits.py</code> - New (Alembic, additive) (per DR-11; LLD says <code>backend/migrations/versions/{rev}_plt01_tenants.py</code> (revision <code>plt01_tenants</code>, after base revision 0001)) [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>upgrade: tenants short_code (unique, lower-case index), display_no, delivery_type, primary_contact, offboarded_at, usage_retain_until; region nullable; create tables tenant_limits and tenant_features</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create the Alembic file <code>backend/migrations/versions/0006_tenant_lifecycle_and_limits.py</code>: upgrade: tenants short_code (unique, lower-case index), display_no, delivery_type, primary_contact, offboarded_at, usage_retain_until; region nullable; create tables tenant_limits and tenant_features (PLT-02 adds its own columns in 0007_limits_extras.py). Additive only; write the downgrade; run it against an empty and a filled database.<br>2. LLD note: unique, lower-case index.<br>3. Per DR-11: Migration number and name come from the register: 0006 tenant_lifecycle_and_limits (EPIC-PLT-01). Decided 5 Dec 2026: the tables <code>tenant_limits</code> and <code>tenant_features</code> are created here, because creating a tenant writes a limits row (ST-PLT01-002-BE-05) and 0006 runs before 0007.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-001-J05, TC-PLT01-001-P05. Closing card: ST-PLT01-001-BE-13. No unit test of its own (declarations only); covered by the cases above.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>upgrade and downgrade both run on an empty and on a filled database, and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: the downgrade runs on a filled database. Others (branch table, date rule, path identifier, credential, late call): not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-001-be-13-test_tenant_list_apipy">ST-PLT01-001-BE-13 test_tenant_list_api.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/test_tenant_list_api.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>test_list_all, test_search_plain_text, test_status_filter, test_bad_status_400, test_support_may_read, test_tenant_role_refused</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/api/test_tenant_list_api.py</code> with the tests: test_list_all, test_search_plain_text, test_status_filter, test_bad_status_400, test_support_may_read, test_tenant_role_refused. Write them first from the Given / When / Then of the criteria named in 'Test first'; each starts as a failing placeholder and turns real as the code cards are built.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card closes the story's tests. It holds test_list_all, test_search_plain_text, test_status_filter, test_bad_status_400, test_support_may_read, test_tenant_role_refused. Test cases of the story: TC-PLT01-001-S01, TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J03, TC-PLT01-001-P03, TC-PLT01-001-J04, TC-PLT01-001-P04, TC-PLT01-001-J05, TC-PLT01-001-P05. Each is written first as a placeholder from the Given / When / Then of section 2; the S cases run in the security suite and save under <code>test-results/security/</code>.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S1 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of the Test first row exists, fails for the right reason before the code and passes when the code cards are done; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: this card holds tests; the checks above are tested in the cards that build them.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>File</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-001-BE-01</td>
+<td>AC-US-PLT01-001-01</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-02</td>
+<td>AC-US-PLT01-001-03</td>
+<td>TC-PLT01-001-J03, TC-PLT01-001-P03</td>
+<td><code>backend/apps/admin_api/dependencies/platform_role_dependency.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-03</td>
+<td>AC-US-PLT01-001-02, AC-US-PLT01-001-06</td>
+<td>TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-S01</td>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_list_query_schema.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-04</td>
+<td>AC-US-PLT01-001-01</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_list_response_schema.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-05</td>
+<td>AC-US-PLT01-001-01</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td><code>backend/apps/admin_api/presenters/tenants/tenant_presenter.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-06</td>
+<td>AC-US-PLT01-001-01, AC-US-PLT01-001-02, AC-US-PLT01-001-04</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J04, TC-PLT01-001-P04</td>
+<td><code>backend/libs/tenants/services/tenant_list_service.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-07</td>
+<td>AC-US-PLT01-001-01, AC-US-PLT01-001-02, AC-US-PLT01-001-05</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J02, TC-PLT01-001-P02, TC-PLT01-001-J05, TC-PLT01-001-P05</td>
+<td><code>backend/libs/tenants/repositories/tenant/</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-08</td>
+<td>AC-US-PLT01-001-01</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01</td>
+<td><code>backend/libs/tenants/models/tenant_model.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-09</td>
+<td>AC-US-PLT01-001-01, AC-US-PLT01-001-05</td>
+<td>TC-PLT01-001-J01, TC-PLT01-001-P01, TC-PLT01-001-J05, TC-PLT01-001-P05</td>
+<td><code>backend/libs/tenants/enums/tenant_status_enum.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-10</td>
+<td>AC-US-PLT01-001-04</td>
+<td>TC-PLT01-001-J04, TC-PLT01-001-P04</td>
+<td><code>backend/libs/tenants/ports/last_activity_port.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-11</td>
+<td>AC-US-PLT01-001-04</td>
+<td>TC-PLT01-001-J04, TC-PLT01-001-P04</td>
+<td><code>backend/apps/admin_api/utils/tenant_data_adapters_util.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-12</td>
+<td>AC-US-PLT01-001-05</td>
+<td>TC-PLT01-001-J05, TC-PLT01-001-P05</td>
+<td><code>backend/migrations/versions/0006_tenant_lifecycle_and_limits.py</code></td>
+<td>LLD S1</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-13</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/tests/api/test_tenant_list_api.py</code></td>
+<td>LLD S1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD; when pass 2 exists the card names the file. Until then the card's steps are the plan.</li>
+<li>Test first: write the cases of the card's Test first row before the code. The test-pack card closes the story's tests.</li>
+<li>Update the LLD with the code; <code>@status</code> moves pseudo -&gt; elaborated -&gt; built, and a class with an OWASP row is not marked built before its security test passes and <code>@owasp</code> is in the class block.</li>
+<li>Reuse the platform classes named on the cards (<code>Reuse &lt;class&gt; (EPIC-...)</code>); never build a copy (DR-01).</li>
+<li>Files stay under 250 lines a class and 30 lines a method. No secrets, passwords, links or e-mail addresses in logs.</li>
+<li>Wording: secure coding baseline; the OWASP codes are an internal tag, not a compliance claim.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>TBD-PLT01-20: Meaning of Last activity</td>
+<td><span class="blue">Time of the last check or sign-in; empty until the source exists</span></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-PLT01-001-BE-11: register DR-05 differs from the LLD. LLD says KeyCacheService owned by EPIC-SEC-01 and EPIC-API-05; removal through <code>libs/employees</code> and <code>libs/api_keys</code></td>
+<td>The register wins: KeyCacheAdapter.clear_tenant calls KeyCacheService, which EPIC-TEN-05 owns (EPIC-SEC-01 supplies only the secure token helper). TenantDataRemovalAdapter calls the deletion service of EPIC-API-07 (DR-09) and the key removal of EPIC-TEN-05 (DR-05).</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-PLT01-001-BE-12: register DR-11 differs from the LLD. LLD says <code>backend/migrations/versions/{rev}_plt01_tenants.py</code> (revision <code>plt01_tenants</code>, after base revision 0001)</td>
+<td>The register wins: Migration number and name come from the register: 0006 tenant_lifecycle_and_limits (EPIC-PLT-01).</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Which migration creates <code>tenant_limits</code>? The register gives 0007 tenant_limits_and_features to EPIC-PLT-02 but 0006 (this epic) runs first and creating a tenant writes a limits row (ST-PLT01-002-BE-05). The LLD says base revision 0001 of Annex C.</td>
+<td>Decided 5 Dec 2026: <code>tenant_limits</code> and <code>tenant_features</code> are created in 0006 (this epic, file <code>0006_tenant_lifecycle_and_limits.py</code>); 0007 (EPIC-PLT-02, <code>0007_limits_extras.py</code>) holds only PLT-02's own extra columns and tables. Alembic order stays 0006 before 0007.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>First draft of the sub-tasks, from LLD pass 1 (no pseudo-code yet)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,2033 @@
+{
+ "meta": {
+  "file_stem": "EPIC-API-05-rest-contract-and-terminal-link",
+  "title": "EPIC-API-05 REST contract and terminal link",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 epic",
+  "colour_note": "Text in blue is a suggestion that ABC must confirm; everything in black is stated in the FRD, the HLD or a workflow, or agreed."
+ },
+ "header": [
+  [
+   "Epic ID",
+   "EPIC-API-05"
+  ],
+  [
+   "Name",
+   "REST contract and terminal link"
+  ],
+  [
+   "Module",
+   "M009 Integration (REST API)"
+  ],
+  [
+   "IA / role",
+   "API only (no IA); callers: terminal or client application, ABC developers, Tenant Admin (test keys)"
+  ],
+  [
+   "Map no.",
+   "E20"
+  ],
+  [
+   "Version",
+   "v0.1"
+  ],
+  [
+   "Date",
+   "5 December 2026"
+  ],
+  [
+   "Status",
+   "Draft for review"
+  ],
+  [
+   "Author",
+   "Deepmindz"
+  ],
+  [
+   "FRD baseline",
+   "FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026"
+  ],
+  [
+   "Requirements",
+   "12"
+  ],
+  [
+   "Screens",
+   "0 (API-only epic)"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h2",
+   "text": "FRD Feature IDs"
+  },
+  {
+   "t": "p",
+   "text": "Features: FR-031, FR-032, FR-033, FR-034. Requirements in this epic: **12** (stated, black: **7**; suggestion, blue: **5**). Blue requirements need ABC's confirmation."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Requirement",
+    "Status",
+    "Feature"
+   ],
+   "rows": [
+    [
+     "FR-031.1",
+     "The system shall expose the endpoints POST /v1/faces/enroll, /verify, /identify, /liveness and /inspect-frame, GET /v1/faces, DELETE /v1/faces/{id}, GET /v1/telemetry/summary and /logs, and GET/POST/DELETE /v1/api-keys, each secured with the X-API-Key header.",
+     "black",
+     "FR-031 Unified REST Contract and Rejection Codes"
+    ],
+    [
+     "FR-031.2",
+     "One call shall serve all live-person options: frames[] activates the burst check, image the single-photo check and ir_image the infrared check.",
+     "black",
+     "FR-031 Unified REST Contract and Rejection Codes"
+    ],
+    [
+     "FR-031.3",
+     "Refusals shall use fixed codes: NO_FACE, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, MULTIPLE_FOREGROUND_FACES, TOO_BLURRY, TOO_DARK, TOO_BRIGHT; the spoof codes of FR-017 to FR-019; and 401, 413 and 429 for security and quota.",
+     "black",
+     "FR-031 Unified REST Contract and Rejection Codes"
+    ],
+    [
+     "FR-031.4",
+     "Requests shall carry images inline (base64 or binary) and never a link the system would fetch; request and reply compression shall be supported.",
+     "black",
+     "FR-031 Unified REST Contract and Rejection Codes"
+    ],
+    [
+     "{blue}FR-031.5",
+     "{blue}Interface changes shall be versioned (/v1) so that existing integrations keep working.",
+     "blue",
+     "{blue}FR-031 Unified REST Contract and Rejection Codes"
+    ],
+    [
+     "FR-032.1",
+     "The system shall publish an OpenAPI 3 description and an interactive reference page (/docs).",
+     "black",
+     "FR-032 API Reference and Integration Guide"
+    ],
+    [
+     "{blue}FR-032.2",
+     "{blue}The vendor shall provide a written integration guide with request and reply examples, the code list and capture guidelines (distance, lighting, number of photos).",
+     "blue",
+     "{blue}FR-032 API Reference and Integration Guide"
+    ],
+    [
+     "{blue}FR-033.1",
+     "{blue}The tenant administrator shall be able to create test keys that work on separate sample data.",
+     "blue",
+     "{blue}FR-033 Sandbox and Test Keys"
+    ],
+    [
+     "{blue}FR-033.2",
+     "{blue}Calls made with a test key shall not be counted in usage (FR-004) and shall be marked as test in the logs.",
+     "blue",
+     "{blue}FR-033 Sandbox and Test Keys"
+    ],
+    [
+     "FR-034.1",
+     "Attendance, shifts and late marks shall remain in ABC's system; FDAPI shall return only the recognition result.",
+     "black",
+     "FR-034 Integration with ABC's Biometric Terminal (Attendance)"
+    ],
+    [
+     "FR-034.2",
+     "Recognition shall be done in real time as the person stands at the terminal; the terminal shall send a burst of photos (assumed 3) per check.",
+     "black",
+     "FR-034 Integration with ABC's Biometric Terminal (Attendance)"
+    ],
+    [
+     "{blue}FR-034.3",
+     "{blue}The terminal's make, model, the way it calls FDAPI and the photos per check are to be confirmed (Q-002, Q-008, Q-009).",
+     "blue",
+     "{blue}FR-034 Integration with ABC's Biometric Terminal (Attendance)"
+    ]
+   ],
+   "widths": [
+    10,
+    60,
+    8,
+    22
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This epic is an API-only epic; the API contract pages below take the place of screen pictures."
+  },
+  {
+   "t": "h3",
+   "text": "API contract pages"
+  },
+  {
+   "t": "p",
+   "text": "Source: Annex D (API contract outline) sections D.1 to D.8; HLD 5.5, 11, 13.2, 13.3; FRD FR-031 to FR-034; workflow W12. Where Annex D and the OpenAPI file differ, the OpenAPI file wins (Annex D, introduction). This epic owns the contract as a whole (envelope, codes, versions, key header, compression, documentation, sandbox, terminal link). The behaviour of each business call is owned by the epic named in the last column."
+  },
+  {
+   "t": "h5",
+   "text": "1. Rules for every call (Annex D.1)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Rule",
+    "Detail"
+   ],
+   "rows": [
+    [
+     "Transport",
+     "HTTPS only, TLS 1.2 or higher; JSON bodies; gzip request bodies accepted (`Content-Encoding: gzip`, 50 MB limit)"
+    ],
+    [
+     "Versions",
+     "`/v1` for the device API, `/admin/v1` for the console API; a breaking change gets a new version and the old one runs for a notice period"
+    ],
+    [
+     "Device auth",
+     "header `X-API-Key: <key_id>.<secret>`; the key carries a tenant and a scope (`device` or `admin`)"
+    ],
+    [
+     "Tenant",
+     "taken from the credential, never from the body or path"
+    ],
+    [
+     "Request id",
+     "every reply has `X-Request-Id`; callers may send their own for tracing"
+    ],
+    [
+     "Idempotency",
+     "`Idempotency-Key` header on enrolment and bulk calls; the same key returns the first result"
+    ],
+    [
+     "Rate limit",
+     "per key per minute (default 600); replies carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`; over the limit gives 429 with `Retry-After`"
+    ],
+    [
+     "Time",
+     "UTC in ISO 8601 in the API; the console shows IST"
+    ],
+    [
+     "Images",
+     "base64 in JSON; JPEG, PNG or WebP; a longest-side cap applies; the service never stores them"
+    ],
+    [
+     "Pagination",
+     "`limit` (default 50, maximum 200) and an opaque `cursor`"
+    ]
+   ],
+   "widths": [
+    18,
+    82
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "2. Reply shape and HTTP status (Annex D.2)"
+  },
+  {
+   "t": "code",
+   "text": "{\n  \"request_id\": \"req_8f2c...\",\n  \"outcome\": \"matched\",\n  \"data\": { \"...\": \"call specific\" },\n  \"error\": null\n}"
+  },
+  {
+   "t": "p",
+   "text": "On a refusal or failure `outcome` is `rejected` or `error`, `data` may carry the signals, and `error` is `{ \"code\": \"FACE_OFF_CENTER\", \"message\": \"...\", \"hint\": \"Center your face inside the oval\" }`."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "HTTP status",
+    "When"
+   ],
+   "rows": [
+    [
+     "200",
+     "a completed check (matched or not)"
+    ],
+    [
+     "400",
+     "a bad request"
+    ],
+    [
+     "401 or 403",
+     "credentials or scope"
+    ],
+    [
+     "404",
+     "the employee or key is not found"
+    ],
+    [
+     "413",
+     "request too large (FR-031.3; the body-size middleware of the Project Structure); not in Annex D.2, see Appendix B 3"
+    ],
+    [
+     "422",
+     "a refused check (quality or live-person)"
+    ],
+    [
+     "429",
+     "rate limit"
+    ],
+    [
+     "503",
+     "a dependency is down"
+    ]
+   ],
+   "widths": [
+    20,
+    80
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "3. Device API calls (Annex D.3)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Method and path",
+    "Caller",
+    "Key request fields",
+    "Key reply fields",
+    "Behaviour owned by"
+   ],
+   "rows": [
+    [
+     "`POST /v1/sessions/challenge`",
+     "terminal (device key)",
+     "none",
+     "`challenge_id`, `expires_at`, optional `flash_sequence`",
+     "EPIC-API-03"
+    ],
+    [
+     "`POST /v1/faces/enroll`",
+     "terminal or enrolment tool",
+     "`external_user_id`, `full_name`, `group_id`, `frames` (2 to 5) or `image`, optional `ir_image`, `challenge_id`, `metadata`, `require_liveness`",
+     "`enrolled`, template version, quality figures, liveness result",
+     "EPIC-API-01"
+    ],
+    [
+     "`POST /v1/faces/verify`",
+     "terminal",
+     "`external_user_id`, `group_id`, photos, optional `threshold`",
+     "`matched`, `similarity`, liveness result, gate figures, stage timings",
+     "EPIC-API-02"
+    ],
+    [
+     "`POST /v1/faces/identify`",
+     "terminal",
+     "`group_id`, photos, optional `threshold`, `top_k` (1 to 10)",
+     "`matched`, best match and candidates with `similarity`, liveness result, `background_faces_ignored`",
+     "EPIC-API-02"
+    ],
+    [
+     "`POST /v1/faces/liveness`",
+     "terminal",
+     "photos, optional `ir_image`, `challenge_id`",
+     "`is_live`, tier, score, reason code, signals",
+     "EPIC-API-03"
+    ],
+    [
+     "`POST /v1/faces/inspect-frame`",
+     "terminal",
+     "`image`, `mode` (`verify` or `enroll`)",
+     "gate figures, hint; nothing is logged",
+     "EPIC-API-04"
+    ],
+    [
+     "`GET /v1/faces`",
+     "tool or terminal",
+     "`group_id`, `limit`, `cursor`",
+     "employees without templates",
+     "EPIC-API-01"
+    ],
+    [
+     "`DELETE /v1/faces/{external_user_id}`",
+     "tool (admin-scope key)",
+     "`group_id`",
+     "deletion record id",
+     "EPIC-API-07"
+    ],
+    [
+     "`GET /v1/telemetry/summary`, `/series`, `/parameters`, `/evaluations`, `/logs`",
+     "tenant console or tool",
+     "period, `metric`, `from`, `to`, `gate`, `step`, `limit`, `run_id`, filters, optional `format=csv`",
+     "totals and rates; points; per-parameter values; evaluation runs; log rows without images",
+     "EPIC-TEN-01, EPIC-TEN-07, EPIC-TEN-10"
+    ],
+    [
+     "`GET /v1/api-keys`, `POST /v1/api-keys`, `DELETE /v1/api-keys/{key_id}`",
+     "admin-scope key",
+     "`name`, `rate_limit_rpm`",
+     "key shown once at creation",
+     "EPIC-TEN-05"
+    ],
+    [
+     "`GET /health/live`, `/health/ready`, `/metrics`",
+     "platform monitoring",
+     "none",
+     "status; Prometheus format",
+     "EPIC-API-06"
+    ]
+   ],
+   "widths": [
+    20,
+    13,
+    27,
+    26,
+    14
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Photos: `frames` is a burst of 2 to 5 images about 300 ms apart (3 recommended, Tier 2); `image` alone is the single-photo fallback (Tier 1); `ir_image` adds Tier 3. The reply always states the tier that ran (Annex D.3)."
+  },
+  {
+   "t": "h5",
+   "text": "4. Reason codes (Annex D.5)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Code",
+    "Meaning",
+    "Shown to the person"
+   ],
+   "rows": [
+    [
+     "`INVALID_IMAGE`",
+     "image could not be read",
+     "retake"
+    ],
+    [
+     "`NO_FACE`",
+     "no face found",
+     "stand in front of the camera"
+    ],
+    [
+     "`MULTIPLE_FACES`",
+     "more than one face when enrolling",
+     "one person only"
+    ],
+    [
+     "`MULTIPLE_FOREGROUND_FACES`",
+     "two people equally close",
+     "approach one at a time"
+    ],
+    [
+     "`ROAMING_TOO_FAR`",
+     "face too small in the frame",
+     "step closer"
+    ],
+    [
+     "`FACE_OFF_CENTER`",
+     "face outside the centre zone",
+     "centre your face"
+    ],
+    [
+     "`HEAD_TURNED_AWAY`, `HEAD_TILTED_AWAY`, `HEAD_TILTED_ROLL`",
+     "head turned, nodded or tilted beyond the limit",
+     "look at the camera"
+    ],
+    [
+     "`TOO_BLURRY`, `TOO_DARK`, `TOO_BRIGHT`",
+     "picture quality",
+     "retake"
+    ],
+    [
+     "`INVALID_OR_REPLAYED_CHALLENGE`",
+     "challenge unknown, expired or used",
+     "start again"
+    ],
+    [
+     "`STATIC_REPLAY_DETECTED`",
+     "frozen or duplicated frames",
+     "live face please"
+    ],
+    [
+     "`SPOOF_DETECTED_PASSIVE_PAD`, `SPOOF_DETECTED_MULTI_FRAME_PAD`",
+     "looks like a print or screen",
+     "live face please"
+    ],
+    [
+     "`PLANAR_MOTION_SPOOF_DETECTED`",
+     "flat object moved by hand",
+     "live face please"
+    ],
+    [
+     "`BORDERLINE_LOW_MOTION_SPOOF`, `SCREEN_GLARE_SPOOF_SUSPECTED`",
+     "cannot confirm a live face",
+     "retry"
+    ],
+    [
+     "`IR_NO_LIVE_FACE`, `IR_FLAT_SURFACE_SPOOF`",
+     "infrared check failed",
+     "live face please"
+    ],
+    [
+     "`USER_NOT_ENROLLED`",
+     "1:1 with an unknown employee",
+     "contact the administrator"
+    ],
+    [
+     "`NOT_FOUND`",
+     "employee or key not found",
+     "-"
+    ],
+    [
+     "`UNAUTHORIZED`, `FORBIDDEN`",
+     "credential missing, wrong or out of scope",
+     "-"
+    ],
+    [
+     "`RATE_LIMITED`",
+     "over the key's limit",
+     "wait and retry"
+    ],
+    [
+     "`TENANT_SUSPENDED`, `ALLOWANCE_EXCEEDED`",
+     "the tenant cannot make checks",
+     "contact the administrator"
+    ],
+    [
+     "`SERVICE_UNAVAILABLE`",
+     "a dependency is down",
+     "retry"
+    ]
+   ],
+   "widths": [
+    34,
+    36,
+    30
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Codes are stable once released; new codes are added, existing ones are not renamed (Annex D.5)."
+  },
+  {
+   "t": "h5",
+   "text": "5. Reference, guide and sandbox (FR-032, FR-033, Annex D.7)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Item",
+    "Detail",
+    "Source"
+   ],
+   "rows": [
+    [
+     "Reference page",
+     "OpenAPI 3 description and an interactive page at `/docs`; the file is committed in `docs/openapi/` and regenerated by `make check`",
+     "FR-032.1; Annex D intro; Project Structure rule G10"
+    ],
+    [
+     "Integration guide",
+     "written guide with request and reply examples, the code list and capture guidelines (distance, lighting, number of photos)",
+     "{blue}FR-032.2"
+    ],
+    [
+     "Sandbox",
+     "a sandbox tenant with its own `test` keys, synthetic employees and the same routes; sandbox checks are not counted against the allowance; test keys look different (`sk_test_...`) from live keys (`sk_live_...`) and never work on live data",
+     "{blue}FR-033; Annex D.7"
+    ]
+   ],
+   "widths": [
+    18,
+    62,
+    20
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "6. Terminal link and result delivery (INT-01, INT-02, W12, Annex D.6)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Step",
+    "What happens",
+    "Source"
+   ],
+   "rows": [
+    [
+     "1",
+     "The terminal asks for a single-use challenge (45 s) with `POST /v1/sessions/challenge`",
+     "HLD 13.3 INT-01"
+    ],
+    [
+     "2",
+     "It sends a burst of 3 photos and the challenge to verify or identify; FDAPI checks the key, the gate and the live-person burst, matches, and replies in the same call",
+     "FR-034.2; HLD 13.3"
+    ],
+    [
+     "3",
+     "The terminal reads the employee id and time from the reply and gives them to ABC's attendance system, which records entry, shift and late mark (W12 steps 2 and 3); FDAPI keeps no attendance",
+     "FR-034.1; W12"
+    ],
+    [
+     "3 (option)",
+     "Or FDAPI posts a signed webhook after a matched check: `POST` to the customer's HTTPS address, `X-FDAPI-Signature` (HMAC-SHA256) and a timestamp; body: `event` (`check.completed`), `request_id`, `tenant`, `group_id`, `outcome`, `employee_id`, `similarity`, `occurred_at`; no photos or templates; retried with back-off for 24 hours; delivery log readable by the tenant",
+     "{blue}Annex D.6; HLD INT-02; Q-009"
+    ],
+    [
+     "4",
+     "The terminal opens the gate. No match: the terminal shows the reason and records nothing (W12 alternative path)",
+     "W12"
+    ]
+   ],
+   "widths": [
+    10,
+    70,
+    20
+   ]
+  },
+  {
+   "t": "note",
+   "text": "Open items of Annex D.8: does the terminal send bursts or one photo (Q-002, Q-008); result to attendance via the terminal or a webhook (Q-009); which result fields ABC's terminal needs; wording of person-facing messages in ABC's language. See Appendix B."
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "EPIC-API-05 REST contract and terminal link"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "FaceDetectAPI (FDAPI) Phase 1: module M009 Integration (REST API); features FR-031 Unified REST Contract and Rejection Codes, FR-032 API Reference and Integration Guide, FR-033 Sandbox and Test Keys, FR-034 Integration with ABC's Biometric Terminal (Attendance); workflow W12; HLD 5.5, 13; Annex D."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "This epic is the single, versioned REST contract that ABC's developers integrate with: one set of calls, one reply shape, one list of fixed refusal codes, one key header, inline images and compression. It also covers the reference page and the written guide, the practice (sandbox) keys, and the link to ABC's biometric terminal and attendance system, where FDAPI returns only the recognition result."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "In the SDK offering the customer integrates with REST APIs and builds its own screens (clarification session of 4 Dec). ABC already has a biometric terminal and an attendance system; FDAPI sits between them as the recognition brain, and attendance, shifts and late marks stay in ABC's system (FR-034). A clear contract and a practice area shorten integration from weeks to days and reduce support calls (FR-032 and FR-033 layman texts). The terminal's make, model and way of calling FDAPI are not known yet (OI-002)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "ABC's developer or integrator: reads the reference and guide, uses test keys.",
+    "ABC's biometric terminal (device or client application): calls the device API with a device key; passes the result to attendance.",
+    "ABC's attendance system: records the entry from the result (outside FDAPI).",
+    "Tenant Admin (20001): creates and revokes keys, including test keys (EPIC-TEN-05).",
+    "Platform operations and Deepmindz developers: publish the OpenAPI file and the guide."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "ol",
+   "items": [
+    "The developer reads `/docs` and the guide and gets a test key from the Tenant Admin.",
+    "The terminal asks for a challenge, captures a burst of 3 photos and posts them with the key header.",
+    "FDAPI checks key, rate limit and tenant, runs the check (other epics) and replies in the standard shape with a fixed code on refusal.",
+    "The terminal reads the result and passes the employee id and time to ABC's attendance system (or FDAPI posts a signed webhook, if ABC chooses it).",
+    "A change to the interface is published under a new version; `/v1` keeps working."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "EPIC-SEC-01 controls in place (key guard, tenant filter, rate limit, validator, error body).",
+    "Keys can be created (EPIC-TEN-05) and a sandbox tenant exists for test keys.",
+    "ABC's terminal and attendance system are connected (W12 precondition, OI-002).",
+    "The check calls exist (EPIC-API-01, -02, -03, -04); this epic fixes their common contract."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "p",
+   "text": "A developer opens the reference or a terminal sends a call (W12 is triggered when FDAPI returns a matched result of W6 or W7)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a Module"
+  },
+  {
+   "t": "p",
+   "text": "M009 Integration (REST API): the `recognition_api` app as a whole (routers, schemas, dependencies, presenters, middleware), the committed OpenAPI file and the written guide. Phase 1; FRD status Available (POC) for the reference, Planned for the guide and sandbox; terminal link depends on client hardware."
+  },
+  {
+   "t": "h5",
+   "text": "9b Features"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "FR-031: endpoint list, one call for all live-person options, fixed codes, inline images and compression, versioning.",
+    "FR-032: OpenAPI 3 description, `/docs` page, written integration guide.",
+    "FR-033: test keys, separate sample data, not counted, marked as test.",
+    "FR-034: recognition result only, real time, burst of 3 (assumed), terminal details to confirm."
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9c Class and component inventory"
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the LLD fixes them. `[security]` marks a class that carries a security control and reuses the shared platform class named."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class / component",
+    "Purpose in plain words",
+    "Location (Project Structure)",
+    "State"
+   ],
+   "rows": [
+    [
+     "`main.py` (`create_app`)",
+     "builds the app, registers routers, middleware and the exception handler",
+     "`backend/apps/recognition_api/`",
+     "new (POC code to be hardened)"
+    ],
+    [
+     "`api_key_dependency.py`",
+     "reads `X-API-Key`, finds the key, gives tenant and scope",
+     "`backend/apps/recognition_api/dependencies/`",
+     "existing platform [security] (EPIC-SEC-01)"
+    ],
+    [
+     "`tenant_dependency.py`, `rate_limit_dependency.py`",
+     "tenant from the key only; per-key requests per minute with 429 and headers",
+     "`backend/apps/recognition_api/dependencies/`",
+     "existing platform [security]"
+    ],
+    [
+     "`request_id_middleware.py`, `body_size_middleware.py`",
+     "request id on every reply; 413 on an oversize body; gzip request body with a size cap",
+     "`backend/apps/recognition_api/middleware/`",
+     "existing platform [security]"
+    ],
+    [
+     "Reply envelope and error handler",
+     "one reply shape and one failure body for every call; maps codes to HTTP status",
+     "`backend/apps/recognition_api/presenters/`, `backend/libs/common/errors/`",
+     "new [security] reuses the shared exception handler"
+    ],
+    [
+     "Reason-code enum",
+     "the fixed codes of Annex D.5, never renamed",
+     "`backend/libs/common/enums/` (or `apps/recognition_api/enums/`)",
+     "new"
+    ],
+    [
+     "Request schemas (`frames`, `image`, `ir_image`, `challenge_id`, ...)",
+     "one file per request and reply shape; image type, count and size rules",
+     "`backend/apps/recognition_api/schemas/`",
+     "new [security] reuses the shared request validator"
+    ],
+    [
+     "`keys_router.py`",
+     "list, create, revoke keys; test-key flag if confirmed (Appendix B 7)",
+     "`backend/apps/recognition_api/routers/keys/`",
+     "new (owned with EPIC-TEN-05) [security]"
+    ],
+    [
+     "`libs/api_keys` key services",
+     "key creation, hash, verification, revoke",
+     "`backend/libs/api_keys/services/`",
+     "existing / EPIC-TEN-05"
+    ],
+    [
+     "OpenAPI export and check",
+     "generate and compare `docs/openapi/openapi.json` in `make check`",
+     "`docs/openapi/`, `scripts/check.sh`",
+     "new"
+    ],
+    [
+     "Integration guide",
+     "the written guide (examples, code list, capture guidelines)",
+     "`docs/` (location to be fixed)",
+     "new (blue, FR-032.2)"
+    ],
+    [
+     "Webhook sender (if chosen)",
+     "queue job that posts the signed result with retries and a delivery log",
+     "`backend/apps/worker/tasks/` (new task), `backend/libs/common` outside-call client",
+     "new [security] reuses the outside-call client (timeout, retry, breaker)"
+    ],
+    [
+     "Sandbox tenant seed",
+     "creates the sandbox tenant, synthetic employees, test keys",
+     "`backend/apps/control_panel/commands/seed_demo_command.py`",
+     "existing / to extend"
+    ],
+    [
+     "`test_contract_*.py`",
+     "API tests: envelope, codes, statuses, headers, versions, gzip, tenant isolation",
+     "`backend/tests/api/`",
+     "new"
+    ]
+   ],
+   "widths": [
+    24,
+    38,
+    26,
+    12
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9d Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A request with `frames`, `image` and `ir_image` all present: the strongest tier that the input allows runs and the reply says which.",
+    "A `frames` list of 1 or 6 images: refused (the allowed count is 2 to 5, Annex D.3).",
+    "A terminal that sends only one photo (Q-008): Tier 1 runs and the result is marked weaker.",
+    "A retry of a check after a network failure: checks are not covered by the idempotency header in Annex D.1 (Appendix B 11).",
+    "A key used on `/admin/v1` routes: refused; console routes need a session (Annex D.1).",
+    "A code that was refused in one release must not change its text in the next (stable codes).",
+    "A webhook address that is down for more than 24 hours: delivery is marked failed in the log and the operator replays it (HLD 13.4)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "M009 Integration (REST API); `apps/recognition_api` (routers, schemas, dependencies, presenters, middleware), `libs/api_keys`, `libs/common`, `docs/openapi/`; Python 3.12, FastAPI, Pydantic (HLD section 9)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Detail"
+   ],
+   "rows": [
+    [
+     "ABC's biometric terminal (INT-01): device API calls",
+     "EXTERNAL-CONFIRMED (contract); terminal make, model and photos per check open (OI-002, Q-002, Q-008)",
+     "HTTPS REST, JSON, device key; real time; burst of 3 assumed."
+    ],
+    [
+     "ABC's attendance system (INT-02): result passed by the terminal, or by webhook",
+     "EXTERNAL-CONFIRMED for the terminal-passes-it-on way (W12); webhook way open (Q-009)",
+     "Attendance stays in ABC's system. The webhook is optional and not part of the baseline's current facts (Appendix B 6)."
+    ],
+    [
+     "Key management and sandbox tenant (EPIC-TEN-05)",
+     "INTERNAL-TBD-Future",
+     "Other epic: EPIC-TEN-05. Assumed interface: `POST /v1/api-keys` with a way to mark a key as test (or a sandbox tenant created by Platform Super Admin). Resolution trigger: Appendix B 7 decided and EPIC-TEN-05 delivered. Does not block this epic."
+    ],
+    [
+     "Call behaviour behind the contract (EPIC-API-01, -02, -03, -04)",
+     "INTERNAL-TBD-Future",
+     "Other epics. Assumed interface: each router returns the common envelope and codes through the shared presenter. Resolution trigger: each epic's routers exist. Does not block this epic."
+    ],
+    [
+     "E-mail service (INT-04)",
+     "EXTERNAL-CONFIRMED (provider by host)",
+     "Not used by this epic except possible webhook-failure alerts."
+    ],
+    [
+     "Shared platform controls (EPIC-SEC-01)",
+     "INTERNAL-CONFIRMED",
+     "Guards, tenant filter, rate limit, validator, error body, audit, outside-call client."
+    ]
+   ],
+   "widths": [
+    30,
+    28,
+    42
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "There are no screens. Criteria are grouped by behaviour. Functional criteria are `AC-API-05-nn`; security criteria are `AC-SEC-API-05-nn`. Blue rows are suggestions for ABC to confirm."
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group A: the contract (endpoints, replies, codes, images, versions)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-05-01",
+     "FR-031.1",
+     "the endpoint list of FR-031.1",
+     "the OpenAPI description is read",
+     "each listed method and path is present under `/v1` and answers with the standard reply shape"
+    ],
+    [
+     "AC-API-05-02",
+     "FR-031.1",
+     "a valid `X-API-Key: <key_id>.<secret>`",
+     "a listed call is made",
+     "the tenant and the scope (`device` or `admin`) come from the key and the call is processed for that tenant only"
+    ],
+    [
+     "AC-API-05-03",
+     "FR-031.2",
+     "a request with `frames` (2 to 5 images)",
+     "it is sent to verify, identify, liveness or enrol",
+     "the burst check runs and the reply states the tier that ran (Tier 2)"
+    ],
+    [
+     "AC-API-05-04",
+     "FR-031.2",
+     "a request with `image` only",
+     "it is sent",
+     "the single-photo check runs and the reply states Tier 1 (weaker)"
+    ],
+    [
+     "AC-API-05-05",
+     "FR-031.2",
+     "a request with `ir_image` as well",
+     "it is sent",
+     "the infrared check is added and the reply states Tier 3; the same call and the same reply shape serve all three"
+    ],
+    [
+     "AC-API-05-06",
+     "FR-031.3",
+     "a refused check",
+     "the reply is read",
+     "`error.code` is one of the fixed codes of Annex D.5 (the FR-031.3 list plus the spoof codes of FR-017 to FR-019), with `message` and `hint`, and the code text is the same in every release"
+    ],
+    [
+     "AC-API-05-07",
+     "FR-031.3",
+     "a completed check that does not match",
+     "the reply is read",
+     "it is HTTP 200 with `matched` false: a non-match is a normal result, not an error"
+    ],
+    [
+     "AC-API-05-08",
+     "FR-031.3",
+     "a key that is wrong, a body over the size cap, or a key over its limit",
+     "the call is made",
+     "the reply is 401, 413 or 429 (with `Retry-After`) and a fixed code from the list"
+    ],
+    [
+     "AC-API-05-09",
+     "FR-031.4",
+     "a request that holds an image inline (base64 in JSON; binary if the OpenAPI file allows it)",
+     "it is sent",
+     "it is accepted; a request that holds a link instead of an image is refused with `INVALID_IMAGE` and nothing is fetched"
+    ],
+    [
+     "AC-API-05-10",
+     "FR-031.4",
+     "a request body compressed with gzip (`Content-Encoding: gzip`, up to 50 MB)",
+     "it is sent",
+     "it is accepted; a reply is compressed when the caller asks for it (Appendix B 8)"
+    ],
+    [
+     "{blue}AC-API-05-11",
+     "{blue}FR-031.5",
+     "{blue}the interface",
+     "{blue}a breaking change is released",
+     "{blue}it is published under a new version path, and `/v1` keeps working for a notice period (the length is open, Appendix B 9)"
+    ],
+    [
+     "AC-API-05-12",
+     "FR-031.1",
+     "the same `Idempotency-Key` on an enrolment or bulk call",
+     "it is sent twice",
+     "the second call returns the first result and creates nothing new (HLD 5.5)"
+    ],
+    [
+     "AC-API-05-13",
+     "FR-031.1",
+     "a list call (`GET /v1/faces`, logs)",
+     "`limit` and `cursor` are used",
+     "default 50 and maximum 200 per page; a `limit` above 200 is refused or cut to 200; the cursor is opaque (Annex D.1)"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group B: reference page and integration guide"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-05-14",
+     "FR-032.1",
+     "a non-production environment",
+     "`/docs` is opened",
+     "an interactive reference lists every call, request, reply and code and can send a sample call with a test key"
+    ],
+    [
+     "AC-API-05-15",
+     "FR-032.1",
+     "a release build",
+     "the pipeline runs",
+     "the OpenAPI 3 file is generated from the code, committed in `docs/openapi/` and equals the live description; a difference fails the build"
+    ],
+    [
+     "{blue}AC-API-05-16",
+     "{blue}FR-032.2",
+     "{blue}the integration guide",
+     "{blue}it is read by ABC's developer",
+     "{blue}it holds request and reply examples, the code list and capture guidelines (distance, lighting, number of photos), and walks through get a key, enrol one employee, run a check"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group C: sandbox and test keys"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "{blue}AC-API-05-17",
+     "{blue}FR-033.1",
+     "{blue}a Tenant Admin (20001)",
+     "{blue}it creates a test key (`sk_test_...`)",
+     "{blue}the key works on separate sample data only; it is shown once, like a live key"
+    ],
+    [
+     "{blue}AC-API-05-18",
+     "{blue}FR-033.2",
+     "{blue}a call made with a test key",
+     "{blue}usage and logs are read",
+     "{blue}the call is not counted in usage (FR-004) and its log row is marked as test"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group D: terminal and attendance link"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-05-19",
+     "FR-034.1",
+     "a matched check",
+     "the reply is read",
+     "it carries the recognition result (outcome, employee id, similarity, tier, timings) and no attendance, shift or late-mark field; FDAPI stores no attendance"
+    ],
+    [
+     "AC-API-05-20",
+     "FR-034.2",
+     "a burst of 3 photos sent in one request",
+     "the check completes",
+     "the result is in the same reply, while the person is at the terminal; no polling is needed"
+    ],
+    [
+     "AC-API-05-21",
+     "FR-034.2",
+     "a terminal that sends 2 to 5 frames",
+     "the check runs",
+     "all counts in that range are accepted; 3 is recommended; another count is refused with the standard error"
+    ],
+    [
+     "{blue}AC-API-05-22",
+     "{blue}FR-034.3",
+     "{blue}ABC has not yet confirmed the terminal, the way it calls FDAPI or the photos per check",
+     "{blue}the contract is used",
+     "{blue}it works for a terminal that sends a burst and for one that sends a single photo, and the result is returned in the reply for the terminal to pass on (W12 steps 2 and 3)"
+    ],
+    [
+     "{blue}AC-API-05-23",
+     "{blue}FR-034.1, FR-034.3",
+     "{blue}ABC chooses the webhook way (Q-009)",
+     "{blue}a check ends matched",
+     "{blue}a signed `check.completed` message is posted to ABC's HTTPS address with no photo or template, retried with back-off for 24 hours and recorded in a delivery log the tenant can read (Annex D.6)"
+    ],
+    [
+     "AC-API-05-24",
+     "FR-034.1",
+     "a check with no match",
+     "the reply is read (W12 alternative path)",
+     "it carries the reason so the terminal can show it, and no employee is recorded by FDAPI"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Security acceptance criteria (all behaviour groups)"
+  },
+  {
+   "t": "p",
+   "text": "Prompts used: role-restricted data (A01), sign-in and keys (A07), input (A03), upload (image rules, A03, A04), status or repeat (idempotency, A04), personal data (A02), outside call (A10, webhook), audit (A09), libraries and configuration (A06, A05)."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then",
+    "OWASP / baseline"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-05-01",
+     "FR-031.1",
+     "any listed route called with no key, a wrong key or a revoked key",
+     "the call is made",
+     "401 with the standard error, no work done, a security-log entry written; only the written public routes (health) need no key",
+     "OWASP: A01, A07; baseline AC-SEC-PLT-01, 36..42"
+    ],
+    [
+     "AC-SEC-API-05-02",
+     "FR-031.1",
+     "a body, path or query that names another tenant, or an employee id or key id of another tenant",
+     "the call is made",
+     "the tenant comes from the key only; the record is not found (`NOT_FOUND`) and nothing of the other tenant is shown or changed",
+     "OWASP: A01; baseline AC-SEC-PLT-02"
+    ],
+    [
+     "AC-SEC-API-05-03",
+     "FR-031.1",
+     "a device-scope key",
+     "it calls the key-management routes (`/v1/api-keys`)",
+     "403 `FORBIDDEN` and a log entry; only an admin-scope key may call them (Annex D.3)",
+     "OWASP: A01; baseline AC-SEC-PLT-03"
+    ],
+    [
+     "AC-SEC-API-05-04",
+     "FR-031.1",
+     "a key just revoked",
+     "it is used within 60 seconds and after",
+     "it is refused at once on revoke (cache cleared) and in any case within 60 seconds; the stored value is a hash and the secret was shown once",
+     "OWASP: A07, A02; baseline AC-SEC-PLT-07"
+    ],
+    [
+     "AC-SEC-API-05-05",
+     "FR-031.3",
+     "a key above its per-minute limit (default 600)",
+     "a call is made",
+     "429 `RATE_LIMITED` with `Retry-After`; every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`",
+     "OWASP: A04; baseline AC-SEC-PLT-21"
+    ],
+    [
+     "AC-SEC-API-05-06",
+     "FR-031.3, FR-031.4",
+     "a body over 50 MB after decompression or an image over the longest-side cap",
+     "it is sent",
+     "413 or `INVALID_IMAGE`; the service does not read the whole body into work memory first",
+     "OWASP: A04, A03; baseline AC-SEC-PLT-21, 15"
+    ],
+    [
+     "AC-SEC-API-05-07",
+     "FR-031.3",
+     "a wrong type, length, format or range in any field, an image of the wrong type by content, or an unknown field value",
+     "the call is made",
+     "400 with the standard error naming the field; nothing is saved",
+     "OWASP: A03; baseline AC-SEC-PLT-12, 13, 15"
+    ],
+    [
+     "AC-SEC-API-05-08",
+     "FR-031.4",
+     "an image given as a link, including an internal address",
+     "the call is made",
+     "it is refused and the server opens no connection to the address",
+     "OWASP: A10, A03; baseline AC-SEC-PLT-12"
+    ],
+    [
+     "AC-SEC-API-05-09",
+     "FR-031.1",
+     "a failure of any kind, including an unknown route",
+     "the reply is read",
+     "the body is the standard failure body without stack, query, path or library names",
+     "OWASP: A05; baseline AC-SEC-PLT-28"
+    ],
+    [
+     "AC-SEC-API-05-10",
+     "FR-031.1",
+     "a request over plain HTTP",
+     "it reaches the entry point",
+     "it is refused or redirected; responses that carry a key secret are marked not to be stored",
+     "OWASP: A02; baseline AC-SEC-PLT-05, 10"
+    ],
+    [
+     "AC-SEC-API-05-11",
+     "FR-028, FR-031.1",
+     "any reply or log line of any call",
+     "it is scanned",
+     "no image, face template, key secret, password or token appears",
+     "OWASP: A02, A09; baseline AC-SEC-PLT-09, 48"
+    ],
+    [
+     "AC-SEC-API-05-12",
+     "FR-031.1",
+     "any call (accepted or refused)",
+     "the logs are read",
+     "an entry exists with request id, tenant, key id (not the secret), route, outcome and time; failed key checks are logged",
+     "OWASP: A09; baseline AC-SEC-PLT-47"
+    ],
+    [
+     "AC-SEC-API-05-13",
+     "FR-031.1",
+     "the key cache or database check fails",
+     "a call is made",
+     "the call is refused (never allowed by default); limits and challenge values fail closed for the burst tier",
+     "OWASP: A04; baseline AC-SEC-PLT-23"
+    ],
+    [
+     "{blue}AC-SEC-API-05-14",
+     "{blue}FR-033.1",
+     "{blue}a test key",
+     "{blue}it names a live employee or group, and a live key names sample data",
+     "{blue}each is refused as not found; test and live data never mix",
+     "{blue}OWASP: A01; baseline AC-SEC-PLT-02"
+    ],
+    [
+     "{blue}AC-SEC-API-05-15",
+     "{blue}FR-034.1, FR-034.3",
+     "{blue}a webhook address set by a tenant",
+     "{blue}a delivery is made",
+     "{blue}only an HTTPS address chosen by the Tenant Admin (never by a device call) and not an internal address is used; the message is signed (HMAC-SHA256 with timestamp) and holds no photo or template; the call times out and failures are retried with growing wait",
+     "{blue}OWASP: A10, A08, A02; baseline AC-SEC-PLT-52, 53"
+    ],
+    [
+     "{blue}AC-SEC-API-05-16",
+     "{blue}FR-032.1",
+     "{blue}the production configuration",
+     "{blue}`/docs` and the OpenAPI description are requested",
+     "{blue}they follow the decision on documentation in production (Appendix B 5); no debug endpoint is present",
+     "{blue}OWASP: A05; baseline AC-SEC-PLT-27"
+    ],
+    [
+     "AC-SEC-API-05-17",
+     "FR-032.1",
+     "the reference page libraries",
+     "the build runs",
+     "they come from the lock file and the dependency audit passes (critical and high findings with a fix stop the build)",
+     "OWASP: A06; baseline AC-SEC-PLT-31, 32, 34"
+    ],
+    [
+     "AC-SEC-API-05-18",
+     "FR-031.3",
+     "a caller-supplied `X-Request-Id` or `Idempotency-Key` that has line breaks, is too long or has unsafe characters",
+     "the call is made",
+     "it is refused or replaced; no extra header or log line appears",
+     "OWASP: A03; baseline AC-SEC-PLT-17"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32,
+    10
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR",
+    "Source",
+    "Status"
+   ],
+   "rows": [
+    [
+     "HTTPS only, TLS 1.2 or higher; gzip request body up to 50 MB",
+     "Annex D.1; HLD 5.5",
+     "Stated"
+    ],
+    [
+     "Default rate limit 600 per key per minute",
+     "Annex D.1; HLD 12.3",
+     "Stated in the HLD, not in the FRD; ABC to confirm"
+    ],
+    [
+     "Revoked key refused within 60 s",
+     "HLD 11",
+     "Stated"
+    ],
+    [
+     "Real-time result in the same reply; p95 under 250 ms",
+     "FR-034.2; FR-043; HLD 15",
+     "Stated target, validated on ABC's pictures (OI-005)"
+    ],
+    [
+     "Availability 99.5% a month for the device API (cloud option)",
+     "HLD 15 [S]; Q-017",
+     "Suggested in the HLD, ABC's figure open (Q-017)"
+    ],
+    [
+     "Notice period for an old version after a breaking change",
+     "Annex D.1 (no value)",
+     "Requires Customer Input"
+    ],
+    [
+     "Documentation language and format of the guide",
+     "FR-032.2 (no detail)",
+     "Requires Customer Input"
+    ],
+    [
+     "Retention of the webhook delivery log",
+     "Annex D.6 (no value)",
+     "Requires Customer Input"
+    ]
+   ],
+   "widths": [
+    50,
+    28,
+    22
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Security rows (source: secure coding baseline):"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Security NFR",
+    "Source",
+    "Controls reused / criteria",
+    "Scope"
+   ],
+   "rows": [
+    [
+     "Access control, server-enforced and role-based (key scope, tenant from the credential)",
+     "Secure coding baseline; HLD section 11; Annex G T3, T8",
+     "AC-SEC-PLT-01..03; AC-SEC-API-05-01..18",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Authentication and key rules (hashed keys, revoke within 60 s, lock-out where a console is involved)",
+     "Secure coding baseline; HLD section 11",
+     "AC-SEC-PLT-07, 36..42",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Input validation (type, length, format, image content, size)",
+     "Secure coding baseline; Annex D.1",
+     "AC-SEC-PLT-12, 15, 21",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Protection of sensitive data (no image, template, key or secret in replies or logs; TLS)",
+     "Secure coding baseline; Annex G G.2, G.8; FR-028",
+     "AC-SEC-PLT-05, 09, 10, 48",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Audit logging (who, what, when, result; no biometric or secret data)",
+     "Secure coding baseline; Annex G G.8",
+     "AC-SEC-PLT-47, 50",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Secure configuration and dependency checks (headers, no default keys, locked versions, scans)",
+     "Secure coding baseline; HLD section 11",
+     "AC-SEC-PLT-25..35",
+     "{blue}CR-baseline"
+    ]
+   ]
+  },
+  {
+   "t": "note",
+   "text": "Where the contract treats formal security testing as a change request, the criteria marked CR-baseline are built ahead of that decision (baseline gaps G-1 and G-2; query Q-018). Independent testing is not part of this epic."
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "One contract for every terminal: a one-photo gate and a three-photo gate use the same request and reply (FR-031 layman text).",
+    "Short fixed codes let the terminal show the right message to the person without guessing.",
+    "The reference and the practice keys cut integration time and support calls (FR-032, FR-033).",
+    "Attendance stays with ABC; they can change attendance software without touching recognition (FR-034)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Epic",
+    "Name",
+    "Dependency",
+    "Note"
+   ],
+   "rows": [
+    [
+     "EPIC-LGN-01",
+     "Administrator sign-in and recovery",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-01",
+     "Tenant onboarding and lifecycle",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-02",
+     "Tenant limits and features",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-03",
+     "Platform overview and usage",
+     "Dependency: test-key calls are not counted in usage (FR-004).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-PLT-04",
+     "Platform administrators",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-01",
+     "Tenant dashboard",
+     "Dependency: telemetry calls feed the dashboard.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-02",
+     "Employee list",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-03",
+     "Employee photo upload",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-04",
+     "Sites and groups",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-05",
+     "API keys",
+     "Dependency: key creation, test keys, scope (INTERNAL-TBD-Future, see section 11).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-06",
+     "Match strictness and policy",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-07",
+     "Audit log",
+     "Dependency: logs call.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-08",
+     "Tenant usage",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-09",
+     "Tenant users and roles",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-10",
+     "Accuracy and speed dashboard",
+     "Dependency: telemetry series and parameters calls.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-01",
+     "Enrolment API",
+     "Dependency: enrol and list calls follow this contract.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-02",
+     "Recognition API (verify, identify, decision)",
+     "Dependency: verify and identify follow this contract; result returned for the terminal.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-03",
+     "Live-person check",
+     "Dependency: liveness and challenge calls and the spoof codes.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-04",
+     "Presence gate",
+     "Dependency: inspect-frame call and the gate codes.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-06",
+     "Operations and reports",
+     "Dependency: request id, timing headers and health routes appear in every reply and in the contract.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-07",
+     "Privacy and data protection",
+     "Dependency: delete call and no stored image.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-08",
+     "Deployment and tenancy",
+     "Dependency: terminal link differs by hosting option.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-09",
+     "Non-functional requirements and acceptance",
+     "Dependency: acceptance of the contract (FR-045).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-SEC-01",
+     "Security baseline (platform epic)",
+     "INTERNAL-CONFIRMED (the epic exists in this set)",
+     "Shared controls (AC-SEC-PLT-01..53) reused by this epic: key guard, tenant filter, rate limit, request validation, standard error body, audit, outside-call client."
+    ]
+   ],
+   "widths": [
+    14,
+    30,
+    42,
+    14
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The business behaviour of each call (enrol, verify, identify, liveness, inspect-frame, delete): the epics named in the table of section 3 of the contract pages.",
+    "Key creation screens and rules: EPIC-TEN-05.",
+    "Attendance, shifts and late marks: ABC's system (FR-034.1).",
+    "The terminal's own software and the guide on its screen: ABC.",
+    "Health and metrics routes in detail: EPIC-API-06.",
+    "Phase 2 requirements FR-035 to FR-038 and the Phase 2 web applications."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Risk",
+    "Exposure",
+    "Mitigation"
+   ],
+   "rows": [
+    [
+     "1",
+     "ABC's terminal cannot send 3 photos or run the waiting rule (OI-002)",
+     "High (HLD 15.2 risk 3)",
+     "single-photo tier; adapter; early device test"
+    ],
+    [
+     "2",
+     "The contract and the OpenAPI file drift apart",
+     "Medium",
+     "file generated from code and compared in the build (AC-API-05-15)"
+    ],
+    [
+     "3",
+     "Test keys and live keys mix (sandbox as a flag or a tenant is undecided)",
+     "Medium",
+     "decide Appendix B 7; AC-SEC-API-05-14"
+    ],
+    [
+     "4",
+     "A webhook is chosen late and the baseline treats webhooks as not present",
+     "Medium",
+     "decide Q-009 early; Appendix B 6"
+    ],
+    [
+     "5",
+     "Documentation page exposed in production",
+     "Low",
+     "follow the decision in Appendix B 5"
+    ]
+   ],
+   "widths": [
+    5,
+    45,
+    18,
+    32
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix A - Traceability (RTM rows)"
+  },
+  {
+   "t": "p",
+   "text": "One row per requirement. The last five columns stay empty until their step."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Source",
+    "IA workflow",
+    "Screen",
+    "EPIC",
+    "HLD ref",
+    "Acceptance criteria",
+    "OWASP",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "FR-031.1",
+     "S01 Proposal §4.1",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "5.5, 11, Annex D.1, D.3",
+     "AC-API-05-01, AC-API-05-02, AC-API-05-12, AC-API-05-13, AC-SEC-API-05-01, AC-SEC-API-05-02, AC-SEC-API-05-03, AC-SEC-API-05-04, AC-SEC-API-05-09, AC-SEC-API-05-10, AC-SEC-API-05-11, AC-SEC-API-05-12, AC-SEC-API-05-13",
+     "A01, A02, A04, A05, A07, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-031.2",
+     "S01 Proposal §3.3",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "12.2, Annex D.3",
+     "AC-API-05-03, AC-API-05-04, AC-API-05-05",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-031.3",
+     "S01 Proposal §4.3",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "5.5, Annex D.2, D.5",
+     "AC-API-05-06, AC-API-05-07, AC-API-05-08, AC-SEC-API-05-05, AC-SEC-API-05-06, AC-SEC-API-05-07, AC-SEC-API-05-18",
+     "A03, A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-031.4",
+     "S01 Proposal §2.2 C (API7), §3.3",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "5.5, Annex D.1",
+     "AC-API-05-09, AC-API-05-10, AC-SEC-API-05-06, AC-SEC-API-05-08",
+     "A03, A04, A10",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-031.5",
+     "S02 Analyst",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "5.5, Annex D.1",
+     "AC-API-05-11",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-032.1",
+     "S01 Proposal §3.3",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "5.5, Annex D intro",
+     "AC-API-05-14, AC-API-05-15, AC-SEC-API-05-16, AC-SEC-API-05-17",
+     "A05, A06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-032.2",
+     "S02 Analyst",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "13.6",
+     "AC-API-05-16",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-033.1",
+     "S02 Analyst",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "11, Annex D.7",
+     "AC-API-05-17, AC-SEC-API-05-14",
+     "A01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-033.2",
+     "S02 Analyst",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "Annex D.7",
+     "AC-API-05-18",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-034.1",
+     "S02 Chat 4 Dec: attendance stays in the customer system",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "13.3 INT-01, INT-02",
+     "AC-API-05-19, AC-API-05-23, AC-API-05-24, AC-SEC-API-05-15",
+     "A02, A08, A10",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-034.2",
+     "S02 Chat 4 Dec: real time; assume 3 photos",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "13.3 INT-01",
+     "AC-API-05-20, AC-API-05-21",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-034.3",
+     "S02 Analyst",
+     "W12",
+     "None (API)",
+     "EPIC-API-05",
+     "13.2, 13.3, Annex D.8",
+     "AC-API-05-22, AC-API-05-23, AC-SEC-API-05-15",
+     "A02, A08, A10",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "widths": [
+    7,
+    9,
+    6,
+    6,
+    7,
+    9,
+    18,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix B - Open points"
+  },
+  {
+   "t": "p",
+   "text": "Every gap or conflict found between the FRD, workflows, HLD, Annex D and the secure coding baseline. Phase 2 (FR-035 to FR-038) is out of scope. The owner decides; nothing here is decided."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Gap or conflict (where found)",
+    "Suggested decision",
+    "Blocks"
+   ],
+   "rows": [
+    [
+     "1",
+     "Endpoint list: FR-031.1 lists 11 groups; Annex D.3 adds `POST /v1/sessions/challenge` and `GET /v1/telemetry/series`, `/parameters`, `/evaluations`; FR-031.1 writes `DELETE /v1/faces/{id}` where Annex D has `{external_user_id}`.",
+     "Update FR-031.1 to match Annex D (next FRD version).",
+     "FR-031.1"
+    ],
+    [
+     "2",
+     "Reason codes: FR-031.3 lists 9 quality codes plus spoof codes plus 401, 413, 429; Annex D.5 has more (`INVALID_IMAGE`, `MULTIPLE_FACES`, `HEAD_TILTED_ROLL`, `USER_NOT_ENROLLED`, `RATE_LIMITED`, `TENANT_SUSPENDED` ...); HLD 13.4 uses `LIVENESS_FAILED`, which is not in Annex D.5.",
+     "Make Annex D.5 the master list; replace `LIVENESS_FAILED` in the HLD by the spoof codes.",
+     "FR-031.3"
+    ],
+    [
+     "3",
+     "HTTP status: FR-031.3 names 401, 413, 429; Annex D.2 lists 400, 401 or 403, 404, 422, 429, 503 and no 413.",
+     "Add 413 to Annex D.2.",
+     "FR-031.3"
+    ],
+    [
+     "4",
+     "FR-031.1 says every endpoint is secured with `X-API-Key`; the health and metrics routes are public (baseline section 7), key routes need an admin-scope key (Annex D.3), `/docs` is not covered.",
+     "Reword FR-031.1: every call except the written public routes.",
+     "FR-031.1"
+    ],
+    [
+     "5",
+     "`/docs` in production: FR-032.1 requires an interactive page; baseline control SC-A05-03 says documentation endpoints are off in production.",
+     "Page on in sandbox and staging; in production behind a key or off, with the OpenAPI file and guide handed over instead. Owner decides.",
+     "FR-032.1"
+    ],
+    [
+     "6",
+     "Webhook: Annex D.6 and HLD INT-02 describe an optional signed webhook; the secure coding baseline facts say 'no callbacks and no webhooks' and mark SC-A08-07 and SC-A10-01 (fixed addresses only) as N/A.",
+     "If Q-009 chooses the webhook, switch those controls to Yes and add criteria (AC-SEC-API-05-15 is written as a blue suggestion).",
+     "FR-034"
+    ],
+    [
+     "7",
+     "Test keys: FR-033.1 says the Tenant Admin creates test keys working on separate sample data; Annex D.7 describes a separate sandbox tenant with its own keys; Annex D.3 key creation has only `name` and `rate_limit_rpm`; the baseline says sandbox keys are ordinary keys of the sandbox tenant. FR-033 status is Planned.",
+     "Decide: a test flag on a key in the tenant, or a separate sandbox tenant created by Platform Super Admin. Then fix D.3.",
+     "FR-033.1"
+    ],
+    [
+     "8",
+     "Compression and binary images: FR-031.4 says base64 or binary and reply compression; Annex D.1 gives base64 in JSON and gzip on request bodies only.",
+     "Keep base64 JSON; add gzip reply when the caller sends `Accept-Encoding`.",
+     "FR-031.4"
+    ],
+    [
+     "9",
+     "Versioning: FR-031.5 (blue) and Annex D.1 say the old version runs for a notice period; no length is given.",
+     "State a period in the guide (for example 6 months). ABC to confirm.",
+     "FR-031.5"
+    ],
+    [
+     "10",
+     "Terminal unknowns: make and model, photos per check (FR-034.2 assumes 3; Annex D.3 allows 2 to 5), how it calls FDAPI, which result fields it needs, message wording in ABC's language (Q-002, Q-008, Q-009; Annex D.8). Blue criteria AC-API-05-22 and -23 depend on the answers.",
+     "Ask ABC; keep Tier 1 and Tier 2 both supported.",
+     "FR-034.3"
+    ],
+    [
+     "11",
+     "Idempotency: Annex D.1 limits `Idempotency-Key` to enrolment and bulk calls; a terminal retry of verify or identify after a network failure could be counted twice in usage.",
+     "Accept the header on checks too, or state the counting rule (Q-014).",
+     "FR-031.1"
+    ],
+    [
+     "12",
+     "Rate limit of 600 per key per minute comes from the HLD, not the FRD; terminal count and busiest minutes are open (query on peak load).",
+     "ABC to confirm per-key limit; see EPIC-API-04 Appendix B 6.",
+     "FR-031.3"
+    ],
+    [
+     "13",
+     "Integration guide (FR-032.2, blue): author, language (the FRD example mentions English and Hindi messages), format and place are not stated; capture guideline values are in HLD 12.3 only.",
+     "Deepmindz writes it in English; ABC supplies message wording.",
+     "FR-032.2"
+    ],
+    [
+     "14",
+     "Request examples: Annex D gives the reply shape but no sample requests; the OpenAPI file will hold them.",
+     "Add samples to the guide and the OpenAPI file; they were not invented here.",
+     "FR-032"
+    ],
+    [
+     "15",
+     "Role rules: key scopes are `device` and `admin` only; Viewer (20002) and Platform Support (10002) have no API-key rights. Who may create test keys beyond the Tenant Admin is not stated.",
+     "Tenant Admin only, as FR-033.1; confirm with EPIC-TEN-05.",
+     "FR-033.1"
+    ],
+    [
+     "16",
+     "Cross-document conflict noticed: the FRD glossary on the workflow pages says a face template is 128 numbers; HLD 12.3 and Annex C say 512 (`vector(512)`).",
+     "Correct the glossary.",
+     "-"
+    ],
+    [
+     "17",
+     "Baseline: independent security testing of the contract is not included (Q-018, baseline G-2); criteria are marked CR-baseline in section 13. HLD cites Q-SEC-01 where the baseline says Q-018 (baseline G-4).",
+     "Keep as written; fix the HLD pointer.",
+     "-"
+    ]
+   ],
+   "widths": [
+    4,
+    50,
+    36,
+    10
+   ]
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+"""
+@file     libs/tenants/repositories/tenant/database.py
+@module   Tenant administration
+@description
+  TenantRepository (PostgreSQL).
+  In plain words: the PostgreSQL version of the tenant store.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@lld-file docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-tenant-onboarding-and-lifecycle-v0.1.md
+@pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/libs/tenants/repositories/tenant/database.py
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-001
+@subtask  ST-PLT01-001-BE-07
+@contract C-PLT01-01
+"""
+import uuid
+
+from sqlalchemy import func, or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from libs.common import ConflictException
+from libs.tenants.models.tenant_model import TenantModel
+from libs.tenants.repositories.tenant.contract import TenantRepository
+
+M = TenantModel
+ESCAPE = "\\"
+
+
+def _like(text: str) -> str:
+    """The text as a contains-pattern with its own wildcards made plain."""
+    plain = text.replace(ESCAPE, ESCAPE * 2).replace("%", ESCAPE + "%").replace("_", ESCAPE + "_")
+    return f"%{plain.lower()}%"
+
+
+class TenantDatabaseRepository(TenantRepository):
+    """
+    @class TenantDatabaseRepository
+    @story US-PLT01-001
+    @subtask ST-PLT01-001-BE-07
+    @contract C-PLT01-01
+    @owasp A03 AC-SEC-PLT-05-03
+    @owasp A04 AC-SEC-PLT-05-04
+    In plain words: every value is a bound parameter; the search text has its wildcards made plain; the status change is one conditional write.
+    @dependencies TenantModel, TenantRepository
+    Class RTM: US-PLT01-001 | ST-PLT01-001-BE-07 | C-PLT01-01 | A03 AC-SEC-PLT-05-03; A04 AC-SEC-PLT-05-04
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_page(self, search: str | None, status: str | None, offset: int, limit: int) -> tuple[list[TenantModel], int]:
+        where = []
+        if search:
+            pattern = _like(search)
+            where.append(or_(func.lower(M.name).like(pattern, escape=ESCAPE), func.lower(M.short_code).like(pattern, escape=ESCAPE)))
+        if status:
+            where.append(M.status == status)
+        total = int((await self._session.execute(select(func.count()).select_from(M).where(*where))).scalar_one_or_none() or 0)
+        page = select(M).where(*where).order_by(M.created_at.desc(), M.id).offset(offset).limit(limit)
+        return list((await self._session.execute(page)).scalars().all()), total
+
+    async def get_by_id(self, tenant_id: uuid.UUID) -> TenantModel | None:
+        return (await self._session.execute(select(M).where(M.id == tenant_id))).scalar_one_or_none()
+
+    async def get_by_short_code_ci(self, short_code: str) -> TenantModel | None:
+        stmt = select(M).where(func.lower(M.short_code) == short_code.strip().lower())
+        return (await self._session.execute(stmt)).scalar_one_or_none()
+
+    async def insert(self, tenant: TenantModel) -> TenantModel:
+        if tenant.short_code and await self.get_by_short_code_ci(tenant.short_code) is not None:
+            raise ConflictException("short code is taken")
+        tenant.id = tenant.id or uuid.uuid4()
+        self._session.add(tenant)
+        try:
+            await self._session.flush()
+        except IntegrityError as clash:  # the unique index closes the race of two calls at once
+            raise ConflictException("short code is taken") from clash
+        await self._session.refresh(tenant)  # loads the number the database gave, so the row can be read after the session closes
+        return tenant
+
+    async def update_status(self, tenant_id: uuid.UUID, current: str, target: str) -> bool:
+        stmt = update(M).where(M.id == tenant_id, M.status == current).values(status=target)
+        return bool((await self._session.execute(stmt)).rowcount)

@@ -1,0 +1,336 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex F — Capacity and sizing (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#f1-inputs">F.1 Inputs</a></li>
+<li><a href="#f2-what-the-volume-means">F.2 What the volume means</a></li>
+<li><a href="#f3-compute">F.3 Compute</a></li>
+<li><a href="#f4-database">F.4 Database</a></li>
+<li><a href="#f5-cache-and-queue">F.5 Cache and queue</a></li>
+<li><a href="#f6-network-and-storage">F.6 Network and storage</a></li>
+<li><a href="#f7-growth-steps">F.7 Growth steps</a></li>
+<li><a href="#f8-availability-sizing">F.8 Availability sizing</a></li>
+<li><a href="#f9-what-would-change-these-figures">F.9 What would change these figures</a></li>
+<li><a href="#f10-how-the-figures-will-be-checked">F.10 How the figures will be checked</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-f-capacity-and-sizing-fdapi">Annex F — Capacity and sizing (FDAPI)</h1>
+<p><strong>Version:</strong> v0.1 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft, belongs to HLD v0.2 (sections 7.11 and 15)</p>
+<p><strong>Purpose.</strong> HLD section 7.11 gives a starting size. This annex shows how it was reached, what happens as volume grows, and what the sizes are for the cloud option and the on-premise option. Every figure is <strong>indicative</strong>: speed figures come from the proof of concept, and final sizes come from the load test (section 15.3 of the HLD). No prices are given.</p>
+<h2 id="f1-inputs">F.1 Inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monthly volume</td>
+<td>300,000 images</td>
+<td>planning figure; unit open (Q-001)</td>
+</tr>
+<tr>
+<td>Photos per check</td>
+<td>3 (burst)</td>
+<td>FRD assumption</td>
+</tr>
+<tr>
+<td>Reading A (base)</td>
+<td>100,000 checks, 300,000 photos</td>
+<td></td>
+</tr>
+<tr>
+<td>Reading B (safe)</td>
+<td>300,000 checks, 900,000 photos</td>
+<td>FRD planning basis</td>
+</tr>
+<tr>
+<td>Day pattern</td>
+<td>30 days a month; most checks in short rushes at shift start and end</td>
+<td>FRD</td>
+</tr>
+<tr>
+<td>Peak</td>
+<td>10 to 15 checks a second</td>
+<td>FRD FR-042.1</td>
+</tr>
+<tr>
+<td>Enrolled employees</td>
+<td>10,000 to start (assumption)</td>
+<td>Q-005 open</td>
+</tr>
+<tr>
+<td>Speed on CPU (proof of concept)</td>
+<td>about 32 ms live check, 61 ms 1:1, 104 ms 1:N with 3 photos</td>
+<td>FRD FR-043.5</td>
+</tr>
+<tr>
+<td>Throughput target</td>
+<td>15 to 25 checks a second on one 8-core server; 40 to 60 on one T4 GPU server</td>
+<td>FRD FR-042.2</td>
+</tr>
+<tr>
+<td>Log retention</td>
+<td>3 months in the cloud option</td>
+<td>FRD FR-023</td>
+</tr>
+</tbody>
+</table>
+<h2 id="f2-what-the-volume-means">F.2 What the volume means</h2>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Reading A</th>
+<th>Reading B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checks a month</td>
+<td>100,000</td>
+<td>300,000</td>
+</tr>
+<tr>
+<td>Checks a day (average)</td>
+<td>about 3,300</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>Average rate</td>
+<td>0.04 a second</td>
+<td>0.12 a second</td>
+</tr>
+<tr>
+<td>Share of capacity used on average (one 8-core server at 20 a second)</td>
+<td>0.2%</td>
+<td>0.6%</td>
+</tr>
+<tr>
+<td>Peak rate</td>
+<td>10 to 15 a second</td>
+<td>10 to 15 a second</td>
+</tr>
+<tr>
+<td>Share of one server's capacity at peak</td>
+<td>50% to 75%</td>
+<td>50% to 75%</td>
+</tr>
+</tbody>
+</table>
+<p>The monthly total hardly matters; the <strong>peak</strong> decides. One 8-core server carries 10 to 15 checks a second with headroom, so the cloud option runs two instances for availability, not for load, and scales to 6 or 8 only if the load test or growth asks for it (FR-039.2).</p>
+<h2 id="f3-compute">F.3 Compute</h2>
+<p><strong>Cost of one check.</strong> A 1:N check with 3 photos takes about 104 ms of wall time on CPU. Work is spread over threads (4 for the embedder, 2 for live-person in the proof of concept), so, as a working estimate (to be measured), one check uses roughly 0.3 to 0.4 CPU-seconds. At 15 checks a second that is 4.5 to 6 CPUs busy, which matches one 4 to 8 vCPU instance at 60% to 75% load.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Cloud production</th>
+<th>Cloud test</th>
+<th>On-premise (one 8-core, 16 GB server)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>recognition_api</td>
+<td>2 tasks, 4 vCPU and 8 GB each; scale to 6</td>
+<td>1 task, 4 vCPU, 8 GB</td>
+<td>1 container, 4 cores, 6 GB</td>
+</tr>
+<tr>
+<td>admin_api</td>
+<td>2 tasks, 1 vCPU, 2 GB</td>
+<td>1 task</td>
+<td>1 container, 1 core, 1 GB</td>
+</tr>
+<tr>
+<td>console</td>
+<td>2 tasks, 0.5 vCPU, 1 GB</td>
+<td>1 task</td>
+<td>1 container, 0.5 core, 512 MB</td>
+</tr>
+<tr>
+<td>worker</td>
+<td>1 task, 2 vCPU, 4 GB; scale to 3 on queue length</td>
+<td>1 task</td>
+<td>1 container, 1 core, 2 GB</td>
+</tr>
+<tr>
+<td>scheduler</td>
+<td>1 short task on a schedule</td>
+<td>1</td>
+<td>in the worker container</td>
+</tr>
+</tbody>
+</table>
+<p>Memory per recognition instance: models about 0.3 GB plus the runtime sessions and working images; 8 GB leaves room for a 3-photo burst on several requests at once. A GPU (T4) is optional: it raises throughput to 40 to 60 checks a second and is needed only if ABC's volume grows far beyond the plan or a GPU claim is sold (HLD G.1-06).</p>
+<h2 id="f4-database">F.4 Database</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>10,000 employees</th>
+<th>100,000</th>
+<th>1,000,000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Templates (2 KB each)</td>
+<td>20 MB</td>
+<td>200 MB</td>
+<td>2 GB</td>
+</tr>
+<tr>
+<td>HNSW index (about 2 to 3 times the vectors)</td>
+<td>50 MB</td>
+<td>0.5 GB</td>
+<td>5 to 6 GB</td>
+</tr>
+<tr>
+<td>Memory to keep index hot</td>
+<td>under 0.5 GB</td>
+<td>about 1 GB</td>
+<td>8 GB or more</td>
+</tr>
+<tr>
+<td>Search time (exact order of magnitude, to be measured)</td>
+<td>a few ms</td>
+<td>a few ms</td>
+<td>tens of ms</td>
+</tr>
+</tbody>
+</table>
+<p>Check logs: one row of about 1 to 1.5 KB with its indexes, so 100,000 to 300,000 rows a month is 0.15 to 0.45 GB a month, and 3 months retention holds under 1.5 GB. Usage and audit tables are small. Cloud starting size db.m6g.large (2 vCPU, 8 GB, 100 GB storage with room to grow) serves every row of the table up to about 1,000,000 templates for memory, and well beyond ABC's plan for logs. Connections: 12 per application instance, a pool in front when instances multiply.</p>
+<h2 id="f5-cache-and-queue">F.5 Cache and queue</h2>
+<p>Redis holds the key cache (a few thousand small entries), the rate-limit counters, the single-use challenges (45-second life, one per burst) and the job queue. A cache.t4g.small (about 1.5 GB) is far more than needed; its job is low latency and a replica for availability.</p>
+<h2 id="f6-network-and-storage">F.6 Network and storage</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Reading A</th>
+<th>Reading B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Photo size (JPEG, about 150 to 300 KB, assumed)</td>
+<td>150 to 300 KB</td>
+<td>150 to 300 KB</td>
+</tr>
+<tr>
+<td>Inbound a month (3 photos a check)</td>
+<td>45 to 90 GB</td>
+<td>135 to 270 GB</td>
+</tr>
+<tr>
+<td>Replies</td>
+<td>negligible (a few KB)</td>
+<td>negligible</td>
+</tr>
+<tr>
+<td>Exports and backups</td>
+<td>a few GB a month</td>
+<td>a few GB a month</td>
+</tr>
+</tbody>
+</table>
+<p>Gzip request bodies and a longest-side cap reduce traffic; the terminal may also send smaller photos if accuracy allows (tested in section 15.3). Inbound traffic is normally free on AWS; the load balancer is charged by capacity units, which this volume does not stress.</p>
+<h2 id="f7-growth-steps">F.7 Growth steps</h2>
+<table>
+<thead>
+<tr>
+<th>Volume</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plan: 300,000 images a month</td>
+<td>as in F.3</td>
+</tr>
+<tr>
+<td>3 times (about 1,000,000 images)</td>
+<td>recognition_api scales to 3 or 4 instances at peak; database unchanged</td>
+</tr>
+<tr>
+<td>10 times (about 3,000,000 images)</td>
+<td>6 to 8 instances or one T4 GPU node; database memory checked; read replica for the console and reports</td>
+</tr>
+<tr>
+<td>30 times or 1,000,000 templates</td>
+<td>review of the vector index, partitioning by tenant, and a separate search service if the load test shows a limit</td>
+</tr>
+</tbody>
+</table>
+<h2 id="f8-availability-sizing">F.8 Availability sizing</h2>
+<ul>
+<li>Two recognition instances in two zones; one instance can carry the peak, so losing one zone leaves the service working.</li>
+<li>Managed database in two zones with automatic failover; point-in-time recovery 7 days.</li>
+<li>On-premise: a single server gives no redundancy; for high availability a second server and a database replica are added, which is an extra the customer decides (HLD Q-017).</li>
+<li>Target (suggested, to be confirmed): 99.5% a month for the device API, recovery within 4 hours, loss of at most 15 minutes of data.</li>
+</ul>
+<h2 id="f9-what-would-change-these-figures">F.9 What would change these figures</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed on the product hardware is slower than the proof of concept</td>
+<td>more instances or a GPU for the same peak</td>
+</tr>
+<tr>
+<td>The terminal sends 5 photos or larger photos</td>
+<td>more compute and traffic per check</td>
+</tr>
+<tr>
+<td>ABC counts a check differently (Q-001, Q-014)</td>
+<td>metering and the planning rows change, not the peak</td>
+</tr>
+<tr>
+<td>Many more gates open at the same minute (Q-006)</td>
+<td>higher peak, more instances</td>
+</tr>
+<tr>
+<td>A larger employee base (Q-005)</td>
+<td>database memory and index settings</td>
+</tr>
+<tr>
+<td>Longer log retention on-premise (OI-004)</td>
+<td>disk</td>
+</tr>
+</tbody>
+</table>
+<h2 id="f10-how-the-figures-will-be-checked">F.10 How the figures will be checked</h2>
+<p>The load test of HLD section 15.3: ramp to 15 checks a second, 30 minutes at peak with 100,000 templates, a sixfold spike, an 8-hour soak and failure drills; plus the index growth test to 1,000,000 templates. The results replace this annex's estimates and the sizing table of section 7.11 in the next version.</p></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

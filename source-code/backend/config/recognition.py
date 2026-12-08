@@ -1,0 +1,50 @@
+"""
+@file     config/recognition.py
+@module   Device API: recognition
+@description
+  RecognitionSettings: the decision and search values of verify and identify.
+  In plain words: environment prefix FDAPI_RECOGNITION_; frozen; the default match threshold, the platform floor, how many candidates, and when the index is used.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-02
+@lld-file docs/modules/API/lld/EPIC-API-02/LLD-EPIC-API-02-recognition-api-v0.1.md
+@pseudo-source docs/modules/API/lld/EPIC-API-02/pseudo-code/config/recognition.py
+@lld-synced v0.1
+@status   built
+@story    US-API02-006
+@subtask  ST-API02-006-BE-01
+"""
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class RecognitionSettings(BaseSettings):
+    """
+    @class RecognitionSettings
+    @story US-API02-006
+    @subtask ST-API02-006-BE-01
+    In plain words: `default_threshold` 0.42 (cosine similarity, higher is stricter) is used when neither the site nor the request names one;
+    `platform_min_threshold` 0.30 is the lowest any tenant may be set to and the floor under a caller's own value; identify returns `top_k_default`
+    3 candidates (1 to `top_k_limit` 10); a group below `exact_scan_limit` 5,000 faces is searched exactly, a bigger one with the index at `ef_search` 80.
+    @dependencies pydantic-settings
+    Class RTM: US-API02-006 | ST-API02-006-BE-01 | no contract
+    """
+
+    model_config = SettingsConfigDict(env_prefix="FDAPI_RECOGNITION_", env_file=None, extra="ignore", case_sensitive=False, frozen=True)
+
+    default_threshold: float = Field(default=0.42, gt=0.0, lt=1.0)
+    platform_min_threshold: float = Field(default=0.30, gt=0.0, lt=1.0)
+    top_k_default: int = Field(default=3, ge=1, le=50)
+    top_k_limit: int = Field(default=10, ge=1, le=50)
+    ef_search: int = Field(default=80, ge=10, le=1000)
+    exact_scan_limit: int = Field(default=5000, ge=1, le=1_000_000)
+    pool_start: int = Field(default=50, ge=10, le=20_000)  # index search: nearest faces of the tenant read first, then the group and active checks
+    pool_limit: int = Field(default=20_000, ge=10, le=100_000)  # the pool grows 4 times at a time up to this, then the exact query is used
+
+    @model_validator(mode="after")
+    def _ordered(self) -> "RecognitionSettings":
+        if self.platform_min_threshold > self.default_threshold:
+            raise ValueError("the platform minimum cannot be above the default threshold")
+        if self.top_k_default > self.top_k_limit:
+            raise ValueError("the default candidate count cannot be above the limit")
+        return self

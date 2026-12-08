@@ -1,0 +1,2074 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-SEC-01-security-baseline",
+  "title": "EPIC-SEC-01 Security baseline (platform epic) - User stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-SEC-01",
+  "module": "SEC (platform); serves M012 Security and Tenant Isolation"
+ },
+ "sizing": {
+  "baseline": "allowance of the estimation workbook (docs/Epics/_work/allowance.json)",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 124.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance in use (API-only epic, no front end)",
+    0.0,
+    124.0,
+    124.0
+   ]
+  ],
+  "observation": "The allowance is 124 h for 53 controls in 28 stories, about 2.3 h a control. The epic itself states this gap (baseline gap G-1: estimate v1 prices 72 h of implementation and 52 h of security testing). Each control has a build part and a security test, and several (second factor lock-out, session rotation, hash-chained audit, signed build chain, outside-call client with breaker) are real components, not settings. The allowance looks too small; excess is a change request marked CR-baseline. Suggested: confirm the numbers of baseline section 7 first, then check the effort again when the platform security LLD is written."
+ },
+ "contract_note": "This is a platform epic: its Backend stories are marked platform and own no endpoint, because each one builds a shared control that every other epic reuses. The one shared shape that every API reply uses, the standard failure body, is written as contract C-SEC01-01 (owned by story 026, checked by story 028). Stories are grouped by the 6 control groups of the epic (name prefix): Access control, Input handling, Session and credentials, Audit and logging, Configuration and delivery, Error handling.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-SEC01-01",
+   "method": "ANY",
+   "path": "every route of /v1 and /admin/v1 (failure reply)",
+   "purpose": "The one failure body every route returns, in the shape of Annex D.2",
+   "owner": "US-SEC01-026",
+   "request": [
+    [
+     "(any failed request)",
+     "-",
+     "-",
+     "Any error in a guard, a schema, a rule or a dependency"
+    ]
+   ],
+   "response": "`{request_id, outcome: error or rejected, data, error: {code, message, hint}}` with the HTTP status of Annex D.2 and a stable reason code of Annex D.5; no stack, query, path or library name.",
+   "errors": [
+    [
+     "UNAUTHORIZED / FORBIDDEN",
+     "Credential missing, wrong or out of scope"
+    ],
+    [
+     "RATE_LIMITED / {blue}payload too large",
+     "Limit passed"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "A dependency is down, or a security check cannot decide"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-SEC01-001",
+   "name": "Access control: guards on every route, public list and refuse when a check fails",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "High",
+   "frd": [
+    "FR-044.1",
+    "FR-005",
+    "FR-006"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Platform Super Admin I want every route to have a guard unless it is on the written public list, and any error inside a check to end in a refusal, so that a caller without the permission is always refused and the refusal is logged.",
+   "actor": "Developer building a route; Platform Super Admin (10001) as the protected role",
+   "trigger": "Any request reaches a protected route",
+   "flow": [
+    "The guard checks the key or session.",
+    "The guard checks role and scope.",
+    "Any error inside the check (permission lookup, token check, key check) ends in refusal with the standard error.",
+    "A security-log entry is written for each refusal.",
+    "The route inventory test lists every route and finds a guard or a place on the public list."
+   ],
+   "alt": [
+    "A new route without a guard fails the route inventory test.",
+    "Public routes are only the five on the list: health check, sign-in, set-password, forgot-password, second factor."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Security log"
+   ],
+   "rules": [
+    "Fail closed: a check that cannot decide refuses.",
+    "The public list is written in one place and changed only by decision.",
+    "(1) Identifiers: this control reads them from the credential, not from the body. (5) Calls after sign-out or revoke are refused by the guards of story 001."
+   ],
+   "vals": [],
+   "integ": [
+    "Provides `ApiKeyAuthenticationService`, `SessionAuthenticationService`, `RolePermissionPolicy` and the route guards that all other epics reuse."
+   ],
+   "algo": [
+    "Resolve the credential.",
+    "Ask the role policy.",
+    "On any exception refuse.",
+    "Log the refusal.",
+    "Compare the route table with the guard table in a test."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-001-01",
+     "AC-SEC-PLT-01",
+     "Given a caller without the permission, when they call any protected route, then the server refuses with the standard error and writes a security-log entry. No route is open unless it is on the written public list (health check, sign-in, set-password, forgot-password, second-factor)."
+    ],
+    [
+     "AC-SEC01-001-02",
+     "AC-SEC-PLT-23",
+     "Given an error inside a security check (permission lookup, token check, key check), when the request is handled, then it is refused with the standard error, never allowed."
+    ]
+   ],
+   "cls": "ApiKeyAuthenticationService, SessionAuthenticationService, RolePermissionPolicy, route guards (9c)",
+   "owasp": {
+    "AC-SEC-PLT-01": [
+     "A01"
+    ],
+    "AC-SEC-PLT-23": [
+     "A04",
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-002",
+   "name": "Access control: tenant scope and record isolation",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "High",
+   "frd": [
+    "FR-044.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want a changed id in a request to never return or change another user's or tenant's record so that tenants stay apart.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "A signed-in user changes an id in a request",
+   "flow": [
+    "The tenant scope service turns the credential into the tenant filter.",
+    "Every repository applies it.",
+    "A request for an id of another tenant gets no record and no change.",
+    "One negative test per resource proves it."
+   ],
+   "alt": [
+    "Platform Super Admin acts across tenants: the tenant comes from the route and the audit entry names the tenant, never from the body."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Every tenant table"
+   ],
+   "rules": [
+    "The tenant is never taken from the body.",
+    "(1) Identifiers: this control reads them from the credential, not from the body. (5) Calls after sign-out or revoke are refused by the guards of story 001."
+   ],
+   "vals": [],
+   "integ": [
+    "Provides `TenantScopeService` and the repository rule used by every module."
+   ],
+   "algo": [
+    "Resolve tenant.",
+    "Filter in every repository.",
+    "Run per-resource negative tests."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-002-01",
+     "AC-SEC-PLT-02",
+     "Given a signed-in user, when they change an ID in the request to another user's or another tenant's record, then the record is not returned or changed."
+    ]
+   ],
+   "cls": "TenantScopeService, Repositories (9c)",
+   "owasp": {
+    "AC-SEC-PLT-02": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-003",
+   "name": "Access control: hidden buttons are refused on direct calls",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-005",
+    "FR-006"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Viewer or Platform Support user I want an action hidden from my role to be refused when it is called directly so that hiding a button is never the only protection.",
+   "actor": "Viewer (20002) and Platform Support (10002)",
+   "trigger": "A restricted action is called directly on the API",
+   "flow": [
+    "The route's own role check runs on the server.",
+    "The restricted action is refused with the standard error.",
+    "A refusal is logged.",
+    "One direct-call test exists per restricted action."
+   ],
+   "alt": [
+    "Each screen epic lists its own restricted actions; this epic tests them (Appendix B B-16)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Security log"
+   ],
+   "rules": [
+    "Role checks are on the route itself, not only on the screen."
+   ],
+   "vals": [],
+   "integ": [
+    "Provides `RolePermissionPolicy` use on every route."
+   ],
+   "algo": [
+    "Look up the role.",
+    "Compare with the action.",
+    "Refuse and log."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-003-01",
+     "AC-SEC-PLT-03",
+     "Given a button hidden for a role (Platform Support 10002 and Viewer 20002 have no admin actions), when the same action is called directly on the API as that role, then it is refused."
+    ]
+   ],
+   "cls": "RolePermissionPolicy (9c)",
+   "owasp": {
+    "AC-SEC-PLT-03": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-004",
+   "name": "Access control: a role change applies at once and is audited",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-006"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Platform Super Admin I want a role or permission change to apply to the user's next request and to appear in the audit log so that rights are never stale.",
+   "actor": "Platform Super Admin (10001)",
+   "trigger": "A role or permission is changed",
+   "flow": [
+    "The role change is saved.",
+    "The user's next request uses the new rights.",
+    "An audit entry records who, what and when."
+   ],
+   "alt": [
+    "A session issued before the change picks up the new role on its next request."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Roles, audit log"
+   ],
+   "rules": [
+    "The role is read on each request or the cached role is dropped on change."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the audit writer (story 018)."
+   ],
+   "algo": [
+    "Save role.",
+    "Drop cached role.",
+    "Write audit entry."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-004-01",
+     "AC-SEC-PLT-04",
+     "Given a role or permission change, when the user makes their next request, then the new rights apply, and the change is in the audit log with who, what and when."
+    ]
+   ],
+   "cls": "AuditService, RolePermissionPolicy (9c)",
+   "owasp": {
+    "AC-SEC-PLT-04": [
+     "A01",
+     "A09"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; the screens are EPIC-PLT-04 and EPIC-TEN-09."
+  },
+  {
+   "id": "US-SEC01-005",
+   "name": "Input handling: every field is checked by a request schema",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-031",
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an integrator developer I want a wrong type, length, format or range in any field to be refused with the field named, and a sort or filter name that is not on the list to be refused, so that nothing bad is saved.",
+   "actor": "Integrator developer",
+   "trigger": "A request is sent",
+   "flow": [
+    "The schema checks type, length, format and range.",
+    "A bad field is refused with the standard error naming the field.",
+    "A list call accepts only named sort and filter names."
+   ],
+   "alt": [
+    "Nothing is saved when any field fails."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "One negative test per contract and field rule.",
+    "(1) Path identifiers are validated by the same schemas."
+   ],
+   "vals": [],
+   "integ": [
+    "Provides the request schemas that each epic fills in."
+   ],
+   "algo": [
+    "Validate.",
+    "Refuse naming the field.",
+    "Check sort and filter names against a list."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-005-01",
+     "AC-SEC-PLT-12",
+     "Given a request with a wrong type, length, format or range in any field, when it is sent, then the server refuses it with the standard error naming the field and nothing is saved."
+    ],
+    [
+     "AC-SEC01-005-02",
+     "AC-SEC-PLT-16",
+     "{blue}Given a sort or filter name that is not on the list, when it is sent, then it is refused."
+    ]
+   ],
+   "cls": "Request schemas (9c)",
+   "owasp": {
+    "AC-SEC-PLT-12": [
+     "A03"
+    ],
+    "AC-SEC-PLT-16": [
+     "A03"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-006",
+   "name": "Input handling: hostile text, line breaks and operating-system commands",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want quotes, comments and statement separators to be plain text, line breaks to be removed from headers, logs and e-mail headers, and no command ever started from input so that no query, header or command is altered.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Hostile text arrives in a field, search or header value",
+   "flow": [
+    "Repositories use parameterised queries only.",
+    "Line-break characters are removed or encoded where a value goes into a header, log line or e-mail header.",
+    "The pipeline scans for commands started from input or a shell."
+   ],
+   "alt": [
+    "Where a command is unavoidable the arguments are fixed or whitelisted."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Injection-string dataset runs against every field."
+   ],
+   "vals": [],
+   "integ": [
+    "Static rules of the pipeline (story 023)."
+   ],
+   "algo": [
+    "Parameterise.",
+    "Strip line breaks.",
+    "Run the static rule."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-006-01",
+     "AC-SEC-PLT-13",
+     "Given hostile strings (quote, comment, statement separator) in any field or search, when they are sent, then they are treated as plain text and no query is altered."
+    ],
+    [
+     "AC-SEC01-006-02",
+     "AC-SEC-PLT-17",
+     "{blue}Given a value with line-break characters in a field that is written to a response header, a log line or an e-mail header, when it is used, then the line breaks are removed or encoded and no extra header, log entry or e-mail recipient appears."
+    ],
+    [
+     "AC-SEC01-006-03",
+     "AC-SEC-PLT-18",
+     "{blue}Given the code, when it is scanned, then no operating-system command is started from input and no shell is used; where a command is unavoidable, the arguments are fixed or whitelisted."
+    ]
+   ],
+   "cls": "Repositories, Logging filter (9c)",
+   "owasp": {
+    "AC-SEC-PLT-13": [
+     "A03"
+    ],
+    "AC-SEC-PLT-17": [
+     "A03"
+    ],
+    "AC-SEC-PLT-18": [
+     "A03"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-007",
+   "name": "Input handling: text from users is shown as text on every screen",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want text that contains markup or script to be shown as text and never run so that a stored name cannot attack another user.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "Text with markup or script is shown on a screen",
+   "flow": [
+    "Console components print text as text with no raw HTML.",
+    "A script-string dataset runs in the browser on each screen."
+   ],
+   "alt": [
+    "The content policy header (story 021) is a second layer."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Console output rules and header config (front-end shared pieces); written here as a platform control with browser tests."
+   ],
+   "vals": [],
+   "integ": [
+    "Shared components used by every console epic."
+   ],
+   "algo": [
+    "Render as text.",
+    "Run the dataset in the browser."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-007-01",
+     "AC-SEC-PLT-14",
+     "Given text that contains markup or script, when it is shown on any screen, then it is shown as text and does not run."
+    ]
+   ],
+   "cls": "Console output rules and header config (9c)",
+   "owasp": {
+    "AC-SEC-PLT-14": [
+     "A03"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared front-end control with browser test; carried here as a platform story because it owns no screen and no endpoint."
+  },
+  {
+   "id": "US-SEC01-008",
+   "name": "Input handling: images are checked by content and not stored",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-044.3",
+    "FR-028"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an integrator developer I want an image with a wrong type, too large, unsafe name or damaged to be refused (413 for oversize) and an accepted image to be processed in memory and not stored.",
+   "actor": "Integrator developer",
+   "trigger": "An image is uploaded",
+   "flow": [
+    "The image check reads the type from the content.",
+    "Oversize is refused with 413.",
+    "An unsafe name or damaged file is refused.",
+    "An accepted image is decoded in memory and not stored."
+   ],
+   "alt": [
+    "Upload test set covers each case."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The size numbers are settings (EPIC-API-08)."
+   ],
+   "vals": [],
+   "integ": [
+    "Image check of `ml_runtime` (existing in the proof of concept, to be extended)."
+   ],
+   "algo": [
+    "Sniff type.",
+    "Check size and name.",
+    "Decode in memory."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-008-01",
+     "AC-SEC-PLT-15",
+     "Given an image with a wrong type (by content, not name), too large, an unsafe name or damaged, when it is uploaded, then it is refused (413 for oversize) and an accepted image is processed in memory and not stored."
+    ]
+   ],
+   "cls": "Image check (9c)",
+   "owasp": {
+    "AC-SEC-PLT-15": [
+     "A03",
+     "A04",
+     "A08"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; the upload calls are in the API epics."
+  },
+  {
+   "id": "US-SEC01-009",
+   "name": "Input handling: only allowed status changes",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-001",
+    "FR-002",
+    "FR-008"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Platform Super Admin I want a change of status that is not an allowed step to be refused and the status left as it was, for tenants (active, suspended, offboarded) and API keys (active, revoked).",
+   "actor": "Platform Super Admin (10001)",
+   "trigger": "A status change is requested",
+   "flow": [
+    "The status table of the item is read.",
+    "A step not in the table is refused.",
+    "The status stays unchanged."
+   ],
+   "alt": [
+    "A transition test covers every pair."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Status tables"
+   ],
+   "rules": [
+    "Tables live next to the item (tenants, API keys)."
+   ],
+   "vals": [],
+   "integ": [
+    "Status tables and transition checks of `libs/tenants` and `libs/api_keys`."
+   ],
+   "algo": [
+    "Look up the pair.",
+    "Refuse or apply."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-009-01",
+     "AC-SEC-PLT-19",
+     "Given an item in any status (tenant: active, suspended, offboarded; API key: active, revoked), when a change that is not an allowed transition is requested, then it is refused and the status is unchanged."
+    ]
+   ],
+   "cls": "Status tables and transition checks (9c)",
+   "owasp": {
+    "AC-SEC-PLT-19": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-010",
+   "name": "Input handling: repeat has no second effect; failed multi-step actions are undone",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want an action sent twice to have no second effect, and an action with several writes to be undone when a step fails, so that double clicks and failures leave no half-done data.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "An action is sent twice, or a step of a multi-step action fails",
+   "flow": [
+    "The repeat helper recognises the second request and returns the first result.",
+    "A multi-step action runs in one unit of work.",
+    "A failed step rolls back every earlier write and the caller gets the standard error."
+   ],
+   "alt": [
+    "Applies to enrol, create tenant, create key, bulk upload, offboarding and deletion."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Repeat keys"
+   ],
+   "rules": [
+    "(3) A rollback test is required for every multi-row write: a forced failure at each step."
+   ],
+   "vals": [],
+   "integ": [
+    "Repeat-protection and unit-of-work helpers of `libs/database` and `libs/common`."
+   ],
+   "algo": [
+    "Check the repeat key.",
+    "Open a unit of work.",
+    "Roll back on failure."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-010-01",
+     "AC-SEC-PLT-20",
+     "{blue}Given an action sent twice (double click, retry, replay) such as enrol, create tenant, create key or bulk upload, when the second arrives, then it has no second effect."
+    ],
+    [
+     "AC-SEC01-010-02",
+     "AC-SEC-PLT-24",
+     "{blue}Given an action with several writes (offboarding, bulk enrolment, deletion), when a step fails, then every earlier write of that action is undone and the caller gets the standard error."
+    ]
+   ],
+   "cls": "Repeat-protection and unit-of-work helpers (9c)",
+   "owasp": {
+    "AC-SEC-PLT-20": [
+     "A04"
+    ],
+    "AC-SEC-PLT-24": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-011",
+   "name": "Input handling: size, page and rate limits",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-SEC01-B13: numbers depend on Q-001 and Q-017 (Appendix B B-13)"
+   ],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-044.3",
+    "FR-042"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an integrator developer I want a request beyond the stated size, page size or rate to be refused or limited with the standard error.",
+   "actor": "Integrator developer",
+   "trigger": "A request goes beyond a limit",
+   "flow": [
+    "The body guard checks size.",
+    "The page size is capped.",
+    "The rate limiter counts per key.",
+    "The standard error is returned."
+   ],
+   "alt": [
+    "Numbers depend on Q-001 and Q-017 (Appendix B B-13)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Redis counters"
+   ],
+   "rules": [
+    "Limits are settings."
+   ],
+   "vals": [],
+   "integ": [
+    "Used by EPIC-API-09 story 001."
+   ],
+   "algo": [
+    "Check size.",
+    "Cap page.",
+    "Count rate."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-011-01",
+     "AC-SEC-PLT-21",
+     "Given a request beyond the stated size, page size or rate, when it is sent, then it is refused or limited with the standard error."
+    ]
+   ],
+   "cls": "RateLimitService, body_size_middleware (9c)",
+   "owasp": {
+    "AC-SEC-PLT-21": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; behaviour contract is C-API09-01 in EPIC-API-09."
+  },
+  {
+   "id": "US-SEC01-012",
+   "name": "Input handling: background jobs accept plain data only",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want a job read from the queue to be plain data with a schema and never code or an object type from the input.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "A background job is read from the queue",
+   "flow": [
+    "The job is read as JSON.",
+    "It is checked against its schema.",
+    "Anything else is refused."
+   ],
+   "alt": [
+    "A crafted payload test is run."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "No pickle."
+   ],
+   "vals": [],
+   "integ": [
+    "Queue contracts of `libs/queues`."
+   ],
+   "algo": [
+    "Read.",
+    "Check schema."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-012-01",
+     "AC-SEC-PLT-46",
+     "{blue}Given a background job read from the queue, when it is read, then only plain data with a schema is accepted and no code or object type comes from the input."
+    ]
+   ],
+   "cls": "Queue job contracts (9c)",
+   "owasp": {
+    "AC-SEC-PLT-46": [
+     "A08"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-013",
+   "name": "Session and credentials: secrets stored as salted hashes and tokens from a secure random source",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.1",
+    "FR-044.4"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want a saved password or API key to be a salted hash, never the original, and every token, link and one-time value to come from the secure random source, so that a database leak does not give away credentials.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "A password or key is saved; a token or link is created",
+   "flow": [
+    "Hash with salt before saving.",
+    "Create tokens with the secure token helper.",
+    "The stored value is read in a test and is a hash.",
+    "A static rule refuses a non-secure random call in security code."
+   ],
+   "alt": [
+    "Key shown once at creation."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Credential tables"
+   ],
+   "rules": [
+    "(2) Credentials travel in POST bodies or headers, never in an address."
+   ],
+   "vals": [],
+   "integ": [
+    "`KeyService`, secure token helper."
+   ],
+   "algo": [
+    "Hash.",
+    "Generate.",
+    "Scan."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-013-01",
+     "AC-SEC-PLT-07",
+     "Given the database after a password or API key is saved, when the stored value is read, then it is a salted hash, never the original."
+    ],
+    [
+     "AC-SEC01-013-02",
+     "AC-SEC-PLT-11",
+     "{blue}Given a token, session value, reset link or one-time value, when it is created, then it comes from the platform's secure random source and is long enough to be guessed only by chance; a non-secure random call in security code is refused by the static rule."
+    ]
+   ],
+   "cls": "KeyService, Secure token helper (9c)",
+   "owasp": {
+    "AC-SEC-PLT-07": [
+     "A02"
+    ],
+    "AC-SEC-PLT-11": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-014",
+   "name": "Session and credentials: lock-out, password rules and password list",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-SEC01-B11: unlock of sole Super Admin (Appendix B B-11)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-006",
+    "FR-044.4"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want an account locked after 5 wrong sign-ins until an administrator unlocks it, passwords of at least 12 characters not repeating the last 5 and not on a common list, and links that work once and expire after 7 days.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "Sign-in attempts, a new password, or a reset or invitation link",
+   "flow": [
+    "Count wrong sign-ins; the fifth locks the account.",
+    "Check a new password: length, last 5, common list.",
+    "A reset or invitation link works once and expires after 7 days; a resend cancels the earlier link."
+   ],
+   "alt": [
+    "Who unlocks the only Platform Super Admin is open (Appendix B B-11).",
+    "{blue}The source of the common-password list is to be confirmed (Appendix B B-15)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Accounts, lock state, reset links"
+   ],
+   "rules": [
+    "(4) Link expiry uses the shared clock and day helper with a clock test.",
+    "Numbers: lock after 5, 12 characters, 7 days (T-D2, T-D8)."
+   ],
+   "vals": [],
+   "integ": [
+    "`AccountLockPolicy`, password policy."
+   ],
+   "algo": [
+    "Count.",
+    "Lock.",
+    "Check policy.",
+    "Expire link."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-014-01",
+     "AC-SEC-PLT-36",
+     "Given 5 wrong sign-ins in a row, when another is tried, then the account is locked until an administrator unlocks it (T-D2)."
+    ],
+    [
+     "AC-SEC01-014-02",
+     "AC-SEC-PLT-37",
+     "Given a new password that is shorter than 12 characters or repeats one of the last 5, when it is set, then it is refused; a reset or invitation link works once, expires after 7 days (T-D8), and a resend cancels the earlier link."
+    ],
+    [
+     "AC-SEC01-014-03",
+     "AC-SEC-PLT-41",
+     "{blue}Given a new password that is on the list of common or breached passwords, when it is set, then it is refused with the standard error and the rule is stated to the user (list source to be confirmed)."
+    ]
+   ],
+   "cls": "AccountLockPolicy, Password policy and common-password check (9c)",
+   "owasp": {
+    "AC-SEC-PLT-36": [
+     "A07"
+    ],
+    "AC-SEC-PLT-37": [
+     "A07"
+    ],
+    "AC-SEC-PLT-41": [
+     "A07"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; sign-in calls are EPIC-LGN-01."
+  },
+  {
+   "id": "US-SEC01-015",
+   "name": "Session and credentials: session life, refresh rotation and cookies",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-044.4"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want a session to end after 15 minutes idle, an access token to last 15 minutes with an 8-hour rotating refresh, sign-out to end the session on the server, and the session cookie to be protected, so that a stolen or left-open session has limited use.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "A request arrives with a session, or the user signs out",
+   "flow": [
+    "Idle for 15 minutes: refused.",
+    "Token older than 15 minutes with no valid 8-hour refresh: refused.",
+    "Each refresh value is replaced by a new one.",
+    "Sign-out ends the session on the server.",
+    "The cookie is not readable by scripts, is secure-only and not sent cross-site; a new session value is issued at sign-in."
+   ],
+   "alt": [
+    "(5) A call that arrives after sign-out is refused with the standard error."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Sessions, refresh values"
+   ],
+   "rules": [
+    "(4) Times use the shared clock; a clock test covers idle and token age."
+   ],
+   "vals": [],
+   "integ": [
+    "`SessionAuthenticationService`, header middleware."
+   ],
+   "algo": [
+    "Check times.",
+    "Rotate refresh.",
+    "Set cookie attributes.",
+    "Replace value at sign-in."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-015-01",
+     "AC-SEC-PLT-38",
+     "Given an idle session (15 minutes, T-D2) or an access token older than 15 minutes with no valid 8-hour refresh, when a request arrives, then it is refused; sign-out ends the session on the server; each refresh value is replaced by a new one."
+    ],
+    [
+     "AC-SEC01-015-02",
+     "AC-SEC-PLT-40",
+     "{blue}Given a cookie that holds a session value, when it is set, then it is not readable by page scripts, is sent only over secure transport and is not sent on cross-site requests; and given a successful sign-in, then a new session value is issued and the old one no longer works."
+    ]
+   ],
+   "cls": "SessionAuthenticationService, cookie settings (9c)",
+   "owasp": {
+    "AC-SEC-PLT-38": [
+     "A07"
+    ],
+    "AC-SEC-PLT-40": [
+     "A07"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; sign-in calls are EPIC-LGN-01."
+  },
+  {
+   "id": "US-SEC01-016",
+   "name": "Session and credentials: sign-in rate limit with one message, and second factor",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-SEC01-B10: second factor for Platform Support and Viewer (Appendix B B-10)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-005",
+    "FR-044.4"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Platform Super Admin I want repeated sign-in or reset requests to be limited with the same answer whether or not the account exists, and a second proof from the authenticator app at every sign-in for the two administrator roles.",
+   "actor": "Platform Super Admin (10001) and Tenant Admin (20001)",
+   "trigger": "A sign-in or reset request, or a successful password",
+   "flow": [
+    "Limit repeated requests.",
+    "Return the same message for unknown and wrong accounts.",
+    "Require the authenticator code at every sign-in; no text message and no recovery codes in Phase 1."
+   ],
+   "alt": [
+    "Whether Platform Support and Viewer also need a second factor is open (Appendix B B-10)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Second-factor secrets (stored protected)"
+   ],
+   "rules": [
+    "(2) Sign-in is a POST; the code and password are never in the address."
+   ],
+   "vals": [],
+   "integ": [
+    "`SignInService`, `MfaService`, `RateLimitService`."
+   ],
+   "algo": [
+    "Count.",
+    "Answer the same.",
+    "Ask for the code."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-016-01",
+     "AC-SEC-PLT-39",
+     "Given repeated sign-in or reset requests, when the limit is passed, then they are limited; the answer is the same whether or not the account exists."
+    ],
+    [
+     "AC-SEC01-016-02",
+     "AC-SEC-PLT-42",
+     "Given a Platform Super Admin or Tenant Admin, when they sign in, then a second proof from the authenticator app is required at every sign-in (L-D4); no text message and no recovery codes in Phase 1."
+    ]
+   ],
+   "cls": "SignInService, MfaService (9c)",
+   "owasp": {
+    "AC-SEC-PLT-39": [
+     "A07"
+    ],
+    "AC-SEC-PLT-42": [
+     "A07"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; sign-in calls are EPIC-LGN-01."
+  },
+  {
+   "id": "US-SEC01-017",
+   "name": "Audit and logging: sensitive fields masked in replies and logs",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-028",
+    "FR-044.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want face templates, key secrets, password hashes, second-factor secrets and tokens to be masked or left out of every reply and log line, and a scan of test logs to find none, so that nothing sensitive leaks through output.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "A reply or log line is produced",
+   "flow": [
+    "The presenter leaves out sensitive fields.",
+    "The log filter masks them.",
+    "The pipeline scans the logs of a test run."
+   ],
+   "alt": [
+    "A new reply shape is checked by the field-list test."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "One test per sensitive field."
+   ],
+   "vals": [],
+   "integ": [
+    "Presenters, logging filter, log scan."
+   ],
+   "algo": [
+    "Mask.",
+    "Scan."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-017-01",
+     "AC-SEC-PLT-09",
+     "Given a response or a log line that carries a sensitive field (face template, API key secret, password hash, second-factor secret, tokens), when it is produced, then the field is masked or left out."
+    ],
+    [
+     "AC-SEC01-017-02",
+     "AC-SEC-PLT-48",
+     "Given the logs of a test run, when they are scanned, then no secret, image, face template or unmasked sensitive value is present."
+    ]
+   ],
+   "cls": "Presenters, Logging filter (9c)",
+   "owasp": {
+    "AC-SEC-PLT-09": [
+     "A02"
+    ],
+    "AC-SEC-PLT-48": [
+     "A09",
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-018",
+   "name": "Audit and logging: audit writer, events and tamper detection",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-SEC01-B12: audit retention (Appendix B B-12)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-023",
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want every sign-in, refusal, administrator action and privilege change to be recorded with who, what, when and result, and any change or removal of a past entry to be detected.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "A sign-in, refusal, administrator action or privilege change happens",
+   "flow": [
+    "Write an entry with who, what, when and result.",
+    "Chain it to the one before (hash chain).",
+    "Only the retention job deletes.",
+    "A check detects a changed or removed entry."
+   ],
+   "alt": [
+    "Audit retention (12 months in the HLD) differs from the log store retention of 3 months (Appendix B B-12)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Audit log (append-only)"
+   ],
+   "rules": [
+    "(4) Time is UTC from the shared clock."
+   ],
+   "vals": [],
+   "integ": [
+    "`AuditService`; read side is EPIC-TEN-07."
+   ],
+   "algo": [
+    "Write.",
+    "Chain.",
+    "Verify chain."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-018-01",
+     "AC-SEC-PLT-45",
+     "{blue}Given the audit log, when a past entry is changed or removed, then the change is detected; only the retention job deletes."
+    ],
+    [
+     "AC-SEC01-018-02",
+     "AC-SEC-PLT-47",
+     "Given a sign-in (success or failure), a refusal, an administrator action or a privilege change, when it happens, then an entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "AuditService and audit log model (9c)",
+   "owasp": {
+    "AC-SEC-PLT-45": [
+     "A08"
+    ],
+    "AC-SEC-PLT-47": [
+     "A09"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-019",
+   "name": "Audit and logging: alerts, one log store and an incident plan",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: log store depends on EPIC-API-08 (assumed interface in section 11)"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Deepmindz DevOps engineer I want repeated failed sign-ins or unusual key use to raise an alert, all logs to go to one store that the writing services cannot change and that keeps 3 months, and a short written incident plan walked through once before go-live.",
+   "actor": "DevOps engineer",
+   "trigger": "Repeated failures pass the threshold, a service writes a log, or a security event is suspected",
+   "flow": [
+    "Alert rules compare counts with the threshold.",
+    "Services write to one log store, write-only.",
+    "The store keeps 3 months.",
+    "The incident plan names owner, steps, contacts and evidence; the walk-through is recorded."
+   ],
+   "alt": [
+    "The log store is needed from EPIC-API-08 (INTERNAL-TBD-Future; assumed interface: one log store per environment, write-only for services)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Log store"
+   ],
+   "rules": [
+    "(4) Retention uses the shared day helper."
+   ],
+   "vals": [],
+   "integ": [
+    "Log store and alert e-mail (INTERNAL-TBD-Future, EPIC-API-08)."
+   ],
+   "algo": [
+    "Define rules.",
+    "Configure store and retention.",
+    "Write and walk through the plan."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-019-01",
+     "AC-SEC-PLT-49",
+     "{blue}Given repeated failed sign-ins or unusual key use passing the stated threshold, when it happens, then an alert is raised to the named owner."
+    ],
+    [
+     "AC-SEC01-019-02",
+     "AC-SEC-PLT-50",
+     "{blue}Given the logs of every service, when the settings are read, then they go to one store, cannot be changed by the services that write them, and are kept for 3 months (T-D4)."
+    ],
+    [
+     "AC-SEC01-019-03",
+     "AC-SEC-PLT-51",
+     "{blue}Given a suspected security event, when the team needs to act, then a short written plan names the owner, steps, contacts and evidence to keep, and it was walked through once before go-live."
+    ]
+   ],
+   "cls": "Logging filter, metrics and alerts (9c)",
+   "owasp": {
+    "AC-SEC-PLT-49": [
+     "A09"
+    ],
+    "AC-SEC-PLT-50": [
+     "A09"
+    ],
+    "AC-SEC-PLT-51": [
+     "A09"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-020",
+   "name": "Configuration and delivery: encrypted transport and storage",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-SEC01-B7: TLS minimum (Appendix B B-7)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want plain HTTP to be redirected or refused, secure transport on database, cache and outside calls, and encryption at rest with keys in a key service.",
+   "actor": "DevOps engineer",
+   "trigger": "A request arrives over HTTP, or storage settings are read",
+   "flow": [
+    "Entry point redirects or refuses HTTP.",
+    "Secure transport is on for database, cache and outside calls.",
+    "Stored data and backups are encrypted with keys held in a key service."
+   ],
+   "alt": [
+    "The TLS version is open: 1.3 against 1.2 or higher (Appendix B B-7)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "AES-256 is named in the test evidence (Appendix B B-9)."
+   ],
+   "vals": [],
+   "integ": [
+    "Key service (EXTERNAL-CONFIRMED)."
+   ],
+   "algo": [
+    "Scan entry point.",
+    "Read settings."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-020-01",
+     "AC-SEC-PLT-05",
+     "Given any request over plain HTTP, when it reaches the entry point, then it is redirected or refused; secure transport settings are on for the database, cache and outside calls."
+    ],
+    [
+     "AC-SEC01-020-02",
+     "AC-SEC-PLT-06",
+     "Given stored business data and backups, when the storage settings are read, then encryption at rest is on and keys are held in a key service."
+    ]
+   ],
+   "cls": "Settings, Container and infrastructure settings (9c)",
+   "owasp": {
+    "AC-SEC-PLT-05": [
+     "A02"
+    ],
+    "AC-SEC-PLT-06": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Configuration control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-021",
+   "name": "Configuration and delivery: header set, cross-origin allow-list and no-store",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-SEC01-B15: header set (Appendix B B-15)"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-044.2",
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want every response to carry the project's header set, a request from an origin not on the allow-list to be refused, and sensitive responses to tell browsers and proxies not to store them.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Any response is sent",
+   "flow": [
+    "Add the header set (content policy, no content-type guessing, frame protection, referrer policy, transport policy).",
+    "Refuse origins not on the list.",
+    "Add no-store on sign-in, personal data, key and export routes."
+   ],
+   "alt": [
+    "The exact header set is to be confirmed in the LLD (Appendix B B-15)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The origin list is a setting."
+   ],
+   "vals": [],
+   "integ": [
+    "Header, CORS and no-store middleware."
+   ],
+   "algo": [
+    "Add headers.",
+    "Check origin."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-021-01",
+     "AC-SEC-PLT-10",
+     "{blue}Given a response that carries sensitive data (sign-in, personal data, keys, exports), when it is returned, then it tells browsers and proxies not to store it."
+    ],
+    [
+     "AC-SEC01-021-02",
+     "AC-SEC-PLT-25",
+     "{blue}Given any response, when its headers are read, then the project's header set is present (content policy, no content-type guessing, frame protection, referrer policy, transport policy)."
+    ],
+    [
+     "AC-SEC01-021-03",
+     "AC-SEC-PLT-26",
+     "{blue}Given a request from an origin that is not on the allow-list, when it is made, then it is refused."
+    ]
+   ],
+   "cls": "Header, CORS and no-store middleware (9c)",
+   "owasp": {
+    "AC-SEC-PLT-10": [
+     "A02"
+    ],
+    "AC-SEC-PLT-25": [
+     "A05"
+    ],
+    "AC-SEC-PLT-26": [
+     "A05"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-022",
+   "name": "Configuration and delivery: closed production profile, settings and container",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want production to have no default credentials and no debug or documentation endpoints, no production value in the repository, and containers that do not run as the administrator user with only needed cloud permissions.",
+   "actor": "DevOps engineer",
+   "trigger": "The production configuration is inspected",
+   "flow": [
+    "Read the production profile.",
+    "Search the repository for production values.",
+    "Read the container user and permission policies."
+   ],
+   "alt": [
+    "No wildcard permissions."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Each environment reads its own settings."
+   ],
+   "vals": [],
+   "integ": [
+    "Settings classes, Dockerfile (EPIC-API-08)."
+   ],
+   "algo": [
+    "Inspect."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-022-01",
+     "AC-SEC-PLT-27",
+     "{blue}Given the production configuration, when it is inspected, then there are no default credentials and no debug or documentation endpoints."
+    ],
+    [
+     "AC-SEC01-022-02",
+     "AC-SEC-PLT-29",
+     "{blue}Given the repository, when it is searched, then no production value is stored; each environment reads its own settings."
+    ],
+    [
+     "AC-SEC01-022-03",
+     "AC-SEC-PLT-30",
+     "{blue}Given a running service or container, when its settings are read, then it does not run as the administrator user and holds only the cloud permissions it needs (no wildcard permissions)."
+    ]
+   ],
+   "cls": "Settings, Container and infrastructure settings (9c)",
+   "owasp": {
+    "AC-SEC-PLT-27": [
+     "A05"
+    ],
+    "AC-SEC-PLT-29": [
+     "A05"
+    ],
+    "AC-SEC-PLT-30": [
+     "A05"
+    ]
+   },
+   "platform": true,
+   "join_note": "Configuration control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-023",
+   "name": "Configuration and delivery: secrets scan, dependency audit, lock files and component list",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a QA lead I want the pipeline to find no secret in code, images, fixtures or logs, to stop the build on a critical or high finding with a fix, to lock versions with a schedule for updates, and to keep a list of all components for each release.",
+   "actor": "QA lead",
+   "trigger": "A build runs",
+   "flow": [
+    "Run the secrets scan.",
+    "Run the dependency audit; a finding with a fix stops the build; one without is logged with a reason.",
+    "Read the lock files and the update schedule.",
+    "Write the component inventory for the release."
+   ],
+   "alt": [
+    "A finding with no fix does not stop the build."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Release inventory"
+   ],
+   "rules": [
+    "Pipeline gates run for every epic."
+   ],
+   "vals": [],
+   "integ": [
+    "Jenkins pipeline (INTERNAL-CONFIRMED)."
+   ],
+   "algo": [
+    "Scan.",
+    "Audit.",
+    "Inventory."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-023-01",
+     "AC-SEC-PLT-08",
+     "Given the repository, build images, test fixtures and logs, when they are scanned, then no secret, key, token or password is found."
+    ],
+    [
+     "AC-SEC01-023-02",
+     "AC-SEC-PLT-31",
+     "Given a build, when the dependency audit runs, then known critical and high findings that have a fix stop the build; findings without a fix are logged with a reason."
+    ],
+    [
+     "AC-SEC01-023-03",
+     "AC-SEC-PLT-32",
+     "{blue}Given the dependency files, when they are read, then versions are locked and updates are done on a schedule."
+    ],
+    [
+     "AC-SEC01-023-04",
+     "AC-SEC-PLT-33",
+     "{blue}Given a release, when asked, then the list of all components, direct and indirect, with versions is available for that exact release."
+    ]
+   ],
+   "cls": "Pipeline gates (9c)",
+   "owasp": {
+    "AC-SEC-PLT-08": [
+     "A02"
+    ],
+    "AC-SEC-PLT-31": [
+     "A06"
+    ],
+    "AC-SEC-PLT-32": [
+     "A06"
+    ],
+    "AC-SEC-PLT-33": [
+     "A06"
+    ]
+   },
+   "platform": true,
+   "join_note": "Pipeline control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-024",
+   "name": "Configuration and delivery: trusted build chain and checked model files",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Deepmindz DevOps engineer I want dependencies to come only from the approved registry and lock file with integrity hashes, a protected main line with review, isolated runners, and model files checked by hash after fetch and at start.",
+   "actor": "DevOps engineer",
+   "trigger": "A build or release runs, or the service starts",
+   "flow": [
+    "Install from the lock file only; a hash or signature mismatch stops the build.",
+    "Main-line changes are reviewed; the release image is built by the pipeline.",
+    "The author of a change is not the only person who can release it.",
+    "Model checksum is checked after fetch and at start-up; a changed file is refused."
+   ],
+   "alt": [
+    "Pipeline secrets are in the secret service."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Used by EPIC-API-08 story 009."
+   ],
+   "vals": [],
+   "integ": [
+    "Jenkins, secret service (INTERNAL-CONFIRMED)."
+   ],
+   "algo": [
+    "Install.",
+    "Review rule.",
+    "Hash check."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-024-01",
+     "AC-SEC-PLT-34",
+     "{blue}Given a build, when dependencies are installed, then they come only from the approved registry, are installed from the lock file, and a package whose hash or signature does not match stops the build; model files are checked by hash after fetch."
+    ],
+    [
+     "AC-SEC01-024-02",
+     "AC-SEC-PLT-35",
+     "{blue}Given the pipeline, when its settings are read, then the main line is protected, the person who writes a change is not the only one who can release it, build runners are isolated, and pipeline secrets are held in the secret service."
+    ],
+    [
+     "AC-SEC01-024-03",
+     "AC-SEC-PLT-43",
+     "{blue}Given a change to the main line, when it is merged, then it was reviewed and the release image was built by the pipeline."
+    ],
+    [
+     "AC-SEC01-024-04",
+     "AC-SEC-PLT-44",
+     "{blue}Given a model file, when it is fetched and at start-up, then its checksum is checked and a changed file is refused."
+    ]
+   ],
+   "cls": "Pipeline gates, Model fetch and integrity check (9c)",
+   "owasp": {
+    "AC-SEC-PLT-34": [
+     "A06",
+     "A08"
+    ],
+    "AC-SEC-PLT-35": [
+     "A06",
+     "A08"
+    ],
+    "AC-SEC-PLT-43": [
+     "A08"
+    ],
+    "AC-SEC-PLT-44": [
+     "A08"
+    ]
+   },
+   "platform": true,
+   "join_note": "Pipeline control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-025",
+   "name": "Configuration and delivery: threat notes for the risky flows",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want a short threat note for sign-in, API key, tenant switch, deletion and terminal-link flows so that abuse cases and their controls are written down with the design.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "The design of those flows is reviewed",
+   "flow": [
+    "Write the note with abuse cases and controls.",
+    "Keep it with the LLD."
+   ],
+   "alt": [
+    "Reviewed again when a flow changes."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Documents"
+   ],
+   "rules": [
+    "A process story; no code."
+   ],
+   "vals": [],
+   "integ": [
+    "Platform security LLD section 7a (suggested location)."
+   ],
+   "algo": [
+    "Write.",
+    "Review."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-025-01",
+     "AC-SEC-PLT-22",
+     "{blue}Given the sign-in, API key, tenant switch, deletion and terminal-link flows, when the design is reviewed, then a short threat note exists with the abuse cases and the controls that answer them."
+    ]
+   ],
+   "cls": "Threat notes and incident plan (9c)",
+   "owasp": {
+    "AC-SEC-PLT-22": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Process story; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-026",
+   "name": "Error handling: one standard failure body",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-031"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-SEC01-01"
+   ],
+   "uses": [],
+   "goal": "As an integrator developer I want every failure to answer with the one standard body with no stack, query, path or library name so that nothing internal leaks and my code handles one shape.",
+   "actor": "Integrator developer",
+   "trigger": "Any failure happens",
+   "flow": [
+    "The base exception carries the reason code.",
+    "One handler in each app turns it into the standard body.",
+    "Forced-error tests check that nothing internal is in the body."
+   ],
+   "alt": [
+    "Unexpected errors become SERVICE_UNAVAILABLE or a generic error."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Reason codes are stable (Annex D.5)."
+   ],
+   "vals": [],
+   "integ": [
+    "Base exception and exception handler."
+   ],
+   "algo": [
+    "Catch.",
+    "Map.",
+    "Reply."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-026-01",
+     "AC-SEC-PLT-28",
+     "Given any failure, when the server answers, then the body is the standard failure body without stack, query, path or library names."
+    ]
+   ],
+   "cls": "Base exception and exception handler (9c)",
+   "owasp": {
+    "AC-SEC-PLT-28": [
+     "A05"
+    ]
+   },
+   "join_note": "Owns the shared contract C-SEC01-01."
+  },
+  {
+   "id": "US-SEC01-027",
+   "name": "Error handling: outside calls time out, retry with back-off and stop on a breaker",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: infrared hook of EPIC-API-03"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Deepmindz DevOps engineer I want a slow or failing outside system (e-mail service, key service, infrared hook) to be handled with a timeout, growing retries, a breaker and a cap on calls at once, and no internal detail in the answer.",
+   "actor": "DevOps engineer",
+   "trigger": "The server calls an outside system",
+   "flow": [
+    "Set a timeout.",
+    "Retry with longer waits and stop after a stated number.",
+    "Open the breaker for a stated time after repeated failure.",
+    "Cap the calls at once."
+   ],
+   "alt": [
+    "The infrared hook depends on EPIC-API-03 (INTERNAL-TBD-Future)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Numbers are settings."
+   ],
+   "vals": [],
+   "integ": [
+    "E-mail service INT-04; key service; infrared hook (assumed interface: the shared outside-call client)."
+   ],
+   "algo": [
+    "Wrap the call.",
+    "Count failures.",
+    "Break."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-027-01",
+     "AC-SEC-PLT-52",
+     "{blue}Given a slow or failing outside system (e-mail service, key service, infrared hook), when the server calls it, then the call times out, the failure is handled and no internal detail is returned."
+    ],
+    [
+     "AC-SEC01-027-02",
+     "AC-SEC-PLT-53",
+     "{blue}Given an outside system that fails or is slow and is called repeatedly, when retries happen, then each waits longer and they stop after a stated number, a breaker stops further calls for a stated time, and the number of calls at once is capped."
+    ]
+   ],
+   "cls": "Outside-call client (9c)",
+   "owasp": {
+    "AC-SEC-PLT-52": [
+     "A10"
+    ],
+    "AC-SEC-PLT-53": [
+     "A10"
+    ]
+   },
+   "platform": true,
+   "join_note": "Shared control; owns no endpoint."
+  },
+  {
+   "id": "US-SEC01-028",
+   "name": "Security test set run per release",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": null,
+   "frd": [
+    "FR-044.5",
+    "FR-045.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-SEC01-01"
+   ],
+   "goal": "As a QA lead I want one security test set run on every release, with the route inventory and the tenant-boundary, role, header, injection and session tests, whose results EPIC-API-09 takes as the security test of acceptance.",
+   "actor": "QA lead",
+   "trigger": "A release candidate is built",
+   "flow": [
+    "List the routes and compare with the public list.",
+    "Run the tenant-boundary, role, header, injection and session tests.",
+    "Check that every error body is the standard failure body (C-SEC01-01).",
+    "Hand the report to EPIC-API-09."
+   ],
+   "alt": [
+    "A module that lacks a control records it as INTERNAL-TBD-Future in its section 15."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The test is Deepmindz's own; it is not an independent penetration test or a certification (Q-018)."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-API-09 takes the results as the security test of FR-045.2."
+   ],
+   "algo": [
+    "Collect.",
+    "Run.",
+    "Report."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-SEC01-028-01",
+     "AC-SEC-PLT-01",
+     "Given a caller without the permission, when they call any protected route, then the server refuses with the standard error and writes a security-log entry. No route is open unless it is on the written public list (health check, sign-in, set-password, forgot-password, second-factor)."
+    ],
+    [
+     "AC-SEC01-028-02",
+     "AC-SEC-PLT-03",
+     "Given a button hidden for a role (Platform Support 10002 and Viewer 20002 have no admin actions), when the same action is called directly on the API as that role, then it is refused."
+    ]
+   ],
+   "cls": "Security tests (9c)",
+   "owasp": {
+    "AC-SEC-PLT-01": [
+     "A01"
+    ],
+    "AC-SEC-PLT-03": [
+     "A01"
+    ]
+   },
+   "sec_none": "Test pack; the security criteria are built in the platform stories.",
+   "test_pack": true
+  }
+ ]
+}

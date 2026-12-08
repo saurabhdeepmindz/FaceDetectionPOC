@@ -1,0 +1,394 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN04-005 A check names only an active group of the caller&#x27;s tenant (server)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN04-005 A check names only an active group of the caller&#x27;s tenant (server)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten04-005-be-01-groupstateservice-get_group_statetenant_id-group_id-returns-groupstate-any'>ST-TEN04-005-BE-01 GroupStateService: get_group_state(tenant_id, group_id) returns GroupState; any</a></li><li><a href='#st-ten04-005-be-02-groupinactiveexception-group_inactive-suggested-code-b-04-raised-by-the-cal'>ST-TEN04-005-BE-02 GroupInactiveException (GROUP_INACTIVE, suggested code, B-04); raised by the cal</a></li><li><a href='#st-ten04-005-be-03-groupstateservicetests-active-deactivated-unknown-foreign-tenant-read-error'>ST-TEN04-005-BE-03 GroupStateServiceTests: active, deactivated, unknown, foreign tenant, read error</a></li></ul></li><li><a href='#6-trace-of-the-sub-tasks'>6. Trace of the sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten04-005-a-check-names-only-an-active-group-of-the-callers-tenant-server-v01">Sub-tasks US-TEN04-005 A check names only an active group of the caller's tenant (server) (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1 - draft v0.1 - 5 December 2026 - Author: Deepmindz</p>
+<p>Colours: text in <span class="blue">blue</span> is Suggested - to confirm; text in black is stated in the story, the LLD or the decision register. Paths are relative to <code>source-code/</code>. Sizes are relative; hours are shared out at sprint planning.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>A sub-task is the smallest piece a developer picks up. This document gives the cards of one story: the file, the class and method, what to do, what it needs, the test written first and when it is done. The LLD reserved the IDs; none is changed here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN04-005 A check names only an active group of the caller's tenant (server) (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-04</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-TEN-04-sites-and-groups-v0.1.md (slices 6.5); stories.json v0.1; decision register DR-01 to DR-22 (<code>docs/foundation/DECISIONS-LLD-v0.1.md</code>)</td>
+</tr>
+<tr>
+<td>Sub-tasks (cards)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>4 (2 functional, 2 security)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Each card points to the LLD steps; the pseudo-code is copied from the LLD when pass 2 exists</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1 draft, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test-letter note.</strong> J is a unit test (pytest for the back end, Vitest for the front end), P a pytest API test, E a Playwright journey, S a security test, UX a screen-state check. A full test id is <code>TC-TEN04-005-&lt;letter&gt;&lt;nn&gt;</code>.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>One row per criterion. A functional criterion has the pair J (unit) and P (API); a security criterion has one security test S. The functional numbers count in order; security criteria are counted separately.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN04-005-A1</td>
+<td>AC-TEN-11-06</td>
+<td><span class="blue">Given a deactivated group, when a terminal sends a check naming that group, then the check is refused and no employee of the group is matched; the employees and their face data are not deleted and the employee count in the table does not change.</span></td>
+<td>TC-TEN04-005-J01, TC-TEN04-005-P01</td>
+<td>ST-TEN04-005-BE-01, ST-TEN04-005-BE-02</td>
+</tr>
+<tr>
+<td>TEN04-005-A2</td>
+<td>AC-TEN-11-07</td>
+<td>Given an employee belongs to group A, when a 1:N identification names group B, then the employee is not found; only the group named in the request is searched.</td>
+<td>TC-TEN04-005-J02, TC-TEN04-005-P02</td>
+<td>ST-TEN04-005-BE-01, ST-TEN04-005-BE-02</td>
+</tr>
+<tr>
+<td>TEN04-005-A3</td>
+<td>AC-SEC-TEN-11-03</td>
+<td>Given a terminal key of tenant A, when it names a group of tenant B in a check, then the check is refused and nothing of tenant B is searched.</td>
+<td>TC-TEN04-005-S01</td>
+<td>ST-TEN04-005-BE-01</td>
+</tr>
+<tr>
+<td>TEN04-005-A4</td>
+<td>AC-SEC-TEN-11-09</td>
+<td><span class="blue">Given the check that reads the state of a group fails or cannot be read, when a check names that group, then the check is refused with the standard error and is never allowed.</span></td>
+<td>TC-TEN04-005-S02</td>
+<td>ST-TEN04-005-BE-01</td>
+</tr>
+</tbody>
+</table>
+<p>Test files. J: ST-TEN04-005-BE-03 (file named on the card).
+P: <span class="blue"><code>backend/tests/api/test_us_ten04_005.py</code></span>. S: <span class="blue"><code>backend/tests/security/test_us_ten04_005.py</code></span>, saved under <code>.../test-results/security/</code>. File names are suggested; the LLD names only the J file.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign-in, session, roles</td>
+<td>EPIC-LGN-01, EPIC-TEN-09, EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED; used in All routes; useCurrentRole; reached by Guards (back end); features/auth public door (front end)</td>
+<td>Test fixtures with a signed-in Tenant Admin and Viewer</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN04-005-BE-03</td>
+<td>all: J01, P01, J02, P02, S01, S02</td>
+<td>Test pack: write every test of the story from the criteria, as failing placeholders</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN04-005-BE-02</td>
+<td>J01, P01, J02, P02</td>
+<td>GroupInactiveException (GROUP_INACTIVE, suggested code, B-04); raised by the caller, not by the port</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN04-005-BE-01</td>
+<td>J01, P01, J02, P02, S01, S02</td>
+<td>GroupStateService: get_group_state(tenant_id, group_id) returns GroupState; any error returns unknown</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten04-005-be-01-groupstateservice-get_group_statetenant_id-group_id-returns-groupstate-any">ST-TEN04-005-BE-01 GroupStateService: get_group_state(tenant_id, group_id) returns GroupState; any</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/services/group_state_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>GroupStateService: get_group_state(tenant_id, group_id) returns GroupState; any error returns unknown</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: GroupStateService: get_group_state(tenant_id, group_id) returns GroupState; any error returns unknown. Keep each method under 30 lines and the class under 250.<br>Steps, in order:<br>1. Try the cache (stand-in: always a miss) (GroupStateCachePort.get).<br>2. Read the entry for (tenant_id, group_id) by primary key with the tenant filter (DatabaseSiteRepository.get).<br>3. Map the status to GroupState: active, deactivated; not found gives unknown (GroupStateService.get_group_state).<br>4. On any error (database, cache, bad id) return <code>unknown</code> and never raise into an allow (GroupStateService.get_group_state).<br>5. The caller treats everything but <code>active</code> as refuse and answers the terminal with the reason code (suggested GROUP_INACTIVE, B-04); the same answer for deactivated, unknown and foreign groups, so no hint that a foreign group exists ((EPIC-API-02) check pipeline; GroupInactiveException).<br>Call the platform class; do not rebuild it: Reuse TenantScopeService (EPIC-SEC-01); Reuse fail-closed rule (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-005-BE-03 (tests first); ST-TEN04-005-BE-02; Reuse TenantScopeService (EPIC-SEC-01); Reuse fail-closed rule (EPIC-SEC-01); Port GroupStateCachePort; stand-in: NoGroupStateCacheService (no cache)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-005-J01, TC-TEN04-005-P01, TC-TEN04-005-J02, TC-TEN04-005-P02, TC-TEN04-005-S01, TC-TEN04-005-S02. Written first in ST-TEN04-005-BE-03.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.5 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-11-03 · A terminal key of tenant A that names a group of tenant B is refused; nothing of tenant B is searched<br>A04 · AC-SEC-TEN-11-09 · If the state of a group cannot be read the check is refused, never allowed</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J02, P02 pass; the security test S01, S02 of AC-SEC-TEN-11-03, AC-SEC-TEN-11-09 passes, and <code>@owasp A01 AC-SEC-TEN-11-03</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-005-be-02-groupinactiveexception-group_inactive-suggested-code-b-04-raised-by-the-cal">ST-TEN04-005-BE-02 GroupInactiveException (GROUP_INACTIVE, suggested code, B-04); raised by the cal</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/errors/group_inactive_exception.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>GroupInactiveException (GROUP_INACTIVE, suggested code, B-04); raised by the caller, not by the port</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the exception class(es): GroupInactiveException (GROUP_INACTIVE, suggested code, B-04); raised by the caller, not by the port. The body carries a code and a hint only, never user data.<br>DR-16: GROUP_INACTIVE is added to Annex D.5 by the register (LLD says suggested).<br>Behaviour: as the LLD 6.5 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-005-BE-03 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-005-J01, TC-TEN04-005-P01, TC-TEN04-005-J02, TC-TEN04-005-P02. Written first in ST-TEN04-005-BE-03.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.5</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J02, P02 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-005-be-03-groupstateservicetests-active-deactivated-unknown-foreign-tenant-read-error">ST-TEN04-005-BE-03 GroupStateServiceTests: active, deactivated, unknown, foreign tenant, read error</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/services/test_group_state_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>GroupStateServiceTests: active, deactivated, unknown, foreign tenant, read error (J)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the tests of the story from the criteria in section 2: GroupStateServiceTests: active, deactivated, unknown, foreign tenant, read error (J). Each test starts as a failing placeholder and becomes real as the cards are built.<br>Also create the P file <code>backend/tests/api/test_us_ten04_005.py</code> and the S file <code>backend/tests/security/test_us_ten04_005.py</code> (suggested names) for the P and S cases of section 2.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing in this story</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test pack. Tests: J01, P01, J02, P02, S01, S02.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.5</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test of the story exists, failed for the right reason before the code, and passes at the end; S tests are saved under <code>.../test-results/security/</code>; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-sub-tasks">6. Trace of the sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN04-005-BE-01</td>
+<td>TEN04-005-A1, TEN04-005-A2, TEN04-005-A3, TEN04-005-A4</td>
+<td>J01, P01, J02, P02, S01, S02</td>
+<td>backend/libs/sites/services/group_state_service.py</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>ST-TEN04-005-BE-02</td>
+<td>TEN04-005-A1, TEN04-005-A2</td>
+<td>J01, P01, J02, P02</td>
+<td>backend/libs/sites/errors/group_inactive_exception.py</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>ST-TEN04-005-BE-03</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/services/test_group_state_service.py</td>
+<td>6.5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD when pass 2 exists; until then build from the LLD steps named on the card.</li>
+<li>Test first: write the tests of the test-pack card from the criteria, watch them fail, then write the code.</li>
+<li>Update the LLD in the same change when the code differs from it. Where the decision register and the LLD differ, the register wins.</li>
+<li>Status values in the class block: pseudo, then elaborated, then built. A control class is built only when its S test passes.</li>
+<li>No secret, photo, template or personal value in a log line, an error body or a test output.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 by name; do not copy them. Their method names are placeholders until its LLD is accepted.</li>
+<li>Keep to the limits: no class over 250 lines, no method over 30.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-04</td>
+<td>Reason code for a check on a deactivated group is not in Annex D.5</td>
+<td><span class="blue">Add GROUP_INACTIVE</span></td>
+<td>Decided by the register: DR-16</td>
+</tr>
+<tr>
+<td>T-01</td>
+<td>The LLD names the J test file only; the P, E, S and UX test files of this story are not in its tables</td>
+<td><span class="blue">Use the suggested names in section 2 and add them to the LLD v0.2</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document, written from LLD v0.1 pass 1 (no pseudo-code files yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

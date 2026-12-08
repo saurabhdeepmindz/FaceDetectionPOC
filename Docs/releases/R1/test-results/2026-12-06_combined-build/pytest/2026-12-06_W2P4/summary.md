@@ -1,0 +1,1 @@
+W2P4: 8 cards (75-82 code/tests; 83 spec not run). Security run: 26 passed, 7 skipped (app-dependent, create_app skeleton), 1 xfail (owner review). TC: 023-S01..S04 (Jenkinsfile test), 024-S01, 024-S04, 025-S01, 026-S01 (skipped until apps wired), 027-S01, 027-S02.

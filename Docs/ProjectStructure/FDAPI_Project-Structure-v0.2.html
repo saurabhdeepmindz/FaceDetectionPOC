@@ -1,0 +1,1166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceDetectAPI (FDAPI) — Project Structure (Admin console and Python service)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#01-general-rules">0.1 General rules</a></li>
+<li><a href="#02-front-end-rules-frontendsrc-the-admin-console">0.2 Front-end rules (frontend/src) — the admin console</a></li>
+<li><a href="#03-back-end-rules-backend-python-312-fastapi">0.3 Back-end rules (backend, Python 3.12, FastAPI)</a></li>
+<li><a href="#04-quick-decision-table">0.4 Quick decision table</a></li>
+<li><a href="#05-checks-before-finishing">0.5 Checks before finishing</a></li>
+<li><a href="#11-whole-project">1.1 Whole project</a></li>
+<li><a href="#12-front-end-the-console">1.2 Front end (the console)</a></li>
+<li><a href="#13-back-end-the-python-service">1.3 Back end (the Python service)</a></li>
+<li><a href="#13a-things-that-exist-on-disk-but-are-not-part-of-the-structure">1.3a Things that exist on disk but are not part of the structure</a></li>
+<li><a href="#21-the-idea-in-one-paragraph">2.1 The idea in one paragraph</a></li>
+<li><a href="#22-front-end-expanded">2.2 Front end, expanded</a><ul>
+<li><a href="#what-goes-where-and-the-benefit">What goes where, and the benefit</a></li>
+</ul>
+</li>
+<li><a href="#23-back-end-expanded">2.3 Back end, expanded</a><ul>
+<li><a href="#back-end-layers-rule-b3">Back-end layers (rule B3)</a></li>
+<li><a href="#what-goes-where-and-the-benefit_1">What goes where, and the benefit</a></li>
+<li><a href="#database-and-tenant-rule-in-plain-words">Database and tenant rule in plain words</a></li>
+</ul>
+</li>
+<li><a href="#31-the-map">3.1 The map</a><ul>
+<li><a href="#what-the-map-tells-us">What the map tells us</a></li>
+</ul>
+</li>
+<li><a href="#32-planned-folders-for-later-modules-names-only">3.2 Planned folders for later modules (names only)</a></li>
+<li><a href="#41-module-m003-employee-enrollment-device-api-console-worker">4.1 Module M003 — Employee Enrollment (device API, console, worker)</a><ul>
+<li><a href="#front-end">Front end</a></li>
+<li><a href="#back-end">Back end</a></li>
+</ul>
+</li>
+<li><a href="#42-module-m004-to-m006-one-check-at-the-gate-device-api">4.2 Module M004 to M006 — one check at the gate (device API)</a></li>
+<li><a href="#43-module-m001-and-m002-tenants-keys-and-policy-console">4.3 Module M001 and M002 — tenants, keys and policy (console)</a></li>
+<li><a href="#44-shared-access-platform-and-the-shells">4.4 Shared — access, platform and the shells</a></li>
+<li><a href="#5a-what-was-compared-with-the-other-face-project-biometric-prod">5a. What was compared with the other face project (biometric-prod)</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="facedetectapi-fdapi-project-structure-admin-console-and-python-service">FaceDetectAPI (FDAPI) — Project Structure (Admin console and Python service)</h1>
+<p><strong>Changes in v0.2:</strong> compared with the structure of another face-recognition project of Deepmindz (<code>biometric-prod</code>). Adopted: a short <code>CLAUDE.md</code> at the root and in each side, a <code>scripts/</code> folder with one <code>make check</code> gate, a committed <code>docs/openapi/</code> contract, model back-ends behind one <code>ports</code> + <code>factory</code> in <code>ml_runtime</code>, an enrolment photo-quality gate, <code>uv</code> with a lock file, a <code>.dockerignore</code>. Not adopted: the pnpm multi-package workspace, a kiosk UI package, an <code>archive/</code> folder, PM2. Rules added: <a href="#rule-G10">G10</a>, <a href="#rule-G11">G11</a>, <a href="#rule-B18">B18</a>. See <a href="#s-6a">§6a</a>.</p>
+<p><strong>Version:</strong> v0.2 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft for review
+<strong>Based on:</strong> FDAPI FRD v0.4 (modules M001 to M012, the two admin Information Architectures IA 01 and IA 02, wireframes WF-01 to WF-16), the FDAPI proof-of-concept design (Python, ONNX Runtime, OpenCV, PostgreSQL with <code>pgvector</code>, Redis), and the structure document and rules of an earlier full-stack project (Next.js and NestJS), which this document follows part by part. The rules are those of the skill <code>create-project-structure</code>, profile <code>nextjs-fastapi</code> (v1.3).</p>
+<p><strong>What is different from the earlier project.</strong> The front end is the same kind of application (Next.js, features by module). The back end is <strong>Python</strong> instead of NestJS: the same idea of <code>apps/</code> (what runs) and <code>libs/</code> (the business knowledge) in layers, written in Python names, plus two rules that Python needs (<a href="#rule-B16">B16</a> model runtimes are isolated, <a href="#rule-B17">B17</a> one public door per library).</p>
+<p><strong>How to read this file</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it is</th>
+<th>Who it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0. Rules</strong></td>
+<td>Short numbered rules, "if you add X, put it in Y"</td>
+<td>People, prompts and skills that create files</td>
+</tr>
+<tr>
+<td><strong>1. Collapsed view</strong></td>
+<td>Every folder, one line each, in plain words</td>
+<td>Anyone new, and future projects</td>
+</tr>
+<tr>
+<td><strong>2. Expanded view</strong></td>
+<td>Folder trees with the strategy: what goes where and why</td>
+<td>Developers and reviewers</td>
+</tr>
+<tr>
+<td><strong>3. Module map</strong></td>
+<td>Each FRD module linked to its front-end feature, Python library, app and status</td>
+<td>Project managers, reviewers</td>
+</tr>
+<tr>
+<td><strong>4. Module view</strong></td>
+<td>Full trees for the first modules, front end and Python</td>
+<td>Developers building a module</td>
+</tr>
+<tr>
+<td><strong>5. Starter set</strong></td>
+<td>What exists on day one and how the skill creates it</td>
+<td>Developers</td>
+</tr>
+<tr>
+<td><strong>6. Points to confirm</strong></td>
+<td>Open decisions, each with a recommendation</td>
+<td>The team</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><a id="s-0"></a></p>
+<h1 id="0-rules-for-any-prompt-skill-or-person-creating-files">0. Rules for any prompt, skill or person creating files</h1>
+<blockquote>
+<p><strong>Rule IDs:</strong> <strong>F</strong> = front end (<a href="#s-0-2">§0.2</a>), <strong>B</strong> = Python back end (<a href="#s-0-3">§0.3</a>), <strong>G</strong> = general (<a href="#s-0-1">§0.1</a>). A prompt or skill must follow these rules exactly; each rule can be quoted by its ID. Rules marked <strong>[checked]</strong> are tested by the structure checkers (<code>check-structure.mjs</code> for the front end, <code>check_structure.py</code> for the back end).</p>
+</blockquote>
+<p><a id="s-0-1"></a></p>
+<h2 id="01-general-rules">0.1 General rules</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-G1"></a>G1</td>
+<td><strong>One thing, one place.</strong> If a file has a home in the tables below, put it there. Do not invent a folder without asking.</td>
+</tr>
+<tr>
+<td><a id="rule-G2"></a>G2</td>
+<td><strong>Check first.</strong> Look whether the folder exists and follow its naming. Never overwrite, rename or delete an existing file unless asked.</td>
+</tr>
+<tr>
+<td><a id="rule-G3"></a>G3</td>
+<td><strong>Dependencies run one way.</strong> Front end: <code>app</code> → <code>features</code> → <code>components</code> / <code>lib</code>. Back end: <code>apps</code> → <code>libs</code>. A lower layer never imports a higher one. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G4"></a>G4</td>
+<td><strong>Never commit machine-made folders:</strong> <code>node_modules</code>, <code>dist</code>, <code>.next</code>, <code>storybook-static</code>, <code>test-results</code>, <code>__pycache__</code>, <code>.pytest_cache</code>, <code>.mypy_cache</code>, <code>.ruff_cache</code>, <code>.venv</code>, <code>*.tsbuildinfo</code>, model files (<code>models/*.onnx</code>, fetched at build time), <code>.env</code> (only <code>.env.example</code>). <strong>[checked: the ignore files list them]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G5"></a>G5</td>
+<td><strong><code>.gitkeep</code> only in an empty folder;</strong> delete it when the first file arrives. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G6"></a>G6</td>
+<td><strong>Every source file starts with the standard header</strong> (<code>@file</code>, <code>@module</code>, <code>@description</code>, <code>@story</code>): a comment block in TypeScript, a module docstring in Python. A separate check tests it.</td>
+</tr>
+<tr>
+<td><a id="rule-G7"></a>G7</td>
+<td><strong>Tests sit next to the code</strong> (<code>*.test.tsx</code>, <code>test_*.py</code>). End-to-end, API, security, load and accuracy tests live in the top-level <code>tests/</code> folder of each side.</td>
+</tr>
+<tr>
+<td><a id="rule-G8"></a>G8</td>
+<td><strong>Each module owns its slice:</strong> group by feature (front end) and by domain library (back end), not by file type across the project.</td>
+</tr>
+<tr>
+<td><a id="rule-G10"></a>G10</td>
+<td><strong>One gate, one guide.</strong> <code>make check</code> at the root runs every check (both structure checkers, header check, lint, types, tests) and is the only command to run before saying "done". A short <code>CLAUDE.md</code> at the root (service map, ports, who calls whom, the contract files to read first) and one in <code>frontend/</code> and <code>backend/</code> (commands, gotchas) tell a person or a prompt where to start.</td>
+</tr>
+<tr>
+<td><a id="rule-G11"></a>G11</td>
+<td><strong>Never bake secrets into an image or a repository.</strong> <code>.env</code> is not copied into a container (<code>.dockerignore</code> lists it); settings arrive from the environment at run time (<a href="#rule-B12">B12</a>); no password or connection string in source. <strong>[checked: G4 lists <code>.env</code>; B12 forbids <code>os.environ</code> outside <code>config/</code>]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G9"></a>G9</td>
+<td><strong>Module codes.</strong> Name a module by its FRD code (M001 to M012) and its name. The module map (<a href="#s-3">Part 3</a>) gives the feature, library and app for each.</td>
+</tr>
+</tbody>
+</table>
+<p><a id="s-0-2"></a></p>
+<h2 id="02-front-end-rules-frontendsrc-the-admin-console">0.2 Front-end rules (<code>frontend/src</code>) — the admin console</h2>
+<p>The front end is the <strong>administrator console</strong> only (Phase 1: Platform Super Admin and Tenant Admin). The end-user web apps of Phase 2 (module M010) will be new features and, if needed, a new route group.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-F1"></a>F1</td>
+<td><strong><code>src/app/</code> holds routes only.</strong> A <code>page.tsx</code> is a thin wrapper: it reads the URL and renders one feature component.</td>
+</tr>
+<tr>
+<td><a id="rule-F2"></a>F2</td>
+<td><strong>Every component has its own PascalCase folder</strong> with <code>Name.tsx</code> and <code>index.ts</code> (add <code>Name.test.tsx</code>; <code>Name.types.ts</code> only if the types are large). <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F3"></a>F3</td>
+<td>A whole screen is named <code>&lt;Thing&gt;Page</code>; a wrapper that reads URL parameters and renders a page is <code>&lt;Thing&gt;Route</code>; nothing else uses these suffixes.</td>
+</tr>
+<tr>
+<td><a id="rule-F4"></a>F4</td>
+<td>No kebab-case folders in <code>components/</code>; URL names live in <code>src/app/</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F5"></a>F5</td>
+<td>Used by one feature: <code>features/&lt;feature&gt;/components/&lt;Name&gt;/</code>. Used by two or more features: <code>src/components/&lt;area&gt;/&lt;Name&gt;/</code> (<code>ui</code>, <code>layout</code>, <code>console</code>).</td>
+</tr>
+<tr>
+<td><a id="rule-F6"></a>F6</td>
+<td><strong>Feature anatomy:</strong> <code>components/ hooks/ services/ schemas/ types/</code> plus <code>utils/ constants/ store/</code> when needed, and <code>index.ts</code>. No other folder. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F7"></a>F7</td>
+<td>A feature's <code>index.ts</code> is its public door: other code imports a feature only from <code>features/&lt;feature&gt;</code>. <strong>Exception:</strong> a server page in <code>src/app</code> imports the component folder it renders. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F8"></a>F8</td>
+<td>Server data uses TanStack Query through a hook in <code>features/&lt;feature&gt;/hooks/</code>; the hook calls a service; the service calls the shared HTTP client (<code>lib/api-client.ts</code>, which talks to the admin API). A component or page never imports the HTTP client. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F9"></a>F9</td>
+<td>A Zustand store holds client-only state (the signed-in session, the tenant being managed); never a copy of a server list.</td>
+</tr>
+<tr>
+<td><a id="rule-F10"></a>F10</td>
+<td>Forms use react-hook-form with a zod schema in <code>schemas/</code>, named <code>&lt;thing&gt;Schema.ts</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F11"></a>F11</td>
+<td>Styling = Tailwind classes plus design tokens (<code>tokens/</code>, the ABC client brand guidelines); no <code>.module.css</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F12"></a>F12</td>
+<td>Every shared building block has a Storybook story in <code>frontend/stories/&lt;area&gt;/&lt;Name&gt;.stories.tsx</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F13"></a>F13</td>
+<td><strong>File names:</strong> component <code>PascalCase.tsx</code>; hook <code>useThing.ts</code> or <code>&lt;feature&gt;.keys.ts</code>; service <code>thing.service.ts</code>; types <code>thing.types.ts</code>; schema <code>thingSchema.ts</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F14"></a>F14</td>
+<td>No loose file in a feature root except <code>index.ts</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F15"></a>F15</td>
+<td>Test folders: unit tests beside code; browser journeys in <code>tests/e2e</code>; accessibility in <code>tests/ux</code>; screen comparisons with the wireframes in <code>tests/visual</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F16"></a>F16</td>
+<td><strong>Route groups are by shell, not by role:</strong> <code>(public)</code> for the sign-in pages, <code>(platform)</code> for the Platform Super Admin console (IA 01), <code>(tenant)</code> for the Tenant Admin console (IA 02). The menu of each shell comes from its IA.</td>
+</tr>
+<tr>
+<td><a id="rule-F17"></a>F17</td>
+<td><strong>Features are named by FRD module, not by role.</strong> <code>users</code> serves both consoles (platform administrators and tenant users); <code>usage</code> serves the platform report and the tenant view, which show the same counts (FR-004, FR-010).</td>
+</tr>
+<tr>
+<td><a id="rule-F18"></a>F18</td>
+<td><strong>The address of a page follows the menu and is written in one place</strong> (<code>src/constants/addressMap.ts</code>): menu group, then page, then action or record, lower case, no dash (for example <code>/tenants/tenantlist</code>, <code>/employees/photoupload</code>). A renamed address goes in <code>LEGACY_ADDRESSES</code> and redirects with 308. The check is switched on by <code>routeMap.prefixes</code>. <strong>[checked]</strong></td>
+</tr>
+</tbody>
+</table>
+<p><a id="s-0-3"></a></p>
+<h2 id="03-back-end-rules-backend-python-312-fastapi">0.3 Back-end rules (<code>backend</code>, Python 3.12, FastAPI)</h2>
+<p>The back end has two top-level packages, <code>apps</code> and <code>libs</code>; the back-end folder is the source root, so code imports <code>apps.&lt;app&gt;</code> and <code>libs.&lt;lib&gt;</code>. Folder and file names are <code>lower_snake_case</code>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-B1"></a>B1</td>
+<td><strong><code>apps/</code> holds things that run</strong> (an API, a worker, a scheduler, a command tool). Each app has <code>__init__.py</code>, <code>main.py</code> (with <code>create_app()</code>, or the worker entry) and the folders it needs among <code>routers dependencies schemas presenters middleware tasks commands utils constants enums</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-B2"></a>B2</td>
+<td><strong><code>libs/</code> holds the business knowledge</strong> several apps share. Each lib is a package with <code>__init__.py</code> (its public door, with <code>__all__</code>) and the folders it needs among <code>services repositories models errors ports policies enums</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B3"></a>B3</td>
+<td><strong>Direction of imports:</strong> <code>apps</code> import <code>libs</code>; a lib never imports an app; an app never imports another app (share code through a lib). Libraries are in four layers (below); a lib imports only its own layer or a lower one; every library is listed in a layer; two libraries must not import each other. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B4"></a>B4</td>
+<td><strong>Routers are thin:</strong> route, dependency (guard), schema validation, one service call. No repository and no database tool is imported. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B5"></a>B5</td>
+<td><strong>Repositories are the only code that touches the database.</strong> One folder per entity: <code>contract.py</code> (a <code>Protocol</code>, the promise), <code>database.py</code> (the SQLAlchemy version), <code>__init__.py</code>; no repository file directly in <code>repositories/</code>. Services depend on the contract. The database tools (<code>sqlalchemy</code>, <code>asyncpg</code>, <code>pgvector</code>) are imported only in <code>libs/database</code>, in <code>models/</code> and in <code>repositories/&lt;entity&gt;/database.py</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B6"></a>B6</td>
+<td><strong>SQLAlchemy 2 (async) is the only ORM and Alembic the only migration tool.</strong> Migrations live in <code>backend/migrations/</code>. A model lives in the library that owns the table (<code>models/&lt;entity&gt;_model.py</code>); the migration environment imports them through <code>libs/database</code>. The face-template column uses <code>pgvector</code> with an HNSW cosine index. Hand-written SQL only inside a migration.</td>
+</tr>
+<tr>
+<td><a id="rule-B7"></a>B7</td>
+<td><strong>One exception per file</strong>, <code>&lt;reason&gt;_exception.py</code>, in the library's <code>errors/</code> folder, extending the base exception in <code>libs/common</code>. Every rejection code of the API (FR-031, for example <code>HEAD_TURNED_AWAY</code>) is one exception. <strong>[checked: suffix]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B8"></a>B8</td>
+<td><strong>Request and response shapes are Pydantic schemas</strong>, one per file, <code>&lt;thing&gt;_schema.py</code>, in the app's <code>schemas/&lt;area&gt;/</code>, never directly in <code>schemas/</code>. A response is shaped by a <code>*_presenter.py</code>, so secrets (a key hash, a password hash, a face template) never leave the server. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B9"></a>B9</td>
+<td><strong>File names are snake_case with a role suffix:</strong> <code>_router.py _service.py _schema.py _dependency.py _middleware.py _presenter.py _exception.py _port.py _policy.py _model.py _task.py _command.py _util.py</code>; tests <code>test_*.py</code>; test stand-ins <code>*_fakes.py</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B10"></a>B10</td>
+<td><strong>Two callers, two apps, two sign-ins.</strong> The device-facing API (<code>recognition_api</code>) authenticates with an API key; the administrator API (<code>admin_api</code>) with user, password and a second factor. Shared sign-in rules live in <code>libs/access</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-B11"></a>B11</td>
+<td><strong>Background work:</strong> queue names and job contracts in <code>libs/queues</code>; the code that runs a job in <code>apps/worker/tasks/</code>; timed jobs in <code>apps/scheduler</code>; command-line tasks (seed data, first administrator) in <code>apps/control_panel/commands/</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-B12"></a>B12</td>
+<td><strong>Settings come from <code>config/</code></strong> (typed, read from environment variables with pydantic-settings). No <code>os.environ</code> or <code>os.getenv</code> outside <code>config/</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B13"></a>B13</td>
+<td><strong>Tests:</strong> <code>test_*.py</code> beside the code; <code>tests/api</code>, <code>tests/e2e</code>, <code>tests/security</code> (OWASP API checks, key and tenant boundaries), <code>tests/load</code> (the 15 to 25 checks per second target), <code>tests/accuracy</code> (the labelled picture set: FAR, FRR, APCER, BPCER, latency; see FR-043).</td>
+</tr>
+<tr>
+<td><a id="rule-B14"></a>B14</td>
+<td><strong>A new FRD module gets a new library, not a bigger old one.</strong> Use the library name in the module map (<a href="#s-3">Part 3</a>).</td>
+</tr>
+<tr>
+<td><a id="rule-B15"></a>B15</td>
+<td><strong>Routers are grouped by module</strong> once an app serves more than one module or has more than three routers: <code>routers/&lt;module&gt;/&lt;thing&gt;_router.py</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B18"></a>B18</td>
+<td><strong>Model back-ends are swappable behind one port.</strong> Inside <code>ml_runtime</code>, each model family (detector, embedder, live-person) has a <code>ports/</code> contract, one file per back-end, and a <code>factory.py</code> that picks the back-end from <code>config/</code> settings. Callers never name a back-end. The enrolment photo-quality gate (no face, many faces, too small, off-centre, blurred, dark, bright) is a service of <code>presence_gate</code> and returns a coded, structured error, never a bare 500.</td>
+</tr>
+<tr>
+<td><a id="rule-B16"></a>B16</td>
+<td><strong>Model runtimes are isolated.</strong> <code>onnxruntime</code> and <code>cv2</code> are imported only inside <code>libs/ml_runtime</code>, behind a port. Tests use a fake port; heavy work runs in one bounded thread pool owned by <code>ml_runtime</code>, so a slow image never blocks other requests (FR-042). <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B17"></a>B17</td>
+<td><strong>A library's <code>__init__.py</code> is its public door.</strong> Code outside a library imports it as <code>libs.&lt;lib&gt;</code>, never <code>libs.&lt;lib&gt;.&lt;file&gt;</code>. <strong>[checked]</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="04-quick-decision-table">0.4 Quick decision table</h2>
+<table>
+<thead>
+<tr>
+<th>I am adding…</th>
+<th>Put it in…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A new page address (URL)</td>
+<td><code>frontend/src/app/(platform)</code> or <code>(tenant)/&lt;menu group&gt;/&lt;page&gt;/page.tsx</code>, thin, and its value in <code>ROUTES</code> (<a href="#rule-F18">F18</a>)</td>
+</tr>
+<tr>
+<td>A whole screen</td>
+<td><code>features/&lt;f&gt;/components/&lt;Thing&gt;Page/</code></td>
+</tr>
+<tr>
+<td>A button, input or modal used everywhere</td>
+<td><code>src/components/ui/&lt;Name&gt;/</code></td>
+</tr>
+<tr>
+<td>The menu, top bar or shell of a console</td>
+<td><code>src/components/layout/&lt;Name&gt;/</code></td>
+</tr>
+<tr>
+<td>A call to the admin API</td>
+<td><code>features/&lt;f&gt;/services/&lt;thing&gt;.service.ts</code>, used by a hook</td>
+</tr>
+<tr>
+<td>A new API endpoint of the device API</td>
+<td><code>apps/recognition_api/routers/&lt;module&gt;/&lt;thing&gt;_router.py</code> + schema + one service call</td>
+</tr>
+<tr>
+<td>A new endpoint of the console</td>
+<td><code>apps/admin_api/routers/&lt;module&gt;/&lt;thing&gt;_router.py</code> + schema + one service call</td>
+</tr>
+<tr>
+<td>A request or response shape</td>
+<td><code>apps/&lt;app&gt;/schemas/&lt;area&gt;/&lt;thing&gt;_schema.py</code> (+ a presenter for a response)</td>
+</tr>
+<tr>
+<td>A guard (key, session, role, tenant)</td>
+<td><code>apps/&lt;app&gt;/dependencies/&lt;thing&gt;_dependency.py</code></td>
+</tr>
+<tr>
+<td>A business rule</td>
+<td><code>libs/&lt;domain&gt;/services/&lt;thing&gt;_service.py</code></td>
+</tr>
+<tr>
+<td>A database read or write</td>
+<td><code>libs/&lt;domain&gt;/repositories/&lt;entity&gt;/</code></td>
+</tr>
+<tr>
+<td>A table change</td>
+<td><code>libs/&lt;domain&gt;/models/&lt;entity&gt;_model.py</code> and an Alembic migration in <code>backend/migrations/</code></td>
+</tr>
+<tr>
+<td>A rejection code</td>
+<td><code>libs/&lt;domain&gt;/errors/&lt;reason&gt;_exception.py</code></td>
+</tr>
+<tr>
+<td>A face-detect, embed or live-person model step</td>
+<td><code>libs/ml_runtime/</code> behind a port; callers use the port</td>
+</tr>
+<tr>
+<td>A background job</td>
+<td>contract in <code>libs/queues</code>, runner in <code>apps/worker/tasks/&lt;name&gt;_task.py</code></td>
+</tr>
+<tr>
+<td>A timed job (retention purge, 80% allowance warning)</td>
+<td><code>apps/scheduler/tasks/&lt;name&gt;_task.py</code></td>
+</tr>
+<tr>
+<td>A command-line task (seed data, first administrator)</td>
+<td><code>apps/control_panel/commands/&lt;name&gt;_command.py</code></td>
+</tr>
+<tr>
+<td>A new setting</td>
+<td><code>backend/config/&lt;area&gt;.py</code> and <code>.env.example</code></td>
+</tr>
+<tr>
+<td>Code for a new FRD module</td>
+<td>A new feature (front end) and a new library (back end), named in the module map</td>
+</tr>
+</tbody>
+</table>
+<h2 id="05-checks-before-finishing">0.5 Checks before finishing</h2>
+<ol>
+<li>No file sits where a rule says it should not (loose files in a feature root, kebab-case component folders, a repository file outside its entity folder).</li>
+<li>Every new library has <code>__init__.py</code>; every new component folder has <code>index.ts</code>.</li>
+<li>No import goes upward (<a href="#rule-G3">G3</a>); nothing reaches into another library or feature (<a href="#rule-B17">B17</a>, <a href="#rule-F7">F7</a>); <code>onnxruntime</code> and <code>cv2</code> appear only in <code>ml_runtime</code> (<a href="#rule-B16">B16</a>).</li>
+<li><code>npm run lint</code> (front end) and <code>make lint-structure</code> (back end) show 0 violations; unit tests, type check and header check pass.</li>
+</ol>
+<hr />
+<p><a id="s-1"></a></p>
+<h1 id="1-part-1-collapsed-view-every-folder-in-plain-words">1. Part 1 — Collapsed view (every folder, in plain words)</h1>
+<p>Think of the project as a <strong>building with two wings</strong>: the <strong>console</strong> (what administrators see in a browser) and the <strong>service</strong> (the Python engine that recognises faces, keeps the data and applies the rules).</p>
+<h2 id="11-whole-project">1.1 Whole project</h2>
+<pre><code class="language-text">source-code/
+├── frontend/              the administrator console (website)
+├── backend/               the Python service: device API, console API, workers
+├── docs/                  design notes; openapi/ holds the committed API contract exports
+├── scripts/               check.sh (the one gate: `make check`), repo.sh (up, down, seed)
+├── Makefile               thin shortcuts to scripts/ (check, up, down, seed)
+├── docker-compose.yml     starts PostgreSQL (pgvector) and Redis on a laptop
+├── .dockerignore          keeps .env, models and caches out of images
+├── CLAUDE.md              service map, ports, contract files, fast checks (read first)
+├── README.md              start here
+└── .env.example           the settings the service reads, values empty (never the real .env)
+</code></pre>
+<h2 id="12-front-end-the-console">1.2 Front end (the console)</h2>
+<pre><code class="language-text">frontend/
+├── .storybook/            settings for Storybook, the catalogue of screen pieces
+├── public/                pictures and fixed files
+├── scripts/               small helpers (build colours, structure check, header check)
+├── stories/               one Storybook card per shared piece
+├── tests/                 e2e/ (browser journeys) · ux/ · visual/ (compare with wireframes)
+├── tokens/                brand colours, sizes and fonts, written once
+└── src/
+    ├── app/               the addresses (URLs) of the console, and nothing else
+    ├── components/        building blocks used by two or more features
+    │   ├── ui/            button, input, modal, tabs, status pill
+    │   ├── layout/        shell, side menu, top bar, breadcrumbs
+    │   └── console/       shared console pieces (confirm with reason, copy-once secret, empty state)
+    ├── features/          one folder per FRD module area; each self-contained
+    │   ├── auth/          sign-in and second factor (both consoles)
+    │   ├── tenants/       create, list, suspend, limits; platform overview
+    │   ├── users/         platform administrators and tenant users, roles
+    │   ├── usage/         the usage report and the tenant usage view
+    │   ├── sites/         sites and groups
+    │   ├── api-keys/      create, list, revoke keys
+    │   ├── policy/        match strictness and presence limits
+    │   ├── employees/     list, edit, photo upload (single and bulk)
+    │   └── monitoring/    tenant dashboard (KPIs) and audit logs
+    ├── lib/               server client, errors, settings
+    ├── constants/         routes (the address map), configuration
+    ├── providers/         wrappers that give every page shared services
+    ├── store/             memory kept in the browser (who is signed in, which tenant)
+    ├── styles/            style sheets and brand tokens
+    ├── types/             TypeScript shapes used everywhere
+    └── proxy.ts           checks the address and the sign-in before a page opens
+</code></pre>
+<h2 id="13-back-end-the-python-service">1.3 Back end (the Python service)</h2>
+<pre><code class="language-text">backend/
+├── apps/                  programs that actually run
+│   ├── recognition_api/   the device-facing API: enrol, verify, identify, live-person check, telemetry
+│   ├── admin_api/         the console's API: tenants, users, keys, policy, employees, usage, logs
+│   ├── worker/            slow jobs away from the request: bulk photo enrolment, report export
+│   ├── scheduler/         jobs on a clock: log retention, allowance warnings, usage roll-up
+│   └── control_panel/     command-line tools: load first data, create the first administrator
+├── libs/                  shared business knowledge, used by the programs above
+│   ├── common/            error base, ids, clock (IST), helpers every part uses
+│   ├── database/          the connection, session and the model base
+│   ├── cache/             Redis: key cache, rate limits
+│   ├── queues/            the waiting line of background jobs
+│   ├── audit/             the record of every check and every administrator action
+│   ├── observability/     health, metrics, request tracing
+│   ├── ml_runtime/        the face models behind ports: decode, detect, embed, live-person
+│   ├── tenants/           tenants, lifecycle, limits, feature switches
+│   ├── accounts/          administrator users, roles, second factor, sessions
+│   ├── sites/             sites and groups
+│   ├── api_keys/          keys: create, hash, verify, revoke
+│   ├── policy/            match strictness, presence limits, pass marks
+│   ├── employees/         enrolled employees and their face templates
+│   ├── recognition/       one-to-one verify, one-to-many identify, the decision
+│   ├── liveness/          the live-person check (multi-photo, single, infrared hook)
+│   ├── presence_gate/     close, centred and facing the camera; ignore passers-by
+│   ├── usage/             counting checks per tenant, day and month
+│   ├── telemetry/         summary figures, logs view, reports
+│   ├── privacy/           delete an employee's data, retention rules
+│   ├── access/            who is calling and what they may do (keys, sessions, tenant filter)
+│   └── pipeline/          one full check: gate, live-person, embed, match, decide, count, record
+├── config/                settings read from the environment, checked on start
+├── migrations/            Alembic: the history of table changes
+├── models/                the model files (ONNX), fetched at build time, not committed
+├── tests/                 api/ · e2e/ · security/ · load/ · accuracy/
+├── scripts/               check_structure.py, header check, model fetch
+├── pyproject.toml         dependencies and tool settings (ruff, mypy, pytest), managed with uv
+├── uv.lock                the exact versions (committed); no requirements.txt
+├── CLAUDE.md              the commands and gotchas of this side
+├── Makefile               lint-structure, test, run
+└── Dockerfile             the small headless container (python 3.12 slim, models pre-baked)
+</code></pre>
+<h2 id="13a-things-that-exist-on-disk-but-are-not-part-of-the-structure">1.3a Things that exist on disk but are not part of the structure</h2>
+<p><code>node_modules</code>, <code>.next</code>, <code>storybook-static</code>, <code>test-results</code>, <code>__pycache__</code>, <code>.pytest_cache</code>, <code>.mypy_cache</code>, <code>.ruff_cache</code>, <code>.venv</code>, <code>models/*.onnx</code>, <code>*.tsbuildinfo</code>. They are made by tools and are never committed (<a href="#rule-G4">G4</a>).</p>
+<hr />
+<p><a id="s-2"></a></p>
+<h1 id="2-part-2-expanded-view-strategy-what-goes-where-and-why">2. Part 2 — Expanded view (strategy: what goes where, and why)</h1>
+<h2 id="21-the-idea-in-one-paragraph">2.1 The idea in one paragraph</h2>
+<p>The <strong>front end</strong> is a thin console: pages hold no logic, each business area is a self-contained feature, and the menu of each console comes from its Information Architecture. The <strong>back end</strong> keeps <em>what runs</em> (apps) apart from <em>what the business knows</em> (libs). Both callers, the biometric terminal and the console, go through thin routers into the same services, so the same rule is written once. The face models sit behind one port, so they can be faked in a test and swapped (CPU to GPU) without touching a rule.</p>
+<h2 id="22-front-end-expanded">2.2 Front end, expanded</h2>
+<pre><code class="language-text">frontend/src/
+├── app/                                      ROUTES ONLY (rule F1)
+│   ├── layout.tsx  page.tsx  globals.css
+│   ├── (public)/login/page.tsx               renders SignInPage (both consoles)
+│   ├── (platform)/                           Platform Super Admin console (IA 01)
+│   │   ├── layout.tsx                        wraps every page in PlatformShell
+│   │   ├── overview/page.tsx                 landing: Platform Overview
+│   │   ├── tenants/                          menu group &quot;Tenants&quot; (rule F18)
+│   │   │   ├── tenantlist/page.tsx           Tenant List and Status
+│   │   │   ├── createtenant/page.tsx         Create Tenant
+│   │   │   └── tenantlimits/[tenantId]/page.tsx   Tenant Limits and Features
+│   │   ├── usage/platformusage/page.tsx      Platform Usage Report
+│   │   └── administration/platformusers/page.tsx   Platform Administrator Users
+│   ├── (tenant)/                             Tenant Admin console (IA 02)
+│   │   ├── layout.tsx                        wraps every page in TenantShell
+│   │   ├── dashboard/page.tsx                landing: Tenant Dashboard (KPIs)
+│   │   ├── employees/{employeelist,photoupload}/page.tsx
+│   │   ├── sitesandkeys/{sitesandgroups,apikeys}/page.tsx
+│   │   ├── policy/matchpolicy/page.tsx       Match Strictness and Policy
+│   │   ├── monitoring/{auditlogs,tenantusage}/page.tsx
+│   │   └── users/tenantusers/page.tsx        Tenant Users and Roles
+│   └── api/                                  server-side route handlers, only if needed
+│
+├── components/                               USED BY TWO OR MORE FEATURES (rule F5)
+│   ├── ui/                                   Button/ Input/ Select/ Switch/ Tabs/ Modal/ Pill/ + index.ts
+│   ├── layout/                               PlatformShell, TenantShell, SideMenu, TopBar, Breadcrumbs
+│   └── console/                              ConfirmWithReason, SecretShownOnce, EmptyState, FilterBar
+│
+├── features/&lt;feature&gt;/                       ONE BUSINESS AREA (rule F6)
+│   ├── components/&lt;Name&gt;/                    screens (…Page), glue (…Route), pieces
+│   ├── hooks/                                useThing.ts, &lt;feature&gt;.keys.ts
+│   ├── services/                             thing.service.ts (calls the admin API)
+│   ├── schemas/                              thingSchema.ts (zod)
+│   ├── types/  utils/  constants/  store/    only what the feature needs
+│   └── index.ts                              the public door (rule F7)
+│
+├── lib/                                      api-client.ts, errors.ts, env.ts, queryClient.ts
+├── constants/                                addressMap.ts (ROUTES, LEGACY_ADDRESSES), config.ts
+├── providers/  store/  styles/  types/
+└── proxy.ts
+</code></pre>
+<h3 id="what-goes-where-and-the-benefit">What goes where, and the benefit</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Put here</th>
+<th>Do not put here</th>
+<th>Benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td>URL folders, <code>page.tsx</code>, <code>layout.tsx</code></td>
+<td>Logic, data calls</td>
+<td>Every address of both consoles is in one place</td>
+</tr>
+<tr>
+<td><code>components/ui</code></td>
+<td>Look-and-feel pieces with no business meaning</td>
+<td>Anything that knows about tenants</td>
+<td>One button for the whole console</td>
+</tr>
+<tr>
+<td><code>components/layout</code></td>
+<td>The two shells and their menus (from the IAs)</td>
+<td>Screen content</td>
+<td>A menu change does not touch screens</td>
+</tr>
+<tr>
+<td><code>components/console</code></td>
+<td>Shared pieces with console meaning (confirm with reason, secret shown once)</td>
+<td>Pieces of one feature</td>
+<td>Same wording and behaviour everywhere</td>
+</tr>
+<tr>
+<td><code>features/&lt;f&gt;/components</code></td>
+<td>The feature's screens and parts</td>
+<td>Pieces another feature uses (promote them)</td>
+<td>Everything about the area is together</td>
+</tr>
+<tr>
+<td><code>features/&lt;f&gt;/hooks</code></td>
+<td>Load and save with TanStack Query</td>
+<td>Markup</td>
+<td>Screens stay readable</td>
+</tr>
+<tr>
+<td><code>features/&lt;f&gt;/services</code></td>
+<td>The exact admin-API calls</td>
+<td>Screen logic</td>
+<td>One place to change when an API changes</td>
+</tr>
+<tr>
+<td><code>lib/</code></td>
+<td>The configured client, errors</td>
+<td>Feature code</td>
+<td>One error format</td>
+</tr>
+<tr>
+<td><code>store/</code></td>
+<td>Browser-only memory</td>
+<td>Copies of server lists</td>
+<td>No stale data</td>
+</tr>
+</tbody>
+</table>
+<p><a id="s-2-3"></a></p>
+<h2 id="23-back-end-expanded">2.3 Back end, expanded</h2>
+<pre><code class="language-text">backend/
+├── apps/
+│   ├── recognition_api/                      DEVICE-FACING API (key sign-in)
+│   │   ├── main.py                           create_app(): settings, routers, middleware
+│   │   ├── routers/&lt;module&gt;/                 thin routes
+│   │   │   ├── enrollment/                   faces_router.py (enrol, replace, delete), …
+│   │   │   ├── recognition/                  verify_router.py, identify_router.py
+│   │   │   ├── liveness/                     liveness_router.py
+│   │   │   ├── telemetry/                    summary_router.py, logs_router.py
+│   │   │   ├── keys/                         keys_router.py (key-management calls, FR-008.4)
+│   │   │   └── health/                       health_router.py (health, ready, metrics)
+│   │   ├── schemas/&lt;area&gt;/                   one file per request / response shape
+│   │   ├── dependencies/                     api_key_dependency.py, tenant_dependency.py, rate_limit_dependency.py
+│   │   ├── presenters/                       shape the reply, remove secrets
+│   │   ├── middleware/                       request_id_middleware.py, body_size_middleware.py (413)
+│   │   └── constants/  enums/  utils/
+│   ├── admin_api/                            CONSOLE API (user, password, second factor)
+│   │   ├── main.py
+│   │   ├── routers/{tenants,accounts,workspace,employees,usage,monitoring}/
+│   │   ├── schemas/  dependencies/  presenters/  middleware/
+│   ├── worker/                               SLOW JOBS (no web port)
+│   │   ├── main.py
+│   │   └── tasks/                            bulk_enrol_task.py, export_report_task.py
+│   ├── scheduler/                            TIMED JOBS
+│   │   └── tasks/                            log_retention_task.py, allowance_warning_task.py, usage_rollup_task.py
+│   └── control_panel/commands/               seed_demo_command.py, create_super_admin_command.py
+│
+├── libs/&lt;lib&gt;/                               BUSINESS KNOWLEDGE (rule B2)
+│   ├── services/                             the rules, with test_*.py beside each
+│   ├── repositories/&lt;entity&gt;/                contract.py, database.py, __init__.py
+│   ├── models/                               &lt;entity&gt;_model.py (SQLAlchemy tables)
+│   ├── ports/                                what the lib needs from outside (Protocols)
+│   ├── policies/                             decision rules (account lock, allowance warning)
+│   ├── errors/                               one &lt;reason&gt;_exception.py per file
+│   ├── enums/
+│   └── __init__.py                           the public door (rules B2, B17)
+│
+├── config/                                   app, auth, database, cache, models, limits + env validation
+├── migrations/                               Alembic env.py and versions/
+├── models/                                   *.onnx (fetched at build, not committed)
+├── tests/                                    api/ e2e/ security/ load/ accuracy/
+├── scripts/  pyproject.toml  Makefile  Dockerfile
+└── structure.config.json  structure-allowlist.json
+</code></pre>
+<h3 id="back-end-layers-rule-b3">Back-end layers (rule B3)</h3>
+<pre><code class="language-text">apps       recognition_api · admin_api · worker · scheduler · control_panel
+   ↓ may use
+core       access · pipeline                                           (application core)
+   ↓
+domain     tenants · accounts · sites · api_keys · policy · employees
+           recognition · liveness · presence_gate · usage · telemetry · privacy
+   ↓
+technical  database · cache · queues · audit · observability · ml_runtime
+   ↓
+base       common
+</code></pre>
+<p>A layer may use anything below it and nothing above it. Inside the domain layer two libraries must not import each other; where they need each other they go through a port (for example <code>recognition</code> needs the stored templates of <code>employees</code> through a port that the application core fills).</p>
+<h3 id="what-goes-where-and-the-benefit_1">What goes where, and the benefit</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Put here</th>
+<th>Do not put here</th>
+<th>Benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apps/*/routers</code></td>
+<td>Routes, guard, one service call</td>
+<td>Business rules, database calls</td>
+<td>Easy to read and secure</td>
+</tr>
+<tr>
+<td><code>apps/*/schemas</code></td>
+<td>Input checks and response shapes</td>
+<td>Logic</td>
+<td>A bad request is stopped at the door</td>
+</tr>
+<tr>
+<td><code>apps/*/presenters</code></td>
+<td>Shaping what is returned</td>
+<td>Database calls</td>
+<td>Secrets never leave the server</td>
+</tr>
+<tr>
+<td><code>libs/*/services</code></td>
+<td>The rules</td>
+<td>HTTP code</td>
+<td>Rules are shared by every app and tested alone</td>
+</tr>
+<tr>
+<td><code>libs/*/repositories</code></td>
+<td>Database reads and writes behind a contract</td>
+<td>Rules</td>
+<td>The database can be faked in tests</td>
+</tr>
+<tr>
+<td><code>libs/*/errors</code></td>
+<td>One error per reason</td>
+<td>Generic errors</td>
+<td>Every rejection code is stable and documented</td>
+</tr>
+<tr>
+<td><code>libs/ml_runtime</code></td>
+<td>Model sessions, image decode, the one thread pool</td>
+<td>Business rules</td>
+<td>CPU to GPU is a change in one place; tests use a fake</td>
+</tr>
+<tr>
+<td><code>libs/pipeline</code></td>
+<td>The full check, step by step</td>
+<td>HTTP code</td>
+<td>One tested path for every caller (terminal, console, sandbox)</td>
+</tr>
+<tr>
+<td><code>libs/queues</code> + <code>apps/worker</code></td>
+<td>Queue names and contracts / the job runners</td>
+<td>HTTP</td>
+<td>A slow task never blocks a terminal</td>
+</tr>
+<tr>
+<td><code>migrations/</code></td>
+<td>The history of table changes</td>
+<td>Hand-written SQL elsewhere</td>
+<td>One owner of the database shape</td>
+</tr>
+<tr>
+<td><code>config/</code></td>
+<td>Typed settings</td>
+<td>Secrets in code</td>
+<td>Safe deployment per environment (cloud and on-premise)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="database-and-tenant-rule-in-plain-words">Database and tenant rule in plain words</h3>
+<p>SQLAlchemy describes the tables and Alembic changes them. Code reads and writes through repositories only. Every tenant-owned table carries the tenant identifier (the model is flat, FR-007.3) and every repository method takes the tenant from the verified caller, never from the request body (FR-044). Face templates are stored only as versioned 128-number vectors in a <code>pgvector</code> column; the photo is never stored.</p>
+<hr />
+<p><a id="s-3"></a></p>
+<h1 id="3-part-3-module-map-frd-modules-to-folders">3. Part 3 — Module map (FRD modules to folders)</h1>
+<blockquote>
+<p><strong>Colour rule:</strong> module names come from FRD v0.4 (stated). The feature, library, app and route-group columns are <strong>Suggested by Deepmindz — ABC to confirm</strong> (the team confirms them in <a href="#s-6">§6</a>).</p>
+</blockquote>
+<h2 id="31-the-map">3.1 The map</h2>
+<p>Status is what exists today: <strong>POC</strong> = the proof of concept has the behaviour as scripts or routes, not yet in this structure; <strong>Planned</strong> = no code.</p>
+<table>
+<thead>
+<tr>
+<th>FRD</th>
+<th>Module</th>
+<th>Front-end feature</th>
+<th>Console shell</th>
+<th>Python library(ies)</th>
+<th>App(s)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M001</td>
+<td>Platform and Tenant Management</td>
+<td><code>tenants</code>, <code>users</code>, <code>usage</code></td>
+<td><code>(platform)</code></td>
+<td><code>tenants</code>, <code>accounts</code>, <code>usage</code></td>
+<td><code>admin_api</code>, <code>scheduler</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>M002</td>
+<td>Tenant Workspace Administration</td>
+<td><code>sites</code>, <code>api-keys</code>, <code>policy</code>, <code>users</code>, <code>usage</code></td>
+<td><code>(tenant)</code></td>
+<td><code>sites</code>, <code>api_keys</code>, <code>policy</code>, <code>accounts</code>, <code>usage</code></td>
+<td><code>admin_api</code>, <code>recognition_api</code> (key calls)</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>M003</td>
+<td>Employee Enrollment</td>
+<td><code>employees</code></td>
+<td><code>(tenant)</code></td>
+<td><code>employees</code> (+ <code>ml_runtime</code>, <code>pipeline</code>)</td>
+<td><code>recognition_api</code>, <code>admin_api</code>, <code>worker</code></td>
+<td>POC (API), Planned (console)</td>
+</tr>
+<tr>
+<td>M004</td>
+<td>Recognition</td>
+<td>none</td>
+<td>none</td>
+<td><code>recognition</code>, <code>pipeline</code></td>
+<td><code>recognition_api</code></td>
+<td>POC</td>
+</tr>
+<tr>
+<td>M005</td>
+<td>Live-Person (Anti-Spoofing) Checks</td>
+<td>none</td>
+<td>none</td>
+<td><code>liveness</code> (+ <code>ml_runtime</code>)</td>
+<td><code>recognition_api</code></td>
+<td>POC</td>
+</tr>
+<tr>
+<td>M006</td>
+<td>Presence Gate</td>
+<td>none</td>
+<td>none</td>
+<td><code>presence_gate</code>, <code>policy</code></td>
+<td><code>recognition_api</code></td>
+<td>POC</td>
+</tr>
+<tr>
+<td>M007</td>
+<td>Audit, Monitoring and Reporting</td>
+<td><code>monitoring</code>, <code>usage</code></td>
+<td><code>(tenant)</code></td>
+<td><code>audit</code>, <code>telemetry</code>, <code>observability</code></td>
+<td><code>recognition_api</code>, <code>admin_api</code>, <code>worker</code></td>
+<td>POC (logs, KPIs), Planned (console, reports)</td>
+</tr>
+<tr>
+<td>M008</td>
+<td>Privacy and Data Protection</td>
+<td><code>employees</code> (delete)</td>
+<td><code>(tenant)</code></td>
+<td><code>privacy</code>, <code>employees</code></td>
+<td><code>recognition_api</code>, <code>admin_api</code>, <code>scheduler</code></td>
+<td>POC (in-memory images), Planned (delete, retention)</td>
+</tr>
+<tr>
+<td>M009</td>
+<td>Integration (REST API)</td>
+<td>none</td>
+<td>none</td>
+<td><code>access</code>, <code>common</code> (rejection codes)</td>
+<td><code>recognition_api</code></td>
+<td>POC</td>
+</tr>
+<tr>
+<td>M010</td>
+<td>End-User Web Applications</td>
+<td>later features</td>
+<td>later shell</td>
+<td>later</td>
+<td>later</td>
+<td>Phase 2, not started</td>
+</tr>
+<tr>
+<td>M011</td>
+<td>Deployment and Tenancy Models</td>
+<td>none</td>
+<td>none</td>
+<td><code>config</code>, <code>database</code> (tenant filter)</td>
+<td>all</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>M012</td>
+<td>Non-Functional Requirements</td>
+<td>none</td>
+<td>none</td>
+<td><code>observability</code>, <code>cache</code>, <code>tests/load</code>, <code>tests/accuracy</code></td>
+<td>all</td>
+<td>POC (measured)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-the-map-tells-us">What the map tells us</h3>
+<ul>
+<li><strong>The device API already exists as a proof of concept.</strong> M003 to M009 are the behaviour that the POC proved (32 ms, 61 ms and 104 ms on CPU). The structure gives each piece a named home, so the POC code is moved in library by library, with its tests.</li>
+<li><strong>The console is new.</strong> Features and libraries for M001 and M002, and the console parts of M003, M007 and M008, are planned.</li>
+<li><strong><code>pipeline</code> is the one place that joins the domain libraries into a check.</strong> The routers of <code>recognition_api</code>, the console's enrol-by-photo and the sandbox call it, so the order (gate, live-person, embed, match, decide, count, record) is written once.</li>
+<li><strong>M010 (Phase 2 web apps) is deliberately empty.</strong> It gets new features and, if the look differs, a new shell when its wireframes exist.</li>
+</ul>
+<p><a id="s-3-2"></a></p>
+<h2 id="32-planned-folders-for-later-modules-names-only">3.2 Planned folders for later modules (names only)</h2>
+<ul>
+<li>Front end: <code>features/enrollment-app</code>, <code>features/verification-terminal</code>, <code>features/operator</code>, <code>features/self-service</code> (M010, Phase 2), route group <code>(workspace)</code>.</li>
+<li>Back end: <code>libs/reports</code> (M007 export and schedule), <code>libs/dpdp</code> (M008 consent and retention roadmap), <code>libs/deployment</code> (M011 on-premise licence and update checks) if the on-premise delivery needs them.</li>
+</ul>
+<hr />
+<p><a id="s-4"></a></p>
+<h1 id="4-part-4-module-view-expanded-folder-by-folder">4. Part 4 — Module view (expanded, folder by folder)</h1>
+<h2 id="41-module-m003-employee-enrollment-device-api-console-worker">4.1 Module M003 — Employee Enrollment (device API, console, worker)</h2>
+<h3 id="front-end">Front end</h3>
+<pre><code class="language-text">frontend/src/
+├── app/(tenant)/employees/employeelist/page.tsx      → EmployeeListPage
+├── app/(tenant)/employees/photoupload/page.tsx       → PhotoUploadPage
+└── features/employees/
+    ├── components/
+    │   ├── EmployeeListPage/          search, filter, row actions
+    │   ├── EmployeeTable/             the table (cards on a phone)
+    │   ├── EditEmployeeDialog/        name, groups, custom details
+    │   ├── PhotoUploadPage/           one employee or bulk
+    │   ├── SinglePhotoForm/           ID, name, group, one photo
+    │   ├── BulkUploadPanel/           photos and list file
+    │   └── UploadResultReport/        accepted / refused with reason
+    ├── hooks/        useEmployees.ts  useEnrollEmployee.ts  useBulkEnroll.ts  employees.keys.ts
+    ├── services/     employees.service.ts  enrollment.service.ts
+    ├── schemas/      employeeSchema.ts  enrollSchema.ts
+    ├── types/        employee.types.ts  enrollment.types.ts
+    ├── utils/        parseBulkList.ts
+    ├── constants/    employees.constants.ts
+    └── index.ts
+</code></pre>
+<h3 id="back-end">Back end</h3>
+<pre><code class="language-text">backend/
+├── apps/recognition_api/
+│   ├── routers/enrollment/faces_router.py                 POST /v1/faces/enroll, replace, delete
+│   ├── schemas/enrollment/{enroll_request_schema.py, enroll_response_schema.py}
+│   ├── presenters/enroll_response_presenter.py            no template in the reply
+│   └── dependencies/{api_key_dependency.py, tenant_dependency.py}
+├── apps/admin_api/
+│   ├── routers/employees/{employees_router.py, photo_upload_router.py}
+│   └── schemas/employees/{employee_schema.py, bulk_upload_schema.py}
+├── apps/worker/tasks/bulk_enrol_task.py                   runs a bulk upload photo by photo
+├── libs/employees/
+│   ├── services/{enrollment_service.py, employee_service.py}
+│   ├── repositories/{employee/, face_template/}           contract.py, database.py, __init__.py each
+│   ├── models/{employee_model.py, face_template_model.py} template = pgvector column
+│   ├── ports/quality_gate_port.py                         the quality check, filled by pipeline
+│   ├── errors/{duplicate_employee_exception.py, photo_rejected_exception.py}
+│   └── __init__.py
+├── libs/ml_runtime/                                       decode, detect, embed behind ports
+└── libs/pipeline/services/enrollment_pipeline_service.py  quality gate, live-person, embed, store
+</code></pre>
+<p>Tests: <code>libs/employees/services/test_enrollment_service.py</code>, <code>tests/api/test_enroll.py</code>, <code>tests/security/test_tenant_boundary_enroll.py</code>, <code>tests/accuracy/test_enrollment_quality_set.py</code>.</p>
+<h2 id="42-module-m004-to-m006-one-check-at-the-gate-device-api">4.2 Module M004 to M006 — one check at the gate (device API)</h2>
+<pre><code class="language-text">backend/
+├── apps/recognition_api/routers/recognition/{verify_router.py, identify_router.py}
+│                         routers/liveness/liveness_router.py
+├── libs/pipeline/services/check_pipeline_service.py       gate → live-person → embed → match → decide → count → record
+├── libs/presence_gate/services/{presence_gate_service.py, dwell_service.py}
+│                      policies/presence_limits_policy.py
+├── libs/liveness/services/{burst_liveness_service.py, single_photo_liveness_service.py, infrared_hook_service.py}
+├── libs/recognition/services/{verify_service.py, identify_service.py, decision_service.py}
+│                    repositories/vector_search/{contract.py, database.py, __init__.py}   HNSW cosine search
+├── libs/ml_runtime/{ports/, services/}                    one bounded thread pool
+├── libs/usage/services/usage_counter_service.py           one check = one count, photos recorded too
+└── libs/audit/services/check_log_service.py               one row per check, cannot be changed
+</code></pre>
+<p>Tests: <code>tests/api/test_verify_identify.py</code>, <code>tests/accuracy/test_far_frr_apcer_bpcer.py</code> (FR-043 table), <code>tests/load/locustfile.py</code> (15 to 25 checks per second per 8-core server).</p>
+<h2 id="43-module-m001-and-m002-tenants-keys-and-policy-console">4.3 Module M001 and M002 — tenants, keys and policy (console)</h2>
+<pre><code class="language-text">frontend/src/features/
+├── tenants/components/{TenantListPage, CreateTenantPage, TenantLimitsPage, PlatformOverviewPage, ConfirmOffboardDialog}/
+├── api-keys/components/{ApiKeysPage, CreateKeyDialog, SecretShownOnceDialog}/
+├── policy/components/{MatchPolicyPage, StrictnessSlider, PresenceLimitsForm}/
+└── users/components/{PlatformUsersPage, TenantUsersPage, InviteUserDialog}/
+
+backend/
+├── apps/admin_api/routers/{tenants/tenants_router.py, tenants/limits_router.py, workspace/{sites,api_keys,policy}_router.py, accounts/users_router.py}
+├── libs/tenants/{services/{onboarding_service.py, lifecycle_service.py, limits_service.py}, repositories/tenant/, models/tenant_model.py, errors/, policies/allowance_warning_policy.py}
+├── libs/api_keys/{services/{key_service.py, key_verification_service.py}, repositories/api_key/, models/api_key_model.py, errors/}
+├── libs/policy/{services/policy_service.py, repositories/policy_value/, models/policy_value_model.py, policies/platform_limits_policy.py}
+├── libs/accounts/{services/{sign_in_service.py, mfa_service.py, user_service.py}, policies/account_lock_policy.py, repositories/{user/, session/}, models/}
+└── libs/access/…                                  see 4.4
+</code></pre>
+<p>Guards are written in the <strong>app</strong> (<code>dependencies/</code>); <code>libs/access</code> holds the rules they call.</p>
+<h2 id="44-shared-access-platform-and-the-shells">4.4 Shared — access, platform and the shells</h2>
+<pre><code class="language-text">backend/libs/
+├── access/services/{api_key_authentication_service.py, session_authentication_service.py, tenant_scope_service.py}   who is calling, which tenant
+├── common/{errors/base_exception.py, services/clock_service.py (IST), enums/outcome_enum.py}
+├── database/{services/session_service.py, models/base_model.py}                    the async session and the model base
+├── cache/services/{key_cache_service.py, rate_limit_service.py}                    Redis, per-key requests per minute
+├── queues/{ports/job_queue_port.py, services/job_names_service.py}
+├── observability/services/{health_service.py, metrics_service.py, tracing_service.py}
+└── audit/{services/audit_service.py, repositories/audit_log/, models/audit_log_model.py}
+</code></pre>
+<hr />
+<p><a id="s-5"></a></p>
+<h1 id="5-part-5-starter-set-day-one">5. Part 5 — Starter set (day one)</h1>
+<p>The project starts empty, so there are no differences to list. On day one the skill creates:</p>
+<ol>
+<li><code>frontend/</code> and <code>backend/</code> folders with the checkers and their configuration:
+   <code>python -I &lt;skill&gt;/scripts/init_structure.py --root source-code --profile nextjs-fastapi --author "Deepmindz presales"</code></li>
+<li>The five apps, then the libraries in their layers, then one feature per module area:
+   <code>new_item.py ... app recognition_api</code> · <code>app admin_api</code> · <code>app worker</code> · <code>app scheduler</code> · <code>app control_panel</code>
+   <code>new_item.py ... lib common --layer 0</code> · <code>lib database --layer 1</code> · <code>lib ml_runtime --layer 1</code> · <code>lib tenants --layer 2</code> · … · <code>lib pipeline --layer 3</code>
+   <code>new_item.py ... feature tenants</code> · <code>feature employees</code> · …</li>
+<li><code>backend/structure.config.json</code> with the layers of <a href="#s-2-3">§2.3</a>, <code>inferenceLib: ml_runtime</code>, and in the front end <code>routeMap.prefixes</code>: <code>["/tenants", "/usage", "/administration", "/employees", "/sitesandkeys", "/policy", "/monitoring", "/users"]</code>.</li>
+<li><code>make lint-structure</code> and <code>npm run lint</code> at 0 violations, both in the continuous-integration job.</li>
+</ol>
+<hr />
+<p><a id="s-6"></a></p>
+<p><a id="s-6a"></a></p>
+<h2 id="5a-what-was-compared-with-the-other-face-project-biometric-prod">5a. What was compared with the other face project (biometric-prod)</h2>
+<table>
+<thead>
+<tr>
+<th>Their idea</th>
+<th>Decision</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root <code>CLAUDE.md</code> with a service and port map, and a scoped one per app</td>
+<td><strong>Adopted</strong> (<a href="#rule-G10">G10</a>)</td>
+<td>Cheap, and it stops a person or prompt grepping the whole repository</td>
+</tr>
+<tr>
+<td><code>docs/</code> contract files and a committed <code>openapi.json</code> (their own review flags it as ignored yet documented)</td>
+<td><strong>Adopted</strong>: <code>docs/openapi/</code> is committed and regenerated by <code>make check</code></td>
+<td>One contract both sides read</td>
+</tr>
+<tr>
+<td><code>providers/</code> with <code>contract.py</code>, <code>factory.py</code>, <code>errors.py</code>, <code>settings.py</code> (deepface, insightface, mtcnn)</td>
+<td><strong>Adopted</strong> as <a href="#rule-B18">B18</a> inside <code>ml_runtime</code></td>
+<td>Same idea we need to swap detectors and embedders</td>
+</tr>
+<tr>
+<td>Enrolment quality gate with coded errors (NO_FACE, TOO_BLURRY ...)</td>
+<td><strong>Adopted</strong> in <code>presence_gate</code></td>
+<td>Matches FR on enrolment quality</td>
+</tr>
+<tr>
+<td><code>scripts/check.sh</code> and <code>make check</code> as the final gate</td>
+<td><strong>Adopted</strong> (<a href="#rule-G10">G10</a>)</td>
+<td>One command for all checks</td>
+</tr>
+<tr>
+<td><code>uv</code> + <code>pyproject.toml</code> + <code>uv.lock</code>, no <code>requirements.txt</code></td>
+<td><strong>Adopted</strong></td>
+<td>Repeatable installs</td>
+</tr>
+<tr>
+<td>pnpm multi-package workspace, <code>packages/ui</code>, <code>packages/device-sdk</code>, <code>shared/branding</code></td>
+<td>Not adopted</td>
+<td>One console only; devices call REST, so there is no kiosk UI or SDK in this scope. Revisit if a kiosk client is added</td>
+</tr>
+<tr>
+<td><code>archive/</code> of the legacy server, PM2 <code>ecosystem.config.cjs</code></td>
+<td>Not adopted</td>
+<td>No legacy code; the service runs in containers</td>
+</tr>
+<tr>
+<td>A flat <code>recognition</code> app (routes, providers, auth, quality in one package)</td>
+<td>Not adopted</td>
+<td>Their own review lists dead code, duplicated front ends and a hard-coded database password; our layered <code>libs/</code> with checkers (<a href="#rule-B3">B3</a>, <a href="#rule-B12">B12</a>, <a href="#rule-B17">B17</a>) prevents those</td>
+</tr>
+<tr>
+<td>Hard-coded database URL, <code>COPY .env</code> in the Dockerfile (flagged in their review)</td>
+<td><strong>Lesson</strong>: <a href="#rule-G11">G11</a></td>
+<td>Make it a rule, not advice</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="6-points-for-the-team-to-confirm">6. Points for the team to confirm</h1>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Is the back end Python (FastAPI) with the proof-of-concept models kept, and Next.js used only for the admin console?</td>
+<td>Yes: the measured speed was on Python and ONNX Runtime</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Two APIs (<code>recognition_api</code> for terminals, <code>admin_api</code> for the console) with separate sign-in (<a href="#rule-B10">B10</a>), or one?</td>
+<td>Two: different callers, different sign-in, and the device API can scale on its own</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Where do the key-management calls of FR-008.4 live?</td>
+<td>In <code>recognition_api</code> (<code>routers/keys</code>), protected by an administrator-scope key; the console uses <code>admin_api</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Are <code>pipeline</code> and <code>access</code> in the top layer, and may domain libraries reach each other only through ports?</td>
+<td>Yes (rule <a href="#rule-B3">B3</a>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Which queue and worker tool (for example Redis-based) and which scheduler?</td>
+<td>Decide in the HLD; the structure only needs the <code>queues</code> port</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Where do tenant rules live: a tenant column on every table with a repository filter, or row-level security in PostgreSQL, or both?</td>
+<td>Both: the repository filter is the rule, row-level security is the safety net</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Models in <code>backend/models/</code> fetched at build time (not committed) or kept in object storage?</td>
+<td>Fetched at build and baked into the container for offline start (on-premise needs this)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Do we keep one front-end app with two shells, <code>(platform)</code> and <code>(tenant)</code>, or two apps?</td>
+<td>One app, two shells (<a href="#rule-F16">F16</a>); split later only if the release cycles differ</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Planned folders in <a href="#s-3-2">§3.2</a>: agreed?</td>
+<td>Yes; create each library or feature only when its first story is built</td>
+</tr>
+<tr>
+<td>10</td>
+<td>The look of the console follows the ABC client brand guidelines created by Deepmindz (published with the wireframes). Confirm, or supply the customer's own.</td>
+<td>Confirm now; tokens are replaceable in one place (<code>tokens/</code>)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Is a kiosk client (SDK or UI package) in scope later? If yes, add <code>packages/</code> and a pnpm workspace then.</td>
+<td>Not now; devices use the REST API</td>
+</tr>
+</tbody>
+</table></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

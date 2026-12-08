@@ -1,0 +1,552 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0000, @file     migrations/versions/0000_tenants_base.py
+@module   Data and migrations
+@description
+  First migration: table tenants (id, name, status with a check on the three statuses, created_at). EPIC-PLT-01 extends it.
+  In plain words: a tenant has a name and one of three statuses; the database itself refuses any other status.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0000_tenants_base.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-009
+@subtask  ST-SEC01-009-BE-06
+INFO  [alembic.runtime.migration] Running upgrade 0000 -> 0001, @file     migrations/versions/0001_accounts_tables.py
+@module   Access control
+@description
+  Creates admin_users, admin_sessions, mfa_factors, password_history and invitation_links (hashes and sealed values only).
+  In plain words: the account tables; no column holds a password, token or second-factor seed in the clear.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0001_accounts_tables.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-014, US-SEC01-015, US-SEC01-016
+@subtask  ST-SEC01-014-BE-12
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, @file     migrations/versions/0002_api_keys_and_idempotency.py
+@module   Access control
+@description
+  Creates api_keys (key id and SHA-256 hash only) and idempotency_keys (a hash of the request body, never the body).
+  In plain words: the two tables that keep credentials as hashes and repeated requests from running twice.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0002_api_keys_and_idempotency.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-013, US-SEC01-010
+@subtask  ST-SEC01-013-BE-08
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, @file     migrations/versions/0003_audit_log.py
+@module   Access control
+@description
+  Audit and logging: audit writer, events and tamper detection.
+  In plain words: Audit and logging: audit writer, events and tamper detection. Creates audit_log; the runtime role cannot change or delete rows.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0003_audit_log.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-018
+@subtask  ST-SEC01-018-BE-10
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, @file     migrations/versions/0004_row_level_security.py
+@module   Access control
+@description
+  Row-level security: calls RlsHelper.enable_for_table for every tenant table of migrations 0001 to 0003.
+  In plain words: the database keeps tenants apart under the repository filter; PostgreSQL only.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0004_row_level_security.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-002
+@subtask  ST-SEC01-002-BE-10
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0011, @file     migrations/versions/0011_biometrics.py
+@module   Device API: enrolment
+@description
+  Creates employees and face_templates (vector 512, one current face per person, tenant lock).
+  In plain words: PostgreSQL gets the vector type, the HNSW index and row-level security; SQLite gets plain tables for tests.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-01
+@lld-file docs/modules/API/lld/EPIC-API-01/LLD-EPIC-API-01-enrolment-api-v0.1.md
+@pseudo-source docs/modules/API/lld/EPIC-API-01/pseudo-code/migrations/versions/0011_biometrics.py
+@lld-synced v0.1
+@status   built
+@story    US-API01-004
+@subtask  ST-API01-004-BE-11
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, @file     migrations/versions/0012_face_templates_search_policy.py
+@module   Device API: recognition
+@description
+  Replaces the tenant policy of `face_templates` with one that compares uuid to uuid, so PostgreSQL can use the HNSW index for the nearest search.
+  In plain words: the lock is the same (a tenant sees only its own faces, and none when no tenant is bound), but the search takes 2 ms instead of 400 ms at 100,000 faces.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-02
+@lld-file docs/modules/API/lld/EPIC-API-02/LLD-EPIC-API-02-recognition-api-v0.1.md
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-API02-017, US-API02-004
+@subtask  ST-API02-017-IN-02
+@owasp    A01 AC-SEC-API-02-20
+Why: the shared policy text `tenant_id::text = current_setting(...)` casts the column to text; with that cast PostgreSQL did not use the HNSW index (full scan, 400 to 600 ms at 100,000 faces).
+Here the setting is cast to uuid instead: `tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid`. Nothing bound (empty) gives NULL, so no rows; a value that is not a uuid is an error, so also no rows.
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, @file     migrations/versions/0013_tenants_sandbox_flag.py
+@module   Platform tenants
+@description
+  Adds `sandbox` (true for the sandbox tenant that holds test keys) to `tenants`.
+  In plain words: the tenant gate can tell a test tenant from a real one by reading the table.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (item 3 wiring; change-list item 89)
+@lld-synced v0.1
+@status   built
+@story    US-API01-007
+@subtask  ST-API01-007-BE-07
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, @file     migrations/versions/0014_check_log.py
+@module   Device API: call log
+@description
+  Creates the table `check_log` (one row for each device call, DR-12) with row-level security on the tenant.
+  In plain words: every enrol, verify and identify call leaves one row with its outcome, reason code and timings; never a photo or a template.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-05
+@pseudo-source none (item 3 wiring; change-list item 90)
+@lld-synced v0.1
+@status   built
+@story    US-API01-010
+@subtask  ST-API01-010-BE-01
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, @file     migrations/versions/0015_usage_monthly_and_grants.py
+@module   Platform metering
+@description
+  Creates `usage_monthly` (checks, photos and rejected calls for each tenant and month, row-level security) and gives the runtime roles
+  the table rights the request path needs: read tenants and api_keys, append to check_log and audit_log (found by the PG gate: the application role could not write the audit log).
+  In plain words: the usage counter has a table; the device API can read keys and tenants and write its call log.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-05
+@pseudo-source none (item 3 wiring; change-list item 91)
+@lld-synced v0.1
+@status   built
+@story    US-API01-010
+@subtask  ST-API01-010-BE-04
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, @file     migrations/versions/0016_tenant_onboarding.py
+@module   Platform tenants
+@description
+  Tenant onboarding columns, tenant_limits, the widened link purposes and the grants of the admin API.
+  In plain words: a tenant can be created with its short code, number, delivery type, region and limits; links of all four purposes can be stored; the application and platform roles may use the account tables.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (pulled forward from the PLT-01 migration card; change-list item 113)
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-001
+@subtask  ST-PLT01-001-BE-09
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, @file     migrations/versions/0017_platform_idempotency_release.py
+@module   Platform tenants
+@description
+  Lets the platform role free an in-progress idempotency key and remove expired ones.
+  In plain words: when creating a tenant fails after its key was taken, the key is freed so the caller can try again; found by the whole-stack journey.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (change-list item 121)
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-002
+@subtask  ST-PLT01-002-BE-10
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, @file     migrations/versions/0018_reset_requests.py
+@module   Accounts
+@description
+  Creates the reset_requests table and gives the platform role the rights the reset routes need.
+  In plain words: a person asks for a password or app reset, an approver decides; the table holds who, what, state and times, no link and no address.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-LGN-01
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-LGN01-010
+@subtask  ST-LGN01-010-BE-05
+@contract C-LGN01-10
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0018 -> 0017, @file     migrations/versions/0018_reset_requests.py
+@module   Accounts
+@description
+  Creates the reset_requests table and gives the platform role the rights the reset routes need.
+  In plain words: a person asks for a password or app reset, an approver decides; the table holds who, what, state and times, no link and no address.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-LGN-01
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-LGN01-010
+@subtask  ST-LGN01-010-BE-05
+@contract C-LGN01-10
+INFO  [alembic.runtime.migration] Running downgrade 0017 -> 0016, @file     migrations/versions/0017_platform_idempotency_release.py
+@module   Platform tenants
+@description
+  Lets the platform role free an in-progress idempotency key and remove expired ones.
+  In plain words: when creating a tenant fails after its key was taken, the key is freed so the caller can try again; found by the whole-stack journey.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (change-list item 121)
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-002
+@subtask  ST-PLT01-002-BE-10
+INFO  [alembic.runtime.migration] Running downgrade 0016 -> 0015, @file     migrations/versions/0016_tenant_onboarding.py
+@module   Platform tenants
+@description
+  Tenant onboarding columns, tenant_limits, the widened link purposes and the grants of the admin API.
+  In plain words: a tenant can be created with its short code, number, delivery type, region and limits; links of all four purposes can be stored; the application and platform roles may use the account tables.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (pulled forward from the PLT-01 migration card; change-list item 113)
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-001
+@subtask  ST-PLT01-001-BE-09
+INFO  [alembic.runtime.migration] Running downgrade 0015 -> 0014, @file     migrations/versions/0015_usage_monthly_and_grants.py
+@module   Platform metering
+@description
+  Creates `usage_monthly` (checks, photos and rejected calls for each tenant and month, row-level security) and gives the runtime roles
+  the table rights the request path needs: read tenants and api_keys, append to check_log and audit_log (found by the PG gate: the application role could not write the audit log).
+  In plain words: the usage counter has a table; the device API can read keys and tenants and write its call log.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-05
+@pseudo-source none (item 3 wiring; change-list item 91)
+@lld-synced v0.1
+@status   built
+@story    US-API01-010
+@subtask  ST-API01-010-BE-04
+INFO  [alembic.runtime.migration] Running downgrade 0014 -> 0013, @file     migrations/versions/0014_check_log.py
+@module   Device API: call log
+@description
+  Creates the table `check_log` (one row for each device call, DR-12) with row-level security on the tenant.
+  In plain words: every enrol, verify and identify call leaves one row with its outcome, reason code and timings; never a photo or a template.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-05
+@pseudo-source none (item 3 wiring; change-list item 90)
+@lld-synced v0.1
+@status   built
+@story    US-API01-010
+@subtask  ST-API01-010-BE-01
+INFO  [alembic.runtime.migration] Running downgrade 0013 -> 0012, @file     migrations/versions/0013_tenants_sandbox_flag.py
+@module   Platform tenants
+@description
+  Adds `sandbox` (true for the sandbox tenant that holds test keys) to `tenants`.
+  In plain words: the tenant gate can tell a test tenant from a real one by reading the table.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (item 3 wiring; change-list item 89)
+@lld-synced v0.1
+@status   built
+@story    US-API01-007
+@subtask  ST-API01-007-BE-07
+INFO  [alembic.runtime.migration] Running downgrade 0012 -> 0011, @file     migrations/versions/0012_face_templates_search_policy.py
+@module   Device API: recognition
+@description
+  Replaces the tenant policy of `face_templates` with one that compares uuid to uuid, so PostgreSQL can use the HNSW index for the nearest search.
+  In plain words: the lock is the same (a tenant sees only its own faces, and none when no tenant is bound), but the search takes 2 ms instead of 400 ms at 100,000 faces.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-02
+@lld-file docs/modules/API/lld/EPIC-API-02/LLD-EPIC-API-02-recognition-api-v0.1.md
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-API02-017, US-API02-004
+@subtask  ST-API02-017-IN-02
+@owasp    A01 AC-SEC-API-02-20
+Why: the shared policy text `tenant_id::text = current_setting(...)` casts the column to text; with that cast PostgreSQL did not use the HNSW index (full scan, 400 to 600 ms at 100,000 faces).
+Here the setting is cast to uuid instead: `tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid`. Nothing bound (empty) gives NULL, so no rows; a value that is not a uuid is an error, so also no rows.
+INFO  [alembic.runtime.migration] Running downgrade 0011 -> 0004, @file     migrations/versions/0011_biometrics.py
+@module   Device API: enrolment
+@description
+  Creates employees and face_templates (vector 512, one current face per person, tenant lock).
+  In plain words: PostgreSQL gets the vector type, the HNSW index and row-level security; SQLite gets plain tables for tests.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-01
+@lld-file docs/modules/API/lld/EPIC-API-01/LLD-EPIC-API-01-enrolment-api-v0.1.md
+@pseudo-source docs/modules/API/lld/EPIC-API-01/pseudo-code/migrations/versions/0011_biometrics.py
+@lld-synced v0.1
+@status   built
+@story    US-API01-004
+@subtask  ST-API01-004-BE-11
+INFO  [alembic.runtime.migration] Running downgrade 0004 -> 0003, @file     migrations/versions/0004_row_level_security.py
+@module   Access control
+@description
+  Row-level security: calls RlsHelper.enable_for_table for every tenant table of migrations 0001 to 0003.
+  In plain words: the database keeps tenants apart under the repository filter; PostgreSQL only.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0004_row_level_security.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-002
+@subtask  ST-SEC01-002-BE-10
+INFO  [alembic.runtime.migration] Running downgrade 0003 -> 0002, @file     migrations/versions/0003_audit_log.py
+@module   Access control
+@description
+  Audit and logging: audit writer, events and tamper detection.
+  In plain words: Audit and logging: audit writer, events and tamper detection. Creates audit_log; the runtime role cannot change or delete rows.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0003_audit_log.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-018
+@subtask  ST-SEC01-018-BE-10
+INFO  [alembic.runtime.migration] Running downgrade 0002 -> 0001, @file     migrations/versions/0002_api_keys_and_idempotency.py
+@module   Access control
+@description
+  Creates api_keys (key id and SHA-256 hash only) and idempotency_keys (a hash of the request body, never the body).
+  In plain words: the two tables that keep credentials as hashes and repeated requests from running twice.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0002_api_keys_and_idempotency.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-013, US-SEC01-010
+@subtask  ST-SEC01-013-BE-08
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> 0000, @file     migrations/versions/0001_accounts_tables.py
+@module   Access control
+@description
+  Creates admin_users, admin_sessions, mfa_factors, password_history and invitation_links (hashes and sealed values only).
+  In plain words: the account tables; no column holds a password, token or second-factor seed in the clear.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0001_accounts_tables.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-014, US-SEC01-015, US-SEC01-016
+@subtask  ST-SEC01-014-BE-12
+INFO  [alembic.runtime.migration] Running downgrade 0000 -> , @file     migrations/versions/0000_tenants_base.py
+@module   Data and migrations
+@description
+  First migration: table tenants (id, name, status with a check on the three statuses, created_at). EPIC-PLT-01 extends it.
+  In plain words: a tenant has a name and one of three statuses; the database itself refuses any other status.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0000_tenants_base.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-009
+@subtask  ST-SEC01-009-BE-06
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0000, @file     migrations/versions/0000_tenants_base.py
+@module   Data and migrations
+@description
+  First migration: table tenants (id, name, status with a check on the three statuses, created_at). EPIC-PLT-01 extends it.
+  In plain words: a tenant has a name and one of three statuses; the database itself refuses any other status.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0000_tenants_base.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-009
+@subtask  ST-SEC01-009-BE-06
+INFO  [alembic.runtime.migration] Running upgrade 0000 -> 0001, @file     migrations/versions/0001_accounts_tables.py
+@module   Access control
+@description
+  Creates admin_users, admin_sessions, mfa_factors, password_history and invitation_links (hashes and sealed values only).
+  In plain words: the account tables; no column holds a password, token or second-factor seed in the clear.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0001_accounts_tables.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-014, US-SEC01-015, US-SEC01-016
+@subtask  ST-SEC01-014-BE-12
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, @file     migrations/versions/0002_api_keys_and_idempotency.py
+@module   Access control
+@description
+  Creates api_keys (key id and SHA-256 hash only) and idempotency_keys (a hash of the request body, never the body).
+  In plain words: the two tables that keep credentials as hashes and repeated requests from running twice.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0002_api_keys_and_idempotency.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-013, US-SEC01-010
+@subtask  ST-SEC01-013-BE-08
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, @file     migrations/versions/0003_audit_log.py
+@module   Access control
+@description
+  Audit and logging: audit writer, events and tamper detection.
+  In plain words: Audit and logging: audit writer, events and tamper detection. Creates audit_log; the runtime role cannot change or delete rows.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0003_audit_log.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-018
+@subtask  ST-SEC01-018-BE-10
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, @file     migrations/versions/0004_row_level_security.py
+@module   Access control
+@description
+  Row-level security: calls RlsHelper.enable_for_table for every tenant table of migrations 0001 to 0003.
+  In plain words: the database keeps tenants apart under the repository filter; PostgreSQL only.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/migrations/versions/0004_row_level_security.py
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-002
+@subtask  ST-SEC01-002-BE-10
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0011, @file     migrations/versions/0011_biometrics.py
+@module   Device API: enrolment
+@description
+  Creates employees and face_templates (vector 512, one current face per person, tenant lock).
+  In plain words: PostgreSQL gets the vector type, the HNSW index and row-level security; SQLite gets plain tables for tests.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-01
+@lld-file docs/modules/API/lld/EPIC-API-01/LLD-EPIC-API-01-enrolment-api-v0.1.md
+@pseudo-source docs/modules/API/lld/EPIC-API-01/pseudo-code/migrations/versions/0011_biometrics.py
+@lld-synced v0.1
+@status   built
+@story    US-API01-004
+@subtask  ST-API01-004-BE-11
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, @file     migrations/versions/0012_face_templates_search_policy.py
+@module   Device API: recognition
+@description
+  Replaces the tenant policy of `face_templates` with one that compares uuid to uuid, so PostgreSQL can use the HNSW index for the nearest search.
+  In plain words: the lock is the same (a tenant sees only its own faces, and none when no tenant is bound), but the search takes 2 ms instead of 400 ms at 100,000 faces.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-API-02
+@lld-file docs/modules/API/lld/EPIC-API-02/LLD-EPIC-API-02-recognition-api-v0.1.md
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-API02-017, US-API02-004
+@subtask  ST-API02-017-IN-02
+@owasp    A01 AC-SEC-API-02-20
+Why: the shared policy text `tenant_id::text = current_setting(...)` casts the column to text; with that cast PostgreSQL did not use the HNSW index (full scan, 400 to 600 ms at 100,000 faces).
+Here the setting is cast to uuid instead: `tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid`. Nothing bound (empty) gives NULL, so no rows; a value that is not a uuid is an error, so also no rows.
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, @file     migrations/versions/0013_tenants_sandbox_flag.py
+@module   Platform tenants
+@description
+  Adds `sandbox` (true for the sandbox tenant that holds test keys) to `tenants`.
+  In plain words: the tenant gate can tell a test tenant from a real one by reading the table.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (item 3 wiring; change-list item 89)
+@lld-synced v0.1
+@status   built
+@story    US-API01-007
+@subtask  ST-API01-007-BE-07
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, @file     migrations/versions/0014_check_log.py
+@module   Device API: call log
+@description
+  Creates the table `check_log` (one row for each device call, DR-12) with row-level security on the tenant.
+  In plain words: every enrol, verify and identify call leaves one row with its outcome, reason code and timings; never a photo or a template.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-05
+@pseudo-source none (item 3 wiring; change-list item 90)
+@lld-synced v0.1
+@status   built
+@story    US-API01-010
+@subtask  ST-API01-010-BE-01
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, @file     migrations/versions/0015_usage_monthly_and_grants.py
+@module   Platform metering
+@description
+  Creates `usage_monthly` (checks, photos and rejected calls for each tenant and month, row-level security) and gives the runtime roles
+  the table rights the request path needs: read tenants and api_keys, append to check_log and audit_log (found by the PG gate: the application role could not write the audit log).
+  In plain words: the usage counter has a table; the device API can read keys and tenants and write its call log.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-05
+@pseudo-source none (item 3 wiring; change-list item 91)
+@lld-synced v0.1
+@status   built
+@story    US-API01-010
+@subtask  ST-API01-010-BE-04
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, @file     migrations/versions/0016_tenant_onboarding.py
+@module   Platform tenants
+@description
+  Tenant onboarding columns, tenant_limits, the widened link purposes and the grants of the admin API.
+  In plain words: a tenant can be created with its short code, number, delivery type, region and limits; links of all four purposes can be stored; the application and platform roles may use the account tables.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (pulled forward from the PLT-01 migration card; change-list item 113)
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-001
+@subtask  ST-PLT01-001-BE-09
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, @file     migrations/versions/0017_platform_idempotency_release.py
+@module   Platform tenants
+@description
+  Lets the platform role free an in-progress idempotency key and remove expired ones.
+  In plain words: when creating a tenant fails after its key was taken, the key is freed so the caller can try again; found by the whole-stack journey.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-PLT-01
+@pseudo-source none (change-list item 121)
+@lld-synced v0.1
+@status   built
+@story    US-PLT01-002
+@subtask  ST-PLT01-002-BE-10
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, @file     migrations/versions/0018_reset_requests.py
+@module   Accounts
+@description
+  Creates the reset_requests table and gives the platform role the rights the reset routes need.
+  In plain words: a person asks for a password or app reset, an approver decides; the table holds who, what, state and times, no link and no address.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-LGN-01
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-LGN01-010
+@subtask  ST-LGN01-010-BE-05
+@contract C-LGN01-10
+.....................................                                    [100%]
+37 passed in 101.33s (0:01:41)
+FINISHED

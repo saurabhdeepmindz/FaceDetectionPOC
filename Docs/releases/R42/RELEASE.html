@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R42 - Admin application, part 14 (EPIC-LGN-01, EPIC-PLT-01): Unlock, tenant state and limits</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R42 - Admin application, part 14 (EPIC-LGN-01, EPIC-PLT-01): Unlock, tenant state and limits</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R42 as you recommend", after the owner agreed the open points of R41 (unlock action, the host and mail provider, the R42 scope, the page wording). Back end: unlock of the person behind a reset request by the named approver, the host command that unlocks a locked Platform Super Administrator, one tenant read with its limits, suspend / reactivate / offboard a tenant, set its two limits. Front end: an Unlock button on Reset Requests and a tenant page (state and limits) opened from the tenant list.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-LGN01-003</td>
+<td>Named approver unlocks a locked account; host way back for the only Super Administrator</td>
+<td>S83, S84</td>
+</tr>
+<tr>
+<td>US-PLT01-004</td>
+<td>Super Administrator suspends, reactivates or offboards a tenant and sets its limits; both platform roles read it</td>
+<td>S83, S84</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S83</td>
+<td>Limits repository, lifecycle service, three tenant routes, unlock service and route, host unlock, composition, whole-stack journey</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3074, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S84</td>
+<td>Unlock in service, hook and page; tenant detail reading, service, hook, page, route and page file; browser and look-and-layout tests; gates</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 594, Playwright 126)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (decision CD-16: no bundling; a demo after every sprint).</p>
+<h2>What the pages do</h2>
+<ol>
+<li><strong>Reset Requests</strong> now shows <strong>Unlock</strong> beside Approve for a person whose account is locked. The unlock is checked on the server by the same rule as the approval (rule L-D3), is audited once, does not approve the reset and sends nothing. A reset does not unlock by itself, so the approver unlocks first and then approves.</li>
+<li><strong>Tenant page</strong> (<code>/platform/tenants/&lt;id&gt;</code>, opened by the tenant name in the list). Facts (code, delivery, region, contact), the state with Suspend / Reactivate / Offboard (an offboard needs the short code typed again; offboarded is final) and the two limits (requests a minute per key, checks a month; ranges checked on the page and on the server). Support reads; only a Super Administrator changes.</li>
+<li><strong>Host way back.</strong> If the only Super Administrator is locked, nobody in the console may unlock them. <code>python scripts/unlock_super_admin.py &lt;username&gt;</code> on the host (needs the platform database secret, held by Deepmindz IT) unlocks a super administrator only and writes one audit entry.</li>
+</ol>
+<h2>What running the whole stack found</h2>
+<ul>
+<li>A locked person's own session is refused by the server (401), so a locked person cannot unlock themselves, which is the intended behaviour.</li>
+<li>The standing schema test caught the new request bodies that were first written on the plain base class.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>Ready for a walk-through (see <code>Docs/runbook/RUN-LOCAL.md</code> steps 8 and 9): lock a viewer by five wrong passwords, ask for a reset, sign in as the tenant's Administrator, open Reset Requests, press Unlock, then Approve. As Super Administrator open the tenant list, open a tenant, suspend and reactivate it, change the limits.</p>
+<h2>Open points</h2>
+<ul>
+<li>Mail provider settings (<code>SMTP_*</code>, <code>CONSOLE_BASE_URL</code>): Deepmindz IT will supply them (the solution is hosted by Deepmindz); until set, an approval answers 503.</li>
+<li>A person who is locked but did not ask for a reset cannot be unlocked from the page; a list of users with an Unlock action belongs to the user pages (next releases).</li>
+<li>Suspending a tenant refuses its calls at the gate; ending its open console sessions is not built.</li>
+<li>The limits are stored; reading them into the key limiter and the monthly counter is the platform settings release.</li>
+<li>Usage numbers, API keys and users of a tenant on the tenant page: later releases.</li>
+<li><code>PasswordService.request_reset</code> (earlier sprint) issues a link with no approver; nothing calls it; remove it in a clean-up.</li>
+<li>The cache is in memory in one API process; a Redis-backed store is for the deployment release.</li>
+<li>Two error shapes (<code>code</code> at the top level on login, code, refresh; <code>error.code</code> on the credential and tenant routes).</li>
+<li>Audit entries are written after the commit (a failure there is logged, the action stands).</li>
+<li>Wording <code>[S]</code> agreed by the owner for R41; the new texts of this release still go to ABC for confirmation.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3074 passed, 0 skipped, 3 xfailed; Vitest 594)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 126 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; unlock only by the named approver and audited, refusals audited, only a Super Administrator changes a tenant, offboard needs the short code, bad limits 400, host unlock refuses other roles, strict request bodies)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes the tenant state, limits and both unlocks)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

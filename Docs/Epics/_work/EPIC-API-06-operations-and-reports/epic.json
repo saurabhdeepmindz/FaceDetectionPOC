@@ -1,0 +1,1489 @@
+{
+ "meta": {
+  "file_stem": "EPIC-API-06-operations-and-reports",
+  "title": "EPIC-API-06 Operations and reports",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 epic",
+  "colour_note": "Text in blue is a suggestion that ABC must confirm; everything in black is stated in the FRD, the HLD or a workflow, or agreed."
+ },
+ "header": [
+  [
+   "Epic ID",
+   "EPIC-API-06"
+  ],
+  [
+   "Name",
+   "Operations and reports"
+  ],
+  [
+   "Module",
+   "M007 Audit, Monitoring and Reporting"
+  ],
+  [
+   "IA / role",
+   "API only (no IA); callers: monitoring tools, terminal or client application, Tenant Admin (reports)"
+  ],
+  [
+   "Map no.",
+   "E21"
+  ],
+  [
+   "Version",
+   "v0.1"
+  ],
+  [
+   "Date",
+   "5 December 2026"
+  ],
+  [
+   "Status",
+   "Draft for review"
+  ],
+  [
+   "Author",
+   "Deepmindz"
+  ],
+  [
+   "FRD baseline",
+   "FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026"
+  ],
+  [
+   "Requirements",
+   "5"
+  ],
+  [
+   "Screens",
+   "0 (API-only epic)"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h2",
+   "text": "FRD Feature IDs"
+  },
+  {
+   "t": "p",
+   "text": "Features: FR-025, FR-026. Requirements in this epic: **5** (stated, black: **3**; suggestion, blue: **2**). Blue requirements need ABC's confirmation."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Requirement",
+    "Status",
+    "Feature"
+   ],
+   "rows": [
+    [
+     "FR-025.1",
+     "The system shall provide health endpoints for liveness and readiness (GET /health/live, /health/ready) and a metrics endpoint (/metrics).",
+     "black",
+     "FR-025 Health, Metrics and Request Tracing"
+    ],
+    [
+     "FR-025.2",
+     "Every reply shall carry X-Request-Id and X-Process-Time-Ms headers.",
+     "black",
+     "FR-025 Health, Metrics and Request Tracing"
+    ],
+    [
+     "FR-025.3",
+     "Stage timings shall be included in each recognition reply and exposed as metrics histograms.",
+     "black",
+     "FR-025 Health, Metrics and Request Tracing"
+    ],
+    [
+     "{blue}FR-026.1",
+     "{blue}The web application shall offer standard reports (checks, refusals by reason, usage) that can be downloaded.",
+     "blue",
+     "{blue}FR-026 Reports and Export"
+    ],
+    [
+     "{blue}FR-026.2",
+     "{blue}Reports shall be schedulable for delivery to named users (to be confirmed with ABC).",
+     "blue",
+     "{blue}FR-026 Reports and Export"
+    ]
+   ],
+   "widths": [
+    10,
+    60,
+    8,
+    22
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This epic is an API-only epic; the API contract pages below take the place of screen pictures."
+  },
+  {
+   "t": "h3",
+   "text": "API contract pages"
+  },
+  {
+   "t": "p",
+   "text": "Source: Annex D (API contract outline) sections D.1, D.3, D.4; HLD 5.5, 5.3 (J5), 11, 15, 19.4; FRD FR-025, FR-026. There is no workflow for this epic (the workflow list is empty). The FRD marks FR-026 as Phase 2 and Planned; Annex D and the HLD list the report calls in the Phase 1 console API (Appendix B 1)."
+  },
+  {
+   "t": "h5",
+   "text": "1. Health and metrics (Annex D.3, HLD 5.5)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Method and path",
+    "Caller",
+    "Request fields",
+    "Reply",
+    "Reason codes"
+   ],
+   "rows": [
+    [
+     "`GET /health/live`",
+     "load balancer or monitoring (no key; public list of the secure coding baseline)",
+     "none",
+     "status",
+     "none"
+    ],
+    [
+     "`GET /health/ready`",
+     "load balancer or monitoring",
+     "none",
+     "status; not ready while models warm up or a dependency is down (HLD 15.2 risk 5)",
+     "`SERVICE_UNAVAILABLE` (503)"
+    ],
+    [
+     "`GET /metrics`",
+     "monitoring tool (scraper)",
+     "none",
+     "metrics in Prometheus format (Annex D.3)",
+     "`UNAUTHORIZED`, `FORBIDDEN` if access is restricted (Appendix B 5)"
+    ]
+   ],
+   "widths": [
+    18,
+    24,
+    12,
+    30,
+    16
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "2. Headers and timings on every reply"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Item",
+    "Rule",
+    "Source"
+   ],
+   "rows": [
+    [
+     "`X-Request-Id`",
+     "on every reply; callers may send their own for tracing; also `request_id` in the reply body",
+     "FR-025.2; Annex D.1, D.2"
+    ],
+    [
+     "`X-Process-Time-Ms`",
+     "on every reply (unit milliseconds assumed; what it measures is not stated, Appendix B 9)",
+     "FR-025.2"
+    ],
+    [
+     "Stage timings",
+     "in each recognition reply and as metrics histograms; Annex D.3 names them in the verify reply",
+     "FR-025.3; Annex D.3"
+    ],
+    [
+     "Log trace",
+     "a request id and the tenant id on every log row; never logged: images, templates, passwords, keys, codes, tokens",
+     "Annex G G.8"
+    ]
+   ],
+   "widths": [
+    20,
+    56,
+    24
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "3. Reports (console API, role Tenant Admin; Annex D.4 'Reports')"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Method and path",
+    "Caller",
+    "Request fields",
+    "Reply",
+    "Reason codes"
+   ],
+   "rows": [
+    [
+     "`POST /admin/v1/reports` (job)",
+     "Tenant Admin session",
+     "not given in Annex D (report type, period, format are needed, Appendix B 2)",
+     "job id",
+     "`FORBIDDEN`, 400 for a bad field"
+    ],
+    [
+     "`GET /admin/v1/reports/{id}`",
+     "Tenant Admin session",
+     "report id",
+     "job status and progress",
+     "`NOT_FOUND`"
+    ],
+    [
+     "`GET /admin/v1/reports/{id}/download`",
+     "Tenant Admin session",
+     "report id",
+     "the file; signed, short-lived, in the tenant's own export folder; removed after 30 days",
+     "`NOT_FOUND`"
+    ]
+   ],
+   "widths": [
+    24,
+    16,
+    22,
+    24,
+    14
+   ]
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Rule",
+    "Detail",
+    "Source"
+   ],
+   "rows": [
+    [
+     "Report types",
+     "standard reports of checks, refusals by reason and usage; downloadable",
+     "{blue}FR-026.1"
+    ],
+    [
+     "Schedule",
+     "delivery to named users on a schedule; to be confirmed with ABC; no call for it in Annex D",
+     "{blue}FR-026.2"
+    ],
+    [
+     "Job",
+     "queue job J5 `report_export` builds CSV or PDF into object storage; retry twice; tell the user",
+     "HLD 5.3"
+    ],
+    [
+     "Storage",
+     "object storage under `tenant/<id>/exports/`, signed and short-lived, removed after 30 days",
+     "HLD 19.4 [S]"
+    ],
+    [
+     "Data held",
+     "check logs 3 months (cloud option; on-premise open, OI-004); usage figures; no images",
+     "HLD 19.5; Annex G G.6"
+    ]
+   ],
+   "widths": [
+    16,
+    64,
+    20
+   ]
+  },
+  {
+   "t": "note",
+   "text": "Phase note: the FRD says reports are a Phase 2 web-application feature (status Planned) and the workflow page for M007 says 'reports come in Phase 2'. This epic writes the criteria for the report calls as suggestions (blue) until the phase is decided."
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "EPIC-API-06 Operations and reports"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "FaceDetectAPI (FDAPI) Phase 1: module M007 Audit, Monitoring and Reporting; features FR-025 Health, Metrics and Request Tracing (Core, Phase 1, Available POC) and FR-026 Reports and Export (Full-stack only, Phase 2, Planned); HLD 5.5, 15, 19.4; Annex D.3, D.4."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "This epic gives the technical team the means to run FDAPI: health routes that say whether the service is alive and ready, a metrics route for monitoring, and a reference number plus a timing on every reply so any request can be found. It also covers ready-made downloadable reports (checks, refusals by reason, usage) and their optional scheduled delivery, which the FRD marks as planned for a later phase."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "Like the warning lights on a car dashboard, the service reports whether it is alive and ready and publishes its own speed and load figures; every answer carries a reference number so that support can find that exact request (FR-025 layman text). Managers prefer a finished report to raw logs; ready reports and scheduled delivery are planned for the second phase (FR-026 layman text). No screen belongs to this epic; the logs and usage views are in EPIC-TEN-07 and EPIC-TEN-08."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Platform operations and support engineers (Deepmindz): watch health and metrics, search logs by request id.",
+    "Load balancer and monitoring tool: call the health and metrics routes.",
+    "ABC's developers: quote the request id of a slow or failed call.",
+    "Tenant Admin (20001): requests, downloads and schedules reports (blue, Phase 2 question).",
+    "Named report recipients: users of the tenant (blue)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "ol",
+   "items": [
+    "The load balancer calls `/health/live` and `/health/ready`; traffic is sent only to ready instances.",
+    "The monitoring tool reads `/metrics` and raises alerts on latency, errors and spoof counters.",
+    "Every call returns `X-Request-Id` and `X-Process-Time-Ms`; recognition replies also carry stage timings.",
+    "ABC quotes a request id; support finds the request in the logs.",
+    "A Tenant Admin requests a report; the worker builds it into the tenant's export folder; the admin downloads it within 30 days (blue).",
+    "Optionally the report is sent on a schedule to named users (blue)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "EPIC-SEC-01 controls (guards, tenant filter, validator, error body, audit, log masking).",
+    "The queue, worker and object storage of the platform (HLD 5.3, 19.4) for reports.",
+    "A monitoring tool that can read Prometheus text (baseline tool list names Prometheus alerts).",
+    "For scheduled delivery: an e-mail service (INT-04) and the list of tenant users (EPIC-TEN-09)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "p",
+   "text": "A probe or scraper call (health, metrics), any API call (headers and timings), or a Tenant Admin's report request."
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a Module"
+  },
+  {
+   "t": "p",
+   "text": "M007 Audit, Monitoring and Reporting, the back-end parts: `libs/observability`, `libs/telemetry` (summary, logs, reports) and the worker report job (Project Structure section 2.3, module table). Phase 1 for FR-025; FR-026 is Phase 2 in the FRD (Appendix B 1)."
+  },
+  {
+   "t": "h5",
+   "text": "9b Features"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "FR-025 Health, Metrics and Request Tracing: liveness and readiness routes, metrics route, request id and process-time headers, stage timings.",
+    "FR-026 Reports and Export: standard downloadable reports, scheduled delivery (suggestions)."
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9c Class and component inventory"
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the LLD fixes them. `[security]` marks a class that carries a security control and reuses the shared platform class named."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class / component",
+    "Purpose in plain words",
+    "Location (Project Structure)",
+    "State"
+   ],
+   "rows": [
+    [
+     "`health_router.py`",
+     "routes `/health/live`, `/health/ready`, `/metrics`",
+     "`backend/apps/recognition_api/routers/health/`",
+     "new (POC code to be hardened) [security]"
+    ],
+    [
+     "`health_service.py`",
+     "decides alive and ready (models loaded, database reachable)",
+     "`backend/libs/observability/services/`",
+     "new"
+    ],
+    [
+     "`metrics_service.py`",
+     "keeps the counters and histograms and renders the Prometheus text without personal data",
+     "`backend/libs/observability/services/`",
+     "new [security] reuses the log and label masking"
+    ],
+    [
+     "`tracing_service.py`",
+     "creates or accepts the request id and sets the logging context",
+     "`backend/libs/observability/services/`",
+     "new [security]"
+    ],
+    [
+     "`request_id_middleware.py`",
+     "adds `X-Request-Id` and `X-Process-Time-Ms` to every reply, including errors",
+     "`backend/apps/recognition_api/middleware/`",
+     "existing platform / extend [security]"
+    ],
+    [
+     "Stage timing in `check_pipeline_service.py`",
+     "records the time of each step and returns it in the reply (owned by EPIC-API-02)",
+     "`backend/libs/pipeline/services/`",
+     "existing / EPIC-API-02"
+    ],
+    [
+     "`reports_router.py` (admin)",
+     "request, status and download routes for reports",
+     "`backend/apps/admin_api/routers/monitoring/` (folder per module)",
+     "new (blue) [security]"
+    ],
+    [
+     "`report_request_schema.py`, `report_presenter.py`",
+     "report type, period and format lists; reply without secrets",
+     "`backend/apps/admin_api/schemas/`, `presenters/`",
+     "new (blue) [security] reuses the shared validator"
+    ],
+    [
+     "`libs/reports` services",
+     "build the report rows from check logs and usage; neutralise spreadsheet formulas",
+     "`backend/libs/reports/` (Project Structure: 'if needed')",
+     "new (blue)"
+    ],
+    [
+     "`export_report_task.py`",
+     "worker job J5: builds the file into object storage, retries twice, tells the user",
+     "`backend/apps/worker/tasks/`",
+     "new (blue) reuses the queue schema"
+    ],
+    [
+     "Schedule task and e-mail sender",
+     "sends scheduled reports to named users",
+     "`backend/apps/scheduler/tasks/` (new task), `backend/libs/common` outside-call client",
+     "new (blue) [security]"
+    ],
+    [
+     "`test_health_*.py`, `test_request_headers.py`, `test_reports_*.py`",
+     "API tests for probes, headers, metrics labels, report roles and tenant isolation",
+     "`backend/tests/api/`",
+     "new"
+    ]
+   ],
+   "widths": [
+    24,
+    38,
+    26,
+    12
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9d Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Readiness while models warm up on a new instance: not ready until loaded (no traffic).",
+    "Redis down: key lookups go to the database and limits fail closed for the burst tier (HLD 13.4); whether readiness then reports ready is not stated (Appendix B 6).",
+    "A caller sends an `X-Request-Id` that is too long or unsafe: a new one is generated.",
+    "Error replies (401, 413, 429, 503) still carry the request id and the timing header.",
+    "A report requested for a period older than the log retention: partial data, stated in the report (blue).",
+    "A report with a very large number of rows: bounded size or period (Appendix B 2).",
+    "Test-key checks (FR-033.2) appear in logs marked as test and are left out of usage reports."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "M007 Audit, Monitoring and Reporting; `libs/observability`, `libs/telemetry`, `libs/reports` (if needed), `apps/recognition_api` (health router), `apps/admin_api` (reports), `apps/worker`; Python 3.12, FastAPI, Prometheus text format (HLD section 9)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Detail"
+   ],
+   "rows": [
+    [
+     "Monitoring tool and load balancer (health, metrics)",
+     "INTERNAL-CONFIRMED",
+     "Platform side; Prometheus format; alerts to the operations mailing list (HLD 13.5)."
+    ],
+    [
+     "Object storage for report files",
+     "INTERNAL-CONFIRMED",
+     "`tenant/<id>/exports/`, signed, 30 days (HLD 19.4)."
+    ],
+    [
+     "E-mail service (INT-04) for scheduled reports",
+     "EXTERNAL-CONFIRMED (provider by host)",
+     "Used only if scheduled delivery (FR-026.2) is confirmed with ABC."
+    ],
+    [
+     "Check logs and usage figures (EPIC-TEN-07, EPIC-TEN-08, EPIC-PLT-03)",
+     "INTERNAL-TBD-Future",
+     "Other epics: EPIC-TEN-07, EPIC-TEN-08. Assumed interface: read-only repository queries on `verification_logs` and usage counts of the caller's tenant. Resolution trigger: those tables and services exist. Does not block FR-025."
+    ],
+    [
+     "Tenant users list for named recipients (EPIC-TEN-09)",
+     "INTERNAL-TBD-Future",
+     "Other epic: EPIC-TEN-09. Assumed interface: list of users of the tenant with e-mail. Resolution trigger: delivered. Does not block this epic."
+    ],
+    [
+     "Shared platform controls (EPIC-SEC-01)",
+     "INTERNAL-CONFIRMED",
+     "Guards, tenant filter, validator, error body, audit, log masking, outside-call client."
+    ]
+   ],
+   "widths": [
+    30,
+    22,
+    48
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "There are no screens. Criteria are grouped by behaviour. Functional criteria are `AC-API-06-nn`; security criteria are `AC-SEC-API-06-nn`. Blue rows are suggestions for ABC to confirm."
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group A: health, metrics and request tracing"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-06-01",
+     "FR-025.1",
+     "the service process is running",
+     "`GET /health/live` is called",
+     "it answers 200 with a status; it does not test the database or other dependencies"
+    ],
+    [
+     "AC-API-06-02",
+     "FR-025.1",
+     "the models are loaded and the database can be reached",
+     "`GET /health/ready` is called",
+     "it answers 200 with a status"
+    ],
+    [
+     "AC-API-06-03",
+     "FR-025.1",
+     "the models are not yet loaded (start-up warm-up) or the database cannot be reached",
+     "`GET /health/ready` is called",
+     "it answers 503 with a status and no internal detail, so a load balancer holds back traffic (HLD 15.2 risk 5)"
+    ],
+    [
+     "AC-API-06-04",
+     "FR-025.1",
+     "the service has served checks",
+     "`GET /metrics` is called by the monitoring tool",
+     "it returns the metrics in Prometheus text format, including request counts, errors, spoof counters and latency histograms (HLD 15 observability)"
+    ],
+    [
+     "AC-API-06-05",
+     "FR-025.2",
+     "any call, accepted or refused (including 401, 413 and 429)",
+     "the reply headers are read",
+     "`X-Request-Id` and `X-Process-Time-Ms` are present"
+    ],
+    [
+     "AC-API-06-06",
+     "FR-025.2",
+     "a call that sends its own valid `X-Request-Id`",
+     "the reply is read",
+     "the same id is returned in the header and in `request_id` of the body; without one, a new id is generated"
+    ],
+    [
+     "AC-API-06-07",
+     "FR-025.2",
+     "a request id quoted by ABC for a slow check",
+     "the vendor support team searches the logs",
+     "the log rows of that exact request are found by the id (FR-025 layman example)"
+    ],
+    [
+     "AC-API-06-08",
+     "FR-025.3",
+     "a verify or identify reply",
+     "it is read",
+     "it carries the time of each stage of the check (stage names fixed in the OpenAPI file) and the total"
+    ],
+    [
+     "AC-API-06-09",
+     "FR-025.3",
+     "a check has completed",
+     "`/metrics` is read",
+     "each stage time is recorded in a histogram, labelled by stage and without tenant secrets or personal data"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group B: reports and export"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "{blue}AC-API-06-10",
+     "{blue}FR-026.1",
+     "{blue}a Tenant Admin (20001)",
+     "{blue}it requests a report of checks, refusals by reason or usage for a period (`POST /admin/v1/reports`)",
+     "{blue}a job is accepted and an id is returned; `GET /admin/v1/reports/{id}` shows its progress"
+    ],
+    [
+     "{blue}AC-API-06-11",
+     "{blue}FR-026.1",
+     "{blue}a finished report job",
+     "{blue}the Tenant Admin calls `GET /admin/v1/reports/{id}/download`",
+     "{blue}the file is downloaded (CSV; PDF only if confirmed, Appendix B 3) and holds only that tenant's rows for the period, with no image or template"
+    ],
+    [
+     "{blue}AC-API-06-12",
+     "{blue}FR-026.1",
+     "{blue}a report job that fails",
+     "{blue}the job ends",
+     "{blue}it is retried twice and then the requester is told the report failed, with no internal detail (HLD J5)"
+    ],
+    [
+     "{blue}AC-API-06-13",
+     "{blue}FR-026.1",
+     "{blue}a report period older than the log retention (3 months in the cloud option)",
+     "{blue}the report is requested",
+     "{blue}the report covers only the data still held and says so"
+    ],
+    [
+     "{blue}AC-API-06-14",
+     "{blue}FR-026.1",
+     "{blue}a finished report",
+     "{blue}30 days have passed",
+     "{blue}the file is removed from storage and the download is refused as not found (HLD 19.4)"
+    ],
+    [
+     "{blue}AC-API-06-15",
+     "{blue}FR-026.2",
+     "{blue}a Tenant Admin who sets a schedule for a report and names users of the tenant",
+     "{blue}the time arrives",
+     "{blue}the named users receive the report (a link, Appendix B 4); a change or removal of the schedule stops further sends"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Security acceptance criteria (both behaviour groups)"
+  },
+  {
+   "t": "p",
+   "text": "Prompts used: role-restricted data (A01), form or free-text field (report parameters, A03), file download (A02, A03), status or repeat (A04), personal data (A02), outside call (e-mail, A10), audit (A09), libraries and configuration (none new beyond the platform's, A05)."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then",
+    "OWASP / baseline"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-06-01",
+     "FR-025.1",
+     "a caller with no key or session",
+     "it calls `/health/live` or `/health/ready`",
+     "the call is answered (these are on the written public list) and the body holds only a status: no version, host name, dependency address or error text",
+     "OWASP: A05, A01; baseline AC-SEC-PLT-01, 28"
+    ],
+    [
+     "{blue}AC-SEC-API-06-02",
+     "{blue}FR-025.1",
+     "{blue}a caller from the public internet",
+     "{blue}it calls `/metrics`",
+     "{blue}the call is refused unless it comes from the monitoring network or carries a monitoring credential",
+     "{blue}OWASP: A01, A05; baseline AC-SEC-PLT-01"
+    ],
+    [
+     "AC-SEC-API-06-03",
+     "FR-025.2",
+     "a caller-supplied `X-Request-Id` with line breaks, over the length limit or unsafe characters",
+     "the call is made",
+     "it is replaced by a generated id; no extra header or log line appears",
+     "OWASP: A03, A09; baseline AC-SEC-PLT-17"
+    ],
+    [
+     "AC-SEC-API-06-04",
+     "FR-025.2, FR-025.3",
+     "the metrics, headers and logs of any call",
+     "they are scanned",
+     "no image, template, key, token, employee name or employee id appears as a value or label",
+     "OWASP: A02, A09; baseline AC-SEC-PLT-09, 48"
+    ],
+    [
+     "AC-SEC-API-06-05",
+     "FR-025.1",
+     "the production configuration",
+     "the routes are listed",
+     "no debug endpoint or default credential exists, and the health and metrics routes answer only on their paths",
+     "OWASP: A05; baseline AC-SEC-PLT-27"
+    ],
+    [
+     "{blue}AC-SEC-API-06-06",
+     "{blue}FR-025.1",
+     "{blue}many calls to the public health routes from one source",
+     "{blue}the limit is passed",
+     "{blue}they are limited with 429 so the routes cannot be used to overload the service",
+     "{blue}OWASP: A04; baseline AC-SEC-PLT-21"
+    ],
+    [
+     "AC-SEC-API-06-07",
+     "FR-025.1",
+     "a failure inside the readiness check",
+     "it is called",
+     "it answers not ready (503), never ready by default",
+     "OWASP: A04; baseline AC-SEC-PLT-23"
+    ],
+    [
+     "AC-SEC-API-06-08",
+     "FR-026.1",
+     "a device-scope key, a Platform user or any caller that is not a Tenant Admin",
+     "it calls a report route",
+     "403 `FORBIDDEN` and a security-log entry; the routes follow the HLD role table (reports belong to the Tenant Admin)",
+     "OWASP: A01; baseline AC-SEC-PLT-01, 03"
+    ],
+    [
+     "{blue}AC-SEC-API-06-09",
+     "{blue}FR-026.1",
+     "{blue}a Viewer (20002) of the tenant",
+     "{blue}it requests or downloads a report directly on the API",
+     "{blue}it is refused, whatever the console shows (the Viewer rule is not stated, Appendix B 10)",
+     "{blue}OWASP: A01; baseline AC-SEC-PLT-03"
+    ],
+    [
+     "AC-SEC-API-06-10",
+     "FR-026.1",
+     "a report id that belongs to another tenant",
+     "its status or download is requested",
+     "`NOT_FOUND`; nothing of the other tenant is shown",
+     "OWASP: A01; baseline AC-SEC-PLT-02"
+    ],
+    [
+     "AC-SEC-API-06-11",
+     "FR-026.1",
+     "a report type, period, format or sort name that is not on the list, or hostile strings in a field",
+     "the report is requested",
+     "400 with the standard error naming the field; no job is created",
+     "OWASP: A03; baseline AC-SEC-PLT-12, 13, 16"
+    ],
+    [
+     "{blue}AC-SEC-API-06-12",
+     "{blue}FR-026.1",
+     "{blue}a report cell that starts with `=`, `+`, `-` or `@`",
+     "{blue}the CSV file is opened in a spreadsheet",
+     "{blue}the cell is written as plain text and no formula runs",
+     "{blue}OWASP: A03; baseline AC-SEC-PLT-14"
+    ],
+    [
+     "AC-SEC-API-06-13",
+     "FR-026.1",
+     "the same report request sent twice (double click or retry with the same `Idempotency-Key`)",
+     "the second request arrives",
+     "no second job is created; the first job id is returned",
+     "OWASP: A04; baseline AC-SEC-PLT-20"
+    ],
+    [
+     "AC-SEC-API-06-14",
+     "FR-026.1",
+     "a report download link",
+     "it is used after it has expired, or by another tenant",
+     "it is refused; the response is marked not to be stored by browsers or proxies; the file lies in the tenant's own export folder",
+     "OWASP: A02, A01; baseline AC-SEC-PLT-10"
+    ],
+    [
+     "AC-SEC-API-06-15",
+     "FR-026.1",
+     "a report job message in the queue",
+     "the worker reads it",
+     "it is plain data with a schema and carries no code or object type",
+     "OWASP: A08; baseline AC-SEC-PLT-46"
+    ],
+    [
+     "{blue}AC-SEC-API-06-16",
+     "{blue}FR-026.2",
+     "{blue}a schedule that names an address outside the tenant's users",
+     "{blue}it is saved",
+     "{blue}it is refused; only named users of the same tenant may receive a report, and the e-mail carries a link, not the file",
+     "{blue}OWASP: A02, A01; baseline AC-SEC-PLT-02"
+    ],
+    [
+     "AC-SEC-API-06-17",
+     "FR-026.2",
+     "the e-mail service is slow or down",
+     "a scheduled report is sent",
+     "the call times out, is retried with growing wait, the failure is recorded and no internal detail is returned",
+     "OWASP: A10; baseline AC-SEC-PLT-52, 53"
+    ],
+    [
+     "AC-SEC-API-06-18",
+     "FR-026.1, FR-026.2",
+     "a report request, download, schedule change or failure",
+     "the audit log is read",
+     "an entry shows who, what, when and result, with no report content",
+     "OWASP: A09; baseline AC-SEC-PLT-47"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32,
+    10
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR",
+    "Source",
+    "Status"
+   ],
+   "rows": [
+    [
+     "Observability: per-stage latency, errors, spoof counters, request id on every call",
+     "HLD 15; FR-025",
+     "Stated"
+    ],
+    [
+     "Availability 99.5% a month for the device API (cloud option); support hours business days",
+     "HLD 15 [S], 7.10; Q-017",
+     "Suggested in the HLD, ABC's figure open (Q-017)"
+    ],
+    [
+     "Recovery: RPO 15 minutes, RTO 4 hours",
+     "HLD 15 [S]",
+     "Suggested in the HLD"
+    ],
+    [
+     "Log retention 3 months (cloud); on-premise period open",
+     "FR-023; OI-004; HLD 19.8",
+     "Stated for cloud; on-premise Requires Customer Input"
+    ],
+    [
+     "Report files removed after 30 days",
+     "HLD 19.4 [S]",
+     "Suggested in the HLD"
+    ],
+    [
+     "Health route response time; metrics scrape interval; report size and time limits",
+     "not stated",
+     "Requires Customer Input"
+    ],
+    [
+     "Alert thresholds and alert owner",
+     "baseline control SC-A09-03 (named owner)",
+     "Requires Customer Input"
+    ]
+   ],
+   "widths": [
+    50,
+    28,
+    22
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Security rows (source: secure coding baseline):"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Security NFR",
+    "Source",
+    "Controls reused / criteria",
+    "Scope"
+   ],
+   "rows": [
+    [
+     "Access control, server-enforced and role-based (key scope, tenant from the credential)",
+     "Secure coding baseline; HLD section 11; Annex G T3, T8",
+     "AC-SEC-PLT-01..03; AC-SEC-API-06-01..18",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Authentication and key rules (hashed keys, revoke within 60 s, lock-out where a console is involved)",
+     "Secure coding baseline; HLD section 11",
+     "AC-SEC-PLT-07, 36..42",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Input validation (type, length, format, image content, size)",
+     "Secure coding baseline; Annex D.1",
+     "AC-SEC-PLT-12, 15, 21",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Protection of sensitive data (no image, template, key or secret in replies or logs; TLS)",
+     "Secure coding baseline; Annex G G.2, G.8; FR-028",
+     "AC-SEC-PLT-05, 09, 10, 48",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Audit logging (who, what, when, result; no biometric or secret data)",
+     "Secure coding baseline; Annex G G.8",
+     "AC-SEC-PLT-47, 50",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Secure configuration and dependency checks (headers, no default keys, locked versions, scans)",
+     "Secure coding baseline; HLD section 11",
+     "AC-SEC-PLT-25..35",
+     "{blue}CR-baseline"
+    ]
+   ]
+  },
+  {
+   "t": "note",
+   "text": "Where the contract treats formal security testing as a change request, the criteria marked CR-baseline are built ahead of that decision (baseline gaps G-1 and G-2; query Q-018). Independent testing is not part of this epic."
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The technical team sees a failing instance and replaces it before the morning rush (FR-025 layman example).",
+    "A quoted request id finds the exact request in seconds, which cuts support time.",
+    "Managers get a finished report instead of raw logs (blue, FR-026).",
+    "A scheduled report saves the manager a weekly manual step (blue)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Epic",
+    "Name",
+    "Dependency",
+    "Note"
+   ],
+   "rows": [
+    [
+     "EPIC-LGN-01",
+     "Administrator sign-in and recovery",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-01",
+     "Tenant onboarding and lifecycle",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-02",
+     "Tenant limits and features",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-03",
+     "Platform overview and usage",
+     "Dependency: usage figures used in the usage report.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-PLT-04",
+     "Platform administrators",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-01",
+     "Tenant dashboard",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-02",
+     "Employee list",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-03",
+     "Employee photo upload",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-04",
+     "Sites and groups",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-05",
+     "API keys",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-06",
+     "Match strictness and policy",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-07",
+     "Audit log",
+     "Dependency: check logs used in the checks and refusals reports.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-08",
+     "Tenant usage",
+     "Dependency: usage view and the same usage figures.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-09",
+     "Tenant users and roles",
+     "Dependency: users who can be named as recipients (blue).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-10",
+     "Accuracy and speed dashboard",
+     "Dependency: the dashboard reads the same telemetry.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-01",
+     "Enrolment API",
+     "Dependency: enrol calls carry the headers.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-02",
+     "Recognition API (verify, identify, decision)",
+     "Dependency: stage timings come from the check pipeline.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-03",
+     "Live-person check",
+     "Dependency: spoof counters in metrics.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-04",
+     "Presence gate",
+     "Dependency: gate refusals counted in metrics.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-05",
+     "REST contract and terminal link",
+     "Dependency: reply shape, request-id rule and public-route list.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-07",
+     "Privacy and data protection",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-API-08",
+     "Deployment and tenancy",
+     "Dependency: health and metrics differ by hosting option and probes.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-09",
+     "Non-functional requirements and acceptance",
+     "Dependency: speed and availability are proved with these figures.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-SEC-01",
+     "Security baseline (platform epic)",
+     "INTERNAL-CONFIRMED (the epic exists in this set)",
+     "Shared controls (AC-SEC-PLT-01..53) reused by this epic: guards, tenant filter, validator, error body, audit, log masking."
+    ]
+   ],
+   "widths": [
+    14,
+    30,
+    42,
+    14
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The log viewer and usage screens: EPIC-TEN-07, EPIC-TEN-08.",
+    "The accuracy and speed dashboard and its telemetry calls: EPIC-TEN-10.",
+    "The platform usage report across tenants: EPIC-PLT-03.",
+    "Dashboards, alert rules and the monitoring tool itself (platform operations).",
+    "Report screens of the web application (Phase 2, not designed; FRD OI-008).",
+    "Phase 2 requirements FR-035 to FR-038."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Risk",
+    "Exposure",
+    "Mitigation"
+   ],
+   "rows": [
+    [
+     "1",
+     "Reports are built in Phase 1 although the FRD says Phase 2, so effort is spent twice or on the wrong scope",
+     "Medium",
+     "decide Appendix B 1 before the LLD"
+    ],
+    [
+     "2",
+     "`/metrics` is open to the internet and leaks load or tenant detail",
+     "Medium",
+     "restrict access (AC-SEC-API-06-02, blue); no personal labels"
+    ],
+    [
+     "3",
+     "Readiness gives a false ready while models are cold (HLD 15.2 risk 5)",
+     "Medium",
+     "ready only after warm-up (AC-API-06-03)"
+    ],
+    [
+     "4",
+     "A report file with personal data (employee id and name) is sent by e-mail",
+     "Medium",
+     "send a link, not the file (AC-SEC-API-06-16, blue)"
+    ]
+   ],
+   "widths": [
+    5,
+    45,
+    18,
+    32
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix A - Traceability (RTM rows)"
+  },
+  {
+   "t": "p",
+   "text": "One row per requirement. The last five columns stay empty until their step."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Source",
+    "IA workflow",
+    "Screen",
+    "EPIC",
+    "HLD ref",
+    "Acceptance criteria",
+    "OWASP",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "FR-025.1",
+     "S01 Proposal §4.1",
+     "-",
+     "None (API)",
+     "EPIC-API-06",
+     "5.5, 15, Annex D.3",
+     "AC-API-06-01, AC-API-06-02, AC-API-06-03, AC-API-06-04, AC-SEC-API-06-01, AC-SEC-API-06-02, AC-SEC-API-06-05, AC-SEC-API-06-06, AC-SEC-API-06-07",
+     "A01, A04, A05",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.2",
+     "S01 Proposal §3.3",
+     "-",
+     "None (API)",
+     "EPIC-API-06",
+     "5.5, Annex D.1, D.2",
+     "AC-API-06-05, AC-API-06-06, AC-API-06-07, AC-SEC-API-06-03, AC-SEC-API-06-04",
+     "A02, A03, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.3",
+     "S01 Proposal §3.3",
+     "-",
+     "None (API)",
+     "EPIC-API-06",
+     "15, Annex D.3",
+     "AC-API-06-08, AC-API-06-09, AC-SEC-API-06-04",
+     "A02, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-026.1",
+     "S02 Analyst",
+     "-",
+     "None (API)",
+     "EPIC-API-06",
+     "5.3 J5, 19.4, Annex D.4",
+     "AC-API-06-10, AC-API-06-11, AC-API-06-12, AC-API-06-13, AC-API-06-14, AC-SEC-API-06-08, AC-SEC-API-06-09, AC-SEC-API-06-10, AC-SEC-API-06-11, AC-SEC-API-06-12, AC-SEC-API-06-13, AC-SEC-API-06-14, AC-SEC-API-06-15, AC-SEC-API-06-18",
+     "A01, A02, A03, A04, A08, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-026.2",
+     "S02 Analyst",
+     "-",
+     "None (API)",
+     "EPIC-API-06",
+     "13.2 INT-04",
+     "AC-API-06-15, AC-SEC-API-06-16, AC-SEC-API-06-17, AC-SEC-API-06-18",
+     "A01, A02, A09, A10",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "widths": [
+    7,
+    9,
+    6,
+    6,
+    7,
+    9,
+    18,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix B - Open points"
+  },
+  {
+   "t": "p",
+   "text": "Every gap or conflict found between the FRD, workflows, HLD, Annex D, Project Structure and the secure coding baseline. Phase 2 (FR-035 to FR-038) is out of scope. The owner decides; nothing here is decided."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Gap or conflict (where found)",
+    "Suggested decision",
+    "Blocks"
+   ],
+   "rows": [
+    [
+     "1",
+     "Phase: FRD tags FR-026 as Phase 2, Planned, 'Full-stack only', for the web application, and the M007 workflow page says reports come in Phase 2; Annex D.4 lists `/admin/v1/reports` and HLD 5.3 lists job J5 without a phase; the approved map puts FR-026 in this Phase 1 epic.",
+     "Decide: Phase 1 API only (this epic), or Phase 2. Criteria AC-API-06-10 to -15 and the report security criteria stay blue until decided.",
+     "FR-026"
+    ],
+    [
+     "2",
+     "Report request and reply fields are not in Annex D.4 (report types, period, format, filters, size limit, one job at a time).",
+     "Suggested fields: `type` (checks, refusals_by_reason, usage), `from`, `to`, `format` (csv), optional `group_id`; a maximum period and row count. Fix in the OpenAPI file.",
+     "FR-026.1"
+    ],
+    [
+     "3",
+     "Format: HLD J5 says CSV or PDF; the baseline facts name CSV export of usage and logs; the FRD says only 'downloaded'.",
+     "CSV only in Phase 1; PDF later.",
+     "FR-026.1"
+    ],
+    [
+     "4",
+     "Scheduled delivery (FR-026.2): to be confirmed with ABC; Annex D has no schedule call or table; delivery by e-mail uses INT-04 and a link (baseline controls on personal data).",
+     "Ask ABC; if kept, add schedule calls and a recipients rule (users of the tenant only).",
+     "FR-026.2"
+    ],
+    [
+     "5",
+     "`/metrics` access: the baseline public list holds only the health check; FRD and Annex D do not say who may read `/metrics`, and it exposes load figures.",
+     "Add `/metrics` to the baseline: reachable only from the monitoring network or with a credential, or put it on the public list with a reason.",
+     "FR-025.1"
+    ],
+    [
+     "6",
+     "Readiness content is not stated (which dependencies: database, models, Redis, queue); Annex D gives only 'status'; behaviour when Redis is down is described for limits only (HLD 13.4).",
+     "Ready = models loaded and database reachable; Redis and queue reported as detail only on the internal route.",
+     "FR-025.1"
+    ],
+    [
+     "7",
+     "Metric names, label rules and stage names are not fixed; FR-025.3 says stage timings are in each recognition reply, Annex D.3 lists them for verify only (not for identify or liveness), HLD INT-01 lists timings in the reply.",
+     "Add stage timings to the identify and liveness replies in Annex D.3; fix names in the OpenAPI file.",
+     "FR-025.3"
+    ],
+    [
+     "8",
+     "Health and metrics are on `recognition_api` in the Project Structure, while admin_api is a second app that also needs probes.",
+     "Same routes on both apps.",
+     "FR-025.1"
+    ],
+    [
+     "9",
+     "`X-Process-Time-Ms`: unit and what it measures (whole request or processing only) are not stated; rule for accepting a caller's `X-Request-Id` (length, characters) is not stated.",
+     "Milliseconds for the whole server time; accept up to 64 safe characters.",
+     "FR-025.2"
+    ],
+    [
+     "10",
+     "Role rules not stated: HLD 11 gives reports to the Tenant Admin; the Viewer (20002, no admin actions) and Platform Support (10002, read-only on tenants) are not named for reports; whether a Viewer may download a report is open (AC-SEC-API-06-09 is blue).",
+     "Tenant Admin only; confirm with the console epics.",
+     "FR-026.1"
+    ],
+    [
+     "11",
+     "Report content and retention: logs are kept 3 months, the retention of usage records is not stated, export files 30 days; employee id and name in a report are personal data; on-premise period open (OI-004).",
+     "Reports limited to retained data; link not file by e-mail.",
+     "FR-026.1, OI-004"
+    ],
+    [
+     "12",
+     "Counting: reports of 'checks' and 'usage' depend on what counts as a chargeable check (Q-001, Q-014, OI-001) and on test-key traffic (FR-033.2, EPIC-API-05).",
+     "Follow the answer to Q-014; leave test calls out of usage reports.",
+     "FR-026.1"
+    ],
+    [
+     "13",
+     "Overlap: `GET /v1/telemetry/*` accepts `format=csv` (Annex D.3, dashboard); a report job is a second export path.",
+     "Keep csv for dashboard tables and jobs for reports; confirm with EPIC-TEN-10.",
+     "FR-026.1"
+    ],
+    [
+     "14",
+     "No workflow is drawn for FR-025 or FR-026 (the IA workflow column is empty); the M007 workflow page footer shows FRD v0.3 while other pages show v0.7.",
+     "Add an operations workflow if ABC wants one; regenerate the stale page.",
+     "-"
+    ],
+    [
+     "15",
+     "Baseline: only the 'health check' is a public route; independent security testing is not included (Q-018, baseline G-2), so security criteria are marked CR-baseline in section 13.",
+     "Keep as written.",
+     "-"
+    ]
+   ],
+   "widths": [
+    4,
+    50,
+    36,
+    10
+   ]
+  }
+ ]
+}

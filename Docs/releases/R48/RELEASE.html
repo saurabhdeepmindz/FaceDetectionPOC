@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R48 - Admin application, part 20 (EPIC-TEN-04): Sites and groups</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R48 - Admin application, part 20 (EPIC-TEN-04): Sites and groups</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R48 as you recommend": the first step of the customer-visible flow (sites and groups, then employees, then photos). The server had no list of groups; a group was only a text on an employee.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN04-001, 006</td>
+<td>Read the sites and groups (Administrator or Viewer)</td>
+<td>S95, S96</td>
+</tr>
+<tr>
+<td>US-TEN04-002, 007</td>
+<td>Add a site or group</td>
+<td>S95, S96</td>
+</tr>
+<tr>
+<td>US-TEN04-003, 008</td>
+<td>Rename</td>
+<td>S95, S96</td>
+</tr>
+<tr>
+<td>US-TEN04-004, 009</td>
+<td>Deactivate and activate</td>
+<td>S95, S96</td>
+</tr>
+<tr>
+<td>US-TEN04-010</td>
+<td>A viewer reads with no change action</td>
+<td>S96</td>
+</tr>
+<tr>
+<td>US-TEN04-005, 011</td>
+<td>A check names an active group; forms offer active groups</td>
+<td><strong>not in this release</strong> (device API and employee list)</td>
+</tr>
+<tr>
+<td>US-TEN04-012</td>
+<td>Test pack: roles and tenant separation</td>
+<td>covered by the route tests, the journey and the page tests</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S95</td>
+<td>Table and migration 0020, repository, console service, schemas, three routes, composition, journey</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3172, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S96</td>
+<td>Readers, service, hook, page and route, page file and menu, browser tests, gates</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 828, Playwright 152)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Sites and Groups</strong> in the menu (for the tenant administrator and the viewer) lists name, group ID (the identifier terminals send), number of employees and state.</li>
+<li>The administrator <strong>adds</strong> an entry (name 3 to 60 characters, unique ignoring capitals and spaces, at most 100 entries). The server makes the group ID; it never changes.</li>
+<li><strong>Rename</strong> changes only the name; employees, records and the group ID stay.</li>
+<li><strong>Deactivate</strong> and <strong>Activate</strong> change only the state; employees and face data are kept and the count does not change. The page warns when the last active group is deactivated.</li>
+<li>A viewer sees the table with no form and no button; a platform person is refused everywhere; another tenant's entry gives the same refusal as an unknown one.</li>
+<li>Every change is audited with the tenant and the entry; add needs an Idempotency-Key.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>The group list is new on the server; existing group ids on employees have no entry. How they are adopted is decided with the employee list (R49 or later).</li>
+<li>The 409 reason travels in the hint (<code>duplicate_name</code>, <code>too_many</code>, <code>invalid_transition</code>).</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 14: add two groups, try the same name in other capitals, rename one, deactivate it and activate it again, then sign in as a viewer and check the list is read-only.</p>
+<h2>Open points</h2>
+<ul>
+<li>A check that names a deactivated group is not yet refused (US-TEN04-005), and the employee form does not yet offer only active groups (US-TEN04-011): they come with the device API and employee list releases, with the state cache (B-09).</li>
+<li>Mail provider settings (<code>SMTP_*</code>, <code>CONSOLE_BASE_URL</code>): Deepmindz IT will supply them; until set, every invite, send again and approval answers 503.</li>
+<li>Removal of an account that has signed in, and the action log of platform administrators.</li>
+<li>Inviting a further tenant Administrator from the platform side.</li>
+<li>The tenant state is read from the database on every request of a tenant person; a short cache is possible if load shows the need.</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>The limits are stored; reading them into the limiter and the monthly counter is the platform settings release.</li>
+<li>The cache is in memory in one API process; two error shapes; the audit is written on its own session: if the audit write fails, the entry is not saved (tested), but a failure after the audit write could leave an audit entry for a change that was not saved.</li>
+<li>Wording <code>[S]</code> of the new page and the name rules (B-08) still go to ABC for confirmation.</li>
+<li>Next in the suggested order: the employee list (EPIC-TEN-02), then photo upload (EPIC-TEN-03). The remaining work is in <code>Docs/releases/planned/REMAINING-WORK-2026-12-08.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3172 passed, 0 skipped, 3 xfailed; Vitest 828)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 152 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; tenant from the session, viewer read only, platform refused, same 403 for another tenant's entry, names as text, row-level security on the table)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes add, list with count, rename, deactivate, activate, audit)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

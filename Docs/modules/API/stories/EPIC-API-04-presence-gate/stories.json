@@ -1,0 +1,1009 @@
+{
+ "meta": {
+  "file_stem": "STORIES-API-04-presence-gate",
+  "title": "EPIC-API-04 Presence gate - user stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion that ABC must confirm; everything in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-API-04",
+  "module": "M006 Presence Gate"
+ },
+ "sizing": {
+  "baseline": "estimation workbook allowance, EPIC-API-04",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 40.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance of this epic (allowance.json)",
+    0.0,
+    40.0,
+    "40.0 h"
+   ]
+  ],
+  "observation": "The allowance (40 h for 1 'screen') is low against the detail: 7 stories and 28 epic criteria (11 of them security criteria); at 13 points it gives about 3 h per point. The gate rules, the inspect-frame call and the limit-range rules are each a sprint-sized piece of work, and calibration on ABC's pictures sits in the Testing line. Suggested: review the 40 h before the sprint plan."
+ },
+ "contract_note": "One contract per call. Paths follow Annex D (D.3, D.4, D.5); the gate has no call of its own, so C-API04-01 and C-API04-02 describe the gate step and the refusal body inside the check calls owned by EPIC-API-01, -02 and -03. Policy routes belong to EPIC-TEN-06 (C-API04-03 and -04 describe only the gate-limit fields). Suggested: Field names of the gate figures and the platform range values are suggested (Appendix B 8, 11).",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-API04-01",
+   "method": "POST",
+   "path": "/v1/faces/{verify|identify|liveness|enroll} (gate step)",
+   "purpose": "The gate step inside every check: which rules run, the figures and the codes it returns",
+   "owner": "US-API04-001",
+   "request": [
+    [
+     "image / frames / ir_image",
+     "as the call",
+     "Yes",
+     "Photo rules belong to the call's own epic (EPIC-API-05 contract); the gate reads the largest face of the frame"
+    ],
+    [
+     "limits",
+     "internal values",
+     "Yes",
+     "Standard values or the group's override (US-API04-003); never taken from the request"
+    ]
+   ],
+   "response": "Gate passed: the check goes on and the reply `data` carries the gate figures and `background_faces_ignored`. Gate refused: HTTP 422 with `outcome` rejected (see C-API04-02). Suggested: Field names of the figures are suggested: `face_height_pct`, `face_center_offset_pct`, `yaw`, `pitch`, `roll`, `faces_found`, `background_faces_ignored` (Appendix B 11).",
+   "errors": [
+    [
+     "ROAMING_TOO_FAR",
+     "largest face under 18% of the frame height (20% at enrolment) or under 80 pixels"
+    ],
+    [
+     "FACE_OFF_CENTER",
+     "face centre outside 32% of the frame centre"
+    ],
+    [
+     "HEAD_TURNED_AWAY",
+     "yaw beyond 22 degrees"
+    ],
+    [
+     "HEAD_TILTED_AWAY",
+     "pitch beyond 22 degrees"
+    ],
+    [
+     "HEAD_TILTED_ROLL",
+     "roll beyond 20 degrees"
+    ],
+    [
+     "MULTIPLE_FOREGROUND_FACES",
+     "largest face under 1.8 times the next face in area"
+    ],
+    [
+     "NO_FACE",
+     "detector confidence under 0.72 or no face; decided before the gate rules"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "detector or pose model failed or checksum mismatch (503)"
+    ]
+   ],
+   "notes": "Defaults of HLD 12.3 (proof of concept); calibrated on ABC's pictures before go-live. Yaw gives HEAD_TURNED_AWAY, pitch and roll give the two tilt codes is the suggested reading (Appendix B 3)."
+  },
+  {
+   "id": "C-API04-02",
+   "method": "POST",
+   "path": "/v1/faces/{verify|identify|liveness|enroll} (gate refusal reply)",
+   "purpose": "The refusal body every check returns when the gate says no",
+   "owner": "US-API04-002",
+   "request": [
+    [
+     "(same request as the call)",
+     "-",
+     "-",
+     "No new parameter"
+    ]
+   ],
+   "response": "HTTP 422; `request_id`, `outcome` = `rejected`, `data` = gate figures, `error` = `{code, message, hint}`. Hints: 'step closer', 'approach one at a time', 'look at the camera', 'centre your face'.",
+   "errors": [
+    [
+     "ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_*, MULTIPLE_FOREGROUND_FACES",
+     "a gate rule fired (422)"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "a model failed (503), never passed by default"
+    ]
+   ],
+   "notes": "Reply shape owned by EPIC-API-05; this contract fixes the gate part only."
+  },
+  {
+   "id": "C-API04-03",
+   "method": "GET",
+   "path": "/admin/v1/sites/{id}/policy (gate-limit fields; read at check time through `policy_service`)",
+   "purpose": "The gate limits of a site or group as the gate reads them",
+   "owner": "US-API04-003",
+   "request": [
+    [
+     "id (path)",
+     "UUID of a site of the caller's tenant",
+     "Yes",
+     "Invalid or foreign id gives `NOT_FOUND`; the tenant comes from the credential, not from the path"
+    ],
+    [
+     "{blue}group_id",
+     "UUID",
+     "No",
+     "Group override of the site limit; level (site or group) is open (Appendix B 4)"
+    ]
+   ],
+   "response": "Gate limit values: minimum face height %, minimum pixels, centre zone %, yaw, pitch and roll degrees, dominance ratio. When nothing is set, the standard values (18%, 32%, 22/22/20 degrees, 1.8 times).",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "site or group not of the tenant"
+    ],
+    [
+     "UNAUTHORIZED",
+     "no or bad credential"
+    ]
+   ],
+   "notes": "Route owned by EPIC-TEN-06 (Annex D.4); this contract describes only the gate-limit fields the gate reads. Suggested: Field names suggested."
+  },
+  {
+   "id": "C-API04-04",
+   "method": "PUT",
+   "path": "/admin/v1/sites/{id}/policy (gate-limit fields)",
+   "purpose": "Save gate limits of a site or group; this epic owns the range, role and audit rules of the gate-limit fields",
+   "owner": "US-API04-004",
+   "request": [
+    [
+     "id (path)",
+     "UUID",
+     "Yes",
+     "A site of the caller's tenant"
+    ],
+    [
+     "{blue}min_face_height_pct, min_face_pixels, center_zone_pct, max_yaw_deg, max_pitch_deg, max_roll_deg, dominance_ratio",
+     "numbers",
+     "No",
+     "Each inside a platform range (Appendix B 8); outside it is refused with the field named"
+    ]
+   ],
+   "response": "The saved policy; the old value stays when a field is refused.",
+   "errors": [
+    [
+     "FORBIDDEN",
+     "caller is not a Tenant Admin (20001) session, or a device-scope key (403)"
+    ],
+    [
+     "400 VALIDATION (field named)",
+     "a limit outside the platform range, for example face height 0%"
+    ],
+    [
+     "NOT_FOUND",
+     "site not of the tenant"
+    ],
+    [
+     "UNAUTHORIZED",
+     "no or ended session"
+    ]
+   ],
+   "notes": "Route owned by EPIC-TEN-06; path per Annex D.4. The range values are not stated anywhere (Appendix B 8)."
+  },
+  {
+   "id": "C-API04-05",
+   "method": "POST",
+   "path": "/v1/faces/inspect-frame",
+   "purpose": "Guidance for one camera frame: gate figures and a hint, in about 15 ms; nothing logged",
+   "owner": "US-API04-005",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>` of a device-scope key; never in the path or query"
+    ],
+    [
+     "image",
+     "string (base64; JPEG, PNG or WebP by content)",
+     "Yes",
+     "Inline only, never a link; size cap smaller than the check cap is suggested (Appendix B 13)"
+    ],
+    [
+     "mode",
+     "`verify` or `enroll`",
+     "Yes",
+     "Anything else is refused; `enroll` applies the 20% minimum face height"
+    ],
+    [
+     "X-Request-Id (header)",
+     "string",
+     "No",
+     "Up to 64 safe characters; otherwise replaced"
+    ]
+   ],
+   "response": "HTTP 200, standard shape: `request_id`, `outcome`, `data` = gate figures and a hint to show the person, `error` null. Suggested: Field names suggested (Appendix B 11); wording of hints in ABC's language is open.",
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "no, wrong or revoked key (401)"
+    ],
+    [
+     "INVALID_IMAGE",
+     "unreadable, wrong type by content or `mode` not on the list (400)"
+    ],
+    [
+     "413",
+     "body over the size cap"
+    ],
+    [
+     "RATE_LIMITED",
+     "key over its limit (429, `Retry-After`)"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "model failed (503)"
+    ],
+    [
+     "NO_FACE / gate codes",
+     "the frame is answered with figures; gate codes appear as hints, not as a refusal"
+    ]
+   ],
+   "notes": "No state is kept between frames (AC-API-04-15). Not logged, not counted in usage Suggested: (usage point suggested, Appendix B 7)."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-API04-001",
+   "name": "Gate rules: face size, one foreground face, centre zone and head angles",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: pipeline service of EPIC-API-02 (assumed interface written above)",
+    "Appendix B 3 (head-pose code mapping), Appendix B 10 (reading of 'equally close')"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-021.1",
+    "FR-021.2",
+    "FR-021.3",
+    "FR-021.4"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API04-01"
+   ],
+   "uses": [],
+   "goal": "As the owner of the check pipeline I want one gate that every check passes before any matching, so that only a person who is close, centred and facing the camera is read and passers-by behind them are ignored.",
+   "actor": "Biometric terminal or client application (called by an Integrator developer's code with a device key)",
+   "trigger": "Any check (verify, identify, liveness, enrol) reaches the gate after the key and rate-limit check and before the live-person step.",
+   "flow": [
+    "The pipeline passes the detected faces of the frame and the limits to the gate.",
+    "The gate takes the largest face and checks face height (18%, 20% at enrolment, at least 80 pixels), then centre zone (32%), then head angles (yaw 22, pitch 22, roll 20 degrees).",
+    "If other faces are present, the gate compares the largest with the next: at least 1.8 times in area, the others are ignored and counted as `background_faces_ignored`; otherwise the check is refused.",
+    "A face that passes all rules continues to the live-person step with the gate figures attached."
+   ],
+   "alt": [
+    "No face found: `NO_FACE` before the gate rules.",
+    "Two faces with ratio just under 1.8: `MULTIPLE_FOREGROUND_FACES`; just over 1.8: the smaller is ignored.",
+    "Face at the edge and too small: the first rule that fires decides; the order inside the gate is an LLD choice.",
+    "Enrolment mode: the 20% minimum applies."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [
+    [
+     "face_height_pct",
+     "number",
+     "computed from the detected box"
+    ],
+    [
+     "face_center_offset_pct",
+     "number",
+     "computed"
+    ],
+    [
+     "yaw, pitch, roll",
+     "degrees",
+     "pose model"
+    ],
+    [
+     "faces_found, background_faces_ignored",
+     "whole numbers",
+     "detector"
+    ]
+   ],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The gate never decides a match or a spoof; it only passes or refuses.",
+    "Standard values are defaults of the proof of concept (HLD 12.3) held as settings, calibrated on ABC's pictures before go-live; nothing here is a promise until measured.",
+    "Order of checks: key and rate limit, gate, live-person burst, embedding and match (HLD 5.6).",
+    "Images are processed in memory and discarded; the gate keeps no state between frames or calls.",
+    "{blue}Yaw gives HEAD_TURNED_AWAY; pitch and roll give HEAD_TILTED_AWAY and HEAD_TILTED_ROLL (Appendix B 3).",
+    "Prevention questions: (1) no identifier in the path; (2) the photos travel in the POST body, never in the address; (3) writes no rows (the log row is in US-API04-002); (4) no date comparison; (5) no session, a device key is used."
+   ],
+   "vals": [
+    [
+     "frame faces",
+     "at least one face with confidence 0.72",
+     "`NO_FACE`"
+    ],
+    [
+     "face height",
+     "at least 18% (20% enrolment) and 80 pixels",
+     "`ROAMING_TOO_FAR`"
+    ]
+   ],
+   "integ": [
+    "Detector and head-pose ports with checksum check on load (EPIC-SEC-01 platform class); `check_pipeline_service` of EPIC-API-02 calls `presence_gate_service.evaluate(frame_faces, limits)` (assumed interface, TBD-Future: pipeline written).",
+    "Limits come from `policy_service` (US-API04-003)."
+   ],
+   "algo": [
+    "Read the detected faces and the limits.",
+    "If no face, stop with NO_FACE.",
+    "Order faces by area; compute height %, centre offset and angles of the largest.",
+    "Apply height, centre and angle rules; the first that fires returns its code with the figures.",
+    "If two or more faces: compare areas; refuse under 1.8, otherwise count the rest as ignored.",
+    "Return the figures and the ignored count to the pipeline."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API04-001-01",
+     "AC-API-04-01",
+     "Given a check request whose largest face is smaller than the minimum face height (18% of the frame height, at least 80 pixels), when the check is sent, then the reply is refused with `ROAMING_TOO_FAR` and the hint 'step closer'; no match is attempted and no template is read."
+    ],
+    [
+     "SC-API04-001-02",
+     "AC-API-04-02",
+     "Given a frame with several faces where the largest is at least 1.8 times the area of the next, when the check is sent, then the check runs for the largest face only; the smaller faces are ignored and their number is returned as `background_faces_ignored`."
+    ],
+    [
+     "SC-API04-001-03",
+     "AC-API-04-03",
+     "Given a frame with two faces where the largest is less than 1.8 times the next, when the check is sent, then the reply is refused with `MULTIPLE_FOREGROUND_FACES` and the hint 'approach one at a time'."
+    ],
+    [
+     "SC-API04-001-04",
+     "AC-API-04-04",
+     "Given a face whose centre lies outside 32% of the frame centre, when the check is sent, then the reply is refused with `FACE_OFF_CENTER`."
+    ],
+    [
+     "SC-API04-001-05",
+     "AC-API-04-05",
+     "Given a face turned or tilted beyond 22 degrees (yaw, pitch) or 20 degrees (roll), when the check is sent, then the reply is refused with the head-pose code (`HEAD_TURNED_AWAY`, `HEAD_TILTED_AWAY` or `HEAD_TILTED_ROLL`) and the hint 'look at the camera'."
+    ]
+   ],
+   "cls": "`presence_gate_service.py` and the detector and pose ports (`backend/libs/presence_gate/services/`, `libs/ml_runtime/ports/`).",
+   "wf_steps": "W8 steps 3, 5 (gate inside the check)",
+   "sec_none": "pure calculation on figures taken from an image already validated by the call's own epic; no input of its own and no restricted action. Model failure, logging and refusal shape are secured in US-API04-002."
+  },
+  {
+   "id": "US-API04-002",
+   "name": "Gate refusal reply, hand-on to the live-person step, fail closed and audit row",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-021.1",
+    "FR-021.2",
+    "FR-021.3",
+    "FR-021.4"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API04-02"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want every gate refusal to use the standard reply with a fixed code and a hint, and a failing model to refuse the check, so that the terminal can tell the person what to do and the gate can never pass by default.",
+   "actor": "Biometric terminal or client application (Integrator developer's code)",
+   "trigger": "A check is refused by the gate, passes it, or the detector or pose model fails.",
+   "flow": [
+    "The gate returns a code and figures to the pipeline.",
+    "The presenter builds the standard reply: HTTP 422, `outcome` rejected, `data` with the figures, `error` with `code`, `message`, `hint`.",
+    "A frame that passes goes on to the live-person step; the gate adds only the figures.",
+    "The refused check writes one row to the check log: request id, tenant, reason code, figures, time, no image."
+   ],
+   "alt": [
+    "Detector or pose model fails or its stored checksum does not match: the check answers 503 `SERVICE_UNAVAILABLE`; it never passes by default.",
+    "Unknown internal error: standard failure body with no stack or detail."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "`verification_logs` (one row per refused check; read-only here)"
+   ],
+   "rules": [
+    "Reply shape and status mapping are owned by EPIC-API-05; this story fixes only the gate part.",
+    "The gate never passes a frame by default (fail closed).",
+    "Logs hold codes, figures and the request id only; never an image, template or key.",
+    "Prevention questions: (1) no identifier in the path; (2) images only in the body; (3) one row per refused check (check log row), written in one transaction with the usage increment as Annex C.6 says, so a rollback test is an acceptance criterion: when the log write fails, no half-written row remains; (4) the time of the row comes from the shared day/time helper with a clock test; (5) no session."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `standard error body` and `audit writer` (EPIC-SEC-01 platform classes); models checked by hash under AC-SEC-PLT-44.",
+    "Check log (`verification_logs`) is read in EPIC-TEN-07."
+   ],
+   "algo": [
+    "Receive the gate result.",
+    "On refusal map the code to status 422 and the hint text; build the reply.",
+    "On model failure return 503 and stop.",
+    "Write the check-log row with request id, tenant, code, figures and time inside the check's transaction.",
+    "On pass, hand the figures to the live-person step."
+   ],
+   "errors": [
+    [
+     "SERVICE_UNAVAILABLE",
+     "detector or pose model failed or checksum mismatch",
+     "503, check refused"
+    ],
+    [
+     "Gate code",
+     "a gate rule fired",
+     "422 with the standard body"
+    ]
+   ],
+   "ac": [
+    [
+     "SC-API04-002-01",
+     "AC-API-04-06",
+     "Given any refusal by the gate, when the reply is read, then it uses the standard reply shape (`outcome` = rejected, `error.code`, `error.message`, `error.hint`) with HTTP 422 and carries the gate figures in `data`; no stack or internal detail."
+    ],
+    [
+     "SC-API04-002-02",
+     "AC-API-04-07",
+     "Given a frame that passes all gate rules, when the check is sent, then the check goes on to the live-person step; the gate never decides a match or a spoof itself."
+    ],
+    [
+     "SC-API04-002-03",
+     "AC-SEC-API-04-08",
+     "Given the detector or pose model fails, or a model file does not match its stored checksum, when a check is sent, then the check is refused with 503 `SERVICE_UNAVAILABLE`; it never passes the gate by default."
+    ],
+    [
+     "SC-API04-002-04",
+     "AC-SEC-API-04-09",
+     "Given a check refused by the gate, when the check log is read, then a row exists with the request id, tenant, reason code, gate figures and time, and no image."
+    ]
+   ],
+   "cls": "`presence_gate_service.py`, `inspect_frame_presenter.py`-style presenter, check-log writer in the pipeline.",
+   "wf_steps": "W8 steps 3, 5",
+   "owasp": {
+    "AC-SEC-API-04-08": [
+     "A04",
+     "A08"
+    ],
+    "AC-SEC-API-04-09": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-API04-003",
+   "name": "Gate limits per group, with standard values when none are set",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: EPIC-TEN-06 delivered (policy_service)",
+    "Appendix B 4 (site or group level)"
+   ],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-021.5"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API04-03"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want each group to use its own gate limits and the standard values when I set none, so that a busy entrance and a quiet one can be tuned apart.",
+   "actor": "Biometric terminal (check) ; Tenant Admin sets the values elsewhere (US-API04-004)",
+   "trigger": "A check or an inspect-frame call arrives for a group.",
+   "flow": [
+    "The gate asks `policy_service` for the limits of the key's tenant and the call's group.",
+    "The group's override is used where set; otherwise the standard values (18%, 32%, 22/22/20 degrees, 1.8 times).",
+    "The gate applies them to this frame only; another group's limits are not touched."
+   ],
+   "alt": [
+    "Group not found for the tenant: `NOT_FOUND` handled by the call's epic.",
+    "A body or query naming another tenant's group: ignored or refused, the tenant comes from the key."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Level of the limits (site or group) is open: Suggested: set at site level and let a group override it (Appendix B 4).",
+    "The tenant comes from the key only.",
+    "Prevention questions: (1) the site id in the policy path must be a UUID of the caller's tenant, else `NOT_FOUND`; (2) no credential or personal data in the address; (3) reads only; (4) none; (5) none."
+   ],
+   "vals": [],
+   "integ": [
+    "`policy_service` of EPIC-TEN-06 (TBD-Future: EPIC-TEN-06 delivered; until then the standard values of HLD 12.3 apply). Uses `tenant_dependency` (EPIC-SEC-01) and tests only behaviour."
+   ],
+   "algo": [
+    "Resolve tenant from the key.",
+    "Read the group's limits; if none, use the standard set.",
+    "Hand the limits to the gate.",
+    "Never read a limit from the request."
+   ],
+   "errors": [
+    [
+     "NOT_FOUND",
+     "site or group not of the tenant",
+     "404 standard body"
+    ]
+   ],
+   "ac": [
+    [
+     "SC-API04-003-01",
+     "AC-API-04-08",
+     "Given a tenant administrator has set a different minimum face height for one group, when a check for that group and a check for another group are sent with the same frame, then each check uses its own group's limit; the other group is unchanged."
+    ],
+    [
+     "SC-API04-003-02",
+     "AC-API-04-09",
+     "Given no limit has been set for a group, when a check for that group is sent, then the standard limits of the service are used (18%, 32%, 22/22/20 degrees, 1.8 times)."
+    ],
+    [
+     "SC-API04-003-03",
+     "AC-SEC-API-04-02",
+     "Given a body or query that names another tenant or group of another tenant, when a gate check or inspect-frame is sent, then the tenant comes from the key only; the limits applied are those of the key's tenant and the foreign name is ignored or refused."
+    ]
+   ],
+   "cls": "`presence_limits_policy.py` (`backend/libs/presence_gate/policies/`).",
+   "wf_steps": "W8 step 3",
+   "owasp": {
+    "AC-SEC-API-04-02": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-API04-004",
+   "name": "Protect gate-limit changes: platform range, roles and audit",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: EPIC-TEN-06 delivered",
+    "Appendix B 8 (range values), Appendix B 12 (role rules)"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-021.5"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API04-04"
+   ],
+   "uses": [],
+   "goal": "As a Platform Super Admin I want gate limits that a Tenant Admin saves to stay inside a platform range and be audited, so that nobody can switch the gate off or change it from a terminal key.",
+   "actor": "Tenant Admin (console session); a device key or other role may also try the route",
+   "trigger": "A gate limit is saved on the policy route.",
+   "flow": [
+    "The call arrives with a Tenant Admin session.",
+    "The server checks the role, then each limit against the platform range.",
+    "If valid, the new values are saved and an audit entry is written with who, which limit, old and new value, and when.",
+    "If a limit is outside the range the whole save is refused naming the field; the old value stays."
+   ],
+   "alt": [
+    "Device-scope key: 403 `FORBIDDEN`, logged; limits unchanged.",
+    "Viewer, Platform Support or other role: refused and logged Suggested: (Platform Super Admin may set limits only where EPIC-TEN-06 allows).",
+    "Session ended while the screen is open: 401, nothing saved.",
+    "A face height of 0% or a limit that stops refusing anyone: refused."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "`site_policies` (gate-limit fields)",
+    "`admin_audit_log` (one row per change)"
+   ],
+   "rules": [
+    "Role and key-scope checks are made on the route itself, whatever the screen shows.",
+    "Platform range per limit is Suggested: fixed by Platform Super Admin; values are open (Appendix B 8).",
+    "The saving of several limit fields is one write: a rollback test is an acceptance criterion; if the audit write fails, no limit changes.",
+    "Prevention questions: (1) the site id in the path must be a UUID of the tenant; (2) values travel in the PUT body; (3) rollback test as above; (4) the audit time comes from the shared day/time helper with a clock test; (5) a call after the user signed out or the session expired is refused 401 and saves nothing."
+   ],
+   "vals": [
+    [
+     "each gate limit",
+     "inside the platform range",
+     "{blue}400 naming the field; old value stays"
+    ]
+   ],
+   "integ": [
+    "Uses `access guard` role check and `audit writer` (EPIC-SEC-01); route owned by EPIC-TEN-06 (TBD-Future: EPIC-TEN-06 delivered)."
+   ],
+   "algo": [
+    "Check session and role Tenant Admin.",
+    "Validate each field against type and range.",
+    "In one transaction save the values and write the audit entry.",
+    "Return the saved policy or the named-field error."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API04-004-01",
+     "AC-API-04-10",
+     "{blue}Given a limit is set outside a range fixed by the platform, when the setting is saved, then it is refused with the standard error naming the field and the old value stays."
+    ],
+    [
+     "SC-API04-004-02",
+     "AC-SEC-API-04-03",
+     "Given a terminal (device-scope) key, when it tries to change gate limits through the policy route, then the call is refused (403 `FORBIDDEN`) and logged; the limits are unchanged, whatever the screen shows."
+    ],
+    [
+     "SC-API04-004-03",
+     "AC-SEC-API-04-04",
+     "{blue}Given a Viewer (20002), Platform Support (10002) or any role other than Tenant Admin (20001), when it saves a gate limit directly on the API, then the call is refused and logged; Platform Super Admin (10001) may set limits only where EPIC-TEN-06 allows it."
+    ],
+    [
+     "SC-API04-004-04",
+     "AC-SEC-API-04-10",
+     "Given a limit saved for a group, when the audit log is read, then an entry shows who changed which limit from which value to which, and when."
+    ],
+    [
+     "SC-API04-004-05",
+     "AC-SEC-API-04-11",
+     "{blue}Given a gate limit set so wide that the gate no longer refuses anyone (for example a face height of 0%), when the setting is saved, then it is refused; the platform keeps a minimum range for every limit."
+    ]
+   ],
+   "cls": "`presence_limits_policy.py` range check; route in EPIC-TEN-06.",
+   "wf_steps": "none (setting is outside W8)",
+   "owasp": {
+    "AC-SEC-API-04-03": [
+     "A01"
+    ],
+    "AC-SEC-API-04-04": [
+     "A01"
+    ],
+    "AC-SEC-API-04-10": [
+     "A09",
+     "A01"
+    ],
+    "AC-SEC-API-04-11": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-API04-005",
+   "name": "Inspect-frame guidance call",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 6 (rate limit), Appendix B 7 (usage), Appendix B 11 (field names)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-022.1",
+    "FR-022.2"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API04-05"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want a fast call that tells the terminal whether the face is well placed and what to tell the person, so that the terminal fires a check only when the person has stayed in place.",
+   "actor": "Biometric terminal or client application (device key)",
+   "trigger": "The terminal posts one camera frame.",
+   "flow": [
+    "The terminal posts `image` and `mode` with its device key.",
+    "The key, tenant and rate limit are checked.",
+    "The image and `mode` are validated.",
+    "The gate evaluates the frame (20% minimum in `enroll` mode) with the group's limits.",
+    "The reply carries the gate figures and a hint in about 15 ms; nothing is logged, counted or stored."
+   ],
+   "alt": [
+    "Bad key: 401; unreadable image, wrong type or `mode`: 400 `INVALID_IMAGE`; body too large: 413; over the limit: 429 with `Retry-After`; model down: 503.",
+    "The same frame sent twice gives the same reply: no state is kept.",
+    "A terminal that only calls inspect-frame produces no check, usage count or match."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [
+    [
+     "image",
+     "base64",
+     "request"
+    ],
+    [
+     "mode",
+     "verify or enroll",
+     "request"
+    ],
+    [
+     "gate figures, hint",
+     "see contract",
+     "reply"
+    ]
+   ],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The 0.6-second waiting rule runs in the terminal; FDAPI keeps no waiting time (FR-022.2).",
+    "No image, template or key appears in the reply, logs or metrics; only codes, figures and the request id.",
+    "Image: processed in memory and discarded.",
+    "{blue}Inspect-frame is not counted in usage (Appendix B 7); a separate, higher rate limit for it is suggested (Appendix B 6); smaller size cap suggested (Appendix B 13).",
+    "Dwell service on the server is dropped or kept only for the demo web page (Appendix B 1, owner decides).",
+    "Prevention questions: (1) no identifier in the path; (2) images and key never in the address: POST body and header; (3) writes no rows; (4) no date comparison; (5) no session, device key only."
+   ],
+   "vals": [
+    [
+     "image",
+     "JPEG, PNG or WebP by content; under the size cap",
+     "`INVALID_IMAGE` or 413"
+    ],
+    [
+     "mode",
+     "`verify` or `enroll`",
+     "`INVALID_IMAGE` 400"
+    ]
+   ],
+   "integ": [
+    "Uses `api_key_dependency`, `tenant_dependency` and `rate_limit_dependency` (EPIC-SEC-01 platform classes); this story tests only the behaviour. Reuses the shared request validator and `body_size_middleware`, `request_id_middleware`."
+   ],
+   "algo": [
+    "Check key, scope, tenant and rate.",
+    "Validate image by content, size and `mode`.",
+    "Detect faces and apply the gate with limits for the mode.",
+    "Build figures and hint; return 200 with the standard shape.",
+    "Write nothing to log or usage."
+   ],
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "no, wrong or revoked key",
+     "401, security-log entry, no image work"
+    ],
+    [
+     "RATE_LIMITED",
+     "key over limit",
+     "429 with Retry-After and rate-limit headers"
+    ]
+   ],
+   "ac": [
+    [
+     "SC-API04-005-01",
+     "AC-API-04-11",
+     "Given a terminal with a device key, when it posts one frame to `POST /v1/faces/inspect-frame` with `mode` verify or enroll, then the reply carries the gate figures and a hint to show the person, in about 15 ms for the call."
+    ],
+    [
+     "SC-API04-005-02",
+     "AC-API-04-12",
+     "Given `mode` = enroll, when the frame is inspected, then the stricter enrolment minimum (20% of the frame height) is applied, as in the enrolment check."
+    ],
+    [
+     "SC-API04-005-03",
+     "AC-API-04-13",
+     "Given an inspect-frame call, when it ends, then nothing about the call is written to the check log, and no image or template is kept."
+    ],
+    [
+     "SC-API04-005-04",
+     "AC-API-04-14",
+     "{blue}Given an inspect-frame call, when it ends, then it is not counted as a check in the usage figures and does not use the monthly allowance."
+    ],
+    [
+     "SC-API04-005-05",
+     "AC-API-04-15",
+     "Given the same frame is sent twice, with other frames in between, when the replies are compared, then the two replies are the same: FDAPI keeps no waiting time or earlier-frame state; the 0.6-second waiting rule is the terminal's."
+    ],
+    [
+     "SC-API04-005-06",
+     "AC-API-04-16",
+     "Given a terminal that has sent only inspect-frame calls, when it has not sent a check, then no check, usage count or match is produced by FDAPI on its own."
+    ],
+    [
+     "SC-API04-005-07",
+     "AC-SEC-API-04-01",
+     "Given a call to inspect-frame or a check with no key, a wrong key or a revoked key, when it is sent, then the server answers 401 with the standard error, does no image work and writes a security-log entry."
+    ],
+    [
+     "SC-API04-005-08",
+     "AC-SEC-API-04-05",
+     "Given an image that cannot be read, is not JPEG, PNG or WebP by content, is over the size cap, or a `mode` value not on the list, when inspect-frame or a check is sent, then it is refused with `INVALID_IMAGE` (400) or 413 and nothing is processed further."
+    ],
+    [
+     "SC-API04-005-09",
+     "AC-SEC-API-04-06",
+     "Given a key that has reached its per-minute limit, when inspect-frame or a check is sent, then the reply is 429 `RATE_LIMITED` with `Retry-After` and the rate-limit headers; the call is not processed."
+    ],
+    [
+     "SC-API04-005-10",
+     "AC-SEC-API-04-07",
+     "Given any gate or inspect-frame call, when the reply, the logs and the metrics are read, then no image, template or key appears; only codes, figures and the request id are kept."
+    ]
+   ],
+   "cls": "`inspect_frame_router.py`, `inspect_frame_request.py`, `inspect_frame_response.py`, `inspect_frame_presenter.py`.",
+   "wf_steps": "W8 steps 2, 3",
+   "owasp": {
+    "AC-SEC-API-04-01": [
+     "A01",
+     "A07"
+    ],
+    "AC-SEC-API-04-05": [
+     "A03"
+    ],
+    "AC-SEC-API-04-06": [
+     "A04"
+    ],
+    "AC-SEC-API-04-07": [
+     "A02",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-API04-006",
+   "name": "Terminal that cannot run the waiting rule still gets the full gate",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: Q-002 / OI-002 terminal capability answered (Appendix B 2)"
+   ],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-022.3"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API04-01",
+    "C-API04-02"
+   ],
+   "goal": "As an Integrator developer I want a terminal that cannot show a guide or run the waiting rule to send checks straight away and still get the full gate, so that ABC's device is not a blocker.",
+   "actor": "Integrator developer (with ABC's terminal team)",
+   "trigger": "The terminal is connected and sends checks without calling inspect-frame (Q-002, OI-002).",
+   "flow": [
+    "The developer configures the terminal to skip inspect-frame.",
+    "The terminal sends a check.",
+    "The gate runs in the check and refuses with the same codes.",
+    "The terminal shows the hint from the reply."
+   ],
+   "alt": [
+    "Terminal supports the guide: the developer uses US-API04-005 with the 0.6-second rule on the terminal.",
+    "Terminal make and model still unknown: the fallback stays on."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The gate never depends on the guide.",
+    "{blue}Fallback is kept until ABC confirms the terminal (Appendix B 2).",
+    "Prevention questions: none new; each is answered in US-API04-001 and US-API04-005."
+   ],
+   "vals": [],
+   "integ": [
+    "ABC's biometric terminal (INT-01), EXTERNAL-CONFIRMED for the contract; device capability open, TBD-Future: Q-002 answered."
+   ],
+   "algo": [
+    "Prepare a terminal or simulator with no guide.",
+    "Send a frame with a face too small and one off centre.",
+    "Check the codes and hints returned.",
+    "Send a good frame and check the flow goes on."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API04-006-01",
+     "AC-API-04-17",
+     "{blue}Given a terminal that cannot run the waiting rule or show a guide (Q-002), when it sends checks without calling inspect-frame, then the check applies the full gate and refuses with the same codes, so the gate does not depend on the guide."
+    ]
+   ],
+   "cls": "No new class; test client and terminal adapter.",
+   "wf_steps": "W8 steps 4, 5 (fallback path)",
+   "sec_none": "verification of existing behaviour; security criteria of the gate are owned by US-API04-002 and US-API04-005."
+  },
+  {
+   "id": "US-API04-007",
+   "name": "Gate test pack and calibration run on ABC's pictures",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: ABC test pictures (HLD 15.3, OI-005)"
+   ],
+   "basis": "Mixed",
+   "size": null,
+   "frd": [
+    "FR-021.1",
+    "FR-021.2",
+    "FR-021.3",
+    "FR-021.4",
+    "FR-021.5"
+   ],
+   "workflow": "W8 (Guide the person and trigger the check)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API04-01",
+    "C-API04-02",
+    "C-API04-03",
+    "C-API04-04",
+    "C-API04-05"
+   ],
+   "goal": "As a Security reviewer and the project test lead I want one test pack that runs every gate rule and code with edge pictures and later with ABC's pictures, so that the default limits are proved or changed before go-live.",
+   "actor": "Security reviewer",
+   "trigger": "Before go-live, after each change of a limit or model.",
+   "flow": [
+    "Run the unit and API tests for each gate rule and code.",
+    "Run the edge cases (ratio just under and over 1.8, off centre and small).",
+    "Run the calibration set of ABC's pictures when supplied (HLD 15.3) and record the refusal rate.",
+    "Report the numbers to the Acceptance epic (EPIC-API-09)."
+   ],
+   "alt": [
+    "ABC pictures not yet supplied: the pack runs with the proof-of-concept pictures and says so."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Values are defaults until measured.",
+    "No customer picture is stored in the test results folder beyond the agreed test area."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-API-09 holds the acceptance of speed (about 15 ms) and calibration; TBD-Future: ABC test pictures under agreement."
+   ],
+   "algo": [
+    "Collect test pictures.",
+    "Run the gate suite.",
+    "Compare against the limits.",
+    "Record results per rule."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API04-007-01",
+     "AC-API-04-01",
+     "Given a check request whose largest face is smaller than the minimum face height (18% of the frame height, at least 80 pixels), when the check is sent, then the reply is refused with `ROAMING_TOO_FAR` and the hint 'step closer'; no match is attempted and no template is read."
+    ],
+    [
+     "SC-API04-007-02",
+     "AC-API-04-02",
+     "Given a frame with several faces where the largest is at least 1.8 times the area of the next, when the check is sent, then the check runs for the largest face only; the smaller faces are ignored and their number is returned as `background_faces_ignored`."
+    ],
+    [
+     "SC-API04-007-03",
+     "AC-API-04-03",
+     "Given a frame with two faces where the largest is less than 1.8 times the next, when the check is sent, then the reply is refused with `MULTIPLE_FOREGROUND_FACES` and the hint 'approach one at a time'."
+    ],
+    [
+     "SC-API04-007-04",
+     "AC-API-04-04",
+     "Given a face whose centre lies outside 32% of the frame centre, when the check is sent, then the reply is refused with `FACE_OFF_CENTER`."
+    ],
+    [
+     "SC-API04-007-05",
+     "AC-API-04-05",
+     "Given a face turned or tilted beyond 22 degrees (yaw, pitch) or 20 degrees (roll), when the check is sent, then the reply is refused with the head-pose code (`HEAD_TURNED_AWAY`, `HEAD_TILTED_AWAY` or `HEAD_TILTED_ROLL`) and the hint 'look at the camera'."
+    ]
+   ],
+   "cls": "`test_inspect_frame.py`, `test_presence_gate_*.py`.",
+   "wf_steps": "W8 steps 3, 5",
+   "test_pack": true
+  }
+ ]
+}

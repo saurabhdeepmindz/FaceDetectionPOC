@@ -1,0 +1,2670 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-01 Enrolment API</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-01 Enrolment API</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-and-status'>1. Purpose, scope and status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-diagram'>4.1 Back-end diagram</a></li><li><a href='#42-lifecycles'>4.2 Lifecycles</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li><li><a href='#44-back-end-folders-touched'>4.4 Back-end folders touched</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-thin-shared-by-the-three-device-api-epics'>6.0 Foundation (thin, shared by the three device-API epics)</a></li><li><a href='#61-enrol-route-request-reply-and-safe-errors'>6.1 Enrol route, request, reply and safe errors</a></li><li><a href='#62-strict-photo-gate-and-live-person-step'>6.2 Strict photo gate and live-person step</a></li><li><a href='#63-template-storage-and-all-or-nothing-replace'>6.3 Template storage and all-or-nothing replace</a></li><li><a href='#64-safe-retry-access-and-limits'>6.4 Safe retry, access and limits</a></li><li><a href='#65-one-log-row-per-call-and-start-up-checks'>6.5 One log row per call and start-up checks</a></li><li><a href='#66-tests-end-to-end-security-and-quality-set'>6.6 Tests: end-to-end, security and quality set</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-tbd-future-references-of-the-stories'>8.2 TBD-Future references of the stories</a></li><li><a href='#83-what-other-epics-need-from-this-one'>8.3 What other epics need from this one</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-01-enrolment-api">LLD EPIC-API-01 Enrolment API</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026 - Deepmindz</p>
+<p>Colours: black is stated or agreed. <span class="blue">Blue is Suggested - to confirm.</span> Back end only: this epic has no screen.</p>
+<h2 id="1-purpose-scope-and-status">1. Purpose, scope and status</h2>
+<p>This LLD designs EPIC-API-01 Enrolment API: the one device-API call <code>POST /v1/faces/enroll</code> (FR-011.1 to FR-011.4, workflow W5). A caller sends an employee ID, a name, a group and a photo or a burst of 2 to 5 photos. FDAPI applies the stricter enrolment gate, checks that a real person is in the picture, stores a versioned face template and discards the photos. Enrolling an existing ID replaces the stored face in one unit of work. Every refusal returns a code from the rejection-code list. Module M003, back end only (<code>recognition_api</code>, <code>libs/employees</code>, <code>libs/pipeline</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-01 epic v0.1 (<code>epic.json</code>), 5 Dec 2026</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>stories v0.1 (<code>stories.json</code>), 15 stories, 1 contract(s) owned</td>
+</tr>
+<tr>
+<td>HLD</td>
+<td>FDAPI HLD v0.9 and Annexes C (data model), D (API), G (security)</td>
+</tr>
+<tr>
+<td>Security baseline</td>
+<td>secure coding baseline v0.1 (<code>source-code/docs/foundation/SECURITY-BASELINE-v0.1.md</code>); EPIC-SEC-01 LLD not yet written (platform classes are cited by the names in its epic section 9c)</td>
+</tr>
+<tr>
+<td>Project structure</td>
+<td>FDAPI Project Structure v0.2 (rules B1 to B18) and the skeleton under <code>source-code/backend</code></td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>create-epic-lld v1.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Counts.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>15 (12 back end, 3 integration or test)</td>
+</tr>
+<tr>
+<td>Contracts owned here</td>
+<td>1 (C-API01-01)</td>
+</tr>
+<tr>
+<td>Contracts reference-only (owned elsewhere)</td>
+<td>1 used, not owned: C-API03-02 <code>POST /v1/sessions/challenge</code> (owned by EPIC-API-03; this epic only sends the <code>challenge_id</code> it returns)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>6 (6.0 foundation excluded)</td>
+</tr>
+<tr>
+<td>File-table rows</td>
+<td>70 (61 new, 9 extend, 0 keep; 19 of them are test files)</td>
+</tr>
+<tr>
+<td>Classes and modules named (non-test)</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Platform classes reused (wiring rows)</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>89</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>19 functional and 17 security (AC-SEC)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In scope.</strong> The enrol route and its schema, presenter and guards wiring; the enrolment profile of the gate (settings); the live-person hand-off; template storage and replace; idempotency; the log row; tests. The shared pipeline foundation (ports, stand-ins, decode and embed ports) that EPIC-API-02 and EPIC-API-03 reuse.</p>
+<p><strong>Out of scope.</strong> Console photo upload and bulk job (EPIC-TEN-03); employee list, edit, deactivate and delete (EPIC-TEN-02, EPIC-API-07); the live-person engine (EPIC-API-03); the presence gate engine and detector (EPIC-API-04); verify and identify (EPIC-API-02); consent and DPDP (Phase 3); model change and re-enrolment (HLD risk 7).</p>
+<p><strong>Status.</strong> Draft v0.1 for review. Pass 1 only (this document); the pseudo-code files follow when the LLD is accepted.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every file named below was looked up with <code>ls</code> in <code>source-code/backend</code>. The skeleton holds empty stubs only: routers with a prefix, empty library doors (<code>__init__.py</code> with an empty <code>__all__</code>), and empty folders with <code>.gitkeep</code>. No class has a body yet, so most rows are "new" or "extend".</li>
+<li><strong>Thin routers.</strong> A router checks the guard, validates the schema and makes one service call. No repository and no database tool is imported (rule B4).</li>
+<li><strong>Small classes.</strong> A service that would pass 250 lines, or a method that would pass 30 lines, is split here at design time. The slice tables name the split.</li>
+<li><strong>One owner per contract.</strong> Each contract of this epic has one owner story (section 7). A contract owned by another epic is reference-only here: "owned by EPIC-X C-...; stand-in until it exists".</li>
+<li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in (section 8). Each port is a <code>typing.Protocol</code>; the real class of the other epic satisfies it without an adapter file.</li>
+<li><strong>Security controls are named, not redesigned.</strong> The shared controls (key guard, tenant filter, validation base, rate limit, audit writer, error body) belong to EPIC-SEC-01. This LLD names the platform class and wires it. EPIC-SEC-01's LLD is written in parallel; a method name used here for a platform class is a suggestion until that LLD fixes it.</li>
+<li><strong>Test type letters.</strong> J = back-end unit test (pytest; the stories keep the letter J from the skill), P = API test (pytest with httpx), E = end-to-end journey, C = contract test, S = security test. A module of functions (for example <code>api_key_dependency</code>) is written <code>module.function</code> in the Class.method columns.</li>
+</ul>
+<p><strong>Design in one paragraph.</strong> <code>faces_router.enroll</code> is thin. It calls <code>EnrollmentPipelineService.enroll</code> (libs/pipeline, the application core), which runs the shared <code>CaptureStageService</code> (decode, gate, live person), embeds the best photo through <code>FaceEmbedderPort</code>, and hands one command to <code>EnrollmentService.store</code> (libs/employees) that writes employee and template in one unit of work. The gate and the live-person engine are not in this epic: they are reached through <code>PresenceGatePort</code> and <code>LivePersonPort</code> (stand-ins until EPIC-API-04 and EPIC-API-03 exist). Domain libraries never import each other (rule B3): <code>libs/pipeline</code> joins <code>employees</code>, <code>liveness</code>, <code>presence_gate</code> and <code>ml_runtime</code>.</p>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Platform means the item serves every epic and is built or owned by EPIC-SEC-01 or another shared epic. Domain means it belongs to this epic. Action: keep, extend, replace, new, reuse, stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Exists today (seen with ls)</th>
+<th>Action</th>
+<th>Where and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>apps/recognition_api/main.py</td>
+<td>Platform (shared)</td>
+<td>Yes: stub, <code>create_app()</code> raises NotImplementedError</td>
+<td>extend</td>
+<td>Mount <code>/v1</code>, add routers, error handler, start-up check. The first epic built adds its lines; the others add theirs.</td>
+</tr>
+<tr>
+<td>routers/enrollment/faces_router.py</td>
+<td>Domain</td>
+<td>Yes: stub with <code>prefix="/faces"</code></td>
+<td>extend</td>
+<td>Keeps the prefix; adds <code>POST /enroll</code>. Full path <code>/v1/faces/enroll</code> matches C-API01-01.</td>
+</tr>
+<tr>
+<td>apps/recognition_api/{dependencies,middleware,presenters,schemas}/</td>
+<td>Platform and domain</td>
+<td>Yes: folders with <code>.gitkeep</code> only</td>
+<td>new files</td>
+<td><code>.gitkeep</code> removed with the first file (G5).</td>
+</tr>
+<tr>
+<td>api_key, tenant and rate-limit dependencies; body-size and request-ID middleware</td>
+<td>Platform</td>
+<td>No</td>
+<td>reuse</td>
+<td>Built in EPIC-SEC-01; wired in section 6.4.</td>
+</tr>
+<tr>
+<td>Request-validation base, presenters base, base exception and handler, log filter, settings</td>
+<td>Platform</td>
+<td>No</td>
+<td>reuse</td>
+<td>EPIC-SEC-01 (9c). Not copied.</td>
+</tr>
+<tr>
+<td>libs/employees, libs/pipeline, libs/ml_runtime, libs/common, libs/cache, libs/audit, libs/database, libs/access</td>
+<td>Mixed</td>
+<td>Yes: <code>__init__.py</code> with empty <code>__all__</code> only</td>
+<td>extend (doors) and new files</td>
+<td>Doors list what other code may import (B17).</td>
+</tr>
+<tr>
+<td>libs/employees: models, repositories, enrollment service, errors, port</td>
+<td>Domain</td>
+<td>No</td>
+<td>new</td>
+<td>Tables <code>employees</code> and <code>face_templates</code> (Annex C C.2).</td>
+</tr>
+<tr>
+<td>libs/pipeline: enrollment pipeline, capture stage, call record, ports and stand-ins</td>
+<td>Domain (application core)</td>
+<td>No</td>
+<td>new</td>
+<td>Capture stage and ports are reused by EPIC-API-02 and EPIC-API-03.</td>
+</tr>
+<tr>
+<td>libs/ml_runtime: decoder and embedder ports, back-ends, factory</td>
+<td>Platform (shared)</td>
+<td>No</td>
+<td>new</td>
+<td>B16 and B18: <code>onnxruntime</code> and <code>cv2</code> only here, behind ports.</td>
+</tr>
+<tr>
+<td>Detector, gate, live-person models</td>
+<td>Domain of other epics</td>
+<td>No</td>
+<td>stand-in</td>
+<td>EPIC-API-04 and EPIC-API-03.</td>
+</tr>
+<tr>
+<td>libs/common: RejectionCode, RejectionReplyPolicy</td>
+<td>Platform (shared)</td>
+<td>No</td>
+<td>new, stand-in for EPIC-API-05</td>
+<td>EPIC-API-05 owns the final list; this is the Annex D D.5 list.</td>
+</tr>
+<tr>
+<td>migrations/versions/0004_biometrics.py</td>
+<td>Domain</td>
+<td>Folder with <code>.gitkeep</code> only</td>
+<td>new</td>
+<td>Employees and face templates; row-level security lines are in 0006 (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>config/enrolment.py, config/models.py</td>
+<td>Domain and platform</td>
+<td>Folder with <code>.gitkeep</code> only</td>
+<td>new</td>
+<td>Rule B12: settings only from <code>config/</code>.</td>
+</tr>
+<tr>
+<td>tests/api, e2e, security, accuracy, load</td>
+<td>Domain</td>
+<td>Yes: folders with <code>.gitkeep</code> only</td>
+<td>new files</td>
+<td>See section 6.6.</td>
+</tr>
+<tr>
+<td>tests/data/datasets.json, seed_test_data.py</td>
+<td>Platform (test data)</td>
+<td>Yes</td>
+<td>extend (datasets.json); keep (seed script)</td>
+<td>New set <code>enrollment-quality</code>.</td>
+</tr>
+<tr>
+<td>pyproject.toml, structure.config.json</td>
+<td>Platform</td>
+<td>Yes</td>
+<td>extend (pyproject); keep (structure config)</td>
+<td>No new library: all libs named here are already in a layer of <code>structure.config.json</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Register change (suggested):</span> the epic section 9c puts <code>quality_gate_port.py</code> and <code>photo_rejected_exception.py</code> in <code>libs/employees</code>. Rule B3 does not let <code>employees</code> reach the gate, so the port is <code>PresenceGatePort</code> in <code>libs/pipeline/ports</code> and the exception is in <code>libs/pipeline/errors</code>. The employee service keeps a smaller port, <code>EnrollmentPort</code>.</p>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-diagram">4.1 Back-end diagram</h3>
+<p><strong>Back end of the enrol call</strong></p>
+<pre class="mermaid">flowchart LR
+    T[Terminal or integrator app] --&gt;|HTTPS, X-API-Key| R[faces_router.enroll]
+    R --&gt; G[Guards: key, tenant, limit, size]
+    R --&gt; P[EnrollmentPipelineService]
+    P --&gt; K[CaptureStageService]
+    K --&gt; PG[PresenceGatePort]
+    K --&gt; LP[LivePersonPort]
+    K --&gt; DEC[ImageDecoderPort]
+    P --&gt; EMB[FaceEmbedderPort]
+    P --&gt; ES[EnrollmentService]
+    ES --&gt; REPO[Employee and template repositories]
+    REPO --&gt; DB[(PostgreSQL 16 and pgvector)]
+    P --&gt; CR[CallRecordService]
+    CR --&gt; LOG[CheckLogPort]
+    R --&gt; IDEM[idempotency_dependency]
+    IDEM --&gt; RD[(Redis)]
+    G --&gt; RD
+</pre>
+<h3 id="42-lifecycles">4.2 Lifecycles</h3>
+<p><strong>Request states (US-API01-001)</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Received
+    Received --&gt; Checked: guards and schema pass
+    Received --&gt; Answered_refused: 401, 403, 413, 429, 400
+    Checked --&gt; Accepted: key, tenant, limit ok
+    Accepted --&gt; Answered_enrolled: gate, live person, store ok
+    Accepted --&gt; Answered_refused: 422 with reason code
+    Accepted --&gt; Answered_failed: 503, nothing stored
+    Answered_enrolled --&gt; [*]
+    Answered_refused --&gt; [*]
+    Answered_failed --&gt; [*]
+</pre>
+<p><strong>Face template of one employee (US-API01-004, 005)</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; NoFace
+    NoFace --&gt; Current: first accepted photo
+    Current --&gt; Retired: new accepted photo (same transaction)
+    Retired --&gt; [*]
+    Current --&gt; Current: refused photo, nothing changes
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>None. This is an API-only epic: no page, component or feature folder under <code>frontend/src</code> is added or changed. The console features that read the data written here (employee list, audit log, usage) belong to EPIC-TEN-02, EPIC-TEN-07 and EPIC-TEN-08.</p>
+<h3 id="44-back-end-folders-touched">4.4 Back-end folders touched</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Layer (rule B3)</th>
+<th>What goes in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/apps/recognition_api/{routers,schemas,presenters,dependencies,middleware}</td>
+<td>apps</td>
+<td>Route, shapes, reply, guards wiring, idempotency</td>
+</tr>
+<tr>
+<td>backend/libs/pipeline</td>
+<td>application core (layer 4)</td>
+<td>Enrollment pipeline, capture stage, call record, ports and stand-ins</td>
+</tr>
+<tr>
+<td>backend/libs/employees</td>
+<td>domain (layer 3)</td>
+<td>Tables, repositories, enrollment service, errors, port</td>
+</tr>
+<tr>
+<td>backend/libs/ml_runtime</td>
+<td>technical (layer 2)</td>
+<td>Decoder and embedder behind ports, factory</td>
+</tr>
+<tr>
+<td>backend/libs/common</td>
+<td>base (layer 1)</td>
+<td>RejectionCode and reply policy</td>
+</tr>
+<tr>
+<td>backend/migrations/versions</td>
+<td>-</td>
+<td>0004_biometrics</td>
+</tr>
+<tr>
+<td>backend/config</td>
+<td>-</td>
+<td>enrolment.py, models.py</td>
+</tr>
+<tr>
+<td>backend/tests/{api,e2e,security,accuracy,load,data}</td>
+<td>-</td>
+<td>Tests</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-data">5. Data</h2>
+<p>The schema is in Annex C (C.2, C.3, C.4, C.6) and is not repeated. <code>employees</code> unique key (tenant_id, group_id, external_user_id); <code>face_templates</code> one current row per employee, <code>embedding vector(512)</code>, HNSW cosine index. The template size is 512 (HLD, Annex C); the FRD text says 128 (open point 1).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API01-001</td>
+<td>employees (group check)</td>
+<td>employees (create or update)</td>
+<td>Request fields only; tenant from the key</td>
+</tr>
+<tr>
+<td>US-API01-002</td>
+<td>none</td>
+<td>none</td>
+<td>A refusal writes nothing except the log row</td>
+</tr>
+<tr>
+<td>US-API01-003</td>
+<td>Redis challenge (read and delete)</td>
+<td>none</td>
+<td>Challenge is read and deleted in one step</td>
+</tr>
+<tr>
+<td>US-API01-004</td>
+<td>employees</td>
+<td>face_templates (vector, model version, quality figures, is_current)</td>
+<td>No photo column exists</td>
+</tr>
+<tr>
+<td>US-API01-005</td>
+<td>employees (row lock), face_templates</td>
+<td>employees, face_templates (old not current, new current), one transaction</td>
+<td>Rollback leaves the old face</td>
+</tr>
+<tr>
+<td>US-API01-006</td>
+<td>Redis idempotency record</td>
+<td>Redis idempotency record</td>
+<td>No table</td>
+</tr>
+<tr>
+<td>US-API01-007</td>
+<td>api_keys (hash), tenants (status)</td>
+<td>security log</td>
+<td>Read through the platform guards</td>
+</tr>
+<tr>
+<td>US-API01-008</td>
+<td>Redis counters</td>
+<td>Redis counters</td>
+<td>No table</td>
+</tr>
+<tr>
+<td>US-API01-009</td>
+<td>none</td>
+<td>none</td>
+<td>Logs and traces are scanned</td>
+</tr>
+<tr>
+<td>US-API01-010</td>
+<td>none</td>
+<td>check log row (append only); usage count only if Q-014 says so</td>
+<td>Through <code>CheckLogPort</code></td>
+</tr>
+<tr>
+<td>US-API01-011</td>
+<td>model files, checksum record</td>
+<td>none</td>
+<td>Start-up</td>
+</tr>
+<tr>
+<td>US-API01-012</td>
+<td>sandbox tenant data</td>
+<td>employees, face_templates of the sandbox tenant</td>
+<td>Same code path</td>
+</tr>
+<tr>
+<td>US-API01-013 to US-API01-015</td>
+<td>test tenants</td>
+<td>test data</td>
+<td>Tests only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>Slice 6.0 is the thin foundation. Slices 6.1 to 6.6 are vertical: each follows one behaviour from the route to the data. Every story is in at least one slice. Sub-task ids are <code>ST-API01-&lt;story no&gt;-&lt;BE|IN&gt;-&lt;nn&gt;</code>; there is no front-end sub-task (FE) in this epic.</p>
+<h3 id="60-foundation-thin-shared-by-the-three-device-api-epics">6.0 Foundation (thin, shared by the three device-API epics)</h3>
+<p>Stories: US-API01-002, US-API01-003, US-API01-004, US-API01-010. Built first. Only contracts, enums, settings, ports, stand-ins and the model factory. No business rule. EPIC-API-02 and EPIC-API-03 reuse these files; this epic is their one owner.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/common/enums/rejection_code_enum.py</code></td>
+<td>new</td>
+<td>RejectionCode.from_text</td>
+<td>US-API01-002</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-002-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/common/policies/rejection_reply_policy.py</code></td>
+<td>new</td>
+<td>RejectionReplyPolicy.reply_for</td>
+<td>US-API01-002</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-002-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/image_decoder_port.py</code></td>
+<td>new</td>
+<td>ImageDecoderPort.decode</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/opencv_image_decoder_service.py</code></td>
+<td>new</td>
+<td>OpenCvImageDecoderService.decode; OpenCvImageDecoderService._downscale</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/face_embedder_port.py</code></td>
+<td>new</td>
+<td>FaceEmbedderPort.embed</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/auraface_embedder_service.py</code></td>
+<td>new</td>
+<td>AuraFaceEmbedderService.embed; AuraFaceEmbedderService._normalise</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/ml_fakes.py</code></td>
+<td>new</td>
+<td>FakeImageDecoder.decode; FakeFaceEmbedder.embed</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/factory.py</code></td>
+<td>new</td>
+<td>MlFactory.image_decoder; MlFactory.face_embedder</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/__init__.py</code></td>
+<td>extend (empty door today)</td>
+<td><strong>all</strong> = ImageDecoderPort, FaceEmbedderPort, MlFactory</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/presence_gate_port.py</code></td>
+<td>new</td>
+<td>PresenceGatePort.assess; GateVerdict; GateProfile</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/presence_gate_fakes.py</code></td>
+<td>new</td>
+<td>FakePresenceGate.assess</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/live_person_port.py</code></td>
+<td>new</td>
+<td>LivePersonPort.consume_challenge; LivePersonPort.check</td>
+<td>US-API01-003</td>
+<td>-</td>
+<td><code>ST-API01-003-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/live_person_fakes.py</code></td>
+<td>new</td>
+<td>FakeLivePerson.check; FakeLivePerson.consume_challenge</td>
+<td>US-API01-003</td>
+<td>-</td>
+<td><code>ST-API01-003-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/policy_reader_port.py</code></td>
+<td>new</td>
+<td>PolicyReaderPort.read; TenantCheckPolicy (threshold, min_threshold, presence_check_on, liveness_check_on, min_photos, standalone_liveness_on, infrared_on, weaker_tier_allowed, candidates_to_device)</td>
+<td>US-API01-003</td>
+<td>-</td>
+<td><code>ST-API01-003-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/policy_fakes.py</code></td>
+<td>new</td>
+<td>DefaultPolicyReader.read</td>
+<td>US-API01-003</td>
+<td>-</td>
+<td><code>ST-API01-003-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/check_log_port.py</code></td>
+<td>new</td>
+<td>CheckLogPort.write; UsageCounterPort.count; CallRow</td>
+<td>US-API01-010</td>
+<td>-</td>
+<td><code>ST-API01-010-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/check_log_fakes.py</code></td>
+<td>new</td>
+<td>LoggingCheckLog.write; NullUsageCounter.count</td>
+<td>US-API01-010</td>
+<td>-</td>
+<td><code>ST-API01-010-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/config/enrolment.py</code></td>
+<td>new</td>
+<td>EnrolmentSettings (gate profile, field limits, same-ID scope)</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/config/models.py</code></td>
+<td>new</td>
+<td>ModelSettings (back-end names, model version)</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/__init__.py</code></td>
+<td>extend (empty door today)</td>
+<td><strong>all</strong> = EnrollmentPipelineService, CaptureStageService, ports</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/__init__.py</code></td>
+<td>extend (empty door today)</td>
+<td><strong>all</strong> = EnrollmentService, EnrollmentPort, EnrollCommand, EnrollResult</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-06</code></td>
+</tr>
+</tbody>
+</table>
+<p>Folders <code>libs/common</code>, <code>libs/ml_runtime</code>, <code>libs/pipeline</code>, <code>libs/employees</code> and <code>config/</code> exist today; they hold only <code>__init__.py</code> or <code>.gitkeep</code>. The <code>.gitkeep</code> of a folder is removed when its first file arrives (rule G5). The detector and the stricter gate are not built here: they belong to EPIC-API-04 behind <code>PresenceGatePort</code>.</p>
+<h3 id="61-enrol-route-request-reply-and-safe-errors">6.1 Enrol route, request, reply and safe errors</h3>
+<p>Stories: US-API01-001, US-API01-009. The one route <code>POST /v1/faces/enroll</code> (contract C-API01-01), its request and reply shapes, the presenter and the safe error and transport rules. A caller sends an ID, a name, a group and photos and gets the reply or a coded refusal.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/enrollment/faces_router.py</code></td>
+<td>extend (stub with prefix /faces today)</td>
+<td>faces_router.enroll</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/common/photo_input_schema.py</code></td>
+<td>new</td>
+<td>PhotoInput.check_photos; PhotoInput.check_challenge_id</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/enrollment/enroll_request_schema.py</code></td>
+<td>new</td>
+<td>EnrollRequest.check_text_fields; EnrollRequest.check_metadata; EnrollRequest.to_command</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/enrollment/enroll_response_schema.py</code></td>
+<td>new</td>
+<td>EnrollResponse.from_result; EnrollData; QualityFigures; LivenessResult</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/enroll_response_presenter.py</code></td>
+<td>new</td>
+<td>EnrollResponsePresenter.present</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/pipeline_dependency.py</code></td>
+<td>new</td>
+<td>pipeline_dependency.get_enrollment_pipeline</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td>extend (create_app raises NotImplementedError today)</td>
+<td>main.create_app (mount /v1, add the faces router)</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td>extend (same file, error and transport wiring)</td>
+<td>main.create_app (register the standard error handler; refuse plain HTTP)</td>
+<td>US-API01-009</td>
+<td>-</td>
+<td><code>ST-API01-009-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/enrollment/test_enroll_request_schema.py</code></td>
+<td>new</td>
+<td>TestEnrollRequest.test_bad_fields_named; TestEnrollRequest.test_frames_2_to_5; TestEnrollRequest.test_hostile_text_is_plain</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/test_enroll_error_mapping.py</code></td>
+<td>new</td>
+<td>TestEnrollErrorMapping.test_unexpected_error_is_503_body</td>
+<td>US-API01-009</td>
+<td>-</td>
+<td><code>ST-API01-009-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BaseApiException.to_failure_body</td>
+<td>backend/libs/common/errors/base_exception.py (EPIC-SEC-01)</td>
+<td>main.create_app handler; every refusal of this route</td>
+<td>US-API01-009</td>
+<td>-</td>
+<td><code>ST-API01-009-BE-03</code></td>
+</tr>
+<tr>
+<td>AppSettings.require_secure_transport</td>
+<td>backend/config/ (EPIC-SEC-01, Settings)</td>
+<td>main.create_app</td>
+<td>US-API01-009</td>
+<td>-</td>
+<td><code>ST-API01-009-BE-04</code></td>
+</tr>
+<tr>
+<td>LogMaskingService.filter</td>
+<td>backend/libs/observability/services/ (EPIC-SEC-01)</td>
+<td>main.create_app logging set-up</td>
+<td>US-API01-009</td>
+<td>-</td>
+<td><code>ST-API01-009-BE-05</code></td>
+</tr>
+<tr>
+<td>api_key_dependency.require_api_key</td>
+<td>backend/apps/recognition_api/dependencies/ (EPIC-SEC-01)</td>
+<td>faces_router.enroll (a failure inside the key check refuses; it never allows)</td>
+<td>US-API01-009</td>
+<td>-</td>
+<td><code>ST-API01-009-BE-06</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: faces_router.enroll (US-API01-001, C-API01-01)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guards run first: key, tenant, rate limit, body size (platform; section 6.4).</td>
+<td>api_key_dependency.require_api_key; tenant_dependency.require_tenant; rate_limit_dependency.require_rate_limit</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Reserve the Idempotency-Key when one is sent; return the stored reply when it is a repeat (US-API01-006).</td>
+<td>idempotency_dependency.require_idempotency</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Validate headers and body. First failure gives 400 with the field name; unknown fields are refused.</td>
+<td>EnrollRequest (Pydantic); PhotoInput.check_photos</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Build the command from the validated request plus the tenant and key taken from the key.</td>
+<td>EnrollRequest.to_command</td>
+</tr>
+<tr>
+<td>5</td>
+<td>One service call: gate, live person, embed, store.</td>
+<td>EnrollmentPipelineService.enroll</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Shape the reply; the headers are added by the middleware; complete the idempotency record.</td>
+<td>EnrollResponsePresenter.present; idempotency_dependency.complete_idempotency</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: Request validation (US-API01-001; AC-SEC-API-01-04, 06)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Each text field has a type, length and character rule: external_user_id (suggested 1 to 64), full_name (suggested 1 to 200), group_id. Line breaks and control characters are refused or removed.</td>
+<td>EnrollRequest.check_text_fields</td>
+</tr>
+<tr>
+<td>2</td>
+<td>metadata is a flat object of plain-text values inside a size limit; nothing is evaluated.</td>
+<td>EnrollRequest.check_metadata</td>
+</tr>
+<tr>
+<td>3</td>
+<td>frames holds 2 to 5 items, or image is present; frames wins when both are sent; a value that is not base64 (for example a web address) is INVALID_IMAGE and is never fetched.</td>
+<td>PhotoInput.check_photos</td>
+</tr>
+<tr>
+<td>4</td>
+<td>challenge_id has a fixed length and character set.</td>
+<td>PhotoInput.check_challenge_id</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Unknown field names (for example a tenant name) are refused with 400 naming the field.</td>
+<td>EnrollRequest (extra=forbid)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Enrolment call, key flow</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Caller
+    participant R as faces_router.enroll
+    participant G as Guards (EPIC-SEC-01)
+    participant I as idempotency_dependency
+    participant P as EnrollmentPipelineService
+    participant K as CaptureStageService
+    participant E as EnrollmentService
+    participant L as CallRecordService
+    C-&gt;&gt;R: POST /v1/faces/enroll
+    R-&gt;&gt;G: key, tenant, rate limit, body size
+    G--&gt;&gt;R: tenant and key scope
+    R-&gt;&gt;I: require_idempotency
+    I--&gt;&gt;R: first call
+    R-&gt;&gt;P: enroll(command)
+    P-&gt;&gt;K: run(photos, enrol profile)
+    K--&gt;&gt;P: best photo, gate figures, live verdict
+    P-&gt;&gt;E: store(command, template)
+    E--&gt;&gt;P: EnrollResult
+    P-&gt;&gt;L: record(outcome)
+    P--&gt;&gt;R: EnrollResult
+    R--&gt;&gt;C: 200 enrolled or 422 with reason code
+</pre>
+<h3 id="62-strict-photo-gate-and-live-person-step">6.2 Strict photo gate and live-person step</h3>
+<p>Stories: US-API01-002, US-API01-003. Runs the stricter enrolment gate and the live-person check in order and stops at the first refusal. No template is computed for a refused photo. The gate and the live-person engine are other epics; this slice calls them through ports.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/pipeline/services/enrollment_pipeline_service.py</code></td>
+<td>new</td>
+<td>EnrollmentPipelineService.enroll; EnrollmentPipelineService._embed_best</td>
+<td>US-API01-002</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-002-BE-10</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/capture_stage_service.py</code></td>
+<td>new</td>
+<td>CaptureStageService.run; CaptureStageService._pick_tier; CaptureStageService._gate; CaptureStageService._live</td>
+<td>US-API01-002</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-002-BE-11</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/policies/gate_profile_policy.py</code></td>
+<td>new</td>
+<td>GateProfilePolicy.enrol_profile</td>
+<td>US-API01-002</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-002-BE-12</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/errors/photo_rejected_exception.py</code></td>
+<td>new</td>
+<td>PhotoRejectedException.<strong>init</strong></td>
+<td>US-API01-002</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-002-BE-13</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/policies/enrol_requirement_policy.py</code></td>
+<td>new</td>
+<td>EnrolRequirementPolicy.effective</td>
+<td>US-API01-003</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-003-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/test_capture_stage_service.py</code></td>
+<td>new</td>
+<td>TestCaptureStage.test_first_refusal_stops; TestCaptureStage.test_no_template_for_refusal; TestCaptureStage.test_stricter_than_check; TestCaptureStage.test_unreadable_image</td>
+<td>US-API01-002</td>
+<td>-</td>
+<td><code>ST-API01-002-BE-14</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/policies/test_enrol_requirement_policy.py</code></td>
+<td>new</td>
+<td>TestEnrolRequirement.test_caller_cannot_loosen; TestEnrolRequirement.test_caller_can_tighten</td>
+<td>US-API01-003</td>
+<td>-</td>
+<td><code>ST-API01-003-BE-06</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: CaptureStageService.run (US-API01-002 and 003)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>If a challenge_id was sent, consume it once; unknown, expired, used or another tenant's challenge is INVALID_OR_REPLAYED_CHALLENGE and nothing else runs.</td>
+<td>LivePersonPort.consume_challenge</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Decode every photo in memory. An unreadable or wrong-type image is INVALID_IMAGE. The images are never written.</td>
+<td>ImageDecoderPort.decode</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Choose the tier from the input: frames (burst), image (single photo), ir_image added.</td>
+<td>CaptureStageService._pick_tier</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Run the gate with the enrolment profile: face height at least 20 percent and 80 pixels, sharpness 45, brightness 38 to 225, second face under 20 percent of the main face, centre and head pose. Return the first failing code with message and hint.</td>
+<td>GateProfilePolicy.enrol_profile; PresenceGatePort.assess</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Pick the best photo by the gate figures (the gate returns its index).</td>
+<td>GateVerdict.best</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Run the live-person check for the tier. A failed infrared check overrides a pass. A spoof returns its code and stops.</td>
+<td>LivePersonPort.check</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Return the best photo, the gate figures and the live verdict. Nothing is stored here.</td>
+<td>CaptureResult</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: EnrolRequirementPolicy.effective (AC-SEC-API-01-14, blue)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the tenant policy: live-person on or off and the minimum number of photos.</td>
+<td>PolicyReaderPort.read</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Take the caller's require_liveness. The result is on when the tenant says on, or when the caller says on.</td>
+<td>EnrolRequirementPolicy.effective</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A caller that sends fewer photos than the tenant minimum is refused with 400 naming frames; nothing loosens a check.</td>
+<td>EnrolRequirementPolicy.effective</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: EnrollmentPipelineService.enroll (stays under 30 lines)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the effective requirement.</td>
+<td>EnrolRequirementPolicy.effective</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Run the capture stage; a refusal raises PhotoRejectedException or the live-person refusal and ends the call.</td>
+<td>CaptureStageService.run</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Embed the best photo with the current model; record the model version.</td>
+<td>FaceEmbedderPort.embed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Store employee and template in one unit of work.</td>
+<td>EnrollmentService.store</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Record the call (also on a refusal) and return.</td>
+<td>CallRecordService.record</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stand-in rule (TBD-API01-01).</strong> Until EPIC-API-04 and EPIC-API-03 are built, <code>pipeline_dependency.get_enrollment_pipeline</code> binds <code>FakePresenceGate</code> and <code>FakeLivePerson</code> when the setting <code>PIPELINE_STAND_INS=true</code> (development and test only; the production profile refuses to start with it on). Both fakes mark the reply data <code>stand_in: true</code> so a stand-in result is never mistaken for a real check.</p>
+<h3 id="63-template-storage-and-all-or-nothing-replace">6.3 Template storage and all-or-nothing replace</h3>
+<p>Stories: US-API01-004, US-API01-005. Stores employee and template together, replaces an existing face in one unit of work, and keeps only the template (never the photo). Tables are tenant-owned and locked by the tenant filter plus row-level security.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/employees/models/employee_model.py</code></td>
+<td>new</td>
+<td>EmployeeModel (table employees)</td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/models/face_template_model.py</code></td>
+<td>new</td>
+<td>FaceTemplateModel (table face_templates, vector(512), is_current)</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/employee/contract.py</code></td>
+<td>new</td>
+<td>EmployeeRepository.get_for_update; EmployeeRepository.create; EmployeeRepository.update_details</td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/employee/database.py</code></td>
+<td>new</td>
+<td>DatabaseEmployeeRepository.get_for_update; DatabaseEmployeeRepository.create; DatabaseEmployeeRepository.update_details</td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/employee/__init__.py</code></td>
+<td>new</td>
+<td>door of the employee repository</td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/face_template/contract.py</code></td>
+<td>new</td>
+<td>FaceTemplateRepository.retire_current; FaceTemplateRepository.add_current</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/face_template/database.py</code></td>
+<td>new</td>
+<td>DatabaseFaceTemplateRepository.retire_current; DatabaseFaceTemplateRepository.add_current</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/face_template/__init__.py</code></td>
+<td>new</td>
+<td>door of the template repository</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-10</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/ports/enrollment_port.py</code></td>
+<td>new</td>
+<td>EnrollmentPort.store; EnrollCommand; EnrollResult</td>
+<td>US-API01-005</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-005-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/services/enrollment_service.py</code></td>
+<td>new</td>
+<td>EnrollmentService.store; EnrollmentService._upsert_employee; EnrollmentService._replace_template</td>
+<td>US-API01-005</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-005-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/errors/duplicate_employee_exception.py</code></td>
+<td>new</td>
+<td>DuplicateEmployeeException.<strong>init</strong></td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/errors/employee_deactivated_exception.py</code></td>
+<td>new</td>
+<td>EmployeeDeactivatedException.<strong>init</strong></td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/0004_biometrics.py</code></td>
+<td>new (versions folder holds .gitkeep today)</td>
+<td>upgrade; downgrade (employees, face_templates, partial unique index on is_current, HNSW cosine index m 16 ef_construction 64)</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-11</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/repositories/face_template/test_face_template_repository.py</code></td>
+<td>new</td>
+<td>TestFaceTemplateRepository.test_one_current_per_employee; TestFaceTemplateRepository.test_no_photo_column</td>
+<td>US-API01-004</td>
+<td>-</td>
+<td><code>ST-API01-004-BE-12</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/services/test_enrollment_service.py</code></td>
+<td>new</td>
+<td>TestEnrollmentService.test_replace_swaps_template; TestEnrollmentService.test_rollback_on_failure; TestEnrollmentService.test_refusal_leaves_old_face</td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-09</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UnitOfWork.run</td>
+<td>backend/libs/database/services/ (EPIC-SEC-01, repeat-protection and unit-of-work helpers; name suggested)</td>
+<td>EnrollmentService.store</td>
+<td>US-API01-005</td>
+<td>-</td>
+<td><code>ST-API01-005-BE-10</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: EnrollmentService.store (US-API01-004 and 005)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Open a unit of work bound to the tenant of the key (sets <code>app.tenant_id</code> for row-level security).</td>
+<td>UnitOfWork.run</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the employee by (tenant, group_id, external_user_id) with a row lock.</td>
+<td>EmployeeRepository.get_for_update</td>
+</tr>
+<tr>
+<td>3</td>
+<td>If found and deactivated: refuse (stand-in for TBD-API01-03). If found: update name and details. If missing: create.</td>
+<td>EnrollmentService._upsert_employee</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mark the old template not current; write the new template as current with model version and quality figures.</td>
+<td>EnrollmentService._replace_template</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Commit. On any failure roll back both rows and raise a 503 error; on a refused photo this method is never reached, so the old face stays.</td>
+<td>UnitOfWork.run</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Return the template version and whether the employee was created or replaced. Images are not an input of this class.</td>
+<td>EnrollResult</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Replace in one unit of work</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant S as EnrollmentService
+    participant U as UnitOfWork
+    participant E as EmployeeRepository
+    participant T as FaceTemplateRepository
+    S-&gt;&gt;U: run(tenant)
+    U-&gt;&gt;E: get_for_update(tenant, group, id)
+    E--&gt;&gt;S: employee or none
+    S-&gt;&gt;E: create or update_details
+    S-&gt;&gt;T: retire_current(employee)
+    S-&gt;&gt;T: add_current(employee, vector, version)
+    alt any step fails
+        U--&gt;&gt;S: rollback, 503
+    else all steps pass
+        U--&gt;&gt;S: commit
+    end
+</pre>
+<p><strong>Why the rows are safe.</strong> <code>employees</code> has a unique key (tenant_id, group_id, external_user_id); <code>face_templates</code> has a partial unique index that allows one <code>is_current</code> row per employee. Two calls for the same new ID collide on the unique key; the loser re-reads and replaces (AC-SEC-API-01-15). Row-level security policies for both tables are written in the security migration (<code>0006</code>, EPIC-SEC-01); a test here fails if they are missing.</p>
+<h3 id="64-safe-retry-access-and-limits">6.4 Safe retry, access and limits</h3>
+<p>Stories: US-API01-006, US-API01-007, US-API01-008, US-API01-012. A repeated call has no second effect. The key, scope, tenant, size and rate checks come from the platform and are wired here. A test key works in the sandbox.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/idempotency_dependency.py</code></td>
+<td>new</td>
+<td>idempotency_dependency.require_idempotency; idempotency_dependency.complete_idempotency</td>
+<td>US-API01-006</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-006-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/test_idempotency_dependency.py</code></td>
+<td>new</td>
+<td>TestIdempotency.test_repeat_returns_first_result; TestIdempotency.test_same_key_other_body_is_400</td>
+<td>US-API01-006</td>
+<td>-</td>
+<td><code>ST-API01-006-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/test_enroll_guard_order.py</code></td>
+<td>new</td>
+<td>TestGuardOrder.test_key_before_body_before_images</td>
+<td>US-API01-007</td>
+<td>-</td>
+<td><code>ST-API01-007-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/test_enroll_limits.py</code></td>
+<td>new</td>
+<td>TestEnrollLimits.test_oversize_413_before_read</td>
+<td>US-API01-008</td>
+<td>-</td>
+<td><code>ST-API01-008-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_enroll_sandbox.py</code></td>
+<td>new</td>
+<td>TestEnrollSandbox.test_test_key_stays_in_sandbox</td>
+<td>US-API01-012</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-012-BE-01</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IdempotencyStoreService.reserve</td>
+<td>backend/libs/cache/services/idempotency_store_service.py (EPIC-SEC-01, repeat-protection helper; name suggested)</td>
+<td>idempotency_dependency.require_idempotency</td>
+<td>US-API01-006</td>
+<td>-</td>
+<td><code>ST-API01-006-BE-03</code></td>
+</tr>
+<tr>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>backend/libs/access/services/api_key_authentication_service.py (EPIC-SEC-01)</td>
+<td>api_key_dependency.require_api_key on faces_router.enroll</td>
+<td>US-API01-007</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-007-BE-02</code></td>
+</tr>
+<tr>
+<td>RolePermissionPolicy.allow_key_scope</td>
+<td>backend/libs/access/policies/ (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key(scope=enroll)</td>
+<td>US-API01-007</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-007-BE-03</code></td>
+</tr>
+<tr>
+<td>TenantScopeService.scope_for_key</td>
+<td>backend/libs/access/services/tenant_scope_service.py (EPIC-SEC-01)</td>
+<td>tenant_dependency.require_tenant (also refuses TENANT_SUSPENDED)</td>
+<td>US-API01-007</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-007-BE-04</code></td>
+</tr>
+<tr>
+<td>RateLimitService.check_failed_auth</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key (failed-key counter and the 5-minute alert)</td>
+<td>US-API01-007</td>
+<td>-</td>
+<td><code>ST-API01-007-BE-05</code></td>
+</tr>
+<tr>
+<td>AuditService.record_security_event</td>
+<td>backend/libs/audit/services/audit_service.py (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key (401 and 403 are logged)</td>
+<td>US-API01-007</td>
+<td>-</td>
+<td><code>ST-API01-007-BE-06</code></td>
+</tr>
+<tr>
+<td>RateLimitService.check_rate</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01)</td>
+<td>rate_limit_dependency.require_rate_limit (per-minute limit and monthly allowance)</td>
+<td>US-API01-008</td>
+<td>-</td>
+<td><code>ST-API01-008-BE-02</code></td>
+</tr>
+<tr>
+<td>BodySizeMiddleware.dispatch</td>
+<td>backend/apps/recognition_api/middleware/body_size_middleware.py (EPIC-SEC-01)</td>
+<td>main.create_app (413 before the body is read)</td>
+<td>US-API01-008</td>
+<td>-</td>
+<td><code>ST-API01-008-BE-03</code></td>
+</tr>
+<tr>
+<td>ImageCheckService.check_image</td>
+<td>backend/libs/ml_runtime/ (EPIC-SEC-01, Image check; extends the proof-of-concept check)</td>
+<td>OpenCvImageDecoderService.decode (type by content, 12 MB, damaged)</td>
+<td>US-API01-008</td>
+<td>-</td>
+<td><code>ST-API01-008-BE-04</code></td>
+</tr>
+<tr>
+<td>RequestIdMiddleware.dispatch</td>
+<td>backend/apps/recognition_api/middleware/request_id_middleware.py (EPIC-SEC-01)</td>
+<td>main.create_app (X-Request-Id and X-RateLimit headers)</td>
+<td>US-API01-008</td>
+<td>-</td>
+<td><code>ST-API01-008-BE-05</code></td>
+</tr>
+<tr>
+<td>TenantScopeService.scope_for_key</td>
+<td>backend/libs/access/services/tenant_scope_service.py (EPIC-SEC-01; sandbox branch by key prefix sk_test_)</td>
+<td>tenant_dependency.require_tenant</td>
+<td>US-API01-012</td>
+<td>-</td>
+<td><code>ST-API01-012-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: idempotency_dependency (US-API01-006)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read Idempotency-Key. When absent, run the call normally.</td>
+<td>idempotency_dependency.require_idempotency</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Take the key with set-if-absent, bound to the tenant and a hash of the body.</td>
+<td>IdempotencyStoreService.reserve</td>
+</tr>
+<tr>
+<td>3</td>
+<td>If the key exists and is done, return the stored reply with the first request ID. If it is in progress, wait a short time for it, then return its outcome.</td>
+<td>IdempotencyStoreService.reserve</td>
+</tr>
+<tr>
+<td>4</td>
+<td>If the key exists with another body hash: 400 <span class="blue">(suggested)</span>.</td>
+<td>idempotency_dependency.require_idempotency</td>
+</tr>
+<tr>
+<td>5</td>
+<td>After the call, store the reply (success or refusal) with its lifetime <span class="blue">(suggested 24 hours)</span>.</td>
+<td>idempotency_dependency.complete_idempotency</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Two different keys for the same new ID are still safe: the row lock and the unique key give one employee.</td>
+<td>EmployeeRepository.get_for_update</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Order of the guards on the enrol route</strong></p>
+<pre class="mermaid">flowchart LR
+    A[Request] --&gt; B[BodySizeMiddleware: 413]
+    B --&gt; C[RequestIdMiddleware]
+    C --&gt; D[api_key_dependency: 401 or 403]
+    D --&gt; E[tenant_dependency: tenant from key, TENANT_SUSPENDED]
+    E --&gt; F[rate_limit_dependency: 429 or ALLOWANCE_EXCEEDED]
+    F --&gt; G[idempotency_dependency]
+    G --&gt; H[Schema check: 400]
+    H --&gt; I[EnrollmentPipelineService]
+</pre>
+<h3 id="65-one-log-row-per-call-and-start-up-checks">6.5 One log row per call and start-up checks</h3>
+<p>Stories: US-API01-010, US-API01-011. Every call (accepted, refused or failed) leaves one log row without image or template. The service refuses to become ready with a tampered model or a risky dependency.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/pipeline/services/call_record_service.py</code></td>
+<td>new</td>
+<td>CallRecordService.record; CallRecordService.replacement_details; CallRecordService._build_row</td>
+<td>US-API01-010</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-010-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td>extend (same file, start-up check)</td>
+<td>main.create_app (call ModelIntegrityService.verify_all before ready)</td>
+<td>US-API01-011</td>
+<td>-</td>
+<td><code>ST-API01-011-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_enroll_startup_integrity.py</code></td>
+<td>new</td>
+<td>TestStartupIntegrity.test_tampered_model_not_ready</td>
+<td>US-API01-011</td>
+<td>-</td>
+<td><code>ST-API01-011-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CheckLogService.write</td>
+<td>backend/libs/audit/services/check_log_service.py (EPIC-TEN-07, with AuditService of EPIC-SEC-01); stand-in LoggingCheckLog</td>
+<td>CallRecordService.record through CheckLogPort</td>
+<td>US-API01-010</td>
+<td>-</td>
+<td><code>ST-API01-010-BE-04</code></td>
+</tr>
+<tr>
+<td>ModelIntegrityService.verify_all</td>
+<td>backend/libs/ml_runtime/ (EPIC-SEC-01, model fetch and integrity check; name suggested)</td>
+<td>main.create_app start-up and the readiness probe</td>
+<td>US-API01-011</td>
+<td>-</td>
+<td><code>ST-API01-011-BE-03</code></td>
+</tr>
+<tr>
+<td>PipelineGates.dependency_audit</td>
+<td>build pipeline gate of <code>make check</code> (EPIC-SEC-01; name suggested)</td>
+<td>the build; stops on a critical or high finding that has a fix</td>
+<td>US-API01-011</td>
+<td>-</td>
+<td><code>ST-API01-011-BE-04</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: CallRecordService.record (US-API01-010)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Collect the outcome, reason code, stage timings and the request ID while the call runs.</td>
+<td>CallRecordService._build_row</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Build one row: time, tenant, key prefix, group, outcome, reason code, request ID, timings. No image, no template, no employee name.</td>
+<td>CallRecordService._build_row</td>
+</tr>
+<tr>
+<td>3</td>
+<td>When a face was replaced, add the old and new template version numbers (not the template).</td>
+<td>CallRecordService.replacement_details</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Write the row through the port. A write failure is raised to the operations list and is not hidden.</td>
+<td>CheckLogPort.write</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Enrolment is not counted against the check allowance until Q-014 is answered; the usage port is called with count off.</td>
+<td>UsageCounterPort.count</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-tests-end-to-end-security-and-quality-set">6.6 Tests: end-to-end, security and quality set</h3>
+<p>Stories: US-API01-001, US-API01-013, US-API01-014, US-API01-015. The contract test and journeys, the key and tenant tests, and the quality and timing runs on the ABC picture set. Test files sit where the structure puts them (rule G7).</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/test_enroll_contract.py</code></td>
+<td>new</td>
+<td>TestEnrollContract.test_reply_matches_openapi (one case per story)</td>
+<td>US-API01-001</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-001-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_enroll.py</code></td>
+<td>new</td>
+<td>TestEnrollApi (good photo, burst, single, infrared, replace, refusals, retry)</td>
+<td>US-API01-013</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-013-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_enroll_verify_list_journey.py</code></td>
+<td>new</td>
+<td>TestEnrollJourney.test_enrol_then_verify_then_list</td>
+<td>US-API01-013</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-013-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_boundary_enroll.py</code></td>
+<td>new</td>
+<td>TestTenantBoundaryEnroll (two tenants, same face, RLS check)</td>
+<td>US-API01-014</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-014-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_enroll_input_security.py</code></td>
+<td>new</td>
+<td>TestEnrollInputSecurity (hostile text, oversize, URL, replay, race)</td>
+<td>US-API01-014</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-014-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/accuracy/test_enrollment_quality_set.py</code></td>
+<td>new</td>
+<td>TestEnrollmentQualitySet.test_codes_on_labelled_pictures</td>
+<td>US-API01-015</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-015-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/load/enroll_load_test.py</code></td>
+<td>new</td>
+<td>EnrollLoadScript.run (1,000 requests; mean, p50, p95, p99, stage times)</td>
+<td>US-API01-015</td>
+<td>C-API01-01</td>
+<td><code>ST-API01-015-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/data/datasets.json</code></td>
+<td>extend (exists; sets are accounts, tenants, states, masters, employees, check-log, evaluations, volumes)</td>
+<td>add set enrollment-quality (labelled pictures list; made-up people)</td>
+<td>US-API01-015</td>
+<td>-</td>
+<td><code>ST-API01-015-IN-03</code></td>
+</tr>
+<tr>
+<td><code>backend/pyproject.toml</code></td>
+<td>extend (exists; dev group has pytest, ruff, mypy, httpx)</td>
+<td>add load-test tool to the dev group; lock file refreshed</td>
+<td>US-API01-015</td>
+<td>-</td>
+<td><code>ST-API01-015-IN-04</code></td>
+</tr>
+</tbody>
+</table>
+<p>Folders <code>backend/tests/api</code>, <code>e2e</code>, <code>security</code>, <code>accuracy</code> and <code>load</code> exist and hold only <code>.gitkeep</code>; it is removed with the first file. <code>tests/data/seed_test_data.py</code> exists and is kept unchanged (its <code>employees</code> set is reused to prepare the two-tenant data).</p>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>One owner per contract. The request and reply tables are not repeated: they are in <code>stories.json</code> and in the epic (API contract pages).</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route</th>
+<th>Owner story</th>
+<th>Stories that use it</th>
+<th>Owner epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API01-01</td>
+<td>POST /v1/faces/enroll</td>
+<td>US-API01-001</td>
+<td>US-API01-002, US-API01-003, US-API01-004, US-API01-005, US-API01-006, US-API01-007, US-API01-008, US-API01-009, US-API01-010, US-API01-012, US-API01-013, US-API01-014, US-API01-015</td>
+<td>Owner: EPIC-API-01</td>
+</tr>
+<tr>
+<td>C-API03-02</td>
+<td>POST /v1/sessions/challenge</td>
+<td>US-API03-006</td>
+<td>US-API01-003 (sends challenge_id)</td>
+<td>Owned by EPIC-API-03; stand-in until it exists</td>
+</tr>
+</tbody>
+</table>
+<p>Used but not owned: C-API03-02 (challenge, owned by EPIC-API-03 US-API03-006). Stand-in until it exists: <code>FakeLivePerson.consume_challenge</code>, which accepts a challenge_id of the form <code>test-ok</code> only.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline names the controls; the code letters A01 to A10 are an internal tag. One row per control. A row marked Reuse names the platform class of EPIC-SEC-01 (or the class of the epic that built it) and the sub-task here that wires and proves it. A class marked suggested has a method name that EPIC-SEC-01's LLD may change. <span class="blue">CR-baseline</span> marks are kept from the epic.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A key with no scope for this route is refused 403; the scope is checked on the route itself, not by the caller's software</td>
+<td>US-API01-007; C-API01-01</td>
+<td>RolePermissionPolicy.allow_key_scope</td>
+<td>ST-API01-007-BE-03</td>
+<td>AC-SEC-API-01-02</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>No key, unknown key, revoked key or only a console cookie is refused with the same 401 body</td>
+<td>US-API01-007; C-API01-01</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API01-007-BE-02</td>
+<td>AC-SEC-API-01-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The tenant is taken from the key only; a tenant name or foreign group in the body is refused or finds nothing</td>
+<td>US-API01-007; C-API01-01</td>
+<td>TenantScopeService.scope_for_key</td>
+<td>ST-API01-007-BE-04</td>
+<td>AC-SEC-API-01-03</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Tenant filter in every query plus row-level security as the second lock; two-tenant tests prove a template of tenant B is never read or replaced</td>
+<td>US-API01-004; C-API01-01</td>
+<td>DatabaseFaceTemplateRepository.add_current</td>
+<td>ST-API01-004-BE-09</td>
+<td>AC-SEC-API-01-16</td>
+<td>New (follows Repositories of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">The server decides the liveness requirement; the caller's flag can only make checks stricter</span></td>
+<td>US-API01-003; C-API01-01</td>
+<td>EnrolRequirementPolicy.effective</td>
+<td>ST-API01-003-BE-05</td>
+<td>AC-SEC-API-01-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No template, vector, photo or key secret in any reply; the presenter builds the reply from named fields only</td>
+<td>US-API01-004; C-API01-01</td>
+<td>EnrollResponsePresenter.present</td>
+<td>ST-API01-001-BE-05</td>
+<td>AC-SEC-API-01-08</td>
+<td>New (follows Presenters of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Plain HTTP is refused or redirected before any image is read; database, cache and outside links use secure transport</td>
+<td>US-API01-009; C-API01-01</td>
+<td>AppSettings.require_secure_transport</td>
+<td>ST-API01-009-BE-04</td>
+<td>AC-SEC-API-01-09</td>
+<td>Reuse AppSettings (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Every field has type, length, format and range; hostile text is kept as plain text; unknown fields are refused</td>
+<td>US-API01-001; C-API01-01</td>
+<td>EnrollRequest.check_text_fields</td>
+<td>ST-API01-001-BE-03</td>
+<td>AC-SEC-API-01-04</td>
+<td>New (builds on Request schemas of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>An image is accepted only by content (JPEG, PNG, WebP), within 12 MB and undamaged; INVALID_IMAGE otherwise; nothing is written to disk</td>
+<td>US-API01-008; C-API01-01</td>
+<td>ImageCheckService.check_image</td>
+<td>ST-API01-008-BE-04</td>
+<td>AC-SEC-API-01-05</td>
+<td>Reuse ImageCheckService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Request over 50 MB compressed is refused 413 before the body is read</td>
+<td>US-API01-008; C-API01-01</td>
+<td>BodySizeMiddleware.dispatch</td>
+<td>ST-API01-008-BE-03</td>
+<td>AC-SEC-API-01-05</td>
+<td>Reuse BodySizeMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>600 requests a minute per key by default (429 with Retry-After); used-up allowance gives ALLOWANCE_EXCEEDED; no image work is done</td>
+<td>US-API01-008; C-API01-01</td>
+<td>RateLimitService.check_rate</td>
+<td>ST-API01-008-BE-02</td>
+<td>AC-SEC-API-01-07</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Employee and template are written together or not at all; a refused photo leaves the old face</td>
+<td>US-API01-005; C-API01-01</td>
+<td>EnrollmentService.store</td>
+<td>ST-API01-005-BE-06</td>
+<td>AC-SEC-API-01-11</td>
+<td>New (uses UnitOfWork of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A repeated Idempotency-Key returns the first result; two calls for the same new ID create one employee (key claim plus row lock)</td>
+<td>US-API01-006; C-API01-01</td>
+<td>IdempotencyStoreService.reserve</td>
+<td>ST-API01-006-BE-03</td>
+<td>AC-SEC-API-01-15</td>
+<td>Reuse IdempotencyStoreService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">A caller cannot switch a check off or send fewer photos than the tenant policy needs</span></td>
+<td>US-API01-003; C-API01-01</td>
+<td>EnrolRequirementPolicy.effective</td>
+<td>ST-API01-003-BE-05</td>
+<td>AC-SEC-API-01-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>One standard failure body; no stack, query, path or library name in a reply, error or trace</td>
+<td>US-API01-009; C-API01-01</td>
+<td>BaseApiException.to_failure_body</td>
+<td>ST-API01-009-BE-03</td>
+<td>AC-SEC-API-01-08</td>
+<td>Reuse BaseApiException (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>An error inside the key, scope or cache check refuses or answers 503; it never allows the call</td>
+<td>US-API01-009; C-API01-01</td>
+<td>api_key_dependency.require_api_key</td>
+<td>ST-API01-009-BE-06</td>
+<td>AC-SEC-API-01-11</td>
+<td>Reuse api_key_dependency (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>The build stops on a critical or high dependency finding that has a fix</td>
+<td>US-API01-011</td>
+<td>PipelineGates.dependency_audit</td>
+<td>ST-API01-011-BE-04</td>
+<td>AC-SEC-API-01-13</td>
+<td>Reuse Pipeline gates (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Unknown, revoked and malformed keys get one identical reply; a revoked key is refused within 60 seconds; repeated wrong keys are limited and alerted</td>
+<td>US-API01-007; C-API01-01</td>
+<td>RateLimitService.check_failed_auth</td>
+<td>ST-API01-007-BE-05</td>
+<td>AC-SEC-API-01-12</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Key lookup compares a hash in constant time; the reply never says whether the key id exists</td>
+<td>US-API01-007; C-API01-01</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API01-007-BE-02</td>
+<td>AC-SEC-API-01-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Model files are checked against their recorded checksum at start-up; a mismatch keeps the service not ready</td>
+<td>US-API01-011</td>
+<td>ModelIntegrityService.verify_all</td>
+<td>ST-API01-011-BE-03</td>
+<td>AC-SEC-API-01-13</td>
+<td>Reuse ModelIntegrityService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>One unchangeable log row per call, accepted, refused or failed, with no image or template</td>
+<td>US-API01-010; C-API01-01</td>
+<td>CallRecordService.record</td>
+<td>ST-API01-010-BE-03</td>
+<td>AC-SEC-API-01-10</td>
+<td>New (writes through CheckLogService of EPIC-TEN-07)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td><span class="blue">A replaced face is logged with the old and new template version (no template content)</span></td>
+<td>US-API01-010; C-API01-01</td>
+<td>CallRecordService.replacement_details</td>
+<td>ST-API01-010-BE-03</td>
+<td>AC-SEC-API-01-17</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Refused keys and scopes are written to the security log and counted for the alert</td>
+<td>US-API01-007; C-API01-01</td>
+<td>AuditService.record_security_event</td>
+<td>ST-API01-007-BE-06</td>
+<td>AC-SEC-API-01-12</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>A web address where an image is expected is refused INVALID_IMAGE; the server has no code that fetches an image address</td>
+<td>US-API01-001; C-API01-01</td>
+<td>PhotoInput.check_photos</td>
+<td>ST-API01-001-BE-02</td>
+<td>AC-SEC-API-01-06</td>
+<td>New (shared by EPIC-API-02 and EPIC-API-03)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>From (epic)</th>
+<th>Status</th>
+<th>Used where</th>
+<th>How reached (port)</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key, tenant, scope, rate and size guards; base exception; log filter; settings</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>faces_router, main</td>
+<td>plain functions and classes of the platform</td>
+<td>Test doubles in <code>backend/tests/api/conftest.py</code> until built</td>
+</tr>
+<tr>
+<td>Presence gate with the enrolment profile</td>
+<td>EPIC-API-04</td>
+<td>INTERNAL-TBD-Future</td>
+<td>CaptureStageService._gate</td>
+<td><code>PresenceGatePort.assess</code></td>
+<td><code>FakePresenceGate</code> (one good centred face, <code>stand_in: true</code>)</td>
+</tr>
+<tr>
+<td>Live-person check and challenge consume</td>
+<td>EPIC-API-03</td>
+<td>INTERNAL-TBD-Future</td>
+<td>CaptureStageService._live</td>
+<td><code>LivePersonPort.check</code>, <code>.consume_challenge</code></td>
+<td><code>FakeLivePerson</code> (live; challenge <code>test-ok</code>)</td>
+</tr>
+<tr>
+<td>Tenant policy (liveness on or off, minimum photos)</td>
+<td>EPIC-TEN-06</td>
+<td>INTERNAL-TBD-Future</td>
+<td>EnrolRequirementPolicy</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code> (platform defaults: checks on)</td>
+</tr>
+<tr>
+<td>Check log writer and usage counter</td>
+<td>EPIC-TEN-07, EPIC-TEN-08</td>
+<td>INTERNAL-TBD-Future</td>
+<td>CallRecordService</td>
+<td><code>CheckLogPort.write</code>, <code>UsageCounterPort.count</code></td>
+<td><code>LoggingCheckLog</code> (structured line, no image); <code>NullUsageCounter</code></td>
+</tr>
+<tr>
+<td>Same ID in another group and deactivated employee rules</td>
+<td>Product decision</td>
+<td>INTERNAL-TBD-Future</td>
+<td>EnrollmentService._upsert_employee</td>
+<td>setting <code>same_id_scope</code> and <code>deactivated_policy</code></td>
+<td>Assumed: one employee per (tenant, group, ID); a deactivated employee is refused</td>
+</tr>
+<tr>
+<td>Sandbox tenant and test keys</td>
+<td>Not covered by an epic yet</td>
+<td>INTERNAL-TBD-Future</td>
+<td>tenant_dependency</td>
+<td><code>TenantScopeService.scope_for_key</code> sandbox branch</td>
+<td>A test key is bound to a tenant flagged as sandbox; same code path</td>
+</tr>
+<tr>
+<td>Rejection-code list and REST conventions</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future (not a story TBD)</td>
+<td>RejectionReplyPolicy</td>
+<td><code>RejectionCode</code>, <code>RejectionReplyPolicy.reply_for</code></td>
+<td>The Annex D D.5 list, written here</td>
+</tr>
+<tr>
+<td>Groups, tenants, keys, limits</td>
+<td>EPIC-TEN-04, EPIC-PLT-01, EPIC-TEN-05, EPIC-PLT-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>guards and group check</td>
+<td>tables of those epics</td>
+<td>Seed data of <code>seed_test_data.py</code></td>
+</tr>
+<tr>
+<td>PostgreSQL 16 with pgvector, Redis</td>
+<td>Platform</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>repositories, idempotency</td>
+<td>SQLAlchemy 2 async; Redis client in libs/cache</td>
+<td>docker-compose of the repository</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-tbd-future-references-of-the-stories">8.2 TBD-Future references of the stories</h3>
+<table>
+<thead>
+<tr>
+<th>TBD id</th>
+<th>What is waiting</th>
+<th>Port (named interface)</th>
+<th>Stand-in</th>
+<th>Resolution trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-API01-01</td>
+<td>Live-person (EPIC-API-03) and presence gate (EPIC-API-04)</td>
+<td><code>LivePersonPort</code>, <code>PresenceGatePort</code> in <code>libs/pipeline/ports</code></td>
+<td><code>FakeLivePerson</code>, <code>FakePresenceGate</code>; tenant policy by <code>DefaultPolicyReader</code></td>
+<td>Those epics reach their LLD or build</td>
+</tr>
+<tr>
+<td>TBD-API01-02</td>
+<td>Check log and usage (EPIC-TEN-07, EPIC-TEN-08); Q-014</td>
+<td><code>CheckLogPort.write</code>, <code>UsageCounterPort.count</code></td>
+<td><code>LoggingCheckLog</code>, <code>NullUsageCounter</code></td>
+<td>Q-014 answered</td>
+</tr>
+<tr>
+<td>TBD-API01-03</td>
+<td>Same ID in another group; deactivated employee (Appendix B 2 and 10)</td>
+<td>settings <code>same_id_scope</code>, <code>deactivated_policy</code> read by <code>EnrollmentService</code></td>
+<td>Update inside the group; refuse the deactivated employee</td>
+<td>Product owner decides</td>
+</tr>
+<tr>
+<td>TBD-API01-04</td>
+<td>Sandbox tenant and test keys (FR-033 is blue)</td>
+<td><code>TenantScopeService.scope_for_key</code> sandbox branch</td>
+<td>A test key bound to a flagged tenant; allowance not counted</td>
+<td>FR-033 confirmed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Given by (class or file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-02, EPIC-API-03</td>
+<td>Pipeline ports and stand-ins, <code>CaptureStageService</code>, <code>PhotoInput</code>, <code>RejectionCode</code> and reply policy, decoder and embedder ports, <code>pipeline_dependency</code>, <code>CallRecordService</code></td>
+<td>libs/pipeline, libs/common, libs/ml_runtime, apps/recognition_api</td>
+</tr>
+<tr>
+<td>EPIC-API-02</td>
+<td>Stored templates and the <code>employees</code> and <code>face_templates</code> tables</td>
+<td>libs/employees models, migration 0004</td>
+</tr>
+<tr>
+<td>EPIC-TEN-02</td>
+<td>Employees created by this call (with metadata)</td>
+<td><code>employees</code> table</td>
+</tr>
+<tr>
+<td>EPIC-TEN-03</td>
+<td>The same gate and pipeline for console upload</td>
+<td><code>EnrollmentPipelineService.enroll</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-07</td>
+<td>Log rows of every call</td>
+<td><code>CallRecordService.record</code>, <code>CheckLogPort</code></td>
+</tr>
+<tr>
+<td>EPIC-API-07</td>
+<td>Tables to delete from; no photo exists to delete</td>
+<td>employees, face_templates</td>
+</tr>
+<tr>
+<td>EPIC-API-09</td>
+<td>Quality set and load script</td>
+<td>tests/accuracy, tests/load</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Effect</th>
+<th>Mitigation in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A stand-in gate or live-person check reaches production</td>
+<td>Spoofed or poor photos are enrolled</td>
+<td><code>PIPELINE_STAND_INS</code> is refused by the production profile; replies carry <code>stand_in: true</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>pgvector HNSW index on 512 numbers grows large and slows writes</td>
+<td>Slow enrolment</td>
+<td>Index built in the migration; load script measures the write time (US-API01-015)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>POC code is not in this repository</td>
+<td>Rework</td>
+<td>Move the POC logic in library by library with tests; location to confirm (DQ-05)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Model licence and the digital HR photo spoof refusal</td>
+<td>Genuine photos refused</td>
+<td>Open points 11 (epic) and the quality set</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sequence of builds: EPIC-SEC-01 is late</td>
+<td>No guards</td>
+<td>Test doubles in conftest; route is not exposed without the guards</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Depends on</th>
+<th>Why here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>EPIC-SEC-01 platform classes (guards, base exception, settings)</td>
+<td>-</td>
+<td>-</td>
+<td>Every route needs them</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Foundation 6.0: enums, settings, ports, fakes, decoder and embedder, factory</td>
+<td>002, 003, 004, 010</td>
+<td>1</td>
+<td>Ports first so later steps compile and test with stand-ins</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tables and repositories, migration 0004, <code>EnrollmentService</code></td>
+<td>004, 005</td>
+<td>2</td>
+<td>Domain core; testable without HTTP</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Capture stage and enrollment pipeline</td>
+<td>002, 003</td>
+<td>2, 3</td>
+<td>Joins the ports to the service</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Route, schemas, presenter, error wiring</td>
+<td>001, 009</td>
+<td>4</td>
+<td>Thin layer on a working pipeline</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Idempotency, guards wiring, limits, sandbox</td>
+<td>006, 007, 008, 012</td>
+<td>5</td>
+<td>Wraps the route</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Call record, start-up checks</td>
+<td>010, 011</td>
+<td>5</td>
+<td>Needs the finished flow</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tests: contract, journeys, security, quality set, load</td>
+<td>013, 014, 015</td>
+<td>6, 7</td>
+<td>Proves the rest</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Replace stand-ins as EPIC-API-03, API-04, TEN-06, TEN-07 and TEN-08 land</td>
+<td>-</td>
+<td>other epics</td>
+<td>No change in this epic's code except the binding in <code>pipeline_dependency</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counts are taken from the test plan of each story in <code>STORIES-EPIC-API-01-Enrolment-API-v0.1.html</code>. The S cases also prove the rows of section 7a. Back-end tests are pytest (letter J kept for unit tests); there is no screen, so there are no UX cases and no Vitest or Playwright browser cases.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Kind</th>
+<th>Cases (from stories)</th>
+<th>Where it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>Unit (pytest, beside the code)</td>
+<td>19</td>
+<td><code>backend/libs/**/test_*.py</code>, <code>backend/apps/**/test_*.py</code></td>
+</tr>
+<tr>
+<td>P</td>
+<td>API (pytest and httpx against the app)</td>
+<td>25</td>
+<td><code>backend/tests/api/</code></td>
+</tr>
+<tr>
+<td>E</td>
+<td>End-to-end journey (see open point on Playwright)</td>
+<td>6</td>
+<td><code>backend/tests/e2e/</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Contract (reply against the OpenAPI file)</td>
+<td>14</td>
+<td><code>backend/tests/api/</code> (contract module)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Security (OWASP tags in 7a, tenant and key boundary)</td>
+<td>24</td>
+<td><code>backend/tests/security/</code></td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>88</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cases per story.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API01-001</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-API01-002</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-API01-003</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API01-004</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API01-005</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-API01-006</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API01-007</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API01-008</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API01-009</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API01-010</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API01-011</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>US-API01-012</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API01-013</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API01-014</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API01-015</td>
+<td>0</td>
+<td>4</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>S cases come from the story test plans and cover the codes in section 7a. The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed by name when their skills exist; the load run of US-API01-015 is the first use of F. Journeys: workflow W5 (enrol an employee through the API). There are no WF- or IT- ids in the stories of this epic.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p>Each point has a suggested answer in blue. The first group is Appendix B of the epic (numbers kept). The second group (DQ) are design questions found while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point (epic Appendix B)</th>
+<th>Suggested answer</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Template size. FR-011.3 says a 128-number template; HLD 12.3, 12.4, Annex C C.4 and Annex G say 512 numbers (AuraFace-v1, vector(512)).</td>
+<td><span class="blue">Correct the FRD wording to a versioned template of the model's size (512 for auraface-v1-r100-512d).</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Same ID in another group. FR-011.4 says an existing user ID is updated; Annex C C.2 makes the key (tenant, group_id, external_user_id), so the same ID in another group would be a new employee.</td>
+<td><span class="blue">Decide: one ID per tenant (update, even if the group changes), or one ID per group. Say what the reply states.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>3</td>
+<td>require_liveness and other caller fields. Annex D lets the caller send require_liveness; FR-011.2 says spoofed photos are blocked.</td>
+<td><span class="blue">The tenant policy decides; a caller may only make checks stricter. See AC-SEC-API-01-14 (blue).</span></td>
+<td>Product owner, security lead</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Which key scope may enrol. HLD 11 says a terminal or integrator key may enrol, and key calls need an administrator-scope key. Whether an administrator-scope key may also enrol is not stated.</td>
+<td><span class="blue">State the scope-by-route table in Annex D; refuse any other scope with 403.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Challenge at enrolment. Annex D and HLD 5.5 have POST /v1/sessions/challenge and a challenge_id on enrolment, but FR-031.1 does not list that endpoint and no requirement says whether the challenge is required.</td>
+<td><span class="blue">Add a requirement for the challenge; decide required or optional per tier. See EPIC-API-03.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Counting. Does an enrolment count against the monthly allowance and appear in the check log (FR-023.1 says every check)? Annex D D.5 ALLOWANCE_EXCEEDED speaks of checks.</td>
+<td><span class="blue">Suggested: log every enrolment; do not count it against the check allowance (Q-014).</span></td>
+<td>ABC (Q-014)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Status and code names. FR-031.3 names 401, 413 and 429; Annex D D.2 has no 413. FR-003.2 names RATE_LIMIT_EXCEEDED; Annex D D.5 names RATE_LIMITED. The enrolled outcome value is not named.</td>
+<td><span class="blue">Align Annex D and FR-003.2/FR-031.3 to one list; add 413 and the enrolled outcome.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Image formats and size. FR-031.4 says base64 or binary; Annex D says base64 in JSON. Annex D lists JPEG, PNG or WebP; the baseline lists JPEG and PNG (T-D3). FR-044.3 gives 12 MB per image and 1280 px downscale; Annex D gives 50 MB and a longest-side cap.</td>
+<td><span class="blue">Fix one rule set in the OpenAPI file; Annex D to be corrected.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>9</td>
+<td>TLS version. FR-044.2 says TLS 1.3; HLD 11, Annex G G.4 and the baseline say TLS 1.2 or higher.</td>
+<td><span class="blue">Decide the minimum (suggested 1.2 or higher, 1.3 preferred) and correct the other text.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Deactivated employee re-enrolled. FR-013.3 (blue) deactivates an employee; what enrolment does to a deactivated one is not stated.</td>
+<td><span class="blue">Suggested: refuse with a clear code until reactivated, or reactivate with the new photo (decide).</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>11</td>
+<td>HR photos and the live-person check. W4 and FR-012.3 apply the live-person check to uploaded photos; a digital HR photo may be judged a print or screen. This call has require_liveness and FR-011.2 says spoofs are blocked.</td>
+<td><span class="blue">Decide whether photos from HR are enrolled with the live-person check off (console only, logged) and live captures always with it on.</span></td>
+<td>Product owner, ABC</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Field rules not stated. Length of external_user_id (64 is only an assumption, Q-010), full_name, metadata size and content; whether group_id must exist; Idempotency-Key lifetime and whether it is required.</td>
+<td><span class="blue">Fix in the OpenAPI file; keep metadata to a small, plain-text allow-list.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Roles. No console role calls this route. Role rules for Platform Support (read-only) and Viewer (no admin actions) do not apply to /v1 calls; the creation of the key is in EPIC-TEN-05.</td>
+<td><span class="blue">State in the contract that /v1 accepts keys only.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Webhook and terminal link. Out of this epic, but the baseline (section 3) says no callbacks or webhooks while Annex D D.6 and HLD INT-02 describe a webhook.</td>
+<td><span class="blue">Settle with Q-009 (see EPIC-API-02, Appendix B).</span></td>
+<td>ABC (Q-009)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Security gaps from the baseline. G-1 (effort), G-2 and Q-018 (penetration test not included; Proposal wording), G-5 (plain vector stored).</td>
+<td><span class="blue">As suggested in the baseline section 8.</span></td>
+<td>Project owner, ABC</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Blocking queries. Q-002 and OI-002 (terminal and photos per check), Q-005 and Q-010 (employee numbers, ID format), Q-014 (counting).</td>
+<td><span class="blue">Answer before the LLD of the gate settings.</span></td>
+<td>ABC</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design questions (DQ)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Design question</th>
+<th>Suggested answer</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DQ-01</td>
+<td>Rule B7 says one exception file per rejection code (about 30). The stories name one <code>PhotoRejectedException</code>.</td>
+<td><span class="blue">One exception class that carries a <code>RejectionCode</code>; messages and hints in <code>RejectionReplyPolicy</code>. Ask for B7 to read 'one exception per kind'.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-02</td>
+<td>The epic puts the quality-gate port in <code>libs/employees</code>; rule B3 forbids that library from reaching the gate.</td>
+<td><span class="blue">Port in <code>libs/pipeline/ports</code> (this LLD); <code>employees</code> keeps <code>EnrollmentPort</code>.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-03</td>
+<td>Annex C puts <code>enrolment_jobs</code> in migration 0004 with employees and templates. The bulk job is EPIC-TEN-03.</td>
+<td><span class="blue">0004 holds employees and face_templates here; <code>enrolment_jobs</code> is added by EPIC-TEN-03.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-04</td>
+<td>The story test plans name Playwright for the E cases of an API-only epic.</td>
+<td><span class="blue">Write E cases as pytest journeys in <code>backend/tests/e2e</code> with httpx; keep Playwright for screens.</span></td>
+<td>Test lead</td>
+</tr>
+<tr>
+<td>DQ-05</td>
+<td>The POC code is not in this repository.</td>
+<td><span class="blue">Confirm where it lives; move it in library by library with its tests.</span></td>
+<td>Project owner</td>
+</tr>
+<tr>
+<td>DQ-06</td>
+<td>A field in the body that the schema does not know (for example a tenant name).</td>
+<td><span class="blue">Refuse with 400 naming the field (extra=forbid).</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-07</td>
+<td>The challenge is consumed before the gate. A refused photo burns the challenge.</td>
+<td><span class="blue">Accept: the terminal asks for a new challenge before the retake.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>DQ-08</td>
+<td>Names of the key scopes (HLD 11 says terminal or integrator key; Appendix B item 4).</td>
+<td><span class="blue">Scope name <code>enroll</code> for this route; one table of scope by route in Annex D.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-09</td>
+<td>Shared files (<code>main.py</code>, <code>pipeline_dependency.py</code>, ports) are touched by three epics.</td>
+<td><span class="blue">This epic creates them; EPIC-API-02 and EPIC-API-03 extend them; one owner for review.</span></td>
+<td>Tech lead</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>Deepmindz</td>
+<td>First draft of the LLD (pass 1: document, no pseudo-code files yet).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

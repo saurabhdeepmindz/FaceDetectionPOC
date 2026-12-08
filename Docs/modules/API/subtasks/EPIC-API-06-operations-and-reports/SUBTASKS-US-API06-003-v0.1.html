@@ -1,0 +1,523 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-API06-003 Metrics route in Prometheus format</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-API06-003 Metrics route in Prometheus format</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-api06-003-be-01-observabilitysettings-config-new'>ST-API06-003-BE-01 ObservabilitySettings (config, new)</a></li><li><a href='#st-api06-003-be-02-metricsservice-service-new'>ST-API06-003-BE-02 MetricsService (service, new)</a></li><li><a href='#st-api06-003-be-03-metricsaccesspolicy-policy-new'>ST-API06-003-BE-03 MetricsAccessPolicy (policy, new)</a></li><li><a href='#st-api06-003-be-04-metricsaccessdependency-dependency-new'>ST-API06-003-BE-04 MetricsAccessDependency (dependency, new)</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-api06-003-metrics-route-in-prometheus-format-v01">Sub-tasks US-API06-003 Metrics route in Prometheus format (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1. Colour rule: black is stated or agreed; <span class="blue">blue is Suggested, to confirm</span>. Paths are relative to <code>source-code/</code>. Tests: J unit (pytest, beside the code), P API test in <code>tests/api</code>, E journey (pytest with httpx in <code>tests/e2e</code>, DR-19), C contract, S security (<code>tests/security</code>).</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>As a Platform operator I want a metrics route with counts, errors, spoof counters and latency, so that the monitoring tool can raise alerts.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-API06-003 Metrics route in Prometheus format</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-06 Operations and reports</td>
+</tr>
+<tr>
+<td>Story type</td>
+<td>BE (back end; no screen)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD EPIC-API-06 v0.1 (slices B), stories v0.1, decision register DR-01 to DR-22 (the register wins where it differs)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>C-API06-03</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>4 (ST-API06-003-BE-01 to ST-API06-003-BE-04)</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>4 (2 functional, 2 security)</td>
+</tr>
+<tr>
+<td>Version and status</td>
+<td>v0.1, draft. Pass 1: pseudo-code is not yet written (pass 2 follows the LLD acceptance).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Each criterion has its tests named; the card that makes it pass is in the last column. Every test is written first. A criterion that no card names on its own is made to pass by the card that closes the story's tests (<strong>ST-API06-003-BE-02</strong>).</p>
+<table>
+<thead>
+<tr>
+<th>Story criterion</th>
+<th>Epic criterion</th>
+<th>What it means</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC-API06-003-01</td>
+<td>AC-API-06-04</td>
+<td>Given the service has served checks, when <code>GET /metrics</code> is called by the monitoring tool, then it returns the metrics in Prometheus text format, including request counts, errors, spoof counters and latency histograms (HLD 15 observability).</td>
+<td><code>TC-API06-003-J01</code>, <code>TC-API06-003-P01</code></td>
+<td>ST-API06-003-BE-02</td>
+</tr>
+<tr>
+<td>SC-API06-003-02</td>
+<td>AC-API-06-09</td>
+<td>Given a check has completed, when <code>/metrics</code> is read, then each stage time is recorded in a histogram, labelled by stage and without tenant secrets or personal data.</td>
+<td><code>TC-API06-003-J02</code>, <code>TC-API06-003-P02</code></td>
+<td>ST-API06-003-BE-02</td>
+</tr>
+<tr>
+<td>SC-API06-003-03</td>
+<td>AC-SEC-API-06-02 (security)</td>
+<td><span class="blue">Given a caller from the public internet, when it calls <code>/metrics</code>, then the call is refused unless it comes from the monitoring network or carries a monitoring credential.</td>
+<td><code>TC-API06-003-S01</code></td>
+<td>ST-API06-003-BE-03</td>
+</tr>
+<tr>
+<td>SC-API06-003-04</td>
+<td>AC-SEC-API-06-04 (security)</td>
+<td>Given the metrics, headers and logs of any call, when they are scanned, then no image, template, key, token, employee name or employee id appears as a value or label.</td>
+<td><code>TC-API06-003-S02</code></td>
+<td>ST-API06-003-BE-02</td>
+</tr>
+</tbody>
+</table>
+<p>Contract tests of the story (letter C):</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Test case</th>
+<th>Written in</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API06-03</td>
+<td><code>TC-API06-003-C03</code></td>
+<td><code>backend/tests/api/test_health_routes.py</code></td>
+<td>ST-API06-003-BE-02</td>
+</tr>
+</tbody>
+</table>
+<p>Test layers: J is a pytest unit test beside the code; P an API test in <code>backend/tests/api</code>; E a pytest journey with httpx in <code>backend/tests/e2e</code> (DR-19); C a contract check through the API client; S a security test in <code>backend/tests/security</code>, saved under <code>.../test-results/security/</code>. Supporting tests without a case id of their own are allowed; they carry the story and the criterion.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD of EPIC-API-06 reserves no foundation sub-tasks (no story number 000). What this story needs is already built, is built by another epic, or has a stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Needed first</th>
+<th>Used by cards</th>
+<th>If it is not built yet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse <code>AuditService.record</code> (EPIC-SEC-01)</td>
+<td>ST-API06-003-BE-03</td>
+<td>build it in its own epic first, or use the stand-in below</td>
+</tr>
+<tr>
+<td>ST-API06-005-BE-01 <code>StageName</code></td>
+<td>ST-API06-003-BE-02</td>
+<td>build that card first (LLD build order)</td>
+</tr>
+</tbody>
+</table>
+<p>Stand-ins from the LLD (section 8.1) for the slices of this story:</p>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guards, route registry, validator, repeat protection, audit, log masking, queue schema, no-store header, outside-call client</td>
+<td>EPIC-SEC-01</td>
+<td>fakes in <code>tests/api/support</code></td>
+</tr>
+<tr>
+<td>Monitoring tool and load balancer; alert owner</td>
+<td>platform operations</td>
+<td>none needed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 writes the failing tests of the whole story. After that every card starts by writing its own tests from that list, then writes its code.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-API06-003-BE-02</td>
+<td><code>TC-API06-003-C03</code>, <code>TC-API06-003-J01</code>, <code>TC-API06-003-J02</code>, <code>TC-API06-003-P01</code>, <code>TC-API06-003-P02</code>, <code>TC-API06-003-S01</code>, <code>TC-API06-003-S02</code> (the full list of the story)</td>
+<td>service <code>metrics_service.py</code> (MetricsService)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-API06-003-BE-01</td>
+<td>supporting test (no case id)</td>
+<td>config <code>observability.py</code> (ObservabilitySettings)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-API06-003-BE-03</td>
+<td><code>TC-API06-003-S01</code></td>
+<td>policy <code>metrics_access_policy.py</code> (MetricsAccessPolicy)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-API06-003-BE-04</td>
+<td>supporting test (no case id)</td>
+<td>dependency <code>metrics_access_dependency.py</code> (MetricsAccessDependency)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-api06-003-be-01-observabilitysettings-config-new">ST-API06-003-BE-01 ObservabilitySettings (config, new)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/config/observability.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>ObservabilitySettings</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write <code>ObservabilitySettings</code> in <code>backend/config/observability.py</code>: <code>metrics_allowed_networks</code>, the name of the environment value that holds the monitoring credential, the fixed list of label names, the probe timeout (suggested 1 second) and the public-route limit (suggested 60 per source per minute).<br>2. Values come from the environment; no secret is kept in the file.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API06-003-BE-02 (the story's tests are written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test in <code>backend/config/test_observability.py</code> (no case id of its own; carries US-API06-003).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.2 slice B</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: not applicable (not a shared guard or client); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting test passes; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api06-003-be-02-metricsservice-service-new">ST-API06-003-BE-02 MetricsService (service, new)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/observability/services/metrics_service.py</code> (Reuse (EPIC-SEC-01, per DR-10))</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>MetricsService</code>: <code>observe_request</code>, <code>observe_stage</code>, <code>count_spoof</code>, <code>render</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td><strong><code>MetricsService.observe_request</code></strong><br>1. Count a request by route template (never the raw path), method and status class; count errors by route and code.<br>2. Control (A02, AC-SEC-API-06-04): the label names are a fixed list; a tenant id, key id, employee name or id is never a label or a value.<br><strong><code>MetricsService.observe_stage</code></strong><br>1. Record a stage time in the histogram <code>fdapi_stage_seconds</code>, label <code>stage</code> from <code>StageName</code> only (AC-API-06-09). <code>count_spoof</code> counts spoof refusals by code.<br><strong><code>MetricsService.render</code></strong><br>1. Render all counters and histograms as Prometheus text; nothing else is added (no host name, no environment detail).<br>Per DR-10 the class belongs to EPIC-SEC-01. This card checks that <code>observe_request</code>, <code>observe_stage</code>, <code>count_spoof</code> and <code>render</code> exist and keep the fixed label list; any gap is closed in EPIC-SEC-01.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API06-005-BE-01 <code>StageName</code>; this card writes the story's tests first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API06-003-C03</code> in <code>backend/tests/api/test_health_routes.py</code>; <code>TC-API06-003-J01</code> in <code>backend/libs/observability/services/test_metrics_service.py</code>; <code>TC-API06-003-J02</code> in <code>backend/libs/observability/services/test_metrics_service.py</code>; <code>TC-API06-003-P01</code> in <code>backend/tests/api/test_health_routes.py</code>; <code>TC-API06-003-P02</code> in <code>backend/tests/api/test_health_routes.py</code>; <code>TC-API06-003-S01</code> in <code>backend/tests/security/test_ops_security.py</code>; <code>TC-API06-003-S02</code> in <code>backend/tests/security/test_ops_security.py</code><br>This card closes the story's tests: every other card of the story starts from this list.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.2 slice B, steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-API-06-04 · No image, template, key, token, employee name or id appears in metrics, headers or logs</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: not applicable (not a shared guard or client); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests under Test first pass; the security test S02 of AC-SEC-API-06-04 passes, and <code>@owasp A02 AC-SEC-API-06-04</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the register rule DR-10 is applied; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api06-003-be-03-metricsaccesspolicy-policy-new">ST-API06-003-BE-03 MetricsAccessPolicy (policy, new)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/observability/policies/metrics_access_policy.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>MetricsAccessPolicy</code>: <code>allows</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td><strong><code>MetricsAccessPolicy.allows</code></strong><br>1. {blue}Control (A01, A05, AC-SEC-API-06-02): allow when the source address is inside <code>metrics_allowed_networks</code>, or the request carries the monitoring credential (a bearer value compared in constant time with the value from the environment). Otherwise 403 <code>FORBIDDEN</code> (or 401 with no credential) and a security-log entry.</span></td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse <code>AuditService.record</code> (EPIC-SEC-01); ST-API06-003-BE-02 (the story's tests are written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API06-003-S01</code> in <code>backend/tests/security/test_ops_security.py</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.2 slice B, steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-API-06-02 · <span class="blue"><code>/metrics</code> is refused unless the call comes from the monitoring network or carries the monitoring credential</span></td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: not applicable (not a shared guard or client); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests under Test first pass; the security test S01 of AC-SEC-API-06-02 passes, and <code>@owasp A01 AC-SEC-API-06-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api06-003-be-04-metricsaccessdependency-dependency-new">ST-API06-003-BE-04 MetricsAccessDependency (dependency, new)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/dependencies/metrics_access_dependency.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>MetricsAccessDependency</code>: <code>__call__</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td><strong><code>MetricsAccessDependency.__call__</code></strong><br>1. <span class="blue">Call the policy; the route <code>/metrics</code> answers only on its own path.</span><br>2. Production profile: no <code>/metrics</code> on any other path (AC-SEC-API-06-05).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API06-003-BE-03 <code>MetricsAccessPolicy</code>; ST-API06-003-BE-02 (the story's tests are written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test in <code>backend/apps/recognition_api/dependencies/test_metrics_access_dependency.py</code> (no case id of its own; carries US-API06-003).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.2 slice B, steps table</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 403 or 401 refused with a log entry; allowed network; valid credential; other paths, each with its own case (ids under Test first); Rollback test: not applicable (one write or none); Date rule: not applicable (no date comparison); Identifiers in the path: not applicable (no identifier in a route here); Credential question: not applicable (no screen or form); Late call: not applicable (no sign-out or end of session)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting test passes; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; class under 250 lines, method under 30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-API06-003-BE-01</td>
+<td>-</td>
+<td>supporting</td>
+<td><code>backend/config/observability.py</code></td>
+<td>6.2 slice B</td>
+</tr>
+<tr>
+<td>ST-API06-003-BE-02</td>
+<td>AC-API-06-04, AC-API-06-09, AC-SEC-API-06-04</td>
+<td>TC-API06-003-C03, TC-API06-003-J01, TC-API06-003-J02, TC-API06-003-P01, TC-API06-003-P02, TC-API06-003-S01, TC-API06-003-S02</td>
+<td><code>backend/libs/observability/services/metrics_service.py</code></td>
+<td>6.2 slice B</td>
+</tr>
+<tr>
+<td>ST-API06-003-BE-03</td>
+<td>AC-SEC-API-06-02</td>
+<td>TC-API06-003-S01</td>
+<td><code>backend/libs/observability/policies/metrics_access_policy.py</code></td>
+<td>6.2 slice B</td>
+</tr>
+<tr>
+<td>ST-API06-003-BE-04</td>
+<td>-</td>
+<td>supporting</td>
+<td><code>backend/apps/recognition_api/dependencies/metrics_access_dependency.py</code></td>
+<td>6.2 slice B</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD steps; when pass 2 of the LLD exists the card gains the file path, and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</li>
+<li>Test first: write the failing test of the card from the criterion's Given / When / Then, then the code, then run it green.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 (and the owners named by the decision register); never build a copy.</li>
+<li>Limits: 250 lines a class, 30 lines a method; one job per class; the router stays thin.</li>
+<li>Update the LLD with the code when a file, class or method changes; the sub-task id never changes.</li>
+<li>No secret, key, image, template or token in a log line, a reply or a test fixture; use test values only.</li>
+<li>A control card is not marked built until its security test passes and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-API06-003-BE-02: the register DR-10 differs from the LLD. LLD says: new in this epic.</td>
+<td>Follow the register: <code>MetricsService</code> belongs to EPIC-SEC-01 and other epics list it as Reuse.</td>
+<td>Decided (DR-10)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Who may read <code>/metrics</code> (LLD point 5)</td>
+<td><span class="blue">Monitoring network or a monitoring credential; add <code>/metrics</code> to the baseline with this rule.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Metric names, label rules, stage names; timings for identify and liveness (LLD point 7)</td>
+<td><span class="blue">Labels: route template, status class, stage; stages decode, gate, liveness, embed, match, decide; add the block to identify and liveness in Annex D.3; names fixed in the OpenAPI file.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Metric names and the histogram buckets (LLD point 22)</td>
+<td><span class="blue">Names <code>fdapi_requests_total</code>, <code>fdapi_errors_total</code>, <code>fdapi_spoof_total</code>, <code>fdapi_stage_seconds</code>; buckets chosen at the first load test (EPIC-API-09).</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Method names of the platform classes (<code>is_public</code>, <code>assert_inventory</code>, <code>allows</code>, <code>record</code>, <code>mask</code>, <code>hit</code>) (LLD point 24)</td>
+<td><span class="blue">Align this LLD with the LLD of EPIC-SEC-01 when it is published.</span></td>
+<td>Open: suggested answer applies</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft: one card per reserved sub-task id of the LLD; pseudo-code not yet written (pass 2)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

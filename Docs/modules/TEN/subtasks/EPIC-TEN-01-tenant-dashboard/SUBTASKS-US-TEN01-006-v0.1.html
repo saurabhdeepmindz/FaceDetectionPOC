@@ -1,0 +1,883 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN01-006 Check log is rolled up every minute and feeds the dashboard</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN01-006 Check log is rolled up every minute and feeds the dashboard</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten01-006-be-01-checklogreaderportread_since-port'>ST-TEN01-006-BE-01 CheckLogReaderPort.read_since (port)</a></li><li><a href='#st-ten01-006-be-02-checkrollupmodel-model'>ST-TEN01-006-BE-02 CheckRollupModel (model)</a></li><li><a href='#st-ten01-006-be-03-checkrollupstatemodel-model'>ST-TEN01-006-BE-03 CheckRollupStateModel (model)</a></li><li><a href='#st-ten01-006-be-04-0016_check_rollupspy-migration'>ST-TEN01-006-BE-04 0016_check_rollups.py (migration)</a></li><li><a href='#st-ten01-006-be-05-checkrolluprepository-repository-contract'>ST-TEN01-006-BE-05 CheckRollupRepository (repository contract)</a></li><li><a href='#st-ten01-006-be-06-databasecheckrolluprepositoryupsert_hours-repository-database'>ST-TEN01-006-BE-06 DatabaseCheckRollupRepository.upsert_hours (repository (database))</a></li><li><a href='#st-ten01-006-be-07-checkrollupstaterepository-repository-contract'>ST-TEN01-006-BE-07 CheckRollupStateRepository (repository contract)</a></li><li><a href='#st-ten01-006-be-08-checkrollupserviceroll_up-service'>ST-TEN01-006-BE-08 CheckRollupService.roll_up (service)</a></li><li><a href='#st-ten01-006-be-09-checkrolluptaskrun-scheduler-task'>ST-TEN01-006-BE-09 CheckRollupTask.run (scheduler task)</a></li><li><a href='#st-ten01-006-be-10-mainpy-registration-line'>ST-TEN01-006-BE-10 main.py (registration line)</a></li><li><a href='#st-ten01-006-in-01-test_check_rolluppy-tests'>ST-TEN01-006-IN-01 test_check_rollup.py (tests)</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten01-006-check-log-is-rolled-up-every-minute-and-feeds-the-dashboard">Sub-tasks US-TEN01-006 Check log is rolled up every minute and feeds the dashboard</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026. Blue text is Suggested - to confirm.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document breaks the story <strong>US-TEN01-006</strong> into sub-tasks a developer can pick up. Each card names the file, the class and method, what to do, what it needs, the test written first, and when it is done. The sub-task ids were reserved by the LLD and are not changed here. Pseudo-code is not written yet (pass 2); each card points to the LLD table its method steps come from.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN01-006 - Check log is rolled up every minute and feeds the dashboard (INT)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-01 Tenant dashboard (screen TEN-03)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD EPIC-TEN-01 v0.1 (5 December 2026); stories v0.1; decision register DR-01 to DR-22 (<code>docs/foundation/DECISIONS-LLD-v0.1.md</code>), which wins where the LLD differs</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>C-TEN01-01</td>
+</tr>
+<tr>
+<td>High-fidelity page</td>
+<td>not a screen story</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>11 (closing the tests: ST-TEN01-006-IN-01)</td>
+</tr>
+<tr>
+<td>Test cases</td>
+<td>5 named in section 2 (1 security)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Each card says which LLD table holds the method steps</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026 (draft)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case id form: <code>TC-TEN01-006-&lt;letter&gt;&lt;nn&gt;</code>. Letters for this INT story: P (API, pytest) and E (journey); S for each security criterion. Security criteria are counted apart (S01, S02, ...); the J, P and E numbers count the other criteria in order.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>What it says</th>
+<th>Test cases</th>
+<th>Cards that make it pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="blue">AC-US-TEN01-006-01</span></td>
+<td>AC-TEN-03-14</td>
+<td><span class="blue">Given the dashboard is open, when new checks arrive, then the 'data to' time on the page shows how fresh the figures are and the figures are refreshed at a stated interval (the roll-up job runs every minute).</span></td>
+<td>TC-TEN01-006-P01, TC-TEN01-006-E01</td>
+<td>ST-TEN01-006-BE-01, ST-TEN01-006-BE-02, ST-TEN01-006-BE-03, ST-TEN01-006-BE-04, ST-TEN01-006-BE-05 and 6 more</td>
+</tr>
+<tr>
+<td>AC-US-TEN01-006-02</td>
+<td>AC-TEN-03-02</td>
+<td>Given checks were made today, when the summary is read, then the figures equal the sum of the checks of the log for the same period, tenant and gate.</td>
+<td>TC-TEN01-006-P02, TC-TEN01-006-E02</td>
+<td>ST-TEN01-006-BE-01, ST-TEN01-006-BE-02, ST-TEN01-006-BE-03, ST-TEN01-006-BE-04, ST-TEN01-006-BE-05 and 6 more</td>
+</tr>
+<tr>
+<td>AC-US-TEN01-006-03</td>
+<td>AC-SEC-TEN-03-06</td>
+<td>Given a roll-up row, when it is read, then it holds only counts, shares and times; it never holds a face image, a face template or an employee name.</td>
+<td>TC-TEN01-006-S01</td>
+<td>ST-TEN01-006-IN-01</td>
+</tr>
+</tbody>
+</table>
+<p>Which card makes a J, P or E case pass is a Suggested split by card kind (services and policies for J, routes for P, components and hooks for E); the card that closes the tests (ST-TEN01-006-IN-01) carries all of them.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>No card of another story is needed: the cards of this story depend only on each other and on platform classes.</p>
+<p>Platform classes used, not rebuilt: Reuse TenantScopeService (EPIC-SEC-01).</p>
+<p>Stand-ins named in the LLD for this story: ST-TEN01-006-BE-01 (Read of verification_logs owned by EPIC-API-02 and EPIC-API-06; stand-in fake.).</p>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN01-006-IN-01 (tests part)</td>
+<td>all test cases of section 2 as failing placeholders, S cases from the Given/When/Then</td>
+<td>the test files named in the card</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN01-006-BE-01</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckLogReaderPort (port)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN01-006-BE-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckRollupModel (model)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN01-006-BE-03</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckRollupStateModel (model)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-TEN01-006-BE-04</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>backend/migrations/versions/<rev>_check_rollups.py (migration)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-TEN01-006-BE-05</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckRollupRepository (repository contract)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-TEN01-006-BE-07</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckRollupStateRepository (repository contract)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-TEN01-006-BE-06</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>DatabaseCheckRollupRepository (repository (database))</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-TEN01-006-BE-08</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckRollupService (service)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-TEN01-006-BE-09</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>CheckRollupTask (scheduler task)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-TEN01-006-BE-10</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td>backend/apps/scheduler/main.py (registration line)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ST-TEN01-006-IN-01 (code part)</td>
+<td>the cases are red; make them green</td>
+<td>TestCheckRollup; then run the whole story suite</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten01-006-be-01-checklogreaderportread_since-port">ST-TEN01-006-BE-01 CheckLogReaderPort.read_since (port)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/ports/check_log_reader_port.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckLogReaderPort.read_since</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Create the port <code>CheckLogReaderPort</code> as a small abstract interface with the methods listed (CheckLogReaderPort.read_since). Business code calls the port only. A stand-in or an adapter fills it (LLD section 8); the stand-in is bound only when stand-ins are allowed.<br>Steps (from the LLD steps table):<br>1. Read log rows after it, already grouped by hour, gate, endpoint, outcome, reason, tier, with counts and latency histogram [Counts and times only; no image, template or name]<br>LLD note: Read of verification_logs owned by EPIC-API-02 and EPIC-API-06; stand-in fake.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table "What happens (CheckRollupService.roll_up)" (slice 6.0 Foundation (shared, thin))</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-02-checkrollupmodel-model">ST-TEN01-006-BE-02 CheckRollupModel (model)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/models/check_rollup_model.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckRollupModel</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Create the data model <code>CheckRollupModel</code> that maps the table. The tenant id is a column on every row; there is no image, template or employee-name column.<br>LLD note: Key (tenant_id, hour, group_id, endpoint, outcome, reason_code, liveness_tier); counts, latency count and sum, latency histogram, step sums.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-BE-02 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-03-checkrollupstatemodel-model">ST-TEN01-006-BE-03 CheckRollupStateModel (model)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/models/check_rollup_state_model.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckRollupStateModel</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Create the data model <code>CheckRollupStateModel</code> that maps the table. The tenant id is a column on every row; there is no image, template or employee-name column.<br>LLD note: One row: complete_up_to (the data to time).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-BE-03 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-04-0016_check_rollupspy-migration">ST-TEN01-006-BE-04 0016_check_rollups.py (migration)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0016_check_rollups.py</code> - New (shared with EPIC-API-06) (per DR-11, DR-12, DR-13; LLD says <code>&lt;rev&gt;_check_rollups.py</code> in Annex C group 0005)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>upgrade, downgrade</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Register (DR-11, DR-12, DR-13): Migration number is 0016 check_rollups (TEN-01) per DR-11, after 0004 row_level_security and 0013 verification_logs. It holds the latency histogram per hour (DR-12, DR-13) and the check_rollup_state watermark row.<br>Create the migration with upgrade and downgrade. Create the table(s) and the state row, the tenant index and row-level security, as in the LLD note. Test: upgrade then downgrade then upgrade again on an empty database.<br>LLD note: Create check_rollups and the state row, tenant index (tenant_id, hour desc), row-level security.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-BE-04 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-05-checkrolluprepository-repository-contract">ST-TEN01-006-BE-05 CheckRollupRepository (repository contract)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/contract.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckRollupRepository (Protocol): upsert_hours, sum_range, series, has_any</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Declare the Protocol <code>CheckRollupRepository</code> with the methods listed (CheckRollupRepository (Protocol): upsert_hours, sum_range, series, has_any). No SQL here; it is the shape that services and tests depend on.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-BE-05 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-06-databasecheckrolluprepositoryupsert_hours-repository-database">ST-TEN01-006-BE-06 DatabaseCheckRollupRepository.upsert_hours (repository (database))</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/database.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>DatabaseCheckRollupRepository.upsert_hours, .sum_range, .series, .has_any</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Implement the methods of <code>DatabaseCheckRollupRepository</code> (DatabaseCheckRollupRepository.upsert_hours, .sum_range, .series, .has_any). Use bound parameters only. The tenant comes from TenantScopeService, never from the caller; every query filters by tenant, with row-level security as the second layer. One fixed query per allowed value, never built from text.<br>Steps (from the LLD steps table):<br>1. Upsert the hourly rows (add to the hour that is still open) [Tenant on every row; row-level security]<br>2. Sum or build points from the roll-ups; outcome shares add up to 100% [Fixed query per metric]<br>LLD note: Every method takes the tenant from TenantScopeService; filter plus row-level security. One fixed query per metric (allowed list).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-BE-05, Reuse TenantScopeService (EPIC-SEC-01), ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table "What happens (CheckRollupService.roll_up)"; 6.2 steps table "What happens (SummaryService.summary and SeriesService.series)" (slice 6.1 Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-03-01 · Tenant taken from the key or session, never the request; every roll-up query filtered by tenant (plus row-level security)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: the second write fails and the first is undone (<code>test_failure_keeps_earlier_rollups</code>, <code>test_rebuild_rollback</code>)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; the security test  passes, and <code>@owasp A01 AC-SEC-TEN-03-01</code> is in the class block of the pseudo-code (<code>/dev</code> does not mark the class built before that); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-07-checkrollupstaterepository-repository-contract">ST-TEN01-006-BE-07 CheckRollupStateRepository (repository contract)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup_state/contract.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckRollupStateRepository (Protocol): read, write</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Declare the Protocol <code>CheckRollupStateRepository</code> with the methods listed (CheckRollupStateRepository (Protocol): read, write). No SQL here; it is the shape that services and tests depend on.<br>Steps (from the LLD steps table):<br>1. Read the last good complete_up_to [Failure keeps earlier roll-ups]<br>2. Write the new complete_up_to in the same transaction [One transaction; rollback test]<br>LLD note: database.py and <strong>init</strong>.py in the same folder.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table "What happens (CheckRollupService.roll_up)" (slice 6.1 Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-08-checkrollupserviceroll_up-service">ST-TEN01-006-BE-08 CheckRollupService.roll_up (service)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/check_rollup_service.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckRollupService.roll_up, CheckRollupService.rebuild</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Create <code>CheckRollupService</code> (CheckRollupService.roll_up, CheckRollupService.rebuild). Follow the steps below in order. Keep the file under 250 lines and every method under 30 lines.<br>Steps (from the LLD steps table):<br>1. Read the last good complete_up_to [Failure keeps earlier roll-ups]<br>2. Read log rows after it, already grouped by hour, gate, endpoint, outcome, reason, tier, with counts and latency histogram [Counts and times only; no image, template or name]<br>3. Upsert the hourly rows (add to the hour that is still open) [Tenant on every row; row-level security]<br>4. Write the new complete_up_to in the same transaction [One transaction; rollback test]<br>5. A new reason code appears as its own row without a code change [Annex D.5]<br>6. rebuild: delete and recompute the hours of a range from the log in one transaction [Roll-ups older than the log (3 months) are kept]<br>LLD note: test_check_rollup_service.py beside.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-BE-07, ST-TEN01-006-BE-01, ST-TEN01-006-BE-06, ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table "What happens (CheckRollupService.roll_up)" (slice 6.1 Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: the second write fails and the first is undone (<code>test_failure_keeps_earlier_rollups</code>, <code>test_rebuild_rollback</code>)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-09-checkrolluptaskrun-scheduler-task">ST-TEN01-006-BE-09 CheckRollupTask.run (scheduler task)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/scheduler/tasks/check_rollup_task.py</code> - New (9c calls it usage_rollup_task; renamed)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CheckRollupTask.run, CheckRollupTask.rebuild</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Create the scheduler task <code>CheckRollupTask</code> (CheckRollupTask.run, CheckRollupTask.rebuild). It calls the service only; the service owns the rules and the transaction.<br>LLD note: Every minute (HLD 20.4).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-BE-09 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-be-10-mainpy-registration-line">ST-TEN01-006-BE-10 main.py (registration line)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/scheduler/main.py</code> - Extend (skeleton stub; shared with EPIC-PLT-03)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>main (register the job)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the one line that registers main (register the job). Nothing else changes in this file.<br>LLD note: One registration line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-IN-01 (the tests of the story, written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-BE-10 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten01-006-in-01-test_check_rolluppy-tests">ST-TEN01-006-IN-01 test_check_rollup.py (tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/test_check_rollup.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TestCheckRollup.test_sum_equals_log, .test_failure_keeps_earlier_rollups, .test_new_code_without_change, .test_rebuild_rollback</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the test file with the test methods listed (TestCheckRollup.test_sum_equals_log, .test_failure_keeps_earlier_rollups, .test_new_code_without_change, .test_rebuild_rollback). Use a fixed clock and test tenants A and B. All cases start red and become green as the code cards are built.<br>LLD note: Fixed clock around hour and day boundaries.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN01-006-BE-01, ST-TEN01-006-BE-02, ST-TEN01-006-BE-03, ST-TEN01-006-BE-04, ST-TEN01-006-BE-05, ST-TEN01-006-BE-06, ST-TEN01-006-BE-07, ST-TEN01-006-BE-08, ST-TEN01-006-BE-09, ST-TEN01-006-BE-10</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write all of these first (this card closes the story's tests): the test file of this card, <code>backend/tests/api/test_check_rollup.py</code>: TestCheckRollup.test_sum_equals_log, .test_failure_keeps_earlier_rollups, .test_new_code_without_change, .test_rebuild_rollback; TC-TEN01-006-{P01-P02} in <code>backend/tests/api/test_check_rollup.py</code> (LLD); TC-TEN01-006-{E01-E02} in <code>frontend/tests/e2e/tenant-dashboard.spec.ts</code> (LLD); TC-TEN01-006-{S01} in <code>backend/tests/security/test_story_006_security.py</code> <span class="blue">(Suggested name)</span>; saves under <code>test-results/security/</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, file table row ST-TEN01-006-IN-01 (Slice A - Check roll-up)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-TEN-03-06 · proved by the security test TC-TEN01-006-S01 of this story (the security pack)</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply: no route, no multi-row write, no date rule, no form and no sign-out end on this card</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test case of section 2 passes (5 cases); the security cases run in the security suite and save under <code>test-results/security/</code>; the security test <code>S01</code> of <code>AC-SEC-TEN-03-06</code> passes, and <code>@owasp A02 AC-SEC-TEN-03-06</code> is in the class block of the pseudo-code (<code>/dev</code> does not mark the class built before that); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines, methods under 30 lines</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>File</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-006-BE-01</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/ports/check_log_reader_port.py</code></td>
+<td>6.0 Foundation (shared, thin)</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-02</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/models/check_rollup_model.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-03</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/models/check_rollup_state_model.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-04</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/migrations/versions/0016_check_rollups.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-05</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/contract.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-06</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/database.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-07</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup_state/contract.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-08</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/libs/telemetry/services/check_rollup_service.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-09</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/apps/scheduler/tasks/check_rollup_task.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-10</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02}</td>
+<td><code>backend/apps/scheduler/main.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-IN-01</td>
+<td>AC-US-TEN01-006-01, AC-US-TEN01-006-02, AC-US-TEN01-006-03</td>
+<td>TC-TEN01-006-{P01-P02, E01-E02, S01}</td>
+<td><code>backend/tests/api/test_check_rollup.py</code></td>
+<td>6.1 Slice A - Check roll-up</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD (when pass 2 exists, the card gains its file path). Until then build from the steps in the card.</li>
+<li>Test first: write the failing test of the card from the test-pack card, then the code.</li>
+<li>Update the LLD with the code in the same pull request; if code and LLD differ, the LLD is corrected first.</li>
+<li>Status values in the class block: <code>pseudo</code>, <code>elaborated</code>, <code>built</code>. A class with a security row is <code>built</code> only when its S test passes.</li>
+<li>Platform classes are reused, never copied (EPIC-SEC-01, EPIC-PLT-03, EPIC-LGN-01 as named in Depends on).</li>
+<li>No secret, name, image, template or token in any log line or test output.</li>
+<li>Where the LLD and the decision register differ, the register wins (it is named in the card).</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN01-006-BE-04: LLD says <code>&lt;rev&gt;_check_rollups.py</code> in Annex C group 0005; the register value (DR-11, DR-12, DR-13) is written in the card</td>
+<td><span class="blue">Follow the register; LLD v0.2 folds it in</span></td>
+<td>Register applies</td>
+</tr>
+<tr>
+<td>2</td>
+<td>DR-19 puts API-only journeys in <code>backend/tests/e2e</code> with httpx; the LLD names <code>backend/tests/api/test_check_rollup.py</code></td>
+<td><span class="blue">Keep the LLD file for the P tests and add the E journey (roll-up equals log) under <code>backend/tests/e2e</code>.</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The LLD security table (7a) names no card of this story for: AC-SEC-TEN-03-06 (on ST-TEN01-006-IN-01). The OWASP row is put on the card where the LLD steps table names the control (or on the card that closes the tests)</td>
+<td><span class="blue">Confirm the card, or move the row in LLD v0.2</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Test file names marked Suggested are not named in the LLD</td>
+<td><span class="blue">Accept the names, or give the project names at sprint planning</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Pseudo-code does not exist yet (pass 2)</td>
+<td><span class="blue">Cards carry the LLD steps; when pass 2 is done each card gains its pseudo-code file path</span></td>
+<td>Open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft from the LLD v0.1, the stories v0.1 and the decision register</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

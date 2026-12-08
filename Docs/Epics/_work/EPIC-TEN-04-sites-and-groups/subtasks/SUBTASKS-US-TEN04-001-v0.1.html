@@ -1,0 +1,1381 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN04-001 Tenant Admin or Viewer reads the sites and groups of the tenant (server)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN04-001 Tenant Admin or Viewer reads the sites and groups of the tenant (server)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten04-001-be-01-public-door-siteservice-sitestateservice-groupstateservice-groupdirectoryser'>ST-TEN04-001-BE-01 public door: SiteService, SiteStateService, GroupStateService, GroupDirectorySer</a></li><li><a href='#st-ten04-001-be-02-sitemodel-site_id-tenant_id-name-name_key-status-active-deactivated-cre'>ST-TEN04-001-BE-02 SiteModel: site_id, tenant_id, name, name_key, status (active, deactivated), cre</a></li><li><a href='#st-ten04-001-be-03-groupstate-active-deactivated-unknown'>ST-TEN04-001-BE-03 GroupState: active, deactivated, unknown</a></li><li><a href='#st-ten04-001-be-04-alembic-revision-table-sites-with-status-column-name_key-and-the-unique-index'>ST-TEN04-001-BE-04 Alembic revision: table sites with status column, name_key and the unique index;</a></li><li><a href='#st-ten04-001-be-05-sitenotfoundexception-not_found-the-same-body-for-another-tenants-id'>ST-TEN04-001-BE-05 SiteNotFoundException (NOT_FOUND, the same body for another tenant&#x27;s id)</a></li><li><a href='#st-ten04-001-be-06-rolepermissionpolicy-add-permissions-sitesread-20001-20002-and-siteswrite'>ST-TEN04-001-BE-06 RolePermissionPolicy: add permissions sites.read (20001, 20002) and sites.write</a></li><li><a href='#st-ten04-001-be-07-nostoremiddleware-add-adminv1sites-to-the-sensitive-route-list'>ST-TEN04-001-BE-07 NoStoreMiddleware: add /admin/v1/sites* to the sensitive route list</a></li><li><a href='#st-ten04-001-be-08-sites_router-list_sites-get-adminv1sites'>ST-TEN04-001-BE-08 sites_router: list_sites (GET /admin/v1/sites)</a></li><li><a href='#st-ten04-001-be-09-sitelistquery-validate_state-active-deactivated-all'>ST-TEN04-001-BE-09 SiteListQuery: validate_state (active, deactivated, all)</a></li><li><a href='#st-ten04-001-be-10-siteitem-site_id-name-employee_count-state-sitelistresponse-items'>ST-TEN04-001-BE-10 SiteItem: site_id, name, employee_count, state; SiteListResponse: items</a></li><li><a href='#st-ten04-001-be-11-sitepresenter-present_list-present_item'>ST-TEN04-001-BE-11 SitePresenter: present_list, present_item</a></li><li><a href='#st-ten04-001-be-12-siteservice-list_sites'>ST-TEN04-001-BE-12 SiteService: list_sites</a></li><li><a href='#st-ten04-001-be-13-siterepository-list_with_counts-get-insert-rename-set_state-count-name_ke'>ST-TEN04-001-BE-13 SiteRepository: list_with_counts, get, insert, rename, set_state, count, name_ke</a></li><li><a href='#st-ten04-001-be-14-databasesiterepository-list_with_counts-get-tenant-filter-on-every-method'>ST-TEN04-001-BE-14 DatabaseSiteRepository: list_with_counts, get (tenant filter on every method)</a></li><li><a href='#st-ten04-001-be-15-employeecountport-count_by_groupscope'>ST-TEN04-001-BE-15 EmployeeCountPort: count_by_group(scope)</a></li><li><a href='#st-ten04-001-be-16-employeecountservice-count_by_group-one-grouped-read-of-employees-of-the-tenan'>ST-TEN04-001-BE-16 EmployeeCountService: count_by_group (one grouped read of employees of the tenan</a></li><li><a href='#st-ten04-001-be-17-groupdirectoryservice-find_group_ids_by_name-names_for-get_group'>ST-TEN04-001-BE-17 GroupDirectoryService: find_group_ids_by_name, names_for, get_group</a></li><li><a href='#st-ten04-001-be-18-siteservicetests-groupdirectoryservicetests-j'>ST-TEN04-001-BE-18 SiteServiceTests, GroupDirectoryServiceTests (J)</a></li></ul></li><li><a href='#6-trace-of-the-sub-tasks'>6. Trace of the sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten04-001-tenant-admin-or-viewer-reads-the-sites-and-groups-of-the-tenant-server-v01">Sub-tasks US-TEN04-001 Tenant Admin or Viewer reads the sites and groups of the tenant (server) (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1 - draft v0.1 - 5 December 2026 - Author: Deepmindz</p>
+<p>Colours: text in <span class="blue">blue</span> is Suggested - to confirm; text in black is stated in the story, the LLD or the decision register. Paths are relative to <code>source-code/</code>. Sizes are relative; hours are shared out at sprint planning.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>A sub-task is the smallest piece a developer picks up. This document gives the cards of one story: the file, the class and method, what to do, what it needs, the test written first and when it is done. The LLD reserved the IDs; none is changed here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN04-001 Tenant Admin or Viewer reads the sites and groups of the tenant (server) (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-04</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-TEN-04-sites-and-groups-v0.1.md (slices 6.0, 6.1); stories.json v0.1; decision register DR-01 to DR-22 (<code>docs/foundation/DECISIONS-LLD-v0.1.md</code>)</td>
+</tr>
+<tr>
+<td>Sub-tasks (cards)</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>5 (3 functional, 2 security)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Each card points to the LLD steps; the pseudo-code is copied from the LLD when pass 2 exists</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1 draft, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test-letter note.</strong> J is a unit test (pytest for the back end, Vitest for the front end), P a pytest API test, E a Playwright journey, S a security test, UX a screen-state check. A full test id is <code>TC-TEN04-001-&lt;letter&gt;&lt;nn&gt;</code>.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>One row per criterion. A functional criterion has the pair J (unit) and P (API); a security criterion has one security test S. The functional numbers count in order; security criteria are counted separately.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN04-001-A1</td>
+<td>AC-TEN-11-01</td>
+<td>Given a Tenant Admin or Viewer opens Sites and Groups, when the list is asked, then the reply holds the sites and groups of that tenant with name, number of employees and state.</td>
+<td>TC-TEN04-001-J01, TC-TEN04-001-P01</td>
+<td>ST-TEN04-001-BE-12, ST-TEN04-001-BE-08</td>
+</tr>
+<tr>
+<td>TEN04-001-A2</td>
+<td>AC-TEN-11-08</td>
+<td><span class="blue">Given an employee is enrolled or edited, when the form asks for the group choices, then the list can be asked for active groups only, and only active groups of the tenant are offered.</span></td>
+<td>TC-TEN04-001-J02, TC-TEN04-001-P02</td>
+<td>ST-TEN04-001-BE-12, ST-TEN04-001-BE-16</td>
+</tr>
+<tr>
+<td>TEN04-001-A3</td>
+<td>AC-TEN-11-09</td>
+<td>Given two tenants, when each administrator lists sites and groups, then each sees only its own entries, and no tenant can own, list or change another tenant.</td>
+<td>TC-TEN04-001-J03, TC-TEN04-001-P03</td>
+<td>ST-TEN04-001-BE-12, ST-TEN04-001-BE-14</td>
+</tr>
+<tr>
+<td>TEN04-001-A4</td>
+<td>AC-SEC-TEN-11-04</td>
+<td>Given a call with no valid sign-in, when it lists sites and groups, then it is refused with the standard error and returns nothing.</td>
+<td>TC-TEN04-001-S01</td>
+<td>ST-TEN04-001-BE-08</td>
+</tr>
+<tr>
+<td>TEN04-001-A5</td>
+<td>AC-SEC-TEN-11-10</td>
+<td><span class="blue">Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they call sites and groups of a tenant through the tenant routes, then it is refused.</span></td>
+<td>TC-TEN04-001-S02</td>
+<td>ST-TEN04-001-BE-06</td>
+</tr>
+</tbody>
+</table>
+<p>Test files. J: ST-TEN04-001-BE-18 (file named on the card).
+P: <span class="blue"><code>backend/tests/api/test_us_ten04_001.py</code></span>. S: <span class="blue"><code>backend/tests/security/test_us_ten04_001.py</code></span>, saved under <code>.../test-results/security/</code>. File names are suggested; the LLD names only the J file.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse Session and role guards of the console API; SessionAuthenticationService.authenticate</td>
+<td>EPIC-SEC-01</td>
+<td>Routes of 6.1 to 6.4 (A01, A07); call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse TenantScopeService.scope_for</td>
+<td>EPIC-SEC-01</td>
+<td>Repository, group state check; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse RolePermissionPolicy.is_allowed</td>
+<td>EPIC-SEC-01</td>
+<td>ST-TEN04-001-BE-06; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse Request schema rules, presenter rule, NoStoreMiddleware, log masking</td>
+<td>EPIC-SEC-01</td>
+<td>ST-TEN04-001-BE-07; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Sign-in, session, roles</td>
+<td>EPIC-LGN-01, EPIC-TEN-09, EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED; used in All routes; useCurrentRole; reached by Guards (back end); features/auth public door (front end)</td>
+<td>Test fixtures with a signed-in Tenant Admin and Viewer</td>
+</tr>
+<tr>
+<td>Employee count per group</td>
+<td>EPIC-TEN-02 (employees table)</td>
+<td>INTERNAL-CONFIRMED; used in 6.1; reached by EmployeeCountPort, adapter EmployeeCountService built here in libs/employees</td>
+<td>FixedEmployeeCounts in unit tests</td>
+</tr>
+<tr>
+<td>Shared front-end items</td>
+<td>EPIC-TEN-02 / first builder</td>
+<td>INTERNAL-CONFIRMED; used in 6.6 to 6.10; reached by Same paths and names</td>
+<td>Created here if absent</td>
+</tr>
+<tr>
+<td>Foundation cards of this story (slice 6.0): ST-TEN04-001-BE-01, ST-TEN04-001-BE-02, ST-TEN04-001-BE-03, ST-TEN04-001-BE-04, ST-TEN04-001-BE-05, ST-TEN04-001-BE-06, ST-TEN04-001-BE-07</td>
+<td>This story</td>
+<td>Shared by the slices of the epic</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN04-001-BE-18</td>
+<td>all: J01, P01, J02, P02, J03, P03, S01, S02</td>
+<td>Test pack: write every test of the story from the criteria, as failing placeholders</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN04-001-BE-01</td>
+<td>none of its own</td>
+<td>public door: SiteService, SiteStateService, GroupStateService, GroupDirectoryService, GroupState, GroupStateCachePort</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN04-001-BE-06</td>
+<td>S02</td>
+<td>RolePermissionPolicy: add permissions sites.read (20001, 20002) and sites.write (20001 only); 10001 and 10002 have none</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN04-001-BE-07</td>
+<td>none of its own</td>
+<td>NoStoreMiddleware: add /admin/v1/sites* to the sensitive route list</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-TEN04-001-BE-03</td>
+<td>none of its own</td>
+<td>GroupState: active, deactivated, unknown</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-TEN04-001-BE-02</td>
+<td>none of its own</td>
+<td>SiteModel: site_id, tenant_id, name, name_key, status (active, deactivated), created_at, updated_at; unique (tenant_id, name_key)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-TEN04-001-BE-04</td>
+<td>none of its own</td>
+<td>Alembic revision: table sites with status column, name_key and the unique index; row-level security is applied by EPIC-SEC-01 (migration 0006)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-TEN04-001-BE-15</td>
+<td>none of its own</td>
+<td>EmployeeCountPort: count_by_group(scope)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-TEN04-001-BE-13</td>
+<td>none of its own</td>
+<td>SiteRepository: list_with_counts, get, insert, rename, set_state, count, name_key_exists</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-TEN04-001-BE-14</td>
+<td>J03, P03</td>
+<td>DatabaseSiteRepository: list_with_counts, get (tenant filter on every method)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-TEN04-001-BE-05</td>
+<td>none of its own</td>
+<td>SiteNotFoundException (NOT_FOUND, the same body for another tenant's id)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ST-TEN04-001-BE-16</td>
+<td>J02, P02</td>
+<td>EmployeeCountService: count_by_group (one grouped read of employees of the tenant)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ST-TEN04-001-BE-17</td>
+<td>none of its own</td>
+<td>GroupDirectoryService: find_group_ids_by_name, names_for, get_group</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ST-TEN04-001-BE-09</td>
+<td>none of its own</td>
+<td>SiteListQuery: validate_state (active, deactivated, all)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>ST-TEN04-001-BE-10</td>
+<td>none of its own</td>
+<td>SiteItem: site_id, name, employee_count, state; SiteListResponse: items</td>
+</tr>
+<tr>
+<td>16</td>
+<td>ST-TEN04-001-BE-12</td>
+<td>J01, P01, J02, P02, J03, P03</td>
+<td>SiteService: list_sites</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ST-TEN04-001-BE-11</td>
+<td>none of its own</td>
+<td>SitePresenter: present_list, present_item</td>
+</tr>
+<tr>
+<td>18</td>
+<td>ST-TEN04-001-BE-08</td>
+<td>J01, P01, S01</td>
+<td>sites_router: list_sites (GET /admin/v1/sites)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten04-001-be-01-public-door-siteservice-sitestateservice-groupstateservice-groupdirectoryser">ST-TEN04-001-BE-01 public door: SiteService, SiteStateService, GroupStateService, GroupDirectorySer</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/__init__.py</code> (Extend)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>public door: SiteService, SiteStateService, GroupStateService, GroupDirectoryService, GroupState, GroupStateCachePort</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the public names to the library door: public door: SiteService, SiteStateService, GroupStateService, GroupDirectoryService, GroupState, GroupStateCachePort. Other libraries import only from here (rule B17).<br>Behaviour: as the LLD 6.0 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); Port GroupStateCachePort; stand-in: NoGroupStateCacheService (no cache)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-02-sitemodel-site_id-tenant_id-name-name_key-status-active-deactivated-cre">ST-TEN04-001-BE-02 SiteModel: site_id, tenant_id, name, name_key, status (active, deactivated), cre</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/models/site_model.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteModel: site_id, tenant_id, name, name_key, status (active, deactivated), created_at, updated_at; unique (tenant_id, name_key)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the model: SiteModel: site_id, tenant_id, name, name_key, status (active, deactivated), created_at, updated_at; unique (tenant_id, name_key).<br>DR-08: Flat model: the <code>sites</code> table is the one entry table; the group id a terminal sends is the site_id as text; no <code>groups</code> table (open points B-01, D-01 decided).<br>Behaviour: as the LLD 6.0 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-03-groupstate-active-deactivated-unknown">ST-TEN04-001-BE-03 GroupState: active, deactivated, unknown</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/enums/group_state_enum.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>GroupState: active, deactivated, unknown</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the enum: GroupState: active, deactivated, unknown.<br>Behaviour: as the LLD 6.0 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-04-alembic-revision-table-sites-with-status-column-name_key-and-the-unique-index">ST-TEN04-001-BE-04 Alembic revision: table sites with status column, name_key and the unique index;</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0008_sites.py</code> (New)<br>DR-11: LLD says <code>backend/migrations/versions/0003_sites.py</code>; the register wins.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>Alembic revision: table sites with status column, name_key and the unique index; row-level security is applied by EPIC-SEC-01 (migration 0004)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the Alembic revision: Alembic revision: table sites with status column, name_key and the unique index; row-level security is applied by EPIC-SEC-01 (migration 0004). Reversible; run it on an empty database and on one with data.<br>DR-11: Migration number 0008 <code>sites</code> (LLD says <code>0003_sites</code>). Row-level security is migration 0004 (LLD says 0006). api_keys is 0009 and site_policies 0010.<br>Behaviour: as the LLD 6.0 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-02</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-05-sitenotfoundexception-not_found-the-same-body-for-another-tenants-id">ST-TEN04-001-BE-05 SiteNotFoundException (NOT_FOUND, the same body for another tenant's id)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/errors/site_not_found_exception.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteNotFoundException (NOT_FOUND, the same body for another tenant's id)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the exception class(es): SiteNotFoundException (NOT_FOUND, the same body for another tenant's id). The body carries a code and a hint only, never user data.<br>Behaviour: as the LLD 6.0 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-06-rolepermissionpolicy-add-permissions-sitesread-20001-20002-and-siteswrite">ST-TEN04-001-BE-06 RolePermissionPolicy: add permissions sites.read (20001, 20002) and sites.write</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/access/policies/role_permission_policy.py</code> (Extend) (file of its owner, not yet in the skeleton)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>RolePermissionPolicy: add permissions sites.read (20001, 20002) and sites.write (20001 only); 10001 and 10002 have none</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the data rows to the platform class that EPIC-SEC-01 owns: RolePermissionPolicy: add permissions sites.read (20001, 20002) and sites.write (20001 only); 10001 and 10002 have none. Rows only; no new logic.<br>DR-20: Platform roles 10001 and 10002 are refused on tenant routes (the blue criterion AC-SEC-TEN-11-10 is decided).<br>Behaviour: as the LLD 6.0 class row says.<br>Call the platform class; do not rebuild it: Reuse RolePermissionPolicy (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-001-S02. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-11-10 · Platform users 10001 and 10002 are refused on a tenant's sites and groups (B-07)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test S02 of AC-SEC-TEN-11-10 passes, and <code>@owasp A01 AC-SEC-TEN-11-10</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-07-nostoremiddleware-add-adminv1sites-to-the-sensitive-route-list">ST-TEN04-001-BE-07 NoStoreMiddleware: add /admin/v1/sites* to the sensitive route list</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/middleware/no_store_middleware.py</code> (Extend) (file of its owner, not yet in the skeleton)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>NoStoreMiddleware: add /admin/v1/sites* to the sensitive route list</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the data rows to the platform class that EPIC-SEC-01 owns: NoStoreMiddleware: add /admin/v1/sites* to the sensitive route list. Rows only; no new logic.<br>Behaviour: as the LLD 6.0 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); Reuse NoStoreMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-08-sites_router-list_sites-get-adminv1sites">ST-TEN04-001-BE-08 sites_router: list_sites (GET /admin/v1/sites)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/routers/workspace/sites_router.py</code> (Extend)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>sites_router: list_sites (GET /admin/v1/sites)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the route handler in the router file. Keep it thin: guard, schema, one service call, presenter. No business rule here. Handler: sites_router: list_sites (GET /admin/v1/sites).<br>Steps, in order:<br>1. Guard: valid session, role sites.read (Tenant Admin or Viewer); a platform user is refused with a security-log entry (SessionAuthenticationService.authenticate; RolePermissionPolicy.is_allowed).<br>2. Turn the tenant from the session into a scope object (TenantScopeService.scope_for).<br>Call the platform class; do not rebuild it: Reuse SessionAuthenticationService (EPIC-SEC-01); Reuse session and role guards (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-09; ST-TEN04-001-BE-10; ST-TEN04-001-BE-11; ST-TEN04-001-BE-12; Reuse SessionAuthenticationService (EPIC-SEC-01); Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse TenantScopeService (EPIC-SEC-01); Reuse session and role guards (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-001-J01, TC-TEN04-001-P01, TC-TEN04-001-S01. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-11-04 · A call with no valid sign-in lists or changes nothing<br>A07 · AC-SEC-TEN-11-04 · A call with no valid sign-in is refused; the page goes to sign-in and draws nothing</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01 pass; the security test S01 of AC-SEC-TEN-11-04 passes, and <code>@owasp A01 AC-SEC-TEN-11-04</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401: S01; 403: J01, S02; 404: J03; 500 and network: no internal text in the body; shared handler tests of EPIC-SEC-01 (no 500 branch is added here)<br>Not applicable: rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-09-sitelistquery-validate_state-active-deactivated-all">ST-TEN04-001-BE-09 SiteListQuery: validate_state (active, deactivated, all)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/workspace/site_list_query_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteListQuery: validate_state (active, deactivated, all)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the request or response model: SiteListQuery: validate_state (active, deactivated, all). Refuse unknown fields; validate before any work; a reply never holds a photo, a template or a secret.<br>Steps, in order:<br>1. Validate <code>state</code> (active, deactivated, all; default all) (SiteListQuery.validate_state).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-10-siteitem-site_id-name-employee_count-state-sitelistresponse-items">ST-TEN04-001-BE-10 SiteItem: site_id, name, employee_count, state; SiteListResponse: items</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/workspace/site_response_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteItem: site_id, name, employee_count, state; SiteListResponse: items</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the request or response model: SiteItem: site_id, name, employee_count, state; SiteListResponse: items. Refuse unknown fields; validate before any work; a reply never holds a photo, a template or a secret.<br>Behaviour: as the LLD 6.1 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-11-sitepresenter-present_list-present_item">ST-TEN04-001-BE-11 SitePresenter: present_list, present_item</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/presenters/site_presenter.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SitePresenter: present_list, present_item</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the presenter: SitePresenter: present_list, present_item. It shapes the reply and drops everything not listed.<br>Steps, in order:<br>1. Shape the rows (site_id, name, employee_count, state) with no-store headers (SitePresenter.present_list; NoStoreMiddleware.dispatch).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-09; ST-TEN04-001-BE-10; Reuse NoStoreMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-12-siteservice-list_sites">ST-TEN04-001-BE-12 SiteService: list_sites</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/services/site_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteService: list_sites</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: SiteService: list_sites. Keep each method under 30 lines and the class under 250.<br>Steps, in order:<br>1. Guard: valid session, role sites.read (Tenant Admin or Viewer); a platform user is refused with a security-log entry (SessionAuthenticationService.authenticate; RolePermissionPolicy.is_allowed).<br>2. Turn the tenant from the session into a scope object (TenantScopeService.scope_for).<br>3. Validate <code>state</code> (active, deactivated, all; default all) (SiteListQuery.validate_state).<br>4. Read the tenant's entries ordered by name (bound parameters, tenant filter) (DatabaseSiteRepository.list_with_counts).<br>5. Read employee counts per group in one grouped read and join them in memory (EmployeeCountPort.count_by_group).<br>6. Shape the rows (site_id, name, employee_count, state) with no-store headers (SitePresenter.present_list; NoStoreMiddleware.dispatch).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-13; ST-TEN04-001-BE-05; ST-TEN04-001-BE-15; ST-TEN04-001-BE-02; ST-TEN04-001-BE-03; ST-TEN04-001-BE-16; ST-TEN04-001-BE-17; Reuse SessionAuthenticationService (EPIC-SEC-01); Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse TenantScopeService (EPIC-SEC-01); Reuse NoStoreMiddleware (EPIC-SEC-01); Port EmployeeCountPort (EPIC-TEN-02 (employees table)); stand-in: FixedEmployeeCounts in unit tests</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-001-J01, TC-TEN04-001-P01, TC-TEN04-001-J02, TC-TEN04-001-P02, TC-TEN04-001-J03, TC-TEN04-001-P03. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J02, P02, J03, P03 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-13-siterepository-list_with_counts-get-insert-rename-set_state-count-name_ke">ST-TEN04-001-BE-13 SiteRepository: list_with_counts, get, insert, rename, set_state, count, name_ke</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/repositories/site/contract.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteRepository: list_with_counts, get, insert, rename, set_state, count, name_key_exists</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Declare the repository contract (a Protocol): SiteRepository: list_with_counts, get, insert, rename, set_state, count, name_key_exists. Every method takes the tenant scope.<br>Steps, in order:<br>1. Read the tenant's entries ordered by name (bound parameters, tenant filter) (DatabaseSiteRepository.list_with_counts).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-02</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-14-databasesiterepository-list_with_counts-get-tenant-filter-on-every-method">ST-TEN04-001-BE-14 DatabaseSiteRepository: list_with_counts, get (tenant filter on every method)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/repositories/site/database.py</code> (New)<br><code>backend/libs/sites/repositories/site/__init__.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>DatabaseSiteRepository: list_with_counts, get (tenant filter on every method)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the database repository: DatabaseSiteRepository: list_with_counts, get (tenant filter on every method). Bound parameters only, and the tenant filter on every method.<br>Steps, in order:<br>1. Read the tenant's entries ordered by name (bound parameters, tenant filter) (DatabaseSiteRepository.list_with_counts).<br>Call the platform class; do not rebuild it: Reuse TenantScopeService (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-13; ST-TEN04-001-BE-02; ST-TEN04-001-BE-04; Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-001-J03, TC-TEN04-001-P03. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-11-02 · The id of a site of tenant B in a rename or state call changes and returns nothing; same answer as 'not found'</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J03, P03 pass; the security test  of AC-SEC-TEN-11-02 passes, and <code>@owasp A01 AC-SEC-TEN-11-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-15-employeecountport-count_by_groupscope">ST-TEN04-001-BE-15 EmployeeCountPort: count_by_group(scope)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/ports/employee_count_port.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>EmployeeCountPort: count_by_group(scope)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Declare the port: EmployeeCountPort: count_by_group(scope). The adapter and the stand-in implement it.<br>Steps, in order:<br>1. Read employee counts per group in one grouped read and join them in memory (EmployeeCountPort.count_by_group).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-16-employeecountservice-count_by_group-one-grouped-read-of-employees-of-the-tenan">ST-TEN04-001-BE-16 EmployeeCountService: count_by_group (one grouped read of employees of the tenan</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/employee_count_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>EmployeeCountService: count_by_group (one grouped read of employees of the tenant)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the adapter: EmployeeCountService: count_by_group (one grouped read of employees of the tenant). It implements the port named in the LLD and is the only place that touches the other library.<br>Behaviour: as the LLD 6.1 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-15</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN04-001-J02, TC-TEN04-001-P02. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J02, P02 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-17-groupdirectoryservice-find_group_ids_by_name-names_for-get_group">ST-TEN04-001-BE-17 GroupDirectoryService: find_group_ids_by_name, names_for, get_group</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/services/group_directory_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>GroupDirectoryService: find_group_ids_by_name, names_for, get_group</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the adapter: GroupDirectoryService: find_group_ids_by_name, names_for, get_group. It implements the port named in the LLD and is the only place that touches the other library.<br>DR-08: One group per employee in Phase 1; the group id is the site_id as text (open point B-05 decided).<br>Behaviour: as the LLD 6.1 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN04-001-BE-18 (tests first); ST-TEN04-001-BE-15</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN04-001-BE-18.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten04-001-be-18-siteservicetests-groupdirectoryservicetests-j">ST-TEN04-001-BE-18 SiteServiceTests, GroupDirectoryServiceTests (J)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/sites/services/test_site_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>SiteServiceTests, GroupDirectoryServiceTests (J)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the tests of the story from the criteria in section 2: SiteServiceTests, GroupDirectoryServiceTests (J). Each test starts as a failing placeholder and becomes real as the cards are built.<br>Also create the P file <code>backend/tests/api/test_us_ten04_001.py</code> and the S file <code>backend/tests/security/test_us_ten04_001.py</code> (suggested names) for the P and S cases of section 2.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing in this story</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test pack. Tests: J01, P01, J02, P02, J03, P03, S01, S02.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test of the story exists, failed for the right reason before the code, and passes at the end; S tests are saved under <code>.../test-results/security/</code>; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-sub-tasks">6. Trace of the sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN04-001-BE-01</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/<strong>init</strong>.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-02</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/models/site_model.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-03</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/enums/group_state_enum.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-04</td>
+<td>-</td>
+<td>-</td>
+<td>backend/migrations/versions/0008_sites.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-05</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/errors/site_not_found_exception.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-06</td>
+<td>TEN04-001-A5</td>
+<td>S02</td>
+<td>backend/libs/access/policies/role_permission_policy.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-07</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/middleware/no_store_middleware.py</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-08</td>
+<td>TEN04-001-A1, TEN04-001-A4</td>
+<td>J01, P01, S01</td>
+<td>backend/apps/admin_api/routers/workspace/sites_router.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-09</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/schemas/workspace/site_list_query_schema.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-10</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/schemas/workspace/site_response_schema.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-11</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/presenters/site_presenter.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-12</td>
+<td>TEN04-001-A1, TEN04-001-A2, TEN04-001-A3</td>
+<td>J01, P01, J02, P02, J03, P03</td>
+<td>backend/libs/sites/services/site_service.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-13</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/repositories/site/contract.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-14</td>
+<td>TEN04-001-A3</td>
+<td>J03, P03</td>
+<td>backend/libs/sites/repositories/site/database.py and <strong>init</strong>.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-15</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/ports/employee_count_port.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-16</td>
+<td>TEN04-001-A2</td>
+<td>J02, P02</td>
+<td>backend/libs/employees/services/employee_count_service.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-17</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/services/group_directory_service.py</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>ST-TEN04-001-BE-18</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/sites/services/test_site_service.py</td>
+<td>6.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD when pass 2 exists; until then build from the LLD steps named on the card.</li>
+<li>Test first: write the tests of the test-pack card from the criteria, watch them fail, then write the code.</li>
+<li>Update the LLD in the same change when the code differs from it. Where the decision register and the LLD differ, the register wins.</li>
+<li>Status values in the class block: pseudo, then elaborated, then built. A control class is built only when its S test passes.</li>
+<li>No secret, photo, template or personal value in a log line, an error body or a test output.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 by name; do not copy them. Their method names are placeholders until its LLD is accepted.</li>
+<li>Keep to the limits: no class over 250 lines, no method over 30.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-01</td>
+<td>Flat model (FRD and page) against two levels (Annex D.4 and HLD A.3)</td>
+<td><span class="blue">Flat for Phase 1: one table sites; amend Annex D and A.3</span></td>
+<td>Decided by the register: DR-08</td>
+</tr>
+<tr>
+<td>B-02</td>
+<td>Group status and delete: HLD groups has no status; Annex D offers DELETE; FR-007.1 has no delete</td>
+<td><span class="blue">Status on the one entry table; no DELETE</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>B-06</td>
+<td>The page does not show the identifier terminals send</td>
+<td><span class="blue">Show the identifier read-only; fix 'never changes on rename' in FR-007.1</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>B-07</td>
+<td>Platform roles on a tenant's groups</td>
+<td><span class="blue">No access; permission rows give none to 10001 and 10002</span></td>
+<td>Decided by the register: DR-20</td>
+</tr>
+<tr>
+<td>B-08</td>
+<td>Limits, name rules and deactivating while a bulk upload runs</td>
+<td><span class="blue">Maximum 100, name 3 to 60; rows already queued continue, new rows are refused</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>R-01</td>
+<td>ST-TEN04-001-BE-04: the LLD names <code>backend/migrations/versions/0003_sites.py</code></td>
+<td>Use <code>backend/migrations/versions/0008_sites.py</code></td>
+<td>Decided by the register: DR-11</td>
+</tr>
+<tr>
+<td>T-01</td>
+<td>The LLD names the J test file only; the P, E, S and UX test files of this story are not in its tables</td>
+<td><span class="blue">Use the suggested names in section 2 and add them to the LLD v0.2</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document, written from LLD v0.1 pass 1 (no pseudo-code files yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

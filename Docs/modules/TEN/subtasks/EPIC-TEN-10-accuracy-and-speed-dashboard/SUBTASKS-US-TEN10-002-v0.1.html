@@ -1,0 +1,957 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN10-002 Live speed figures: response time, p95, throughput, server errors and time per step</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN10-002 Live speed figures: response time, p95, throughput, server errors and time per step</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten10-002-be-01-speedmetricsservice-live_figures-step_time-series_points'>ST-TEN10-002-BE-01 SpeedMetricsService: live_figures, step_time, series_points, ...</a></li><li><a href='#st-ten10-002-be-02-checkrolluprepository-speed_rows-added'>ST-TEN10-002-BE-02 CheckRollupRepository : speed_rows added</a></li><li><a href='#st-ten10-002-be-03-databasecheckrolluprepository-speed_rows'>ST-TEN10-002-BE-03 DatabaseCheckRollupRepository: speed_rows</a></li><li><a href='#st-ten10-002-be-04-rollupservice-add_stage_times'>ST-TEN10-002-BE-04 RollupService: add_stage_times</a></li><li><a href='#st-ten10-002-be-05-usage_rollup_task-run-calls-the-two-new-rollupservice-methods'>ST-TEN10-002-BE-05 usage_rollup_task: run calls the two new RollupService methods</a></li><li><a href='#st-ten10-002-be-06-0017_check_rollup_speed_columnspy'>ST-TEN10-002-BE-06 0017_check_rollup_speed_columns.py</a></li><li><a href='#st-ten10-002-be-07-seriesqueryschema-check_metric-check_max_points'>ST-TEN10-002-BE-07 SeriesQuerySchema: check_metric , check_max_points</a></li><li><a href='#st-ten10-002-be-08-test_speed_metrics_servicepy'>ST-TEN10-002-BE-08 test_speed_metrics_service.py</a></li><li><a href='#st-ten10-002-be-09-test_rollup_speedpy'>ST-TEN10-002-BE-09 test_rollup_speed.py</a></li><li><a href='#st-ten10-002-be-10-test_kpi_speed_series_apipy'>ST-TEN10-002-BE-10 test_kpi_speed_series_api.py</a></li><li><a href='#st-ten10-002-be-11-test_kpi_series_securitypy'>ST-TEN10-002-BE-11 test_kpi_series_security.py</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten10-002-live-speed-figures-response-time-p95-throughput-server-errors-and-time-per-step">Sub-tasks US-TEN10-002 Live speed figures: response time, p95, throughput, server errors and time per step</h1>
+<p><span class="blue">Draft v0.1. Blue text is Suggested (to confirm); black text is stated in the epic, the story, the LLD or the decision register.</span></p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document gives the developer one card per sub-task of US-TEN10-002. IDs are those the LLD reserved; none is changed.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN10-002 Live speed figures: response time, p95, throughput, server errors and time per step (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-10 (M007 Audit, Monitoring and Reporting and M012 Non-Functional Requirements (Tenant Admin console))</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td><code>LLD-EPIC-TEN-10-accuracy-and-speed-dashboard-v0.1.md</code> slice(s) S2 (6.2); decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (wins where it differs)</td>
+</tr>
+<tr>
+<td>Sub-task count</td>
+<td>11 cards (ST-TEN10-002-BE-01 to ST-TEN10-002-BE-11)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>C-TEN10-03; uses none</td>
+</tr>
+<tr>
+<td>Test cases</td>
+<td>13 (6 security)</td>
+</tr>
+<tr>
+<td>Test-pack card</td>
+<td>ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>Register overrides on cards</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p>Pseudo-code does not exist yet (pass 2 of the LLD). Each card names the LLD table its steps come from; when pass 2 exists the card gains the pseudo-code file path.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Every criterion has its test cases named. J = unit (pytest or Vitest), P = API (pytest), E = end to end (Playwright), C = contract, S = security (one per <code>AC-SEC</code> criterion).</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN10-002.1</td>
+<td>AC-TEN-17-08</td>
+<td>Given the live check log, when latency is returned, then the average response time and the p95 are returned against the target of p95 under 250 ms, with the reference figures of about 32 ms, 61 ms and 104 ms (CPU) kept as the measured starting values; server errors under load are returned against none.</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-P01</td>
+<td>ST-TEN10-002-BE-01, ST-TEN10-002-BE-04, ST-TEN10-002-BE-07, ST-TEN10-002-BE-08, ST-TEN10-002-BE-09, ST-TEN10-002-BE-10</td>
+</tr>
+<tr>
+<td>TEN10-002.2</td>
+<td>AC-TEN-17-09</td>
+<td>Given the busiest minute of the live log and the latest load-test run, when throughput is returned, then it is compared with the target of the server class in use (15 to 25 checks per second on an 8-core server, 40 to 60 on a T4 GPU server).</td>
+<td>TC-TEN10-002-J02, TC-TEN10-002-P02</td>
+<td>ST-TEN10-002-BE-01, ST-TEN10-002-BE-07, ST-TEN10-002-BE-08, ST-TEN10-002-BE-09, ST-TEN10-002-BE-10</td>
+</tr>
+<tr>
+<td>TEN10-002.3</td>
+<td>AC-TEN-17-17</td>
+<td><span class="blue">Given the speed-by-step series, when it is returned, then it gives the average time of decode, detect, live-person check, embed, search and record from the live check log, and their total.</span></td>
+<td>TC-TEN10-002-J03, TC-TEN10-002-P03</td>
+<td>ST-TEN10-002-BE-01, ST-TEN10-002-BE-03, ST-TEN10-002-BE-07, ST-TEN10-002-BE-08, ST-TEN10-002-BE-09, ST-TEN10-002-BE-10</td>
+</tr>
+<tr>
+<td>TEN10-002.4</td>
+<td>AC-SEC-TEN-17-01</td>
+<td>Given a signed-in user of tenant A, when they send another tenant's identifier, gate or run id to the series call, then nothing of tenant B is returned, the standard error is returned and the attempt is recorded; every figure is limited to the tenant of the credential. Uses <code>tenant_scope_service.py</code>.</td>
+<td>TC-TEN10-002-S01</td>
+<td>ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>TEN10-002.5</td>
+<td>AC-SEC-TEN-17-06</td>
+<td>Given a metric name not on the allowed list, a period with start after end or beyond the data kept, a step other than hour or day, or a gate that is not the tenant's, when it is sent to the series call, then the server refuses it with the standard error naming the field.</td>
+<td>TC-TEN10-002-S02</td>
+<td>ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>TEN10-002.6</td>
+<td>AC-SEC-TEN-17-07</td>
+<td>Given hostile strings in the period or gate parameters of the series call, when they are sent, then they are plain text and no query is altered.</td>
+<td>TC-TEN10-002-S03</td>
+<td>ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>TEN10-002.7</td>
+<td>AC-SEC-TEN-17-09</td>
+<td>Given a series request for more points than the stated maximum or more requests than the rate limit, when it is sent, then it is refused or limited with the standard error and the wait time.</td>
+<td>TC-TEN10-002-S04</td>
+<td>ST-TEN10-002-BE-07, ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>TEN10-002.8</td>
+<td>AC-SEC-TEN-17-10</td>
+<td>Given any series reply, when it is read, then it holds no photo, no face template, no employee ID and no identifier of a test picture; figures appear only as counts, rates and times.</td>
+<td>TC-TEN10-002-S05</td>
+<td>ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>TEN10-002.9</td>
+<td>AC-SEC-TEN-17-15</td>
+<td>Given any failure of the series call, when the server answers, then the body is the standard failure body without stack, query or path.</td>
+<td>TC-TEN10-002-S06</td>
+<td>ST-TEN10-002-BE-11</td>
+</tr>
+</tbody>
+</table>
+<p>Contract tests:</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Test case</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-TEN10-03</td>
+<td>TC-TEN10-002-C03</td>
+<td>ST-TEN10-002-BE-07, ST-TEN10-002-BE-10</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD reserves no foundation sub-tasks for this epic (no <code>ST-TEN10-000-..</code> ids). The prerequisites below are reached through platform classes and ports with stand-ins (LLD section 8).</p>
+<table>
+<thead>
+<tr>
+<th>Prerequisite</th>
+<th>Source</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port <code>CheckRollupRepository.speed_rows</code> (<code>speed_rows(tenant_id, period, gate)</code>)</td>
+<td>EPIC-TEN-01 roll-up</td>
+<td><code>FakeCheckRollupRepository</code> (trigger: TEN-01 roll-up built)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN10-002-BE-08</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03</td>
+<td>the test file <code>backend/libs/telemetry/services/test_speed_metrics_service.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN10-002-BE-09</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03</td>
+<td>the test file <code>backend/libs/telemetry/services/test_rollup_speed.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN10-002-BE-10</td>
+<td>TC-TEN10-002-P01, TC-TEN10-002-P02, TC-TEN10-002-P03, TC-TEN10-002-C03</td>
+<td>the test file <code>backend/tests/api/telemetry/test_kpi_speed_series_api.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN10-002-BE-11</td>
+<td>TC-TEN10-002-S01, TC-TEN10-002-S02, TC-TEN10-002-S03, TC-TEN10-002-S04, TC-TEN10-002-S05, TC-TEN10-002-S06</td>
+<td>the test file <code>backend/tests/security/telemetry/test_kpi_series_security.py</code> itself (red)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-TEN10-002-BE-06</td>
+<td>smoke case</td>
+<td><code>backend/migrations/versions/0017_check_rollup_speed_columns.py</code>: Alembic revision 0017 (DR-11): stage columns on check_rollups ...</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-TEN10-002-BE-02</td>
+<td>smoke case</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/contract.py</code>: CheckRollupRepository (Protocol): speed_rows(tenant_id, period, gate) ...</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-TEN10-002-BE-03</td>
+<td>TC-TEN10-002-J03</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/database.py</code>: DatabaseCheckRollupRepository: speed_rows</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-TEN10-002-BE-07</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03, TC-TEN10-002-S04, TC-TEN10-002-C03</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/series_query_schema.py</code>: SeriesQuerySchema: check_metric (adds response_time_avg, ...</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-TEN10-002-BE-01</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-P01, TC-TEN10-002-J02, TC-TEN10-002-P02, TC-TEN10-002-J03, TC-TEN10-002-P03</td>
+<td><code>backend/libs/telemetry/services/speed_metrics_service.py</code>: SpeedMetricsService: live_figures, step_time, series_points, ...</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-TEN10-002-BE-04</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-P01</td>
+<td><code>backend/libs/telemetry/services/rollup_service.py</code>: RollupService: add_stage_times(rows) (the hourly latency histogram ...</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-TEN10-002-BE-05</td>
+<td>smoke case</td>
+<td><code>backend/apps/scheduler/tasks/usage_rollup_task.py</code>: usage_rollup_task: run calls the two new RollupService methods</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten10-002-be-01-speedmetricsservice-live_figures-step_time-series_points">ST-TEN10-002-BE-01 SpeedMetricsService: live_figures, step_time, series_points, ...</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/speed_metrics_service.py</code> (New; Reads <code>check_rollups</code>; live, never from evaluation runs)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>SpeedMetricsService</code>: <code>live_figures</code>, <code>step_time</code>, <code>series_points</code>, <code>_p95_from_bands</code>. Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/services/speed_metrics_service.py</code>.<br>2. Add the service <code>SpeedMetricsService</code>, <code>live_figures</code>, <code>step_time</code>, <code>series_points</code>, <code>_p95_from_bands</code>. Follow the numbered steps below; no class passes 250 lines and no method 30.<br>3. LLD S2, SpeedMetricsService.series_points, step 1: Check metric (on the allow-list), period, step (hour or day) and gate; refuse otherwise naming the field.<br>4. LLD S2, SpeedMetricsService.series_points, step 2: Read the hourly roll-up rows of the tenant for the period and gate.<br>5. LLD S2, SpeedMetricsService.series_points, step 3: Group to the step; compute the average, the p95 (read to one latency band) or the busiest-minute throughput or the error share.<br>6. LLD S2, SpeedMetricsService.series_points, step 4: For <code>step_time</code> return the six averages (decode, detect, live-person check, embed, search, record) and their total.<br>7. LLD S2, SpeedMetricsService.series_points, step 5: Cap the number of points (1,000, Suggested) and return counts and times only.<br>8. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-002-BE-07 (<code>SeriesQuerySchema.check_metric</code>); ST-TEN10-001-BE-08 (<code>TelemetryQueryPolicy.check_step</code>); ST-TEN10-002-BE-02 (<code>CheckRollupRepository.speed_rows</code>); ST-TEN10-002-BE-07 (<code>SeriesQuerySchema.check_max_points</code>); ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-002-BE-11: TC-TEN10-002-J01, TC-TEN10-002-P01, TC-TEN10-002-J02, TC-TEN10-002-P02, TC-TEN10-002-J03, TC-TEN10-002-P03. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), table <code>Steps:</code>SpeedMetricsService.series_points<code>and</code>step_time``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-02-checkrolluprepository-speed_rows-added">ST-TEN10-002-BE-02 CheckRollupRepository : speed_rows added</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/contract.py</code> (New; Folder created by EPIC-TEN-01 (US-TEN01-006); read method added here; not in the repo yet)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>CheckRollupRepository</code> (Protocol): <code>speed_rows(tenant_id, period, gate)</code> added. Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/check_rollup/contract.py</code>.<br>2. Add the repository contract <code>CheckRollupRepository</code>, <code>speed_rows</code> (Protocol): names and signatures only; the tenant comes from the caller.<br>3. LLD S2, SpeedMetricsService.series_points, step 2: Read the hourly roll-up rows of the tenant for the period and gate.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-002-BE-11; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), table <code>Steps:</code>SpeedMetricsService.series_points<code>and</code>step_time``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-03-databasecheckrolluprepository-speed_rows">ST-TEN10-002-BE-03 DatabaseCheckRollupRepository: speed_rows</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/database.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>DatabaseCheckRollupRepository</code>: <code>speed_rows</code>. Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/repositories/check_rollup/database.py</code>.<br>2. Add the database repository <code>DatabaseCheckRollupRepository</code>, <code>speed_rows</code>. Parameterised queries only, tenant filter on every read (row-level security is the second wall).<br>3. LLD S2, SpeedMetricsService.series_points, step 2: Read the hourly roll-up rows of the tenant for the period and gate.<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-002-BE-02 (<code>CheckRollupRepository.speed_rows</code>); ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-002-BE-11: TC-TEN10-002-J03. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), table <code>Steps:</code>SpeedMetricsService.series_points<code>and</code>step_time``</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-04-rollupservice-add_stage_times">ST-TEN10-002-BE-04 RollupService: add_stage_times</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/rollup_service.py</code> (New; Created by EPIC-TEN-01; this epic adds the speed columns to the roll-up). <strong>Register DR-13:</strong> The latency histogram per hour in <code>check_rollups</code> is EPIC-TEN-01's; this epic adds only the stage times. <code>add_latency_bands</code> is not built here.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>RollupService</code>: <code>add_stage_times(rows)</code> (the hourly latency histogram belongs to EPIC-TEN-01). Contract: C-TEN10-03 (LLD says: <code>RollupService</code>: <code>add_latency_bands(rows)</code>, <code>add_stage_times(rows)</code> (bands 10 to 1,200 ms))</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Register DR-13: The latency histogram per hour in <code>check_rollups</code> is EPIC-TEN-01's; this epic adds only the stage times. <code>add_latency_bands</code> is not built here.<br>2. Create <code>backend/libs/telemetry/services/rollup_service.py</code>.<br>3. Add the service <code>RollupService</code>, <code>add_stage_times</code>. Follow the numbered steps below; no class passes 250 lines and no method 30.<br>4. The LLD gives no separate steps for this file: build what the file row says (<code>RollupService</code>: <code>add_stage_times(rows)</code> (the hourly latency histogram belongs to EPIC-TEN-01)).<br>5. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-002-BE-11: TC-TEN10-002-J01, TC-TEN10-002-P01. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-04</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-05-usage_rollup_task-run-calls-the-two-new-rollupservice-methods">ST-TEN10-002-BE-05 usage_rollup_task: run calls the two new RollupService methods</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/scheduler/tasks/usage_rollup_task.py</code> (New; Created by EPIC-TEN-01 US-TEN01-006; <code>tasks/</code> has no file yet)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>usage_rollup_task</code>: <code>run</code> calls the two new <code>RollupService</code> methods. Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/scheduler/tasks/usage_rollup_task.py</code>.<br>2. Add the file as the LLD row says.<br>3. The LLD gives no separate steps for this file: build what the file row says (<code>usage_rollup_task</code>: <code>run</code> calls the two new <code>RollupService</code> methods).<br>4. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-002-BE-11; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-05</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-06-0017_check_rollup_speed_columnspy">ST-TEN10-002-BE-06 0017_check_rollup_speed_columns.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0017_check_rollup_speed_columns.py</code> (New; Columns not in Annex C (Open point D-3); fold into 0005 if it is not yet released). <strong>Register DR-11, DR-12, DR-13:</strong> LLD says 0010 and four columns including <code>latency_bands</code>; the register gives number 0017 and makes the histogram EPIC-TEN-01's.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>Alembic revision 0017 (DR-11): stage columns on <code>check_rollups</code> (<code>stage_ms_sums</code>, <code>check_count</code>, <code>error_count</code>); the hourly latency histogram is in 0016 (EPIC-TEN-01). Contract: C-TEN10-03 (LLD says: Alembic revision: <code>latency_bands</code>, <code>stage_ms_sums</code>, <code>check_count</code>, <code>error_count</code> on <code>check_rollups</code>)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Register DR-11, DR-12, DR-13: LLD says 0010 and four columns including <code>latency_bands</code>; the register gives number 0017 and makes the histogram EPIC-TEN-01's.<br>2. Create <code>backend/migrations/versions/0017_check_rollup_speed_columns.py</code>.<br>3. Write the Alembic revision <code>check_rollups</code>, <code>stage_ms_sums</code>, <code>check_count</code>, <code>error_count</code>. Include the downgrade and the row-level security policy where the table holds tenant data.<br>4. The LLD gives no separate steps for this file: build what the file row says (Alembic revision 0017 (DR-11): stage columns on <code>check_rollups</code> (<code>stage_ms_sums</code>, <code>check_count</code>, <code>error_count</code>); the hourly latency histogram is in 0016 (EPIC-TEN-01)).<br>5. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting test, no own test id: the smoke case of the file (imports resolve, the app starts) in the pack ST-TEN10-002-BE-11; behaviour is proved by the cases of the cards that call it.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-06</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the smoke case passes and the file stays within the limits; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-07-seriesqueryschema-check_metric-check_max_points">ST-TEN10-002-BE-07 SeriesQuerySchema: check_metric , check_max_points</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/series_query_schema.py</code> (New; Shared with EPIC-TEN-01: one allow-list; this epic adds the speed names)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>SeriesQuerySchema</code>: <code>check_metric</code> (adds <code>response_time_avg</code>, <code>response_time_p95</code>, <code>throughput_busiest_minute</code>, <code>server_error_share</code>, <code>step_time</code>), <code>check_max_points</code> [security]. Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/apps/admin_api/schemas/telemetry/series_query_schema.py</code>.<br>2. Add the schema <code>SeriesQuerySchema</code>, <code>check_metric</code>, <code>response_time_avg</code>, <code>response_time_p95</code>, <code>throughput_busiest_minute</code>, <code>server_error_share</code>, <code>step_time</code>, <code>check_max_points</code>. Check every field on the server and name the field in the refusal; hostile text is refused, never passed on.<br>3. LLD S2, SpeedMetricsService.series_points, step 1: Check metric (on the allow-list), period, step (hour or day) and gate; refuse otherwise naming the field.<br>4. LLD S2, SpeedMetricsService.series_points, step 4: For <code>step_time</code> return the six averages (decode, detect, live-person check, embed, search, record) and their total.<br>5. LLD S2, SpeedMetricsService.series_points, step 5: Cap the number of points (1,000, Suggested) and return counts and times only.<br>6. This card builds a control (marked [security] in the LLD): see the OWASP row.<br>7. Keep to the limits: class up to 250 lines, method up to 30 lines, tags <code>@status</code> and <code>@owasp</code> where the Coding Standard asks.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-08 (<code>TelemetryQueryPolicy.check_step</code>); ST-TEN10-002-BE-11 (tests written first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>From the test pack ST-TEN10-002-BE-11: TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03, TC-TEN10-002-S04, TC-TEN10-002-C03. Write them (red) before the code.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), table <code>Steps:</code>SpeedMetricsService.series_points<code>and</code>step_time``</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A04 · AC-SEC-TEN-17-09 · A series request for more points than the maximum is refused</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests named in Test first pass; the security test(s) <code>TC-TEN10-002-S04</code> of AC-SEC-TEN-17-09 pass, and <code>@owasp A04 AC-SEC-TEN-17-09</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-08-test_speed_metrics_servicepy">ST-TEN10-002-BE-08 test_speed_metrics_service.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/test_speed_metrics_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestSpeedMetricsService</code> (J: p95 band, busiest minute, error share, six step times and total). Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/services/test_speed_metrics_service.py</code> (New) before any code card is started.<br>2. Write these cases, red first: J: p95 band, busiest minute, error share, six step times and total.<br>3. Name each case with its id: TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/unit-backend-jest/.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03. Pack card: ST-TEN10-002-BE-11.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-08</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-09-test_rollup_speedpy">ST-TEN10-002-BE-09 test_rollup_speed.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/telemetry/services/test_rollup_speed.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestRollupSpeed</code> (J: bands and stage sums are additive). Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/telemetry/services/test_rollup_speed.py</code> (New) before any code card is started.<br>2. Write these cases, red first: J: bands and stage sums are additive.<br>3. Name each case with its id: TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/unit-backend-jest/.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03. Pack card: ST-TEN10-002-BE-11.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-09</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-10-test_kpi_speed_series_apipy">ST-TEN10-002-BE-10 test_kpi_speed_series_api.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/telemetry/test_kpi_speed_series_api.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestKpiSpeedSeriesApi</code> (P: metrics, step_time, point cap). Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/api/telemetry/test_kpi_speed_series_api.py</code> (New) before any code card is started.<br>2. Write these cases, red first: P: metrics, step_time, point cap.<br>3. Name each case with its id: TC-TEN10-002-P01, TC-TEN10-002-P02, TC-TEN10-002-P03, TC-TEN10-002-C03.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/api-pytest/.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-002-P01, TC-TEN10-002-P02, TC-TEN10-002-P03, TC-TEN10-002-C03. Pack card: ST-TEN10-002-BE-11.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-10</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten10-002-be-11-test_kpi_series_securitypy">ST-TEN10-002-BE-11 test_kpi_series_security.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/security/telemetry/test_kpi_series_security.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestKpiSeriesSecurity</code> (S: tenant swap, metric list, hostile text, point cap and rate, no ids, failure body). Contract: C-TEN10-03</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/security/telemetry/test_kpi_series_security.py</code> (New) before any code card is started.<br>2. Write these cases, red first: S: tenant swap, metric list, hostile text, point cap and rate, no ids, failure body.<br>3. Name each case with its id: TC-TEN10-002-S01, TC-TEN10-002-S02, TC-TEN10-002-S03, TC-TEN10-002-S04, TC-TEN10-002-S05, TC-TEN10-002-S06.<br>4. Use only the stand-ins the LLD names (ports of LLD 8.2); never call a real outside service.<br>5. Save the results under docs/releases/R<n>/sprints/S<nn>/test-results/security/.<br>6. This is the test-pack card of the story: it also holds the placeholders of every other case of section 2 and closes them when the last code card is built.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN10-001-BE-20 (test stand-ins, only if the case needs one); no production code: tests come first</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test file: TC-TEN10-002-S01, TC-TEN10-002-S02, TC-TEN10-002-S03, TC-TEN10-002-S04, TC-TEN10-002-S05, TC-TEN10-002-S06. Pack card: ST-TEN10-002-BE-11.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2 (6.2), file table row ST-TEN10-002-BE-11</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-17-01 · proves the control built in ST-TEN10-001-BE-03: A user of tenant A cannot read tenant B: the tenant comes from the session; another tenant's gate is refused; A03 · AC-SEC-TEN-17-06 · proves the control built in ST-TEN10-001-BE-08: Period, gate, panel, metric, step, run id and format are checked on the server; the error names the field; A03 · AC-SEC-TEN-17-07 · proves the control built in ST-TEN10-003-BE-08: Hostile text in the parameters is plain text; queries are parameterised; A04 · AC-SEC-TEN-17-09 · proves the control built in ST-TEN10-004-BE-04: Repeated exports above the rate are limited with the wait time; exports above the row cap are refused; A02 · AC-SEC-TEN-17-10 · proves the control built in ST-TEN10-001-BE-07: Replies and files hold counts, rates and times only: no photo, template, employee id or test picture id; A05 · AC-SEC-TEN-17-15 · proves the control built in ST-TEN10-001-BE-01: Any failure answers with the standard failure body, no stack, query or path</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of this file exists, failed first for the right reason, and passes when the code cards are built; every id of section 2 passes (TC-TEN10-002-J01, TC-TEN10-002-P01, TC-TEN10-002-J02, TC-TEN10-002-P02, TC-TEN10-002-J03, TC-TEN10-002-P03, TC-TEN10-002-S01, TC-TEN10-002-S02, TC-TEN10-002-S03, TC-TEN10-002-S04, TC-TEN10-002-S05, TC-TEN10-002-S06, TC-TEN10-002-C03); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no shared client or guard, no multi-row write, no date comparison, no identifier in a path, no credential form, no session end in this card.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>File</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN10-002-BE-01</td>
+<td>TEN10-002.1, TEN10-002.2, TEN10-002.3</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-P01, TC-TEN10-002-J02, TC-TEN10-002-P02, TC-TEN10-002-J03, TC-TEN10-002-P03</td>
+<td><code>backend/libs/telemetry/services/speed_metrics_service.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-02</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/contract.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-03</td>
+<td>TEN10-002.3</td>
+<td>TC-TEN10-002-J03</td>
+<td><code>backend/libs/telemetry/repositories/check_rollup/database.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-04</td>
+<td>TEN10-002.1</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-P01</td>
+<td><code>backend/libs/telemetry/services/rollup_service.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-05</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/apps/scheduler/tasks/usage_rollup_task.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-06</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/migrations/versions/0017_check_rollup_speed_columns.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-07</td>
+<td>TEN10-002.1, TEN10-002.2, TEN10-002.3, TEN10-002.7, C-TEN10-03</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03, TC-TEN10-002-S04, TC-TEN10-002-C03</td>
+<td><code>backend/apps/admin_api/schemas/telemetry/series_query_schema.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-08</td>
+<td>TEN10-002.1, TEN10-002.2, TEN10-002.3</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03</td>
+<td><code>backend/libs/telemetry/services/test_speed_metrics_service.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-09</td>
+<td>TEN10-002.1, TEN10-002.2, TEN10-002.3</td>
+<td>TC-TEN10-002-J01, TC-TEN10-002-J02, TC-TEN10-002-J03</td>
+<td><code>backend/libs/telemetry/services/test_rollup_speed.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-10</td>
+<td>TEN10-002.1, TEN10-002.2, TEN10-002.3, C-TEN10-03</td>
+<td>TC-TEN10-002-P01, TC-TEN10-002-P02, TC-TEN10-002-P03, TC-TEN10-002-C03</td>
+<td><code>backend/tests/api/telemetry/test_kpi_speed_series_api.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+<tr>
+<td>ST-TEN10-002-BE-11</td>
+<td>TEN10-002.4, TEN10-002.5, TEN10-002.6, TEN10-002.7, TEN10-002.8, TEN10-002.9</td>
+<td>TC-TEN10-002-S01, TC-TEN10-002-S02, TC-TEN10-002-S03, TC-TEN10-002-S04, TC-TEN10-002-S05, TC-TEN10-002-S06</td>
+<td><code>backend/tests/security/telemetry/test_kpi_series_security.py</code></td>
+<td>S2 (6.2)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code once pass 2 exists; until then build from the LLD steps named on the card, and copy the pseudo-code into the file when it arrives.</li>
+<li>Test first: write the cases of the test-pack card as red tests, then build.</li>
+<li>Update the LLD with the code in the same change; <code>@status</code> goes pseudo -&gt; elaborated -&gt; built.</li>
+<li>Where the decision register differs from the LLD, the register wins; the card says which DR.</li>
+<li>No password, hash, token, link or secret in any log or reply; the secure coding baseline applies to every card.</li>
+<li>Reuse the platform class named on the card; never rebuild it.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Appendix B point 6: throughput target depends on the server class in use</td>
+<td>Point 6: 80 percent rule built as Suggested; two-sided targets: lower end for Met, upper end as the limit; throughput target from the server class setting.</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>2</td>
+<td>TBD-Future EPIC-API-09: load-test run for server errors and throughput</td>
+<td>Port <code>LoadRunPort</code>, stand-in <code>FakeLoadRun</code>: throughput and error figures show as live only until a load run is stored.</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>3</td>
+<td>D-3: <code>check_rollups</code> has no latency or stage columns in Annex C</td>
+<td><span class="blue">Add <code>latency_bands</code>, <code>stage_ms_sums</code>, <code>check_count</code>, <code>error_count</code> to Annex C.2; fold into migration 0005 if unreleased.</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN10-002-BE-06: Are <code>check_count</code> and <code>error_count</code> in EPIC-TEN-01's 0016 already?</td>
+<td>Confirm with the TEN-01 owner; 0017 adds only the columns still missing after 0016.</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Register DR-13 over the LLD: ST-TEN10-002-BE-04: LLD says <code>RollupService</code>: <code>add_latency_bands(rows)</code>, <code>add_stage_times(rows)</code> (bands 10 to 1,200 ms)</td>
+<td><span class="blue">The latency histogram per hour in <code>check_rollups</code> is EPIC-TEN-01's; this epic adds only the stage times. <code>add_latency_bands</code> is not built here.</span></td>
+<td>Decided by register DR-13</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Register DR-11, DR-12, DR-13 over the LLD: ST-TEN10-002-BE-06: LLD says <code>backend/migrations/versions/0010_check_rollup_speed_columns.py</code>, the register gives <code>backend/migrations/versions/0017_check_rollup_speed_columns.py</code></td>
+<td><span class="blue">LLD says 0010 and four columns including <code>latency_bands</code>; the register gives number 0017 and makes the histogram EPIC-TEN-01's.</span></td>
+<td>Decided by register DR-11, DR-12, DR-13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First sub-task document of US-TEN10-002 (11 cards) written from the LLD v0.1 and the decision register.</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

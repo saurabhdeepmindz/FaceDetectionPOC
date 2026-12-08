@@ -1,0 +1,1678 @@
+{
+ "meta": {
+  "file_stem": "EPIC-API-07-privacy-and-data-protection",
+  "title": "EPIC-API-07 Privacy and data protection",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 epic",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed."
+ },
+ "header": [
+  [
+   "Epic ID",
+   "EPIC-API-07"
+  ],
+  [
+   "Name",
+   "Privacy and data protection"
+  ],
+  [
+   "Module",
+   "API - M008 Privacy and Data Protection (FR-027 to FR-030)"
+  ],
+  [
+   "IA / role",
+   "API only, no IA screen. Callers: ABC's terminal or tool with a tenant API key; Tenant Admin (20001) through the Employee List (EPIC-TEN-02) for deletion"
+  ],
+  [
+   "Map no.",
+   "E22"
+  ],
+  [
+   "Version",
+   "v0.1"
+  ],
+  [
+   "Date",
+   "5 December 2026"
+  ],
+  [
+   "Status",
+   "Draft for review"
+  ],
+  [
+   "Author",
+   "Deepmindz"
+  ],
+  [
+   "FRD baseline",
+   "FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026"
+  ],
+  [
+   "Requirements",
+   "11"
+  ],
+  [
+   "Screens",
+   "0 (API-only epic)"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h2",
+   "text": "FRD Feature IDs"
+  },
+  {
+   "t": "p",
+   "text": "This epic covers these FRD features: FR-027 Right-to-Delete Employee Data, FR-028 Images Processed in Memory Only, FR-029 Template-Only, Versioned Storage and Encryption, FR-030 Data Protection Compliance Roadmap (DPDP). The Delete face data button on the Employee List screen belongs to EPIC-TEN-02; this epic owns the call behind it and the rules for what the system keeps."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Requirement",
+    "Status"
+   ],
+   "rows": [
+    [
+     "FR-027.1",
+     "The system shall delete an employee's face template through DELETE /v1/faces/{external_user_id} at once and for the requesting tenant only.",
+     "black (stated)"
+    ],
+    [
+     "FR-027.2",
+     "{blue}The deletion shall be recorded in the audit log.",
+     "blue (suggested)"
+    ],
+    [
+     "FR-027.3",
+     "A deletion certificate is part of the later compliance work (FR-030).",
+     "black (stated)"
+    ],
+    [
+     "FR-028.1",
+     "The system shall decode, score and discard live images in memory and shall not write them to disk.",
+     "black (stated)"
+    ],
+    [
+     "FR-028.2",
+     "Uploaded enrollment photos shall be handled the same way (FR-012).",
+     "black (stated)"
+    ],
+    [
+     "FR-029.1",
+     "The system shall store only versioned 128-number face templates marked with the model version, and shall never return them through any call.",
+     "black (stated)"
+    ],
+    [
+     "FR-029.2",
+     "Data in transit shall use TLS 1.3 and stored data and backups shall use AES-256 encryption.",
+     "black (stated)"
+    ],
+    [
+     "FR-029.3",
+     "API keys shall be stored only as SHA-256 hashes and compared in constant time.",
+     "black (stated)"
+    ],
+    [
+     "FR-030.1",
+     "The compliance work is planned for a later phase; the earlier features already provide deletion (FR-027), memory-only handling (FR-028) and template-only storage (FR-029).",
+     "black (stated)"
+    ],
+    [
+     "FR-030.2",
+     "Planned later features (indicative): consent recording, retention policy per tenant, deletion certificate, data-access export and a record of data events.",
+     "black (stated)"
+    ],
+    [
+     "FR-030.3",
+     "{blue}The phase, scope and any legal review are to be agreed with ABC (Q-015).",
+     "blue (suggested)"
+    ]
+   ],
+   "widths": [
+    12,
+    70,
+    18
+   ]
+  },
+  {
+   "t": "p",
+   "text": "**Counts.** 11 requirements: 9 stated (black) and 2 suggested (blue). 0 screens."
+  },
+  {
+   "t": "h2",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This epic is an API-only epic; the API contract pages below take the place of screen pictures."
+  },
+  {
+   "t": "h3",
+   "text": "API contract pages"
+  },
+  {
+   "t": "p",
+   "text": "Source: HLD v0.9 section 5.5 and Annex D (API contract outline), Annex C (data model) and Annex G (security and privacy design). Where Annex D is silent the gap is in Appendix B. The OpenAPI file generated from the code is the exact contract; where it differs, Annex D is corrected."
+  },
+  {
+   "t": "h5",
+   "text": "Delete an employee's face data (FR-027)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Item",
+    "Device API",
+    "Console API"
+   ],
+   "rows": [
+    [
+     "Method and path",
+     "`DELETE /v1/faces/{external_user_id}`",
+     "Employee delete of the console API, listed in Annex D.4 as `DELETE` under `/admin/v1/employees` (exact path to be fixed by OpenAPI)"
+    ],
+    [
+     "Caller",
+     "A tenant API key (`X-API-Key: <key_id>.<secret>`). Which key scope may call it is not stated in Annex D (Appendix B).",
+     "Tenant Admin (20001) signed in to the console, from the Employee List (workflow W9, WF-09). A Viewer (20002) cannot; the HF screen marks Delete face data as administrator-only."
+    ],
+    [
+     "Request fields",
+     "`external_user_id` (path), `group_id`",
+     "Employee id (path)"
+    ],
+    [
+     "Reply",
+     "`deletion record id` in the standard envelope `{request_id, outcome, data, error}`",
+     "Same envelope; the screen shows the toast 'Face data deleted' and writes a deletion record"
+    ],
+    [
+     "Reason codes",
+     "`NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`",
+     "`NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `SERVICE_UNAVAILABLE`"
+    ],
+    [
+     "Tenant",
+     "Taken from the key, never from the body or path (Annex D.1)",
+     "Taken from the sign-in session"
+    ],
+    [
+     "Idempotency",
+     "Annex D names the `Idempotency-Key` header for enrolment and bulk calls only; not stated for delete",
+     "Not stated"
+    ]
+   ],
+   "widths": [
+    18,
+    41,
+    41
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Data kept and data never kept (rules every call follows)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Rule",
+    "Detail",
+    "Source"
+   ],
+   "rows": [
+    [
+     "Images",
+     "Photos arrive as base64 in JSON, are decoded, scored and discarded in memory; the service never stores them. `POST /v1/faces/inspect-frame` logs nothing.",
+     "Annex D.1, D.3; FR-028"
+    ],
+    [
+     "Templates",
+     "Only versioned templates marked with the model version are stored (for example `auraface-v1-r100-512d`). `GET /v1/faces` lists employees without templates. No call returns a template.",
+     "Annex D.3; HLD A.4; FR-029.1"
+    ],
+    [
+     "Deletion record",
+     "Kept after the data is gone: `external_user_id`, `requested_by`, `completed_at`, `scope` (templates, logs, both). Holds no name and no template.",
+     "HLD A.5 `deletion_records`; Annex C"
+    ],
+    [
+     "Logs after deletion",
+     "Log rows keep the employee id by value until their own retention ends, unless erasure of logs is requested.",
+     "Annex G.6; Project Structure"
+    ],
+    [
+     "Backups",
+     "Deleted data leaves backups when the backup expires (7 days).",
+     "Annex G.6; HLD 7.10"
+    ],
+    [
+     "Never logged",
+     "Images, templates, passwords, keys, second-factor codes, tokens.",
+     "Annex G.8"
+    ]
+   ],
+   "widths": [
+    16,
+    60,
+    24
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "EPIC Definition"
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "EPIC-API-07 Privacy and data protection"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "FaceDetectAPI (FDAPI) Phase 1: API and data rules of module M008. Requirements: FR-027.1 to FR-027.3, FR-028.1, FR-028.2, FR-029.1 to FR-029.3, FR-030.1 to FR-030.3. Workflow: W9 (Delete an employee's data). Related query: Q-015 (when are the data-protection features needed), open issue OI-003."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "This epic is about what FDAPI keeps about a person and what it must never keep. A face template is biometric personal data. FDAPI keeps only the template (a row of numbers made from the face, marked with the model version), the customer's own employee id and name, and the check and audit logs. It never keeps the photo: every photo sent for a check or an enrolment is read, scored and thrown away in memory."
+  },
+  {
+   "t": "p",
+   "text": "The epic gives ABC three things in Phase 1: a call that deletes one employee's face data at once and for that tenant only, a guarantee that photos are never written down, and a guarantee that templates are stored in a protected way and never sent back through any call. Keys are stored only as hashes. The wider data-protection work (consent, retention policy, deletion certificate, data export) is planned for a later phase and only described here."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "Employee face data is personal data under India's Digital Personal Data Protection Act, 2023. When an employee leaves or asks for deletion, ABC's administrator must be able to remove the face record (workflow W9, screen EPIC-TEN-02 Employee List, WF-09). ABC also needs to tell its own staff and auditors that no photo is kept (FR-028) and that stored templates cannot be read back (FR-029)."
+  },
+  {
+   "t": "p",
+   "text": "How the Act applies to ABC and to Deepmindz is for ABC's legal counsel to confirm (Q-015, Annex G.10). This epic does not claim legal compliance or certification."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Actor",
+    "Role code",
+    "What they do here"
+   ],
+   "rows": [
+    [
+     "Tenant Admin",
+     "20001",
+     "Deletes an employee's face data from the Employee List (W9); reads the deletion entry in the audit log (EPIC-TEN-07)."
+    ],
+    [
+     "Viewer",
+     "20002",
+     "Cannot delete; the Delete face data button is administrator-only on the HF page."
+    ],
+    [
+     "Platform Super Admin / Platform Support",
+     "10001 / 10002",
+     "No role rule is stated for deleting a tenant's employee data; a platform user cannot read templates (Annex D.4). See Appendix B."
+    ],
+    [
+     "Terminal or integrator (API key)",
+     "-",
+     "Sends photos for checks and enrolment (memory-only) and may call the delete call if the key scope allows (Appendix B)."
+    ],
+    [
+     "Employee",
+     "-",
+     "The person whose face is enrolled; has the right to ask for deletion through ABC."
+    ]
+   ],
+   "widths": [
+    26,
+    14,
+    60
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "ol",
+   "items": [
+    "An employee leaves or asks for deletion (W9 step 1).",
+    "The Tenant Admin chooses Delete face data on the employee row (EPIC-TEN-02) or the integration calls the delete call with the employee id and group.",
+    "The service checks the key or session, finds the employee in the calling tenant only, removes the template and the employee record in one step and writes a deletion record.",
+    "The service writes the action in the audit log (who, what, when, from where) and returns the deletion record id.",
+    "From then on the employee cannot be recognised; log rows keep the id until their own retention ends unless erasure of logs was requested; backups lose the data when they expire (7 days).",
+    "For every photo ever sent: decode, score, discard in memory; nothing is written to disk, database, cache or log."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The employee is enrolled (W9 precondition).",
+    "The caller has a valid tenant key or a Tenant Admin session (EPIC-LGN-01, EPIC-TEN-05).",
+    "The audit log exists (EPIC-TEN-07 reads it; `libs/audit` writes it).",
+    "Encryption at rest and TLS are configured by the hosting set-up (EPIC-API-08)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A Tenant Admin chooses Delete face data in the Employee List and confirms.",
+    "A tenant key calls `DELETE /v1/faces/{external_user_id}`.",
+    "Any photo reaches the recognition API (every check and every enrolment)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a - Module"
+  },
+  {
+   "t": "p",
+   "text": "API - back-end libraries `privacy` (delete an employee's data, retention rules), `employees` (templates), `audit`, `ml_runtime` (in-memory image decode), `api_keys` (hashed keys), `access`; apps `recognition_api` (device delete call, photo intake) and `admin_api` (console delete). Project Structure v0.2, module M008. No front-end feature of its own: the button is in `features/employees` (EPIC-TEN-02)."
+  },
+  {
+   "t": "h5",
+   "text": "9b - Features"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Delete one employee's face template and record at once, for the calling tenant only, with a deletion record (FR-027.1).",
+    "Audit entry for every deletion (FR-027.2, suggested).",
+    "No deletion certificate in Phase 1; certificate belongs to FR-030 (FR-027.3).",
+    "Photos decoded, scored and discarded in memory for checks and for enrolment (FR-028.1, FR-028.2).",
+    "Only versioned templates stored; never returned by any call (FR-029.1).",
+    "TLS in transit and AES-256 at rest for data and backups (FR-029.2); the TLS version is an open point (Appendix B).",
+    "API keys stored only as SHA-256 hashes and compared in constant time (FR-029.3).",
+    "Roadmap statement and open query for the compliance features (FR-030.1 to FR-030.3); nothing of FR-030.2 is built in Phase 1."
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9c - Class and component inventory"
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the LLD fixes them. Locations follow the Project Structure v0.2. `[security]` marks a class that carries a security control and names the shared platform class or baseline criterion it reuses."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class or component",
+    "Layer",
+    "Plain-words purpose",
+    "Location",
+    "State"
+   ],
+   "rows": [
+    [
+     "FacesRouter (delete route) [security]",
+     "Back end",
+     "The thin door of `DELETE /v1/faces/{external_user_id}`; key guard, schema check, one service call. Reuses the access guard (AC-SEC-PLT-01, 02).",
+     "backend/apps/recognition_api/routers/enrollment/faces_router.py",
+     "New (delete); router exists in POC"
+    ],
+    [
+     "DeleteFaceRequestSchema, DeleteFaceResponseSchema",
+     "Back end",
+     "Shape and length checks of the request; reply with the deletion record id only (AC-SEC-PLT-12).",
+     "backend/apps/recognition_api/schemas/enrollment/",
+     "New"
+    ],
+    [
+     "EmployeesRouter (delete action) [security]",
+     "Back end",
+     "Console door of the same deletion; role check on the route itself (AC-SEC-PLT-03).",
+     "backend/apps/admin_api/routers/employees/",
+     "New"
+    ],
+    [
+     "DeleteEmployeeDataService [security]",
+     "Back end",
+     "Removes templates and employee rows in one transaction, writes the deletion record, calls the audit writer; rolls back on any failure (AC-SEC-PLT-24).",
+     "backend/libs/privacy/services/delete_employee_data_service.py",
+     "New"
+    ],
+    [
+     "DeletionRecordRepository",
+     "Back end",
+     "Only code that touches `deletion_records` (tenant filter reused from `libs/access`).",
+     "backend/libs/privacy/repositories/deletion_record/",
+     "New"
+    ],
+    [
+     "DeletionRecordModel",
+     "Back end",
+     "Table `deletion_records`: id, external_user_id, requested_by, completed_at, scope.",
+     "backend/libs/privacy/models/deletion_record_model.py",
+     "New"
+    ],
+    [
+     "EmployeeNotFoundException (NOT_FOUND)",
+     "Back end",
+     "One exception per reason code (rule B7); same answer for an unknown id and another tenant's id.",
+     "backend/libs/employees/errors/",
+     "Existing (POC)"
+    ],
+    [
+     "FaceTemplateRepository, TemplatePresenter [security]",
+     "Back end",
+     "Reads and writes templates; the presenter leaves templates out of every reply (rule B8, AC-SEC-PLT-09).",
+     "backend/libs/employees/, backend/apps/*/presenters",
+     "Existing (POC), to harden"
+    ],
+    [
+     "ImageDecoder (in-memory) [security]",
+     "Back end",
+     "Decodes and discards the photo; no file path exists (AC-SEC-PLT-15). Runs inside the bounded pool of `ml_runtime`.",
+     "backend/libs/ml_runtime/",
+     "Existing (POC)"
+    ],
+    [
+     "AuditWriter [security]",
+     "Back end",
+     "Append-only audit with hash chain; records the deletion (AC-SEC-PLT-45, 47).",
+     "backend/libs/audit/",
+     "Shared platform class (EPIC-SEC-01)"
+    ],
+    [
+     "ApiKeyHasher [security]",
+     "Back end",
+     "SHA-256 of the full key and constant-time compare (AC-SEC-PLT-07).",
+     "backend/libs/api_keys/",
+     "Shared platform class (EPIC-SEC-01, EPIC-TEN-05)"
+    ],
+    [
+     "Log filter [security]",
+     "Back end",
+     "Leaves out images, templates, keys, codes and tokens from every log line (AC-SEC-PLT-09, 48).",
+     "backend/libs/observability/",
+     "Shared platform class"
+    ],
+    [
+     "Privacy test set",
+     "Tests",
+     "Security and API tests: delete, cross-tenant delete, no image on disk, no template in any reply, hashed keys.",
+     "backend/tests/security/, backend/tests/api/",
+     "New"
+    ],
+    [
+     "DPDP roadmap library",
+     "Back end",
+     "Consent, retention policy per tenant, deletion certificate, data export. Name only; not built in Phase 1.",
+     "backend/libs/dpdp/",
+     "Planned, later phase (FR-030)"
+    ]
+   ],
+   "widths": [
+    24,
+    10,
+    36,
+    20,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9d - Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Delete of an unknown id, an id of another tenant, or an id already deleted: the same NOT_FOUND answer, nothing changes.",
+    "The employee is only deactivated (FR-013.3), not deleted: the template stays; deactivation is not a deletion (EPIC-TEN-02).",
+    "Deletion fails halfway (database error): everything done so far is undone and the caller gets the standard error; no partial deletion record.",
+    "Log rows keep the employee id by value after deletion unless erasure of logs is requested (Annex G.6); the request field for that is not in Annex D (Appendix B).",
+    "Deleted data stays in backups until the backup expires (7 days); a restore must not bring a deleted employee back without a re-run of deletions (Appendix B).",
+    "Bulk enrolment of up to 500 photos runs as a job; how photos wait for the worker without being kept is open (Appendix B).",
+    "A photo that is refused (no face, blurred, spoof) is still discarded: refusal never leaves a copy."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "Back end: `backend/libs/privacy`, `backend/libs/employees`, `backend/libs/audit`, `backend/libs/ml_runtime`, `backend/libs/api_keys`; apps `recognition_api` (routers/enrollment) and `admin_api` (routers/employees). Later: `backend/libs/dpdp`."
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Detail (other epic, assumed interface, resolution trigger)"
+   ],
+   "rows": [
+    [
+     "Employee List screen, Delete face data (EPIC-TEN-02)",
+     "INTERNAL-CONFIRMED",
+     "WF-09 / HF TEN-09 shows the confirmation and calls the console delete; role rule administrator-only."
+    ],
+    [
+     "Audit log (EPIC-TEN-07)",
+     "INTERNAL-CONFIRMED",
+     "The deletion entry is written by `libs/audit` and read on the Audit Log screen."
+    ],
+    [
+     "API keys (EPIC-TEN-05)",
+     "INTERNAL-CONFIRMED",
+     "Key hashing and revoke belong to the key life cycle there; the storage rule (FR-029.3) is checked here."
+    ],
+    [
+     "Tenant offboarding (EPIC-PLT-01)",
+     "INTERNAL-CONFIRMED",
+     "Offboarding removes tenant data (FR-002, Q-016); shares the deletion service. Which data and when is that epic's matter."
+    ],
+    [
+     "Security baseline (EPIC-SEC-01)",
+     "INTERNAL-CONFIRMED",
+     "Access guards, tenant filter, audit writer, log masking, standard error body (AC-SEC-PLT-01..53)."
+    ],
+    [
+     "Key and storage encryption service (cloud: KMS; on-premise: disk encryption)",
+     "EXTERNAL-CONFIRMED",
+     "Named in HLD 7 and Annex G.4 for Option A and Option B. The cloud provider and region are an assumption until Q-011 is answered (suggested, to confirm)."
+    ],
+    [
+     "Data-protection compliance features: consent, retention policy per tenant, deletion certificate, data export, record of data events (FR-030.2)",
+     "INTERNAL-TBD-Future",
+     "Needs a later-phase compliance epic that does not exist in this set. Assumed interface: `libs/dpdp` using the `consent_records` and `deletion_records` tables of Annex C. Resolution trigger: ABC's answer to Q-015 and legal review (OI-003). Does not block this epic."
+    ],
+    [
+     "Outside systems",
+     "none",
+     "No call to an outside system is made by the delete call or the photo intake."
+    ]
+   ],
+   "widths": [
+    28,
+    18,
+    54
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "Each criterion is Given / When / Then with an ID and the FRD requirement it serves. This is an API-only epic, so criteria are grouped by endpoint or behaviour group instead of by screen. Text in blue is a suggestion for ABC to confirm. Error bodies, reason codes and status codes are those of Annex D (D.2, D.5)."
+  },
+  {
+   "t": "h5",
+   "text": "Group A - Delete an employee's face data (FR-027): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-07-01",
+     "FR-027.1",
+     "**Delete at once.** Given an employee enrolled in tenant T and a key (or Tenant Admin session) of tenant T, when `DELETE /v1/faces/{external_user_id}` is called with the employee's id and group, then the template and the employee record are removed, the reply is the standard envelope with the deletion record id, and the employee is no longer recognised from that moment."
+    ],
+    [
+     "AC-API-07-02",
+     "FR-027.1",
+     "**Tenant only.** Given tenant T calls delete for an id that exists only in tenant U (or does not exist), when the call is made, then the reply is `NOT_FOUND`, the same as for an unknown id, and nothing of tenant U changes."
+    ],
+    [
+     "AC-API-07-03",
+     "FR-027.1",
+     "**No recognition afterwards.** Given an employee was deleted, when a verify (1:1) or identify (1:N) is made for or with that face, then verify returns `USER_NOT_ENROLLED` and identify does not return the employee."
+    ],
+    [
+     "AC-API-07-04",
+     "FR-027.1",
+     "**Console deletion (W9).** Given a Tenant Admin on the Employee List, when they confirm Delete face data for an employee, then the same removal happens, a deletion record is written and the screen shows 'Face data deleted'."
+    ],
+    [
+     "{blue}AC-API-07-05",
+     "{blue}FR-027.2",
+     "{blue}**Audit entry.** Given a deletion has completed, when the audit log is read, then it holds an entry with who, what (employee id), when and from where; the entry holds no template and no photo."
+    ],
+    [
+     "AC-API-07-06",
+     "FR-027.3",
+     "**No certificate in Phase 1.** Given a deletion has completed, when the reply and the console are checked, then they carry the deletion record id only; no deletion certificate is produced (it is part of FR-030)."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group A - Delete an employee's face data (FR-027): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-07-01",
+     "FR-027.1; AC-SEC-PLT-01",
+     "**Refuse without a valid key.** Given a request with no key, a wrong key or a revoked key, when the delete call is made, then the server refuses with `UNAUTHORIZED` in the standard error body, deletes nothing, and writes a security-log entry. OWASP: A01, A09.",
+     "A01, A09"
+    ],
+    [
+     "AC-SEC-API-07-02",
+     "FR-027.1; FR-044.1; AC-SEC-PLT-02",
+     "**Another tenant's record cannot be reached.** Given a signed-in or keyed caller of tenant A, when they change the employee id or group in the delete call to one of tenant B, then nothing of tenant B is read or removed and the answer is `NOT_FOUND`. OWASP: A01.",
+     "A01"
+    ],
+    [
+     "AC-SEC-API-07-03",
+     "FR-027.1; HF TEN-09 (administrator-only); AC-SEC-PLT-03",
+     "**Viewer cannot delete.** Given a Tenant Viewer (20002), when they call the console delete directly (not through the hidden button), then the server refuses with `FORBIDDEN`, nothing is deleted and a refusal is logged. OWASP: A01.",
+     "A01"
+    ],
+    [
+     "{blue}AC-SEC-API-07-04",
+     "{blue}suggestion; no role rule stated (Appendix B B-05)",
+     "{blue}**Platform users.** Given a Platform Super Admin or Platform Support user, when they call the tenant employee delete, then the server refuses (a platform user works at tenant level only, not on a tenant's employees). OWASP: A01.",
+     "{blue}A01"
+    ],
+    [
+     "AC-SEC-API-07-05",
+     "FR-027.1; AC-SEC-PLT-12, 13",
+     "**Input checked.** Given an employee id or group id that is too long, has the wrong format or holds query or script text, when the call is made, then it is refused with a message naming the field and treated as plain text; nothing is deleted. OWASP: A03.",
+     "A03"
+    ],
+    [
+     "AC-SEC-API-07-06",
+     "FR-027.1; AC-SEC-PLT-24",
+     "**All-or-nothing deletion.** Given a failure while the deletion runs, when the call ends, then every earlier write of that deletion is undone, the caller gets the standard failure body and no deletion record is left as if it had worked. OWASP: A04.",
+     "A04"
+    ],
+    [
+     "{blue}AC-SEC-API-07-07",
+     "{blue}FR-027.1; AC-SEC-PLT-20",
+     "{blue}**Repeat call has no second effect.** Given the same delete is sent twice (retry or double click), when the second arrives, then the answer is `NOT_FOUND` and no second deletion record is written. OWASP: A04.",
+     "{blue}A04"
+    ],
+    [
+     "AC-SEC-API-07-08",
+     "FR-027.1; Annex G.6",
+     "**Deleted data is gone from the live store and the search.** Given a completed deletion, when the live database, the vector index and the cache are read, then no template or key of that employee remains; backups lose it when they expire (7 days). OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-07-09",
+     "FR-027.2; AC-SEC-PLT-45, 47",
+     "**Deletion and refusal are logged.** Given a deletion, a refused deletion or a failed one, when the audit and security logs are read, then each has an entry (who, what, when, result); the log is append-only and a changed entry is detected. OWASP: A09, A08.",
+     "A09, A08"
+    ],
+    [
+     "AC-SEC-API-07-10",
+     "FR-027.1; Annex G.5 (data minimisation)",
+     "**Deletion record holds no personal detail beyond the id.** Given a deletion record, when it is read, then it holds only the employee id, who asked, when it completed and the scope; no name, no template. OWASP: A02.",
+     "A02"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group B - Photos in memory only (FR-028): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-07-07",
+     "FR-028.1",
+     "**Check photos are not kept.** Given a verify, identify, live-person or inspect-frame call with photos, when the call has ended, then no image file exists on disk and no image content is in the database, cache, queue or any log."
+    ],
+    [
+     "AC-API-07-08",
+     "FR-028.1",
+     "**Refused or failed calls keep nothing.** Given a call refused for quality (`NO_FACE`, `TOO_BLURRY`), for a spoof, or one that fails with an error or timeout, when it ends, then no copy of the photo remains."
+    ],
+    [
+     "AC-API-07-09",
+     "FR-028.2",
+     "**Enrolment photos the same way.** Given an enrolment (one photo, a burst, or a console upload from EPIC-TEN-03), when it completes, then only the template, the quality figures and the employee's id and name are kept; the photos are discarded."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group B - Photos in memory only (FR-028): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-07-11",
+     "FR-028.1; AC-SEC-PLT-15",
+     "**Image content is checked, not the name.** Given a file that is not a readable JPEG, PNG or WebP, is too large or is damaged, when it is sent, then it is refused with `INVALID_IMAGE` or the size error and nothing is stored. OWASP: A03.",
+     "A03"
+    ],
+    [
+     "AC-SEC-API-07-12",
+     "FR-028.1; HLD 15.1 (Privacy row)",
+     "**No image path in the product.** Given the code and a test run under full load, when the file system and the stores are watched, then no image bytes are written anywhere (a test proves that no image path exists). OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-07-13",
+     "FR-028.1; Annex G.8; AC-SEC-PLT-09, 48",
+     "**No image or template in any log or error.** Given any request, error or log line, when it is read, then it holds no image, template, key, password, code or token; the log scan of the pipeline finds none. OWASP: A02, A09.",
+     "A02, A09"
+    ],
+    [
+     "{blue}AC-SEC-API-07-14",
+     "{blue}suggestion; HLD 12 (models run in the service)",
+     "{blue}**Photos are not an outside call.** Given a photo, when it is processed, then it is not sent to any outside system; the models run inside the service. OWASP: A10.",
+     "{blue}A10"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group C - Template-only, versioned and protected storage (FR-029): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-07-10",
+     "FR-029.1",
+     "**Template stored with its model version.** Given a new enrolment, when the record is read from the database, then it holds a template marked with the model version (for example `auraface-v1-r100-512d`) and no image."
+    ],
+    [
+     "AC-API-07-11",
+     "FR-029.1",
+     "**A template is never returned.** Given any call (enrol, verify, identify, liveness, list, logs, telemetry, reports and every console call), when the reply is read, then it contains no template."
+    ],
+    [
+     "AC-API-07-12",
+     "FR-029.2",
+     "**Encryption in transit.** Given a connection to the service, when it is made over plain HTTP or with a version below the one fixed in Appendix B (the FRD says TLS 1.3), then it is refused; allowed connections are encrypted."
+    ],
+    [
+     "AC-API-07-13",
+     "FR-029.2",
+     "**Encryption at rest.** Given the stored data and the backups, when the storage settings are inspected, then AES-256 encryption is on with keys held in a key service."
+    ],
+    [
+     "AC-API-07-14",
+     "FR-029.3",
+     "**Keys stored as hashes.** Given an API key was created, when the database is read, then it holds only the SHA-256 hash of the full key, never the key; the key was shown once at creation."
+    ],
+    [
+     "AC-API-07-15",
+     "FR-029.3",
+     "**Constant-time comparison.** Given a wrong key that differs from a real key in the first character and another that differs in the last, when both are sent many times, then the time to refuse shows no measurable difference."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group C - Template-only, versioned and protected storage (FR-029): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-07-15",
+     "FR-029.1; Annex D.4; Annex G.3 (T12)",
+     "**Templates are not readable through the platform role.** Given a Platform Super Admin or Platform Support user, when they use any platform call or screen, then no template is available to them (a platform role cannot read templates). OWASP: A01.",
+     "A01"
+    ],
+    [
+     "AC-SEC-API-07-16",
+     "FR-029.1; AC-SEC-PLT-09",
+     "**Presenters leave templates and secrets out.** Given every reply shape, when its fields are listed, then no template, key hash, password hash or second-factor secret is among them. OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-07-17",
+     "FR-029.2; AC-SEC-PLT-05",
+     "**Transport settings.** Given a plain HTTP request to the entry point, when it arrives, then it is redirected or refused; database, cache and outside connections use secure transport. OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-07-18",
+     "FR-029.2; AC-SEC-PLT-06",
+     "**Storage encryption settings.** Given the production configuration, when it is inspected, then database, backups and object storage are encrypted at rest. OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-07-19",
+     "FR-029.3; AC-SEC-PLT-07, 08",
+     "**Hashes and secrets.** Given the repository, test files, build images and logs, when they are scanned, then no key, secret or template is found; stored keys are hashes (AC-SEC-PLT-07, 08). OWASP: A02.",
+     "A02"
+    ],
+    [
+     "AC-SEC-API-07-20",
+     "FR-029.1; HLD 14; Annex G.3 (T3, T6)",
+     "**Row-level protection of templates.** Given a database user other than the service role, when it asks for template rows, then it is refused; row-level security restricts rows to the tenant of the transaction. OWASP: A01, A02.",
+     "A01, A02"
+    ],
+    [
+     "{blue}AC-SEC-API-07-21",
+     "{blue}suggestion; Annex G.3 (T7)",
+     "{blue}**Model-version control.** Given a template with an older model version, when a check runs with a newer model, then the older template is not compared as if it were current; it stays marked with its version. OWASP: A04.",
+     "{blue}A04"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group D - Data protection compliance roadmap (FR-030): functional criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD",
+    "Given / When / Then"
+   ],
+   "rows": [
+    [
+     "AC-API-07-16",
+     "FR-030.1",
+     "**What Phase 1 already provides.** Given the Phase 1 release, when ABC asks what data protection is in place, then deletion (AC-API-07-01 to 04), memory-only handling (AC-API-07-07 to 09) and template-only storage (AC-API-07-10 to 15) are demonstrated."
+    ],
+    [
+     "AC-API-07-17",
+     "FR-030.2",
+     "**Later features are not in Phase 1.** Given the Phase 1 release, when the route list and the console are checked, then there is no route or screen for consent recording, retention policy per tenant, deletion certificate, data-access export or a record of data events."
+    ],
+    [
+     "{blue}AC-API-07-18",
+     "{blue}FR-030.3",
+     "{blue}**Phase and scope agreed before work starts.** Given the compliance work is to be planned, when planning starts, then ABC's written answer to Q-015 (phase, scope, legal review) is on file."
+    ]
+   ],
+   "widths": [
+    14,
+    12,
+    74
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Group D - Data protection compliance roadmap (FR-030): Security acceptance criteria"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Serves (FRD or security NFR row)",
+    "Given / When / Then and OWASP tag",
+    "OWASP"
+   ],
+   "rows": [
+    [
+     "{blue}AC-SEC-API-07-22",
+     "{blue}suggestion; HLD 11 (certification deferred); Annex G (not legal advice)",
+     "{blue}**No compliance claim.** Given any document, screen or reply of Phase 1, when it is read, then it makes no claim of legal compliance or certification. OWASP: A09.",
+     "{blue}A09"
+    ],
+    [
+     "{blue}AC-SEC-API-07-23",
+     "{blue}suggestion; FR-030.2",
+     "{blue}**Consent data does not exist yet.** Given the Phase 1 database, when it is inspected, then no consent table is in use; when consent arrives in a later phase, its security criteria are written then. OWASP: A02.",
+     "{blue}A02"
+    ]
+   ],
+   "widths": [
+    15,
+    18,
+    57,
+    10
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Security prompts with no criterion (written reason)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Prompt (skill table)",
+    "None, because"
+   ],
+   "rows": [
+    [
+     "Sign-in, session, password",
+     "The sign-in of the Tenant Admin is EPIC-LGN-01; this epic only needs a valid session or key (criteria AC-SEC-API-07-01 to 03)."
+    ],
+    [
+     "Form or free text",
+     "The only inputs are the employee id and group id of the delete call; they are covered by AC-SEC-API-07-05."
+    ],
+    [
+     "File upload or download",
+     "Photo upload is covered in Group B; there is no stored file and no download."
+    ],
+    [
+     "Call to or from another system",
+     "The deletion and the photo intake call no outside system (AC-SEC-API-07-14 is a suggestion that keeps it so)."
+    ],
+    [
+     "Libraries and configuration",
+     "No new library is added by this epic; any later one is covered by the dependency audit (AC-SEC-PLT-31, 32)."
+    ]
+   ],
+   "widths": [
+    30,
+    70
+   ]
+  },
+  {
+   "t": "p",
+   "text": "{blue}The security criteria are built ahead of the decision on formal security testing (G-2, Q-018); they are marked CR-baseline in section 13 and Appendix B so that a later invoice can list exactly what was built. No criterion claims compliance, certification or an independent test."
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR",
+    "Target or rule",
+    "Source",
+    "Flag"
+   ],
+   "rows": [
+    [
+     "Deletion speed",
+     "At once (live data and search); backups follow the 7-day expiry.",
+     "FR-027.1; Annex G.6; HLD 7.10",
+     ""
+    ],
+    [
+     "Images",
+     "Never written to disk, database, cache or log.",
+     "FR-028.1, FR-028.2; Annex G.2",
+     ""
+    ],
+    [
+     "Template storage",
+     "Versioned vector with the model version; never returned.",
+     "FR-029.1; HLD 12.3; Annex C",
+     ""
+    ],
+    [
+     "Encryption",
+     "TLS 1.3 in transit; AES-256 at rest and in backups (the TLS version is an open point).",
+     "FR-029.2; HLD 11 says TLS 1.2 or higher (Appendix B)",
+     ""
+    ],
+    [
+     "Key storage",
+     "SHA-256 hash; constant-time compare.",
+     "FR-029.3; Annex G.4",
+     ""
+    ],
+    [
+     "Check log retention",
+     "3 months in the cloud option; on-premise open.",
+     "FR-023; OI-004; HLD 19.8",
+     ""
+    ],
+    [
+     "Administrator audit retention",
+     "12 months.",
+     "HLD 19.8 [S] suggestion; Q-SEC-03",
+     "{blue}Requires Customer Input"
+    ],
+    [
+     "Legal basis, consent, retention rules",
+     "Not set in Phase 1.",
+     "FR-030; Q-015; OI-003",
+     "Requires Customer Input"
+    ],
+    [
+     "Access control (security)",
+     "Role and tenant checks on the route itself; refusals logged (AC-SEC-PLT-01..04).",
+     "Secure coding baseline v0.1 (SC-A01); FR-044.1",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Authentication and session (security)",
+     "Valid key or session needed; sign-in rules are in EPIC-LGN-01 (AC-SEC-PLT-36..42).",
+     "Secure coding baseline v0.1 (SC-A07); FR-044.4",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Input validation (security)",
+     "Type, length and format checked on the server; hostile text treated as text (AC-SEC-PLT-12, 13).",
+     "Secure coding baseline v0.1 (SC-A03)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Protection of sensitive data (security)",
+     "No image or template in a reply, log or error; TLS, encryption at rest, hashed keys (AC-SEC-PLT-05..09, 48).",
+     "FR-028, FR-029; Annex G; secure coding baseline v0.1 (SC-A02)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Audit logging (security)",
+     "Who, what, when and result; append-only with a hash chain (AC-SEC-PLT-45, 47).",
+     "FR-027.2; secure coding baseline v0.1 (SC-A09, SC-A08-03)",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Secure configuration and dependency checks (security)",
+     "Standard error body, locked and scanned dependencies (AC-SEC-PLT-28, 31..35).",
+     "Secure coding baseline v0.1 (SC-A05, SC-A06); FR-044.5",
+     "{blue}CR-baseline"
+    ]
+   ],
+   "widths": [
+    22,
+    38,
+    28,
+    12
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "ABC can answer an employee's request for deletion at once and show a record that it was done.",
+    "No photo of an employee is held by the service, which lowers the harm if the service is ever attacked.",
+    "A template cannot be read back through any call, so a stolen API key cannot be used to collect faces.",
+    "The later compliance features (consent, retention, certificate, export) are named and queried (Q-015) so they can be planned, not forgotten."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "EPIC",
+    "Name",
+    "Dependency"
+   ],
+   "rows": [
+    [
+     "EPIC-LGN-01",
+     "Administrator sign-in and recovery",
+     "Provides the sign-in and session of the Tenant Admin who deletes."
+    ],
+    [
+     "EPIC-PLT-01",
+     "Tenant onboarding and lifecycle",
+     "Offboarding removes a tenant's data (FR-002, Q-016) and shares the deletion service."
+    ],
+    [
+     "EPIC-PLT-02",
+     "Tenant limits and features",
+     "None direct."
+    ],
+    [
+     "EPIC-PLT-03",
+     "Platform overview and usage",
+     "None direct."
+    ],
+    [
+     "EPIC-PLT-04",
+     "Platform administrators",
+     "Platform Support is read-only; no role rule for deleting tenant employees is stated (Appendix B)."
+    ],
+    [
+     "EPIC-TEN-01",
+     "Tenant dashboard",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-02",
+     "Employee list",
+     "Holds the Delete face data action (WF-09, W9) that calls the deletion of this epic."
+    ],
+    [
+     "EPIC-TEN-03",
+     "Employee photo upload",
+     "Uploaded employee photos are handled memory-only (FR-028.2)."
+    ],
+    [
+     "EPIC-TEN-04",
+     "Sites and groups",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-05",
+     "API keys",
+     "Key creation, hashing and revoke; FR-029.3 is checked here."
+    ],
+    [
+     "EPIC-TEN-06",
+     "Match strictness and policy",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-07",
+     "Audit log",
+     "Shows the deletion entry (FR-027.2)."
+    ],
+    [
+     "EPIC-TEN-08",
+     "Tenant usage",
+     "None direct."
+    ],
+    [
+     "EPIC-TEN-09",
+     "Tenant users and roles",
+     "Gives the Viewer role that cannot delete."
+    ],
+    [
+     "EPIC-TEN-10",
+     "Accuracy and speed dashboard",
+     "None direct."
+    ],
+    [
+     "EPIC-API-01",
+     "Enrolment API",
+     "Enrolment stores templates only and discards the photos (FR-028.2, FR-029.1)."
+    ],
+    [
+     "EPIC-API-02",
+     "Recognition API (verify, identify, decision)",
+     "Recognition uses photos in memory and templates; a deleted employee is no longer found."
+    ],
+    [
+     "EPIC-API-03",
+     "Live-person check",
+     "Live-person photos are memory-only."
+    ],
+    [
+     "EPIC-API-04",
+     "Presence gate",
+     "Presence-gate and inspect-frame logs nothing and keeps no photo."
+    ],
+    [
+     "EPIC-API-05",
+     "REST contract and terminal link",
+     "Provides the standard envelope, error body and reason codes this epic uses."
+    ],
+    [
+     "EPIC-API-06",
+     "Operations and reports",
+     "Reports and exports must hold no template or photo; retention jobs delete old logs."
+    ],
+    [
+     "EPIC-API-08",
+     "Deployment and tenancy",
+     "Provides TLS, encryption at rest and secret handling in each hosting mode."
+    ],
+    [
+     "EPIC-API-09",
+     "Non-functional requirements and acceptance",
+     "Acceptance tests prove the privacy rules (security test of FR-045.2)."
+    ],
+    [
+     "EPIC-SEC-01",
+     "Security baseline (platform epic)",
+     "INTERNAL-CONFIRMED. Shared controls reused here: access guards, tenant filter, audit writer, log masking (AC-SEC-PLT-01..53)."
+    ]
+   ],
+   "widths": [
+    14,
+    30,
+    56
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Consent recording, retention policy per tenant, deletion certificate, data-access export and record of data events (FR-030.2): later phase, query Q-015.",
+    "The Delete face data button, its dialog and the employee list: EPIC-TEN-02.",
+    "Removal of all data of a tenant on offboarding: EPIC-PLT-01 (FR-002).",
+    "Deactivating an employee: EPIC-TEN-02 (FR-013.3).",
+    "Legal advice on the Digital Personal Data Protection Act, 2023: ABC's legal counsel; processing agreement between ABC and Deepmindz (Annex G.1).",
+    "Phase 2 end-user web applications (FR-035 to FR-038)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Risk",
+    "Effect",
+    "Suggested handling"
+   ],
+   "rows": [
+    [
+     "{blue}Legal position under the Act is not confirmed (OI-003, Q-015).",
+     "{blue}Features may be needed before go-live.",
+     "{blue}Ask Q-015 early; keep Phase 1 to deletion, memory-only and template-only."
+    ],
+    [
+     "A template is stored as a plain vector so the index can search it (HLD decision G.1-03).",
+     "Someone with database access could read templates.",
+     "Encryption at rest, row-level security, least-privilege roles and audit (Annex G.3 T3, T6, T12); ABC security reviews it."
+    ],
+    [
+     "{blue}A restore from a backup could bring a deleted employee back.",
+     "{blue}Deleted data reappears.",
+     "{blue}Re-run the deletion records after a restore (Appendix B)."
+    ],
+    [
+     "{blue}Bulk enrolment may need photos to wait for the worker.",
+     "{blue}Photos might be held longer than 'in memory only'.",
+     "{blue}Decide the holding method before the LLD (Appendix B)."
+    ]
+   ],
+   "widths": [
+    34,
+    30,
+    36
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix A - Traceability (RTM)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Source",
+    "IA workflow",
+    "Screen",
+    "EPIC",
+    "HLD ref",
+    "Acceptance criteria",
+    "OWASP",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "FR-027.1",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §1 item 7",
+     "W9",
+     "None (API); console trigger WF-09 / TEN-09 in EPIC-TEN-02",
+     "EPIC-API-07",
+     "HLD 11, 19.8; Annex D.3; Annex G.6",
+     "AC-API-07-01, AC-API-07-02, AC-API-07-03, AC-API-07-04, AC-SEC-API-07-01, AC-SEC-API-07-02, AC-SEC-API-07-03, AC-SEC-API-07-05, AC-SEC-API-07-06, AC-SEC-API-07-07, AC-SEC-API-07-08, AC-SEC-API-07-10",
+     "A01, A02, A03, A04, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-027.2",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Analyst",
+     "W9",
+     "None (API); console trigger WF-09 / TEN-09 in EPIC-TEN-02",
+     "EPIC-API-07",
+     "HLD 11, 19.5; Annex G.8",
+     "AC-API-07-05, AC-SEC-API-07-09",
+     "A08, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-027.3",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Chat 4 Dec: certificate in later phase",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "Annex G.6",
+     "AC-API-07-06",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-028.1",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 B",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "HLD 15.1; Annex G.2",
+     "AC-API-07-07, AC-API-07-08, AC-SEC-API-07-11, AC-SEC-API-07-12, AC-SEC-API-07-13",
+     "A02, A03, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-028.2",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 B",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "HLD 15.1; Annex G.2",
+     "AC-API-07-09",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-029.1",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 B, C (API3)",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "HLD 11, 12.3; Annex C; Annex G.4",
+     "AC-API-07-10, AC-API-07-11, AC-SEC-API-07-15, AC-SEC-API-07-16, AC-SEC-API-07-20",
+     "A01, A02",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-029.2",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 B",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "HLD 11; Annex G.4",
+     "AC-API-07-12, AC-API-07-13, AC-SEC-API-07-17, AC-SEC-API-07-18",
+     "A02",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-029.3",
+     "Session 01 (Wed, 3 Dec 2026, 18:26 IST); Proposal §2.2 A",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "HLD 11; Annex G.4",
+     "AC-API-07-14, AC-API-07-15, AC-SEC-API-07-19",
+     "A02",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-030.1",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Chat 4 Dec: DPDP in later phases",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "HLD 11; Annex G.5, G.10",
+     "AC-API-07-16",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-030.2",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Chat 4 Dec: share DPDP features including certificate",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "Annex G.5",
+     "AC-API-07-17, AC-SEC-API-07-23",
+     "A02",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-030.3",
+     "Session 02 (Fri, 4 Dec 2026, 15:25 IST); Analyst",
+     "-",
+     "None (API)",
+     "EPIC-API-07",
+     "Annex G.10 (item 2)",
+     "AC-API-07-18",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix B - Open Points"
+  },
+  {
+   "t": "p",
+   "text": "Every gap or conflict found between the FRD, the workflows, the HLD and its annexes and the secure coding baseline. The right-hand column is a suggested decision only; the owner decides."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "No.",
+    "Kind",
+    "Finding",
+    "Suggested decision"
+   ],
+   "rows": [
+    [
+     "B-01",
+     "Conflict",
+     "FR-029.1 says templates are 128 numbers. HLD 12.3 and Annex C say 512 numbers (`vector(512)`, AuraFace-v1, about 2 KB each) and Annex G.2 says 512-number vectors.",
+     "Correct the FRD to 512 numbers, or word it as a fixed-size vector marked with the model version."
+    ],
+    [
+     "B-02",
+     "Conflict",
+     "FR-029.2 and FR-044.2 say TLS 1.3. HLD section 11, Annex D.1, Annex G.4 and the secure coding baseline (SC-A02-01) say TLS 1.2 or higher. The terminal may not support 1.3 (OI-002).",
+     "Decide the minimum version. If 1.3 only, check the terminal; if 1.2 or higher, change the FRD wording."
+    ],
+    [
+     "B-03",
+     "Gap",
+     "FR-029.2 says AES-256 at rest and in backups. HLD 11 and Annex G.4 say encryption with managed keys or disk encryption and do not name the cipher; for on-premise the disk encryption is set up on the customer's server.",
+     "Name AES-256 in HLD 11 and state who sets it up in Option B."
+    ],
+    [
+     "B-04",
+     "Gap",
+     "Annex D lists `DELETE /v1/faces/{external_user_id}` with request field `group_id` but does not say which key scope (device or administrator) may call it. W9 names the Tenant Admin through the console.",
+     "Suggest administrator-scope keys and Tenant Admin sessions only; a device-scope key may not delete."
+    ],
+    [
+     "B-05",
+     "Gap",
+     "Role rules are not stated for a Platform Super Admin or Platform Support user deleting a tenant's employee data. The HF page makes Delete face data administrator-only (Viewer blocked).",
+     "Suggest platform users cannot delete tenant employee data; the Tenant Admin and an administrator-scope key can."
+    ],
+    [
+     "B-06",
+     "Gap",
+     "FR-027.2 (audit) is suggested (blue). `admin_audit_log.actor_user_id` is a required user id, but a key-based delete has no user.",
+     "Allow the audit actor to be a key id with an actor type, or accept console deletion only."
+    ],
+    [
+     "B-07",
+     "Conflict",
+     "'At once' (FR-027.1) against Annex G.6 (done by a queued job) and backups that keep the data for 7 days.",
+     "Word it as: removed from live data and search at once; gone from backups when they expire; tell the tenant."
+    ],
+    [
+     "B-08",
+     "Gap",
+     "Deletion of log rows: the Project Structure and Annex C allow a flag (`scope`: templates, logs, both) but Annex D has no such request field; Annex G.6 keeps log rows by value unless erasure is requested.",
+     "Add an optional `scope` field to the request or decide that logs are never erased by this call (Annex C open point 3)."
+    ],
+    [
+     "B-09",
+     "Conflict",
+     "The Project Structure lists `deletion_records` among Phase 3 privacy tables, but FR-027.1 (Phase 1) returns a deletion record id (Annex D.3).",
+     "Build `deletion_records` in Phase 1; leave the certificate for the later phase (FR-027.3)."
+    ],
+    [
+     "B-10",
+     "Gap",
+     "FR-028.2 says enrolment photos are memory-only, but bulk enrolment (`POST /admin/v1/employees/bulk`, up to 500 photos, a queued job) needs the photos to wait for the worker. The baseline says no files are stored. HLD G.1-04 also asks whether source photos are kept for re-embedding.",
+     "Decide: process photos inside the upload request, or hold them encrypted in the queue with a short life; answer G.1-04 as 'templates only'."
+    ],
+    [
+     "B-11",
+     "Gap",
+     "No test method is written for 'not written to disk' (temporary files of decoders, swap, crash dumps).",
+     "Suggest a file-system watch during the load test plus a code review of the image path."
+    ],
+    [
+     "B-12",
+     "Gap",
+     "A restore from backup may bring back an employee that was deleted since the backup.",
+     "Keep deletion records and re-run them after a restore; add to the restore drill (HLD 7.10)."
+    ],
+    [
+     "B-13",
+     "Query",
+     "Q-015 (OI-003): when are consent, retention, certificate and export needed; Annex G and the Project Structure call it Phase 3, FR-030.1 says 'later phase', and the FRD's Phase 2 (FR-035 to FR-038) is the end-user applications.",
+     "Wait for ABC's answer; use one phase name in all documents."
+    ],
+    [
+     "B-14",
+     "Gap",
+     "FR-045.3 names GDPR next to the DPDP Act; HLD and Annex G cover only the DPDP Act. Annex G.5 says the tenant administrator can find, correct and delete an employee, but export is roadmap only.",
+     "Ask in Q-015 whether GDPR applies to ABC's data; keep export in the roadmap."
+    ],
+    [
+     "B-15",
+     "Gap",
+     "Employees can be enrolled in Phase 1 without a recorded consent (consent records arrive in a later phase). Enrolment of minors is also open (Annex G.10 item 8).",
+     "ABC decides the interim rule (for example consent kept by ABC outside FDAPI) in Q-015."
+    ]
+   ],
+   "widths": [
+    7,
+    12,
+    49,
+    32
+   ]
+  }
+ ]
+}

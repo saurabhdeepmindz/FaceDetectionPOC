@@ -1,0 +1,969 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN07-007 Audit Log Viewer: log table and paging</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN07-007 Audit Log Viewer: log table and paging</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten07-007-fe-01-pagetsx'>ST-TEN07-007-FE-01 page.tsx</a></li><li><a href='#st-ten07-007-fe-02-routesmonitoringauditlogs'>ST-TEN07-007-FE-02 ROUTES.monitoring.auditlogs</a></li><li><a href='#st-ten07-007-fe-03-toutcisoistlocal'>ST-TEN07-007-FE-03 toUtcIso(istLocal)</a></li><li><a href='#st-ten07-007-fe-04-logrow'>ST-TEN07-007-FE-04 LogRow</a></li><li><a href='#st-ten07-007-fe-05-outcome_options'>ST-TEN07-007-FE-05 OUTCOME_OPTIONS</a></li><li><a href='#st-ten07-007-fe-06-monitoringkeyslogsfilter'>ST-TEN07-007-FE-06 monitoringKeys.logs(filter)</a></li><li><a href='#st-ten07-007-fe-07-listlogsfilter-cursor'>ST-TEN07-007-FE-07 listLogs(filter, cursor)</a></li><li><a href='#st-ten07-007-fe-08-useauditlogsfilter'>ST-TEN07-007-FE-08 useAuditLogs(filter)</a></li><li><a href='#st-ten07-007-fe-09-auditlogspage'>ST-TEN07-007-FE-09 AuditLogsPage</a></li><li><a href='#st-ten07-007-fe-10-logtable'>ST-TEN07-007-FE-10 LogTable</a></li><li><a href='#st-ten07-007-fe-11-auditlogspage'>ST-TEN07-007-FE-11 AuditLogsPage</a></li></ul></li><li><a href='#6-trace'>6. Trace</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten07-007-audit-log-viewer-log-table-and-paging">Sub-tasks US-TEN07-007 Audit Log Viewer: log table and paging</h1>
+<p><span class="blue">Text in blue is Suggested by Deepmindz for ABC to confirm; black text is stated in the story, the LLD, the decision register or agreed.</span></p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document gives the developer one card for every sub-task the LLD reserved for this story. A card names the file, the class and method, what to do, what it needs, the test to write first and when it is done. IDs are fixed by the LLD and are not changed here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN07-007 Audit Log Viewer: log table and paging (front end)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-07 Audit log (screen TEN-14, module M007)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td><code>LLD-EPIC-TEN-07-audit-log-v0.1.md</code> (slices 6.6); <code>stories.json</code> of the epic; decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22; the register wins where the LLD differs)</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>11 (<code>ST-TEN07-007-FE-01</code> to <code>ST-TEN07-007-FE-11</code>)</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>4 (1 security)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2 of the LLD). Each card names the LLD table its method steps come from</td>
+</tr>
+<tr>
+<td>Closing card (test pack)</td>
+<td><code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1 draft, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test letters: J = Vitest unit test; E = Playwright end-to-end test; S = security test (one per security criterion); C = contract test (one per story, listed on the closing card). Test-case id form <code>TC-TEN07-007-&lt;letter&gt;&lt;nn&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN07-007-AC01</td>
+<td>AC-TEN-14-01</td>
+<td>Given checks have been made, when the administrator opens the Audit Log Viewer ('What happened at each gate: one row per check.'), then each check is one row with Time, Key, Employee, Group, Outcome, Reason code, Score and Time taken, for example 05-Dec 09:41:07, fdk_8f2a, E-1001, Pune Plant - Gate 1, Verified, -, 0.91, 186 ms.</td>
+<td>TC-TEN07-007-J01, TC-TEN07-007-E01</td>
+<td><code>ST-TEN07-007-FE-04</code>, <code>ST-TEN07-007-FE-07</code>, <code>ST-TEN07-007-FE-08</code>, <code>ST-TEN07-007-FE-09</code>, <code>ST-TEN07-007-FE-10</code></td>
+</tr>
+<tr>
+<td>TEN07-007-AC02</td>
+<td>AC-TEN-14-08</td>
+<td>Given more rows than one page, when the list is shown, then it is paged (50 by default, at most 200) and the next page is read with the cursor.</td>
+<td>TC-TEN07-007-J02, TC-TEN07-007-E02</td>
+<td><code>ST-TEN07-007-FE-07</code>, <code>ST-TEN07-007-FE-08</code>, <code>ST-TEN07-007-FE-09</code>, <code>ST-TEN07-007-FE-10</code></td>
+</tr>
+<tr>
+<td>TEN07-007-AC03</td>
+<td>AC-TEN-14-14</td>
+<td><span class="blue">Given an employee whose data was deleted, when the rows are read, then the Employee cell shows the employee ID only, with 'deleted employee, ID only (T-D6)', and a check refused before an employee was identified shows a dash.</td>
+<td>TC-TEN07-007-J03, TC-TEN07-007-E03</td>
+<td><code>ST-TEN07-007-FE-10</code></td>
+</tr>
+<tr>
+<td>TEN07-007-AC04</td>
+<td>AC-SEC-TEN-14-08</td>
+<td>Given a row whose employee ID or reason text holds markup or script, when it is shown in the table, then it appears as text and does not run.</td>
+<td>TC-TEN07-007-S01</td>
+<td><code>ST-TEN07-007-FE-10</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each security test (S) is written first from the criterion's Given / When / Then as a placeholder that becomes real as the control cards are built. It runs in the security suite and saves under <code>.../test-results/security/</code>.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p><strong>Sub-tasks of other stories this story builds on</strong></p>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>Used by</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-TEN07-009-FE-01</code> (LogsEmptyState.tsx)</td>
+<td><code>ST-TEN07-007-FE-01</code>, <code>ST-TEN07-007-FE-09</code>, <code>ST-TEN07-007-FE-11</code></td>
+<td><code>LogsEmptyState</code>: message, Clear filters</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-013-FE-01</code> (ViewerBanner.tsx)</td>
+<td><code>ST-TEN07-007-FE-01</code>, <code>ST-TEN07-007-FE-09</code>, <code>ST-TEN07-007-FE-11</code></td>
+<td><code>ViewerBanner.render</code> (shown for role 20002)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform and other-epic pieces (reuse, never rebuilt here)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Owner</th>
+<th>Used by</th>
+<th>If not built yet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TenantShell</code></td>
+<td>EPIC-TEN-01</td>
+<td><code>FE-09</code></td>
+<td>Stand-in of LLD section 8 (fake in <code>tests/</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>This epic reserves no foundation sub-task (<code>ST-TEN07-000-..</code> does not exist in the LLD); the thin foundation of LLD 6.0 is reuse of platform and shared pieces.</p>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ST-TEN07-007-FE-09</code></td>
+<td>all: E01, E02, E03, J01, J02, J03, S01 (red)</td>
+<td><code>AuditLogsPage</code>: <code>render</code> (states: loading, rows, no results, error)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ST-TEN07-007-FE-01</code></td>
+<td>supporting test only</td>
+<td><code>page.tsx</code> renders <code>AuditLogsPage</code> (thin, rule F1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ST-TEN07-007-FE-02</code></td>
+<td>supporting test only</td>
+<td><code>ROUTES.monitoring.auditlogs</code> = <code>/monitoring/auditlogs</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ST-TEN07-007-FE-03</code></td>
+<td>supporting test only</td>
+<td><code>toUtcIso(istLocal)</code>, <code>formatIst(utcIso)</code>, <code>todayRangeIst()</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ST-TEN07-007-FE-04</code></td>
+<td>E01, J01</td>
+<td><code>LogRow</code>, <code>LogPage</code>, <code>LogFilter</code>, <code>LogDetail</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ST-TEN07-007-FE-05</code></td>
+<td>supporting test only</td>
+<td><code>OUTCOME_OPTIONS</code>, <code>PAGE_SIZE</code> (50), <code>DEFAULT_RETENTION_TEXT</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>ST-TEN07-007-FE-06</code></td>
+<td>supporting test only</td>
+<td><code>monitoringKeys.logs(filter)</code>, <code>monitoringKeys.logDetail(id)</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>ST-TEN07-007-FE-07</code></td>
+<td>E01, E02, J01, J02</td>
+<td><code>listLogs(filter, cursor)</code>, <code>getLog(checkId)</code>, <code>exportLogs(filter)</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>ST-TEN07-007-FE-08</code></td>
+<td>E01, E02, J01, J02</td>
+<td><code>useAuditLogs(filter)</code> (TanStack infinite query)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>ST-TEN07-007-FE-10</code></td>
+<td>E01, E02, E03, J01, J02, J03, S01</td>
+<td><code>LogTable</code>: <code>render</code>, <code>onOpen(checkId)</code>; cells as text only</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>ST-TEN07-007-FE-11</code></td>
+<td>supporting test only</td>
+<td>exports <code>AuditLogsPage</code> (rule F7)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten07-007-fe-01-pagetsx">ST-TEN07-007-FE-01 page.tsx</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/app/(tenant)/monitoring/auditlogs/page.tsx</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>page.tsx</code> renders <code>AuditLogsPage</code> (thin, rule F1)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Read the role from the session store<br>2. show <code>ViewerBanner</code> for 20002<br>3. default filter = today 00:00 to 23:59 IST through <code>todayRangeIst</code><br>4. <code>useAuditLogs(filter)</code><br>5. loading shows a skeleton, error shows the message and Retry with no stale rows, empty shows <code>LogsEmptyState</code>, rows show <code>LogTable</code><br>6. a call after the session ended is not sent (the client sends the user to sign-in)</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-TEN07-007-FE-08</code>; <code>ST-TEN07-007-FE-10</code>; <code>ST-TEN07-009-FE-01</code>; <code>ST-TEN07-013-FE-01</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test (no own test-case id); it carries story US-TEN07-007 and the card it supports. Closing card of the story: <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), steps table <code>AuditLogsPage.render</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (route file); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting unit test passes and the closing card's tests do not break; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-02-routesmonitoringauditlogs">ST-TEN07-007-FE-02 ROUTES.monitoring.auditlogs</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/constants/addressMap.ts</code> - New or extend (shared file; folder holds <code>.gitkeep</code> only)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>ROUTES.monitoring.auditlogs</code> = <code>/monitoring/auditlogs</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Add the one route entry named in the class row to the address map; no other entry is changed (rule F18).<br>2. If the file does not exist yet, the first screen epic that needs it creates it.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing else; starts from the LLD and the tests</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test (no own test-case id); it carries story US-TEN07-007 and the card it supports. Closing card of the story: <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-02</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (address map entry); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Decision register</td>
+<td>DR-06: the address map is built first by EPIC-LGN-01 (LLD says New or extend, first epic that needs it); here the card only adds one entry.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting unit test passes and the closing card's tests do not break; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-03-toutcisoistlocal">ST-TEN07-007-FE-03 toUtcIso(istLocal)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/lib/time.ts</code> - New or reuse (shared day helper, first epic to need it builds it)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>toUtcIso(istLocal)</code>, <code>formatIst(utcIso)</code>, <code>todayRangeIst()</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Add the helper functions named in the class row to the shared file; they are pure functions.<br>2. Times are stored in UTC and shown in IST; one place converts.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing else; starts from the LLD and the tests</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test (no own test-case id); it carries story US-TEN07-007 and the card it supports. Closing card of the story: <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-03</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (IST time helper; it formats the Time column); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting unit test passes and the closing card's tests do not break; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Date rule: uses the shared day helper (<code>ClockService</code> (libs/common) on the server, <code>lib/time.ts</code> in the browser); a test with the clock at 23:00 local time and one at the 00:00 IST edge. Rollback test, credential question and late call: not applicable unless named above</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-04-logrow">ST-TEN07-007-FE-04 LogRow</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/types/log.types.ts</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>LogRow</code>, <code>LogPage</code>, <code>LogFilter</code>, <code>LogDetail</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the TypeScript types named in the class row from the contract field tables.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing else; starts from the LLD and the tests</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: E01 in <code>frontend/tests/e2e/audit-log/log-table.spec.ts</code>; J01 in Vitest <code>*.test.tsx</code> beside each component or hook (LLD: a component folder row also stands for its <code>index.ts</code> and <code>*.test.tsx</code>). Test cases are named in section 2</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-04</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (types); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests E01, J01 of story 007 pass; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-05-outcome_options">ST-TEN07-007-FE-05 OUTCOME_OPTIONS</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/constants/logs.constants.ts</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>OUTCOME_OPTIONS</code>, <code>PAGE_SIZE</code> (50), <code>DEFAULT_RETENTION_TEXT</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the constants named in the class row; no magic number stays in a component.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing else; starts from the LLD and the tests</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test (no own test-case id); it carries story US-TEN07-007 and the card it supports. Closing card of the story: <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-05</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (constants; PAGE_SIZE and OUTCOME_OPTIONS); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting unit test passes and the closing card's tests do not break; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-06-monitoringkeyslogsfilter">ST-TEN07-007-FE-06 monitoringKeys.logs(filter)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/hooks/monitoring.keys.ts</code> - New or extend (shared with the tenant dashboard)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>monitoringKeys.logs(filter)</code>, <code>monitoringKeys.logDetail(id)</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Add the query key helpers named in the class row; the file is shared, so extend it and keep existing keys.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing else; starts from the LLD and the tests</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test (no own test-case id); it carries story US-TEN07-007 and the card it supports. Closing card of the story: <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-06</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (query keys); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting unit test passes and the closing card's tests do not break; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-07-listlogsfilter-cursor">ST-TEN07-007-FE-07 listLogs(filter, cursor)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/services/logs.service.ts</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>listLogs(filter, cursor)</code>, <code>getLog(checkId)</code>, <code>exportLogs(filter)</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the service functions named in the class row; they call the shared HTTP client only (rule F8).<br>2. No component calls the client directly.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-TEN07-007-FE-04</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: E01, E02 in <code>frontend/tests/e2e/audit-log/log-table.spec.ts</code>; J01, J02 in Vitest <code>*.test.tsx</code> beside each component or hook (LLD: a component folder row also stands for its <code>index.ts</code> and <code>*.test.tsx</code>). Test cases are named in section 2</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-07</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (service); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests E01, E02, J01, J02 of story 007 pass; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: each answer class (400, 401, 403, 405, 429, 500, network) has one test, ids TC-TEN07-007-S01 and the P/E cases of section 2. Rollback test, credential question and late call: not applicable unless named above</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-08-useauditlogsfilter">ST-TEN07-007-FE-08 useAuditLogs(filter)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/hooks/useAuditLogs.ts</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>useAuditLogs(filter)</code> (TanStack infinite query)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the hook named in the class row on top of the service; it holds loading, error and data state.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-TEN07-007-FE-07</code>; <code>ST-TEN07-007-FE-06</code>; <code>ST-TEN07-007-FE-04</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: E01, E02 in <code>frontend/tests/e2e/audit-log/log-table.spec.ts</code>; J01, J02 in Vitest <code>*.test.tsx</code> beside each component or hook (LLD: a component folder row also stands for its <code>index.ts</code> and <code>*.test.tsx</code>). Test cases are named in section 2</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), file table row of <code>ST-TEN07-007-FE-08</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (hook); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests E01, E02, J01, J02 of story 007 pass; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-09-auditlogspage">ST-TEN07-007-FE-09 AuditLogsPage</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/components/AuditLogsPage/AuditLogsPage.tsx</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>AuditLogsPage</code>: <code>render</code> (states: loading, rows, no results, error)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Read the role from the session store<br>2. show <code>ViewerBanner</code> for 20002<br>3. default filter = today 00:00 to 23:59 IST through <code>todayRangeIst</code><br>4. <code>useAuditLogs(filter)</code><br>5. loading shows a skeleton, error shows the message and Retry with no stale rows, empty shows <code>LogsEmptyState</code>, rows show <code>LogTable</code><br>6. a call after the session ended is not sent (the client sends the user to sign-in)</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-TEN07-007-FE-08</code>; <code>ST-TEN07-007-FE-10</code>; <code>ST-TEN07-009-FE-01</code>; <code>ST-TEN07-013-FE-01</code>; <code>ST-TEN07-007-FE-04</code>; <code>ST-TEN07-007-FE-05</code>; Reuse TenantShell (EPIC-TEN-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Closing card: write all test cases of this story first, red: E01, E02, E03, J01, J02, J03, S01. J in Vitest <code>*.test.tsx</code> beside each component or hook (LLD: a component folder row also stands for its <code>index.ts</code> and <code>*.test.tsx</code>). E in <code>frontend/tests/e2e/audit-log/log-table.spec.ts</code>. S in <code>frontend/tests/e2e/audit-log/security.spec.ts</code>. C in <code>frontend/tests/contract/audit-log/log-table.contract.spec.ts</code>. UX in <code>frontend/tests/ux/audit-log.ux.spec.ts</code>.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), steps table <code>AuditLogsPage.render</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; block: Page head (<code>page-head</code>, title and line); state: main, no-results; test ids: UX-TEN14-main, UX-TEN14-no-results</td>
+</tr>
+<tr>
+<td>Decision register</td>
+<td>DR-06: <code>TenantShell</code> is built by EPIC-TEN-01 (LLD says built by the first epic that needs it).</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests E01, E02, J01, J02 of story 007 pass; the UX test of its states passes (or an accepted difference is recorded); file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Late call: when the session has ended no call is sent and a reply that arrives after sign-out is dropped (supporting case in the page spec). Branch table: 401, 403, 500 and network each show the plain message with no stale rows (E cases of section 2). Date rule: default filter uses <code>todayRangeIst</code>; test with the clock at 23:00 local time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-10-logtable">ST-TEN07-007-FE-10 LogTable</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/components/LogTable/LogTable.tsx</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>LogTable</code>: <code>render</code>, <code>onOpen(checkId)</code>; cells as text only</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. One row per check<br>2. every cell is a React text node (no <code>dangerouslySetInnerHTML</code>)<br>3. long employee ID cut with a tooltip<br>4. time shown in IST by <code>formatIst</code><br>5. the time is a link that calls <code>onOpen(checkId)</code><br>6. "More" reads the next page by cursor</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-TEN07-007-FE-08</code>; <code>ST-TEN07-007-FE-04</code>; <code>ST-TEN07-007-FE-05</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first: E01, E02, E03 in <code>frontend/tests/e2e/audit-log/log-table.spec.ts</code>; J01, J02, J03 in Vitest <code>*.test.tsx</code> beside each component or hook (LLD: a component folder row also stands for its <code>index.ts</code> and <code>*.test.tsx</code>); S01 in <code>frontend/tests/e2e/audit-log/security.spec.ts</code>. Test cases are named in section 2</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), steps table <code>LogTable.render</code></td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A03 · AC-SEC-TEN-14-08 · Markup or script in an employee ID or reason text is shown as text (table)</td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; block: Table (<code>tbl</code>: Time, Key, Employee, Group, Outcome, Reason code, Score, Time taken); outcome drawn by shared <code>Pill</code>; state: main; test ids: UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the tests E01, E02, E03, J01, J02, J03, S01 of story 007 pass; the UX test of its states passes (or an accepted difference is recorded); the security test S01 of AC-SEC-TEN-14-08 passes, and <code>@owasp A03 AC-SEC-TEN-14-08</code> is in the class block of the pseudo-code; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten07-007-fe-11-auditlogspage">ST-TEN07-007-FE-11 AuditLogsPage</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/features/monitoring/index.ts</code> - Extend (skeleton, <code>export {}</code>)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>exports <code>AuditLogsPage</code> (rule F7)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Read the role from the session store<br>2. show <code>ViewerBanner</code> for 20002<br>3. default filter = today 00:00 to 23:59 IST through <code>todayRangeIst</code><br>4. <code>useAuditLogs(filter)</code><br>5. loading shows a skeleton, error shows the message and Retry with no stale rows, empty shows <code>LogsEmptyState</code>, rows show <code>LogTable</code><br>6. a call after the session ended is not sent (the client sends the user to sign-in)</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-TEN07-007-FE-08</code>; <code>ST-TEN07-007-FE-10</code>; <code>ST-TEN07-009-FE-01</code>; <code>ST-TEN07-013-FE-01</code>; <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Supporting unit test (no own test-case id); it carries story US-TEN07-007 and the card it supports. Closing card of the story: <code>ST-TEN07-007-FE-09</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.6 (Slice F: front end, screen TEN-14), steps table <code>AuditLogsPage.render</code></td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html</code>; not a drawn block (folder door); the screen it supports is proved by UX-TEN14-main</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>its supporting unit test passes and the closing card's tests do not break; file limits hold (class 250 lines, method 30 lines); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>None apply to this card (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace">6. Trace</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>File</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-TEN07-007-FE-01</code></td>
+<td>(supporting)</td>
+<td>-</td>
+<td><code>page.tsx</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-02</code></td>
+<td>(supporting)</td>
+<td>-</td>
+<td><code>addressMap.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-03</code></td>
+<td>(supporting)</td>
+<td>-</td>
+<td><code>time.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-04</code></td>
+<td>TEN07-007-AC01</td>
+<td>E01, J01</td>
+<td><code>log.types.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-05</code></td>
+<td>(supporting)</td>
+<td>-</td>
+<td><code>logs.constants.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-06</code></td>
+<td>(supporting)</td>
+<td>-</td>
+<td><code>monitoring.keys.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-07</code></td>
+<td>TEN07-007-AC01, TEN07-007-AC02</td>
+<td>E01, E02, J01, J02</td>
+<td><code>logs.service.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-08</code></td>
+<td>TEN07-007-AC01, TEN07-007-AC02</td>
+<td>E01, E02, J01, J02</td>
+<td><code>useAuditLogs.ts</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-09</code></td>
+<td>TEN07-007-AC01, TEN07-007-AC02</td>
+<td>E01, E02, J01, J02</td>
+<td><code>AuditLogsPage.tsx</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-10</code></td>
+<td>TEN07-007-AC01, TEN07-007-AC02, TEN07-007-AC03, TEN07-007-AC04</td>
+<td>E01, E02, E03, J01, J02, J03, S01</td>
+<td><code>LogTable.tsx</code></td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>ST-TEN07-007-FE-11</code></td>
+<td>(supporting)</td>
+<td>-</td>
+<td><code>index.ts</code></td>
+<td>6.6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD (pass 2 is not written yet: until it is, build the method from the steps named in the card).</li>
+<li>Test first: write the story's tests (closing card) and the card's own tests before the code, and see them fail.</li>
+<li>Update the LLD with the code in the same change; the LLD and the code never drift.</li>
+<li>Status values of a class block: pseudo -&gt; elaborated -&gt; built. A control class is not marked built before its security test passes and its <code>@owasp</code> tag is in the block.</li>
+<li>No secret, photo, template, password or token in a log line, a reply or a test fixture.</li>
+<li>Reuse platform classes by name (EPIC-SEC-01); do not write a second copy. Where the decision register and the LLD differ, the register applies and the card says so.</li>
+<li>Classes stay within 250 lines and methods within 30 lines; routers hold no query and no business rule.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ST-TEN07-007-FE-02</code>: DR-06: the address map is built first by EPIC-LGN-01 (LLD says New or extend, first epic that needs it); here the card only adds one entry.</td>
+<td>The register applies; the LLD is corrected in v0.2</td>
+<td>Register</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ST-TEN07-007-FE-09</code>: DR-06: <code>TenantShell</code> is built by EPIC-TEN-01 (LLD says built by the first epic that needs it).</td>
+<td>The register applies; the LLD is corrected in v0.2</td>
+<td>Register</td>
+</tr>
+<tr>
+<td>3</td>
+<td>TBD-Future: time-zone label and outcome list (Appendix B points 3 and 8)</td>
+<td>{blue}<code>lib/time.ts</code> <code>formatIst</code>, <code>OUTCOME_OPTIONS</code> Label "IST" (blue) in the column head; three options Design, product owner</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The LLD reserves no separate test sub-task for this story. The closing card is <code>ST-TEN07-007-FE-09</code>; test file paths are Suggested (LLD section 10 names the tools only).</td>
+<td><span class="blue">Keep the closing card as chosen; if the team wants test sub-tasks, add them at sprint planning without changing a reserved id.</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The HF small note 'deleted employee, ID only' needs a stored flag that does not exist (LLD open point 4).</td>
+<td><span class="blue">Show the ID and no name on every row; no note until the flag exists.</span></td>
+<td>Open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft: one card per reserved sub-task, pseudo-code pending (pass 2)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

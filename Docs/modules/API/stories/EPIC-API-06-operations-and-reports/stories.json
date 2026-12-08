@@ -1,0 +1,1289 @@
+{
+ "meta": {
+  "file_stem": "STORIES-API-06-operations-and-reports",
+  "title": "EPIC-API-06 Operations and reports - user stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion that ABC must confirm; everything in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-API-06",
+  "module": "M007 Audit, Monitoring and Reporting"
+ },
+ "sizing": {
+  "baseline": "estimation workbook allowance, EPIC-API-06",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 25.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance of this epic (allowance.json)",
+    0.0,
+    25.0,
+    "25.0 h"
+   ]
+  ],
+  "observation": "The allowance (25 h for 1 'screen', all back end) is small against the detail: 11 stories, 33 epic criteria (18 security), 10 contracts, a report job and a scheduled e-mail. At 18 points it gives about 1.4 h per point. If reports stay in Phase 1 the allowance is clearly too low; if Appendix B 1 moves FR-026 to Phase 2, FR-025 alone (five Low and Medium stories) fits better. Decide the phase before the sprint plan."
+ },
+ "contract_note": "One contract per call. Health, metrics and report paths follow Annex D.3 and D.4. Suggested: The report request fields, the schedule paths and fields, the status names and the stage-timing block for identify and liveness are suggested; Annex D is silent (Appendix B 2, 4, 7). Reports are a Phase 2 item in the FRD, so their stories are blue until the phase is decided (Appendix B 1).",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-API06-01",
+   "method": "GET",
+   "path": "/health/live",
+   "purpose": "Is the process running",
+   "owner": "US-API06-001",
+   "request": [],
+   "response": "HTTP 200 with a status only; no database test; no version, host name, dependency address or error text.",
+   "errors": [
+    [
+     "429",
+     "many calls from one source Suggested: (suggested limit)"
+    ]
+   ],
+   "notes": "Public route (written public list of the secure coding baseline)."
+  },
+  {
+   "id": "C-API06-02",
+   "method": "GET",
+   "path": "/health/ready",
+   "purpose": "Is the service ready for traffic",
+   "owner": "US-API06-002",
+   "request": [],
+   "response": "200 with a status when models are loaded and the database is reachable; 503 with a status and no detail otherwise.",
+   "errors": [
+    [
+     "SERVICE_UNAVAILABLE",
+     "models still warming up, database unreachable or the check itself fails (503)"
+    ],
+    [
+     "429",
+     "many calls from one source Suggested: (suggested limit)"
+    ]
+   ],
+   "notes": "Ready = models loaded and database reachable; Redis and queue are detail on the internal route only (Appendix B 6). Public route."
+  },
+  {
+   "id": "C-API06-03",
+   "method": "GET",
+   "path": "/metrics",
+   "purpose": "Metrics in Prometheus text format",
+   "owner": "US-API06-003",
+   "request": [
+    [
+     "monitoring credential or network",
+     "header or source network",
+     "{blue}Yes",
+     "Suggested: only from the monitoring network or with a monitoring credential (Appendix B 5)"
+    ]
+   ],
+   "response": "Prometheus text: request counts, errors, spoof counters, latency and stage histograms, labelled by stage and route class only; no tenant secret, employee name or id as value or label.",
+   "errors": [
+    [
+     "UNAUTHORIZED / FORBIDDEN",
+     "caller outside the monitoring network without a credential"
+    ]
+   ]
+  },
+  {
+   "id": "C-API06-04",
+   "method": "ANY",
+   "path": "/v1/* and /admin/v1/* (reply headers)",
+   "purpose": "Request id and process time on every reply, including errors",
+   "owner": "US-API06-004",
+   "request": [
+    [
+     "X-Request-Id (header)",
+     "string",
+     "No",
+     "Up to 64 safe characters, no line breaks or unsafe characters; otherwise replaced by a generated id"
+    ]
+   ],
+   "response": "`X-Request-Id` and `X-Process-Time-Ms` on every reply (including 401, 413, 429, 503); the id is also `request_id` in the body. Unit of the time is milliseconds for the whole server time Suggested: (suggested, Appendix B 9).",
+   "errors": [
+    [
+     "(none)",
+     "a bad request id is replaced, not refused"
+    ]
+   ],
+   "notes": "Reply shape owned by EPIC-API-05."
+  },
+  {
+   "id": "C-API06-05",
+   "method": "POST",
+   "path": "/v1/faces/{verify|identify|liveness} (stage timings in the reply)",
+   "purpose": "The time of each stage of a check, in the reply",
+   "owner": "US-API06-005",
+   "request": [
+    [
+     "(same request as the call)",
+     "-",
+     "-",
+     "No new parameter"
+    ]
+   ],
+   "response": "A `timings` block with the time of each stage (gate, live-person, embed, match, total); stage names fixed in the OpenAPI file. Annex D.3 lists them for verify only; Suggested: identify and liveness are added (Appendix B 7). The block is also the source of the stage histograms.",
+   "errors": [
+    [
+     "(none)",
+     "the block is always present on a completed check"
+    ]
+   ],
+   "notes": "Pipeline owned by EPIC-API-02."
+  },
+  {
+   "id": "C-API06-06",
+   "method": "POST",
+   "path": "/admin/v1/reports",
+   "purpose": "Request a report job",
+   "owner": "US-API06-006",
+   "request": [
+    [
+     "Session (cookie)",
+     "Tenant Admin (20001) console session",
+     "Yes",
+     "Role checked on the route itself; the tenant comes from the session, never from the request"
+    ],
+    [
+     "type",
+     "`checks`, `refusals_by_reason` or `usage`",
+     "Yes",
+     "{blue}Suggested list (Appendix B 2)"
+    ],
+    [
+     "from, to",
+     "dates",
+     "Yes",
+     "UTC days from the shared day helper; to not before from; a maximum period"
+    ],
+    [
+     "format",
+     "`csv`",
+     "No",
+     "{blue}CSV only in Phase 1 (Appendix B 3)"
+    ],
+    [
+     "group_id",
+     "UUID of the tenant",
+     "No",
+     "Foreign or invalid id gives `NOT_FOUND`"
+    ],
+    [
+     "Idempotency-Key (header)",
+     "string",
+     "No",
+     "Same key returns the first job"
+    ]
+   ],
+   "response": "A job id (HTTP 202 Suggested: suggested). A repeat with the same `Idempotency-Key` returns the first job id and creates no second job.",
+   "errors": [
+    [
+     "FORBIDDEN",
+     "not a Tenant Admin (device key, Platform user, Suggested: Viewer): 403, security-log entry"
+    ],
+    [
+     "400",
+     "type, period, format or filter not on the list, or a hostile string; the field is named; no job is created"
+    ],
+    [
+     "UNAUTHORIZED",
+     "session ended"
+    ]
+   ],
+   "notes": "{blue}Request fields are not in Annex D.4; suggested here (Appendix B 2). Phase of the whole report group is undecided (Appendix B 1)."
+  },
+  {
+   "id": "C-API06-07",
+   "method": "GET",
+   "path": "/admin/v1/reports/{id}",
+   "purpose": "Status and progress of a report job",
+   "owner": "US-API06-007",
+   "request": [
+    [
+     "Session (cookie)",
+     "Tenant Admin (20001) console session",
+     "Yes",
+     "Role checked on the route itself; the tenant comes from the session, never from the request"
+    ],
+    [
+     "id (path)",
+     "UUID of a report of the caller's tenant",
+     "Yes",
+     "Invalid or foreign id gives `NOT_FOUND`"
+    ]
+   ],
+   "response": "Job status (queued, running, done, failed) and progress; a failed job gives a short message with no internal detail.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "report of another tenant or unknown id"
+    ],
+    [
+     "FORBIDDEN",
+     "not a Tenant Admin"
+    ]
+   ],
+   "notes": "{blue}Status names suggested."
+  },
+  {
+   "id": "C-API06-08",
+   "method": "GET",
+   "path": "/admin/v1/reports/{id}/download",
+   "purpose": "Download the finished report file",
+   "owner": "US-API06-008",
+   "request": [
+    [
+     "Session (cookie)",
+     "Tenant Admin (20001) console session",
+     "Yes",
+     "Role checked on the route itself; the tenant comes from the session, never from the request"
+    ],
+    [
+     "id (path)",
+     "UUID of a report of the caller's tenant",
+     "Yes",
+     "Invalid or foreign id gives `NOT_FOUND`"
+    ]
+   ],
+   "response": "The CSV file for that tenant and period, through a signed, short-lived link to the tenant's own export folder (`tenant/<id>/exports/`); marked not to be stored by browsers or proxies; no image or template; cells starting with `=`, `+`, `-` or `@` are written as plain text.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "other tenant's report, expired link, or file removed after 30 days"
+    ],
+    [
+     "FORBIDDEN",
+     "not a Tenant Admin"
+    ]
+   ],
+   "notes": "File removed after 30 days (HLD 19.4)."
+  },
+  {
+   "id": "C-API06-09",
+   "method": "POST",
+   "path": "/admin/v1/reports/schedules (path suggested)",
+   "purpose": "Schedule a report for named users of the tenant",
+   "owner": "US-API06-009",
+   "request": [
+    [
+     "Session (cookie)",
+     "Tenant Admin (20001) console session",
+     "Yes",
+     "Role checked on the route itself; the tenant comes from the session, never from the request"
+    ],
+    [
+     "type, from-to rule, format",
+     "as C-API06-06",
+     "Yes",
+     "{blue}Suggested"
+    ],
+    [
+     "frequency",
+     "`weekly` or `monthly`",
+     "Yes",
+     "{blue}Suggested"
+    ],
+    [
+     "recipients",
+     "list of user ids of the same tenant",
+     "Yes",
+     "An address outside the tenant's users is refused"
+    ]
+   ],
+   "response": "The saved schedule. The e-mail carries a link, not the file.",
+   "errors": [
+    [
+     "400",
+     "recipient not a user of the tenant"
+    ],
+    [
+     "FORBIDDEN",
+     "not a Tenant Admin"
+    ]
+   ],
+   "notes": "{blue}Path and fields suggested; Annex D has no schedule call (Appendix B 4)."
+  },
+  {
+   "id": "C-API06-10",
+   "method": "DELETE",
+   "path": "/admin/v1/reports/schedules/{id} (path suggested)",
+   "purpose": "Stop a schedule",
+   "owner": "US-API06-009",
+   "request": [
+    [
+     "Session (cookie)",
+     "Tenant Admin (20001) console session",
+     "Yes",
+     "Role checked on the route itself; the tenant comes from the session, never from the request"
+    ],
+    [
+     "id (path)",
+     "UUID of a schedule of the caller's tenant",
+     "Yes",
+     "Invalid or foreign id gives `NOT_FOUND`"
+    ]
+   ],
+   "response": "The schedule is removed; no further sends.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "unknown or foreign schedule"
+    ]
+   ],
+   "notes": "{blue}Path suggested; a change to a schedule is a remove and create."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-API06-001",
+   "name": "Liveness route",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 8 (same routes on admin_api)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-025.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-01"
+   ],
+   "uses": [],
+   "goal": "As a Platform operator I want a route that says the process is running, so that the load balancer can tell a dead instance from a live one.",
+   "actor": "Platform operations (load balancer or monitoring tool)",
+   "trigger": "The load balancer calls `GET /health/live`.",
+   "flow": [
+    "The probe calls the route with no key.",
+    "The route answers 200 with a status only.",
+    "Nothing else is tested or shown."
+   ],
+   "alt": [
+    "Many calls from one source: limited with 429 (suggested)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The route is on the written public list and tests no dependency.",
+    "The body holds no version, host name, dependency address or error text.",
+    "The route answers only on its path; no debug endpoint or default credential exists.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none; (3) multi-row writes: none; (4) dates: none; (5) call after session end: none; no session."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the public-route list and rate limit of EPIC-SEC-01; tests only behaviour."
+   ],
+   "algo": [
+    "Return the status.",
+    "Apply the per-source limit."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-001-01",
+     "AC-API-06-01",
+     "Given the service process is running, when `GET /health/live` is called, then it answers 200 with a status; it does not test the database or other dependencies."
+    ],
+    [
+     "SC-API06-001-02",
+     "AC-SEC-API-06-01",
+     "Given a caller with no key or session, when it calls `/health/live` or `/health/ready`, then the call is answered (these are on the written public list) and the body holds only a status: no version, host name, dependency address or error text."
+    ],
+    [
+     "SC-API06-001-03",
+     "AC-SEC-API-06-05",
+     "Given the production configuration, when the routes are listed, then no debug endpoint or default credential exists, and the health and metrics routes answer only on their paths."
+    ],
+    [
+     "SC-API06-001-04",
+     "AC-SEC-API-06-06",
+     "{blue}Given many calls to the public health routes from one source, when the limit is passed, then they are limited with 429 so the routes cannot be used to overload the service."
+    ]
+   ],
+   "cls": "`health_router.py` (`backend/apps/recognition_api/routers/health/`).",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-01": [
+     "A05",
+     "A01"
+    ],
+    "AC-SEC-API-06-05": [
+     "A05"
+    ],
+    "AC-SEC-API-06-06": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-002",
+   "name": "Readiness route that fails closed",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 6 (readiness content)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-025.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-02"
+   ],
+   "uses": [],
+   "goal": "As a Platform operator I want a route that says the service is ready only when models are loaded and the database can be reached, so that no traffic reaches a cold instance.",
+   "actor": "Platform operations (load balancer)",
+   "trigger": "The load balancer calls `GET /health/ready`.",
+   "flow": [
+    "The probe calls the route.",
+    "The service checks models and database.",
+    "Both fine: 200 with a status. Not: 503 with a status and no internal detail."
+   ],
+   "alt": [
+    "Warm-up on a new instance: not ready until the models are loaded.",
+    "Redis down: reported as detail on the internal route only; ready stays on the database and models (Appendix B 6).",
+    "A failure inside the check itself: not ready."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Never ready by default.",
+    "The body holds no internal detail.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none; (3) multi-row writes: none; (4) dates: none; (5) call after session end: none; no session."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the public-route list (EPIC-SEC-01); `health_service.py` reads the model and database state."
+   ],
+   "algo": [
+    "Ask the model registry and the database.",
+    "Return 200 only if both are good.",
+    "On any error return 503."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-002-01",
+     "AC-API-06-02",
+     "Given the models are loaded and the database can be reached, when `GET /health/ready` is called, then it answers 200 with a status."
+    ],
+    [
+     "SC-API06-002-02",
+     "AC-API-06-03",
+     "Given the models are not yet loaded (start-up warm-up) or the database cannot be reached, when `GET /health/ready` is called, then it answers 503 with a status and no internal detail, so a load balancer holds back traffic (HLD 15.2 risk 5)."
+    ],
+    [
+     "SC-API06-002-03",
+     "AC-SEC-API-06-07",
+     "Given a failure inside the readiness check, when it is called, then it answers not ready (503), never ready by default."
+    ]
+   ],
+   "cls": "`health_service.py` (`backend/libs/observability/services/`), `health_router.py`.",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-07": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-003",
+   "name": "Metrics route in Prometheus format",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 5 (who may read /metrics), Appendix B 7 (metric and stage names)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-025.1",
+    "FR-025.3",
+    "FR-025.2"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-03"
+   ],
+   "uses": [],
+   "goal": "As a Platform operator I want a metrics route with counts, errors, spoof counters and latency, so that the monitoring tool can raise alerts.",
+   "actor": "Platform operations (monitoring tool)",
+   "trigger": "The monitoring tool scrapes `GET /metrics`.",
+   "flow": [
+    "The scraper calls the route from the monitoring network.",
+    "The service renders the counters and histograms as Prometheus text.",
+    "Each stage time of a completed check is in a histogram labelled by stage."
+   ],
+   "alt": [
+    "A caller from the public internet without a credential: refused (suggested)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "No tenant secret, personal data, employee name or id as a value or a label.",
+    "{blue}`/metrics` is reachable only from the monitoring network or with a monitoring credential (Appendix B 5).",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: labels hold stage and route class only; (3) multi-row writes: none; (4) dates: none; (5) call after session end: none; no session."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses log and label masking (EPIC-SEC-01); histograms fed by the stage timings of US-API06-005."
+   ],
+   "algo": [
+    "Collect counters and histograms.",
+    "Render the text.",
+    "Check the caller's network or credential."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-003-01",
+     "AC-API-06-04",
+     "Given the service has served checks, when `GET /metrics` is called by the monitoring tool, then it returns the metrics in Prometheus text format, including request counts, errors, spoof counters and latency histograms (HLD 15 observability)."
+    ],
+    [
+     "SC-API06-003-02",
+     "AC-API-06-09",
+     "Given a check has completed, when `/metrics` is read, then each stage time is recorded in a histogram, labelled by stage and without tenant secrets or personal data."
+    ],
+    [
+     "SC-API06-003-03",
+     "AC-SEC-API-06-02",
+     "{blue}Given a caller from the public internet, when it calls `/metrics`, then the call is refused unless it comes from the monitoring network or carries a monitoring credential."
+    ],
+    [
+     "SC-API06-003-04",
+     "AC-SEC-API-06-04",
+     "Given the metrics, headers and logs of any call, when they are scanned, then no image, template, key, token, employee name or employee id appears as a value or label."
+    ]
+   ],
+   "cls": "`metrics_service.py` (`libs/observability/services/`), `health_router.py`.",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-02": [
+     "A01",
+     "A05"
+    ],
+    "AC-SEC-API-06-04": [
+     "A02",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-004",
+   "name": "Request id and process time on every reply",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 9 (unit and what the time measures)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-025.2"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-04"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want every reply to carry a request id and the server time, so that I can quote the id and support can find that exact request.",
+   "actor": "Integrator developer; Platform support engineer",
+   "trigger": "Any call is made; support searches logs by a quoted id.",
+   "flow": [
+    "A call arrives, with or without `X-Request-Id`.",
+    "The middleware accepts a valid id or generates one.",
+    "Every reply, including errors, carries `X-Request-Id`, `X-Process-Time-Ms` and `request_id` in the body.",
+    "Support searches the logs by the id and finds the rows of that request."
+   ],
+   "alt": [
+    "Id with line breaks, over the length limit or unsafe characters: replaced by a generated one; no extra header or log line appears.",
+    "Error replies (401, 413, 429, 503) still carry both headers."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Accept up to 64 safe characters (Appendix B 9, suggested).",
+    "Every log row holds the request id and tenant id; never an image, template, password, key, code or token.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none new; (3) multi-row writes: none; (4) dates: time is measured with the shared clock helper; a clock test checks the unit is milliseconds; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `request_id_middleware` (EPIC-SEC-01), extended here."
+   ],
+   "algo": [
+    "Read the header; validate it.",
+    "Create an id if needed and set the logging context.",
+    "Time the request.",
+    "Set both headers on every reply path."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-004-01",
+     "AC-API-06-05",
+     "Given any call, accepted or refused (including 401, 413 and 429), when the reply headers are read, then `X-Request-Id` and `X-Process-Time-Ms` are present."
+    ],
+    [
+     "SC-API06-004-02",
+     "AC-API-06-06",
+     "Given a call that sends its own valid `X-Request-Id`, when the reply is read, then the same id is returned in the header and in `request_id` of the body; without one, a new id is generated."
+    ],
+    [
+     "SC-API06-004-03",
+     "AC-API-06-07",
+     "Given a request id quoted by ABC for a slow check, when the vendor support team searches the logs, then the log rows of that exact request are found by the id (FR-025 layman example)."
+    ],
+    [
+     "SC-API06-004-04",
+     "AC-SEC-API-06-03",
+     "Given a caller-supplied `X-Request-Id` with line breaks, over the length limit or unsafe characters, when the call is made, then it is replaced by a generated id; no extra header or log line appears."
+    ],
+    [
+     "SC-API06-004-05",
+     "AC-SEC-API-06-04",
+     "Given the metrics, headers and logs of any call, when they are scanned, then no image, template, key, token, employee name or employee id appears as a value or label."
+    ]
+   ],
+   "cls": "`request_id_middleware.py`, `tracing_service.py`.",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-03": [
+     "A03",
+     "A09"
+    ],
+    "AC-SEC-API-06-04": [
+     "A02",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-005",
+   "name": "Stage timings in each recognition reply",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: EPIC-API-02 pipeline written; Appendix B 7"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-025.3"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-05"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want each recognition reply to carry the time of each stage, so that a slow check can be traced to a stage.",
+   "actor": "Integrator developer; Platform support engineer",
+   "trigger": "A verify or identify reply is read.",
+   "flow": [
+    "The pipeline times each stage of the check.",
+    "The reply carries the time of each stage and the total.",
+    "The same figures feed the stage histograms of `/metrics`."
+   ],
+   "alt": [
+    "A refused check: the stages that ran are timed; the others are absent."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Stage names are fixed in the OpenAPI file.",
+    "{blue}Identify and liveness replies get the block as well (Appendix B 7).",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: timings only; no personal data; (3) multi-row writes: none; (4) dates: time is measured with the shared clock helper; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "Pipeline of EPIC-API-02 records the times (TBD-Future: pipeline written); this story owns the reply block."
+   ],
+   "algo": [
+    "Start and stop a timer per stage.",
+    "Add the block to the reply.",
+    "Send each value to the histogram."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-005-01",
+     "AC-API-06-08",
+     "Given a verify or identify reply, when it is read, then it carries the time of each stage of the check (stage names fixed in the OpenAPI file) and the total."
+    ]
+   ],
+   "cls": "Stage timing in `check_pipeline_service.py` (EPIC-API-02).",
+   "wf_steps": "none",
+   "sec_none": "timing figures only; metrics and header privacy are covered by US-API06-003 and US-API06-004."
+  },
+  {
+   "id": "US-API06-006",
+   "name": "Request a report",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 1 (phase), 2 (fields), 10 (Viewer rule), TBD-Future: EPIC-TEN-07 and EPIC-TEN-08 delivered"
+   ],
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-026.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-06"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want to request a report of checks, refusals by reason or usage for a period, so that I get a finished file instead of raw logs.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The Tenant Admin posts a report request.",
+   "flow": [
+    "The call arrives with a Tenant Admin session.",
+    "The role and fields are checked.",
+    "One job row and one audit row are written in one transaction.",
+    "The job id is returned; the worker builds the file."
+   ],
+   "alt": [
+    "Device key, Platform user or other role: 403 and a security-log entry; a Viewer is refused Suggested: (rule open, Appendix B 10).",
+    "Hostile or unlisted type, period, format or filter: 400 naming the field; no job.",
+    "Same request twice (double click or retry with the same `Idempotency-Key`): the first job id is returned.",
+    "Period older than the log retention (3 months, cloud): the report covers only data still held and says so.",
+    "Session ended: 401, no job."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "report job",
+    "`admin_audit_log` (one row per request)"
+   ],
+   "rules": [
+    "{blue}Phase of reports is undecided (Appendix B 1); every criterion of this story stays blue until it is.",
+    "The tenant comes from the session.",
+    "Test-key calls are left out of usage reports (Appendix B 12).",
+    "Prevention questions: (1) identifiers in the path: `group_id` is a UUID of the tenant, else `NOT_FOUND`; (2) credentials and personal data: none; the request carries no credentials; (3) multi-row writes: job row and audit row in one transaction; a rollback test is an acceptance criterion: when the audit write fails, no job exists; (4) dates: from and to use the shared day helper (UTC day boundaries) with a clock test; (5) call after session end: a call after sign-out or session expiry is refused 401 and creates no job."
+   ],
+   "vals": [
+    [
+     "type",
+     "one of the listed types",
+     "400 naming the field"
+    ],
+    [
+     "from, to",
+     "valid UTC days, to not before from, within the maximum period",
+     "400 naming the field"
+    ]
+   ],
+   "integ": [
+    "Uses the access guard, shared validator and audit writer (EPIC-SEC-01); check logs and usage of EPIC-TEN-07, EPIC-TEN-08 (TBD-Future: those epics delivered)."
+   ],
+   "algo": [
+    "Check role.",
+    "Validate fields against lists and ranges.",
+    "Look for a job with the same idempotency key.",
+    "Write job and audit in one transaction.",
+    "Queue the job and return the id."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-006-01",
+     "AC-API-06-10",
+     "{blue}Given a Tenant Admin (20001), when it requests a report of checks, refusals by reason or usage for a period (`POST /admin/v1/reports`), then a job is accepted and an id is returned; `GET /admin/v1/reports/{id}` shows its progress."
+    ],
+    [
+     "SC-API06-006-02",
+     "AC-API-06-13",
+     "{blue}Given a report period older than the log retention (3 months in the cloud option), when the report is requested, then the report covers only the data still held and says so."
+    ],
+    [
+     "SC-API06-006-03",
+     "AC-SEC-API-06-08",
+     "Given a device-scope key, a Platform user or any caller that is not a Tenant Admin, when it calls a report route, then 403 `FORBIDDEN` and a security-log entry; the routes follow the HLD role table (reports belong to the Tenant Admin)."
+    ],
+    [
+     "SC-API06-006-04",
+     "AC-SEC-API-06-09",
+     "{blue}Given a Viewer (20002) of the tenant, when it requests or downloads a report directly on the API, then it is refused, whatever the console shows (the Viewer rule is not stated, Appendix B 10)."
+    ],
+    [
+     "SC-API06-006-05",
+     "AC-SEC-API-06-11",
+     "Given a report type, period, format or sort name that is not on the list, or hostile strings in a field, when the report is requested, then 400 with the standard error naming the field; no job is created."
+    ],
+    [
+     "SC-API06-006-06",
+     "AC-SEC-API-06-13",
+     "Given the same report request sent twice (double click or retry with the same `Idempotency-Key`), when the second request arrives, then no second job is created; the first job id is returned."
+    ],
+    [
+     "SC-API06-006-07",
+     "AC-SEC-API-06-18",
+     "Given a report request, download, schedule change or failure, when the audit log is read, then an entry shows who, what, when and result, with no report content."
+    ]
+   ],
+   "cls": "`reports_router.py`, `report_request_schema.py`, `report_presenter.py` (`apps/admin_api/`).",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-08": [
+     "A01"
+    ],
+    "AC-SEC-API-06-09": [
+     "A01"
+    ],
+    "AC-SEC-API-06-11": [
+     "A03"
+    ],
+    "AC-SEC-API-06-13": [
+     "A04"
+    ],
+    "AC-SEC-API-06-18": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-007",
+   "name": "Report job, status and failure",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 1 (phase), 11 (retention)"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-026.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-07"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want to see the progress of my report and be told if it fails, so that I know when to download it.",
+   "actor": "Tenant Admin (20001); worker job J5",
+   "trigger": "The worker builds a report, or the Tenant Admin asks for its status.",
+   "flow": [
+    "The worker reads the queued job message and builds the CSV into the tenant's export folder.",
+    "The Tenant Admin calls the status route and sees the progress.",
+    "If the job fails it is retried twice; then the status says failed with no internal detail."
+   ],
+   "alt": [
+    "Status asked for another tenant's report: `NOT_FOUND`.",
+    "Queue message that is not plain data: refused."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The job message is plain data with a schema; it carries no code or object type.",
+    "A report of another tenant is never shown.",
+    "Prevention questions: (1) identifiers in the path: `{id}` must be a UUID of a report of the caller's tenant, else `NOT_FOUND`; (2) credentials and personal data: none; (3) multi-row writes: status change and audit entry in one transaction; (4) dates: none; (5) call after session end: a status call after the session ended is refused 401."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the queue schema and access guard (EPIC-SEC-01); `export_report_task.py` is queue job J5 (HLD 5.3)."
+   ],
+   "algo": [
+    "Read and validate the message.",
+    "Build the rows for that tenant only.",
+    "Write the file; set status.",
+    "On error retry twice, then set failed."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-007-01",
+     "AC-API-06-12",
+     "{blue}Given a report job that fails, when the job ends, then it is retried twice and then the requester is told the report failed, with no internal detail (HLD J5)."
+    ],
+    [
+     "SC-API06-007-02",
+     "AC-SEC-API-06-10",
+     "Given a report id that belongs to another tenant, when its status or download is requested, then `NOT_FOUND`; nothing of the other tenant is shown."
+    ],
+    [
+     "SC-API06-007-03",
+     "AC-SEC-API-06-15",
+     "Given a report job message in the queue, when the worker reads it, then it is plain data with a schema and carries no code or object type."
+    ]
+   ],
+   "cls": "`export_report_task.py` (`apps/worker/tasks/`), `libs/reports` services.",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-10": [
+     "A01"
+    ],
+    "AC-SEC-API-06-15": [
+     "A08"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-008",
+   "name": "Download a report file safely",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 3 (CSV only), Appendix B 1 (phase)"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-026.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-08"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want to download my finished report in a safe form, so that no other tenant can read it and it is removed after 30 days.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The Tenant Admin calls the download route.",
+   "flow": [
+    "The call arrives with a Tenant Admin session.",
+    "The server checks the report belongs to the tenant and the file still exists.",
+    "A signed, short-lived link to the tenant's own export folder is returned or followed; the reply is marked not to be stored.",
+    "After 30 days the file is removed and the download gives `NOT_FOUND`."
+   ],
+   "alt": [
+    "Link used after it expired or by another tenant: refused.",
+    "A cell starting with `=`, `+`, `-` or `@`: written as plain text."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The file holds only that tenant's rows for the period; no image or template.",
+    "Files are removed after 30 days (HLD 19.4).",
+    "Prevention questions: (1) identifiers in the path: `{id}` is a UUID of a report of the caller's tenant, else `NOT_FOUND`; (2) credentials and personal data: the address holds only the report id and a signature, never personal data; (3) multi-row writes: none; (4) dates: 30 days counted with the shared day helper and a clock test; (5) call after session end: a download after the session ended is refused 401."
+   ],
+   "vals": [],
+   "integ": [
+    "Object storage `tenant/<id>/exports/` (INTERNAL-CONFIRMED); uses the shared no-store header setting (EPIC-SEC-01)."
+   ],
+   "algo": [
+    "Check tenant and file.",
+    "Create the signed link with a short life.",
+    "Set no-store headers.",
+    "The retention job removes files after 30 days."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-008-01",
+     "AC-API-06-11",
+     "{blue}Given a finished report job, when the Tenant Admin calls `GET /admin/v1/reports/{id}/download`, then the file is downloaded (CSV; PDF only if confirmed, Appendix B 3) and holds only that tenant's rows for the period, with no image or template."
+    ],
+    [
+     "SC-API06-008-02",
+     "AC-API-06-14",
+     "{blue}Given a finished report, when 30 days have passed, then the file is removed from storage and the download is refused as not found (HLD 19.4)."
+    ],
+    [
+     "SC-API06-008-03",
+     "AC-SEC-API-06-12",
+     "{blue}Given a report cell that starts with `=`, `+`, `-` or `@`, when the CSV file is opened in a spreadsheet, then the cell is written as plain text and no formula runs."
+    ],
+    [
+     "SC-API06-008-04",
+     "AC-SEC-API-06-14",
+     "Given a report download link, when it is used after it has expired, or by another tenant, then it is refused; the response is marked not to be stored by browsers or proxies; the file lies in the tenant's own export folder."
+    ]
+   ],
+   "cls": "`reports_router.py`, `libs/reports` (formula neutralising), storage client.",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-12": [
+     "A03"
+    ],
+    "AC-SEC-API-06-14": [
+     "A02",
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-009",
+   "name": "Schedule a report for named users",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 4 (scheduled delivery with ABC), TBD-Future: EPIC-TEN-09 delivered"
+   ],
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-026.2"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API06-09",
+    "C-API06-10"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want a report sent to named users on a schedule, so that managers get it without a weekly manual step.",
+   "actor": "Tenant Admin (20001); named report recipients",
+   "trigger": "The Tenant Admin saves a schedule, or its time arrives.",
+   "flow": [
+    "The Tenant Admin names a report and users of the tenant.",
+    "The schedule and an audit entry are saved in one transaction.",
+    "At the set time the report is built and an e-mail with a link is sent to each named user.",
+    "A removed or changed schedule stops further sends."
+   ],
+   "alt": [
+    "A recipient outside the tenant's users: refused.",
+    "E-mail service slow or down: timeout, retry with growing wait, failure recorded, no internal detail returned."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "report schedule",
+    "schedule recipients"
+   ],
+   "rules": [
+    "{blue}Scheduled delivery is to be confirmed with ABC (Appendix B 4).",
+    "The e-mail carries a link, not the file.",
+    "Prevention questions: (1) identifiers in the path: `{id}` of a schedule is a UUID of the tenant, else `NOT_FOUND`; (2) credentials and personal data: report content never travels in the e-mail; recipients are user ids; (3) multi-row writes: schedule rows and recipients are written in one transaction; a rollback test is an acceptance criterion; (4) dates: send time uses the shared day helper with a clock test; (5) call after session end: a schedule call after the session ended is refused 401."
+   ],
+   "vals": [],
+   "integ": [
+    "E-mail service INT-04 through the outside-call client (EPIC-SEC-01, AC-SEC-PLT-52, 53); users list of EPIC-TEN-09 (TBD-Future: EPIC-TEN-09 delivered)."
+   ],
+   "algo": [
+    "Validate recipients against the tenant's users.",
+    "Save schedule and audit.",
+    "At the time, queue the report job and then the e-mail.",
+    "Retry with back-off on failure."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-009-01",
+     "AC-API-06-15",
+     "{blue}Given a Tenant Admin who sets a schedule for a report and names users of the tenant, when the time arrives, then the named users receive the report (a link, Appendix B 4); a change or removal of the schedule stops further sends."
+    ],
+    [
+     "SC-API06-009-02",
+     "AC-SEC-API-06-16",
+     "{blue}Given a schedule that names an address outside the tenant's users, when it is saved, then it is refused; only named users of the same tenant may receive a report, and the e-mail carries a link, not the file."
+    ],
+    [
+     "SC-API06-009-03",
+     "AC-SEC-API-06-17",
+     "Given the e-mail service is slow or down, when a scheduled report is sent, then the call times out, is retried with growing wait, the failure is recorded and no internal detail is returned."
+    ]
+   ],
+   "cls": "Schedule task and e-mail sender (`apps/scheduler/tasks/`).",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-06-16": [
+     "A02",
+     "A01"
+    ],
+    "AC-SEC-API-06-17": [
+     "A10"
+    ]
+   }
+  },
+  {
+   "id": "US-API06-010",
+   "name": "Monitoring hook-up: load balancer and metrics scraper",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-025.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API06-01",
+    "C-API06-02",
+    "C-API06-03"
+   ],
+   "goal": "As a Platform operator I want the load balancer and monitoring tool connected to the health and metrics routes, so that traffic goes only to ready instances and alerts fire on latency, errors and spoof counters.",
+   "actor": "Platform operator",
+   "trigger": "A new environment is set up.",
+   "flow": [
+    "Point the load balancer at the two health routes.",
+    "Point the scraper at `/metrics` from the monitoring network.",
+    "Start a cold instance and check that no traffic arrives until it is ready.",
+    "Set the alert thresholds and name the alert owner."
+   ],
+   "alt": [
+    "Thresholds and alert owner are not stated: they are Requires Customer Input (epic NFR table)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Alerts go to the operations mailing list (HLD 13.5)."
+   ],
+   "vals": [],
+   "integ": [
+    "Monitoring tool and load balancer (INTERNAL-CONFIRMED)."
+   ],
+   "algo": [
+    "Configure probes.",
+    "Run a cold start.",
+    "Run a scrape.",
+    "Record the alert owner."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-010-01",
+     "AC-API-06-03",
+     "Given the models are not yet loaded (start-up warm-up) or the database cannot be reached, when `GET /health/ready` is called, then it answers 503 with a status and no internal detail, so a load balancer holds back traffic (HLD 15.2 risk 5)."
+    ],
+    [
+     "SC-API06-010-02",
+     "AC-API-06-04",
+     "Given the service has served checks, when `GET /metrics` is called by the monitoring tool, then it returns the metrics in Prometheus text format, including request counts, errors, spoof counters and latency histograms (HLD 15 observability)."
+    ]
+   ],
+   "cls": "No new class; platform configuration.",
+   "wf_steps": "none",
+   "sec_none": "configuration check of existing routes; their security criteria are owned by US-API06-001 to -003."
+  },
+  {
+   "id": "US-API06-011",
+   "name": "Operations and reports test pack",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 1 (phase of reports)"
+   ],
+   "basis": "Mixed",
+   "size": null,
+   "frd": [
+    "FR-025.2",
+    "FR-025.3",
+    "FR-026.1"
+   ],
+   "workflow": "none (no workflow is drawn for FR-025 or FR-026; Appendix B 14)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API06-04",
+    "C-API06-05",
+    "C-API06-06",
+    "C-API06-07",
+    "C-API06-08",
+    "C-API06-09",
+    "C-API06-10"
+   ],
+   "goal": "As a Security reviewer I want one test pack that checks the headers, metrics labels, report roles and tenant isolation, so that operations features do not leak data.",
+   "actor": "Security reviewer",
+   "trigger": "Before each release.",
+   "flow": [
+    "Call a sample of routes and compare the headers.",
+    "Scan metrics and logs for personal data.",
+    "Run the report role and tenant tests.",
+    "Report results."
+   ],
+   "alt": [
+    "Reports tests are skipped while the phase of reports is undecided (Appendix B 1)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Test-key traffic is excluded from usage reports."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-API-09 acceptance; EPIC-SEC-01 route inventory."
+   ],
+   "algo": [
+    "List routes.",
+    "Call each.",
+    "Compare."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API06-011-01",
+     "AC-API-06-05",
+     "Given any call, accepted or refused (including 401, 413 and 429), when the reply headers are read, then `X-Request-Id` and `X-Process-Time-Ms` are present."
+    ],
+    [
+     "SC-API06-011-02",
+     "AC-API-06-06",
+     "Given a call that sends its own valid `X-Request-Id`, when the reply is read, then the same id is returned in the header and in `request_id` of the body; without one, a new id is generated."
+    ],
+    [
+     "SC-API06-011-03",
+     "AC-API-06-09",
+     "Given a check has completed, when `/metrics` is read, then each stage time is recorded in a histogram, labelled by stage and without tenant secrets or personal data."
+    ],
+    [
+     "SC-API06-011-04",
+     "AC-SEC-API-06-04",
+     "Given the metrics, headers and logs of any call, when they are scanned, then no image, template, key, token, employee name or employee id appears as a value or label."
+    ],
+    [
+     "SC-API06-011-05",
+     "AC-SEC-API-06-10",
+     "Given a report id that belongs to another tenant, when its status or download is requested, then `NOT_FOUND`; nothing of the other tenant is shown."
+    ]
+   ],
+   "cls": "`test_health_*.py`, `test_request_headers.py`, `test_reports_*.py`.",
+   "wf_steps": "none",
+   "test_pack": true
+  }
+ ]
+}

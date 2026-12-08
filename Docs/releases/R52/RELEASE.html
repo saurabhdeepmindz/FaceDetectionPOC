@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R52 - Admin application, part 24 (EPIC-PLT-02): Limits and capabilities take effect</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R52 - Admin application, part 24 (EPIC-PLT-02): Limits and capabilities take effect</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R52 as you recommend": the rest of EPIC-PLT-02 after the limits page of R42.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT02-001, 003</td>
+<td>Read and save the capability switches of a tenant</td>
+<td>S103</td>
+</tr>
+<tr>
+<td>US-PLT02-004</td>
+<td>A saved change is in force from the next request and is audited</td>
+<td>S103</td>
+</tr>
+<tr>
+<td>US-PLT02-005</td>
+<td>Calls over the tenant's limit are refused with 429 and the quota headers</td>
+<td>S103</td>
+</tr>
+<tr>
+<td>US-PLT02-006</td>
+<td>A tenant that used its whole monthly allowance is refused (behind a setting)</td>
+<td>S103</td>
+</tr>
+<tr>
+<td>US-PLT02-007</td>
+<td>A capability switched off is refused on every route</td>
+<td>S103</td>
+</tr>
+<tr>
+<td>US-PLT02-008</td>
+<td>Warning at 80 per cent of the monthly allowance (flag and audit)</td>
+<td>S103</td>
+</tr>
+<tr>
+<td>US-PLT02-009, 010</td>
+<td>The allowance and the capabilities on the tenant page</td>
+<td>S104</td>
+</tr>
+<tr>
+<td>US-PLT02-011, 012</td>
+<td>Test packs</td>
+<td>gates run; the PostgreSQL tests are the pack</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S103</td>
+<td>Migration 0022, limit reader, tenant request limit, allowance rule, capability check, switch and allowance routes, 80 per cent warning, PostgreSQL tests</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3300, PostgreSQL 41)</td>
+</tr>
+<tr>
+<td>S104</td>
+<td>Readers, service, hook, allowance and capabilities cards, wiring, browser and look tests</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 991, Playwright 180)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Request limit.</strong> A key is counted against <strong>its tenant's saved limit</strong>, which shows in <code>X-RateLimit-Limit</code>; over it is 429 <code>RATE_LIMITED</code> with Retry-After. Another tenant is never slowed. A saved change applies on the next call (the saved row is read on every call; a failing read is 503, never "no limit").</li>
+<li><strong>Capabilities.</strong> Two switches per tenant, both off to start: the standalone live-person check and the infrared picture. A call that needs one that is off is refused 403 <code>FEATURE_NOT_ENABLED</code>; a flag in the body changes nothing. The Super Administrator sets them with <code>PUT /admin/v1/tenants/{id}/features</code>; every real change is audited with the old and new values.</li>
+<li><strong>Monthly allowance.</strong> Verify and identify are refused 429 <code>ALLOWANCE_EXCEEDED</code> when the checks used reach the allowance - <strong>only if the setting <code>ENFORCE_MONTHLY_ALLOWANCE</code> is on; it is off</strong> until the owner decides stop or warn only.</li>
+<li><strong>Warning at 80 per cent.</strong> An hourly job beside the admin API raises one flag a month per active tenant at 80 per cent or more and writes an audit entry with that tenant's own figures. No e-mail is sent (no provider, channel undecided).</li>
+<li><strong>The tenant page</strong> shows the checks used this month, a bar, the warning from 80 per cent, and the two capability ticks with a Save button for the Super Administrator (support reads only).</li>
+</ol>
+<h2>Important: not reachable in production yet</h2>
+<p>The device API's real wiring still has no key check and no pipelines (the known gaps), so no call arrives and no check is counted until they are built. The limits, the allowance and the capability checks are proved with route tests that use stand-ins, and the reader, the switch store and the warning are proved on PostgreSQL 16 with the real store and the real roles.</p>
+<h2>What running the code found</h2>
+<ul>
+<li>The checks-used count only grows once the pipelines run and count; until then the warning never fires in real life.</li>
+<li>The challenge route and the frame inspection of the live-person flow are not gated by the standalone switch; ABC should say what the capability covers.</li>
+<li>Two names for the same 429 (RATE_LIMITED in Annex D.5, RATE_LIMIT_EXCEEDED in the story).</li>
+<li>One extra database read per call is the price of "applied at once"; to be measured under load before a cache is considered.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 18.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions:</strong> stop or warn only at the whole allowance (TBD-PLT02-03); the reply code of the request limit (TBD-PLT02-01); the list and defaults of the capabilities and what each covers (TBD-PLT02-06); how the tenant administrator is warned (TBD-PLT02-05); the time limit of "applied at once" (TBD-PLT02-15).</li>
+<li>Not built: the stale-save check of the limits, the Platform Overview "Close to their allowance" list (PLT-03), the tenant dashboard warning (TEN-01), an e-mail to the tenant administrators, a key's own lower limit, a cache.</li>
+<li><strong>Device API:</strong> key check and pipelines (the real picture models and ABC photos), then a real end-to-end run.</li>
+<li>Mail provider settings from Deepmindz IT; removal of an account that has signed in; the platform administrators' action log; removing a person's face data (EPIC-API-07); recognition reading the deactivated state; adopting existing group ids from terminals; report retention and CSV download of the bulk upload; privacy review of the sealed photo slot; ABC's photo sizes against the 50 MB request limit.</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>The cache is in memory in one API process; two error shapes; the audit is written on its own session.</li>
+<li>Wording <code>[S]</code> of the new cards and the limits go to ABC for confirmation.</li>
+<li>Remaining work: <code>Docs/releases/planned/REMAINING-WORK-2026-12-08.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3300 passed, 0 skipped, 3 xfailed; Vitest 991)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 180 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; super administrator changes, support reads, device role cannot write, tenant from the key, body flags ignored, fails closed, audit with old and new, warning holds only that tenant's figures)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (41 passed, includes the limit reader, the switches and the warning)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

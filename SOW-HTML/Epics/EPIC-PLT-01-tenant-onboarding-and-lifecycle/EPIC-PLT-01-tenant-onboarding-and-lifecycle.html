@@ -1,0 +1,349 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EPIC-PLT-01 Tenant onboarding and lifecycle</title><style>
+:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--blue:#1F4FBF;--line:#cfdede}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;opacity:.9}.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0;color:var(--teal);text-decoration:none;font-size:13px}
+h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:34px}
+h3{color:var(--teal);margin-top:26px}h4{color:var(--teal);margin-top:22px}h5{margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.hdr td:first-child{background:#e6f2f2;font-weight:600;width:200px}
+.blue{color:var(--blue)}code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12.5px}
+figure{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line)}figcaption{font-size:13px;color:#445;margin-top:6px;text-align:left}
+.note{font-style:italic;color:#445;margin:6px 0}.cn{font-size:13px;color:#445}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;margin-top:10px}
+@media print{header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.toc{display:none}}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid #cfdede;padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid #cfdede}
+nav.side a{display:block;color:#1c2b2b;text-decoration:none;padding:3px 8px;border-radius:4px}nav.side a:hover{background:#eef6f6}
+nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.layout nav.toc{display:none}.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;box-shadow:4px 0 16px #0004}
+nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px}}
+@media print{nav.side,.menubtn{display:none}.layout{display:block}}
+</style></head><body>
+<header class='top'><div class='wrap' style='padding:0 16px'><h1>EPIC-PLT-01 Tenant onboarding and lifecycle</h1><p>FaceDetectAPI (FDAPI) - Phase 1 epic</p>
+<a class='btn' href='EPIC-PLT-01-tenant-onboarding-and-lifecycle.docx'>Download Word file</a>
+<a class='btn' href='../index.html'>All epics</a>
+</div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#0'>FRD Feature IDs</a></li><li><a href='#1'>Screens in this EPIC</a><ul><li><a href='#m1'>PLT-04 - Tenant List and Status</a></li><li><a href='#m2'>PLT-05 - Create Tenant</a></li></ul></li><li><a href='#2'>Section 1 - EPIC Name</a></li><li><a href='#3'>Section 2 - Initiative Reference</a></li><li><a href='#4'>Section 3 - Summary</a></li><li><a href='#5'>Section 4 - Business Context</a></li><li><a href='#6'>Section 5 - Key Actors</a></li><li><a href='#7'>Section 6 - High-Level Flow</a></li><li><a href='#8'>Section 7 - Pre-requisites</a></li><li><a href='#9'>Section 8 - Trigger</a></li><li><a href='#10'>Section 9 - Scope</a></li><li><a href='#11'>Section 10 - Module / Package Name</a></li><li><a href='#12'>Section 11 - Integration Domains</a></li><li><a href='#13'>Section 12 - Acceptance Criteria</a></li><li><a href='#14'>Section 13 - NFRs</a></li><li><a href='#15'>Section 14 - Business Value</a></li><li><a href='#16'>Section 15 - Integration with Other EPICs</a></li><li><a href='#17'>Section 16 - Out of Scope</a></li><li><a href='#18'>Section 17 - Risks</a></li><li><a href='#19'>Appendix A - Traceability</a></li><li><a href='#20'>Appendix B - Open Points</a></li></ul></nav><div class='wrap'>
+<p class='cn'>Text in blue is a suggestion made by Deepmindz that ABC must confirm; black text is stated in the FRD, the HLD, a workflow or a decision already agreed.</p>
+<nav class='toc'><b>Contents:</b> <a href='#0'>FRD Feature IDs</a> <a href='#1'>Screens in this EPIC</a> <a href='#2'>Section 1 - EPIC Name</a> <a href='#3'>Section 2 - Initiative Reference</a> <a href='#4'>Section 3 - Summary</a> <a href='#5'>Section 4 - Business Context</a> <a href='#6'>Section 5 - Key Actors</a> <a href='#7'>Section 6 - High-Level Flow</a> <a href='#8'>Section 7 - Pre-requisites</a> <a href='#9'>Section 8 - Trigger</a> <a href='#10'>Section 9 - Scope</a> <a href='#11'>Section 10 - Module / Package Name</a> <a href='#12'>Section 11 - Integration Domains</a> <a href='#13'>Section 12 - Acceptance Criteria</a> <a href='#14'>Section 13 - NFRs</a> <a href='#15'>Section 14 - Business Value</a> <a href='#16'>Section 15 - Integration with Other EPICs</a> <a href='#17'>Section 16 - Out of Scope</a> <a href='#18'>Section 17 - Risks</a> <a href='#19'>Appendix A - Traceability</a> <a href='#20'>Appendix B - Open Points</a></nav>
+<table class='hdr'>
+<tr><td>Epic ID</td><td>EPIC-PLT-01</td></tr>
+<tr><td>Name</td><td>Tenant onboarding and lifecycle</td></tr>
+<tr><td>Module</td><td>M001 Platform and Tenant Management (PLT)</td></tr>
+<tr><td>IA / role</td><td>IA 01 Platform Super Admin</td></tr>
+<tr><td>Map no.</td><td>E02</td></tr>
+<tr><td>Version</td><td>v0.1</td></tr>
+<tr><td>Date</td><td>5 December 2026</td></tr>
+<tr><td>Status</td><td>Draft for review</td></tr>
+<tr><td>Author</td><td>Deepmindz</td></tr>
+<tr><td>FRD baseline</td><td>FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026</td></tr>
+<tr><td>Requirements</td><td>8</td></tr>
+<tr><td>Screens</td><td>2</td></tr>
+</table>
+<h2 id='0'>FRD Feature IDs</h2>
+<p>The requirements of this epic. Status black = stated in the FRD; blue = a suggestion that ABC must confirm.</p>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Feature</th></tr>
+<tr><td>FR-001.1</td><td>The platform administrator shall be able to create a tenant by entering the company name, a short code, the primary contact, the deployment type (cloud-hosted or on-premise) and the data region.</td><td>black</td><td>FR-001 Tenant Onboarding</td></tr>
+<tr><td><span class="blue">FR-001.2</span></td><td><span class="blue">On creation the system shall issue a unique tenant identifier and create the tenant&#x27;s first administrator, who receives a one-time invitation to set a password and register two-step sign-in.</span></td><td><span class="blue">blue</span></td><td>FR-001 Tenant Onboarding</td></tr>
+<tr><td>FR-001.3</td><td>Every tenant&#x27;s data (employees, face templates, logs, API keys) shall be kept apart from every other tenant&#x27;s, and every request shall be limited to the tenant identified from its API key, never from the request body.</td><td>black</td><td>FR-001 Tenant Onboarding</td></tr>
+<tr><td><span class="blue">FR-001.4</span></td><td><span class="blue">The platform administrator shall be able to set the tenant&#x27;s starting limits (requests per minute per key, monthly check allowance) at onboarding.</span></td><td><span class="blue">blue</span></td><td>FR-001 Tenant Onboarding</td></tr>
+<tr><td><span class="blue">FR-002.1</span></td><td><span class="blue">The platform administrator shall be able to view all tenants with their status (Active, Suspended, Offboarded).</span></td><td><span class="blue">blue</span></td><td>FR-002 Tenant Lifecycle</td></tr>
+<tr><td><span class="blue">FR-002.2</span></td><td><span class="blue">Suspending a tenant shall stop all its API calls at once with a clear message, without deleting any data; reactivating shall restore service.</span></td><td><span class="blue">blue</span></td><td>FR-002 Tenant Lifecycle</td></tr>
+<tr><td><span class="blue">FR-002.3</span></td><td><span class="blue">Offboarding shall, after a confirmation step, delete the tenant&#x27;s face templates and API keys and keep the usage record for the agreed period (see Q-016).</span></td><td><span class="blue">blue</span></td><td>FR-002 Tenant Lifecycle</td></tr>
+<tr><td><span class="blue">FR-002.4</span></td><td><span class="blue">Every lifecycle change shall be recorded with who made it, when and the reason given.</span></td><td><span class="blue">blue</span></td><td>FR-002 Tenant Lifecycle</td></tr>
+</table></div>
+<p>Counts: 8 requirements; 2 black (stated); 6 blue (suggested).</p>
+<p class='note'>FR-001.3 (tenant data kept apart) has no screen of its own. It is shown here as the effect of creating a tenant; the shared controls that enforce it are built in EPIC-SEC-01 and the deployment side is EPIC-API-08.</p>
+<h2 id='1'>Screens in this EPIC</h2>
+<h3 id='m1'>PLT-04 - Tenant List and Status</h3>
+<p>Wireframe WF-04. Live page (password gated): <a href="https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html" target="_blank" rel="noopener">https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html</a></p>
+<p>The platform administrator sees every tenant with its status and suspends, reactivates or offboards one. Every change asks for a reason and is recorded. Search by name or code and a status filter narrow the list. A Limits action on each row opens Tenant Limits and Features (EPIC-PLT-02).</p>
+<figure><a href='images/PLT-04-tenant-list-and-status_main.png' target='_blank'><img src='images/PLT-04-tenant-list-and-status_main.png' alt='PLT-04 tenant list with status, delivery type, last activity and the row actions.'></a><figcaption>PLT-04 tenant list with status, delivery type, last activity and the row actions. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/PLT-04-tenant-list-and-status_suspend-dialog.png' target='_blank'><img src='images/PLT-04-tenant-list-and-status_suspend-dialog.png' alt='PLT-04 suspend dialog: the reason is required and recorded with name and time.'></a><figcaption>PLT-04 suspend dialog: the reason is required and recorded with name and time. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/PLT-04-tenant-list-and-status_offboard-confirmation.png' target='_blank'><img src='images/PLT-04-tenant-list-and-status_offboard-confirmation.png' alt='PLT-04 offboard confirmation: asks for the reason and the tenant code before anything is deleted.'></a><figcaption>PLT-04 offboard confirmation: asks for the reason and the tenant code before anything is deleted. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/PLT-04-tenant-list-and-status_empty-list.png' target='_blank'><img src='images/PLT-04-tenant-list-and-status_empty-list.png' alt='PLT-04 empty list: no tenant matches the search or the status.'></a><figcaption>PLT-04 empty list: no tenant matches the search or the status. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<p>Key elements:</p>
+<ul><li>1 Search and status filter (FR-002.1): find a tenant by name or code; filter All, Active, Suspended, Offboarded.</li><li>2 Tenant table (FR-002.1): name, code, delivery type, status, last activity.</li><li>3 Suspend and Reactivate (FR-002.2): a row action with a reason dialog.</li><li>4 Offboard (FR-002.3): a row action; the dialog warns that it cannot be undone, asks for a reason and for the tenant code; the usage record is kept 12 months (decision P-D5, ABC to confirm, Q-016).</li><li>5 Reason (FR-002.4): required for every change; recorded with who and when.</li><li>Create tenant button and the Limits row action (EPIC-PLT-02); the banner explains a suspended tenant (decision P-D4).</li><li>View-only Support sees the list and Limits; Create tenant, Suspend, Reactivate and Offboard are hidden (decision P-D7).</li></ul>
+<h3 id='m2'>PLT-05 - Create Tenant</h3>
+<p>Wireframe WF-05. Live page (password gated): <a href="https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html" target="_blank" rel="noopener">https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html</a></p>
+<p>The platform administrator enters the company, chooses cloud-hosted or on-premise delivery, sets the starting limits and names the first administrator, who gets a one-time invitation.</p>
+<figure><a href='images/PLT-05-create-tenant_main.png' target='_blank'><img src='images/PLT-05-create-tenant_main.png' alt='PLT-05 create tenant form: company, delivery, starting limits, first administrator.'></a><figcaption>PLT-05 create tenant form: company, delivery, starting limits, first administrator. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/PLT-05-create-tenant_validation-errors.png' target='_blank'><img src='images/PLT-05-create-tenant_validation-errors.png' alt='PLT-05 validation errors: the highlighted fields must be corrected; nothing is created.'></a><figcaption>PLT-05 validation errors: the highlighted fields must be corrected; nothing is created. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/PLT-05-create-tenant_duplicate-short-code.png' target='_blank'><img src='images/PLT-05-create-tenant_duplicate-short-code.png' alt='PLT-05 duplicate short code: choose another; nothing is created.'></a><figcaption>PLT-05 duplicate short code: choose another; nothing is created. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/PLT-05-create-tenant_tenant-created.png' target='_blank'><img src='images/PLT-05-create-tenant_tenant-created.png' alt='PLT-05 tenant created: identifier issued, invitation sent, next steps.'></a><figcaption>PLT-05 tenant created: identifier issued, invitation sent, next steps. <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<p>Key elements:</p>
+<ul><li>1 Company name, short code (letters and digits, up to 8), primary contact (FR-001.1).</li><li>2 Deployment type (cloud-hosted or on-premise) and region (one region, India (Mumbai), for cloud-hosted; none for on-premise; decision P-D3) (FR-001.1).</li><li>3 Starting limits: requests per minute per key and monthly check allowance (FR-001.4).</li><li>4 First administrator: name and e-mail; a one-time invitation valid 7 days sets the password and registers the second factor (FR-001.2).</li><li>5 Create tenant button: issues the unique tenant identifier (FR-001.2); Cancel.</li><li>Result page: identifier, delivery, invitation sent, next steps, Review limits and Back to Tenant List.</li></ul>
+<h4 id='2'>Section 1 - EPIC Name</h4>
+<p>EPIC-PLT-01 Tenant onboarding and lifecycle</p>
+<h4 id='3'>Section 2 - Initiative Reference</h4>
+<p>FaceDetectAPI (FDAPI) Phase 1, Platform Super Admin console (IA 01). FRD features FR-001 Tenant Onboarding and FR-002 Tenant Lifecycle; workflows W1 Onboard a new tenant and W2 Suspend or offboard a tenant; wireframes WF-04 and WF-05; high-fidelity screens PLT-04 and PLT-05; decisions P-D3, P-D4, P-D5 and P-D7 of the platform set.</p>
+<h4 id='4'>Section 3 - Summary</h4>
+<p>This epic lets the platform administrator open a customer account and manage its life. Creating a tenant records the company, the delivery type and region and the starting limits, issues a unique tenant identifier and sends the first administrator a one-time invitation. The tenant list shows every tenant and its status. A tenant can be suspended (all API calls stop, nothing is deleted), reactivated, or offboarded (face templates and API keys are deleted after a confirmation). Every change carries a reason and is recorded with who and when. The tenant&#x27;s data stays apart from every other tenant&#x27;s.</p>
+<h4 id='5'>Section 4 - Business Context</h4>
+<p>Think of opening a bank account for a new company: before any employee can be recognised, someone at the vendor creates the company&#x27;s account, records the contact, decides where data lives and gives the company its first administrator (FRD FR-001). A contract may pause or end, so the vendor must be able to switch an account off and on and to close it properly (FR-002). Because each step is written down with who and why, there is no argument later about what happened. The screens are PLT-04 - Tenant List and Status and PLT-05 - Create Tenant. Query Q-013 asks who at ABC receives the first invitation, and Q-016 asks what happens to ABC&#x27;s data when the agreement ends.</p>
+<h4 id='6'>Section 5 - Key Actors</h4>
+<div style='overflow-x:auto'><table><tr><th>Actor</th><th>Role in this epic</th></tr>
+<tr><td>Platform Super Administrator (10001)</td><td>Creates tenants; suspends, reactivates and offboards them; sets starting limits.</td></tr>
+<tr><td>Platform View-only Support (10002)</td><td>Reads the tenant list and opens Limits; cannot create, suspend, reactivate or offboard (decision P-D7).</td></tr>
+<tr><td>First tenant administrator</td><td>Receives the invitation and completes it on the sign-in page (EPIC-LGN-01).</td></tr>
+<tr><td>Tenant administrators of a suspended tenant</td><td>Can still sign in, see a Suspended banner and read everything; nothing can be changed (decision P-D4).</td></tr>
+<tr><td>Terminals and integrators of the tenant</td><td>Their API calls stop at once while the tenant is suspended or offboarded.</td></tr>
+<tr><td>System</td><td>Issues the identifier, sends the invitation, applies the status to the device API, deletes data on offboarding, records the change.</td></tr>
+</table></div>
+<h4 id='7'>Section 6 - High-Level Flow</h4>
+<ol><li>Onboard (W1): a customer agreement is signed; the Super Administrator opens Create Tenant and fills in the company, short code, contact, delivery, region, starting limits and first administrator.</li><li>If the short code is already used or a field is wrong, the form says so and nothing is created.</li><li>On Create tenant the system issues the tenant identifier, creates the first administrator and sends the invitation; the result page shows both.</li><li>Suspend or offboard (W2): from the tenant list the Super Administrator chooses Suspend, Reactivate or Offboard, gives a reason and confirms.</li><li>Suspend stops the tenant&#x27;s API calls with a clear message and deletes nothing; Reactivate lets calls through again.</li><li>Offboard asks for the reason and the tenant code; if it is not confirmed nothing is deleted; if it is, face templates and API keys are deleted and the usage record is kept for the agreed period.</li><li>Each change is recorded with who, when and the reason.</li></ol>
+<h4 id='8'>Section 7 - Pre-requisites</h4>
+<ul><li>The Super Administrator is signed in with the second factor (EPIC-LGN-01).</li><li>The e-mail service (HLD INT-04) is available for the invitation.</li><li>Shared controls of EPIC-SEC-01 exist: role guard, tenant filter, audit writer, input checks, standard failure body.</li><li>A customer agreement exists (W1 trigger); for offboarding, the tenant exists (W2 precondition).</li></ul>
+<h4 id='9'>Section 8 - Trigger</h4>
+<p>A customer agreement is signed (W1), or a contract is paused or ends (W2).</p>
+<h4 id='10'>Section 9 - Scope</h4>
+<h5>9a Module</h5>
+<p>M001 Platform and Tenant Management; front-end feature <code>tenants</code>, console shell <code>(platform)</code>; back-end library <code>tenants</code> with <code>accounts</code>, <code>audit</code>, <code>api_keys</code>, <code>usage</code> and <code>access</code>; app <code>admin_api</code>.</p>
+<h5>9b Features</h5>
+<div style='overflow-x:auto'><table><tr><th>Feature</th><th>Requirement</th><th>Screen</th></tr>
+<tr><td>Create a tenant with company, short code, contact, delivery type and region</td><td>FR-001.1</td><td>PLT-05</td></tr>
+<tr><td>Issue the tenant identifier; create the first administrator and send the invitation</td><td>FR-001.2</td><td>PLT-05</td></tr>
+<tr><td>Tenant data kept apart; every request limited to the tenant from its key</td><td>FR-001.3</td><td>PLT-05 (effect), EPIC-SEC-01, EPIC-API-08</td></tr>
+<tr><td>Starting limits at onboarding</td><td>FR-001.4</td><td>PLT-05</td></tr>
+<tr><td>List all tenants with status; search and filter</td><td>FR-002.1</td><td>PLT-04</td></tr>
+<tr><td>Suspend and reactivate with a reason</td><td>FR-002.2</td><td>PLT-04</td></tr>
+<tr><td>Offboard after confirmation; keep the usage record</td><td>FR-002.3</td><td>PLT-04</td></tr>
+<tr><td>Record every lifecycle change</td><td>FR-002.4</td><td>PLT-04</td></tr>
+</table></div>
+<h5>9c Class and component inventory</h5>
+<p>Names are suggestions; the LLD fixes them. [security] marks a class that carries a security control; it names the shared platform class it reuses.</p>
+<div style='overflow-x:auto'><table><tr><th>Class or component</th><th>Purpose in plain words</th><th>Location</th><th>State</th></tr>
+<tr><td>TenantListPage, TenantListRoute</td><td>The list, search, filter and row actions of PLT-04.</td><td>frontend/src/features/tenants/components/ (route app/(platform)/tenants/tenantlist/page.tsx)</td><td>New</td></tr>
+<tr><td>CreateTenantPage, CreateTenantRoute [security]</td><td>The form, the result page and the error states of PLT-05.</td><td>frontend/src/features/tenants/components/ (route .../tenants/createtenant/page.tsx)</td><td>New</td></tr>
+<tr><td>ConfirmOffboardDialog [security]</td><td>Offboard dialog: reason and typed tenant code.</td><td>frontend/src/features/tenants/components/ConfirmOffboardDialog</td><td>New (named in project structure)</td></tr>
+<tr><td>ConfirmWithReason, EmptyState, FilterBar</td><td>Shared console pieces for the suspend and reactivate dialogs, the empty list and the search.</td><td>frontend/src/components/console/</td><td>Reuse / new shared</td></tr>
+<tr><td>Status pill</td><td>Shows Active, Suspended, Offboarded.</td><td>frontend/src/components/ui/Pill</td><td>Reuse / new shared</td></tr>
+<tr><td>tenants.service.ts, tenantSchema.ts (zod)</td><td>Calls the tenant routes; checks input before sending.</td><td>frontend/src/features/tenants/services and schemas</td><td>New</td></tr>
+<tr><td>tenants_router.py [security]</td><td>Routes: list, create, read, suspend, reactivate, offboard (Annex D.4).</td><td>backend/apps/admin_api/routers/tenants/</td><td>New</td></tr>
+<tr><td>create_tenant_schema.py, lifecycle_schema.py [security]</td><td>Check every field and the reason; reuse the shared validation and standard error body.</td><td>backend/apps/admin_api/schemas/tenants/</td><td>New (reuses EPIC-SEC-01)</td></tr>
+<tr><td>Tenant presenter</td><td>Shapes what the list returns; leaves out internal values.</td><td>backend/apps/admin_api/presenters/tenants/</td><td>New</td></tr>
+<tr><td>platform_role_dependency.py [security]</td><td>Guard: Super Administrator only for create and status changes; Support read-only.</td><td>backend/apps/admin_api/dependencies/</td><td>New (reuses libs/access)</td></tr>
+<tr><td>onboarding_service.py [security]</td><td>Creates the tenant, its limits and its first administrator in one unit of work; sends the invitation.</td><td>backend/libs/tenants/services/</td><td>New (named in project structure)</td></tr>
+<tr><td>lifecycle_service.py [security]</td><td>Suspend, reactivate, offboard; allowed status changes only; records the change.</td><td>backend/libs/tenants/services/</td><td>New (named in project structure)</td></tr>
+<tr><td>tenant repository and tenant_model.py</td><td>Store tenants and their status (active, suspended, offboarded).</td><td>backend/libs/tenants/repositories/tenant/ and models/</td><td>New</td></tr>
+<tr><td>short_code_in_use_exception.py, invalid_status_change_exception.py</td><td>One error per reason.</td><td>backend/libs/tenants/errors/</td><td>New</td></tr>
+<tr><td>user_service.py (accounts)</td><td>Creates the first administrator and the one-time invitation.</td><td>backend/libs/accounts/services/</td><td>Reuse (EPIC-LGN-01)</td></tr>
+<tr><td>audit_service.py [security]</td><td>Records every change in the administrator audit log.</td><td>backend/libs/audit/services/</td><td>Reuse (EPIC-SEC-01)</td></tr>
+<tr><td>api_key_authentication_service.py, key_cache_service.py [security]</td><td>Refuse calls of a suspended or offboarded tenant; the key cache is cleared on a status change.</td><td>backend/libs/access/services/, libs/cache/services/</td><td>Reuse (EPIC-SEC-01, EPIC-API-05)</td></tr>
+<tr><td>Key and template removal (names by LLD) [security]</td><td>Delete the tenant&#x27;s API keys and face templates on offboarding.</td><td>backend/libs/api_keys and libs/employees</td><td>Reuse (EPIC-TEN-05, EPIC-API-07)</td></tr>
+<tr><td>Usage record keeper</td><td>Keeps the usage figures of an offboarded tenant for the agreed period.</td><td>backend/libs/usage/</td><td>Reuse (EPIC-PLT-03)</td></tr>
+</table></div>
+<h5>9d Edge cases</h5>
+<ul><li>Short code already in use, in a different letter case, or used by an offboarded tenant.</li><li>Create is pressed twice, or two administrators create the same short code at once.</li><li>The invitation e-mail cannot be sent: the result page must say so (Appendix B).</li><li>Suspend of a tenant that is already suspended, or reactivate of an active one: refused, no second record.</li><li>Offboard of a suspended tenant; offboard of an already offboarded tenant (refused).</li><li>Offboarding stops half-way (a deletion fails): nothing is left half-deleted and the status is not changed.</li><li>A call made at the moment of suspension: it is refused or completed, never counted twice.</li><li>View-only Support opens the page: action buttons are hidden and the same actions are refused if sent directly.</li><li>On-premise tenant: no region; how it is delivered is open (Appendix B).</li></ul>
+<h4 id='11'>Section 10 - Module / Package Name</h4>
+<div style='overflow-x:auto'><table><tr><th>Item</th><th>Name</th></tr>
+<tr><td>Front-end feature</td><td><code>frontend/src/features/tenants</code>; routes <code>(platform)/tenants/tenantlist</code> and <code>(platform)/tenants/createtenant</code></td></tr>
+<tr><td>Back-end library</td><td><code>backend/libs/tenants</code> with <code>accounts</code>, <code>audit</code>, <code>api_keys</code>, <code>usage</code>, <code>access</code>, <code>cache</code></td></tr>
+<tr><td>App and routes</td><td><code>backend/apps/admin_api</code>, <code>/admin/v1/tenants</code> and <code>/admin/v1/tenants/{id}/suspend|reactivate|offboard</code></td></tr>
+<tr><td>Tests</td><td><code>libs/tenants/services/test_*.py</code>, <code>tests/api</code>, <code>tests/security/test_tenant_boundary_*</code> (names by LLD)</td></tr>
+</table></div>
+<h4 id='12'>Section 11 - Integration Domains</h4>
+<div style='overflow-x:auto'><table><tr><th>Integration</th><th>Direction</th><th>Status</th><th>Notes</th></tr>
+<tr><td>Shared controls: role guard, tenant filter, audit writer (EPIC-SEC-01)</td><td>Internal</td><td>INTERNAL-CONFIRMED</td><td>Epic exists in this set.</td></tr>
+<tr><td>Accounts: first administrator and invitation (EPIC-LGN-01)</td><td>Internal</td><td>INTERNAL-CONFIRMED</td><td>The invitation is completed on the sign-in page.</td></tr>
+<tr><td>Device API refusal of a suspended or offboarded tenant (EPIC-API-05)</td><td>Internal</td><td>INTERNAL-TBD-Future</td><td>Needs EPIC-API-05 (REST contract). Assumed interface: the key check returns TENANT_SUSPENDED (Annex D.5) when the tenant status is not Active. Resolves when EPIC-API-05 fixes the reply. Does not block.</td></tr>
+<tr><td>Template and key deletion on offboarding (EPIC-API-07, EPIC-TEN-05)</td><td>Internal</td><td>INTERNAL-TBD-Future</td><td>Needs EPIC-API-07 (privacy and data protection) and EPIC-TEN-05 (API keys). Assumed interface: a delete-all-for-tenant call that is all-or-nothing. Resolves when those epics&#x27; LLDs name it. Does not block.</td></tr>
+<tr><td>Usage record after offboarding (EPIC-PLT-03)</td><td>Internal</td><td>INTERNAL-CONFIRMED</td><td>The platform usage report reads it.</td></tr>
+<tr><td>E-mail service INT-04 (invitation)</td><td>Out</td><td>EXTERNAL-CONFIRMED</td><td>HLD 13.2; the mail relay for on-premise delivery is not contracted (HLD 7.8).</td></tr>
+</table></div>
+<h4 id='13'>Section 12 - Acceptance Criteria</h4>
+<p>Given / When / Then, one block per screen. Functional criteria are AC-PLT-04-nn and AC-PLT-05-nn; security criteria are AC-SEC-PLT-04-nn and AC-SEC-PLT-05-nn (the screen code PLT-04 is not the baseline control AC-SEC-PLT-04; see Appendix B). The OWASP code is an internal tag. The work is called the secure coding baseline; it is not a compliance claim, a certification or a penetration test (Q-018 asks ABC whether an independent test is wanted).</p>
+<h5>PLT-04 - Tenant List and Status: functional acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD ID</th></tr>
+<tr><td>AC-PLT-04-01</td><td>Given tenants exist, when the Super Administrator opens the list, then every tenant is shown with name, code, delivery type, status (Active, Suspended or Offboarded) and last activity.</td><td>FR-002.1</td></tr>
+<tr><td>AC-PLT-04-02</td><td>Given the list, when the administrator types part of a name or code, or picks a status, then only matching tenants are shown; when nothing matches, the page says &#x27;No tenants found&#x27; and offers Clear filter.</td><td>FR-002.1</td></tr>
+<tr><td>AC-PLT-04-03</td><td>Given an Active tenant, when the Super Administrator chooses Suspend, gives a reason and confirms, then the status becomes Suspended, and an API call with a key of that tenant is refused at once with a clear message (TENANT_SUSPENDED), and no data is deleted.</td><td>FR-002.2</td></tr>
+<tr><td>AC-PLT-04-04</td><td>Given a Suspended tenant, when the administrators of that tenant sign in, then they can sign in, see a Suspended banner and read everything, and nothing can be changed (decision P-D4).</td><td>FR-002.2</td></tr>
+<tr><td>AC-PLT-04-05</td><td>Given a Suspended tenant, when the Super Administrator chooses Reactivate, gives a reason and confirms, then the status becomes Active, API calls are allowed again, and all employees and data are as they were.</td><td>FR-002.2</td></tr>
+<tr><td>AC-PLT-04-06</td><td>Given any Suspend, Reactivate or Offboard dialog, when the reason is empty and the action is confirmed, then the dialog stays open, marks the reason as required and nothing changes.</td><td>FR-002.4</td></tr>
+<tr><td>AC-PLT-04-07</td><td>Given the Offboard dialog, when it opens, then it says the action cannot be undone, that face templates and API keys are deleted and that the usage record is kept for the agreed period, and it asks for the reason and for the tenant code to be typed.</td><td>FR-002.3</td></tr>
+<tr><td>AC-PLT-04-08</td><td>Given the Offboard dialog, when the reason is given and the typed code equals the tenant code and the administrator confirms, then the face templates and API keys of the tenant are deleted, the status becomes Offboarded, the row shows &#x27;Data deleted&#x27; and offers no action, and the tenant&#x27;s API calls are refused.</td><td>FR-002.3</td></tr>
+<tr><td>AC-PLT-04-09</td><td>Given the Offboard dialog, when it is cancelled or the typed code does not match, then nothing is deleted and the status does not change (workflow W2).</td><td>FR-002.3</td></tr>
+<tr><td>AC-PLT-04-10</td><td>Given an Offboarded tenant, when the list is read, then it offers no Suspend, Reactivate or Offboard for that tenant.</td><td>FR-002.3</td></tr>
+<tr><td><span class="blue">AC-PLT-04-11</span></td><td><span class="blue">Given offboarding, when it completes, then the usage record of the tenant is kept for 12 months after offboarding (decision P-D5; ABC to confirm, Q-016).</span></td><td>FR-002.3</td></tr>
+<tr><td>AC-PLT-04-12</td><td>Given any status change, when it is saved, then the change is recorded with who made it, when, the reason and the old and new status.</td><td>FR-002.4</td></tr>
+<tr><td>AC-PLT-04-13</td><td>Given a View-only Support user, when they open the list, then they can read it and open Limits; Create tenant, Suspend, Reactivate and Offboard are not shown (decision P-D7).</td><td>FR-002.1, FR-002.2</td></tr>
+<tr><td>AC-PLT-04-14</td><td>Given a row, when the administrator chooses Limits, then Tenant Limits and Features opens for that tenant (decision P-D2).</td><td>FR-003.1 (owned by EPIC-PLT-02)</td></tr>
+<tr><td><span class="blue">AC-PLT-04-15</span></td><td><span class="blue">Given the Last activity column, when it is shown, then it holds the time of the tenant&#x27;s most recent check or sign-in. The meaning is not defined in the FRD.</span></td><td>FR-002.1</td></tr>
+</table></div>
+<h5>PLT-04 - Tenant List and Status: Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP tag and FRD requirement or NFR row served</th></tr>
+<tr><td>AC-SEC-PLT-04-01</td><td>Given a user who is not a Platform Super Administrator (View-only Support, tenant administrator, tenant viewer, or no session), when they call suspend, reactivate or offboard directly on the API, then the server refuses with the standard error and writes an audit entry; hiding the buttons is not the control.
+OWASP: A01, A09</td><td>A01, A09; FR-002.2, FR-002.3; NFR-SEC-01 (AC-SEC-PLT-03)</td></tr>
+<tr><td>AC-SEC-PLT-04-02</td><td>Given a tenant in any status, when a change that is not an allowed step is requested (Active to Suspended, Suspended to Active, Active or Suspended to Offboarded are allowed), then it is refused and the status is unchanged; an Offboarded tenant cannot be changed.
+OWASP: A04</td><td>A04; FR-002.2, FR-002.3; NFR-SEC-02 (AC-SEC-PLT-19)</td></tr>
+<tr><td>AC-SEC-PLT-04-03</td><td>Given a suspend or offboard sent twice (double click, retry), when the second arrives, then it has no second effect: one status change, one record, one deletion run.
+OWASP: A04</td><td>A04; FR-002.2, FR-002.3; (AC-SEC-PLT-20)</td></tr>
+<tr><td>AC-SEC-PLT-04-04</td><td>Given an offboard request without a reason or without the matching tenant code, when it reaches the server, then it is refused and nothing is deleted, whatever the screen did.
+OWASP: A04</td><td>A04; FR-002.3</td></tr>
+<tr><td>AC-SEC-PLT-04-05</td><td>Given an offboarding in which one step fails (for example the key deletion), when the failure happens, then every earlier deletion of that action is undone, the status is not changed and the administrator gets the standard error.
+OWASP: A04</td><td>A04; FR-002.3; (AC-SEC-PLT-24)</td></tr>
+<tr><td>AC-SEC-PLT-04-06</td><td>Given a tenant that was suspended or offboarded, when a call arrives with any of its keys, including a key held in the cache, then it is refused with the suspended reply from the next request on, for every key of the tenant.
+OWASP: A01</td><td>A01; FR-002.2; FR-001.3</td></tr>
+<tr><td>AC-SEC-PLT-04-07</td><td>Given an offboarded tenant, when any role calls any route for its templates or keys, then nothing is returned; the face templates and keys no longer exist.
+OWASP: A02</td><td>A02; FR-002.3; NFR-SEC-04</td></tr>
+<tr><td>AC-SEC-PLT-04-08</td><td>Given a reason with markup, quote characters or a very long text, when it is sent, then over-long or empty values are refused with the standard error, and what is accepted is shown only as text wherever it appears.
+OWASP: A03</td><td>A03; FR-002.4; NFR-SEC-03 (AC-SEC-PLT-12, 13, 14)</td></tr>
+<tr><td>AC-SEC-PLT-04-09</td><td>Given a search text or a status name that is not on the list, when it is sent, then the status is refused and the search text is treated as plain text (hostile strings do not change the query).
+OWASP: A03</td><td>A03; FR-002.1; (AC-SEC-PLT-13, 16)</td></tr>
+<tr><td>AC-SEC-PLT-04-10</td><td>Given a status change, when it happens or is refused, then an entry with who, what, when, the tenant, the old and new status, the reason and the result is written; the entry cannot be changed unseen.
+OWASP: A09</td><td>A09; FR-002.4; NFR-SEC-05 (AC-SEC-PLT-45, 47)</td></tr>
+<tr><td>AC-SEC-PLT-04-11</td><td>Given a tenant identifier that does not exist, when an action is sent for it, then the reply is the standard not-found error and no status changes.
+OWASP: A01</td><td>A01; FR-002.2</td></tr>
+<tr><td>AC-SEC-PLT-04-12</td><td>Given any failure of an action, when the server answers, then the body is the standard failure body without stack, query or path.
+OWASP: A05</td><td>A05; NFR-SEC-06 (AC-SEC-PLT-28)</td></tr>
+</table></div>
+<h5>PLT-05 - Create Tenant: functional acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD ID</th></tr>
+<tr><td>AC-PLT-05-01</td><td>Given the Create Tenant form, when it opens, then it asks for company name, short code (letters and digits, up to 8), primary contact, deployment type (Cloud-hosted or On-premise), region, requests per minute per key, monthly check allowance, and the first administrator&#x27;s name and e-mail.</td><td>FR-001.1, FR-001.4, FR-001.2</td></tr>
+<tr><td>AC-PLT-05-02</td><td>Given the deployment type, when Cloud-hosted is chosen, then the region is required and offers India (Mumbai); when On-premise is chosen, the region is disabled and not required (decision P-D3).</td><td>FR-001.1</td></tr>
+<tr><td>AC-PLT-05-03</td><td>Given a required field is empty or wrong, when Create tenant is pressed, then the page says &#x27;Please correct the highlighted fields&#x27;, marks each field with its message, and the tenant is not created.</td><td>FR-001.1</td></tr>
+<tr><td>AC-PLT-05-04</td><td>Given a short code already used by another tenant, when Create tenant is pressed, then the page says the code is already used by that tenant and asks for another; nothing is created (workflow W1).</td><td>FR-001.1</td></tr>
+<tr><td>AC-PLT-05-05</td><td>Given valid values, when Create tenant is pressed, then the tenant is created with the limits entered, the system issues a unique tenant identifier, creates the first administrator and sends the one-time invitation (valid 7 days) to the e-mail entered.</td><td>FR-001.1, FR-001.2, FR-001.4</td></tr>
+<tr><td>AC-PLT-05-06</td><td>Given a tenant was created, when the result page opens, then it shows the identifier, the delivery and region, the e-mail the invitation went to and its validity, the three next steps, and offers Review limits and Back to Tenant List.</td><td>FR-001.2</td></tr>
+<tr><td>AC-PLT-05-07</td><td>Given the invitation, when the first administrator opens it, then they set a password and register the second factor (EPIC-LGN-01) and then reach the tenant console of their own tenant.</td><td>FR-001.2, FR-006.1 (owned by EPIC-LGN-01)</td></tr>
+<tr><td>AC-PLT-05-08</td><td>Given two tenants A and B, when the first administrator of B uses the console or when a request with a key of B names tenant A in its body, then only B&#x27;s data is seen or used; A&#x27;s employees, templates, logs and keys are not reachable.</td><td>FR-001.3</td></tr>
+<tr><td>AC-PLT-05-09</td><td>Given a new tenant, when the list is opened, then it appears with status Active.</td><td>FR-002.1, FR-001.1</td></tr>
+<tr><td>AC-PLT-05-10</td><td>Given the starting limits, when they are saved, then they can be changed later on Tenant Limits and Features, and the tenant administrator is warned at 80% of the monthly allowance (text on the form).</td><td>FR-001.4</td></tr>
+<tr><td>AC-PLT-05-11</td><td>Given a View-only Support user, when they look for Create Tenant, then the menu item and the button are not shown, and a direct call is refused (decision P-D7).</td><td>FR-001.1</td></tr>
+<tr><td><span class="blue">AC-PLT-05-12</span></td><td><span class="blue">Given the invitation cannot be sent, when the tenant is created, then the result page says that the invitation was not sent and offers Send again. This state is not drawn.</span></td><td>FR-001.2</td></tr>
+</table></div>
+<h5>PLT-05 - Create Tenant: Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP tag and FRD requirement or NFR row served</th></tr>
+<tr><td>AC-SEC-PLT-05-01</td><td>Given a user who is not a Platform Super Administrator, when they call create tenant directly on the API, then the server refuses with the standard error and writes an audit entry.
+OWASP: A01, A09</td><td>A01, A09; FR-001.1; NFR-SEC-01 (AC-SEC-PLT-03)</td></tr>
+<tr><td>AC-SEC-PLT-05-02</td><td>Given a company name, contact, e-mail, short code, limits, deployment type or region with a wrong type, length, format or range (short code not letters and digits or longer than 8; limits not whole positive numbers; a region not on the list; a region sent for an on-premise tenant), when it is sent, then the server refuses it with the standard error naming the field and nothing is saved.
+OWASP: A03</td><td>A03; FR-001.1, FR-001.4; NFR-SEC-03 (AC-SEC-PLT-12)</td></tr>
+<tr><td>AC-SEC-PLT-05-03</td><td>Given hostile strings (quote, comment, markup) in any field, when they are saved, then they are kept as plain text, no query is altered, and they show as text in the list, on the result page and in the invitation.
+OWASP: A03</td><td>A03; FR-001.1; (AC-SEC-PLT-13, 14, 17)</td></tr>
+<tr><td>AC-SEC-PLT-05-04</td><td>Given Create tenant sent twice (double click, retry, replay), when the second arrives, then it has no second effect: one tenant, one first administrator, one invitation; and when two requests with the same short code arrive together, only one succeeds.
+OWASP: A04</td><td>A04; FR-001.1, FR-001.2; (AC-SEC-PLT-20)</td></tr>
+<tr><td>AC-SEC-PLT-05-05</td><td>Given a creation in which a step fails (for example the first administrator cannot be created), when the failure happens, then the tenant and its limits are not left behind half-created and the administrator gets the standard error.
+OWASP: A04</td><td>A04; FR-001.2; (AC-SEC-PLT-24)</td></tr>
+<tr><td>AC-SEC-PLT-05-06</td><td>Given an invitation link, when it is created, then it is one-time, cannot be guessed, expires after 7 days, can be used only for the invited account, and the Super Administrator never sees a password or link.
+OWASP: A07, A02</td><td>A07, A02; FR-001.2; (AC-SEC-PLT-11, 37)</td></tr>
+<tr><td>AC-SEC-PLT-05-07</td><td>Given the first administrator&#x27;s name and e-mail, when they are stored, shown or logged, then they are shown only to platform roles and are masked or left out of logs; the invitation e-mail holds no password or secret.
+OWASP: A02</td><td>A02; FR-001.2; NFR-SEC-04 (AC-SEC-PLT-09)</td></tr>
+<tr><td>AC-SEC-PLT-05-08</td><td>Given the invitation e-mail, when it is sent, then it goes only to the address typed in the form with line breaks removed, a slow or failing mail service ends in a clear result without internal detail, and retries wait longer each time and stop after a stated number.
+OWASP: A10, A05, A03</td><td>A10, A05, A03; FR-001.2; (AC-SEC-PLT-17, 52, 53)</td></tr>
+<tr><td>AC-SEC-PLT-05-09</td><td>Given a user of tenant B, when they call any route with the identifier of tenant A, change an identifier in a request, or name tenant A in a body, then nothing of A is returned or changed and the attempt is logged; the tenant is taken from the credential only.
+OWASP: A01</td><td>A01; FR-001.3; NFR-SEC-01 (AC-SEC-PLT-02)</td></tr>
+<tr><td>AC-SEC-PLT-05-10</td><td>Given a tenant is created, when the action is complete, then an entry with who, when, the tenant identifier, the delivery type, the starting limits and the invitation result is written.
+OWASP: A09</td><td>A09; NFR-SEC-05 (FR-005.4 is owned by EPIC-PLT-04) (AC-SEC-PLT-47)</td></tr>
+<tr><td><span class="blue">AC-SEC-PLT-05-11</span></td><td><span class="blue">Given the tenant identifier shown on the result page, when someone knows it, then it gives no access: access still needs a key or a signed-in user of that tenant.
+OWASP: A01</span></td><td>A01; FR-001.2; FR-001.3</td></tr>
+</table></div>
+<p class='note'>Prompts with no criterion: file upload or download - none, because neither screen has one; libraries and configuration (A06) - none, because the epic adds no library and changes no default setting beyond EPIC-SEC-01.</p>
+<h4 id='14'>Section 13 - NFRs</h4>
+<div style='overflow-x:auto'><table><tr><th>Ref</th><th>Requirement</th><th>Source</th><th>Status</th></tr>
+<tr><td>NFR-PLT-01</td><td>Tenant data is separated per tenant by the tenant filter and row-level security; the tenant comes from the credential.</td><td>FRD FR-001.3, FR-044.1; HLD section 14</td><td>Stated</td></tr>
+<tr><td>NFR-PLT-02</td><td>A suspension stops API calls &#x27;at once&#x27;. A revoked key is refused within 60 seconds and at once when the cache is cleared.</td><td>FRD FR-002.2; HLD section 11</td><td>Needs a decision on the time limit for suspension (Appendix B)</td></tr>
+<tr><td>NFR-PLT-03</td><td>Usage record kept after offboarding: 12 months (screen) or 24 months (HLD usage counts).</td><td>Decision P-D5; HLD 19.8; Q-016</td><td>Requires Customer Input</td></tr>
+<tr><td>NFR-PLT-04</td><td>Administrator audit kept 12 months.</td><td>HLD 19.8 ([S], Q-SEC-03)</td><td>Suggested, to confirm</td></tr>
+<tr><td>NFR-PLT-05</td><td>Tenant list size and creation time targets; number of tenants expected.</td><td>Not stated</td><td>Requires Customer Input</td></tr>
+<tr><td>NFR-SEC-01</td><td>Access control is enforced on the server by role and by tenant; a hidden button is only a convenience.</td><td>Secure coding baseline (SC-A01-01 to 03, AC-SEC-PLT-01 to 03); FRD FR-044.1; HLD sections 11 and 14</td><td><span class="blue">CR-baseline for the build and its tests; stated in FRD FR-044</span></td></tr>
+<tr><td>NFR-SEC-02</td><td>Sign-in, second factor, lock-out, password rules and session rules as listed in Section 12.</td><td>Secure coding baseline (SC-A07-01 to 08, AC-SEC-PLT-36 to 42); FRD FR-005, FR-006, FR-044.4; HLD section 11</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>NFR-SEC-03</td><td>Every field is checked on the server (type, length, format, range) and shown as plain text.</td><td>Secure coding baseline (SC-A03-01 to 03, AC-SEC-PLT-12 to 14)</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>NFR-SEC-04</td><td>Sensitive data (passwords, codes, secrets, personal data) is hashed or encrypted, kept out of logs and not cached by the browser.</td><td>Secure coding baseline (SC-A02-03, 05, 06, AC-SEC-PLT-07, 09, 10); FRD FR-029.2, FR-044.2; HLD Annex G.4</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>NFR-SEC-05</td><td>Every sign-in, refusal and administrator action is written to the audit log with who, what, when and result; the log cannot be changed.</td><td>Secure coding baseline (SC-A09-01, SC-A08-03, AC-SEC-PLT-45, 47); FRD FR-005.4, FR-002.4; HLD 19.5</td><td><span class="blue">CR-baseline</span></td></tr>
+<tr><td>NFR-SEC-06</td><td>Secure configuration and dependency checks: standard security headers, standard failure body, no default credentials, dependency audit in the build.</td><td>Secure coding baseline (SC-A05-01, 03, 04, SC-A06-01, AC-SEC-PLT-25, 27, 28, 31)</td><td><span class="blue">CR-baseline</span></td></tr>
+</table></div>
+<h4 id='15'>Section 14 - Business Value</h4>
+<ul><li>A new customer can be live in minutes, with the same safe starting rules, without anyone touching the database.</li><li>A paused contract is handled by one action that is reversible and keeps the data.</li><li>Closing a customer removes its face data in a recorded, confirmed step.</li><li>Every change has a name, a time and a reason, so there is no later argument.</li></ul>
+<h4 id='16'>Section 15 - Integration with Other EPICs</h4>
+<p>Every other epic of the set is listed with its id and name. INTERNAL-CONFIRMED means the epic exists in this set. No dependency here blocks this epic; where an interface is assumed it is named in the Dependency column.</p>
+<div style='overflow-x:auto'><table><tr><th>Epic</th><th>Name</th><th>Dependency</th><th>Status</th></tr>
+<tr><td>EPIC-LGN-01</td><td>Administrator sign-in and recovery</td><td>Completes the invitation: set password and second factor of the first administrator; the platform sign-in.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-PLT-02</td><td>Tenant limits and features</td><td>Limits row action opens Tenant Limits and Features; the starting limits set here can be changed there (FR-001.4, FR-003.1).</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-PLT-03</td><td>Platform overview and usage</td><td>Tenant counts and the usage record after offboarding are read by the overview and usage report.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-PLT-04</td><td>Platform administrators</td><td>Records of lifecycle changes belong to the platform administrator audit (FR-005.4); platform roles are managed there.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-TEN-01</td><td>Tenant dashboard</td><td>Shows the Suspended banner to tenant administrators (decision P-D4).</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-TEN-02</td><td>Employee list</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-03</td><td>Employee photo upload</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-04</td><td>Sites and groups</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-05</td><td>API keys</td><td>API keys deleted on offboarding; key calls refused while suspended.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-TEN-06</td><td>Match strictness and policy</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-07</td><td>Audit log</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-08</td><td>Tenant usage</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-09</td><td>Tenant users and roles</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-TEN-10</td><td>Accuracy and speed dashboard</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-API-01</td><td>Enrolment API</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-API-02</td><td>Recognition API (verify, identify, decision)</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-API-03</td><td>Live-person check</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-API-04</td><td>Presence gate</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-API-05</td><td>REST contract and terminal link</td><td>Device API replies for a suspended tenant (TENANT_SUSPENDED) - assumed interface.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-API-06</td><td>Operations and reports</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-API-07</td><td>Privacy and data protection</td><td>Deletion of face templates on offboarding - assumed interface.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-API-08</td><td>Deployment and tenancy</td><td>Deployment and tenancy: isolation per tenant (FR-001.3) and the on-premise option.</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-API-09</td><td>Non-functional requirements and acceptance</td><td>No direct dependency</td><td>-</td></tr>
+<tr><td>EPIC-SEC-01</td><td>Security baseline (platform epic)</td><td>Shared controls reused here: access guards, accounts and sessions, audit writer, input checks, headers and the standard failure body (AC-SEC-PLT-01 to 53).</td><td>INTERNAL-CONFIRMED</td></tr>
+</table></div>
+<h4 id='17'>Section 16 - Out of Scope</h4>
+<ul><li>Setting or changing limits and feature switches after creation (EPIC-PLT-02).</li><li>The platform administrator audit view and the management of platform administrators (EPIC-PLT-04).</li><li>Invoicing, payment collection and contract management (FR-004.2: outside the product).</li><li>Bulk actions on tenants and a tenant change-history screen (not in the FRD; Appendix B).</li><li>Data export to the tenant on leaving, and the deletion certificate (Q-016, FR-030 compliance roadmap).</li><li>Phase 2 web applications (FR-035 to FR-038).</li></ul>
+<h4 id='18'>Section 17 - Risks</h4>
+<div style='overflow-x:auto'><table><tr><th>Risk</th><th>Effect</th><th>Suggested handling</th></tr>
+<tr><td>The offboarding rule is not settled (Q-016, P-D5, Annex G.6 differ).</td><td>Data deleted too early or kept too long.</td><td>Decide the rule before build (Appendix B items 1 and 2).</td></tr>
+<tr><td>Deletion on offboarding is irreversible.</td><td>A wrong click destroys a customer&#x27;s data.</td><td>Typed code, reason, all-or-nothing deletion, audit entry; consider a short grace period.</td></tr>
+<tr><td>Suspension applies late because of the key cache.</td><td>A suspended tenant keeps making checks.</td><td>Clear the cache on every status change; test the time.</td></tr>
+<tr><td>On-premise tenants in a cloud console are not explained.</td><td>Wrong build.</td><td>Decide Appendix B item 4.</td></tr>
+<tr><td>Effort of the shared controls may exceed the estimate (baseline G-1).</td><td>Change request.</td><td>Criteria tagged CR-baseline.</td></tr>
+</table></div>
+<h2 id='19'>Appendix A - Traceability</h2>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Source</th><th>IA workflow</th><th>Screen</th><th>EPIC</th><th>HLD ref</th><th>Acceptance criteria</th><th>OWASP</th><th>User story</th><th>LLD file</th><th>Sub-task</th><th>Test case</th><th>Sprint</th></tr>
+<tr><td>FR-001.1</td><td>S02 Chat 4 Dec: onboarding a tenant</td><td>W1</td><td>PLT-05</td><td>EPIC-PLT-01</td><td>5.5, 14, Annex D.4</td><td>AC-PLT-05-01 to 04, 09, 11; AC-SEC-PLT-05-01 to 03</td><td>A01, A03, A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span class="blue">FR-001.2</span></td><td>S02 Analyst</td><td>W1</td><td>PLT-05</td><td>EPIC-PLT-01</td><td>5.5, 11, Annex D.4</td><td>AC-PLT-05-05 to 07, 12; AC-SEC-PLT-05-04 to 08, 10, 11</td><td>A02, A04, A05, A07, A09, A10, A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-001.3</td><td>S01 Proposal §2.2 A</td><td>W1</td><td>PLT-05 (effect)</td><td>EPIC-PLT-01</td><td>14, 19.2, Annex G T3</td><td>AC-PLT-05-08; AC-SEC-PLT-05-09; AC-SEC-PLT-04-06</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span class="blue">FR-001.4</span></td><td>S02 Analyst</td><td>W1</td><td>PLT-05</td><td>EPIC-PLT-01</td><td>5.5, Annex D.4</td><td>AC-PLT-05-01, 05, 10; AC-SEC-PLT-05-02</td><td>A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span class="blue">FR-002.1</span></td><td>S02 Analyst</td><td>W2</td><td>PLT-04</td><td>EPIC-PLT-01</td><td>5.5, 19.1, Annex D.4</td><td>AC-PLT-04-01, 02, 13, 15; AC-PLT-05-09; AC-SEC-PLT-04-09</td><td>A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span class="blue">FR-002.2</span></td><td>S02 Analyst</td><td>W2</td><td>PLT-04</td><td>EPIC-PLT-01</td><td>5.5, 11, 19.1, Annex D.4, D.5</td><td>AC-PLT-04-03 to 05, 13; AC-SEC-PLT-04-01 to 03, 06, 11</td><td>A01, A04, A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span class="blue">FR-002.3</span></td><td>S02 Analyst</td><td>W2</td><td>PLT-04</td><td>EPIC-PLT-01</td><td>19.8, Annex G.6, Annex D.4</td><td>AC-PLT-04-07 to 11; AC-SEC-PLT-04-02 to 05, 07</td><td>A04, A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span class="blue">FR-002.4</span></td><td>S02 Analyst</td><td>W2</td><td>PLT-04</td><td>EPIC-PLT-01</td><td>19.5, Annex D.4</td><td>AC-PLT-04-06, 12; AC-SEC-PLT-04-08, 10</td><td>A09, A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<h2 id='20'>Appendix B - Open Points</h2>
+<p>Gaps and conflicts found between the FRD, the high-fidelity screens, the workflows, the HLD and the secure coding baseline. Each has a suggested decision; the owner decides.</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Point</th><th>Suggested decision</th><th>Source</th></tr>
+<tr><td>1</td><td>Retention after offboarding differs: FR-002.3 says &#x27;the agreed period&#x27; (Q-016 open; suggestion: delete within 30 days of written confirmation); the screen says usage record kept 12 months (P-D5, ABC to confirm); HLD 19.8 keeps usage counts 24 months; Annex G.6 says all tenant data goes after a hand-over period with an export offered first.</td><td>Decide one rule: what is deleted at confirmation, what is kept, for how long, and whether an export is offered first.</td><td>FR-002.3; P-D5; HLD 19.8; Annex G.6; Q-016</td></tr>
+<tr><td>2</td><td>FR-002.3 lists templates and keys only. What happens to the tenant&#x27;s employees&#x27; records, logs, sites, tenant users and sessions is not said.</td><td>List every data class, delete or keep each, and end the tenant users&#x27; access.</td><td>FR-002.3; Annex G.6</td></tr>
+<tr><td>3</td><td>Tenant identifier: the screen issues TEN-008 and says the short code is used in the identifier, but the result shows TEN-008 and not DECAUTO; HLD 19.3 says identifiers are generated and non-guessable.</td><td>TEN-nnn is a display number; the internal id is non-guessable; the short code is separate. Confirm.</td><td>FR-001.2; HLD 19.3; HF PLT-05</td></tr>
+<tr><td>4</td><td>An on-premise tenant is created and listed in the platform console, but HLD 14 says on-premise is a single-tenant instance of the product. What the entry means (record, licence, link) is not said.</td><td>Decide with EPIC-API-08 and FR-040.</td><td>HLD 14; FR-040; HF PLT-05</td></tr>
+<tr><td>5</td><td>Primary contact is one field; its form (name, e-mail, phone) and its link to the first administrator are not said. Q-013 (who receives the first invitation) is open.</td><td>Contact = name and e-mail, separate from the first administrator; answer Q-013.</td><td>FR-001.1; Q-013</td></tr>
+<tr><td>6</td><td>Region: one region, India (Mumbai), in Phase 1; ABC&#x27;s answer on data location is open.</td><td>Keep P-D3; answer Q-011.</td><td>P-D3; Q-011</td></tr>
+<tr><td>7</td><td>Starting limits: no defaults or maximum are given. Annex D says the default is 600 requests per minute per key; the demo shows 60.</td><td>State the defaults and the allowed range.</td><td>FR-001.4; Annex D.1</td></tr>
+<tr><td>8</td><td>&#x27;At once&#x27; for suspension against the 60-second key cache of HLD 11.</td><td>Clear the cache on every status change; accept a stated delay otherwise.</td><td>FR-002.2; HLD 11</td></tr>
+<tr><td>9</td><td>A suspended tenant&#x27;s administrators &#x27;can read everything and nothing can be changed&#x27; (P-D4): the banner is in the tenant set, and the write refusal needs a rule on every tenant change route.</td><td>Give the rule to EPIC-SEC-01 (status check on write routes) and the banner to EPIC-TEN-01. Confirm.</td><td>P-D4</td></tr>
+<tr><td>10</td><td>FR-002.4 and the screen say every change is recorded, but no screen reads that record and the wireframe lists a change-history view as missing.</td><td>Decide who reads it (see EPIC-PLT-04, FR-005.4).</td><td>FR-002.4; WF-04</td></tr>
+<tr><td>11</td><td>Reason field: no minimum or maximum length; it is required in every dialog.</td><td>Required, 5 to 500 characters.</td><td>FR-002.4</td></tr>
+<tr><td>12</td><td>Allowed status steps are not stated (a Suspended tenant can be offboarded; an Offboarded one cannot be reactivated).</td><td>Adopt the three steps listed in AC-SEC-PLT-04-02.</td><td>P-D4; baseline SC-A04-01</td></tr>
+<tr><td>13</td><td>The empty-list state on the screen means &#x27;no match&#x27;; a platform with no tenant is shown only on the overview (EPIC-PLT-03).</td><td>Show &#x27;No tenants yet&#x27; with Create tenant on the list too.</td><td>WF-04 missing states</td></tr>
+<tr><td>14</td><td>Role names: View-only Support exists in FR-005.2 and the screens, but HLD section 11 and Annex D name only Platform Super Admin.</td><td>Add the role and its read-only scope to the HLD and Annex D.</td><td>FR-005.2; P-D7; HLD 11</td></tr>
+<tr><td>15</td><td>Short code rules: letter case, reuse after offboarding, language.</td><td>Case-insensitive and never reused.</td><td>FR-001.1</td></tr>
+<tr><td>16</td><td>If the invitation cannot be sent, or the first administrator&#x27;s e-mail already exists on another tenant, nothing is said.</td><td>Show &#x27;not sent&#x27; with Send again; decide the uniqueness of username and e-mail (Annex C: username unique, e-mail unique per tenant).</td><td>FR-001.2</td></tr>
+<tr><td>17</td><td>FR-001.3 has no screen; its tests belong to EPIC-SEC-01 and EPIC-API-08, but the requirement is assigned to this epic.</td><td>Keep it here as the effect of creation; cross-test in the other two epics.</td><td>map; FR-001.3</td></tr>
+<tr><td>18</td><td>Annex D names the Idempotency-Key header for enrolment and bulk calls only; the baseline expects it on create tenant too (SC-A04-02).</td><td>Add create tenant to Annex D.</td><td>Annex D.1; baseline</td></tr>
+<tr><td>19</td><td>Bulk actions and an export of the tenant list are not in the FRD (wireframe notes bulk actions as missing detail).</td><td>Out of Phase 1 unless ABC asks.</td><td>WF-04</td></tr>
+<tr><td>20</td><td>Last activity is not defined.</td><td>Time of the last check or sign-in of the tenant.</td><td>HF PLT-04</td></tr>
+<tr><td>21</td><td>Naming: the screen security ids AC-SEC-PLT-04-nn and AC-SEC-PLT-05-nn sit next to the baseline ids AC-SEC-PLT-04 and AC-SEC-PLT-05.</td><td>Confirm the id format (four blocks for screens).</td><td>BRIEF; baseline</td></tr>
+<tr><td>22</td><td>Baseline gaps G-1 (effort) and G-2 (penetration test wording, Q-018) apply to the criteria tagged CR-baseline.</td><td>Project owner decides as in the baseline.</td><td>Baseline G-1, G-2</td></tr>
+<tr><td>23</td><td>Transport security: FR-029.2 says TLS 1.3; HLD and baseline say TLS 1.2 or higher.</td><td>Align the documents.</td><td>FR-029.2; HLD 11</td></tr>
+</table></div>
+</div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script></body></html>

@@ -1,0 +1,435 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex D — API contract outline (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#d1-rules-for-every-call">D.1 Rules for every call</a></li>
+<li><a href="#d2-reply-shape">D.2 Reply shape</a></li>
+<li><a href="#d3-device-api-recognition_api">D.3 Device API (recognition_api)</a></li>
+<li><a href="#d4-console-api-admin_api">D.4 Console API (admin_api)</a></li>
+<li><a href="#d5-reason-codes">D.5 Reason codes</a></li>
+<li><a href="#d6-webhook-optional-result-push">D.6 Webhook (optional, result push)</a></li>
+<li><a href="#d7-sandbox-and-test-keys">D.7 Sandbox and test keys</a></li>
+<li><a href="#d8-open-items">D.8 Open items</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-d-api-contract-outline-fdapi">Annex D — API contract outline (FDAPI)</h1>
+<p><strong>Version:</strong> v0.2 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft, belongs to HLD v0.5 (sections 5.5, 12.5 and 13). v0.2 adds the dashboard calls.</p>
+<p><strong>Purpose.</strong> HLD section 5.5 names the API groups. This annex outlines every call, the request and reply, the error codes and the rules every call follows, so the integrator at ABC and the developers share one picture. The OpenAPI file generated from the code becomes the exact contract (committed in <code>docs/openapi/</code>); where the two differ, the OpenAPI file wins and this annex is corrected.</p>
+<h2 id="d1-rules-for-every-call">D.1 Rules for every call</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transport</td>
+<td>HTTPS only, TLS 1.2 or higher; JSON bodies; gzip request bodies accepted (<code>Content-Encoding: gzip</code>, 50 MB limit)</td>
+</tr>
+<tr>
+<td>Versions</td>
+<td><code>/v1</code> for the device API, <code>/admin/v1</code> for the console API; a breaking change gets a new version and the old one runs for a notice period</td>
+</tr>
+<tr>
+<td>Device auth</td>
+<td>header <code>X-API-Key: &lt;key_id&gt;.&lt;secret&gt;</code>; the key carries a tenant and a scope (<code>device</code> or <code>admin</code>)</td>
+</tr>
+<tr>
+<td>Console auth</td>
+<td>short-lived access token and rotating refresh token in HTTP-only cookies, after password and second code</td>
+</tr>
+<tr>
+<td>Tenant</td>
+<td>taken from the credential, never from the body or path</td>
+</tr>
+<tr>
+<td>Request id</td>
+<td>every reply has <code>X-Request-Id</code>; callers may send their own for tracing</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td><code>Idempotency-Key</code> header on enrolment and bulk calls; the same key returns the first result</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>per key per minute (default 600); replies carry <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>; over the limit gives 429 with <code>Retry-After</code></td>
+</tr>
+<tr>
+<td>Time</td>
+<td>UTC in ISO 8601 in the API; the console shows IST</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>base64 in JSON; JPEG, PNG or WebP; a longest side cap applies; the service never stores them</td>
+</tr>
+<tr>
+<td>Pagination</td>
+<td><code>limit</code> (default 50, maximum 200) and an opaque <code>cursor</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="d2-reply-shape">D.2 Reply shape</h2>
+<pre><code class="language-json">{
+  &quot;request_id&quot;: &quot;req_8f2c...&quot;,
+  &quot;outcome&quot;: &quot;matched&quot;,
+  &quot;data&quot;: { &quot;...&quot;: &quot;call specific&quot; },
+  &quot;error&quot;: null
+}
+</code></pre>
+<p>On a refusal or failure <code>outcome</code> is <code>rejected</code> or <code>error</code>, <code>data</code> may carry the signals, and <code>error</code> is <code>{ "code": "FACE_OFF_CENTER", "message": "...", "hint": "Center your face inside the oval" }</code>. HTTP status: 200 for a completed check (matched or not), 400 for a bad request, 401 or 403 for credentials or scope, 404 when the employee is not found, 422 for a refused check (quality or live-person), 429 for rate limit, 503 when a dependency is down. A non-match is a normal result, not an error.</p>
+<h2 id="d3-device-api-recognition_api">D.3 Device API (<code>recognition_api</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Purpose</th>
+<th>Key request fields</th>
+<th>Key reply fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/sessions/challenge</code></td>
+<td>issue a single-use challenge (45 s)</td>
+<td>none</td>
+<td><code>challenge_id</code>, <code>expires_at</code>, optional <code>flash_sequence</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/enroll</code></td>
+<td>enrol one employee with quality gate and live-person check</td>
+<td><code>external_user_id</code>, <code>full_name</code>, <code>group_id</code>, <code>frames</code> (2 to 5) or <code>image</code>, optional <code>ir_image</code>, <code>challenge_id</code>, <code>metadata</code>, <code>require_liveness</code></td>
+<td><code>enrolled</code>, template version, quality figures, liveness result</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/verify</code></td>
+<td>1:1 check of a named employee</td>
+<td><code>external_user_id</code>, <code>group_id</code>, photos as above, optional <code>threshold</code></td>
+<td><code>matched</code>, <code>similarity</code>, liveness result, gate figures, stage timings</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/identify</code></td>
+<td>1:N search in a group</td>
+<td><code>group_id</code>, photos, optional <code>threshold</code>, <code>top_k</code> (1 to 10)</td>
+<td><code>matched</code>, best match and candidates with <code>similarity</code>, liveness result, <code>background_faces_ignored</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/liveness</code></td>
+<td>live-person check alone</td>
+<td>photos, optional <code>ir_image</code>, <code>challenge_id</code></td>
+<td><code>is_live</code>, tier, score, reason code, signals</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/inspect-frame</code></td>
+<td>live guidance for a camera preview, nothing is logged</td>
+<td><code>image</code>, <code>mode</code> (<code>verify</code> or <code>enroll</code>)</td>
+<td>gate figures, hint to show the person</td>
+</tr>
+<tr>
+<td><code>GET /v1/faces</code></td>
+<td>list enrolled employees of a group</td>
+<td><code>group_id</code>, <code>limit</code>, <code>cursor</code></td>
+<td>employees without templates</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/faces/{external_user_id}</code></td>
+<td>right-to-delete</td>
+<td><code>group_id</code></td>
+<td>deletion record id</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/summary</code></td>
+<td>counts and rates for the tenant</td>
+<td>period</td>
+<td>totals, matched, refused, mean and p95 latency</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/series</code></td>
+<td>one time series for a graph of the dashboard (12.5)</td>
+<td><code>metric</code> (checks, outcome, reason, latency_avg, latency_p95, step_time, throughput, errors), <code>from</code>, <code>to</code>, <code>gate</code>, <code>step</code> (hour or day), optional <code>format=csv</code></td>
+<td>points <code>{t, value}</code> or a table; read from <code>check_rollups</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/parameters</code></td>
+<td>table of the FRD 16.4.4 parameters</td>
+<td><code>period</code>, <code>gate</code>, optional <code>format=csv</code></td>
+<td>per parameter: value, target, status, source (live or evaluation run id)</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/evaluations</code></td>
+<td>evaluation runs and their curves</td>
+<td><code>limit</code>, <code>run_id</code>, optional <code>format=csv</code></td>
+<td>runs with data set, picture counts, model versions, threshold; curve points of the chosen run</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/logs</code></td>
+<td>recent check logs</td>
+<td><code>limit</code>, filters</td>
+<td>log rows without images</td>
+</tr>
+<tr>
+<td><code>GET /v1/api-keys</code>, <code>POST /v1/api-keys</code>, <code>DELETE /v1/api-keys/{key_id}</code></td>
+<td>key management (admin-scope key)</td>
+<td><code>name</code>, <code>rate_limit_rpm</code></td>
+<td>key shown once at creation</td>
+</tr>
+<tr>
+<td><code>GET /health/live</code>, <code>GET /health/ready</code>, <code>GET /metrics</code></td>
+<td>probes and metrics</td>
+<td></td>
+<td>status; metrics in Prometheus format</td>
+</tr>
+</tbody>
+</table>
+<p>Photos: <code>frames</code> is a burst of 2 to 5 images about 300 ms apart (3 recommended, Tier 2); <code>image</code> alone is the single-photo fallback (Tier 1); <code>ir_image</code> adds Tier 3. The reply always states the tier that ran.</p>
+<h2 id="d4-console-api-admin_api">D.4 Console API (<code>admin_api</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Calls</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign-in</td>
+<td><code>POST /admin/v1/auth/login</code>, <code>/auth/mfa</code>, <code>/auth/refresh</code>, <code>/auth/logout</code></td>
+<td>both</td>
+</tr>
+<tr>
+<td>Tenants</td>
+<td><code>GET/POST /admin/v1/tenants</code>, <code>GET/PATCH /tenants/{id}</code>, <code>POST /tenants/{id}/suspend</code>, <code>/reactivate</code>, <code>/offboard</code>, <code>PUT /tenants/{id}/limits</code>, <code>PUT /tenants/{id}/features</code></td>
+<td>platform</td>
+</tr>
+<tr>
+<td>Platform users</td>
+<td><code>GET/POST /admin/v1/platform-users</code>, <code>PATCH</code>, <code>DELETE</code></td>
+<td>platform</td>
+</tr>
+<tr>
+<td>Platform usage</td>
+<td><code>GET /admin/v1/usage</code> (all tenants)</td>
+<td>platform</td>
+</tr>
+<tr>
+<td>Tenant users</td>
+<td><code>GET/POST /admin/v1/users</code>, <code>PATCH</code>, <code>DELETE</code>, <code>POST /users/{id}/reset-mfa</code></td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Sites and groups</td>
+<td><code>GET/POST /admin/v1/sites</code>, <code>PATCH</code>, <code>DELETE</code>; <code>GET/POST /sites/{id}/groups</code></td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td><code>GET/PUT /admin/v1/sites/{id}/policy</code> (match strictness, gate limits)</td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>API keys</td>
+<td><code>GET/POST /admin/v1/api-keys</code>, <code>DELETE /api-keys/{id}</code></td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Employees</td>
+<td><code>GET/POST /admin/v1/employees</code>, <code>PATCH</code>, <code>DELETE</code>; <code>POST /employees/{id}/photos</code>; <code>POST /employees/bulk</code> (job)</td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Jobs</td>
+<td><code>GET /admin/v1/jobs/{id}</code> (progress and per-photo results)</td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Logs and KPIs</td>
+<td><code>GET /admin/v1/logs</code>, <code>GET /admin/v1/kpis</code></td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td><code>POST /admin/v1/reports</code> (job), <code>GET /reports/{id}</code>, <code>GET /reports/{id}/download</code></td>
+<td>tenant</td>
+</tr>
+<tr>
+<td>Usage</td>
+<td><code>GET /admin/v1/usage</code> (own tenant)</td>
+<td>tenant</td>
+</tr>
+</tbody>
+</table>
+<p>A role can call only its own routes; a platform administrator cannot read templates, and a tenant administrator cannot see another tenant.</p>
+<h2 id="d5-reason-codes">D.5 Reason codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Shown to the person</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INVALID_IMAGE</code></td>
+<td>image could not be read</td>
+<td>retake</td>
+</tr>
+<tr>
+<td><code>NO_FACE</code></td>
+<td>no face found</td>
+<td>stand in front of the camera</td>
+</tr>
+<tr>
+<td><code>MULTIPLE_FACES</code></td>
+<td>more than one face when enrolling</td>
+<td>one person only</td>
+</tr>
+<tr>
+<td><code>MULTIPLE_FOREGROUND_FACES</code></td>
+<td>two people equally close</td>
+<td>approach one at a time</td>
+</tr>
+<tr>
+<td><code>ROAMING_TOO_FAR</code></td>
+<td>face too small in the frame</td>
+<td>step closer</td>
+</tr>
+<tr>
+<td><code>FACE_OFF_CENTER</code></td>
+<td>face outside the centre zone</td>
+<td>centre your face</td>
+</tr>
+<tr>
+<td><code>HEAD_TURNED_AWAY</code>, <code>HEAD_TILTED_AWAY</code>, <code>HEAD_TILTED_ROLL</code></td>
+<td>head turned, nodded or tilted beyond the limit</td>
+<td>look at the camera</td>
+</tr>
+<tr>
+<td><code>TOO_BLURRY</code>, <code>TOO_DARK</code>, <code>TOO_BRIGHT</code></td>
+<td>picture quality</td>
+<td>retake</td>
+</tr>
+<tr>
+<td><code>INVALID_OR_REPLAYED_CHALLENGE</code></td>
+<td>challenge unknown, expired or used</td>
+<td>start again</td>
+</tr>
+<tr>
+<td><code>STATIC_REPLAY_DETECTED</code></td>
+<td>frozen or duplicated frames</td>
+<td>live face please</td>
+</tr>
+<tr>
+<td><code>SPOOF_DETECTED_PASSIVE_PAD</code>, <code>SPOOF_DETECTED_MULTI_FRAME_PAD</code></td>
+<td>looks like a print or screen</td>
+<td>live face please</td>
+</tr>
+<tr>
+<td><code>PLANAR_MOTION_SPOOF_DETECTED</code></td>
+<td>flat object moved by hand</td>
+<td>live face please</td>
+</tr>
+<tr>
+<td><code>BORDERLINE_LOW_MOTION_SPOOF</code>, <code>SCREEN_GLARE_SPOOF_SUSPECTED</code></td>
+<td>cannot confirm a live face</td>
+<td>retry</td>
+</tr>
+<tr>
+<td><code>IR_NO_LIVE_FACE</code>, <code>IR_FLAT_SURFACE_SPOOF</code></td>
+<td>infrared check failed</td>
+<td>live face please</td>
+</tr>
+<tr>
+<td><code>USER_NOT_ENROLLED</code></td>
+<td>1:1 with an unknown employee</td>
+<td>contact the administrator</td>
+</tr>
+<tr>
+<td><code>NOT_FOUND</code></td>
+<td>employee or key not found</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UNAUTHORIZED</code>, <code>FORBIDDEN</code></td>
+<td>credential missing, wrong or out of scope</td>
+<td></td>
+</tr>
+<tr>
+<td><code>RATE_LIMITED</code></td>
+<td>over the key's limit</td>
+<td>wait and retry</td>
+</tr>
+<tr>
+<td><code>TENANT_SUSPENDED</code>, <code>ALLOWANCE_EXCEEDED</code></td>
+<td>the tenant cannot make checks</td>
+<td>contact the administrator</td>
+</tr>
+<tr>
+<td><code>SERVICE_UNAVAILABLE</code></td>
+<td>a dependency is down</td>
+<td>retry</td>
+</tr>
+</tbody>
+</table>
+<p>Codes are stable once released; new codes are added, existing ones are not renamed.</p>
+<h2 id="d6-webhook-optional-result-push">D.6 Webhook (optional, result push)</h2>
+<p><code>POST</code> to the customer's HTTPS address, signed with HMAC-SHA256 in <code>X-FDAPI-Signature</code> and a timestamp; body: <code>event</code> (<code>check.completed</code>), <code>request_id</code>, <code>tenant</code>, <code>group_id</code>, <code>outcome</code>, <code>employee_id</code>, <code>similarity</code>, <code>occurred_at</code>. No photos or templates are sent. Failed deliveries are retried with back-off for 24 hours and kept in a delivery log the tenant can read.</p>
+<h2 id="d7-sandbox-and-test-keys">D.7 Sandbox and test keys</h2>
+<p>A sandbox tenant with its own <code>test</code> keys, synthetic employees and the same routes; sandbox checks are not counted against the allowance. Test keys are visibly different (<code>sk_test_...</code>) from live keys (<code>sk_live_...</code>) and never work on live data.</p>
+<h2 id="d8-open-items">D.8 Open items</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Needed from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Does the terminal send bursts, or one photo (Q-002, Q-008)?</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Result back to attendance: terminal passes it on, or webhook (Q-009)?</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Which result fields ABC's terminal needs in the reply</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Wording of the person-facing messages in ABC's language</td>
+<td>ABC</td>
+</tr>
+</tbody>
+</table></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

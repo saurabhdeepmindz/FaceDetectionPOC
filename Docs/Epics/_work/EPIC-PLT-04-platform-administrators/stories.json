@@ -1,0 +1,2300 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-PLT-04-v0.1",
+  "title": "User Stories - EPIC-PLT-04 Platform administrators",
+  "subtitle": "FaceDetectAPI (FDAPI) Phase 1 - Draft v0.1 - 5 Dec 2026 - HTML first",
+  "colour_note": "Colours: black text is stated in the FRD, the HLD, a workflow or a decision already agreed. Blue text is suggested by Deepmindz - ABC to confirm.",
+  "epic_id": "EPIC-PLT-04",
+  "module": "M001 Platform and Tenant Management (PLT)"
+ },
+ "sizing": {
+  "baseline": "estimation workbook allowance (allowance.json)",
+  "screens": 1,
+  "fe_hours_per_screen": 9.1,
+  "be_hours_per_screen": 28.6,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Workbook allowance (current)",
+    "9.1",
+    "28.6",
+    "37.7 h"
+   ]
+  ],
+  "observation": "The workbook gives 37.7 h for 16 stories, about 1.5 h a story. That is far too small for what the epic asks: six calls (list, add, send again, unlock, change role, remove), a rule that one active Super Administrator always remains even when two changes arrive together, session ending on removal, an audit record and thirteen security criteria. The allowance looks too small by a wide margin; a rough build estimate is several times higher. Review it with the estimation workbook before the sprint plan."
+ },
+ "contract_note": "Paths follow Annex D.4: `GET/POST /admin/v1/platform-users`, `PATCH` and `DELETE` are named there; their fields, the resend and unlock routes and the audit read route are suggested (shown in blue; Appendix B items 1, 3 and 9). Replies use the envelope of Annex D.2. Error code names such as `LAST_SUPER_ADMIN`, `EMAIL_IN_USE` and `SELF_CHANGE` are suggested. Identifiers in the path are UUIDs. Personal data travels in a POST body, never in the address.",
+ "screens": {
+  "PLT-08": {
+   "name": "PLT-08 Platform Administrator Users",
+   "image": "images/PLT-08-platform-administrator-users_main.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-08-platform-administrator-users.html#main"
+  },
+  "PLT-08-add": {
+   "name": "PLT-08 Add platform administrator",
+   "image": "images/PLT-08-platform-administrator-users_add-user.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-08-platform-administrator-users.html#add-user"
+  },
+  "PLT-08-pending": {
+   "name": "PLT-08 Invite pending",
+   "image": "images/PLT-08-platform-administrator-users_invite-pending.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-08-platform-administrator-users.html#invite-pending"
+  },
+  "PLT-08-unlock": {
+   "name": "PLT-08 Unlock a locked account",
+   "image": "images/PLT-08-platform-administrator-users_unlock-confirmation.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-08-platform-administrator-users.html#unlock-confirmation"
+  }
+ },
+ "contracts": [
+  {
+   "id": "C-PLT04-01",
+   "method": "GET",
+   "path": "/admin/v1/platform-users",
+   "purpose": "List platform administrators with role, second factor and state",
+   "owner": "US-PLT04-001",
+   "request": [
+    [
+     "limit",
+     "integer",
+     "no",
+     "Default 50, at most 200 (Annex D.1)"
+    ],
+    [
+     "cursor",
+     "string, opaque",
+     "no",
+     "From the previous answer"
+    ]
+   ],
+   "response": "200 `data`: `{users:[{id, name, email, role, second_factor, state, invitation_sent_at, invitation_valid_until, is_self}], next_cursor}`. {blue}Field names suggested. `role`: `super_admin` or `view_only_support`; `second_factor`: `registered` or `not_registered`; `state`: `active`, `locked` or `invite_pending`. Never a password hash, a second-factor secret, a link or a session value",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ]
+   ],
+   "notes": "Annex D.4 names the group (`GET /admin/v1/platform-users`) without parameters or reply; the reply here is suggested. The route is for platform roles; View-only Support may read (suggested, Appendix B item 8)."
+  },
+  {
+   "id": "C-PLT04-02",
+   "method": "POST",
+   "path": "/admin/v1/platform-users",
+   "purpose": "Add a platform administrator with a role and send the one-time invitation",
+   "owner": "US-PLT04-002",
+   "request": [
+    [
+     "name",
+     "string, 1 to 100 characters",
+     "yes",
+     "{blue}Plain text; markup, quotes and line breaks stay text everywhere (lengths suggested)"
+    ],
+    [
+     "email",
+     "string, e-mail",
+     "yes",
+     "{blue}Valid e-mail, at most 254 characters, unique among platform users (case ignored)"
+    ],
+    [
+     "role",
+     "string",
+     "yes",
+     "`super_admin` or `view_only_support` only"
+    ],
+    [
+     "Idempotency-Key",
+     "header",
+     "{blue}no",
+     "{blue}Suggested: the same key returns the first result, so a double click makes one user"
+    ]
+   ],
+   "response": "201 `data`: the new user as in the list, state `invite_pending`, second factor `not_registered`, `invitation_valid_until` 7 days ahead. No link and no password in the answer",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "400 VALIDATION_FAILED",
+     "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ],
+    [
+     "409 EMAIL_IN_USE",
+     "{blue}The e-mail already belongs to a platform user (code name suggested); nothing is created"
+    ],
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "The e-mail service is down; nothing is left half done"
+    ]
+   ],
+   "notes": "Personal data (name, e-mail) travels in the body of a POST, never in the address. Annex D.4 names the call; fields suggested."
+  },
+  {
+   "id": "C-PLT04-03",
+   "method": "POST",
+   "path": "/admin/v1/platform-users/{user_id}/resend-invitation",
+   "purpose": "{blue}Send the invitation again; the earlier link stops working",
+   "owner": "US-PLT04-003",
+   "request": [
+    [
+     "user_id",
+     "string, UUID (path)",
+     "yes",
+     "The id of a platform user, a UUID; any other value is refused before any lookup. The id never carries the e-mail address"
+    ]
+   ],
+   "response": "{blue}200 `data`: the user with a new `invitation_sent_at` and `invitation_valid_until`. No link in the answer",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "400 VALIDATION_FAILED",
+     "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ],
+    [
+     "404 NOT_FOUND",
+     "No such platform user"
+    ],
+    [
+     "409 NOT_PENDING",
+     "{blue}The user is not Invite pending (code name suggested)"
+    ],
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "The e-mail service is down"
+    ]
+   ],
+   "notes": "{blue}Path suggested: Annex D.4 has no resend route (Appendix B item 9)."
+  },
+  {
+   "id": "C-PLT04-04",
+   "method": "POST",
+   "path": "/admin/v1/platform-users/{user_id}/unlock",
+   "purpose": "{blue}Unlock a locked platform account",
+   "owner": "US-PLT04-004",
+   "request": [
+    [
+     "user_id",
+     "string, UUID (path)",
+     "yes",
+     "The id of a platform user, a UUID; any other value is refused before any lookup. The id never carries the e-mail address"
+    ]
+   ],
+   "response": "{blue}200 `data`: the user with state `active`; the password and the second factor are unchanged and the failed-attempt count is zero. Unlocking an account that is not locked changes nothing and still answers 200",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "400 VALIDATION_FAILED",
+     "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ],
+    [
+     "404 NOT_FOUND",
+     "No such platform user"
+    ],
+    [
+     "409 SELF_CHANGE",
+     "{blue}A Super Administrator may not unlock themselves from this screen (suggested, Appendix B item 10)"
+    ]
+   ],
+   "notes": "{blue}Path suggested: Annex D.4 has no unlock route (Appendix B item 9). The lock rule itself is owned by EPIC-LGN-01."
+  },
+  {
+   "id": "C-PLT04-05",
+   "method": "PATCH",
+   "path": "/admin/v1/platform-users/{user_id}",
+   "purpose": "{blue}Change the role of another platform administrator",
+   "owner": "US-PLT04-005",
+   "request": [
+    [
+     "user_id",
+     "string, UUID (path)",
+     "yes",
+     "The id of a platform user, a UUID; any other value is refused before any lookup. The id never carries the e-mail address"
+    ],
+    [
+     "role",
+     "string",
+     "yes",
+     "`super_admin` or `view_only_support` only; nothing else in the body is read"
+    ]
+   ],
+   "response": "{blue}200 `data`: the user with the new role; the new role applies from that user's next request",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "400 VALIDATION_FAILED",
+     "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ],
+    [
+     "404 NOT_FOUND",
+     "No such platform user"
+    ],
+    [
+     "409 LAST_SUPER_ADMIN",
+     "{blue}The change would leave no active Super Administrator: message 'This change is not allowed' (code name suggested; decision P-D8)"
+    ],
+    [
+     "409 SELF_CHANGE",
+     "{blue}A Super Administrator may not change their own role (suggested)"
+    ]
+   ],
+   "notes": "Annex D.4 names `PATCH` for platform users; role change is not in FR-005.2 (Appendix B item 3), so this contract is suggested."
+  },
+  {
+   "id": "C-PLT04-06",
+   "method": "DELETE",
+   "path": "/admin/v1/platform-users/{user_id}",
+   "purpose": "{blue}Remove a platform administrator (deactivate, keep the name in the audit record)",
+   "owner": "US-PLT04-006",
+   "request": [
+    [
+     "user_id",
+     "string, UUID (path)",
+     "yes",
+     "The id of a platform user, a UUID; any other value is refused before any lookup. The id never carries the e-mail address"
+    ]
+   ],
+   "response": "{blue}204 no body; the user can no longer sign in and every open session and refresh value stops working at once",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "400 VALIDATION_FAILED",
+     "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ],
+    [
+     "404 NOT_FOUND",
+     "No such platform user"
+    ],
+    [
+     "409 LAST_SUPER_ADMIN",
+     "{blue}The user is the last active Super Administrator"
+    ],
+    [
+     "409 SELF_CHANGE",
+     "{blue}A Super Administrator may not remove themselves (suggested)"
+    ]
+   ],
+   "notes": "Annex D.4 names `DELETE`; removal is not in FR-005.2 (Appendix B item 3). Deactivate rather than delete so the audit trail stays whole (Appendix B item 4)."
+  },
+  {
+   "id": "C-PLT04-07",
+   "method": "GET",
+   "path": "/admin/v1/platform-audit",
+   "purpose": "{blue}Read the record of platform administrator actions",
+   "owner": "US-PLT04-007",
+   "request": [
+    [
+     "from",
+     "date, yyyy-mm-dd",
+     "no",
+     "{blue}Start of the period (IST day)"
+    ],
+    [
+     "to",
+     "date, yyyy-mm-dd",
+     "no",
+     "{blue}End of the period"
+    ],
+    [
+     "limit",
+     "integer",
+     "no",
+     "Default 50, at most 200"
+    ],
+    [
+     "cursor",
+     "string, opaque",
+     "no",
+     "From the previous answer"
+    ]
+   ],
+   "response": "{blue}200 `data`: `{entries:[{time, user, action, target, result}], next_cursor}`; no secrets, no link values, e-mail addresses masked",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the session has ended"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The signed-in role may not make this call (the refusal is written to the audit log)"
+    ],
+    [
+     "400 VALIDATION_FAILED",
+     "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many calls; `Retry-After` is returned"
+    ]
+   ],
+   "notes": "{blue}Path suggested and no screen drawn (Appendix B item 1). The contract is internal until ABC decides who reads the record.",
+   "internal": true
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-PLT04-001",
+   "name": "Super Administrator: list platform administrators with role, second factor and state",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator or View-only Support user, I want the list of platform administrators with role, second-factor state and account state, so that I know who has access and who is locked.",
+   "actor": "Platform Super Administrator or Platform View-only Support",
+   "trigger": "The Platform Administrator Users page opens.",
+   "flow": [
+    "The API checks the platform role (Super Administrator, or View-only Support for reading).",
+    "It reads the platform users (the users with no tenant).",
+    "For each user it works out the state: Locked if the lock rule of EPIC-LGN-01 holds, Invite pending if the invitation was not completed, otherwise Active; and whether the second factor is registered.",
+    "It marks the row of the caller as `is_self`.",
+    "It answers with name, e-mail, role, states and invitation dates only."
+   ],
+   "alt": [
+    "A locked Super Administrator does not count as active for the last-Super-Administrator rule.",
+    "An invitation that has passed its 7 days is still Invite pending with its dates; a state for 'expired' is not drawn (Appendix B item 15).",
+    "A tenant credential is refused.",
+    "E-mail addresses are masked in logs, not in the answer."
+   ],
+   "states": "User state: Invite pending -> Active -> Locked -> Active (unlock); a removed user leaves the list.",
+   "entities": [
+    "admin_users - read - tenant empty, name, email, role, status, second-factor flag, invitation dates"
+   ],
+   "rules": [
+    "The list holds no password hash, second-factor secret, link value or session value (AC-SEC-PLT-08-09).",
+    "Locked accounts do not count as active (decision P-D8).",
+    "No identifier in the path; paging uses `limit` and `cursor` (Annex D.1).",
+    "A call after the session has ended is refused with 401.",
+    "{blue}View-only Support may read the list (the HF page says so; the set index says the menu item is hidden for Support - decide, Appendix B item 8)."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency` and the standard error body",
+    "Lock rule (EPIC-LGN-01) [INTERNAL-CONFIRMED] - source of the Locked state"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-001-01",
+     "AC-PLT-08-01",
+     "Given a Super Administrator, when the page opens, then it lists every platform administrator with name and e-mail, role (Super Administrator or View-only Support), second factor (Registered or Not registered), state (Active, Locked or Invite pending) and the actions for that row."
+    ],
+    [
+     "AC-US-PLT04-001-02",
+     "AC-PLT-08-07",
+     "Given an account that was locked by five wrong sign-in attempts, when the row is read, then the state is Locked and the action is Unlock."
+    ],
+    [
+     "{blue}AC-US-PLT04-001-03",
+     "AC-PLT-08-12",
+     "{blue}Given the row of the signed-in person, when the table is read, then it shows 'You' and offers no Remove or Unlock for that row."
+    ],
+    [
+     "AC-US-PLT04-001-04",
+     "AC-PLT-08-13",
+     "Given a View-only Support user, when they call the list, then they read it; every other platform user route refuses them (decision P-D7)."
+    ],
+    [
+     "AC-US-PLT04-001-05",
+     "AC-SEC-PLT-08-09",
+     "Given the list response, when it is read, then it holds name, e-mail, role and states only: no password hash, no second-factor secret, no link value, no session value; e-mail addresses are masked or left out of logs."
+    ]
+   ],
+   "cls": "platform_users_router, platform_user_schema, user_service (apps/admin_api, libs/accounts)",
+   "tbd": [
+    "TBD-PLT04-02"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "ForbiddenError",
+     "Tenant credential or no role",
+     "403, audited"
+    ],
+    [
+     "Any other failure",
+     "Internal error",
+     "Standard failure body"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-01"
+   ],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Check the platform role; refuse tenant credentials.",
+    "Read the platform users in pages.",
+    "Work out role, second-factor flag and state for each row.",
+    "Mark the caller's own row.",
+    "Return only the allowed fields."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-09": [
+     "A02"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-002",
+   "name": "Super Administrator: add a platform administrator and send the invitation",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 steps 6, 7",
+   "screens": [
+    "PLT-08",
+    "PLT-08-add"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want to add a platform administrator with a role and send a one-time invitation, so that a new colleague can set a password and register the second factor.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator presses Send invitation.",
+   "flow": [
+    "The API checks that the caller is a Super Administrator and that the role is one of the two.",
+    "It checks name, e-mail and role and that the e-mail is not in use.",
+    "In one unit of work it creates the user with the role, no tenant, state Invite pending and second factor Not registered, creates the one-time invitation valid for 7 days and writes the audit entry.",
+    "It sends the invitation e-mail to the typed address only; if sending fails the unit of work is undone.",
+    "It answers with the new user."
+   ],
+   "alt": [
+    "Empty name, wrong e-mail or no role: refused, nothing created, no e-mail.",
+    "E-mail already in use: refused, nothing created.",
+    "The same request twice (double click, retry): one user only.",
+    "The mail service is slow or down: the standard answer without internal detail; retries wait longer each time and stop after a stated number.",
+    "A role other than the two listed is refused."
+   ],
+   "states": "New user: (none) -> Invite pending.",
+   "entities": [
+    "admin_users - write - tenant empty, name, email, role, status",
+    "admin_invitations - write - hashed one-time value, expiry, user",
+    "admin_audit_log - write"
+   ],
+   "rules": [
+    "The invitation is one-time, cannot be guessed, expires after 7 days (assumed from T-D8, to confirm), works only for the invited account and is never shown to anyone (AC-SEC-PLT-08-07).",
+    "Name and e-mail are personal data: they travel in the POST body, never in the address, and e-mail addresses are masked in logs.",
+    "No identifier in the path for this call.",
+    "A rollback test is an acceptance criterion: user, invitation and audit entry are written together or not at all.",
+    "A Super Administrator cannot raise their own role through this call; it creates other users only.",
+    "{blue}The unique e-mail check treats the empty tenant as one value (Appendix B item 11)."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, the shared validation, `audit_service` and the standard error body",
+    "Invitation and set-password (EPIC-LGN-01) [INTERNAL-CONFIRMED] - the link is opened there",
+    "E-mail service INT-04 [EXTERNAL-CONFIRMED] - mail relay for on-premise delivery not contracted (HLD 7.8); timeout and retry rules"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-002-01",
+     "AC-PLT-08-03",
+     "Given valid name, e-mail and role, when Send invitation is pressed, then the user is created with that role, a one-time invitation is sent, a message says the invitation is valid for 7 days, and the user appears as Invite pending with second factor Not registered."
+    ],
+    [
+     "AC-US-PLT04-002-02",
+     "AC-PLT-08-04",
+     "Given an empty name, an empty or wrong e-mail or no role, when the call is made, then nothing is created and no e-mail is sent."
+    ],
+    [
+     "{blue}AC-US-PLT04-002-03",
+     "AC-PLT-08-14",
+     "{blue}Given an e-mail that already belongs to a platform user, when the invitation is sent, then it is refused with a message and nothing is created."
+    ],
+    [
+     "AC-US-PLT04-002-04",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator (View-only Support, tenant administrator, tenant viewer, or no session), when they call add directly on the API, then the server refuses with the standard error and writes an audit entry; the platform user routes are not reachable with tenant credentials."
+    ],
+    [
+     "AC-US-PLT04-002-05",
+     "AC-SEC-PLT-08-05",
+     "Given a name, an e-mail or a role with a wrong type, length or format, or an e-mail already in use, when it is sent, then the server refuses it with the standard error naming the field and nothing is saved; markup, quote characters and line breaks stay plain text everywhere they are shown or placed in a header or e-mail."
+    ],
+    [
+     "AC-US-PLT04-002-06",
+     "AC-SEC-PLT-08-06",
+     "Given Send invitation pressed twice (double click, retry), when the second arrives, then there is no second user and only the newest link works."
+    ],
+    [
+     "AC-US-PLT04-002-07",
+     "AC-SEC-PLT-08-07",
+     "Given an invitation link, when it is created, then it is one-time, cannot be guessed, expires after its validity, can be used only for the invited account, and nobody, including the Super Administrator, sees the link or sets another person's password."
+    ],
+    [
+     "AC-US-PLT04-002-08",
+     "AC-SEC-PLT-08-10",
+     "Given an add, or a refused attempt at it, when it happens, then an entry with user, time, action, target and result is written, and the entry cannot be changed unseen."
+    ],
+    [
+     "AC-US-PLT04-002-09",
+     "AC-SEC-PLT-08-11",
+     "Given the invitation e-mail, when it is sent, then it goes only to the typed address, contains no password or secret, and a slow or failing mail service gives the standard answer without internal detail; retries wait longer each time and stop after a stated number."
+    ],
+    [
+     "{blue}AC-US-PLT04-002-10",
+     "AC-SEC-PLT-08-13",
+     "{blue}Given a failure part-way through add (for example the user is saved but the invitation cannot be sent), when it happens, then nothing is left half done and the administrator gets a clear result."
+    ]
+   ],
+   "cls": "platform_users_router, platform_user_schema, user_service, invitation service, e-mail sender port (apps/admin_api, libs/accounts)",
+   "tbd": [
+    "TBD-PLT04-03",
+    "TBD-PLT04-07"
+   ],
+   "fields": [],
+   "vals": [
+    [
+     "name",
+     "text, 1 to 100 characters (suggested)",
+     "400 VALIDATION_FAILED naming `name`"
+    ],
+    [
+     "email",
+     "valid e-mail, at most 254 characters, not in use",
+     "400 VALIDATION_FAILED naming `email`, or 409 EMAIL_IN_USE"
+    ],
+    [
+     "role",
+     "`super_admin` or `view_only_support`",
+     "400 VALIDATION_FAILED naming `role`"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenError",
+     "Not a Super Administrator",
+     "403, audited"
+    ],
+    [
+     "EmailInUseError",
+     "E-mail already used",
+     "409, nothing created"
+    ],
+    [
+     "MailUnavailableError",
+     "Invitation could not be sent",
+     "503, unit of work undone"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-02"
+   ],
+   "uses": [],
+   "size": "High",
+   "algo": [
+    "Check the role and the body fields with the shared validation.",
+    "Look for the e-mail among platform users.",
+    "Open one unit of work: create the user, create the invitation (store only a hash of the one-time value), write the audit entry.",
+    "Send the e-mail to the typed address; on failure undo the unit of work and answer 503.",
+    "Commit and return the user."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-05": [
+     "A03"
+    ],
+    "AC-SEC-PLT-08-06": [
+     "A04"
+    ],
+    "AC-SEC-PLT-08-07": [
+     "A07",
+     "A02"
+    ],
+    "AC-SEC-PLT-08-10": [
+     "A09"
+    ],
+    "AC-SEC-PLT-08-11": [
+     "A10",
+     "A05"
+    ],
+    "AC-SEC-PLT-08-13": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-003",
+   "name": "Super Administrator: send the invitation again",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 7",
+   "screens": [
+    "PLT-08",
+    "PLT-08-pending"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want to send a new invitation to a person whose invitation was not received, so that they can still join and the old link stops working.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator presses Send again on an Invite pending row.",
+   "flow": [
+    "The API checks the role and that `user_id` is a valid id of a platform user in the state Invite pending.",
+    "It checks the resend limit.",
+    "In one unit of work it cancels the earlier link, creates a new one valid for 7 days and writes the audit entry.",
+    "It sends the e-mail to the stored address; on failure the unit of work is undone.",
+    "It answers with the new sent date and validity."
+   ],
+   "alt": [
+    "The user is not Invite pending: 409 NOT_PENDING.",
+    "Send again is pressed repeatedly: only the newest link works and repeated resends are limited with 429.",
+    "No such user: 404."
+   ],
+   "states": "Invite pending -> Invite pending (new link; the earlier link ends).",
+   "entities": [
+    "admin_invitations - write - old value cancelled, new hashed value, expiry",
+    "admin_audit_log - write"
+   ],
+   "rules": [
+    "{blue}Seven days and cancel-the-earlier-link copy the tenant invitation rule T-D8 and are not confirmed for platform administrators (Appendix B item 7).",
+    "The path takes `user_id`, a UUID; anything else is refused before a lookup.",
+    "The call has no body and carries no personal data; the address is not shown.",
+    "A rollback test is an acceptance criterion: cancel, create and audit succeed together or not at all."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, `audit_service` and the standard error body",
+    "Invitation service (EPIC-LGN-01) [INTERNAL-CONFIRMED]",
+    "E-mail service INT-04 [EXTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-PLT04-003-01",
+     "AC-PLT-08-05",
+     "{blue}Given an Invite pending row, when Send again is chosen, then the earlier link is cancelled, the new one-time link is valid for 7 days and the sent date is updated. The 7 days and the cancel rule copy the tenant invitation rule and are not confirmed for platform administrators."
+    ],
+    [
+     "AC-US-PLT04-003-02",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator, when they call send again directly on the API, then the server refuses with the standard error and writes an audit entry."
+    ],
+    [
+     "AC-US-PLT04-003-03",
+     "AC-SEC-PLT-08-06",
+     "Given Send again pressed twice (double click, retry), when the second arrives, then only the newest link works; repeated resends are limited."
+    ],
+    [
+     "AC-US-PLT04-003-04",
+     "AC-SEC-PLT-08-07",
+     "Given an invitation link, when it is created, then it is one-time, cannot be guessed, expires after its validity, can be used only for the invited account, and nobody, including the Super Administrator, sees the link."
+    ],
+    [
+     "AC-US-PLT04-003-05",
+     "AC-SEC-PLT-08-10",
+     "Given a resend, or a refused attempt at it, when it happens, then an entry with user, time, action, target and result is written, and the entry cannot be changed unseen."
+    ],
+    [
+     "AC-US-PLT04-003-06",
+     "AC-SEC-PLT-08-11",
+     "Given the invitation e-mail, when it is sent, then it goes only to the stored address, contains no password or secret, and a slow or failing mail service gives the standard answer without internal detail."
+    ]
+   ],
+   "cls": "platform_users_router (resend), invitation service, e-mail sender port (apps/admin_api, libs/accounts)",
+   "tbd": [
+    "TBD-PLT04-07",
+    "TBD-PLT04-09"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "NotPendingError",
+     "User is not Invite pending",
+     "409 NOT_PENDING"
+    ],
+    [
+     "RateLimitedError",
+     "Too many resends",
+     "429 with Retry-After"
+    ],
+    [
+     "MailUnavailableError",
+     "E-mail service down",
+     "503, unit of work undone"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-03"
+   ],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Check the role and the id.",
+    "Read the user; refuse if not Invite pending.",
+    "Check the resend limit.",
+    "Open a unit of work: cancel the old link, create the new one, write the audit entry.",
+    "Send the e-mail; undo on failure; commit and answer."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-06": [
+     "A04"
+    ],
+    "AC-SEC-PLT-08-07": [
+     "A07",
+     "A02"
+    ],
+    "AC-SEC-PLT-08-10": [
+     "A09"
+    ],
+    "AC-SEC-PLT-08-11": [
+     "A10",
+     "A05"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-004",
+   "name": "Super Administrator: unlock a locked platform account",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 (alternative path: a locked administrator)",
+   "screens": [
+    "PLT-08",
+    "PLT-08-unlock"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want to unlock a colleague who made five wrong sign-in attempts, so that they can sign in again with the same password and second factor.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator confirms Unlock account on a Locked row.",
+   "flow": [
+    "The API checks the role, the id and that the target is another user.",
+    "If the account is Locked it sets the state to Active and the failed-attempt count to zero (the lock rule of EPIC-LGN-01).",
+    "It leaves the password and the second-factor secret untouched.",
+    "It writes the audit entry with who and when.",
+    "It answers with the user."
+   ],
+   "alt": [
+    "The account is not locked: nothing changes and the answer is 200.",
+    "The only Super Administrator is locked: nobody can unlock; the documented command-line recovery applies (Appendix B item 6, EPIC-LGN-01).",
+    "No such user: 404.",
+    "A Super Administrator unlocking themselves is refused (suggested)."
+   ],
+   "states": "Locked -> Active; Active stays Active.",
+   "entities": [
+    "admin_users - write - status, failed-attempt count",
+    "admin_audit_log - write"
+   ],
+   "rules": [
+    "Unlocking never changes the password or the second factor (decision T-D2).",
+    "The path takes `user_id`, a UUID.",
+    "A rollback test is an acceptance criterion: the unlock and its audit entry are written together or not at all.",
+    "The lock rule and the sign-in side are owned by EPIC-LGN-01 (FR-005.3)."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, `audit_service`",
+    "Lock rule `account_lock_policy` (EPIC-LGN-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-004-01",
+     "AC-PLT-08-07",
+     "Given an account that was locked by five wrong sign-in attempts, when the list is read, then the state is Locked and Unlock is allowed for it."
+    ],
+    [
+     "AC-US-PLT04-004-02",
+     "AC-PLT-08-08",
+     "Given a Locked account, when the Super Administrator confirms Unlock, then the state becomes Active, the person can sign in with the same password and code, and the count of wrong attempts starts again at zero."
+    ],
+    [
+     "AC-US-PLT04-004-03",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator, when they call unlock directly on the API, then the server refuses with the standard error and writes an audit entry."
+    ],
+    [
+     "AC-US-PLT04-004-04",
+     "AC-SEC-PLT-08-08",
+     "Given an unlock, when it is done, then the password and the second-factor secret are unchanged, the failed-attempt count is zero, an unlock of an account that is not locked has no effect, and the unlock is logged with who and when."
+    ],
+    [
+     "AC-US-PLT04-004-05",
+     "AC-SEC-PLT-08-10",
+     "Given an unlock, or a refused attempt at it, when it happens, then an entry with user, time, action, target and result is written, and the entry cannot be changed unseen."
+    ]
+   ],
+   "cls": "platform_users_router (unlock), account_lock_policy, user_service (apps/admin_api, libs/accounts)",
+   "tbd": [
+    "TBD-PLT04-09"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "ForbiddenError",
+     "Not a Super Administrator",
+     "403, audited"
+    ],
+    [
+     "SelfChangeError",
+     "Own account",
+     "409 SELF_CHANGE"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-04"
+   ],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Check the role and the id; refuse self-unlock.",
+    "Read the target; if not locked, answer 200 with no change.",
+    "In one unit of work set Active, zero the count, write the audit entry.",
+    "Return the user."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-08": [
+     "A07",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-10": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-005",
+   "name": "Super Administrator: change the role of another platform administrator",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want to change the role of a colleague, so that their rights match their job.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator chooses a new role in a row and confirms.",
+   "flow": [
+    "The API checks the role of the caller, the id and that the new role is one of the two.",
+    "It checks the last-Super-Administrator rule inside the unit of work, with a lock so two changes at once cannot both pass.",
+    "It saves the role, and the next request of that user is judged by the new role.",
+    "It writes the audit entry with who, what, when and result."
+   ],
+   "alt": [
+    "The target is the last active Super Administrator (locked accounts do not count): refused with 409 LAST_SUPER_ADMIN and the role stays.",
+    "Two Super Administrators demote each other at once: one stays.",
+    "A role other than the two, or a role for a different user than the one in the path: refused.",
+    "A user changing their own role is refused (suggested).",
+    "An error inside the rule check refuses the change, never allows it."
+   ],
+   "states": "Role: Super Administrator <-> View-only Support, never leaving zero active Super Administrators.",
+   "entities": [
+    "admin_users - write - role",
+    "admin_audit_log - write"
+   ],
+   "rules": [
+    "{blue}Role change is not in the FRD, which only says create (Appendix B item 3).",
+    "The role is read from the store on every request, so the new rights apply at the next request.",
+    "The path takes `user_id`, a UUID; the body names only `role`.",
+    "A rollback test is an acceptance criterion: role and audit entry together or not at all.",
+    "A failure inside the rule check refuses the change (shared rule, no allow by default)."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, `audit_service`",
+    "`last_super_admin_policy` - new in this epic"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-005-01",
+     "AC-PLT-08-09",
+     "Given the last active Super Administrator (locked accounts do not count), when someone tries to change their role to View-only Support, then the change is refused, the role goes back, and the answer says to make another administrator a Super Administrator first (decision P-D8)."
+    ],
+    [
+     "{blue}AC-US-PLT04-005-02",
+     "AC-PLT-08-10",
+     "{blue}Given a Super Administrator, when they change the role of another user and confirm, then the new role applies from that user's next request."
+    ],
+    [
+     "AC-US-PLT04-005-03",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator, when they call change role directly on the API, then the server refuses with the standard error and writes an audit entry."
+    ],
+    [
+     "AC-US-PLT04-005-04",
+     "AC-SEC-PLT-08-02",
+     "Given a role change, when it is saved, then the user's very next request gets the new rights and an entry with who, what, when and result is written."
+    ],
+    [
+     "AC-US-PLT04-005-05",
+     "AC-SEC-PLT-08-03",
+     "Given two Super Administrators who each demote the other at the same moment, when both requests arrive, then at least one active Super Administrator remains and the other request is refused."
+    ],
+    [
+     "AC-US-PLT04-005-06",
+     "AC-SEC-PLT-08-04",
+     "Given a request that sets a role other than the two listed, or that carries a role for a different user than the one named, when it is sent, then it is refused; a user cannot raise their own role."
+    ],
+    [
+     "AC-US-PLT04-005-07",
+     "AC-SEC-PLT-08-10",
+     "Given a role change, or a refused attempt at it, when it happens, then an entry with user, time, action, target and result is written, and the entry cannot be changed unseen."
+    ],
+    [
+     "AC-US-PLT04-005-08",
+     "AC-SEC-PLT-08-12",
+     "Given an error inside the role or last-Super-Administrator check, when a change is requested, then it is refused with the standard error, never allowed."
+    ]
+   ],
+   "cls": "platform_users_router (change), last_super_admin_policy, user_service (apps/admin_api, libs/accounts)",
+   "tbd": [
+    "TBD-PLT04-03",
+    "TBD-PLT04-10"
+   ],
+   "fields": [],
+   "vals": [
+    [
+     "user_id",
+     "UUID of a platform user",
+     "404 NOT_FOUND"
+    ],
+    [
+     "role",
+     "`super_admin` or `view_only_support`",
+     "400 VALIDATION_FAILED naming `role`"
+    ]
+   ],
+   "errors": [
+    [
+     "LastSuperAdminError",
+     "Would leave no active Super Administrator",
+     "409 LAST_SUPER_ADMIN, 'This change is not allowed'"
+    ],
+    [
+     "SelfChangeError",
+     "Own account",
+     "409 SELF_CHANGE"
+    ],
+    [
+     "ForbiddenError",
+     "Not a Super Administrator",
+     "403, audited"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-05"
+   ],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Check the caller's role, the id and the body.",
+    "Open a unit of work and lock the platform user rows that count as active Super Administrators.",
+    "Ask `last_super_admin_policy` whether the change leaves at least one active Super Administrator; refuse if not or if the check fails.",
+    "Save the role and write the audit entry.",
+    "Commit and return the user."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-02": [
+     "A01",
+     "A07",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-03": [
+     "A04",
+     "A01"
+    ],
+    "AC-SEC-PLT-08-04": [
+     "A01"
+    ],
+    "AC-SEC-PLT-08-10": [
+     "A09"
+    ],
+    "AC-SEC-PLT-08-12": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-006",
+   "name": "Super Administrator: remove a platform administrator",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want to remove a colleague who has left, so that they can no longer sign in and their sessions end at once.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator confirms Remove on a row.",
+   "flow": [
+    "The API checks the role of the caller, the id and that the target is another user.",
+    "In one unit of work it checks the last-Super-Administrator rule (with a lock), deactivates the user, ends every session and refresh value of that user and writes the audit entry.",
+    "It answers 204."
+   ],
+   "alt": [
+    "The target is the last active Super Administrator: refused 409 LAST_SUPER_ADMIN.",
+    "The user is signed in: the session ends at once.",
+    "Two removals at once: at least one active Super Administrator remains.",
+    "A removal fails part-way: nothing is left half done.",
+    "A Super Administrator removing themselves is refused (suggested)."
+   ],
+   "states": "Active, Locked or Invite pending -> removed (deactivated; the name stays in the audit).",
+   "entities": [
+    "admin_users - write - deactivated, not deleted",
+    "admin_sessions - write - ended",
+    "admin_audit_log - write"
+   ],
+   "rules": [
+    "{blue}Removal is not in the FRD, which only says create (Appendix B item 3); deactivate rather than delete so the audit trail still names the person (Appendix B item 4).",
+    "The path takes `user_id`, a UUID.",
+    "A rollback test is an acceptance criterion: deactivation, session end and audit entry together or not at all.",
+    "A call after the removal with the removed user's session is refused with 401."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, `audit_service`, session store",
+    "`last_super_admin_policy` - new in this epic"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-006-01",
+     "AC-PLT-08-09",
+     "Given the last active Super Administrator (locked accounts do not count), when someone tries to remove them, then the change is refused, and the answer says to make another administrator a Super Administrator first (decision P-D8)."
+    ],
+    [
+     "{blue}AC-US-PLT04-006-02",
+     "AC-PLT-08-11",
+     "{blue}Given a Super Administrator, when they remove another user and confirm, then that person can no longer sign in and their open sessions end."
+    ],
+    [
+     "AC-US-PLT04-006-03",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator, when they call remove directly on the API, then the server refuses with the standard error and writes an audit entry."
+    ],
+    [
+     "AC-US-PLT04-006-04",
+     "AC-SEC-PLT-08-02",
+     "Given a removal, when it is saved, then a removed user's sessions and refresh values stop working at once, and an entry with who, what, when and result is written."
+    ],
+    [
+     "AC-US-PLT04-006-05",
+     "AC-SEC-PLT-08-03",
+     "Given two Super Administrators who each remove the other at the same moment, when both requests arrive, then at least one active Super Administrator remains and the other request is refused."
+    ],
+    [
+     "AC-US-PLT04-006-06",
+     "AC-SEC-PLT-08-10",
+     "Given a removal, or a refused attempt at it, when it happens, then an entry with user, time, action, target and result is written, and the entry cannot be changed unseen."
+    ],
+    [
+     "AC-US-PLT04-006-07",
+     "AC-SEC-PLT-08-12",
+     "Given an error inside the last-Super-Administrator check, when a removal is requested, then it is refused with the standard error, never allowed."
+    ],
+    [
+     "{blue}AC-US-PLT04-006-08",
+     "AC-SEC-PLT-08-13",
+     "{blue}Given a failure part-way through remove, when it happens, then nothing is left half done and the administrator gets a clear result."
+    ]
+   ],
+   "cls": "platform_users_router (remove), last_super_admin_policy, user_service (apps/admin_api, libs/accounts)",
+   "tbd": [
+    "TBD-PLT04-03",
+    "TBD-PLT04-04"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "LastSuperAdminError",
+     "Would leave no active Super Administrator",
+     "409 LAST_SUPER_ADMIN"
+    ],
+    [
+     "SelfChangeError",
+     "Own account",
+     "409 SELF_CHANGE"
+    ],
+    [
+     "ForbiddenError",
+     "Not a Super Administrator",
+     "403, audited"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-06"
+   ],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Check the role, the id and that the target is not the caller.",
+    "Open a unit of work and lock the active Super Administrator rows.",
+    "Ask `last_super_admin_policy`; refuse on a rule failure or an error.",
+    "Deactivate the user, end sessions and refresh values, write the audit entry.",
+    "Commit; on any failure undo all and answer with the standard error."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-02": [
+     "A01",
+     "A07",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-03": [
+     "A04",
+     "A01"
+    ],
+    "AC-SEC-PLT-08-10": [
+     "A09"
+    ],
+    "AC-SEC-PLT-08-12": [
+     "A04"
+    ],
+    "AC-SEC-PLT-08-13": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-007",
+   "name": "Super Administrator: every platform administrator action is recorded and can be read",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.4"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 steps 4, 7 (action record)",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want every action of a platform administrator recorded with the user, the time and the action, and a way to read the record, so that there is never an argument about who did what.",
+   "actor": "Platform Super Administrator",
+   "trigger": "A platform administrator signs in, adds, resends, unlocks, changes a role, removes, creates or suspends a tenant, changes limits or exports usage; or the Super Administrator opens the audit view.",
+   "flow": [
+    "Each platform action calls the shared audit writer with user, time, action, target and result.",
+    "Refused attempts are recorded with the refusal.",
+    "The read call returns entries newest first, with a period filter and paging.",
+    "The entries cannot be changed or deleted through any route."
+   ],
+   "alt": [
+    "The audit writer fails: the action is refused rather than done unrecorded (shared rule).",
+    "Plain page views are not recorded; sign-ins, changes, exports and refusals are (suggested, Appendix B item 14).",
+    "No screen reads the record yet (Appendix B item 1): the read call is internal until ABC decides.",
+    "A removed user's name stays in older entries."
+   ],
+   "states": "Entry: written once, never changed.",
+   "entities": [
+    "admin_audit_log - write and read - user, time, action, target, result"
+   ],
+   "rules": [
+    "{blue}Whether a View-only Support user may read the record is open (Appendix B item 1).",
+    "The record is kept 12 months (suggested, NFR-PLT4-01).",
+    "The entries hold no secret, link value or full e-mail address.",
+    "Dates use the shared day helper; the filter is validated like any other."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - `audit_service` (libs/audit) writes the entries; this epic names the events",
+    "Other platform epics (EPIC-PLT-01, EPIC-PLT-02, EPIC-PLT-03) [INTERNAL-CONFIRMED] - their actions are recorded here",
+    "Platform administrator audit view (no epic yet) [INTERNAL-TBD-Future TBD-PLT04-01] - assumed interface: a read of admin_audit_log for the Super Administrator; resolves when ABC decides who reads the record. Does not block"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-007-01",
+     "AC-PLT-08-15",
+     "Given any action of a platform administrator (sign-in, add, send again, unlock, role change, remove, and the actions on the other platform screens such as create tenant, suspend, limits and export), when it happens, then it is recorded with the user, the time and the action."
+    ],
+    [
+     "{blue}AC-US-PLT04-007-02",
+     "AC-PLT-08-16",
+     "{blue}Given the recorded actions, when the Super Administrator wants to read them, then an audit view is available. No screen for this is drawn; the screen set has none (Appendix B)."
+    ],
+    [
+     "AC-US-PLT04-007-03",
+     "AC-SEC-PLT-08-10",
+     "Given an add, resend, role change, removal or unlock, or a refused attempt at any of them, when it happens, then an entry with user, time, action, target and result is written, and the entry cannot be changed unseen."
+    ]
+   ],
+   "cls": "audit_service events and platform audit read route (libs/audit, apps/admin_api)",
+   "tbd": [
+    "TBD-PLT04-01",
+    "TBD-PLT04-14"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "ForbiddenError",
+     "Not a platform role",
+     "403, audited"
+    ],
+    [
+     "AuditWriteError",
+     "The entry could not be written",
+     "The action is refused with the standard error"
+    ]
+   ],
+   "owns": [
+    "C-PLT04-07"
+   ],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Each platform route calls the audit writer inside its unit of work.",
+    "The read route checks the platform role.",
+    "Read entries of the period newest first in pages.",
+    "Mask e-mail addresses and return the entries."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-10": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-008",
+   "name": "Super Administrator reads the table of platform administrators",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2",
+    "FR-005.4"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [
+    "PLT-08"
+   ],
+   "goal": "As a Platform Super Administrator, I want a table of platform administrators with role, second factor and state, so that I can see who has access and who needs help.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator opens Platform Administrator Users.",
+   "flow": [
+    "The page asks for the list (C-PLT04-01) and shows 'Platform Administrator Users' with 'Create platform administrators with a role and see whether each has registered the second factor or is locked.'.",
+    "The banner 'At least one active Super Administrator must remain (P-D8)' says that the last active Super Administrator cannot be removed or changed to View-only Support and that locked accounts do not count.",
+    "The table has Name (with e-mail), Role, Second factor (Registered or Not registered), State (Active, Locked, Invite pending) and Actions: Remove for an active row, Unlock for a Locked row, Send again for Invite pending, and 'You' with no action for the signed-in person.",
+    "A line says 'Every action is recorded with the user, the time and the action (FR-005).'."
+   ],
+   "alt": [
+    "The call fails: the standard message is shown and no rows are drawn.",
+    "The session has ended: the page goes to sign-in.",
+    "A name or e-mail that holds markup or script is shown as text.",
+    "A role refused by the server (409) shows the message of the blocked-change state (US-PLT04-012, US-PLT04-013)."
+   ],
+   "states": "Loading -> table; or failed.",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "The page shows what the server returns; the buttons are a convenience, the server decides.",
+    "No form in the table itself; no credential in the address.",
+    "After the session ends the next call is refused and the page returns to sign-in."
+   ],
+   "integ": [
+    "C-PLT04-01 [INTERNAL-CONFIRMED] - the list",
+    "Session and role (EPIC-LGN-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-008-01",
+     "AC-PLT-08-01",
+     "Given a Super Administrator, when the page opens, then it lists every platform administrator with name and e-mail, role (Super Administrator or View-only Support), second factor (Registered or Not registered), state (Active, Locked or Invite pending) and the actions for that row."
+    ],
+    [
+     "AC-US-PLT04-008-02",
+     "AC-PLT-08-07",
+     "Given an account that was locked by five wrong sign-in attempts, when the row is read, then the state is Locked and the action is Unlock."
+    ],
+    [
+     "{blue}AC-US-PLT04-008-03",
+     "AC-PLT-08-12",
+     "{blue}Given the row of the signed-in person, when the table is read, then it shows 'You' and offers no Remove or Unlock for that row."
+    ],
+    [
+     "AC-US-PLT04-008-04",
+     "AC-PLT-08-15",
+     "Given any action of a platform administrator, when it happens, then it is recorded with the user, the time and the action, and the page states this."
+    ],
+    [
+     "AC-US-PLT04-008-05",
+     "AC-SEC-PLT-08-05",
+     "Given a name or e-mail that holds markup, quote characters or line breaks, when it is shown in the table, then it stays plain text."
+    ]
+   ],
+   "cls": "PlatformUsersPage, PlatformUsersRoute, RoleSelect, status pill (frontend/src/features/users/components)",
+   "tbd": [],
+   "fields": [
+    [
+     "Name and e-mail",
+     "text",
+     "C-PLT04-01 name, email"
+    ],
+    [
+     "Role",
+     "Super Administrator / View-only Support",
+     "C-PLT04-01 role"
+    ],
+    [
+     "Second factor",
+     "Registered / Not registered",
+     "C-PLT04-01 second_factor"
+    ],
+    [
+     "State",
+     "Active / Locked / Invite pending",
+     "C-PLT04-01 state"
+    ]
+   ],
+   "vals": [],
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "Session ended",
+     "Go to sign-in"
+    ],
+    [
+     "Any failure",
+     "Call fails",
+     "Standard message"
+    ]
+   ],
+   "owns": [],
+   "uses": [
+    "C-PLT04-01"
+   ],
+   "size": "Medium",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "main"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the title and subtitle, the P-D8 banner, the table and its row actions, the 'You' row and the action-record line. Moved to US-PLT04-009 - Add platform administrator. Moved to US-PLT04-010 - the Invite pending box. Moved to US-PLT04-011 - the Unlock dialog. Moved to US-PLT04-012 and US-PLT04-013 - role dropdown and Remove, and the 'This change is not allowed' message. Moved to US-PLT04-014 - the View-only Support note.",
+   "owasp": {
+    "AC-SEC-PLT-08-05": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-009",
+   "name": "Super Administrator adds a platform administrator",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 steps 6, 7",
+   "screens": [
+    "PLT-08",
+    "PLT-08-add"
+   ],
+   "pictures": [
+    "PLT-08-add"
+   ],
+   "goal": "As a Platform Super Administrator, I want a dialog where I enter name, e-mail and role and send the invitation, so that a new colleague can join.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator presses Add platform administrator.",
+   "flow": [
+    "The dialog 'Add platform administrator' asks for Name *, E-mail * and Role (Super Administrator, View-only Support).",
+    "Under E-mail: 'A one-time invitation (valid 7 days) sets the password and registers the second factor.'. Under Role: 'Super Administrator can change everything; View-only Support reads Overview, Tenant List, Usage Report and Limits and Features (P-D7).'.",
+    "Send invitation sends the call (C-PLT04-02); the button is disabled while it runs.",
+    "On success the dialog closes, a message says the invitation is valid for 7 days, and the user appears as Invite pending with second factor Not registered.",
+    "Cancel closes the dialog and sends nothing."
+   ],
+   "alt": [
+    "Empty name, empty or wrong e-mail or no role: the fields are marked and nothing is sent or created.",
+    "E-mail already in use: the message of the server is shown and nothing is created (state not drawn, Appendix B item 15).",
+    "The server refuses or the mail service is down: the standard message is shown, the dialog stays open and no user appears.",
+    "Double click: one call only."
+   ],
+   "states": "Dialog: closed -> open -> sending -> closed (success) or open (error).",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "Name and e-mail are personal data: they are sent as a POST body, never placed in the address.",
+    "The page checks input for comfort; the server checks again and decides.",
+    "The role list holds the two roles only."
+   ],
+   "integ": [
+    "C-PLT04-02 [INTERNAL-CONFIRMED] - add and invite"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-009-01",
+     "AC-PLT-08-02",
+     "Given the Add platform administrator button, when it is pressed, then a dialog asks for name, e-mail and role and explains that Super Administrator can change everything and View-only Support reads Overview, Tenant List, Usage Report and Limits and Features."
+    ],
+    [
+     "AC-US-PLT04-009-02",
+     "AC-PLT-08-03",
+     "Given valid name, e-mail and role, when Send invitation is pressed, then the user is created with that role, a one-time invitation is sent, a message says the invitation is valid for 7 days, and the user appears as Invite pending with second factor Not registered."
+    ],
+    [
+     "AC-US-PLT04-009-03",
+     "AC-PLT-08-04",
+     "Given the dialog with an empty name, an empty or wrong e-mail or no role, when Send invitation is pressed, then the fields are marked, nothing is created and no e-mail is sent."
+    ],
+    [
+     "{blue}AC-US-PLT04-009-04",
+     "AC-PLT-08-14",
+     "{blue}Given an e-mail that already belongs to a platform user, when the invitation is sent, then it is refused with a message and nothing is created."
+    ],
+    [
+     "AC-US-PLT04-009-05",
+     "AC-SEC-PLT-08-05",
+     "Given a name, an e-mail or a role with a wrong type, length or format, or an e-mail already in use, when the server refuses it, then the dialog shows the standard error naming the field and nothing is saved; markup, quote characters and line breaks stay plain text."
+    ],
+    [
+     "AC-US-PLT04-009-06",
+     "AC-SEC-PLT-08-06",
+     "Given Send invitation pressed twice (double click, retry), when the second arrives, then there is no second user."
+    ]
+   ],
+   "cls": "InviteUserDialog, RoleSelect, users.service.ts, userSchema.ts (frontend/src/features/users)",
+   "tbd": [],
+   "fields": [
+    [
+     "Name *",
+     "text",
+     "Typed"
+    ],
+    [
+     "E-mail *",
+     "e-mail",
+     "Typed"
+    ],
+    [
+     "Role",
+     "Super Administrator / View-only Support",
+     "Chosen"
+    ]
+   ],
+   "vals": [
+    [
+     "Name",
+     "required, 1 to 100 characters",
+     "Field marked"
+    ],
+    [
+     "E-mail",
+     "required, valid e-mail",
+     "Field marked"
+    ],
+    [
+     "Role",
+     "required",
+     "Field marked"
+    ]
+   ],
+   "errors": [
+    [
+     "400 VALIDATION_FAILED",
+     "Wrong field",
+     "Field marked with the server's message"
+    ],
+    [
+     "409 EMAIL_IN_USE",
+     "Duplicate e-mail",
+     "Message, nothing created"
+    ],
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "Mail service down",
+     "Standard message"
+    ]
+   ],
+   "owns": [],
+   "uses": [
+    "C-PLT04-02"
+   ],
+   "size": "Medium",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "add-user"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the dialog title, the three fields, both help lines, Cancel and Send invitation. Nothing left out.",
+   "owasp": {
+    "AC-SEC-PLT-08-05": [
+     "A03"
+    ],
+    "AC-SEC-PLT-08-06": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-010",
+   "name": "Super Administrator sees an invitation that is pending and sends it again",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 7",
+   "screens": [
+    "PLT-08",
+    "PLT-08-pending"
+   ],
+   "pictures": [
+    "PLT-08-pending"
+   ],
+   "goal": "As a Platform Super Administrator, I want to see when an invitation was sent and send it again, so that a colleague who did not receive it can still join.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator looks at an Invite pending row or presses Send again.",
+   "flow": [
+    "The Invite pending row shows the second factor Not registered, the state Invite pending and the action Send again.",
+    "A box 'Invite pending' says: 'An invitation was sent to <e-mail> on <date>. The one-time link is valid for 7 days. Sending it again cancels the earlier link (same rule as T-D8).'.",
+    "Send again calls C-PLT04-03 and shows the new sent date.",
+    "When the invited person completes the invitation, the row shows Registered and Active."
+   ],
+   "alt": [
+    "Send again pressed repeatedly: one call at a time; a 429 shows the 'try again later' message.",
+    "The mail service is down: the standard message and the old date stay.",
+    "An invitation older than 7 days still shows its dates; an 'expired' state is not drawn (Appendix B item 15)."
+   ],
+   "states": "Invite pending -> (Send again) Invite pending -> Active.",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "The page sends no body and no address data; the user is named by its UUID in the path.",
+    "{blue}The 7 days and the cancel rule copy the tenant rule and are not confirmed for platform administrators."
+   ],
+   "integ": [
+    "C-PLT04-03 [INTERNAL-TBD-Future TBD-PLT04-07] - path suggested; does not block",
+    "C-PLT04-01 [INTERNAL-CONFIRMED] - reads the row after completion"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-PLT04-010-01",
+     "AC-PLT-08-05",
+     "{blue}Given an Invite pending row, when it is read, then it shows the date the invitation was sent to the address and that the one-time link is valid for 7 days, and offers Send again; sending again cancels the earlier link."
+    ],
+    [
+     "AC-US-PLT04-010-02",
+     "AC-PLT-08-06",
+     "Given the invited person completes the invitation (EPIC-LGN-01), when they have set the password and registered the second factor, then the row shows Registered and Active."
+    ],
+    [
+     "AC-US-PLT04-010-03",
+     "AC-SEC-PLT-08-06",
+     "Given Send again pressed twice (double click, retry), when the second arrives, then only the newest link works; repeated resends are limited and the page shows the limit message."
+    ]
+   ],
+   "cls": "PlatformUsersPage invite-pending box and row action (frontend/src/features/users/components)",
+   "tbd": [
+    "TBD-PLT04-07"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "409 NOT_PENDING",
+     "User already joined",
+     "Table refreshed"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "Too many resends",
+     "Try again later message"
+    ],
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "Mail service down",
+     "Standard message"
+    ]
+   ],
+   "owns": [],
+   "uses": [
+    "C-PLT04-03",
+    "C-PLT04-01"
+   ],
+   "size": "Low",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "invite-pending"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the Invite pending box text, sent date, 7 days, Send again. Nothing left out.",
+   "owasp": {
+    "AC-SEC-PLT-08-06": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-011",
+   "name": "Super Administrator unlocks a locked colleague",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 (alternative path: a locked administrator)",
+   "screens": [
+    "PLT-08",
+    "PLT-08-unlock"
+   ],
+   "pictures": [
+    "PLT-08-unlock"
+   ],
+   "goal": "As a Platform Super Administrator, I want to unlock a colleague after a clear confirmation, so that they are back at work without a password change.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator presses Unlock on a Locked row.",
+   "flow": [
+    "The dialog 'Unlock account' asks 'Unlock <name>?' and says: 'An account locks after five wrong sign-in attempts and stays locked until an administrator unlocks it (T-D2). Unlocking does not change the password or the second factor.'.",
+    "Unlock account calls C-PLT04-04; the row becomes Active.",
+    "Cancel closes the dialog and nothing changes."
+   ],
+   "alt": [
+    "The account is no longer locked: the table refreshes and shows the current state.",
+    "The server refuses: the standard message is shown and the row does not change."
+   ],
+   "states": "Locked -> (confirm) Active; (cancel) Locked.",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "The call carries only the user's UUID in the path; no body."
+   ],
+   "integ": [
+    "C-PLT04-04 [INTERNAL-TBD-Future TBD-PLT04-09] - path suggested; does not block"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-011-01",
+     "AC-PLT-08-08",
+     "Given a Locked account, when the Super Administrator chooses Unlock, then a dialog says that unlocking does not change the password or the second factor; when it is confirmed, then the state becomes Active, the person can sign in with the same password and code, and the count of wrong attempts starts again at zero; when it is cancelled, nothing changes."
+    ]
+   ],
+   "cls": "UnlockDialog (frontend/src/features/users/components)",
+   "tbd": [
+    "TBD-PLT04-09"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "403 FORBIDDEN",
+     "Role may not unlock",
+     "Standard refusal message"
+    ],
+    [
+     "404 NOT_FOUND",
+     "User gone",
+     "Table refreshed"
+    ]
+   ],
+   "owns": [],
+   "uses": [
+    "C-PLT04-04"
+   ],
+   "size": "Low",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "unlock-confirmation"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the dialog title, question, T-D2 text and both buttons. Nothing left out.",
+   "sec_none": "Confirmation dialog only; the refusals, the unchanged password and second factor and the audit entry are made and tested in US-PLT04-004."
+  },
+  {
+   "id": "US-PLT04-012",
+   "name": "Super Administrator changes the role of a colleague",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [
+    "PLT-08"
+   ],
+   "goal": "As a Platform Super Administrator, I want to change a colleague's role after a confirmation that names the new role, so that nobody is demoted by a stray click.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator chooses a different role in a row.",
+   "flow": [
+    "The role list of the row offers Super Administrator and View-only Support.",
+    "{blue}A confirmation names the user and the new role (suggested; the HF page shows no confirmation, Appendix B item 13).",
+    "On confirmation the page calls C-PLT04-05 and shows the new role.",
+    "If the server refuses because the person is the last active Super Administrator, the role goes back and the message 'This change is not allowed' appears: '<name> is the last active Super Administrator. She cannot be removed or changed to View-only Support (P-D8). Make another administrator a Super Administrator first.'."
+   ],
+   "alt": [
+    "The server refuses another way: the standard message is shown and the role goes back.",
+    "The row of the signed-in person offers no role change (suggested).",
+    "A View-only Support user sees the role lists disabled (US-PLT04-014)."
+   ],
+   "states": "Role: shown -> confirm -> saved, or refused -> shown again.",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "The page offers the two roles only; the server accepts nothing else.",
+    "The call carries the UUID in the path and the role in the body."
+   ],
+   "integ": [
+    "C-PLT04-05 [INTERNAL-TBD-Future TBD-PLT04-03] - role change is not in the FRD; does not block"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-012-01",
+     "AC-PLT-08-09",
+     "Given the last active Super Administrator (locked accounts do not count), when someone tries to change their role to View-only Support, then the change is refused, the role goes back, and the message 'This change is not allowed' says to make another administrator a Super Administrator first (decision P-D8)."
+    ],
+    [
+     "{blue}AC-US-PLT04-012-02",
+     "AC-PLT-08-10",
+     "{blue}Given a Super Administrator, when they change the role of another user in the table and confirm, then the new role applies from that user's next request."
+    ],
+    [
+     "AC-US-PLT04-012-03",
+     "AC-SEC-PLT-08-04",
+     "Given a request that sets a role other than the two listed, or that carries a role for a different user than the one named, when the server refuses it, then the page shows the refusal and the role goes back; a user cannot raise their own role."
+    ]
+   ],
+   "cls": "RoleSelect and blocked-change message (frontend/src/features/users/components)",
+   "tbd": [
+    "TBD-PLT04-03"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "409 LAST_SUPER_ADMIN",
+     "Last active Super Administrator",
+     "'This change is not allowed' message, role goes back"
+    ],
+    [
+     "409 SELF_CHANGE",
+     "Own account",
+     "Standard message"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Role may not change roles",
+     "Standard refusal message"
+    ]
+   ],
+   "owns": [],
+   "uses": [
+    "C-PLT04-05"
+   ],
+   "size": "Low",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "main (blocked-change message)"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the role list in each row and the 'This change is not allowed' message. Nothing left out.",
+   "owasp": {
+    "AC-SEC-PLT-08-04": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-013",
+   "name": "Super Administrator removes a colleague",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [
+    "PLT-08"
+   ],
+   "goal": "As a Platform Super Administrator, I want to remove a colleague who has left after a confirmation, so that they lose access at once.",
+   "actor": "Platform Super Administrator",
+   "trigger": "The administrator presses Remove on an Active row.",
+   "flow": [
+    "A confirmation names the person (suggested; the HF page shows none).",
+    "On confirmation the page calls C-PLT04-06 and the row disappears.",
+    "If the person is the last active Super Administrator the message 'This change is not allowed' appears and the row stays.",
+    "A removed person who is signed in is taken to sign-in at their next request."
+   ],
+   "alt": [
+    "The server refuses: the standard message is shown and the row stays.",
+    "No Remove on the row of the signed-in person ('You')."
+   ],
+   "states": "Active -> removed; or refused -> unchanged.",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "The call carries only the UUID in the path.",
+    "After the removal the removed user's next call is refused (session ended)."
+   ],
+   "integ": [
+    "C-PLT04-06 [INTERNAL-TBD-Future TBD-PLT04-03] - removal is not in the FRD; does not block"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-013-01",
+     "AC-PLT-08-09",
+     "Given the last active Super Administrator (locked accounts do not count), when someone tries to remove them, then the change is refused, and the message 'This change is not allowed' says to make another administrator a Super Administrator first (decision P-D8)."
+    ],
+    [
+     "{blue}AC-US-PLT04-013-02",
+     "AC-PLT-08-11",
+     "{blue}Given a Super Administrator, when they choose Remove for another user and confirm, then that person can no longer sign in and their open sessions end."
+    ],
+    [
+     "AC-US-PLT04-013-03",
+     "AC-SEC-PLT-08-02",
+     "Given a removal, when it is saved, then the removed user's very next request is refused and they are taken to sign-in."
+    ]
+   ],
+   "cls": "Remove action and confirmation (frontend/src/features/users/components)",
+   "tbd": [
+    "TBD-PLT04-03"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [
+    [
+     "409 LAST_SUPER_ADMIN",
+     "Last active Super Administrator",
+     "'This change is not allowed' message"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Role may not remove",
+     "Standard refusal message"
+    ]
+   ],
+   "owns": [],
+   "uses": [
+    "C-PLT04-06"
+   ],
+   "size": "Low",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "main (blocked-change message)"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the Remove action and the 'This change is not allowed' message. Nothing left out.",
+   "owasp": {
+    "AC-SEC-PLT-08-02": [
+     "A01",
+     "A07",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-014",
+   "name": "Platform View-only Support reads the list but cannot manage administrators",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 step 6",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [
+    "PLT-08"
+   ],
+   "goal": "As a Platform View-only Support user, I want to see the list and be told what my role cannot do, so that I am not offered actions that will be refused.",
+   "actor": "Platform View-only Support",
+   "trigger": "A View-only Support user opens Platform Administrator Users.",
+   "flow": [
+    "The page shows the list.",
+    "A note 'View-only Support' says: 'You can see this list. Adding, unlocking and changing administrators are not available to your role (P-D7).'.",
+    "Add platform administrator, Unlock, Remove and Send again are not shown and the role lists are disabled."
+   ],
+   "alt": [
+    "A direct call to a change is refused by the server and the page shows the standard refusal message.",
+    "{blue}Whether Support should see this page at all is open (Appendix B item 8)."
+   ],
+   "states": "No state.",
+   "entities": [
+    "None."
+   ],
+   "rules": [
+    "The role comes from the session; the buttons are a convenience and the server decides."
+   ],
+   "integ": [
+    "C-PLT04-01 [INTERNAL-CONFIRMED] - the list",
+    "Session and role (EPIC-LGN-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-014-01",
+     "AC-PLT-08-13",
+     "Given a View-only Support user, when they open the page, then they see the list and a note that adding, unlocking and changing administrators are not available to their role; Add platform administrator, Unlock, Remove and Send again are not shown and the role lists are disabled (decision P-D7)."
+    ],
+    [
+     "AC-US-PLT04-014-02",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator, when they call add, send again, unlock, change role or remove directly, then the server refuses and the page shows the standard refusal message; the hidden button is not the control."
+    ]
+   ],
+   "cls": "PlatformUsersPage role note (frontend/src/features/users/components)",
+   "tbd": [],
+   "fields": [],
+   "vals": [],
+   "errors": [],
+   "owns": [],
+   "uses": [
+    "C-PLT04-01"
+   ],
+   "size": "Low",
+   "hf": [
+    {
+     "file": "HF-PLT-08-platform-administrator-users.html",
+     "states": [
+      "main (View-only Support variant)"
+     ]
+    }
+   ],
+   "join_note": "HF page coverage: covered - the View-only Support note, hidden actions and disabled role lists. Nothing left out.",
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-015",
+   "name": "Invited and unlocked administrators complete sign-in through EPIC-LGN-01",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 steps 6, 7",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [],
+   "goal": "As a Platform Super Administrator, I want an invited person to be able to set a password and register the second factor, and an unlocked person to sign in with the old password, so that adding and unlocking really work end to end.",
+   "actor": "Platform Super Administrator",
+   "trigger": "A test invitation is opened, or a test account is locked and then unlocked.",
+   "flow": [
+    "Add a user (C-PLT04-02), open the one-time link (EPIC-LGN-01), set the password and register the second factor.",
+    "Read the list: the user shows Registered and Active.",
+    "Lock a test account with five wrong attempts, unlock it (C-PLT04-04) and sign in with the same password and code.",
+    "Open an old link after Send again: it fails."
+   ],
+   "alt": [
+    "The link is opened twice: the second time fails.",
+    "The link is used for another account: it fails."
+   ],
+   "states": "Invite pending -> Active; Locked -> Active.",
+   "entities": [
+    "admin_users - read",
+    "admin_invitations - read",
+    "admin_audit_log - read"
+   ],
+   "rules": [
+    "The lock rule and the sign-in side are accepted in EPIC-LGN-01; this story only checks the hand-off.",
+    "Time is controlled by a fixed clock in the test."
+   ],
+   "integ": [
+    "Invitation, set-password and lock rule (EPIC-LGN-01) [INTERNAL-CONFIRMED]",
+    "E-mail service INT-04 [EXTERNAL-CONFIRMED] - a test mailbox"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-015-01",
+     "AC-PLT-08-06",
+     "Given the invited person completes the invitation (EPIC-LGN-01), when they have set the password and registered the second factor, then the row shows Registered and Active."
+    ],
+    [
+     "AC-US-PLT04-015-02",
+     "AC-PLT-08-08",
+     "Given a Locked account that is unlocked, when the person signs in, then they can sign in with the same password and code and the count of wrong attempts starts again at zero."
+    ],
+    [
+     "AC-US-PLT04-015-03",
+     "AC-SEC-PLT-08-07",
+     "Given an invitation link, when it is used, then it works once, only for the invited account, and an earlier link stops working after Send again."
+    ],
+    [
+     "AC-US-PLT04-015-04",
+     "AC-SEC-PLT-08-08",
+     "Given an unlock, when it is done, then the password and the second-factor secret are unchanged."
+    ]
+   ],
+   "cls": "Integration test pack (pytest API and Playwright)",
+   "tbd": [
+    "TBD-PLT04-07"
+   ],
+   "fields": [],
+   "vals": [],
+   "errors": [],
+   "owns": [],
+   "uses": [],
+   "size": "Medium",
+   "algo": [
+    "Create a user and read the invitation from the test mailbox.",
+    "Complete the invitation through the EPIC-LGN-01 pages and read the list.",
+    "Lock and unlock a test account and sign in.",
+    "Try a used link, an old link and a link of another account."
+   ],
+   "owasp": {
+    "AC-SEC-PLT-08-07": [
+     "A07",
+     "A02"
+    ],
+    "AC-SEC-PLT-08-08": [
+     "A07",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-PLT04-016",
+   "name": "Test pack: platform user routes, last Super Administrator and ended sessions",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-005.2",
+    "FR-005.4"
+   ],
+   "workflow": "W14",
+   "wf_steps": "W14 steps 6, 7",
+   "screens": [
+    "PLT-08"
+   ],
+   "pictures": [],
+   "goal": "As a Security reviewer, I want a repeatable test set for the platform user routes, so that role rules, the last-Super-Administrator rule and session ending are proven.",
+   "actor": "Security reviewer",
+   "trigger": "Before each release and after any change to the platform user routes.",
+   "flow": [
+    "Call add, send again, unlock, change role and remove directly as View-only Support, a tenant administrator, a tenant viewer and with no session.",
+    "Send two demotions or removals of two Super Administrators at the same moment.",
+    "Make the rule check fail on purpose.",
+    "Remove a signed-in user and call again with their session.",
+    "Check the audit entry after each call."
+   ],
+   "alt": [
+    "The audit writer is down: the action is refused."
+   ],
+   "states": "No state.",
+   "entities": [
+    "admin_audit_log - read in the test"
+   ],
+   "rules": [
+    "Uses the shared guard, validator and audit writer of EPIC-SEC-01; only behaviour is tested.",
+    "The test pack carries no build hours; its effort is in the Testing line."
+   ],
+   "integ": [
+    "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - `platform_role_dependency`, `audit_service`"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT04-016-01",
+     "AC-PLT-08-09",
+     "Given the last active Super Administrator, when someone tries to remove them or change their role to View-only Support, then the change is refused and the role goes back."
+    ],
+    [
+     "AC-US-PLT04-016-02",
+     "AC-SEC-PLT-08-01",
+     "Given a user who is not a Platform Super Administrator (View-only Support, tenant administrator, tenant viewer, or no session), when they call add, send again, unlock, change role or remove directly on the API, then the server refuses with the standard error and writes an audit entry."
+    ],
+    [
+     "AC-US-PLT04-016-03",
+     "AC-SEC-PLT-08-02",
+     "Given a role change or a removal, when it is saved, then the user's very next request gets the new rights and a removed user's sessions and refresh values stop working at once."
+    ],
+    [
+     "AC-US-PLT04-016-04",
+     "AC-SEC-PLT-08-03",
+     "Given two Super Administrators who each demote or remove the other at the same moment, when both requests arrive, then at least one active Super Administrator remains and the other request is refused."
+    ],
+    [
+     "AC-US-PLT04-016-05",
+     "AC-SEC-PLT-08-04",
+     "Given a request that sets a role other than the two listed, or a role for a different user than the one named, when it is sent, then it is refused; a user cannot raise their own role."
+    ],
+    [
+     "AC-US-PLT04-016-06",
+     "AC-SEC-PLT-08-12",
+     "Given an error inside the role or last-Super-Administrator check, when a change is requested, then it is refused with the standard error, never allowed."
+    ]
+   ],
+   "cls": "Security test pack (pytest API)",
+   "tbd": [],
+   "fields": [],
+   "vals": [],
+   "errors": [],
+   "owns": [],
+   "uses": [],
+   "algo": [
+    "Build the role matrix of callers and the list of routes.",
+    "Call each route as each caller and assert refusal and audit entry.",
+    "Run the concurrent demotion test and assert one active Super Administrator remains.",
+    "Force a failure inside the policy and assert refusal.",
+    "Remove a signed-in user and assert the next call is refused."
+   ],
+   "test_pack": true,
+   "owasp": {
+    "AC-SEC-PLT-08-01": [
+     "A01",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-02": [
+     "A01",
+     "A07",
+     "A09"
+    ],
+    "AC-SEC-PLT-08-03": [
+     "A04",
+     "A01"
+    ],
+    "AC-SEC-PLT-08-04": [
+     "A01"
+    ],
+    "AC-SEC-PLT-08-12": [
+     "A04"
+    ]
+   }
+  }
+ ]
+}

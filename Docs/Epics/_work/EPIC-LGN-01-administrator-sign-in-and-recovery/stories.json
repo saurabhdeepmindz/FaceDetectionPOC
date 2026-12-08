@@ -1,0 +1,2881 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-LGN-01-administrator-sign-in-and-recovery",
+    "title": "User Stories · EPIC-LGN-01 Administrator sign-in and recovery",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 · Administrator sign-in and recovery · Draft v0.1 · 5 Dec 2026 · HTML first",
+    "colour_note": "Text in blue is a suggestion made by Deepmindz that ABC must confirm; black text is stated in the FRD, the HLD, a workflow or a decision already agreed.",
+    "epic_id": "EPIC-LGN-01",
+    "module": "LGN (shared sign-in; FRD modules M001 and M002)"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance per screen (allowance.json, 5 Dec 2026)",
+    "screens": 1,
+    "fe_hours_per_screen": 9.1,
+    "be_hours_per_screen": 28.6,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance as supplied (allowance.json)",
+        "9.1",
+        "28.6",
+        "37.7 h"
+      ]
+    ],
+    "observation": "The allowance (1 screen x (9.1 h front end + 28.6 h back end) = 37.7 h) looks far too small for the detail of this epic: 23 stories, 11 contracts and 39 criteria, 19 of them security criteria, covering a two-step sign-in with one-time codes, lock and session rules, invitation and reset links and an approval route. The page is one screen but carries eight states, and the back end carries most of the work. Shared at 37.7 h, an average story gets under 2 hours. Part of the effort (rate limits, audit writer, password policy, session guard) is built once in EPIC-SEC-01 and only reused here, which lowers the figure a little, but not to this level. Please review the allowance against the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths follow Annex D.4 for login, mfa, refresh and logout; every other path is Suggested (marked 'path suggested' or 'suggested') because Annex D does not list it yet (Appendix B point 18). Console calls use /admin/v1. The tenant and the role always come from the session, never from the request body. A reference TBD-LGN01-nn means Appendix B point nn of the epic.",
+  "screens": {
+    "LGN-01-main": {
+      "name": "Username and password (step 1)",
+      "image": "images/LGN-01-admin-login_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#main"
+    },
+    "LGN-01-code-step": {
+      "name": "Enter your code (step 2)",
+      "image": "images/LGN-01-admin-login_code-step.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#code-step"
+    },
+    "LGN-01-sign-in-error": {
+      "name": "Wrong username or password",
+      "image": "images/LGN-01-admin-login_sign-in-error.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#sign-in-error"
+    },
+    "LGN-01-account-locked": {
+      "name": "Recovery notice (locked account)",
+      "image": "images/LGN-01-admin-login_account-locked.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#account-locked"
+    },
+    "LGN-01-set-password": {
+      "name": "Set your password",
+      "image": "images/LGN-01-admin-login_set-password.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#set-password"
+    },
+    "LGN-01-first-time-second-factor-set-up": {
+      "name": "Set up your second factor",
+      "image": "images/LGN-01-admin-login_first-time-second-factor-set-up.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#first-time-second-factor-set-up"
+    },
+    "LGN-01-forgot-password": {
+      "name": "Forgot your password?",
+      "image": "images/LGN-01-admin-login_forgot-password.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#forgot-password"
+    },
+    "LGN-01-session-expired": {
+      "name": "Your session ended",
+      "image": "images/LGN-01-admin-login_session-expired.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/01-Login/HF-LGN-01-admin-login.html#session-expired"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-LGN01-01",
+      "method": "POST",
+      "path": "/admin/v1/auth/login",
+      "purpose": "Step 1: check username and password",
+      "owner": "US-LGN01-001",
+      "request": [
+        [
+          "username",
+          "string, 1 to 254",
+          "yes",
+          "Plain text; the e-mail address of the account is the username (Appendix B point 25, suggested)"
+        ],
+        [
+          "password",
+          "string, 1 to 128",
+          "yes",
+          "Sent in the body only, never in the address; never logged or returned"
+        ]
+      ],
+      "response": "200 standard body with `outcome: mfa_required` and a one-time step-1 value (HTTP-only cookie, lifetime suggested 5 minutes) that is good only for the code step; no session is issued",
+      "errors": [
+        [
+          "401 INVALID_CREDENTIALS (code name suggested)",
+          "Wrong username or wrong password, or the account is locked (DR-15): same text, same status, same shape for all; no 423 and no ACCOUNT_LOCKED answer; carries `attempts_left` for a wrong pair"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many sign-in calls from one source or for one username; the answer does not say whether the account exists"
+        ],
+        [
+          "400 VALIDATION_FAILED (code name suggested)",
+          "A field is missing, too long or has a wrong type; names the field; nothing is checked"
+        ]
+      ],
+      "notes": "Path and verb from Annex D.4. Reply fields other than `outcome` are suggested (Annex D gives no field list for sign-in)."
+    },
+    {
+      "id": "C-LGN01-02",
+      "method": "POST",
+      "path": "/admin/v1/auth/mfa",
+      "purpose": "Step 2: check the six-digit code and issue the session",
+      "owner": "US-LGN01-002",
+      "request": [
+        [
+          "code",
+          "string, exactly 6 digits",
+          "yes",
+          "Authenticator app code; a code already accepted once is refused within its time window"
+        ],
+        [
+          "{blue}return_to",
+          "string, console path",
+          "no",
+          "Page the person was on (decision L-D5); the server accepts only a console page the role may open, otherwise it uses the landing page of the role"
+        ],
+        [
+          "step-1 value",
+          "HTTP-only cookie",
+          "yes",
+          "Set by C-LGN01-01; one use; a request without it is refused"
+        ]
+      ],
+      "response": "200 standard body with the role and `redirect_to` (landing page of the role, or the accepted return page); sets the session cookies (access value 15 minutes, rotating refresh value 8 hours; HTTP-only, secure, same-site); a new session value replaces any earlier one",
+      "errors": [
+        [
+          "401 INVALID_CODE (code name suggested)",
+          "Wrong or already used code: its own message, carries `attempts_left`, does not say whether the password was right"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "No valid step-1 value (step 1 not passed, expired or used)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many code attempts from one source"
+        ],
+        [
+          "400 VALIDATION_FAILED (code name suggested)",
+          "Code is not six digits, or return_to has a wrong type or length"
+        ]
+      ],
+      "notes": "Path from Annex D.4. `return_to` and `redirect_to` are suggested names."
+    },
+    {
+      "id": "C-LGN01-03",
+      "method": "POST",
+      "path": "/admin/v1/accounts/{user_id}/unlock (path suggested)",
+      "purpose": "Unlock a locked account and set its wrong-attempt count to zero",
+      "owner": "US-LGN01-003",
+      "request": [
+        [
+          "user_id",
+          "path, identifier of the account",
+          "yes",
+          "Valid identifier format only; unknown identifier gives NOT_FOUND"
+        ],
+        [
+          "{blue}reason",
+          "string, 5 to 500",
+          "no",
+          "Recorded in the audit entry (suggested)"
+        ]
+      ],
+      "response": "200 standard body with the account state `active`; the counter is zero",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "The caller is not the person named by rule L-D3 for that account (for example an Administrator of another tenant); the refusal is logged"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such account, or an account of another tenant for a tenant caller"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Annex D has no unlock call (Appendix B point 18). Used by EPIC-PLT-04 (platform users) and EPIC-TEN-09 (tenant users); no story of this epic calls it.",
+      "internal": true
+    },
+    {
+      "id": "C-LGN01-04",
+      "method": "POST",
+      "path": "/admin/v1/auth/refresh",
+      "purpose": "Replace the access value; end the session if idle or signed out",
+      "owner": "US-LGN01-004",
+      "request": [
+        [
+          "refresh value",
+          "HTTP-only cookie",
+          "yes",
+          "Rotating: a value works once and is replaced on every use"
+        ]
+      ],
+      "response": "200 standard body; new access and refresh cookies",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No value, an old value, a value of a signed-out session or a session idle longer than the idle limit; for idle the body carries `idle_minutes` (suggested) so the page can say it"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The user was removed or the tenant offboarded"
+        ]
+      ],
+      "notes": "Path from Annex D.4."
+    },
+    {
+      "id": "C-LGN01-05",
+      "method": "POST",
+      "path": "/admin/v1/auth/logout",
+      "purpose": "End the session on the server",
+      "owner": "US-LGN01-004",
+      "request": [
+        [
+          "session cookies",
+          "HTTP-only cookies",
+          "yes",
+          "Identify the session to end"
+        ]
+      ],
+      "response": "200 standard body; the session and its refresh value no longer work; cookies cleared",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No session (nothing to end)"
+        ]
+      ],
+      "notes": "Path from Annex D.4. Called by the sign-out entry of the console menu of every screen (outside this epic's screen).",
+      "internal": true
+    },
+    {
+      "id": "C-LGN01-06",
+      "method": "POST",
+      "path": "/admin/v1/auth/links/check (path suggested)",
+      "purpose": "Check an invitation or reset link when its page opens",
+      "owner": "US-LGN01-007",
+      "request": [
+        [
+          "token",
+          "string, link value",
+          "yes",
+          "In the body (the page moves it out of the address at once); one-time, unguessable"
+        ]
+      ],
+      "response": "200 standard body with `purpose` (invitation, password_reset, second_factor_reset or both) and the next step (set password or set up second factor) and a short-lived flow value (HTTP-only cookie); nothing is changed",
+      "errors": [
+        [
+          "410 LINK_INVALID (status and code suggested)",
+          "Link used, expired, cancelled or replaced by a newer one: one plain message, nothing changes"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many checks from one source"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Token has a wrong type or length"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Not in Annex D (Appendix B point 18); path and fields suggested."
+    },
+    {
+      "id": "C-LGN01-07",
+      "method": "POST",
+      "path": "/admin/v1/auth/set-password (path suggested)",
+      "purpose": "Set the password from an invitation or an approved reset link",
+      "owner": "US-LGN01-008",
+      "request": [
+        [
+          "new_password",
+          "string, 12 to 128",
+          "yes",
+          "At least 12 characters with a letter and a digit; not one of the last five; not a common password"
+        ],
+        [
+          "repeat_password",
+          "string, 12 to 128",
+          "yes",
+          "Must equal new_password (the server checks again)"
+        ],
+        [
+          "flow value",
+          "HTTP-only cookie",
+          "yes",
+          "From C-LGN01-06"
+        ]
+      ],
+      "response": "200 standard body with the next step (`second_factor_setup`, or sign-in when only the password was reset); the earlier password no longer works",
+      "errors": [
+        [
+          "422 PASSWORD_REJECTED (code suggested)",
+          "Rule broken; the body states which rule; the old password stays"
+        ],
+        [
+          "410 LINK_INVALID (suggested)",
+          "Flow value expired or link already used"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Wrong type or length; names the field"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many calls from one source"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Not in Annex D (Appendix B point 18); path and fields suggested."
+    },
+    {
+      "id": "C-LGN01-08",
+      "method": "POST",
+      "path": "/admin/v1/auth/mfa/setup (path suggested)",
+      "purpose": "Start second-factor set-up: issue the secret once",
+      "owner": "US-LGN01-009",
+      "request": [
+        [
+          "flow value",
+          "HTTP-only cookie",
+          "yes",
+          "From C-LGN01-07 (or C-LGN01-06 when only the app is reset)"
+        ]
+      ],
+      "response": "200 standard body with `secret` as text (a QR code is suggested, Appendix B point 13); not stored by the browser (no-store); shown only on the set-up page",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid flow value"
+        ],
+        [
+          "410 LINK_INVALID (suggested)",
+          "Flow expired"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Not in Annex D (Appendix B point 18); path and fields suggested."
+    },
+    {
+      "id": "C-LGN01-09",
+      "method": "POST",
+      "path": "/admin/v1/auth/mfa/register (path suggested)",
+      "purpose": "Confirm the first code, register the app and sign in",
+      "owner": "US-LGN01-009",
+      "request": [
+        [
+          "code",
+          "string, exactly 6 digits",
+          "yes",
+          "First code from the new app"
+        ],
+        [
+          "flow value",
+          "HTTP-only cookie",
+          "yes",
+          "From C-LGN01-08"
+        ]
+      ],
+      "response": "200 standard body with the role and `redirect_to`; session cookies as in C-LGN01-02; any earlier app is no longer valid",
+      "errors": [
+        [
+          "401 INVALID_CODE (suggested)",
+          "Wrong code: the person stays on the page; carries the wrong-code message"
+        ],
+        [
+          "410 LINK_INVALID (suggested)",
+          "Flow expired"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Code is not six digits"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many attempts"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Not in Annex D (Appendix B point 18); path and fields suggested."
+    },
+    {
+      "id": "C-LGN01-10",
+      "method": "POST",
+      "path": "/admin/v1/auth/reset-requests (path suggested)",
+      "purpose": "Ask for an administrator-approved reset (password, app or both)",
+      "owner": "US-LGN01-010",
+      "request": [
+        [
+          "username",
+          "string, 1 to 254",
+          "yes",
+          "Plain text; the same answer is given whether the account exists or not"
+        ],
+        [
+          "{blue}kind",
+          "password | second_factor | both",
+          "no",
+          "Which reset is wanted (Appendix B point 5, suggested); default password"
+        ]
+      ],
+      "response": "202 standard body with the same text for every username: the approver was asked",
+      "errors": [
+        [
+          "429 RATE_LIMITED",
+          "Too many requests from one source; does not say whether the account exists"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Wrong type, length or format; names the field"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Annex D.4 lists reset-mfa on tenant users only (Appendix B point 18); path and fields suggested."
+    },
+    {
+      "id": "C-LGN01-11",
+      "method": "POST",
+      "path": "/admin/v1/auth/reset-requests/{request_id}/approve (path suggested)",
+      "purpose": "Approve a reset request and send the one-time link",
+      "owner": "US-LGN01-011",
+      "request": [
+        [
+          "request_id",
+          "path, identifier",
+          "yes",
+          "Valid identifier format only"
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "Same key returns the first result: one link only"
+        ]
+      ],
+      "response": "200 standard body with the request state `approved`; the link goes by e-mail to the address on the account; the approver never sees the link",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "The caller is not the approver named by rule L-D3 (for example an Administrator of another tenant); logged"
+        ],
+        [
+          "404 NOT_FOUND",
+          "Unknown request, or a request of another tenant for a tenant caller"
+        ],
+        [
+          "409 ALREADY_DECIDED (suggested)",
+          "Request already approved or replaced by a newer one"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "Mail service slow or down; standard answer without internal detail"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Annex D has no approve call (Appendix B points 6 and 18). Used by the approve actions the epic asks for on PLT-08 and TEN-16 (EPIC-PLT-04, EPIC-TEN-09); no story of this epic calls it.",
+      "internal": true
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-LGN01-001",
+      "name": "Administrator's username and password are checked (step 1)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-005.3"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 steps 2, 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-01"
+      ],
+      "uses": [],
+      "goal": "As a console user, I want my username and password checked in one call that never tells a stranger which of the two was wrong, so that a guessed name or password gives nothing away.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "A person presses Continue on the sign-in page.",
+      "flow": [
+        "The server limits the call by source and by username (shared rate limit).",
+        "It checks the two fields for type and length.",
+        "It finds the account and compares the password with the stored salted hash.",
+        "On a match it issues a one-time step-1 value valid only for the code step and answers `mfa_required`; no session yet.",
+        "On a mismatch (or no such account) it adds one to the shared wrong-attempt counter and answers with one text, one status and one shape and the attempts left.",
+        "It writes an audit entry for the success or the failure."
+      ],
+      "alt": [
+        "Unknown username: the same answer as a wrong password; the attempts-left figure is a stand-in that does not reveal that the account does not exist.",
+        "Account already locked: the same generic reply as a wrong password, status 401 (DR-15; see US-LGN01-003).",
+        "Rate limit passed: 429 with the standard error.",
+        "Session store or a check fails: refused with the standard error, never allowed (US-LGN01-013).",
+        "A call arrives after the person chose to leave the page: harmless, the step-1 value expires unused."
+      ],
+      "states": "Account: active, then locked after wrong attempts; step-1 value: issued, then used or expired.",
+      "fields": [],
+      "entities": [
+        "admin_users: read; failed-attempt count updated",
+        "admin_audit_log: write, one entry per attempt"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None: username and password travel in the POST body, never in the address or the logs.",
+        "One text, one HTTP status and one shape for a wrong username and a wrong password (decision L-D2); the attempts-left figure is the same kind of number for both cases.",
+        "Wrong passwords and wrong codes share one counter of five (Appendix B point 2, suggested, TBD-LGN01-02).",
+        "No session is created in this call; a session exists only after the correct code (US-LGN01-002).",
+        "Password is compared with an Argon2id hash (shared account service); never logged, never returned."
+      ],
+      "vals": [
+        [
+          "username",
+          "1 to 254 characters, plain text",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "password",
+          "1 to 128 characters",
+          "400 VALIDATION_FAILED naming the field"
+        ]
+      ],
+      "integ": [
+        "Accounts service and access guard (EPIC-SEC-01) [INTERNAL-CONFIRMED] - uses `sign_in_service`, `rate_limit_service` and `audit_service`; this story tests behaviour only",
+        "Check order for the lock answer, Appendix B point 4 [INTERNAL-TBD-Future TBD-LGN01-04] - decided (DR-15, 5 Dec 2026): a locked account gets the same reply as a wrong password; the contract never returns ACCOUNT_LOCKED or 423"
+      ],
+      "algo": [
+        "Apply the rate limit for the source and for the username; refuse with 429 when passed.",
+        "Validate both fields (type, length); refuse with 400 naming the field.",
+        "Look up the account by username; if none, run a dummy hash check so the time is alike.",
+        "Compare the password with the stored hash; on a mismatch add one to the shared counter, lock at five (US-LGN01-003) and answer with the single wrong-pair body and the attempts left.",
+        "On a match issue the step-1 value bound to this account and answer `mfa_required`.",
+        "Write the audit entry (who, what, when, result; no password)."
+      ],
+      "errors": [
+        [
+          "InvalidCredentialsException",
+          "Wrong pair",
+          "401 with attempts_left"
+        ],
+        [
+          "AccountLockedException (internal signal)",
+          "Locked",
+          "Translated to the generic 401 invalid-credentials reply"
+        ],
+        [
+          "RateLimited",
+          "Limit passed",
+          "429 standard error"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-001-01",
+          "AC-LGN-01-03",
+          "Given a wrong username or a wrong password, when C-LGN01-01 is called, then the answer is one message ('The username or password is not right') that does not say which was wrong, together with the attempts left before the lock (decision L-D2)."
+        ],
+        [
+          "AC-US-LGN01-001-02",
+          "AC-SEC-LGN-01-02",
+          "Given a username that does not exist and a username that exists with a wrong password, when each is submitted, then the text, the HTTP status and the shape of the answer are the same, and the attempts-left figure does not reveal whether the account exists."
+        ],
+        [
+          "AC-US-LGN01-001-03",
+          "AC-SEC-LGN-01-03",
+          "Given repeated sign-in requests from one source, when the limit is passed, then further requests are limited with the standard error, and the answer does not say whether the account exists."
+        ],
+        [
+          "AC-US-LGN01-001-04",
+          "AC-SEC-LGN-01-13",
+          "Given a username or password with a wrong type, length or format (for example a very long text), when it is sent, then the server refuses it with the standard error naming the field and nothing is saved; markup or quote characters stay plain text."
+        ]
+      ],
+      "cls": "auth_router.py (login route), sign_in_service.py, request schema (backend/apps/admin_api/routers/auth, backend/libs/accounts/services)",
+      "tbd": [
+        "TBD-LGN01-02",
+        "TBD-LGN01-04"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-02": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-03": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-13": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-002",
+      "name": "Administrator's six-digit code is checked and the session is issued (step 2)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-005.1",
+        "FR-006.1"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 steps 4, 5, 6",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-02"
+      ],
+      "uses": [],
+      "goal": "As a console user, I want my six-digit code checked and then, only then, a session issued with the menu of my role, so that a stolen password alone opens nothing.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "A person presses Sign in on the code step.",
+      "flow": [
+        "The server limits the call and checks that a valid step-1 value came with it.",
+        "It checks the code is six digits.",
+        "It checks the code against the person's registered app, allowing one time step either side, and refuses a code already accepted once.",
+        "On success it issues a new session (access value 15 minutes, rotating refresh value 8 hours) in HTTP-only, secure, same-site cookies and ends any earlier session value.",
+        "It reads the role from the account and answers with the landing page of the role, or the return page if the role may open it.",
+        "On a wrong code it adds one to the shared counter and answers with its own message and the attempts left."
+      ],
+      "alt": [
+        "No step-1 value, expired or used: refused as unauthorised; the person starts again at step 1.",
+        "Account locked meanwhile: refused with the same generic invalid-credentials reply (401) even with the right code (US-LGN01-003).",
+        "Phone clock slightly wrong: the code is refused with the wrong-code message and the counter goes up.",
+        "return_to points outside the console or at a page the role may not open: ignored; the landing page of the role is used.",
+        "A call arrives after the person chose to end the session: the step-1 value is gone, so nothing happens."
+      ],
+      "states": "Step-1 value: issued, then used or expired. Session: none, then issued, then idle-ended or signed-out.",
+      "fields": [],
+      "entities": [
+        "admin_users, mfa_factors: read",
+        "admin_sessions: write (new session; earlier value ended)",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the code and return page are in the POST body.",
+        "The role comes from the account, never from anything typed (AC-LGN-01-01); tenant users carry their tenant in the session.",
+        "A session is issued only after the correct code, for both administrator roles, at every sign-in.",
+        "A wrong code never says whether the password was right (decision L-D2; see Appendix B point 3, TBD-LGN01-03).",
+        "{blue}A code accepted once is refused again within its time window (suggested, Appendix B point 15).",
+        "{blue}return_to is accepted only if it is a console page the role may open (suggested, Appendix B point 11)."
+      ],
+      "vals": [
+        [
+          "code",
+          "exactly six digits",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "return_to",
+          "console path of the role, at most 200 characters",
+          "Ignored (landing page used)"
+        ]
+      ],
+      "integ": [
+        "Accounts service, session authentication service, rate limits, audit writer (EPIC-SEC-01) [INTERNAL-CONFIRMED] - uses `mfa_service`, `session_authentication_service`, `rate_limit_service`, `audit_service`",
+        "Landing pages of the roles: Platform Overview (EPIC-PLT-03) and Tenant Dashboard (EPIC-TEN-01) [INTERNAL-CONFIRMED]",
+        "Single sign-on route returning the same session [INTERNAL-TBD-Future TBD-LGN01-16] - waits for Q-IAM-01; does not block"
+      ],
+      "algo": [
+        "Apply the rate limit; refuse with 429 when passed.",
+        "Check the step-1 value; refuse as unauthorised if missing, expired or used; mark it used.",
+        "Validate the code (six digits) and return_to (type, length).",
+        "If the account is locked, refuse with the generic invalid-credentials reply (same as a wrong password).",
+        "Verify the code with one step of tolerance and against the list of accepted codes; on failure add one to the shared counter (lock at five) and answer with the wrong-code body.",
+        "On success end earlier sessions of the account, create the session, set the cookies, read the role from the account.",
+        "Choose redirect_to: the return page if the console routes of the role include it, else the landing page.",
+        "Write the audit entry."
+      ],
+      "errors": [
+        [
+          "InvalidCodeException",
+          "Wrong or reused code",
+          "401 with attempts_left"
+        ],
+        [
+          "Unauthorized",
+          "No step-1 value",
+          "401"
+        ],
+        [
+          "AccountLockedException (internal signal)",
+          "Locked",
+          "Translated to the generic 401 invalid-credentials reply"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-002-01",
+          "AC-LGN-01-01",
+          "Given an administrator with an account and a registered authenticator app, when the right password and then the right six-digit code are sent, then a session is issued and the answer carries the menu of the role (platform roles the platform menu, tenant roles the tenant menu); the role comes from the account, never from anything typed."
+        ],
+        [
+          "AC-US-LGN01-002-02",
+          "AC-LGN-01-05",
+          "Given step 2, when the code is wrong, then the answer is 'That code is not right' with the attempts left, and it does not say whether the password was right (decision L-D2)."
+        ],
+        [
+          "AC-US-LGN01-002-03",
+          "AC-SEC-LGN-01-04",
+          "Given a person who has passed step 1 only, when they call any protected page or route, then it is refused: a session is issued only after the correct code, for both administrator roles, at every sign-in."
+        ],
+        [
+          "{blue}AC-US-LGN01-002-04",
+          "AC-SEC-LGN-01-05",
+          "{blue}Given a six-digit code that was already accepted once, when it is sent again within its time window, then it is refused."
+        ],
+        [
+          "AC-US-LGN01-002-05",
+          "AC-SEC-LGN-01-08",
+          "Given a successful sign-in, when the session is issued, then a new session value is used and any earlier one is invalid; the cookie cannot be read by page scripts, is sent only over secure transport and is not sent on cross-site requests."
+        ],
+        [
+          "{blue}AC-US-LGN01-002-06",
+          "AC-SEC-LGN-01-12",
+          "{blue}Given the page to return to after sign-in, when it points outside the console or to a page the role may not open, then it is ignored and the landing page of the role is used."
+        ],
+        [
+          "AC-US-LGN01-002-07",
+          "AC-SEC-LGN-01-13",
+          "Given a code that is not six digits or a very long return page, when it is sent, then the server refuses it with the standard error naming the field and nothing is saved."
+        ]
+      ],
+      "cls": "auth_router.py (mfa route), mfa_service.py, session_authentication_service.py (reuse), cookie settings (backend/apps/admin_api, backend/libs/accounts)",
+      "tbd": [
+        "TBD-LGN01-03",
+        "TBD-LGN01-16"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-04": [
+          "A07",
+          "A01"
+        ],
+        "AC-SEC-LGN-01-05": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-08": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-12": [
+          "A01"
+        ],
+        "AC-SEC-LGN-01-13": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-003",
+      "name": "Account is locked after five wrong attempts and unlocked only by an administrator",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-005.3",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 3 (alternative path: five wrong attempts) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-03"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator or Tenant Administrator, I want a locked account to stay locked until I unlock it, so that a guessed password cannot be tried again and again.",
+      "actor": "Platform Super Administrator (unlocks platform users and tenant administrators); Tenant Administrator (unlocks users of the same tenant)",
+      "trigger": "The fifth wrong attempt is made, or an approver chooses Unlock on PLT-08 or TEN-16.",
+      "flow": [
+        "Every wrong password and every wrong code adds one to one shared counter for the account.",
+        "At the fifth wrong attempt the account becomes locked, with no waiting time, and the audit log gets an entry.",
+        "While locked, even the right password and the right code are refused with the same generic reply as a wrong password and no session is issued; the owner is told by a mailed recovery notice.",
+        "The approver named by rule L-D3 calls unlock; the account becomes active and the counter is zero.",
+        "The owner signs in again with the same password and second factor."
+      ],
+      "alt": [
+        "The owner has a page open when the lock happens: the next request is refused and sign-in is needed.",
+        "Two unlock calls arrive: the second changes nothing.",
+        "A caller who is not the named approver (another tenant's Administrator, View-only Support, Tenant Viewer): refused and logged.",
+        "The only Super Administrator is locked: nobody can unlock; documented command-line recovery (Appendix B point 8, TBD-LGN01-08).",
+        "A successful sign-in sets the counter to zero (Appendix B point 2, suggested)."
+      ],
+      "states": "Account: active, then locked (fifth wrong attempt), then active again (unlock by the named approver).",
+      "fields": [],
+      "entities": [
+        "admin_users: failed_attempts and locked state updated",
+        "admin_audit_log: write on lock and unlock"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? The account identifier of the unlock call; it must have the identifier format and belong to a user the caller may manage.",
+        "The limit (default 5) is read from settings (US-LGN01-005); wrong passwords and wrong codes count together.",
+        "Release only by an administrator; no timed release.",
+        "Who may unlock follows L-D3: a tenant user by an Administrator of the same tenant; a tenant Administrator by a Platform Super Administrator; a platform user by another Super Administrator (checked on the server).",
+        "The lock decision and the counter update are one write (rollback test: a failure leaves the counter and the state together)."
+      ],
+      "vals": [],
+      "integ": [
+        "Account lock policy (`account_lock_policy`) [INTERNAL-CONFIRMED] - `libs/accounts`; uses `audit_service`",
+        "Unlock action on PLT-08 (EPIC-PLT-04) and TEN-16 (EPIC-TEN-09) [INTERNAL-CONFIRMED] - assumed interface: the unlock call clears the lock and the counter (C-LGN01-03)"
+      ],
+      "algo": [
+        "On every wrong password or code, add one to the counter in the same write that records the attempt.",
+        "If the counter reaches the limit, set the state to locked and write the audit entry.",
+        "On sign-in and code calls, check the state first; if locked, refuse with the generic invalid-credentials reply (AccountLockedException is an internal signal only).",
+        "On unlock, check that the caller is the approver for that account by role and tenant; refuse and log otherwise.",
+        "Set state active and counter zero in one write; write the audit entry; repeat calls change nothing."
+      ],
+      "errors": [
+        [
+          "AccountLockedException (internal signal)",
+          "Locked",
+          "Translated to the generic 401 reply; never shown as a locked answer"
+        ],
+        [
+          "Forbidden",
+          "Caller is not the named approver",
+          "403 and an audit entry"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-003-01",
+          "AC-LGN-01-06",
+          "Given an account with four wrong attempts, when the fifth wrong attempt is made, the account is locked and the reply is the same generic 'The username or password is not right' reply as for a wrong password (status 401, no sign that the account is locked); the account stays locked until an administrator unlocks it (no waiting time), and the owner is told by a mailed recovery notice."
+        ],
+        [
+          "AC-US-LGN01-003-02",
+          "AC-LGN-01-07",
+          "Given a locked account, when the owner sends the right password and the right code, sign-in is refused with the same generic 'The username or password is not right' reply as for a wrong password (status 401) and no session is issued."
+        ],
+        [
+          "AC-US-LGN01-003-03",
+          "AC-LGN-01-08",
+          "Given a locked account, when the named administrator unlocks it through C-LGN01-03, then the owner signs in again with the same password and second factor, and the count of wrong attempts starts again at zero."
+        ],
+        [
+          "AC-US-LGN01-003-04",
+          "AC-SEC-LGN-01-01",
+          "Given a user with four wrong attempts (passwords and codes count together), when a fifth is tried, then the account is locked until an administrator unlocks it, a correct password and code are refused while it is locked, and the lock is written to the audit log."
+        ]
+      ],
+      "cls": "account_lock_policy.py, sign_in_service.py, unlock route in auth or accounts router (backend/libs/accounts/policies, services)",
+      "tbd": [
+        "TBD-LGN01-08"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-01": [
+          "A07"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-004",
+      "name": "Session is refreshed, ended after idle time and ended at sign-out",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.3"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 6 (session); return after idle end",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-04",
+        "C-LGN01-05"
+      ],
+      "uses": [],
+      "goal": "As a console user, I want my session to end on the server after a period of inactivity or when I sign out, so that a forgotten screen cannot be used by someone else.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "A page asks for a new access value, the idle limit passes, or the person chooses Sign out.",
+      "flow": [
+        "Each refresh call checks the refresh value and the time of the last action.",
+        "If the session is idle longer than the idle limit, the call is refused and says the idle time.",
+        "Otherwise new access and refresh values are issued and the old refresh value stops working.",
+        "Sign-out ends the session on the server and clears the cookies."
+      ],
+      "alt": [
+        "The refresh value is used twice: the second use is refused and the session ends (value replaced on every use).",
+        "The account was locked, the user removed or the tenant offboarded meanwhile: refused on the next request (Appendix B point 20).",
+        "A call arrives after the person chose to sign out: refused, nothing resurrects the session.",
+        "The session store is down: refused with the standard error, never allowed."
+      ],
+      "states": "Session: active, then idle-ended or signed-out (final); refresh value: current, then replaced.",
+      "fields": [],
+      "entities": [
+        "admin_sessions: read and write (last action, refresh value, end time)",
+        "admin_audit_log: write on sign-out"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the session is in the cookies.",
+        "Access value 15 minutes, refresh value rotating up to 8 hours, idle end 15 minutes (decision T-D2; open as CQ-02; read from settings, US-LGN01-005).",
+        "One session per user is suggested (Appendix B point 19, TBD-LGN01-19).",
+        "Can a call arrive after the user ended the session? Yes: it is refused on the server; the screen is not trusted."
+      ],
+      "vals": [],
+      "integ": [
+        "Session authentication service (EPIC-SEC-01) [INTERNAL-CONFIRMED] - uses `session_authentication_service` and `audit_service`; behaviour tests only"
+      ],
+      "algo": [
+        "Read the refresh value and find the session; refuse if unknown or ended.",
+        "Compare now with the last action time; if past the idle limit, end the session and refuse with the idle time.",
+        "Check the account is still active, not locked, tenant not offboarded.",
+        "Issue new values, store the new refresh value, mark the old one used; a reused old value ends the session.",
+        "On logout mark the session ended and clear the cookies; write the audit entry."
+      ],
+      "errors": [
+        [
+          "Unauthorized",
+          "Idle, signed out, replaced",
+          "401 with idle_minutes when idle"
+        ],
+        [
+          "Forbidden",
+          "User removed or tenant offboarded",
+          "403"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-004-01",
+          "AC-LGN-01-10",
+          "Given a signed-in administrator who does nothing for the idle limit, when they next act, then the server refuses the request as an ended session and states the idle time, so that the page shows 'Your session ended' and signing in again returns them to the page they were on (decision L-D5)."
+        ],
+        [
+          "AC-US-LGN01-004-02",
+          "AC-SEC-LGN-01-09",
+          "Given an idle session or a signed-out session, when a request arrives after the idle limit or after sign-out, then it is refused on the server; refresh values are replaced on every use."
+        ]
+      ],
+      "cls": "auth_router.py (refresh, logout), session_dependency.py, session_authentication_service.py (reuse)",
+      "tbd": [
+        "TBD-LGN01-19"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-09": [
+          "A07"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-005",
+      "name": "Platform owner changes the lock limit and the idle limit without a code change",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-005.3"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 3 (limits) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As the platform owner (Deepmindz operations), I want the lock limit and the idle period held as settings, so that ABC's confirmation of 5 and 15 minutes needs no new release.",
+      "actor": "Platform owner (Deepmindz operations, with a Platform Super Administrator's agreement)",
+      "trigger": "ABC confirms or changes the lock limit or the idle period (CQ-02).",
+      "flow": [
+        "The owner changes the setting value (no screen in Phase 1).",
+        "The next sign-in uses the new lock limit.",
+        "The next session uses the new idle period.",
+        "The change is written to the audit log."
+      ],
+      "alt": [
+        "A value outside a sane range (for example zero): refused at start-up with a clear message.",
+        "A session already open keeps its idle period until its next refresh."
+      ],
+      "states": "Setting: current value, then new value (applies from the next sign-in or session).",
+      "fields": [],
+      "entities": [
+        "Platform settings: lock limit (default 5), idle minutes (default 15), read at use"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; no route, settings only.",
+        "Defaults 5 and 15 minutes are stated by decision T-D2 and open as CQ-02 (TBD-LGN01-01).",
+        "No settings screen in Phase 1 (Appendix B point 1, suggested)."
+      ],
+      "vals": [],
+      "integ": [
+        "Settings loader and `account_lock_policy` [INTERNAL-CONFIRMED] - `libs/accounts`, `config/`"
+      ],
+      "algo": [
+        "Read the lock limit and the idle period from settings at each use, not at start-up only.",
+        "Refuse an out-of-range value at load time.",
+        "Apply the new lock limit to the next wrong attempt and the new idle period to the next refresh decision."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-LGN01-005-01",
+          "AC-LGN-01-11",
+          "Given the idle limit (15 minutes, decision T-D2) and the lock limit (5), when the platform owner changes either setting without a code change, then the new value applies to the next session or the next sign-in."
+        ]
+      ],
+      "cls": "account_lock_policy.py and session settings (backend/libs/accounts/policies, config)",
+      "tbd": [
+        "TBD-LGN01-01"
+      ],
+      "sec_none": "settings values only; no input from a console user and no restricted action of its own (the changes are written to the audit log by US-LGN01-006)",
+      "platform": true,
+      "join_note": "No screen calls this story; it is a settings story of the accounts service."
+    },
+    {
+      "id": "US-LGN01-006",
+      "name": "Sign-in, lock, reset and registration events are recorded and failed sign-ins raise an alert",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-005.3",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 steps 3 to 6 [earlier number 7 mapped to the alternative path of step 3]",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want every sign-in, lock, unlock, reset and registration written to an audit log that cannot be changed unseen, so that a break-in attempt can be seen and proved.",
+      "actor": "Security reviewer; Operations owner (receives the alert)",
+      "trigger": "Any sign-in event happens, or failed sign-ins pass the threshold in a short time.",
+      "flow": [
+        "Each event writes who, what, when and result (never a password or code).",
+        "The audit store is append-only with a detectable chain (shared control).",
+        "When failed sign-ins pass the threshold in a short time, an alert goes to the named operations owner."
+      ],
+      "alt": [
+        "The audit write fails: the request is refused with the standard error rather than allowed unlogged (suggested; confirm with EPIC-SEC-01).",
+        "Sign-in events of platform users are not readable in the tenant Audit Log Viewer (EPIC-TEN-07)."
+      ],
+      "states": "Audit entry: written once, never changed.",
+      "fields": [],
+      "entities": [
+        "admin_audit_log: append-only write",
+        "Alert rule: failed sign-ins over a threshold (Prometheus alert to the operations list)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; internal service.",
+        "An entry never holds a password, code, link value or secret.",
+        "{blue}The alert threshold is a suggestion (baseline AC-SEC-PLT-49).",
+        "Retention of sign-in audit differs between documents (Appendix B point 21, TBD-LGN01-21)."
+      ],
+      "vals": [],
+      "integ": [
+        "Audit writer (EPIC-SEC-01) [INTERNAL-CONFIRMED] - uses `audit_service`; behaviour tests only",
+        "Alert rules [INTERNAL-CONFIRMED] - EPIC-SEC-01 monitoring configuration; operations owner named by ABC"
+      ],
+      "algo": [
+        "Define one list of event names and the fields every entry carries.",
+        "Call the audit writer from each sign-in, lock, unlock, reset, approval, password and registration step.",
+        "Strip secrets before writing.",
+        "Configure the alert on the count of failed sign-ins per window and send it to the operations list."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-LGN01-006-01",
+          "AC-SEC-LGN-01-16",
+          "Given a sign-in success or failure, a lock, an unlock, a reset request, an approval, a password set or a second-factor registration, when it happens, then an entry with who, what, when and result is written; the entry never holds a password or code; a past entry cannot be changed unseen."
+        ],
+        [
+          "{blue}AC-US-LGN01-006-02",
+          "AC-SEC-LGN-01-17",
+          "{blue}Given failed sign-ins above a threshold in a short time, when it is passed, then an alert goes to the named operations owner. The threshold is a suggestion."
+        ]
+      ],
+      "cls": "audit_service.py (reuse), alert rule configuration (backend/libs/audit/services; monitoring config)",
+      "tbd": [
+        "TBD-LGN01-21"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-16": [
+          "A09"
+        ],
+        "AC-SEC-LGN-01-17": [
+          "A09"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal service story; no screen calls it. The events are produced by US-LGN01-001 to 011."
+    },
+    {
+      "id": "US-LGN01-007",
+      "name": "Invitation and reset links are created, checked and used once",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 1 (first sign-in and reset links) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-06"
+      ],
+      "uses": [],
+      "goal": "As an invited person, I want a one-time link that stops working once used or replaced, so that a forwarded or old e-mail cannot let someone else in.",
+      "actor": "Invited person; any console user with an approved reset",
+      "trigger": "A person opens an invitation or reset link; a newer link is created.",
+      "flow": [
+        "When an invitation or approved reset is created, the server makes an unguessable one-time value and stores only its hash with the expiry.",
+        "A newer link for the same person cancels the earlier one.",
+        "When the page opens it posts the value to the check call; the server says the purpose and next step, or that the link is no longer valid.",
+        "The link is used up when the password or app is set (US-LGN01-008, 009)."
+      ],
+      "alt": [
+        "Link used, expired (7 days) or cancelled: the plain message and no change.",
+        "Two reset requests for the same user: only the newest approved link works.",
+        "Someone guesses values: rate-limited, all refused the same way.",
+        "A person is removed or the tenant offboarded: the link is refused."
+      ],
+      "states": "Link: created, then checked (not used up), then used; or cancelled or expired (final).",
+      "fields": [],
+      "entities": [
+        "auth_links (name suggested): hash of value, purpose, user, expiry, state",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None: the link value is sent in the POST body, never kept in the address after the page opens.",
+        "Invitation valid 7 days (decision T-D8); reset link validity suggested at 7 days (Appendix B point 7, TBD-LGN01-07).",
+        "The value comes from the platform's secure random source and is long enough to be guessed only by chance.",
+        "A link works for the invited account only."
+      ],
+      "vals": [
+        [
+          "token",
+          "string, fixed length range",
+          "400 VALIDATION_FAILED"
+        ]
+      ],
+      "integ": [
+        "Account services `user_service` and invitation and reset services [INTERNAL-CONFIRMED] - `libs/accounts`; invitation creation is called by EPIC-PLT-01 (first administrator), EPIC-PLT-04 and EPIC-TEN-09",
+        "E-mail sender (INT-04) [EXTERNAL-CONFIRMED] - see US-LGN01-012"
+      ],
+      "algo": [
+        "Create: draw a secure random value, store its hash, purpose, user and expiry; cancel earlier open links for the user.",
+        "Check: hash the posted value and find the link; refuse as invalid if unknown, used, cancelled or past expiry.",
+        "On success set a short-lived flow value bound to the link and answer with purpose and next step; change nothing else.",
+        "Use up the link in the same write that sets the password or registers the app."
+      ],
+      "errors": [
+        [
+          "LinkInvalidException",
+          "Used, expired, cancelled",
+          "410 plain message, nothing changed"
+        ]
+      ],
+      "ac": [
+        [
+          "{blue}AC-US-LGN01-007-01",
+          "AC-LGN-01-14",
+          "{blue}Given an invitation link that is used, expired or replaced by a newer one, when it is opened, then a plain message says the link is no longer valid and to ask an administrator to send it again; nothing is changed. The wording is not drawn yet."
+        ],
+        [
+          "{blue}AC-US-LGN01-007-02",
+          "AC-LGN-01-19",
+          "{blue}Given the approved reset link, when it is used once or after its validity (suggested 7 days, same as the invitation), then it no longer works."
+        ],
+        [
+          "AC-US-LGN01-007-03",
+          "AC-SEC-LGN-01-07",
+          "Given an invitation or reset link, when it is created, then it is one-time, cannot be guessed, expires after its validity, and a newer link cancels the earlier one; a used, expired or cancelled link changes nothing."
+        ]
+      ],
+      "cls": "invitation and reset services (names by LLD), auth_links repository, links route (backend/libs/accounts/services, routers/auth)",
+      "tbd": [
+        "TBD-LGN01-07"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-07": [
+          "A07",
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-008",
+      "name": "Person sets a new password from an invitation or an approved reset",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 1 (set password) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-07"
+      ],
+      "uses": [],
+      "goal": "As an invited person or a person with an approved reset, I want to set a strong new password, so that my account is protected from the first sign-in.",
+      "actor": "Invited person; any console user with an approved reset",
+      "trigger": "A person presses Set password and continue.",
+      "flow": [
+        "The server checks the flow value from the link check.",
+        "It checks the password rule: at least 12 characters with a letter and a digit, same in both fields, not one of the last five, not on the common-password list.",
+        "It stores a salted Argon2id hash; the earlier password stops working.",
+        "It answers with the next step: set up the second factor, or sign in when only the password was reset."
+      ],
+      "alt": [
+        "Rule broken: refused with the rule stated; the old password stays.",
+        "Flow value expired or link used: refused as an invalid link.",
+        "Reset of the app as well: the person must register the app again before sign-in (US-LGN01-009).",
+        "The password write and the link use-up fail halfway: both are undone (rollback)."
+      ],
+      "states": "Account: invited or reset-approved, then password set, then second factor pending.",
+      "fields": [],
+      "entities": [
+        "admin_users: password hash and history updated",
+        "auth_links: marked used",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None. The password goes in the POST body, never in the address, not logged, response not stored by the browser.",
+        "More than one row is written (hash, history, link state): a rollback test is an acceptance criterion.",
+        "Rule stated to the person on refusal (baseline SC-A07-02, SC-A07-07).",
+        "The password policy beyond 12 characters is open (Q-IAM-02, Appendix B point 12, TBD-LGN01-12)."
+      ],
+      "vals": [
+        [
+          "new_password",
+          "12 to 128 characters, a letter and a digit",
+          "422 PASSWORD_REJECTED stating the rule"
+        ],
+        [
+          "repeat_password",
+          "equal to new_password",
+          "422 PASSWORD_REJECTED"
+        ]
+      ],
+      "integ": [
+        "Password policy and common-password list [INTERNAL-CONFIRMED] - EPIC-SEC-01 `libs/accounts`; list source is Suggested - to confirm",
+        "First administrator created by EPIC-PLT-01 (FR-001.2) completes the invitation here [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check the flow value and that the link is still open.",
+        "Validate both fields and the rule; refuse with the rule named.",
+        "Check history (last five) and the common-password list.",
+        "In one unit of work: store the new hash, add to history, end the old password, mark the link used (or leave it open until the app is registered for a combined reset).",
+        "Answer with no-store headers and the next step; write the audit entry."
+      ],
+      "errors": [
+        [
+          "PasswordRejectedException",
+          "Rule broken",
+          "422 with the rule"
+        ],
+        [
+          "LinkInvalidException",
+          "Flow ended",
+          "410"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-008-01",
+          "AC-LGN-01-13",
+          "Given an invited person with a valid one-time link (valid 7 days, decision T-D8), when the new password and the repeat are sent, then the server accepts only a password of at least 12 characters with a letter and a digit that is the same in both fields, and then the next step is second-factor set-up."
+        ],
+        [
+          "AC-US-LGN01-008-02",
+          "AC-LGN-01-18",
+          "Given an approved reset, when the person sets a new password through the one-time link and, if the second factor was reset, registers the app again before they are signed in, then the earlier password and app no longer work."
+        ],
+        [
+          "AC-US-LGN01-008-03",
+          "AC-SEC-LGN-01-06",
+          "Given a new password that is shorter than 12 characters, lacks a letter or a digit, repeats one of the last five, or is on the list of common passwords, when it is set, then it is refused with the rule stated and the old password stays."
+        ],
+        [
+          "AC-US-LGN01-008-04",
+          "AC-SEC-LGN-01-14",
+          "Given a password or link value, when a response, a log line or an address is produced, then the value is not in it; the set-password response tells the browser not to store it."
+        ],
+        [
+          "AC-US-LGN01-008-05",
+          "AC-SEC-LGN-01-13",
+          "Given a password with a wrong type or length (for example a very long text), when it is sent, then the server refuses it with the standard error naming the field and nothing is saved."
+        ]
+      ],
+      "cls": "user_service.py (set password), password policy, set-password route and schema (backend/libs/accounts/services, routers/auth, schemas/auth)",
+      "tbd": [
+        "TBD-LGN01-12"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-06": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-14": [
+          "A02"
+        ],
+        "AC-SEC-LGN-01-13": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-009",
+      "name": "Person registers the authenticator app and the first code signs them in",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 1 (second-factor set-up) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-08",
+        "C-LGN01-09"
+      ],
+      "uses": [],
+      "goal": "As a new or reset administrator, I want to register my authenticator app with a first code, so that my second step works from the first sign-in.",
+      "actor": "Invited person; any console user whose second factor was reset",
+      "trigger": "The person arrives on the second-factor set-up page and presses Confirm and sign in.",
+      "flow": [
+        "The set-up call checks the flow value and issues the secret once, as text and as a QR code.",
+        "The person enters the first six-digit code.",
+        "The register call checks the code; only a correct code completes set-up.",
+        "It stores the encrypted secret, ends any earlier app, issues the session and answers with the landing page of the role."
+      ],
+      "alt": [
+        "Wrong code: the person stays on the page and gets the wrong-code message; the secret is unchanged.",
+        "The page is reloaded: the secret is not shown again; set-up starts over (Appendix B point 13, TBD-LGN01-13).",
+        "Flow expired: the link-invalid message.",
+        "Registration and session issue fail halfway: both are undone."
+      ],
+      "states": "Second factor: none or reset, then pending (secret issued), then registered (correct first code).",
+      "fields": [],
+      "entities": [
+        "mfa_factors: secret stored encrypted; earlier factor ended",
+        "admin_sessions: write on success",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None. Secret and code travel in the body or response, never in the address.",
+        "The secret is shown only on the set-up page, not logged, response not stored by the browser.",
+        "Authenticator app only; no text message and no recovery codes (decision L-D4; Appendix B point 14).",
+        "More than one row is written (factor, session): a rollback test is an acceptance criterion.",
+        "{blue}A re-registration invalidates the old secret (Appendix B point 13, suggested)."
+      ],
+      "vals": [
+        [
+          "code",
+          "exactly six digits",
+          "400 VALIDATION_FAILED"
+        ]
+      ],
+      "integ": [
+        "Accounts service `mfa_service` [INTERNAL-CONFIRMED] - TOTP check shared with US-LGN01-002",
+        "Re-register action on TEN-16 (EPIC-TEN-09) creates the reset that leads here [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Setup: check the flow value; generate a secret from the secure random source; hold it pending for the flow; answer with it once.",
+        "Register: validate six digits; verify the code against the pending secret with one step of tolerance.",
+        "On success in one unit of work: store the encrypted secret, end earlier factors, create the session; write the audit entry.",
+        "On a wrong code add to the counter and answer with the wrong-code body."
+      ],
+      "errors": [
+        [
+          "InvalidCodeException",
+          "Wrong first code",
+          "401 wrong-code message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-009-01",
+          "AC-LGN-01-15",
+          "Given the first-time second-factor set-up, when the person enters the first six-digit code from the app, then only a correct code completes set-up and signs them in; a wrong code keeps them on the page with the wrong-code message."
+        ],
+        [
+          "AC-US-LGN01-009-02",
+          "AC-SEC-LGN-01-14",
+          "Given a second-factor secret, when a response, a log line or an address is produced, then the value is not in it; set-up responses tell the browser not to store them; the second-factor secret is shown only on the set-up page."
+        ]
+      ],
+      "cls": "mfa_service.py, mfa setup and register routes (backend/libs/accounts/services, routers/auth)",
+      "tbd": [
+        "TBD-LGN01-13"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-14": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-010",
+      "name": "Person asks for an administrator-approved reset of the password or the app",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 alternative path (forgot password, lost phone)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-10"
+      ],
+      "uses": [],
+      "goal": "As a person who forgot the password or lost the phone, I want to ask for a reset that an administrator approves, so that I get back in without a database change.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "A person presses Ask for a reset.",
+      "flow": [
+        "The server limits the call by source.",
+        "It validates the username.",
+        "It records a request for the approver named by rule L-D3 and tells the person the approver was asked; the answer is the same for every username.",
+        "A newer request for the same user replaces the older one."
+      ],
+      "alt": [
+        "Unknown username: the same answer, nothing recorded.",
+        "Many requests from one source: limited, same answer.",
+        "The person is locked: the request is allowed (a reset does not unlock).",
+        "Request for the app only or both: recorded with the kind (Appendix B point 5)."
+      ],
+      "states": "Reset request: pending, then approved (US-LGN01-011), or replaced or expired.",
+      "fields": [],
+      "entities": [
+        "reset_requests (name suggested): user, kind, state, time",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; username in the POST body.",
+        "Same answer for known and unknown username (no account existence leak).",
+        "The approver is chosen by rule L-D3, not by the person; nothing is sent to an address typed on the page.",
+        "The deadlock when the only Super Administrator is locked is open (Appendix B point 8, TBD-LGN01-08)."
+      ],
+      "vals": [
+        [
+          "username",
+          "1 to 254 characters, plain text",
+          "400 VALIDATION_FAILED"
+        ],
+        [
+          "kind",
+          "password, second_factor or both",
+          "400 VALIDATION_FAILED"
+        ]
+      ],
+      "integ": [
+        "Rate limits and audit writer (EPIC-SEC-01) [INTERNAL-CONFIRMED] - behaviour tests only",
+        "Approve action on PLT-08 and TEN-16 (EPIC-PLT-04, EPIC-TEN-09) [INTERNAL-TBD-Future TBD-LGN01-06] - assumed interface: approve call C-LGN01-11; resolves when those epics place the Approve action"
+      ],
+      "algo": [
+        "Limit the call by source and username.",
+        "Validate the username.",
+        "Find the account; if found, cancel earlier open requests and record the new one with its kind.",
+        "Answer 202 with the same text whether or not an account was found.",
+        "Write an audit entry only when an account was found, with no secret."
+      ],
+      "errors": [
+        [
+          "RateLimited",
+          "Limit passed",
+          "429"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-010-01",
+          "AC-LGN-01-16",
+          "Given a reset request, when the person sends a username, then a request goes to the approver named by rule L-D3 and the answer says that the approver was asked; the person receives a link only once the request is approved."
+        ],
+        [
+          "AC-US-LGN01-010-02",
+          "AC-LGN-01-17",
+          "Given the person cannot use their app, when they ask for the second factor to be registered again, then the request reaches the same administrator-approved route; no text message or recovery code is offered. The wording of that request is not drawn yet."
+        ],
+        [
+          "AC-US-LGN01-010-03",
+          "AC-SEC-LGN-01-03",
+          "Given repeated reset requests from one source, when the limit is passed, then further requests are limited with the standard error, and the answer does not say whether the account exists."
+        ],
+        [
+          "AC-US-LGN01-010-04",
+          "AC-SEC-LGN-01-13",
+          "Given a username-for-reset value with a wrong type, length or format, when it is sent, then the server refuses it with the standard error naming the field and nothing is saved."
+        ]
+      ],
+      "cls": "auth_router.py (reset-request route), reset request service (name by LLD) (backend/apps/admin_api/routers/auth, backend/libs/accounts/services)",
+      "tbd": [
+        "TBD-LGN01-05",
+        "TBD-LGN01-06",
+        "TBD-LGN01-08"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-03": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-13": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-011",
+      "name": "Named approver approves a reset and the one-time link is sent",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 alternative path (approval)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-LGN01-11"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator or a Tenant Administrator, I want to approve a reset for the person I am responsible for, so that they can set a new password or register the app again.",
+      "actor": "Platform Super Administrator (platform users and tenant administrators); Tenant Administrator (users of the same tenant)",
+      "trigger": "An approver presses Approve on a reset request (action on PLT-08 or TEN-16, other epics).",
+      "flow": [
+        "The server checks the caller is the approver named by rule L-D3 for that user.",
+        "It checks the request is open and the Idempotency-Key is new.",
+        "It creates the one-time link (US-LGN01-007) and sends it to the address held on the account.",
+        "It marks the request approved and writes the audit entry."
+      ],
+      "alt": [
+        "Approval sent twice (double click or retry): no second effect; one link only.",
+        "An Administrator of another tenant, a View-only user or a Tenant Viewer calls it: refused on the server and logged.",
+        "Mail service slow or down: standard answer, no internal detail; the request stays open.",
+        "Request already replaced by a newer one: refused as already decided."
+      ],
+      "states": "Reset request: pending, then approved (final).",
+      "fields": [],
+      "entities": [
+        "reset_requests: state updated",
+        "auth_links: new link",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? The request identifier; it must have the identifier format and belong to a user the caller may manage.",
+        "Who approves: same-tenant Administrator for a tenant user; Platform Super Administrator for a tenant Administrator; another Super Administrator for a platform user (decision L-D3, checked on the server).",
+        "Idempotency-Key makes the second approval harmless.",
+        "Link and state change are written together (rollback test)."
+      ],
+      "vals": [],
+      "integ": [
+        "Access guard and audit writer (EPIC-SEC-01) [INTERNAL-CONFIRMED] - uses `libs/access` role and tenant checks",
+        "Approve actions on PLT-08 and TEN-16 [INTERNAL-TBD-Future TBD-LGN01-06] - screens of EPIC-PLT-04 and EPIC-TEN-09 call C-LGN01-11"
+      ],
+      "algo": [
+        "Check the request identifier format and load the request within the caller's tenant scope.",
+        "Check the caller's role against rule L-D3 for the request's user; refuse and log otherwise.",
+        "Look up the Idempotency-Key; if seen, return the first result.",
+        "In one unit of work create the link, mark the request approved, store the key; then send the e-mail through the shared sender.",
+        "Write the audit entry."
+      ],
+      "errors": [
+        [
+          "Forbidden",
+          "Not the named approver",
+          "403 and audit entry"
+        ],
+        [
+          "AlreadyDecided",
+          "Request approved or replaced",
+          "409"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-011-01",
+          "AC-SEC-LGN-01-10",
+          "Given a reset request, when someone approves it, then only the approver named by rule L-D3 for that user is accepted (same tenant Administrator, Platform Super Administrator, another Super Administrator); any other user, including an Administrator of another tenant, is refused on the server and the refusal is logged."
+        ],
+        [
+          "AC-US-LGN01-011-02",
+          "AC-SEC-LGN-01-11",
+          "Given an approval sent twice (double click or retry), when the second arrives, then it has no second effect and only one link is created."
+        ]
+      ],
+      "cls": "approve route, reset approval service (names by LLD) (backend/apps/admin_api/routers/auth, backend/libs/accounts/services)",
+      "tbd": [
+        "TBD-LGN01-06"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-10": [
+          "A01"
+        ],
+        "AC-SEC-LGN-01-11": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-012",
+      "name": "Invitation and reset e-mails go only to the address on the account",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 1 (mail) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want invitation and reset e-mails to reach only the address held on the account, so that a typed address cannot redirect a link to a stranger.",
+      "actor": "Platform Super Administrator; Tenant Administrator",
+      "trigger": "An invitation or an approved reset needs its link sent.",
+      "flow": [
+        "The service reads the address from the account, never from a request.",
+        "It builds the message with the link and no password or secret.",
+        "It calls the shared e-mail sender with a timeout; retries wait longer each time and stop after a stated number.",
+        "A slow or failed mail service gives the standard answer without internal detail."
+      ],
+      "alt": [
+        "The mail relay for on-premise delivery is not contracted (HLD 7.8; Appendix B).",
+        "Line breaks in a name or address are removed so no extra header or recipient appears."
+      ],
+      "states": "Mail: queued, then sent or failed (standard answer).",
+      "fields": [],
+      "entities": [
+        "No table of its own; reads admin_users; admin_audit_log: write (sent or failed)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; internal service.",
+        "The address comes from the account; the forgot-password page never supplies an address.",
+        "No password and no secret in the e-mail beyond the one-time link itself."
+      ],
+      "vals": [],
+      "integ": [
+        "E-mail service INT-04 [EXTERNAL-CONFIRMED] - HLD 13.2; shared outside-call client `libs/common` (timeouts, retries, breaker)"
+      ],
+      "algo": [
+        "Load the address from the account record.",
+        "Strip line breaks from every value placed in a header or subject.",
+        "Send with a timeout; on failure retry with growing waits up to the stated number, then stop.",
+        "Return the standard answer; log the outcome without secrets."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-LGN01-012-01",
+          "AC-SEC-LGN-01-15",
+          "Given an invitation or reset e-mail, when it is sent, then it goes only to the address held on the account (never to an address typed on the forgot-password page), contains no password or secret, and a slow or failed mail service gives the standard answer without internal detail."
+        ]
+      ],
+      "cls": "E-mail sender port (name by LLD) (backend/libs shared outside-call client)",
+      "owasp": {
+        "AC-SEC-LGN-01-15": [
+          "A10",
+          "A05"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal service story; used by US-LGN01-007 and US-LGN01-011."
+    },
+    {
+      "id": "US-LGN01-013",
+      "name": "Server refuses every protected request without a session, and any check that fails",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-006.1"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 6 (session guard)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want every route except the written public list to refuse a request without a valid session and to refuse whenever a security check itself fails, so that a half-signed-in person or a broken check never opens a page.",
+      "actor": "Security reviewer",
+      "trigger": "Any request reaches the console API.",
+      "flow": [
+        "The guard reads the session from the cookies.",
+        "A person who passed step 1 only has no session and is refused.",
+        "If the session store or a permission lookup fails, the request is refused with the standard error.",
+        "Only the sign-in routes, the health check and the set-password, forgot-password and second-factor routes are open without a session."
+      ],
+      "alt": [
+        "Cookies of an ended session: refused.",
+        "An error inside the guard: refused, never allowed."
+      ],
+      "states": "Request: no session, refused; valid session, allowed by role.",
+      "fields": [],
+      "entities": [
+        "admin_sessions: read"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; internal guard.",
+        "The written list of open routes is part of the code and tested as a route inventory (baseline SC-A01-01).",
+        "Can a call arrive after the user ended the session? Yes: refused on the server."
+      ],
+      "vals": [],
+      "integ": [
+        "Access guard `session_dependency` (EPIC-SEC-01 `libs/access`) [INTERNAL-CONFIRMED] - behaviour tests only; this story does not rebuild the guard"
+      ],
+      "algo": [
+        "List every route and mark each as guarded or public.",
+        "On a guarded route read the session; refuse if absent or ended.",
+        "Wrap permission and session lookups so that any exception means refuse.",
+        "Test each failure on purpose and expect the standard refusal."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-LGN01-013-01",
+          "AC-SEC-LGN-01-04",
+          "Given a person who has passed step 1 only, when they call any protected page or route, then it is refused: a session is issued only after the correct code, for both administrator roles, at every sign-in."
+        ],
+        [
+          "AC-US-LGN01-013-02",
+          "AC-SEC-LGN-01-19",
+          "Given an error inside a security check (for example the session store is down), when a request is handled, then it is refused with the standard error, never allowed."
+        ]
+      ],
+      "cls": "session_dependency.py (reuse libs/access) (backend/apps/admin_api/dependencies)",
+      "owasp": {
+        "AC-SEC-LGN-01-04": [
+          "A07",
+          "A01"
+        ],
+        "AC-SEC-LGN-01-19": [
+          "A04"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal guard story; every console story relies on it."
+    },
+    {
+      "id": "US-LGN01-014",
+      "name": "First Super Administrator is created by a command, with no default credentials",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-005.1",
+        "FR-006.1"
+      ],
+      "workflow": "W13",
+      "wf_steps": "none (foundation, before W13 step 1)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As the platform owner, I want the first Platform Super Administrator created by a command-line tool that sets no password, so that the production system has no default credentials or demo accounts.",
+      "actor": "Platform owner (Deepmindz operations)",
+      "trigger": "A new environment is set up, or the only Super Administrator must be recovered.",
+      "flow": [
+        "The owner runs the command with the person's name and e-mail.",
+        "The command creates the account without a password and sends the invitation.",
+        "The person sets a password and registers the app on first sign-in (US-LGN01-008, 009).",
+        "No demo account, demo code or default credential exists in the production profile."
+      ],
+      "alt": [
+        "The command is run twice for the same e-mail: refused, one account.",
+        "Recovery when the only Super Administrator is locked is documented here (Appendix B point 8, TBD-LGN01-08)."
+      ],
+      "states": "Account: none, then invited, then active.",
+      "fields": [],
+      "entities": [
+        "admin_users: one row created; auth_links: one invitation"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; command line, not a route.",
+        "No password is set or printed by the command.",
+        "Who may run it is confirmed with ABC (Appendix B point 8)."
+      ],
+      "vals": [],
+      "integ": [
+        "Invitation service [INTERNAL-CONFIRMED] - US-LGN01-007",
+        "Production configuration check [INTERNAL-CONFIRMED] - EPIC-SEC-01 (no default credentials)"
+      ],
+      "algo": [
+        "Read name and e-mail from the arguments; validate.",
+        "Refuse if the e-mail already has an account.",
+        "Create the account without a password and an invitation link; send the invitation.",
+        "Write an audit entry."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-LGN01-014-01",
+          "AC-SEC-LGN-01-18",
+          "Given the production system, when it is inspected, then there are no demo accounts, no demo codes and no default credentials, and the first Super Administrator was created by the command and holds no preset password."
+        ]
+      ],
+      "cls": "create_super_admin_command.py (backend/apps/control_panel/commands)",
+      "tbd": [
+        "TBD-LGN01-08"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-18": [
+          "A05",
+          "A01"
+        ]
+      },
+      "platform": true,
+      "join_note": "Command-line story; no screen and no route."
+    },
+    {
+      "id": "US-LGN01-015",
+      "name": "Administrator enters username and password on the sign-in page",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-006.1"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 steps 1, 2, 3",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#main",
+        "LGN-01 · HF-LGN-01-admin-login.html#sign-in-error"
+      ],
+      "pictures": [
+        "LGN-01-main",
+        "LGN-01-sign-in-error"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-01"
+      ],
+      "goal": "As a console user, I want a simple sign-in page where I enter my username and password and press Continue, so that I can reach the code step.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "The person opens the console address without a session.",
+      "flow": [
+        "The page shows the two steps ('1 Username and password', '2 Code'), Username, Password, 'Two steps (L-D1): password first, then the code from your authenticator app.', Forgot password? and Continue.",
+        "Empty username or password: the field is marked required and the page does not go to step 2.",
+        "The page sends username and password with C-LGN01-01 (POST body).",
+        "On `mfa_required` the page shows the code step (US-LGN01-016).",
+        "On the wrong pair it shows 'The username or password is not right', 'We do not say which one was wrong. N attempts left before the account locks (L-D2, T-D2).'",
+        "A locked account gets the same reply as a wrong pair, so the page shows the same message; the recovery notice page (US-LGN01-017) is opened only from the mailed link, never from this form."
+      ],
+      "alt": [
+        "Rate limit (429): the page shows the standard message and keeps the username.",
+        "Network error: banner; fields keep their values except the password, which is cleared.",
+        "Forgot password? opens the reset request page (US-LGN01-020).",
+        "Markup or quote characters typed in a field stay plain text everywhere they are shown."
+      ],
+      "states": "Page: ready, then submitting, then code step, wrong-pair message.",
+      "fields": [
+        [
+          "Username",
+          "text, required",
+          "user input (e-mail address, Appendix B point 25)"
+        ],
+        [
+          "Password",
+          "password, required",
+          "user input; never stored by the page"
+        ],
+        [
+          "Continue",
+          "button",
+          "C-LGN01-01"
+        ],
+        [
+          "Forgot password?",
+          "link",
+          "reset request page"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-LGN01-01"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the page is `/login`.",
+        "The form carries a credential: it is sent as POST and the password never appears in the address.",
+        "Can a call arrive after the user chose to end the session? Not here; no session exists yet.",
+        "Demo accounts panel and demo codes on the review page: not built (AC-LGN-01-20; US-LGN01-023 checks the product).",
+        "HF items not covered here: 'Illustrative data, no backend. Demo codes: any six digits; 123456 signs in' and the Demo accounts panel - out of scope, review page only; code step - moved to US-LGN01-016; Recovery notice (locked account) - moved to US-LGN01-017; Forgot password? link - moved to US-LGN01-020 (target page)."
+      ],
+      "vals": [
+        [
+          "Username",
+          "not empty",
+          "Marked required"
+        ],
+        [
+          "Password",
+          "not empty",
+          "Marked required"
+        ]
+      ],
+      "integ": [
+        "Backend contract C-LGN01-01 (US-LGN01-001) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "INVALID_CREDENTIALS",
+          "Wrong pair",
+          "'The username or password is not right' with attempts left"
+        ],
+        [
+          "RATE_LIMITED",
+          "Too many calls",
+          "Standard message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-015-01",
+          "AC-LGN-01-02",
+          "Given the sign-in page, when the username or the password is empty and Continue is pressed, then the page does not go to step 2 and marks the empty field as required."
+        ],
+        [
+          "AC-US-LGN01-015-02",
+          "AC-LGN-01-03",
+          "Given a wrong username or a wrong password, when Continue is pressed, then the page shows one message, 'The username or password is not right', that does not say which one was wrong, together with the attempts left before the lock (decision L-D2)."
+        ],
+        [
+          "{blue}AC-US-LGN01-015-03",
+          "AC-LGN-01-20",
+          "{blue}Given the review page of the mock-up, when the product is built, then the Demo accounts panel and the demo codes do not exist on the sign-in page."
+        ],
+        [
+          "AC-US-LGN01-015-04",
+          "AC-SEC-LGN-01-02",
+          "Given a username that does not exist and a username that exists with a wrong password, when each is submitted, then the page shows the same text and the same layout, and the attempts-left figure does not reveal whether the account exists."
+        ],
+        [
+          "AC-US-LGN01-015-05",
+          "AC-SEC-LGN-01-13",
+          "Given a username or password with markup or quote characters, when it is typed and sent, then the page sends it as plain text, shows a server refusal naming the field, and markup stays plain text everywhere it is shown."
+        ]
+      ],
+      "cls": "SignInPage, authSchema.ts (zod), auth.service.ts, proxy.ts (frontend/src/features/auth; route app/(public)/login/page.tsx)",
+      "owasp": {
+        "AC-SEC-LGN-01-02": [
+          "A07"
+        ],
+        "AC-SEC-LGN-01-13": [
+          "A03"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "main",
+            "sign-in-error"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-016",
+      "name": "Administrator enters the six-digit code and signs in",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-005.3",
+        "FR-006.1"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 steps 4, 5, 6",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#code-step"
+      ],
+      "pictures": [
+        "LGN-01-code-step"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-02"
+      ],
+      "goal": "As a console user, I want to enter the six-digit code from my authenticator app and land on the menu of my role, so that I am signed in with two proofs.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "The password step passed.",
+      "flow": [
+        "The page shows 'Enter your code': 'Open your authenticator app and enter the six-digit code for FaceDetectAPI. Authenticator app only: no text message and no recovery codes in Phase 1 (L-D4).'",
+        "The person enters six digits and presses Sign in; the page sends C-LGN01-02.",
+        "On success the page goes to the `redirect_to` of the answer (Platform Overview for platform roles, Tenant Dashboard for tenant roles).",
+        "On a wrong code it shows 'That code is not right', 'The code may have changed. Enter the new one. N attempts left before the account locks (L-D2, T-D2).'",
+        "Back returns to step 1 and the password must be entered again.",
+        "I cannot use my app opens the reset request page (US-LGN01-020)."
+      ],
+      "alt": [
+        "Not six digits: the field is marked; the server refuses it anyway.",
+        "The account was locked meanwhile: the same generic wrong-pair message (DR-15); no locked page.",
+        "Step-1 value expired: the page returns to step 1 with a message.",
+        "The page offers no text message and no recovery codes."
+      ],
+      "states": "Page: code entry, then submitting, then signed in, wrong-code message or back to step 1.",
+      "fields": [
+        [
+          "Six-digit code",
+          "text, 6 digits, required",
+          "user input"
+        ],
+        [
+          "Sign in",
+          "button",
+          "C-LGN01-02"
+        ],
+        [
+          "Back",
+          "link",
+          "step 1"
+        ],
+        [
+          "I cannot use my app",
+          "link",
+          "reset request page"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-LGN01-02"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "The code is not shown in the address and not stored by the page.",
+        "Back discards the password and the step-1 value (suggested, Appendix B point 3, TBD-LGN01-03).",
+        "Platform roles land on Platform Overview and tenant roles on the Tenant Dashboard (Appendix B point 10, suggested).",
+        "HF items not covered here: the Demo accounts panel - out of scope, review page only."
+      ],
+      "vals": [
+        [
+          "Six-digit code",
+          "exactly six digits",
+          "Field marked; server answer shown"
+        ]
+      ],
+      "integ": [
+        "Backend contract C-LGN01-02 (US-LGN01-002) [INTERNAL-CONFIRMED]",
+        "Landing pages: Platform Overview (EPIC-PLT-03), Tenant Dashboard (EPIC-TEN-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "INVALID_CODE",
+          "Wrong or reused code",
+          "'That code is not right' with attempts left"
+        ],
+        [
+          "UNAUTHORIZED",
+          "Step 1 not passed or expired",
+          "Back to step 1"
+        ],
+        [
+          "INVALID_CREDENTIALS",
+          "Locked account (same reply as a wrong pair)",
+          "Same message as a wrong code; no locked page"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-016-01",
+          "AC-LGN-01-01",
+          "Given an administrator with a registered app, when they enter the right username and password and then the right six-digit code, then they are signed in and see the menu of their role (platform roles the platform menu, tenant roles the tenant menu)."
+        ],
+        [
+          "AC-US-LGN01-016-02",
+          "AC-LGN-01-04",
+          "Given step 2 is shown, when the person looks at it, then it asks for a six-digit code from the authenticator app, offers Sign in, Back and I cannot use my app, and offers no text message and no recovery codes (decision L-D4)."
+        ],
+        [
+          "AC-US-LGN01-016-03",
+          "AC-LGN-01-05",
+          "Given step 2, when the code is wrong, then the message 'That code is not right' is shown with the attempts left, and it does not say whether the password was right (decision L-D2)."
+        ],
+        [
+          "{blue}AC-US-LGN01-016-04",
+          "AC-LGN-01-12",
+          "{blue}Given step 2, when the person presses Back, then they return to step 1 and the password must be entered again."
+        ],
+        [
+          "AC-US-LGN01-016-05",
+          "AC-SEC-LGN-01-04",
+          "Given a person who has passed step 1 only, when they open any console page directly, then the page sends them to sign-in because the server refuses the request; the menu of the role is shown only after the correct code."
+        ]
+      ],
+      "cls": "CodeStep (frontend/src/features/auth/components/CodeStep)",
+      "tbd": [
+        "TBD-LGN01-03"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-04": [
+          "A07",
+          "A01"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "code-step"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-017",
+      "name": "Locked administrator sees who unlocks the account on the recovery notice",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-005.3",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 alternative path (five wrong attempts)",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#account-locked"
+      ],
+      "pictures": [
+        "LGN-01-account-locked"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-01",
+        "C-LGN01-02"
+      ],
+      "goal": "As a locked-out administrator, I want a clear recovery notice page, opened from the mailed link, that tells me who can unlock me, so that I know what to do next.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "The owner of a locked account opens the link in the mailed recovery notice (DR-15); the sign-in form never shows this page.",
+      "flow": [
+        "The page shows the recovery notice for a locked account: 'Too many wrong attempts', 'After 5 wrong attempts the account is locked until an administrator unlocks it (T-D2, FR-005.3). Ask an administrator of your organisation.'",
+        "It shows 'Who unlocks and resets (L-D3)': a tenant user is reset by an Administrator of the same tenant; a tenant Administrator by a Platform Super Administrator; a platform user by another Super Administrator.",
+        "Back to sign in returns to step 1."
+      ],
+      "alt": [
+        "The right password and code are entered on a locked account at sign-in: the generic wrong-pair reply appears and no session starts; this page is not shown.",
+        "A stranger cannot reach the page from the sign-in form (Appendix B point 4 decided, DR-15; TBD-LGN01-04 kept as the traceable id)."
+      ],
+      "states": "Page: shown until the person goes back to sign in; the account state is held by the server.",
+      "fields": [
+        [
+          "Message and who unlocks",
+          "text",
+          "fixed wording of the HF page"
+        ],
+        [
+          "Back to sign in",
+          "link",
+          "step 1"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page is opened from the mailed recovery link and does not react to the answers of C-LGN01-01 and C-LGN01-02"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "The page offers no way to unlock; only an administrator can (US-LGN01-003). It is opened from the mailed recovery link only.",
+        "The wording of the L-D3 rule is the HF page's own.",
+        "HF items not covered here: none left; the Demo accounts panel - out of scope."
+      ],
+      "vals": [],
+      "integ": [
+        "Lock rule (US-LGN01-003) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "LINK_INVALID",
+          "Mailed link used or expired (name suggested)",
+          "Show the standard link-expired message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-017-01",
+          "AC-LGN-01-06",
+          "Given an account with four wrong attempts, when the fifth wrong attempt is made, then the reply is the same generic 'The username or password is not right' reply as for a wrong password (status 401), the account stays locked until an administrator unlocks it (no waiting time), and the owner is told by a mailed recovery notice whose link opens this page."
+        ],
+        [
+          "AC-US-LGN01-017-02",
+          "AC-LGN-01-07",
+          "Given a locked account, when the owner enters the right password and the right code, then sign-in is refused with the same generic 'The username or password is not right' reply as for a wrong password (status 401) and no session is issued."
+        ],
+        [
+          "AC-US-LGN01-017-03",
+          "AC-LGN-01-09",
+          "Given the recovery notice page opened from the mailed link, when it is read, then it names who unlocks: a tenant user is reset by an Administrator of the same tenant, a tenant Administrator by a Platform Super Administrator, a platform user by another Super Administrator (decision L-D3)."
+        ]
+      ],
+      "cls": "AccountLockedNotice (frontend/src/features/auth/components)",
+      "tbd": [
+        "TBD-LGN01-04"
+      ],
+      "sec_none": "display only; no input and no restricted action (the lock itself is US-LGN01-003)",
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "account-locked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-018",
+      "name": "Invited person sets a password from the one-time link",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 1 (first sign-in) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#set-password"
+      ],
+      "pictures": [
+        "LGN-01-set-password"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-06",
+        "C-LGN01-07"
+      ],
+      "goal": "As an invited person, I want to open my link and set my password, so that I can continue to register my app.",
+      "actor": "Invited person; any console user with an approved reset",
+      "trigger": "The person opens the invitation or reset link.",
+      "flow": [
+        "The page moves the link value out of the address and sends it to C-LGN01-06.",
+        "If the link is valid it shows 'Set your password': 'You were invited to FaceDetectAPI. The invitation link is valid for 7 days; an administrator can send it again, and a new link cancels the earlier one (T-D8).'",
+        "The person enters New password and Repeat the new password; the hint reads 'At least 12 characters with a letter and a digit.'",
+        "Set password and continue sends C-LGN01-07; on success the page goes to second-factor set-up (US-LGN01-019), or to sign-in when only the password was reset.",
+        "If the link is not valid, a plain message says the link is no longer valid and to ask an administrator to send it again; nothing changes."
+      ],
+      "alt": [
+        "Passwords differ or break the rule: the rule is shown and the fields are marked.",
+        "Link already used: the same plain message.",
+        "Markup in a password stays plain text."
+      ],
+      "states": "Page: checking link, then set password or link-invalid message, then next step.",
+      "fields": [
+        [
+          "New password",
+          "password, required",
+          "user input"
+        ],
+        [
+          "Repeat the new password",
+          "password, required",
+          "user input"
+        ],
+        [
+          "Set password and continue",
+          "button",
+          "C-LGN01-07"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-LGN01-06 and C-LGN01-07"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? The page address carries the link value once; the page removes it and posts it in the body, so no credential stays in the address.",
+        "Passwords go by POST and are not shown in the address.",
+        "Invitation valid 7 days (T-D8); reset link validity suggested 7 days (TBD-LGN01-07).",
+        "The wording of the invalid-link message is not drawn yet; the suggested text is in the criterion.",
+        "HF items not covered here: the Demo accounts panel - out of scope; the full password rule beyond 12 characters (last five, common passwords) is stated on refusal (Appendix B point 12, TBD-LGN01-12)."
+      ],
+      "vals": [
+        [
+          "New password",
+          "12 to 128 characters, a letter and a digit",
+          "Rule shown"
+        ],
+        [
+          "Repeat the new password",
+          "same as New password",
+          "Fields marked"
+        ]
+      ],
+      "integ": [
+        "Backend contracts C-LGN01-06 (US-LGN01-007) and C-LGN01-07 (US-LGN01-008) [INTERNAL-CONFIRMED]",
+        "First administrator invitation from EPIC-PLT-01 (FR-001.2) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "LINK_INVALID",
+          "Link used, expired or cancelled",
+          "Plain message to ask an administrator again"
+        ],
+        [
+          "PASSWORD_REJECTED",
+          "Rule broken",
+          "Rule shown; old password stays"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-018-01",
+          "AC-LGN-01-13",
+          "Given an invited person with a valid one-time link (valid 7 days, decision T-D8), when they open it, then the 'Set your password' page asks for a new password and a repeat, accepts only a password of at least 12 characters with a letter and a digit that is the same in both fields, and then continues to second-factor set-up."
+        ],
+        [
+          "{blue}AC-US-LGN01-018-02",
+          "AC-LGN-01-14",
+          "{blue}Given an invitation link that is used, expired or replaced by a newer one, when it is opened, then a plain message says the link is no longer valid and to ask an administrator to send it again; nothing is changed. The wording is not drawn yet."
+        ],
+        [
+          "AC-US-LGN01-018-03",
+          "AC-LGN-01-18",
+          "Given an approved reset, when the person opens the one-time link, then they set a new password and, if the second factor was reset, register the app again before they are signed in; the earlier password and app no longer work."
+        ],
+        [
+          "AC-US-LGN01-018-04",
+          "AC-SEC-LGN-01-06",
+          "Given a new password that is shorter than 12 characters, lacks a letter or a digit, repeats one of the last five, or is on the list of common passwords, when it is set, then the page shows the rule stated and the old password stays."
+        ]
+      ],
+      "cls": "SetPasswordPage (frontend/src/features/auth/components/SetPasswordPage)",
+      "tbd": [
+        "TBD-LGN01-07",
+        "TBD-LGN01-12"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-06": [
+          "A07"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "set-password"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-019",
+      "name": "Person registers the authenticator app on the second-factor set-up page",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.1",
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 1 (first-time second factor) [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#first-time-second-factor-set-up"
+      ],
+      "pictures": [
+        "LGN-01-first-time-second-factor-set-up"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-08",
+        "C-LGN01-09"
+      ],
+      "goal": "As a new or reset administrator, I want to register my authenticator app with its first code, so that I am signed in with two proofs.",
+      "actor": "Invited person; any console user whose second factor was reset",
+      "trigger": "The password was set, or an app-only reset link was opened.",
+      "flow": [
+        "The page calls C-LGN01-08 and shows 'Set up your second factor': 'Use an authenticator app on your phone (L-D4). No text message code and no recovery codes in Phase 1.'",
+        "It shows the secret as text (for example JBSW Y3DP EHPK 3PXP) and, as suggested, a QR code.",
+        "The person enters the first code ('Six-digit code from the app', 'Enter the first code to finish set-up.') and presses Confirm and sign in.",
+        "The page sends C-LGN01-09; a correct code signs the person in and goes to the landing page of the role; a wrong code keeps the person on the page with the wrong-code message."
+      ],
+      "alt": [
+        "Page reloaded: a new secret is issued and the old pending one is dropped.",
+        "Flow expired: the link-invalid message.",
+        "The secret is never shown again after the page is left."
+      ],
+      "states": "Page: secret shown, then confirming, then signed in or wrong-code message.",
+      "fields": [
+        [
+          "Secret as text",
+          "read-only text",
+          "C-LGN01-08"
+        ],
+        [
+          "{blue}QR code",
+          "image",
+          "C-LGN01-08"
+        ],
+        [
+          "Six-digit code from the app",
+          "text, 6 digits",
+          "user input"
+        ],
+        [
+          "Confirm and sign in",
+          "button",
+          "C-LGN01-09"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-LGN01-08 and C-LGN01-09"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "The secret is shown only on this page, not logged, not stored by the browser.",
+        "Authenticator app only; no text message, no recovery codes (L-D4).",
+        "A QR code beside the text is suggested (Appendix B point 13, TBD-LGN01-13).",
+        "HF items not covered here: the Demo accounts panel - out of scope."
+      ],
+      "vals": [
+        [
+          "Six-digit code from the app",
+          "exactly six digits",
+          "Field marked; server answer shown"
+        ]
+      ],
+      "integ": [
+        "Backend contracts C-LGN01-08 and C-LGN01-09 (US-LGN01-009) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "INVALID_CODE",
+          "Wrong first code",
+          "Stay on page with the wrong-code message"
+        ],
+        [
+          "LINK_INVALID",
+          "Flow ended",
+          "Link-invalid message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-019-01",
+          "AC-LGN-01-15",
+          "Given the first-time second-factor set-up page, when the person enters the first six-digit code from the app, then only a correct code completes set-up and signs them in; a wrong code keeps them on the page with the wrong-code message."
+        ],
+        [
+          "AC-US-LGN01-019-02",
+          "AC-SEC-LGN-01-14",
+          "Given a second-factor secret, when the page is shown, then the secret appears only on this set-up page, is not placed in the address or kept by the browser, and is gone after the page is left."
+        ]
+      ],
+      "cls": "SecondFactorSetupPage (frontend/src/features/auth/components/SecondFactorSetupPage)",
+      "tbd": [
+        "TBD-LGN01-13"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-14": [
+          "A02"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "first-time-second-factor-set-up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-020",
+      "name": "Person asks for a password or app reset on the forgot-password page",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 alternative path (forgot password, lost phone)",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#forgot-password"
+      ],
+      "pictures": [
+        "LGN-01-forgot-password"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-10"
+      ],
+      "goal": "As a person who forgot the password or lost the phone, I want to ask for a reset by entering my username, so that the right administrator is asked to approve it.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "The person chooses Forgot password? or I cannot use my app.",
+      "flow": [
+        "The page shows 'Forgot your password?': 'A password reset is approved by an administrator (FR-006.4). Enter your username and we ask the right person to approve it.'",
+        "It shows the Username field and 'Who approves it (L-D3)' with the three rules.",
+        "Ask for a reset sends C-LGN01-10; the page tells the person the approver was asked.",
+        "Back to sign in returns to step 1."
+      ],
+      "alt": [
+        "Many requests: the standard limit message, without saying whether the account exists.",
+        "Unknown username: the same confirmation as a known one.",
+        "Empty username: the field is marked required.",
+        "A choice for password, app or both is suggested when the wording is drawn (Appendix B point 5)."
+      ],
+      "states": "Page: form, then submitting, then confirmation.",
+      "fields": [
+        [
+          "Username",
+          "text, required",
+          "user input"
+        ],
+        [
+          "Who approves it (L-D3)",
+          "fixed text",
+          "HF page wording"
+        ],
+        [
+          "Ask for a reset",
+          "button",
+          "C-LGN01-10"
+        ],
+        [
+          "Back to sign in",
+          "link",
+          "step 1"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-LGN01-10"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the username goes in the POST body.",
+        "The page never says whether the account exists and never takes an address for the e-mail.",
+        "HF items not covered here: the page speaks only of a password; the app reset wording is not drawn (AC-LGN-01-17; Appendix B point 5, TBD-LGN01-05); the Demo accounts panel - out of scope."
+      ],
+      "vals": [
+        [
+          "Username",
+          "not empty",
+          "Marked required"
+        ]
+      ],
+      "integ": [
+        "Backend contract C-LGN01-10 (US-LGN01-010) [INTERNAL-CONFIRMED]",
+        "Approve actions on PLT-08 and TEN-16 [INTERNAL-TBD-Future TBD-LGN01-06]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "RATE_LIMITED",
+          "Too many requests",
+          "Standard limit message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-020-01",
+          "AC-LGN-01-16",
+          "Given Forgot your password, when the person enters their username and asks for a reset, then a request goes to the approver named by rule L-D3 and the person is told that the approver was asked; the person receives a link only once the request is approved."
+        ],
+        [
+          "AC-US-LGN01-020-02",
+          "AC-LGN-01-17",
+          "Given the person cannot use their app, when they choose I cannot use my app, then they reach the same administrator-approved route and can ask for the second factor to be registered again; no text message or recovery code is offered. The wording of that request is not drawn yet; the page now speaks only of a password."
+        ],
+        [
+          "AC-US-LGN01-020-03",
+          "AC-SEC-LGN-01-03",
+          "Given repeated reset requests from one source, when the limit is passed, then the page shows the standard limit message, and it does not say whether the account exists."
+        ]
+      ],
+      "cls": "ForgotPasswordPage (frontend/src/features/auth/components/ForgotPasswordPage)",
+      "tbd": [
+        "TBD-LGN01-05",
+        "TBD-LGN01-06"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-03": [
+          "A07"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "forgot-password"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-021",
+      "name": "Signed-out administrator sees the Session ended page and returns to the same page",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-005.3"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 step 6 (idle end) and return",
+      "screens": [
+        "LGN-01 · HF-LGN-01-admin-login.html#session-expired"
+      ],
+      "pictures": [
+        "LGN-01-session-expired"
+      ],
+      "owns": [],
+      "uses": [
+        "C-LGN01-04",
+        "C-LGN01-02"
+      ],
+      "goal": "As a console user whose session ended after inactivity, I want to sign in again and land on the page I was on, so that I do not lose my place.",
+      "actor": "Any console user: Platform Super Administrator, Platform View-only Support, Tenant Administrator or Tenant Viewer",
+      "trigger": "A request fails because the session ended after the idle limit.",
+      "flow": [
+        "The page keeps the address of the page the person was on as the return page.",
+        "It shows 'Your session ended': 'You were signed out after 15 minutes of inactivity' and 'Sign in again and you return to the page you were on' (the figure comes from the idle time in the answer).",
+        "Sign in again goes to the sign-in page; after step 2 the page sends the return page with C-LGN01-02.",
+        "The server accepts the return page only if the role may open it; otherwise the landing page of the role is used."
+      ],
+      "alt": [
+        "Unsaved input on the page that was open is lost; the page says so (Appendix B point 11, TBD-LGN01-11).",
+        "The return page is outside the console or not allowed to the role: ignored.",
+        "Signing out by choice shows no Session ended page and returns to sign-in.",
+        "A call arrives after the person chose to end the session: refused on the server."
+      ],
+      "states": "Page: signed in, then idle, then Session ended, then signed in again at the return page.",
+      "fields": [
+        [
+          "Idle time",
+          "text",
+          "idle_minutes from C-LGN01-04"
+        ],
+        [
+          "Sign in again",
+          "button",
+          "sign-in page with return page"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-LGN01-04 and C-LGN01-02"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? The return page is a console path held by the page and never trusted by the server.",
+        "Idle limit 15 minutes (T-D2, CQ-02): the page shows the figure the server returns.",
+        "Can a call arrive after the user chose to end the session? Yes: refused on the server (US-LGN01-004).",
+        "HF items not covered here: the 'Audit Log Viewer' in the page text is only an example of the return page; the Demo accounts panel - out of scope."
+      ],
+      "vals": [],
+      "integ": [
+        "Backend contracts C-LGN01-04 (US-LGN01-004) and C-LGN01-02 (US-LGN01-002) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "Idle end",
+          "Show Session ended"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-LGN01-021-01",
+          "AC-LGN-01-10",
+          "Given a signed-in administrator who does nothing for the idle limit, when they next act, then the 'Your session ended' page is shown with the idle time, and signing in again returns them to the page they were on (decision L-D5)."
+        ],
+        [
+          "{blue}AC-US-LGN01-021-02",
+          "AC-SEC-LGN-01-12",
+          "{blue}Given the page to return to after sign-in, when it points outside the console or to a page the role may not open, then it is ignored and the landing page of the role is used."
+        ]
+      ],
+      "cls": "SessionExpiredNotice, proxy.ts (frontend/src/features/auth/components; frontend/src/proxy.ts)",
+      "tbd": [
+        "TBD-LGN01-11"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-12": [
+          "A01"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-LGN-01-admin-login.html",
+          "states": [
+            "session-expired"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-LGN01-022",
+      "name": "Both consoles work end to end: invitation, sign-in, lock and unlock, reset and landing pages",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-005.1",
+        "FR-005.3",
+        "FR-006.1",
+        "FR-006.4"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 steps 1 to 6 [earlier numbers 7 and 8 mapped to the alternative path of step 3 and to step 1; the entry by invitation or reset link is not drawn in the swimlane]",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Platform Super Administrator and as a Tenant Administrator, I want the sign-in, lock, unlock, reset and landing pages to work as one chain across epics, so that every role signs in and recovers without a database change.",
+      "actor": "Platform Super Administrator; Tenant Administrator; Tenant Viewer; Platform View-only Support",
+      "trigger": "A release candidate of the console is tested.",
+      "flow": [
+        "A first tenant administrator created by EPIC-PLT-01 opens the invitation, sets a password and registers the app, then sees the Tenant Dashboard.",
+        "A platform user signs in and sees Platform Overview.",
+        "A user is locked by five wrong attempts, unlocked from PLT-08 or TEN-16, and signs in with the same password and app.",
+        "A reset is requested, approved by the named approver, and used once; the old password and app stop working.",
+        "All four roles show only their own menu."
+      ],
+      "alt": [
+        "EPIC-PLT-04 and EPIC-TEN-09 have not yet built the unlock and approve actions: the check runs against C-LGN01-03 and C-LGN01-11 directly.",
+        "An Administrator of another tenant tries to approve: refused.",
+        "Single sign-on is not tested (TBD-LGN01-16)."
+      ],
+      "states": "Test run: prepared, then run, then results saved to the test-results folder.",
+      "fields": [],
+      "entities": [
+        "Test data only: admin_users, tenants, admin_audit_log of a test tenant"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? Test calls use valid identifiers and one invalid format per route.",
+        "Each test runs on the real contracts; a mocked contract does not count.",
+        "Rollback test: a forced failure in set-password and in register leaves no half-written state."
+      ],
+      "vals": [],
+      "integ": [
+        "EPIC-PLT-01 (first administrator and invitation) [INTERNAL-CONFIRMED]",
+        "EPIC-PLT-04 unlock and EPIC-TEN-09 re-register and unlock [INTERNAL-TBD-Future TBD-LGN01-06] - assumed interface: C-LGN01-03 and C-LGN01-11",
+        "EPIC-PLT-03 and EPIC-TEN-01 landing pages [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Prepare two tenants and the four roles with registered apps.",
+        "Run the invitation, sign-in, lock, unlock and reset chain through the screens and the API.",
+        "Check each role's menu and landing page.",
+        "Save the results and screenshots by test case ID."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-LGN01-022-01",
+          "AC-LGN-01-01",
+          "Given an administrator with an account and a registered app, when they sign in, then the platform roles see the platform menu and the tenant roles the tenant menu, and the role comes from the account."
+        ],
+        [
+          "AC-US-LGN01-022-02",
+          "AC-LGN-01-08",
+          "Given a locked account, when the named administrator unlocks it from PLT-08 or TEN-16, then the owner signs in again with the same password and second factor, and the count starts at zero."
+        ],
+        [
+          "AC-US-LGN01-022-03",
+          "AC-SEC-LGN-01-10",
+          "Given a reset request of a tenant user, when an Administrator of another tenant tries to approve it, then the server refuses it and the refusal is logged."
+        ]
+      ],
+      "cls": "End-to-end tests (tests/api, frontend/tests/e2e; names by LLD)",
+      "tbd": [
+        "TBD-LGN01-06",
+        "TBD-LGN01-16"
+      ],
+      "owasp": {
+        "AC-SEC-LGN-01-10": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-LGN01-023",
+      "name": "Sign-in security test pack: no demo accounts, no unguarded route",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "size": null,
+      "frd": [
+        "FR-005.1",
+        "FR-006.1"
+      ],
+      "workflow": "W13",
+      "wf_steps": "W13 (all steps)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want one test pack that proves the production build has no demo account, no default credential and no route open beyond the written list, so that the sign-in surface is as designed.",
+      "actor": "Security reviewer",
+      "trigger": "Before a release of the console.",
+      "flow": [
+        "Inspect the production build for the Demo accounts panel and demo codes.",
+        "Call every route without a session and compare with the written public list.",
+        "Check there is no default credential and no preset password for the first Super Administrator."
+      ],
+      "alt": [
+        "A route is added without a guard: the route inventory test fails the build."
+      ],
+      "states": "Test pack: run, then pass or fail per criterion.",
+      "fields": [],
+      "entities": [
+        "Test data only"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? Not applicable; the pack covers all routes.",
+        "The pack carries no build hours (its effort sits in the Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "EPIC-SEC-01 route inventory and configuration checks [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "List all routes and their guard.",
+        "Search the build for the demo panel and demo codes.",
+        "Check configuration for default credentials.",
+        "Report each criterion pass or fail."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "{blue}AC-US-LGN01-023-01",
+          "AC-LGN-01-20",
+          "{blue}Given the review page of the mock-up, when the product is built, then the Demo accounts panel and the demo codes do not exist in the product."
+        ],
+        [
+          "AC-US-LGN01-023-02",
+          "AC-SEC-LGN-01-18",
+          "Given the production system, when it is inspected, then there are no demo accounts, no demo codes and no default credentials, and the sign-in routes are the only routes open without a session besides the health check and the set-password, forgot-password and second-factor routes."
+        ]
+      ],
+      "cls": "Security test pack (tests/security; names by LLD)",
+      "owasp": {
+        "AC-SEC-LGN-01-18": [
+          "A05",
+          "A01"
+        ]
+      },
+      "test_pack": true
+    }
+  ]
+}

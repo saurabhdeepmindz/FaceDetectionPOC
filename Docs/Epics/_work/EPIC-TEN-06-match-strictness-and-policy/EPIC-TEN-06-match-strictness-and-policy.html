@@ -1,0 +1,264 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EPIC-TEN-06 Match strictness and policy</title><style>
+:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--blue:#1F4FBF;--line:#cfdede}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;opacity:.9}.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0;color:var(--teal);text-decoration:none;font-size:13px}
+h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:34px}
+h3{color:var(--teal);margin-top:26px}h4{color:var(--teal);margin-top:22px}h5{margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.hdr td:first-child{background:#e6f2f2;font-weight:600;width:200px}
+.blue{color:var(--blue)}code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12.5px}
+figure{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line)}figcaption{font-size:13px;color:#445;margin-top:6px;text-align:left}
+.note{font-style:italic;color:#445;margin:6px 0}.cn{font-size:13px;color:#445}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;margin-top:10px}
+@media print{header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.toc{display:none}}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid #cfdede;padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid #cfdede}
+nav.side a{display:block;color:#1c2b2b;text-decoration:none;padding:3px 8px;border-radius:4px}nav.side a:hover{background:#eef6f6}
+nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.layout nav.toc{display:none}.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;box-shadow:4px 0 16px #0004}
+nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px}}
+@media print{nav.side,.menubtn{display:none}.layout{display:block}}
+</style></head><body>
+<header class='top'><div class='wrap' style='padding:0 16px'><h1>EPIC-TEN-06 Match strictness and policy</h1><p>FaceDetectAPI (FDAPI) - Phase 1 epic</p>
+<a class='btn' href='EPIC-TEN-06-match-strictness-and-policy.docx'>Download Word file</a>
+<a class='btn' href='../index.html'>All epics</a>
+</div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#0'>FRD Feature IDs</a></li><li><a href='#1'>Screens in this EPIC</a><ul><li><a href='#m1'>TEN-13 - Match Strictness and Policy</a></li></ul></li><li><a href='#2'>Section 1 - EPIC Name</a></li><li><a href='#3'>Section 2 - Initiative Reference</a></li><li><a href='#4'>Section 3 - Summary</a></li><li><a href='#5'>Section 4 - Business Context</a></li><li><a href='#6'>Section 5 - Key Actors</a></li><li><a href='#7'>Section 6 - High-Level Flow</a></li><li><a href='#8'>Section 7 - Pre-requisites</a></li><li><a href='#9'>Section 8 - Trigger</a></li><li><a href='#10'>Section 9 - Scope</a><ul><li><a href='#m2'>9a Module</a></li><li><a href='#m3'>9b Features in scope</a></li><li><a href='#m4'>9c Class and component inventory</a></li><li><a href='#m5'>9d Edge cases</a></li></ul></li><li><a href='#11'>Section 10 - Module / Package Name</a></li><li><a href='#12'>Section 11 - Integration Domains</a></li><li><a href='#13'>Section 12 - Acceptance Criteria</a><ul><li><a href='#m6'>TEN-13 - Match Strictness and Policy</a></li></ul></li><li><a href='#14'>Section 13 - NFRs</a></li><li><a href='#15'>Section 14 - Business Value</a></li><li><a href='#16'>Section 15 - Integration with Other EPICs</a></li><li><a href='#17'>Section 16 - Out of Scope</a></li><li><a href='#18'>Section 17 - Risks</a></li><li><a href='#19'>Appendix A - Traceability (RTM rows)</a></li><li><a href='#20'>Appendix B - Open Points</a></li></ul></nav><div class='wrap'>
+<p class='cn'>Blue text is a suggestion that ABC must confirm; black text is stated in the FRD, HLD or a workflow, or agreed.</p>
+<nav class='toc'><b>Contents:</b> <a href='#0'>FRD Feature IDs</a> <a href='#1'>Screens in this EPIC</a> <a href='#2'>Section 1 - EPIC Name</a> <a href='#3'>Section 2 - Initiative Reference</a> <a href='#4'>Section 3 - Summary</a> <a href='#5'>Section 4 - Business Context</a> <a href='#6'>Section 5 - Key Actors</a> <a href='#7'>Section 6 - High-Level Flow</a> <a href='#8'>Section 7 - Pre-requisites</a> <a href='#9'>Section 8 - Trigger</a> <a href='#10'>Section 9 - Scope</a> <a href='#11'>Section 10 - Module / Package Name</a> <a href='#12'>Section 11 - Integration Domains</a> <a href='#13'>Section 12 - Acceptance Criteria</a> <a href='#14'>Section 13 - NFRs</a> <a href='#15'>Section 14 - Business Value</a> <a href='#16'>Section 15 - Integration with Other EPICs</a> <a href='#17'>Section 16 - Out of Scope</a> <a href='#18'>Section 17 - Risks</a> <a href='#19'>Appendix A - Traceability (RTM rows)</a> <a href='#20'>Appendix B - Open Points</a></nav>
+<table class='hdr'>
+<tr><td>Epic ID</td><td>EPIC-TEN-06</td></tr>
+<tr><td>Name</td><td>Match strictness and policy</td></tr>
+<tr><td>Module</td><td>M002 Tenant Workspace Administration (Tenant Admin console)</td></tr>
+<tr><td>IA / role</td><td>IA 02 Tenant Admin (V06) / Tenant Administrator</td></tr>
+<tr><td>Map no.</td><td>E11</td></tr>
+<tr><td>Version</td><td>v0.1</td></tr>
+<tr><td>Date</td><td>5 December 2026</td></tr>
+<tr><td>Status</td><td>Draft for review</td></tr>
+<tr><td>Author</td><td>Deepmindz</td></tr>
+<tr><td>FRD baseline</td><td>FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026</td></tr>
+<tr><td>Requirements</td><td>4</td></tr>
+<tr><td>Screens</td><td>1</td></tr>
+</table>
+<h2 id='0'>FRD Feature IDs</h2>
+<p>One feature, FR-009 Match Strictness and Site Policy (module M002), is covered completely by this epic.</p>
+<div style='overflow-x:auto'><table><tr><th>Requirement ID</th><th>Requirement</th><th>Status</th><th>Owner of the feature</th></tr>
+<tr><td>FR-009.1</td><td>The platform shall hold a default match threshold, and the tenant administrator shall be able to adjust it within limits set by the platform administrator.</td><td>black (stated)</td><td>FR-009 Match Strictness and Site Policy</td></tr>
+<tr><td>FR-009.2</td><td><span class="blue">A per-group override of the threshold shall be possible if ABC asks for it (see Q-004).</span></td><td><span class="blue">blue (suggestion)</span></td><td>FR-009 Match Strictness and Site Policy</td></tr>
+<tr><td>FR-009.3</td><td>The presence limits (minimum face size, head angle) and the live-person pass mark shall be adjustable per tenant or group in the same way, without a software change.</td><td>black (stated)</td><td>FR-009 Match Strictness and Site Policy</td></tr>
+<tr><td>FR-009.4</td><td><span class="blue">Every change of a policy value shall be recorded with who, when, old value and new value.</span></td><td><span class="blue">blue (suggestion)</span></td><td>FR-009 Match Strictness and Site Policy</td></tr>
+</table></div>
+<p>Count: <b>4 requirements</b> (2 black = stated, 2 blue = suggestion for ABC to confirm).</p>
+<h2 id='1'>Screens in this EPIC</h2>
+<p>One screen: TEN-13 Match Strictness and Policy (wireframe WF-13, existing screen S09). Pictures are snapshots; the live page is the master. The wireframe also names a state &quot;Reset to default&quot; that is not drawn (see Appendix B).</p>
+<h3 id='m1'>TEN-13 - Match Strictness and Policy</h3>
+<p>The tenant administrator tunes how strict face matching is, sets the presence limits (smallest face, largest head angle) and the live-person pass mark, all for the whole tenant, within limits the platform administrator set. Every save is recorded.</p>
+<figure><a href='images/TEN-13-match-strictness-and-policy_main.png' target='_blank'><img src='images/TEN-13-match-strictness-and-policy_main.png' alt='TEN-13 main view: scope, match strictness, presence limits, live-person pass mark, change record note'></a><figcaption>TEN-13 main view: scope, match strictness, presence limits, live-person pass mark, change record note <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/TEN-13-match-strictness-and-policy_saved.png' target='_blank'><img src='images/TEN-13-match-strictness-and-policy_saved.png' alt='TEN-13 state: saved, change recorded (who, when, old and new value)'></a><figcaption>TEN-13 state: saved, change recorded (who, when, old and new value) <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/TEN-13-match-strictness-and-policy_value-outside-allowed-range.png' target='_blank'><img src='images/TEN-13-match-strictness-and-policy_value-outside-allowed-range.png' alt='TEN-13 state: value outside the allowed range, not saved'></a><figcaption>TEN-13 state: value outside the allowed range, not saved <a href='https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<p>Live page (password gated): <a href="https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html" target="_blank" rel="noopener">https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html</a></p>
+<h5>Key elements</h5>
+<div style='overflow-x:auto'><table><tr><th>Element</th><th>What it does</th><th>FRD ID</th></tr>
+<tr><td>1 Scope</td><td>Dropdown; only &quot;Whole tenant&quot; is offered. A per-group value is added only if ABC asks (decision T-D5).</td><td>FR-009.2</td></tr>
+<tr><td>2 Match strictness</td><td>Slider and number box in step (0.30 to 0.60 on the page, default 0.42); higher is stricter; the range is set by the platform administrator.</td><td>FR-009.1</td></tr>
+<tr><td>3 Presence limits</td><td>Two number inputs: minimum face size (pixels, 120 on the page) and largest head angle (degrees, 20 on the page).</td><td>FR-009.3</td></tr>
+<tr><td>4 Live-person pass mark</td><td>Slider and number box (0.50 to 0.99 on the page, 0.85 shown): how sure the live-person check must be.</td><td>FR-009.3</td></tr>
+<tr><td>5 Change record</td><td>Note and, after a save, a confirmation naming who changed what from which old value to which new value and when.</td><td>FR-009.4</td></tr>
+<tr><td>Save changes / Cancel</td><td>Administrator-only buttons (class adm-only on the page).</td><td>FR-009.1</td></tr>
+<tr><td>Read-only notice</td><td>Shown to a Viewer: the page can be read, nothing can be changed (T-D9).</td><td>FR-006.2</td></tr>
+</table></div>
+<h5>Roles on this screen (from the high-fidelity page)</h5>
+<ul><li>Tenant Administrator (20001): reads and changes (Save changes, Cancel).</li><li>Tenant Viewer (20002): the high-fidelity menu hides this page (<code>need</code> = Tenant Administrator); if the page is reached the Save and Cancel buttons are hidden and a read-only notice is shown. The two rules differ; see Appendix B.</li><li>Platform Super Admin (10001) and Platform Support (10002): work in the Platform console; the page is not in their menu. Whether a platform user may view or set a tenant&#x27;s policy is not stated (Appendix B).</li></ul>
+<h4 id='2'>Section 1 - EPIC Name</h4>
+<p>EPIC-TEN-06 Match strictness and policy</p>
+<h4 id='3'>Section 2 - Initiative Reference</h4>
+<p>FDAPI Phase 1, Tenant Admin console (IA 02, information architecture V06). FRD feature FR-009 (module M002). Workflow W11 Adjust match strictness for a group (IA 02 workflow page and M002 page). Wireframe WF-13. High-fidelity screen TEN-13. Decisions from the wireframe review of 5 Dec 2026: T-D5 (one value for the whole tenant), T-D9 (what a Viewer can open).</p>
+<h4 id='4'>Section 3 - Summary</h4>
+<p>The tenant administrator of ABC can make face matching stricter or more relaxed, and can tune the presence limits and the live-person pass mark, without any change to the software. The platform keeps a default and a range; the tenant works inside that range. Every change is recorded with who, when, the old value and the new value.</p>
+<p>One screen (TEN-13). Phase 1 holds one value for the whole tenant (T-D5); a value per group is built only if ABC asks (FR-009.2, Q-004).</p>
+<h4 id='5'>Section 4 - Business Context</h4>
+<p>A strict setting almost never lets a wrong person in but may refuse a genuine employee, for example at a dark gate; a relaxed setting does the opposite (FRD FR-009, layman text). Workflow W11 starts when genuine employees are refused too often: the administrator changes the value on TEN-13, the platform checks it against its limits, saves it and records the change, and the effect is reviewed on the dashboard (EPIC-TEN-01).</p>
+<p>TEN-13 Match Strictness and Policy is the only screen of this epic. The accuracy targets that the chosen strictness has to meet (FAR, FRR) are shown on TEN-17 (EPIC-TEN-10); the 0.42 value marked on that curve is the same value held here.</p>
+<h4 id='6'>Section 5 - Key Actors</h4>
+<div style='overflow-x:auto'><table><tr><th>Actor</th><th>Code</th><th>What they can do in this EPIC</th></tr>
+<tr><td>Tenant Administrator</td><td>20001</td><td>Reads and changes strictness, presence limits and live-person pass mark for the tenant.</td></tr>
+<tr><td>Tenant Viewer</td><td>20002</td><td>No change right. Reading this page is not agreed (menu hides it; page shows a read-only notice).</td></tr>
+<tr><td>Platform Super Admin</td><td>10001</td><td>Sets the allowed range per tenant (EPIC-PLT-02). No stated right on this screen.</td></tr>
+<tr><td>Platform Support</td><td>10002</td><td>View-only on the platform side (P-D7). No stated right on this screen.</td></tr>
+<tr><td>Terminal / recognition service</td><td>-</td><td>Reads the saved values on every check (EPIC-API-02, EPIC-API-03, EPIC-API-04); changes nothing.</td></tr>
+</table></div>
+<h4 id='7'>Section 6 - High-Level Flow</h4>
+<ol><li>A trigger appears: genuine employees are refused too often, or too many wrong checks pass (W11 step 1).</li><li>The administrator opens Match Strictness and Policy (TEN-13). The page shows the current values and the allowed range.</li><li>The administrator changes match strictness, presence limits or live-person pass mark and presses Save changes (W11 step 2).</li><li>The platform checks each value against the limits set by the platform administrator (W11 step 3, decision).</li><li>Inside the limits: the values are saved, the old and new values are recorded with who and when, and the page confirms it (W11 step 4). Outside the limits: nothing is saved and the page shows the allowed range (W11 step 5).</li><li>The next checks use the new values. The effect is reviewed on the dashboard (W11 step 6, EPIC-TEN-01).</li></ol>
+<h4 id='8'>Section 7 - Pre-requisites</h4>
+<ul><li>The tenant exists and is active (EPIC-PLT-01).</li><li>The platform administrator has set the allowed range for the tenant (EPIC-PLT-02); see Appendix B point 1, the range fields are not on the platform screen yet.</li><li>The signed-in user is a Tenant Administrator of the tenant (EPIC-LGN-01 sign-in).</li><li>A default value exists in the platform for every setting (HLD 12.3: match strictness 0.42).</li></ul>
+<h4 id='9'>Section 8 - Trigger</h4>
+<p>Genuine employees are refused too often at a site, or the administrator wants a stricter match (W11 trigger).</p>
+<h4 id='10'>Section 9 - Scope</h4>
+<h3 id='m2'>9a Module</h3>
+<p>M002 Tenant Workspace Administration, Tenant Admin console (IA 02). Menu group Policy, address <code>(tenant)/policy/matchpolicy</code>.</p>
+<h3 id='m3'>9b Features in scope</h3>
+<ul><li>Read the tenant&#x27;s current match strictness, presence limits and live-person pass mark, with the allowed range (FR-009.1, FR-009.3).</li><li>Change and save the values within the allowed range; refuse values outside it and show the range (FR-009.1, FR-009.3).</li><li>Scope shown as Whole tenant; a per-group value only on request (FR-009.2).</li><li>Record every change with who, when, old and new value (FR-009.4).</li><li>Read-only behaviour for a Viewer and refusal of other roles on the server (FR-006.3, T-D9).</li></ul>
+<h3 id='m4'>9c Class and component inventory</h3>
+<p>Names are suggestions; the LLD fixes them. Locations follow the project structure (v0.2). <code>[security]</code> marks a class that carries a security control and names the shared class or baseline control it reuses. Every class must later trace to a sub-task.</p>
+<div style='overflow-x:auto'><table><tr><th>Class / component</th><th>Kind</th><th>Plain-words purpose</th><th>Location</th><th>State</th></tr>
+<tr><td>MatchPolicyPage</td><td>Frontend</td><td>The screen: scope, strictness slider, presence limits form, pass mark slider, change record note, saved and out-of-range messages.</td><td>frontend/src/features/policy/components/MatchPolicyPage; route <code>(tenant)/policy/matchpolicy/page.tsx</code></td><td>New</td></tr>
+<tr><td>StrictnessSlider</td><td>Frontend</td><td>Slider with number box kept in step; shows the allowed range.</td><td>frontend/src/features/policy/components/StrictnessSlider</td><td>New</td></tr>
+<tr><td>PresenceLimitsForm</td><td>Frontend</td><td>Minimum face size and head angle inputs with field messages.</td><td>frontend/src/features/policy/components/PresenceLimitsForm</td><td>New</td></tr>
+<tr><td>policy.service.ts, policySchema.ts, usePolicy hooks</td><td>Frontend</td><td>Calls the policy endpoints; checks the same limits in the browser (a convenience, not the control).</td><td>frontend/src/features/policy/{services,schemas,hooks}</td><td>New</td></tr>
+<tr><td>policy_router.py [security]</td><td>Backend</td><td>GET and PUT of the tenant&#x27;s policy; one service call; reuses the role and tenant guards of <code>apps/admin_api/dependencies</code> and <code>libs/access</code> (AC-SEC-PLT-01..03).</td><td>backend/apps/admin_api/routers/workspace/policy_router.py</td><td>New</td></tr>
+<tr><td>policy_schema.py [security]</td><td>Backend</td><td>Request and reply shapes with type, range and length checks (AC-SEC-PLT-12).</td><td>backend/apps/admin_api/schemas/workspace/policy_schema.py</td><td>New</td></tr>
+<tr><td>policy_service.py</td><td>Backend</td><td>Reads and saves policy values; applies the platform limits; calls the audit service.</td><td>backend/libs/policy/services/policy_service.py</td><td>New</td></tr>
+<tr><td>platform_limits_policy.py [security]</td><td>Backend</td><td>Decision rule: is a value inside the range the platform allowed for this tenant (FR-009.1).</td><td>backend/libs/policy/policies/platform_limits_policy.py</td><td>New</td></tr>
+<tr><td>policy_value repository, policy_value_model.py</td><td>Backend</td><td>Stores the values (HLD table <code>site_policies</code>: match_threshold, liveness_threshold, min_face_ratio, pose limits).</td><td>backend/libs/policy/{repositories/policy_value, models/policy_value_model.py}</td><td>New (table in migration 0003 workspace)</td></tr>
+<tr><td>value_out_of_range_exception.py</td><td>Backend</td><td>One error for a value outside the allowed range, with the range in the reply.</td><td>backend/libs/policy/errors/</td><td>New</td></tr>
+<tr><td>audit_service.py [security]</td><td>Backend</td><td>Writes the change record (who, when, old, new, source) to <code>admin_audit_log</code>; shared platform class reused (AC-SEC-PLT-45, 47).</td><td>backend/libs/audit/services/audit_service.py</td><td>Existing (shared platform)</td></tr>
+<tr><td>tenant_scope_service.py, session guard [security]</td><td>Backend</td><td>Tenant from the session, role check on the route; shared classes reused.</td><td>backend/libs/access/services/tenant_scope_service.py; apps/admin_api/dependencies</td><td>Existing (shared platform)</td></tr>
+<tr><td>Policy read by checks</td><td>Integration</td><td>The check pipeline reads the saved values on every check (cached; see edge cases).</td><td>backend/libs/pipeline, libs/presence_gate, libs/liveness (read through the policy port)</td><td>Existing (other EPICs)</td></tr>
+</table></div>
+<h3 id='m5'>9d Edge cases</h3>
+<ul><li>The administrator enters a value outside the allowed range (0.72 against a highest value of 0.60 on the page): nothing is saved, the range is shown (state value-outside-allowed-range).</li><li>The two controls (slider and number box) disagree or hold text: the server value check decides; the page shows a field message.</li><li>Two administrators save at nearly the same time: the later save wins and both changes are recorded with their old and new values. Suggested; not stated.</li><li>The platform administrator narrows the range after the tenant already holds a value outside it: not stated (Appendix B).</li><li>The saved value reaches the checks only after any cache time; the delay is not stated (Appendix B).</li><li>Save pressed twice (double click): one change, one record.</li><li>A per-group value is requested later by ABC: the wireframe Scope dropdown and the HLD table (per site) already allow it; the screen then needs the group list from EPIC-TEN-04.</li><li>Reset to default is named as a missing state in the wireframe and is not drawn; nothing is built for it until decided.</li></ul>
+<h4 id='11'>Section 10 - Module / Package Name</h4>
+<div style='overflow-x:auto'><table><tr><th>Item</th><th>Name</th></tr>
+<tr><td>Console front end</td><td><code>features/policy</code> (Next.js, TypeScript)</td></tr>
+<tr><td>Admin API router</td><td><code>apps/admin_api/routers/workspace/policy_router.py</code></td></tr>
+<tr><td>Business library</td><td><code>libs/policy</code> (services, repositories, models, policies, errors)</td></tr>
+<tr><td>Shared libraries reused</td><td><code>libs/access</code>, <code>libs/audit</code>, <code>libs/common</code>, <code>libs/database</code></td></tr>
+<tr><td>API paths (Annex D.4)</td><td><code>GET /admin/v1/sites/{id}/policy</code>, <code>PUT /admin/v1/sites/{id}/policy</code> (the Annex path is per site; the screen holds one value for the tenant; Appendix B point 2)</td></tr>
+<tr><td>Table</td><td><code>site_policies</code> (HLD Appendix A.3, Annex C.2); audit rows in <code>admin_audit_log</code></td></tr>
+</table></div>
+<h4 id='12'>Section 11 - Integration Domains</h4>
+<div style='overflow-x:auto'><table><tr><th>Integration</th><th>Direction and purpose</th><th>Status</th><th>Detail (other EPIC, assumed interface, resolution trigger)</th></tr>
+<tr><td>Platform limits (range per tenant)</td><td>TEN-13 reads the allowed range that the platform administrator sets.</td><td>INTERNAL-TBD-Future</td><td>Other EPIC: EPIC-PLT-02 Tenant limits and features (PLT-06). Assumed interface: <code>limits_service</code> returns, per tenant, the lowest and highest allowed value of match strictness (and of the other three values). Resolution trigger: PLT-06 gets the range fields (the screen has only request limit, allowance and capability switches today).</td></tr>
+<tr><td>Recognition, presence gate and live-person checks</td><td>These read the saved values on every check.</td><td>INTERNAL-CONFIRMED</td><td>EPIC-API-02, EPIC-API-03, EPIC-API-04 (same <code>site_policies</code> table, HLD 12.3).</td></tr>
+<tr><td>Audit service</td><td>Change record for FR-009.4.</td><td>INTERNAL-CONFIRMED</td><td><code>libs/audit</code> shared platform class (EPIC-SEC-01).</td></tr>
+<tr><td>Tenant Dashboard</td><td>Effect of a change is reviewed there (W11 step 6).</td><td>INTERNAL-CONFIRMED</td><td>EPIC-TEN-01; no data exchange, a navigation only.</td></tr>
+<tr><td>Sites and groups</td><td>Group list for a later per-group scope.</td><td>INTERNAL-TBD-Future</td><td>Other EPIC: EPIC-TEN-04. Assumed interface: group list of the tenant. Resolution trigger: ABC asks for per-group values (Q-004).</td></tr>
+</table></div>
+<h4 id='13'>Section 12 - Acceptance Criteria</h4>
+<p>Each criterion is Given / When / Then, has an ID and maps to an FRD requirement. A security criterion also carries an OWASP tag (an internal tag, not a claim) and the requirement or security NFR row it serves. Blue = suggestion for ABC to confirm (no FRD requirement or security NFR row states it, or the source is a wireframe-review decision not yet in the FRD).</p>
+<h3 id='m6'>TEN-13 - Match Strictness and Policy</h3>
+<h5>Functional acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>FRD ID</th><th>Given / When / Then</th></tr>
+<tr><td>AC-TEN-13-01</td><td>FR-009.1</td><td>Given a Tenant Administrator, when they open Match Strictness and Policy, then the page shows the tenant&#x27;s current match strictness (the platform default 0.42 until changed), the allowed range, the presence limits and the live-person pass mark.</td></tr>
+<tr><td>AC-TEN-13-02</td><td>FR-009.1</td><td>Given a value inside the allowed range, when the administrator presses Save changes, then it is saved, the page confirms with the saved state, and the next check of the tenant uses the new value without any software change.</td></tr>
+<tr><td>AC-TEN-13-03</td><td>FR-009.1</td><td>Given a match strictness outside the allowed range, when the administrator presses Save changes, then nothing is saved, the page shows that the value is outside the range and states the range, and the saved value stays as it was (W11 step 5).</td></tr>
+<tr><td>AC-TEN-13-04</td><td>FR-009.1</td><td>Given the slider and the number box, when the administrator moves one, then the other shows the same value; a value that is not a number is refused.</td></tr>
+<tr><td>AC-TEN-13-05</td><td>FR-009.3</td><td>Given the presence limits (minimum face size, largest head angle), when the administrator enters valid values and saves, then both are saved for the tenant and used by the presence gate of the following checks.</td></tr>
+<tr><td><span class="blue">AC-TEN-13-06</span></td><td><span class="blue">FR-009.3</span></td><td><span class="blue">Given a live-person pass mark inside its allowed range, when the administrator saves, then it is saved and used by the live-person check of the following checks.</span></td></tr>
+<tr><td><span class="blue">AC-TEN-13-07</span></td><td><span class="blue">FR-009.3</span></td><td><span class="blue">Given a presence limit or pass mark outside its allowed values, when the administrator saves, then nothing is saved and a message beside the field says which value is not allowed. The allowed ranges of these three values are not stated (Appendix B point 3).</span></td></tr>
+<tr><td><span class="blue">AC-TEN-13-08</span></td><td><span class="blue">FR-009.2</span></td><td><span class="blue">Given that ABC has not asked for per-group values, when the administrator opens the Scope dropdown, then only the whole tenant is offered (decision T-D5).</span></td></tr>
+<tr><td><span class="blue">AC-TEN-13-09</span></td><td><span class="blue">FR-009.4</span></td><td><span class="blue">Given a saved change, when the page confirms it, then the confirmation names the user, the date and time, the old value and the new value, and the same four facts are stored.</span></td></tr>
+<tr><td><span class="blue">AC-TEN-13-10</span></td><td><span class="blue">FR-009.4</span></td><td><span class="blue">Given a save in which no value differs from the stored one, when the administrator presses Save changes, then no change record is written.</span></td></tr>
+<tr><td>AC-TEN-13-11</td><td>FR-009.1</td><td>Given unsaved edits, when the administrator presses Cancel, then the saved values are shown again and nothing is stored.</td></tr>
+<tr><td><span class="blue">AC-TEN-13-12</span></td><td><span class="blue">FR-006.2</span></td><td><span class="blue">Given a Viewer who reaches the page, when it opens, then every field is read-only, Save changes and Cancel are not shown, and a read-only notice is shown (T-D9). Whether a Viewer may open the page at all is open (Appendix B point 4).</span></td></tr>
+</table></div>
+<h5>Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>OWASP tag</th><th>Serves (FRD / security NFR)</th><th>Given / When / Then</th></tr>
+<tr><td>AC-SEC-TEN-13-01</td><td>OWASP: A01</td><td>FR-006.3, FR-044.1</td><td>Given a signed-in administrator of tenant A, when they read or save the policy and put another tenant&#x27;s identifier or site in the request, then the server returns nothing of tenant B, changes nothing, refuses with the standard error and records the attempt; the tenant is always taken from the session.</td></tr>
+<tr><td><span class="blue">AC-SEC-TEN-13-02</span></td><td><span class="blue">OWASP: A01</span></td><td><span class="blue">FR-006.2 (T-D9)</span></td><td><span class="blue">Given a Viewer, when they call the save of the policy directly on the API (with the button hidden or not), then the server refuses it, the stored values are unchanged and the refusal is recorded.</span></td></tr>
+<tr><td><span class="blue">AC-SEC-TEN-13-03</span></td><td><span class="blue">OWASP: A01</span></td><td><span class="blue">FR-006.3</span></td><td><span class="blue">Given a Platform Super Admin or Platform Support user, when they call the tenant policy read or save, then the server refuses it with the standard error until a decision gives them a right (Appendix B point 5).</span></td></tr>
+<tr><td>AC-SEC-TEN-13-04</td><td>OWASP: A01</td><td>FR-044.1</td><td>Given a request without a valid session or after the 15-minute idle limit, when it calls the policy routes, then it is refused and nothing is returned or saved.</td></tr>
+<tr><td>AC-SEC-TEN-13-05</td><td>OWASP: A03</td><td>FR-009.1, FR-009.3 (NFR input validation)</td><td>Given a request whose strictness, face size, angle or pass mark is missing, not a number, negative, not finite, out of range or over-long, when it reaches the server (the browser check bypassed), then it is refused with the standard error naming the field and nothing is saved.</td></tr>
+<tr><td>AC-SEC-TEN-13-06</td><td>OWASP: A03</td><td>NFR input validation</td><td>Given text with quote, comment or markup characters in any field of the request, when it is sent, then it is refused by the type check and never changes a query or is shown as markup.</td></tr>
+<tr><td><span class="blue">AC-SEC-TEN-13-07</span></td><td><span class="blue">OWASP: A04</span></td><td><span class="blue">FR-009.4</span></td><td><span class="blue">Given Save changes pressed twice or the same request replayed, when the second arrives, then no second change record and no second change of value results.</span></td></tr>
+<tr><td>AC-SEC-TEN-13-08</td><td>OWASP: A04</td><td>FR-009.1</td><td>Given the range check, when a save is made, then the range that is current at the moment of saving is applied by the server, never a range sent by the browser.</td></tr>
+<tr><td>AC-SEC-TEN-13-09</td><td>OWASP: A09</td><td>FR-009.4 (NFR audit logging)</td><td>Given a saved change, when the audit log is read, then it holds an entry with who, when, source address, old value and new value; and given a refused change, then the refusal is also logged; no entry can be edited or removed by a tenant user or by the application.</td></tr>
+<tr><td>AC-SEC-TEN-13-10</td><td>OWASP: A05</td><td>NFR secure configuration</td><td>Given any failure of the policy routes, when the server answers, then the body is the standard failure body without stack, query or library names.</td></tr>
+<tr><td><span class="blue">AC-SEC-TEN-13-11</span></td><td><span class="blue">OWASP: A06</span></td><td><span class="blue">FR-044.5</span></td><td><span class="blue">Given the build of this epic, when the dependency audit runs, then no new library is added by this epic and critical findings with a fix stop the build.</span></td></tr>
+</table></div>
+<p class='note'>Personal or sensitive data: none, because the screen shows only numbers and the name of the user who made the change; no photo, face data or key is shown. Outside call: none, because the screen calls only the console API of the same product. Upload: none.</p>
+<h4 id='14'>Section 13 - NFRs</h4>
+<p>A row without a source is flagged <code>Requires Customer Input</code>.</p>
+<div style='overflow-x:auto'><table><tr><th>NFR</th><th>Target or rule</th><th>Source</th></tr>
+<tr><td>Effect of a saved value</td><td>Applies without a software change; the delay until checks use it is not stated.</td><td>FR-009.3; delay: Requires Customer Input</td></tr>
+<tr><td>Range of each value</td><td>Match strictness 0.30 to 0.60 and pass mark 0.50 to 0.99 are shown on the page; defaults 0.42 and (live-person) values in HLD 12.3.</td><td>HF TEN-13; HLD 12.3; limits set by the platform: FR-009.1; other ranges: Requires Customer Input</td></tr>
+<tr><td>Page response</td><td>Page and save respond within the console norm.</td><td>Requires Customer Input (no stated target)</td></tr>
+<tr><td>Retention of change records</td><td>12 months suggested for the administrator audit.</td><td>HLD 19.8 [S]; Annex C.5; HLD G.5-07 to be confirmed</td></tr>
+<tr><td>Accessibility</td><td>Controls reachable by keyboard; error messages shown as text, not by colour alone.</td><td>HLD 20.5 (WCAG 2.1 AA for dashboards); {blue}applied here as a suggestion</td></tr>
+</table></div>
+<h5>Security rows</h5>
+<div style='overflow-x:auto'><table><tr><th>Security row</th><th>Rule for this EPIC</th><th>Source</th></tr>
+<tr><td>Access control</td><td>Server-enforced, role-based; the tenant comes from the signed-in session, never from the request; a hidden button is not the control.</td><td>Secure coding baseline (AC-SEC-PLT-01..04); HLD 11; FR-006.3, FR-044.1; {blue}CR-baseline</td></tr>
+<tr><td>Authentication and session</td><td>Sign-in, second factor, 15-minute idle end and lock-out are the shared platform controls; this EPIC adds none.</td><td>Secure coding baseline (AC-SEC-PLT-36..42); decisions T-D2, L-D4; FR-044.4; {blue}CR-baseline</td></tr>
+<tr><td>Input validation</td><td>Every field is checked on the server for type, length, format and range; shown back as plain text.</td><td>Secure coding baseline (AC-SEC-PLT-12..14, 16); {blue}CR-baseline</td></tr>
+<tr><td>Protection of sensitive data</td><td>No photo and no face data on these screens or in their replies or logs; transport and storage protected as the platform rules say.</td><td>Secure coding baseline (AC-SEC-PLT-05, 06, 09, 10); FR-044.2, FR-028; {blue}CR-baseline</td></tr>
+<tr><td>Audit logging</td><td>Who, what, when and result are recorded for the actions of this EPIC; entries cannot be changed by the application.</td><td>Secure coding baseline (AC-SEC-PLT-45, 47); Annex G.8; {blue}CR-baseline</td></tr>
+<tr><td>Secure configuration and dependency checks</td><td>Standard headers, standard failure body, no new library without the dependency audit.</td><td>Secure coding baseline (AC-SEC-PLT-25, 28, 31..34); {blue}CR-baseline</td></tr>
+</table></div>
+<h4 id='15'>Section 14 - Business Value</h4>
+<ul><li>The accuracy targets can be reached on ABC&#x27;s own site by tuning, without waiting for a software release (FR-009 overview).</li><li>A refused employee at a dark gate is helped within minutes by the administrator, inside limits the platform controls.</li><li>Every change can be explained later: who, when, from which value to which (FR-009.4).</li></ul>
+<h4 id='16'>Section 15 - Integration with Other EPICs</h4>
+<div style='overflow-x:auto'><table><tr><th>EPIC</th><th>Name</th><th>Status</th><th>Dependency</th></tr>
+<tr><td>EPIC-LGN-01</td><td>Administrator sign-in and recovery</td><td>INTERNAL-CONFIRMED</td><td>Sign-in and session of the administrator who uses this page.</td></tr>
+<tr><td>EPIC-PLT-01</td><td>Tenant onboarding and lifecycle</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-PLT-02</td><td>Tenant limits and features</td><td>INTERNAL-TBD-Future</td><td>Sets the range that TEN-13 allows. Range fields not on PLT-06 yet (Appendix B point 1).</td></tr>
+<tr><td>EPIC-PLT-03</td><td>Platform overview and usage</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-PLT-04</td><td>Platform administrators</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-01</td><td>Tenant dashboard</td><td>INTERNAL-CONFIRMED</td><td>Dashboard where the effect of a change is reviewed (W11 step 6).</td></tr>
+<tr><td>EPIC-TEN-02</td><td>Employee list</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-03</td><td>Employee photo upload</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-04</td><td>Sites and groups</td><td>INTERNAL-TBD-Future</td><td>Group list for a later per-group value (only if ABC asks).</td></tr>
+<tr><td>EPIC-TEN-05</td><td>API keys</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-07</td><td>Audit log</td><td>INTERNAL-TBD-Future</td><td>Change records of FR-009.4 sit in the administrator audit; the Audit Log Viewer shows check logs only (Appendix B point 6).</td></tr>
+<tr><td>EPIC-TEN-08</td><td>Tenant usage</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-09</td><td>Tenant users and roles</td><td>INTERNAL-CONFIRMED</td><td>Defines the Viewer role whose rights apply here.</td></tr>
+<tr><td>EPIC-TEN-10</td><td>Accuracy and speed dashboard</td><td>INTERNAL-CONFIRMED</td><td>Shows the accuracy targets and the chosen threshold 0.42 that this screen sets.</td></tr>
+<tr><td>EPIC-API-01</td><td>Enrolment API</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-API-02</td><td>Recognition API (verify, identify, decision)</td><td>INTERNAL-CONFIRMED</td><td>Reads the saved match strictness on every check.</td></tr>
+<tr><td>EPIC-API-03</td><td>Live-person check</td><td>INTERNAL-CONFIRMED</td><td>Reads the live-person pass mark.</td></tr>
+<tr><td>EPIC-API-04</td><td>Presence gate</td><td>INTERNAL-CONFIRMED</td><td>Reads the presence limits (face size, head angle).</td></tr>
+<tr><td>EPIC-API-05</td><td>REST contract and terminal link</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-API-06</td><td>Operations and reports</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-API-07</td><td>Privacy and data protection</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-API-08</td><td>Deployment and tenancy</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-API-09</td><td>Non-functional requirements and acceptance</td><td>-</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-SEC-01</td><td>Security baseline (platform epic)</td><td>INTERNAL-CONFIRMED</td><td>Shared controls (AC-SEC-PLT-01..53) reused; this EPIC builds no new platform control.</td></tr>
+</table></div>
+<h4 id='17'>Section 16 - Out of Scope</h4>
+<ul><li>Phase 2 features (FR-035 to FR-038).</li><li>A value per group (FR-009.2) beyond the Scope dropdown, unless ABC asks (T-D5, Q-004).</li><li>Setting the allowed range (EPIC-PLT-02).</li><li>Reading the change records on a screen (not drawn; Appendix B point 6).</li><li>Automatic tuning or advice on the best value; the screen only holds values.</li></ul>
+<h4 id='18'>Section 17 - Risks</h4>
+<div style='overflow-x:auto'><table><tr><th>Risk</th><th>Effect</th><th>Suggested handling</th></tr>
+<tr><td>A too relaxed strictness lets a wrong person in</td><td>Highest-severity error (FAR) rises</td><td>Keep the platform range narrow; show the accuracy dashboard (TEN-17) next to the policy.</td></tr>
+<tr><td>The range is not defined on the platform screen</td><td>TEN-13 cannot enforce a limit it cannot read</td><td>Decide the range fields on PLT-06 before build (Appendix B point 1).</td></tr>
+<tr><td>Per-site table against a per-tenant screen</td><td>Wrong design of the data</td><td>Decide the scope model before the LLD (Appendix B point 2).</td></tr>
+<tr><td>Pixel value for face size against a percentage rule in the design</td><td>Values the checks cannot use</td><td>Decide the unit (Appendix B point 3).</td></tr>
+<tr><td>Viewer rule differs between menu and page</td><td>A Viewer might see or change something unintended</td><td>Decide T-D9 detail (Appendix B point 4); server refusal applies either way.</td></tr>
+</table></div>
+<h2 id='19'>Appendix A - Traceability (RTM rows)</h2>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Source</th><th>IA workflow</th><th>Screen</th><th>EPIC</th><th>HLD ref</th><th>Acceptance criteria</th><th>OWASP</th><th>User story</th><th>LLD file</th><th>Sub-task</th><th>Test case</th><th>Sprint</th></tr>
+<tr><td>FR-009.1</td><td>S02 Chat 4 Dec: threshold as recommended</td><td>W11</td><td>TEN-13</td><td>EPIC-TEN-06</td><td>5.5 (Workspace API group); 12.3; 19.1 (site_policies); Annex C.2; Annex D.4</td><td>AC-TEN-13-01, AC-TEN-13-02, AC-TEN-13-03, AC-TEN-13-04, AC-TEN-13-11, AC-SEC-TEN-13-05, AC-SEC-TEN-13-08</td><td>A03, A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-009.2</td><td>S02 Analyst</td><td>W11</td><td>TEN-13</td><td>EPIC-TEN-06</td><td>5.5 (Workspace API group); 12.3; 19.1 (site_policies); Annex C.2; Annex D.4</td><td>AC-TEN-13-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-009.3</td><td>S01 Proposal 5.3</td><td>W11</td><td>TEN-13</td><td>EPIC-TEN-06</td><td>5.5 (Workspace API group); 12.3; 19.1 (site_policies); Annex C.2; Annex D.4</td><td>AC-TEN-13-05, AC-TEN-13-06, AC-TEN-13-07, AC-SEC-TEN-13-05</td><td>A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-009.4</td><td>S02 Analyst</td><td>W11</td><td>TEN-13</td><td>EPIC-TEN-06</td><td>5.5 (Workspace API group); 12.3; 19.1 (site_policies); Annex C.2; Annex D.4</td><td>AC-TEN-13-09, AC-TEN-13-10, AC-SEC-TEN-13-07, AC-SEC-TEN-13-09</td><td>A04, A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<h2 id='20'>Appendix B - Open Points</h2>
+<p>Every gap or conflict found between the FRD, the high-fidelity screens, the workflows, the HLD and the secure coding baseline, with a suggested decision. The owner decides; nothing here is decided by this document.</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Open point</th><th>Where found</th><th>Suggested decision</th><th>Decision owner</th></tr>
+<tr><td>1</td><td>The platform administrator sets the allowed range (FR-009.1), but the Tenant Limits and Features screen (PLT-06) has no range fields; TEN-13 shows 0.30 to 0.60 with no source.</td><td>HF PLT-06 and TEN-13; FR-003; FR-009.1</td><td>Add range fields (lowest and highest of match strictness, pass mark, face size, angle) to PLT-06 and EPIC-PLT-02, or state fixed platform-wide ranges.</td><td>ABC / product owner</td></tr>
+<tr><td>2</td><td>FR-009.1 and TEN-13 hold one value for the whole tenant (T-D5); the HLD table <code>site_policies</code> and the Annex D path <code>/admin/v1/sites/{id}/policy</code> are per site.</td><td>HLD 12.3, A.3; Annex C, D.4; T-D5</td><td>Keep the table per site, store the tenant value on the default site or add a tenant-level row; fix the path in Annex D (for example <code>/admin/v1/policy</code>).</td><td>Deepmindz architect</td></tr>
+<tr><td>3</td><td>Units and ranges differ: FRD and HLD give the face size as a share of frame height (18 percent, at least 80 pixels) and three head angles (yaw 22, pitch 22, roll 20); TEN-13 shows pixels (120) and one angle (20). Ranges of face size, angle and the pass mark are not stated. HLD live-person threshold default is 0.58 while TEN-13 shows 0.85.</td><td>FRD FR-009 field table; HLD 12.3, A.3; HF TEN-13</td><td>Align the screen to the HLD fields (percent of frame height, yaw, pitch, roll as one limit or three) and state the ranges and the meaning of the 0.85 pass mark.</td><td>Deepmindz with ABC</td></tr>
+<tr><td>4</td><td>T-D9 says a Viewer reads Dashboard, Usage, Audit log and Accuracy only; the menu hides TEN-13 yet the page carries a read-only notice for a Viewer. The HLD role table has no Viewer role (the HLD speaks of an auditor).</td><td>HF config, TEN-13; T-D9; HLD 11 RBAC</td><td>Confirm that a Viewer cannot open TEN-13 (server refuses read and write) and add the Viewer role to the HLD role table; remove the notice from TEN-13.</td><td>ABC / product owner</td></tr>
+<tr><td>5</td><td>No rule says whether Platform Super Admin or Platform Support may view or set a tenant&#x27;s policy.</td><td>FRD FR-009, FR-005; HF config</td><td>Suggested: no access to tenant policy (tenant data stays with the tenant); platform sets the range only.</td><td>ABC / product owner</td></tr>
+<tr><td>6</td><td>FR-009.4 asks for a change record, but no screen shows administrator audit entries (TEN-14 is the check log). Retention of those entries is only suggested (12 months).</td><td>FR-009.4; TEN-14; HLD 19.5, 19.8</td><td>Add a policy-change section to the Audit Log Viewer, or state that the record is read only by the platform; confirm retention.</td><td>ABC / product owner</td></tr>
+<tr><td>7</td><td>The wireframe lists Reset to default as a missing state; it is not drawn and not in the FRD.</td><td>WF-13 missing states</td><td>Suggested: leave out of Phase 1, or add one button that restores the platform default and records the change.</td><td>Product owner</td></tr>
+<tr><td>8</td><td>Q-004 (one strictness for the company or per site) is still open; T-D5 assumes one tenant value.</td><td>Q-004, CQ-05</td><td>Answer Q-004; confirm T-D5 before build.</td><td>ABC</td></tr>
+<tr><td>9</td><td>Delay between a save and its use by the checks (key and policy cache) is not stated; the HLD names a 60 second key cache only.</td><td>HLD 11 token spec</td><td>State the maximum delay (suggested: the next check after a short cache time) and test it.</td><td>Deepmindz architect</td></tr>
+<tr><td>10</td><td>The formal security testing of the baseline is treated as a change request (secure coding baseline gap G-2, Q-018); the criteria AC-SEC-TEN-13-nn are built ahead of that decision.</td><td>Baseline section 2, G-1, G-2</td><td>Keep the criteria; the later invoice lists them as CR-baseline if ABC orders formal testing.</td><td>Project owner</td></tr>
+<tr><td>11</td><td>Cross-document: FR-044.2 says TLS 1.3, HLD 11 and Annex G say TLS 1.2 or higher.</td><td>FRD FR-044.2; HLD 11; Annex G.4</td><td>Align the wording of the three documents.</td><td>Deepmindz</td></tr>
+</table></div>
+</div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script></body></html>

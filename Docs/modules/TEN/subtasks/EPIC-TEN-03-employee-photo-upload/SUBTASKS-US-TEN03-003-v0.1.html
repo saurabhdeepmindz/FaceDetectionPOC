@@ -1,0 +1,1402 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN03-003 Tenant Admin starts a bulk upload of photos and a list (server)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN03-003 Tenant Admin starts a bulk upload of photos and a list (server)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten03-003-be-01-photo_upload_router-start_bulk_upload-post-adminv1employeesbulk-multipart'>ST-TEN03-003-BE-01 photo_upload_router: start_bulk_upload (POST /admin/v1/employees/bulk, multipart</a></li><li><a href='#st-ten03-003-be-02-bulkuploadform-list-file-photo-files-validate_counts-500-sizes'>ST-TEN03-003-BE-02 BulkUploadForm: list file, photo files, validate_counts (500, sizes)</a></li><li><a href='#st-ten03-003-be-03-bulklistrow-employee_id-name-group_id-validate_cells-uses-csvcellpolicy'>ST-TEN03-003-BE-03 BulkListRow: employee_id, name, group_id; validate_cells (uses CsvCellPolicy)</a></li><li><a href='#st-ten03-003-be-04-bulkstartresponse-job_id-rows_accepted'>ST-TEN03-003-BE-04 BulkStartResponse: job_id, rows_accepted</a></li><li><a href='#st-ten03-003-be-05-bulkuploadservice-start-checks-pairs-stages-photos-creates-the-job-queues'>ST-TEN03-003-BE-05 BulkUploadService: start (checks, pairs, stages photos, creates the job, queues</a></li><li><a href='#st-ten03-003-be-06-bulklistservice-parse_and_pair-csv-rows-duplicates-unknown-group-photo-with'>ST-TEN03-003-BE-06 BulkListService: parse_and_pair (CSV rows, duplicates, unknown group, photo with</a></li><li><a href='#st-ten03-003-be-07-csvcellpolicy-check_cell-no-line-break-no-leading-length'>ST-TEN03-003-BE-07 CsvCellPolicy: check_cell (no line break; no leading = + - @; length)</a></li><li><a href='#st-ten03-003-be-08-bulkjobservice-create_job-mark_running-add_result-finish'>ST-TEN03-003-BE-08 BulkJobService: create_job, mark_running, add_result, finish</a></li><li><a href='#st-ten03-003-be-09-enrolmentjobmodel-job-columns-enrolmentjobrowmodel-employee_id-name-result'>ST-TEN03-003-BE-09 EnrolmentJobModel: job columns; EnrolmentJobRowModel: employee_id, name, result,</a></li><li><a href='#st-ten03-003-be-10-enrolmentjobrepository-create-get-add_row_result-update_counts-set_state-r'>ST-TEN03-003-BE-10 EnrolmentJobRepository: create, get, add_row_result, update_counts, set_state, r</a></li><li><a href='#st-ten03-003-be-11-databaseenrolmentjobrepository-tenant-filter-on-every-method'>ST-TEN03-003-BE-11 DatabaseEnrolmentJobRepository (tenant filter on every method)</a></li><li><a href='#st-ten03-003-be-12-photostagingport-putjob_id-name-bytes-take-delete'>ST-TEN03-003-BE-12 PhotoStagingPort: put(job_id, name, bytes), take, delete</a></li><li><a href='#st-ten03-003-be-13-ephemeralblobservice-put-encrypted-with-ttl-take-delete-adapter-of-photos'>ST-TEN03-003-BE-13 EphemeralBlobService: put (encrypted, with TTL), take, delete; adapter of PhotoS</a></li><li><a href='#st-ten03-003-be-14-bulkenroljob-job_id-tenant_id-row_count-plain-json-no-photo-jobnames-add'>ST-TEN03-003-BE-14 BulkEnrolJob: job_id, tenant_id, row_count (plain JSON, no photo); JobNames: add</a></li><li><a href='#st-ten03-003-be-15-toomanyphotosexception-too_many_photos-listrowinvalidexception-list_row_inval'>ST-TEN03-003-BE-15 TooManyPhotosException: TOO_MANY_PHOTOS; ListRowInvalidException: LIST_ROW_INVAL</a></li><li><a href='#st-ten03-003-be-16-alembic-revision-enrolment_job_rows-extra-columns-on-enrolment_jobs-created_b'>ST-TEN03-003-BE-16 Alembic revision: enrolment_job_rows; extra columns on enrolment_jobs (created_b</a></li><li><a href='#st-ten03-003-be-17-bulkuploadservicetests-bulklistservicetests-csvcellpolicytests-j'>ST-TEN03-003-BE-17 BulkUploadServiceTests, BulkListServiceTests, CsvCellPolicyTests (J)</a></li></ul></li><li><a href='#6-trace-of-the-sub-tasks'>6. Trace of the sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten03-003-tenant-admin-starts-a-bulk-upload-of-photos-and-a-list-server-v01">Sub-tasks US-TEN03-003 Tenant Admin starts a bulk upload of photos and a list (server) (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1 - draft v0.1 - 5 December 2026 - Author: Deepmindz</p>
+<p>Colours: text in <span class="blue">blue</span> is Suggested - to confirm; text in black is stated in the story, the LLD or the decision register. Paths are relative to <code>source-code/</code>. Sizes are relative; hours are shared out at sprint planning.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>A sub-task is the smallest piece a developer picks up. This document gives the cards of one story: the file, the class and method, what to do, what it needs, the test written first and when it is done. The LLD reserved the IDs; none is changed here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN03-003 Tenant Admin starts a bulk upload of photos and a list (server) (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-03</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-TEN-03-employee-photo-upload-v0.1.md (slices 6.3); stories.json v0.1; decision register DR-01 to DR-22 (<code>docs/foundation/DECISIONS-LLD-v0.1.md</code>)</td>
+</tr>
+<tr>
+<td>Sub-tasks (cards)</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>14 (5 functional, 9 security)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Each card points to the LLD steps; the pseudo-code is copied from the LLD when pass 2 exists</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1 draft, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test-letter note.</strong> J is a unit test (pytest for the back end, Vitest for the front end), P a pytest API test, E a Playwright journey, S a security test, UX a screen-state check. A full test id is <code>TC-TEN03-003-&lt;letter&gt;&lt;nn&gt;</code>.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>One row per criterion. A functional criterion has the pair J (unit) and P (API); a security criterion has one security test S. The functional numbers count in order; security criteria are counted separately.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN03-003-A1</td>
+<td>AC-TEN-10-05</td>
+<td><span class="blue">Given a set of photos and a list of employee ID, name and group, when the admin starts the upload, then one upload job starts and each list row is processed with its photo.</span></td>
+<td>TC-TEN03-003-J01, TC-TEN03-003-P01</td>
+<td>ST-TEN03-003-BE-05, ST-TEN03-003-BE-06</td>
+</tr>
+<tr>
+<td>TEN03-003-A2</td>
+<td>AC-TEN-10-06</td>
+<td>Given more than 500 photos, when the upload is sent, then the server refuses an upload over 500 photos and no job starts (T-D3, CQ-01).</td>
+<td>TC-TEN03-003-J02, TC-TEN03-003-P02</td>
+<td>ST-TEN03-003-BE-05, ST-TEN03-003-BE-02</td>
+</tr>
+<tr>
+<td>TEN03-003-A3</td>
+<td>AC-TEN-10-10</td>
+<td>Given a bulk upload, when the photos are received, then they are held for processing only and are not kept anywhere after the face record is made or the photo refused.</td>
+<td>TC-TEN03-003-J03, TC-TEN03-003-P03</td>
+<td>ST-TEN03-003-BE-05, ST-TEN03-003-BE-06</td>
+</tr>
+<tr>
+<td>TEN03-003-A4</td>
+<td>AC-TEN-10-13</td>
+<td><span class="blue">Given a user with the Viewer role, when they send a bulk upload, then the server refuses it.</span></td>
+<td>TC-TEN03-003-J04, TC-TEN03-003-P04</td>
+<td>ST-TEN03-003-BE-01, ST-TEN03-003-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-003-A5</td>
+<td>AC-TEN-10-14</td>
+<td><span class="blue">Given the tenant is suspended, when an admin starts a bulk upload, then it is refused with the tenant-suspended reason and nothing is created (P-D4).</span></td>
+<td>TC-TEN03-003-J05, TC-TEN03-003-P05</td>
+<td>ST-TEN03-003-BE-01, ST-TEN03-003-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-003-A6</td>
+<td>AC-SEC-TEN-10-01</td>
+<td>Given a Viewer (20002), or any role without the right, when they call bulk upload directly on the API, then the server refuses with the standard error, creates nothing and writes a security-log entry.</td>
+<td>TC-TEN03-003-S01</td>
+<td>ST-TEN03-003-BE-01</td>
+</tr>
+<tr>
+<td>TEN03-003-A7</td>
+<td>AC-SEC-TEN-10-02</td>
+<td>Given a signed-in user of tenant A, when they send a group identifier of tenant B in the list, then nothing of tenant B is created, changed or returned.</td>
+<td>TC-TEN03-003-S02</td>
+<td>ST-TEN03-003-BE-11</td>
+</tr>
+<tr>
+<td>TEN03-003-A8</td>
+<td>AC-SEC-TEN-10-03</td>
+<td>Given a call with no valid sign-in or an expired session, when it posts photos, then it is refused and the photos are not read.</td>
+<td>TC-TEN03-003-S03</td>
+<td>ST-TEN03-003-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-003-A9</td>
+<td>AC-SEC-TEN-10-04</td>
+<td>Given a file that is not a JPEG or PNG by its content, is damaged, has an unsafe name, is larger than 12 MB or has a picture size that would exhaust memory, when it is uploaded, then it is refused with the standard error and a reason code, and nothing is processed.</td>
+<td>TC-TEN03-003-S04</td>
+<td>ST-TEN03-003-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-003-A10</td>
+<td>AC-SEC-TEN-10-05</td>
+<td>Given a list with a wrong column, a wrong type, too long a value, a line-break character or text starting with = + - @, when it is uploaded, then the offending rows are refused naming the row and field, and what is kept is shown later as plain text and never as a formula.</td>
+<td>TC-TEN03-003-S05</td>
+<td>ST-TEN03-003-BE-07</td>
+</tr>
+<tr>
+<td>TEN03-003-A11</td>
+<td>AC-SEC-TEN-10-06</td>
+<td>Given an upload of more than 500 photos or more than the stated total size, or too many uploads in a short time, when it is sent straight to the API, then it is refused or limited with the standard error, not only on the page.</td>
+<td>TC-TEN03-003-S06</td>
+<td>ST-TEN03-003-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-003-A12</td>
+<td>AC-SEC-TEN-10-07</td>
+<td>Given Start upload is sent twice (double click, retry, replay with the same idempotency key), when the second arrives, then it has no second effect: one upload job only.</td>
+<td>TC-TEN03-003-S07</td>
+<td>ST-TEN03-003-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-003-A13</td>
+<td>AC-SEC-TEN-10-11</td>
+<td>Given a bulk upload start (and its end with counts), when it happens, then an entry with who, what, when and result is written to the audit log without the pictures.</td>
+<td>TC-TEN03-003-S08</td>
+<td>ST-TEN03-003-BE-08</td>
+</tr>
+<tr>
+<td>TEN03-003-A14</td>
+<td>AC-SEC-TEN-10-13</td>
+<td><span class="blue">Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they try to upload for a tenant, then it is refused.</span></td>
+<td>TC-TEN03-003-S09</td>
+<td>ST-TEN03-003-BE-01</td>
+</tr>
+</tbody>
+</table>
+<p>Test files. J: ST-TEN03-003-BE-17 (file named on the card).
+P: <span class="blue"><code>backend/tests/api/test_us_ten03_003.py</code></span>. S: <span class="blue"><code>backend/tests/security/test_us_ten03_003.py</code></span>, saved under <code>.../test-results/security/</code>. File names are suggested; the LLD names only the J file.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse RolePermissionPolicy.is_allowed</td>
+<td>EPIC-SEC-01</td>
+<td>ST-TEN03-001-BE-09; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse Idempotency helper IdempotencyService.run_once (Idempotency-Key header, repeat gives the first result)</td>
+<td>EPIC-SEC-01</td>
+<td>Single, replace, bulk start; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse AuditService.record</td>
+<td>EPIC-SEC-01</td>
+<td>Single, replace, bulk start and end; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse BodySizeMiddleware.dispatch (413 above the limit)</td>
+<td>EPIC-SEC-01</td>
+<td>ST-TEN03-001-BE-11; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse Queue job contracts (plain JSON, no pickle): JobQueuePort.enqueue</td>
+<td>EPIC-SEC-01</td>
+<td>ST-TEN03-003-BE-14; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Group list and group state</td>
+<td>EPIC-TEN-04</td>
+<td>INTERNAL-CONFIRMED; used in 6.1, 6.3, 6.5; reached by GroupDirectoryPort (declared by EPIC-TEN-02); useActiveGroups</td>
+<td>InMemoryGroupDirectory; fixture list</td>
+</tr>
+<tr>
+<td>Job queue and worker</td>
+<td>EPIC-SEC-01 (queue contracts), EPIC-API-06 (worker and job operations)</td>
+<td>INTERNAL-CONFIRMED (operations TBD-Future); used in 6.3, 6.4; reached by JobQueuePort.enqueue; worker main</td>
+<td>In-process queue in tests; worker started by the test</td>
+</tr>
+<tr>
+<td>Employee model, face template model, enrolment_jobs</td>
+<td>EPIC-API-01 (migration 0004)</td>
+<td>INTERNAL-CONFIRMED; used in 6.0, 6.3; reached by Shared model files</td>
+<td>This epic creates the model files if absent</td>
+</tr>
+<tr>
+<td>ST-TEN03-001-BE-13</td>
+<td>this epic</td>
+<td>ST-TEN03-003-BE-01 extends the same file</td>
+<td>Create the file; the other story adds its part</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN03-003-BE-17</td>
+<td>all: J01, P01, J02, P02, J03, P03, J04, P04, J05, P05, S01, S02, S03, S04, S05, S06, S07, S08, S09</td>
+<td>Test pack: write every test of the story from the criteria, as failing placeholders</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN03-003-BE-09</td>
+<td>none of its own</td>
+<td>EnrolmentJobModel: job columns; EnrolmentJobRowModel: employee_id, name, result, reason_code, hint</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN03-003-BE-16</td>
+<td>none of its own</td>
+<td>Alembic revision: enrolment_job_rows; extra columns on enrolment_jobs (created_by, started_at, finished_at, report_expires_at)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN03-003-BE-12</td>
+<td>none of its own</td>
+<td>PhotoStagingPort: put(job_id, name, bytes), take, delete</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-TEN03-003-BE-14</td>
+<td>none of its own</td>
+<td>BulkEnrolJob: job_id, tenant_id, row_count (plain JSON, no photo); JobNames: add J4 bulk_enrol</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-TEN03-003-BE-10</td>
+<td>none of its own</td>
+<td>EnrolmentJobRepository: create, get, add_row_result, update_counts, set_state, rows</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-TEN03-003-BE-11</td>
+<td>S02</td>
+<td>DatabaseEnrolmentJobRepository (tenant filter on every method)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-TEN03-003-BE-15</td>
+<td>none of its own</td>
+<td>TooManyPhotosException: TOO_MANY_PHOTOS; ListRowInvalidException: LIST_ROW_INVALID, names row and field</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-TEN03-003-BE-07</td>
+<td>S05</td>
+<td>CsvCellPolicy: check_cell (no line break; no leading = + - @; length)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-TEN03-003-BE-13</td>
+<td>none of its own</td>
+<td>EphemeralBlobService: put (encrypted, with TTL), take, delete; adapter of PhotoStagingPort</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-TEN03-003-BE-02</td>
+<td>J02, P02</td>
+<td>BulkUploadForm: list file, photo files, validate_counts (500, sizes)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ST-TEN03-003-BE-03</td>
+<td>none of its own</td>
+<td>BulkListRow: employee_id, name, group_id; validate_cells (uses CsvCellPolicy)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ST-TEN03-003-BE-04</td>
+<td>none of its own</td>
+<td>BulkStartResponse: job_id, rows_accepted</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ST-TEN03-003-BE-05</td>
+<td>J01, P01, J02, P02, J03, P03, J04, P04, J05, P05, S03, S04, S06, S07</td>
+<td>BulkUploadService: start (checks, pairs, stages photos, creates the job, queues it)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>ST-TEN03-003-BE-06</td>
+<td>J01, P01, J03, P03</td>
+<td>BulkListService: parse_and_pair (CSV rows, duplicates, unknown group, photo without row, row without photo)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>ST-TEN03-003-BE-08</td>
+<td>S08</td>
+<td>BulkJobService: create_job, mark_running, add_result, finish</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ST-TEN03-003-BE-01</td>
+<td>J04, P04, J05, P05, S01, S09</td>
+<td>photo_upload_router: start_bulk_upload (POST /admin/v1/employees/bulk, multipart)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten03-003-be-01-photo_upload_router-start_bulk_upload-post-adminv1employeesbulk-multipart">ST-TEN03-003-BE-01 photo_upload_router: start_bulk_upload (POST /admin/v1/employees/bulk, multipart</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/routers/employees/photo_upload_router.py</code> (Extend) (the file is created first by ST-TEN03-001-BE-13)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>photo_upload_router: start_bulk_upload (POST /admin/v1/employees/bulk, multipart)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the route handler in the router file. Keep it thin: guard, schema, one service call, presenter. No business rule here. Handler: photo_upload_router: start_bulk_upload (POST /admin/v1/employees/bulk, multipart).<br>Steps, in order:<br>1. Guard, tenant writable, rate limit, body size (50 MB), Idempotency-Key (RolePermissionPolicy.is_allowed; BodySizeMiddleware.dispatch; IdempotencyService.run_once).<br>Call the platform class; do not rebuild it: Reuse RolePermissionPolicy (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-02; ST-TEN03-003-BE-03; ST-TEN03-003-BE-04; ST-TEN03-003-BE-05; ST-TEN03-003-BE-06; ST-TEN03-003-BE-08; ST-TEN03-001-BE-13 (same file, built first); Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse IdempotencyService (EPIC-SEC-01); Reuse BodySizeMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-J04, TC-TEN03-003-P04, TC-TEN03-003-J05, TC-TEN03-003-P05, TC-TEN03-003-S01, TC-TEN03-003-S09. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-10-01 · Same refusal for the bulk route<br>A01 · AC-SEC-TEN-10-13 · Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they try to upload for a tenant, then it is refused. The control class is built in ST-TEN03-001-BE-09; this card keeps it true on this story's route or screen.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J04, P04, J05, P05 pass; the security test S01, S09 of AC-SEC-TEN-10-01, AC-SEC-TEN-10-13 passes, and <code>@owasp A01 AC-SEC-TEN-10-01</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401: S03; 403: J04, S01, S09; 404: S02; 413: J02, S04, S06; 422: S04; 429: S06; 400: S04, S05; 500 and network: no internal text in the body; shared handler tests of EPIC-SEC-01 (no 500 branch is added here)<br>Not applicable: rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-02-bulkuploadform-list-file-photo-files-validate_counts-500-sizes">ST-TEN03-003-BE-02 BulkUploadForm: list file, photo files, validate_counts (500, sizes)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/employees/bulk_upload_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkUploadForm: list file, photo files, validate_counts (500, sizes)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the request or response model: BulkUploadForm: list file, photo files, validate_counts (500, sizes). Refuse unknown fields; validate before any work; a reply never holds a photo, a template or a secret.<br>Steps, in order:<br>1. Count photos and total size; refuse above 500 photos or the size limit before reading any picture (UploadLimits.check_photo_count; BulkUploadForm.validate_counts).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-J02, TC-TEN03-003-P02. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J02, P02 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-03-bulklistrow-employee_id-name-group_id-validate_cells-uses-csvcellpolicy">ST-TEN03-003-BE-03 BulkListRow: employee_id, name, group_id; validate_cells (uses CsvCellPolicy)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/employees/bulk_list_row_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkListRow: employee_id, name, group_id; validate_cells (uses CsvCellPolicy)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the request or response model: BulkListRow: employee_id, name, group_id; validate_cells (uses CsvCellPolicy). Refuse unknown fields; validate before any work; a reply never holds a photo, a template or a secret.<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-04-bulkstartresponse-job_id-rows_accepted">ST-TEN03-003-BE-04 BulkStartResponse: job_id, rows_accepted</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/employees/bulk_start_response_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkStartResponse: job_id, rows_accepted</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the request or response model: BulkStartResponse: job_id, rows_accepted. Refuse unknown fields; validate before any work; a reply never holds a photo, a template or a secret.<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-05-bulkuploadservice-start-checks-pairs-stages-photos-creates-the-job-queues">ST-TEN03-003-BE-05 BulkUploadService: start (checks, pairs, stages photos, creates the job, queues</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/bulk_upload_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkUploadService: start (checks, pairs, stages photos, creates the job, queues it)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: BulkUploadService: start (checks, pairs, stages photos, creates the job, queues it). Keep each method under 30 lines and the class under 250.<br>Steps, in order:<br>1. Guard, tenant writable, rate limit, body size (50 MB), Idempotency-Key (RolePermissionPolicy.is_allowed; BodySizeMiddleware.dispatch; IdempotencyService.run_once).<br>2. Count photos and total size; refuse above 500 photos or the size limit before reading any picture (UploadLimits.check_photo_count; BulkUploadForm.validate_counts).<br>3. Parse the CSV (employee_id, name, group_id); check each cell: no line break, no leading = + - @, length; duplicates in the list; group exists, belongs to the tenant and is active (BulkListService.parse_and_pair; CsvCellPolicy.check_cell; GroupDirectoryPort.get_group).<br>4. Pair each photo with its list row by file name = employee id (B-03 suggested); a row without photo or photo without row becomes a refused row (BulkListService.parse_and_pair).<br>5. Check each picture by content, size and dimensions (PhotoValidationService.check_photo).<br>6. Put each valid photo into the staging slot (encrypted, TTL), keyed by job and row (PhotoStagingPort.put).<br>7. One unit of work: create the job (queued) and its rows, write the audit entry (bulk_started); commit (BulkJobService.create_job; AuditService.record).<br>8. Enqueue J4 with job id, tenant id and row count only (JobQueuePort.enqueue; BulkEnrolJob).<br>9. Reply 202 with job_id and rows_accepted (BulkStartResponse).<br>Call the platform class; do not rebuild it: Reuse RateLimitService (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-10; ST-TEN03-003-BE-07; ST-TEN03-003-BE-15; ST-TEN03-003-BE-12; ST-TEN03-003-BE-09; ST-TEN03-003-BE-13; Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse IdempotencyService (EPIC-SEC-01); Reuse AuditService (EPIC-SEC-01); Reuse BodySizeMiddleware (EPIC-SEC-01); Reuse JobQueuePort (EPIC-SEC-01); Reuse RateLimitService (EPIC-SEC-01); Port GroupDirectoryPort (EPIC-TEN-04); stand-in: InMemoryGroupDirectory; fixture list; Port PhotoStagingPort (declared in this epic); Port JobQueuePort (EPIC-SEC-01 (queue contracts), EPIC-API-06 (worker and job operations)); stand-in: In-process queue in tests; worker started by the test</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-J01, TC-TEN03-003-P01, TC-TEN03-003-J02, TC-TEN03-003-P02, TC-TEN03-003-J03, TC-TEN03-003-P03, TC-TEN03-003-J04, TC-TEN03-003-P04, TC-TEN03-003-J05, TC-TEN03-003-P05, TC-TEN03-003-S03, TC-TEN03-003-S04, TC-TEN03-003-S06, TC-TEN03-003-S07. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A04 · AC-SEC-TEN-10-06 · More than 500 photos, more than the total size or too many uploads in a short time are refused on the server, not only on the page<br>A01, A07 · AC-SEC-TEN-10-03 · Given a call with no valid sign-in or an expired session, when it posts photos, then it is refused and the photos are not read. The control class is built in ST-TEN03-001-BE-13, ST-TEN03-004-BE-05; this card keeps it true on this story's route or screen.<br>A03, A04 · AC-SEC-TEN-10-04 · Given a file that is not a JPEG or PNG by its content, is damaged, has an unsafe name, is larger than 12 MB or has a picture size that would exhaust memory, when it is uploaded, then it is refused with the standard error and a reason code, and nothing is processed. The control class is built in ST-TEN03-001-BE-02, ST-TEN03-001-BE-17; this card keeps it true on this story's route or screen.<br>A04 · AC-SEC-TEN-10-07 · Given Start upload is sent twice (double click, retry, replay with the same idempotency key), when the second arrives, then it has no second effect: one upload job only. The control class is built in ST-TEN03-001-BE-13; this card keeps it true on this story's route or screen.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J02, P02, J03, P03, J04, P04, J05, P05 pass; the security test S03, S04, S06, S07 of AC-SEC-TEN-10-03, AC-SEC-TEN-10-04, AC-SEC-TEN-10-06, AC-SEC-TEN-10-07 passes, and <code>@owasp A01 AC-SEC-TEN-10-03</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: force the second write to fail and show the first is undone (tests J05)<br>Not applicable: branch table, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-06-bulklistservice-parse_and_pair-csv-rows-duplicates-unknown-group-photo-with">ST-TEN03-003-BE-06 BulkListService: parse_and_pair (CSV rows, duplicates, unknown group, photo with</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/bulk_list_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkListService: parse_and_pair (CSV rows, duplicates, unknown group, photo without row, row without photo)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: BulkListService: parse_and_pair (CSV rows, duplicates, unknown group, photo without row, row without photo). Keep each method under 30 lines and the class under 250.<br>Steps, in order:<br>1. Guard, tenant writable, rate limit, body size (50 MB), Idempotency-Key (RolePermissionPolicy.is_allowed; BodySizeMiddleware.dispatch; IdempotencyService.run_once).<br>2. Count photos and total size; refuse above 500 photos or the size limit before reading any picture (UploadLimits.check_photo_count; BulkUploadForm.validate_counts).<br>3. Parse the CSV (employee_id, name, group_id); check each cell: no line break, no leading = + - @, length; duplicates in the list; group exists, belongs to the tenant and is active (BulkListService.parse_and_pair; CsvCellPolicy.check_cell; GroupDirectoryPort.get_group).<br>4. Pair each photo with its list row by file name = employee id (B-03 suggested); a row without photo or photo without row becomes a refused row (BulkListService.parse_and_pair).<br>5. Check each picture by content, size and dimensions (PhotoValidationService.check_photo).<br>6. Put each valid photo into the staging slot (encrypted, TTL), keyed by job and row (PhotoStagingPort.put).<br>7. One unit of work: create the job (queued) and its rows, write the audit entry (bulk_started); commit (BulkJobService.create_job; AuditService.record).<br>8. Enqueue J4 with job id, tenant id and row count only (JobQueuePort.enqueue; BulkEnrolJob).<br>9. Reply 202 with job_id and rows_accepted (BulkStartResponse).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-10; ST-TEN03-003-BE-07; ST-TEN03-003-BE-15; ST-TEN03-003-BE-12; ST-TEN03-003-BE-09; ST-TEN03-003-BE-13; Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse IdempotencyService (EPIC-SEC-01); Reuse AuditService (EPIC-SEC-01); Reuse BodySizeMiddleware (EPIC-SEC-01); Reuse JobQueuePort (EPIC-SEC-01); Port GroupDirectoryPort (EPIC-TEN-04); stand-in: InMemoryGroupDirectory; fixture list; Port PhotoStagingPort (declared in this epic); Port JobQueuePort (EPIC-SEC-01 (queue contracts), EPIC-API-06 (worker and job operations)); stand-in: In-process queue in tests; worker started by the test</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-J01, TC-TEN03-003-P01, TC-TEN03-003-J03, TC-TEN03-003-P03. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J03, P03 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-07-csvcellpolicy-check_cell-no-line-break-no-leading-length">ST-TEN03-003-BE-07 CsvCellPolicy: check_cell (no line break; no leading = + - @; length)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/policies/csv_cell_policy.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CsvCellPolicy: check_cell (no line break; no leading = + - @; length)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the policy class: CsvCellPolicy: check_cell (no line break; no leading = + - @; length). Pure rules, no database call.<br>Steps, in order:<br>1. Parse the CSV (employee_id, name, group_id); check each cell: no line break, no leading = + - @, length; duplicates in the list; group exists, belongs to the tenant and is active (BulkListService.parse_and_pair; CsvCellPolicy.check_cell; GroupDirectoryPort.get_group).<br>Call the platform class; do not rebuild it: Reuse Request schema rules (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); Reuse Request schema rules (EPIC-SEC-01); Port GroupDirectoryPort (EPIC-TEN-04); stand-in: InMemoryGroupDirectory; fixture list</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-S05. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A03 · AC-SEC-TEN-10-05 · List cells with a wrong column, wrong type, too long, a line break or a leading = + - @ are refused naming row and field; stored as text, never as a formula</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test S05 of AC-SEC-TEN-10-05 passes, and <code>@owasp A03 AC-SEC-TEN-10-05</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-08-bulkjobservice-create_job-mark_running-add_result-finish">ST-TEN03-003-BE-08 BulkJobService: create_job, mark_running, add_result, finish</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/bulk_job_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkJobService: create_job, mark_running, add_result, finish</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: BulkJobService: create_job, mark_running, add_result, finish. Keep each method under 30 lines and the class under 250.<br>DR-14: <code>finish</code> marks the job <code>done</code> (LLD says finished).<br>Steps, in order:<br>1. Guard, tenant writable, rate limit, body size (50 MB), Idempotency-Key (RolePermissionPolicy.is_allowed; BodySizeMiddleware.dispatch; IdempotencyService.run_once).<br>2. Count photos and total size; refuse above 500 photos or the size limit before reading any picture (UploadLimits.check_photo_count; BulkUploadForm.validate_counts).<br>3. Parse the CSV (employee_id, name, group_id); check each cell: no line break, no leading = + - @, length; duplicates in the list; group exists, belongs to the tenant and is active (BulkListService.parse_and_pair; CsvCellPolicy.check_cell; GroupDirectoryPort.get_group).<br>4. Pair each photo with its list row by file name = employee id (B-03 suggested); a row without photo or photo without row becomes a refused row (BulkListService.parse_and_pair).<br>5. Check each picture by content, size and dimensions (PhotoValidationService.check_photo).<br>6. Put each valid photo into the staging slot (encrypted, TTL), keyed by job and row (PhotoStagingPort.put).<br>7. One unit of work: create the job (queued) and its rows, write the audit entry (bulk_started); commit (BulkJobService.create_job; AuditService.record).<br>8. Enqueue J4 with job id, tenant id and row count only (JobQueuePort.enqueue; BulkEnrolJob).<br>9. Reply 202 with job_id and rows_accepted (BulkStartResponse).<br>Call the platform class; do not rebuild it: Reuse AuditService (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-10; ST-TEN03-003-BE-07; ST-TEN03-003-BE-15; ST-TEN03-003-BE-12; ST-TEN03-003-BE-09; ST-TEN03-003-BE-13; Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse IdempotencyService (EPIC-SEC-01); Reuse AuditService (EPIC-SEC-01); Reuse BodySizeMiddleware (EPIC-SEC-01); Reuse JobQueuePort (EPIC-SEC-01); Port GroupDirectoryPort (EPIC-TEN-04); stand-in: InMemoryGroupDirectory; fixture list; Port PhotoStagingPort (declared in this epic); Port JobQueuePort (EPIC-SEC-01 (queue contracts), EPIC-API-06 (worker and job operations)); stand-in: In-process queue in tests; worker started by the test</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-S08. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A09 · AC-SEC-TEN-10-11 · Bulk start and bulk end (with counts) write audit entries without the pictures</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test S08 of AC-SEC-TEN-10-11 passes, and <code>@owasp A09 AC-SEC-TEN-10-11</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: force the second write to fail and show the first is undone (tests J05); Date rule: the report expiry date (3 months) is set with the shared day helper; a test with the clock at 23:00 local time<br>Not applicable: branch table, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-09-enrolmentjobmodel-job-columns-enrolmentjobrowmodel-employee_id-name-result">ST-TEN03-003-BE-09 EnrolmentJobModel: job columns; EnrolmentJobRowModel: employee_id, name, result,</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/models/enrolment_job_model.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>EnrolmentJobModel: job columns; EnrolmentJobRowModel: employee_id, name, result, reason_code, hint</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the model: EnrolmentJobModel: job columns; EnrolmentJobRowModel: employee_id, name, result, reason_code, hint.<br>DR-14: Job states are queued, running, done, failed (the word finished is retired).<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Date rule: the report expiry date (3 months) is set with the shared day helper; a test with the clock at 23:00 local time<br>Not applicable: branch table, rollback test, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-10-enrolmentjobrepository-create-get-add_row_result-update_counts-set_state-r">ST-TEN03-003-BE-10 EnrolmentJobRepository: create, get, add_row_result, update_counts, set_state, r</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/repositories/enrolment_job/contract.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>EnrolmentJobRepository: create, get, add_row_result, update_counts, set_state, rows</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Declare the repository contract (a Protocol): EnrolmentJobRepository: create, get, add_row_result, update_counts, set_state, rows. Every method takes the tenant scope.<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-09</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-11-databaseenrolmentjobrepository-tenant-filter-on-every-method">ST-TEN03-003-BE-11 DatabaseEnrolmentJobRepository (tenant filter on every method)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/repositories/enrolment_job/database.py</code> (New)<br><code>backend/libs/employees/repositories/enrolment_job/__init__.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>DatabaseEnrolmentJobRepository (tenant filter on every method)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the database repository: DatabaseEnrolmentJobRepository (tenant filter on every method). Bound parameters only, and the tenant filter on every method.<br>Behaviour: as the LLD 6.3 class row says.<br>Call the platform class; do not rebuild it: Reuse TenantScopeService (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-10; ST-TEN03-003-BE-09; ST-TEN03-003-BE-16; Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-003-S02. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-TEN-10-02 · A job id of tenant B returns nothing: the job is read with the tenant filter</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test S02 of AC-SEC-TEN-10-02 passes, and <code>@owasp A01 AC-SEC-TEN-10-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-12-photostagingport-putjob_id-name-bytes-take-delete">ST-TEN03-003-BE-12 PhotoStagingPort: put(job_id, name, bytes), take, delete</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/ports/photo_staging_port.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>PhotoStagingPort: put(job_id, name, bytes), take, delete</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Declare the port: PhotoStagingPort: put(job_id, name, bytes), take, delete. The adapter and the stand-in implement it.<br>Steps, in order:<br>1. Put each valid photo into the staging slot (encrypted, TTL), keyed by job and row (PhotoStagingPort.put).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-13-ephemeralblobservice-put-encrypted-with-ttl-take-delete-adapter-of-photos">ST-TEN03-003-BE-13 EphemeralBlobService: put (encrypted, with TTL), take, delete; adapter of PhotoS</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/cache/services/ephemeral_blob_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>EphemeralBlobService: put (encrypted, with TTL), take, delete; adapter of PhotoStagingPort</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the adapter: EphemeralBlobService: put (encrypted, with TTL), take, delete; adapter of PhotoStagingPort. It implements the port named in the LLD and is the only place that touches the other library.<br>DR-14: Staging is an encrypted Redis slot with a time limit behind PhotoStagingPort; images never touch disk (open point D-01 decided).<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-12; Port PhotoStagingPort (declared in this epic)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-TEN-10-09 · Bulk photos wait only in an encrypted slot with a TTL and are deleted on take; the queue message holds ids only</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test  of AC-SEC-TEN-10-09 passes, and <code>@owasp A02 AC-SEC-TEN-10-09</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-14-bulkenroljob-job_id-tenant_id-row_count-plain-json-no-photo-jobnames-add">ST-TEN03-003-BE-14 BulkEnrolJob: job_id, tenant_id, row_count (plain JSON, no photo); JobNames: add</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/queues/ports/bulk_enrol_job_port.py</code> (New)<br><code>services/job_names_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkEnrolJob: job_id, tenant_id, row_count (plain JSON, no photo); JobNames: add J4 bulk_enrol</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the job contract and name: BulkEnrolJob: job_id, tenant_id, row_count (plain JSON, no photo); JobNames: add J4 bulk_enrol. Plain JSON, ids only, no photo.<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-15-toomanyphotosexception-too_many_photos-listrowinvalidexception-list_row_inval">ST-TEN03-003-BE-15 TooManyPhotosException: TOO_MANY_PHOTOS; ListRowInvalidException: LIST_ROW_INVAL</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/errors/too_many_photos_exception.py</code> (New)<br><code>backend/libs/employees/errors/list_row_invalid_exception.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TooManyPhotosException: TOO_MANY_PHOTOS; ListRowInvalidException: LIST_ROW_INVALID, names row and field</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the exception class(es): TooManyPhotosException: TOO_MANY_PHOTOS; ListRowInvalidException: LIST_ROW_INVALID, names row and field. The body carries a code and a hint only, never user data.<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-16-alembic-revision-enrolment_job_rows-extra-columns-on-enrolment_jobs-created_b">ST-TEN03-003-BE-16 Alembic revision: enrolment_job_rows; extra columns on enrolment_jobs (created_b</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0012_enrolment_jobs_and_rows.py</code> (New)<br>DR-11: LLD says <code>backend/migrations/versions/0010_enrolment_job_rows.py</code>; the register wins.</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>Alembic revision: enrolment_job_rows; extra columns on enrolment_jobs (created_by, started_at, finished_at, report_expires_at)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the Alembic revision: Alembic revision: enrolment_job_rows; extra columns on enrolment_jobs (created_by, started_at, finished_at, report_expires_at). Reversible; run it on an empty database and on one with data.<br>DR-11: Migration number 0012 <code>enrolment_jobs_and_rows</code> (LLD says <code>0010_enrolment_job_rows</code>).<br>Behaviour: as the LLD 6.3 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-003-BE-17 (tests first); ST-TEN03-003-BE-09</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-003-BE-17.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-003-be-17-bulkuploadservicetests-bulklistservicetests-csvcellpolicytests-j">ST-TEN03-003-BE-17 BulkUploadServiceTests, BulkListServiceTests, CsvCellPolicyTests (J)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/test_bulk_upload_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkUploadServiceTests, BulkListServiceTests, CsvCellPolicyTests (J)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the tests of the story from the criteria in section 2: BulkUploadServiceTests, BulkListServiceTests, CsvCellPolicyTests (J). Each test starts as a failing placeholder and becomes real as the cards are built.<br>Also create the P file <code>backend/tests/api/test_us_ten03_003.py</code> and the S file <code>backend/tests/security/test_us_ten03_003.py</code> (suggested names) for the P and S cases of section 2.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing in this story</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test pack. Tests: J01, P01, J02, P02, J03, P03, J04, P04, J05, P05, S01, S02, S03, S04, S05, S06, S07, S08, S09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test of the story exists, failed for the right reason before the code, and passes at the end; S tests are saved under <code>.../test-results/security/</code>; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-sub-tasks">6. Trace of the sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-003-BE-01</td>
+<td>TEN03-003-A14, TEN03-003-A4, TEN03-003-A5, TEN03-003-A6</td>
+<td>J04, P04, J05, P05, S01, S09</td>
+<td>backend/apps/admin_api/routers/employees/photo_upload_router.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-02</td>
+<td>TEN03-003-A2</td>
+<td>J02, P02</td>
+<td>backend/apps/admin_api/schemas/employees/bulk_upload_schema.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-03</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/schemas/employees/bulk_list_row_schema.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-04</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/schemas/employees/bulk_start_response_schema.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-05</td>
+<td>TEN03-003-A1, TEN03-003-A11, TEN03-003-A12, TEN03-003-A2, TEN03-003-A3, TEN03-003-A4, TEN03-003-A5, TEN03-003-A8, TEN03-003-A9</td>
+<td>J01, P01, J02, P02, J03, P03, J04, P04, J05, P05, S03, S04, S06, S07</td>
+<td>backend/libs/employees/services/bulk_upload_service.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-06</td>
+<td>TEN03-003-A1, TEN03-003-A3</td>
+<td>J01, P01, J03, P03</td>
+<td>backend/libs/employees/services/bulk_list_service.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-07</td>
+<td>TEN03-003-A10</td>
+<td>S05</td>
+<td>backend/libs/employees/policies/csv_cell_policy.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-08</td>
+<td>TEN03-003-A13</td>
+<td>S08</td>
+<td>backend/libs/employees/services/bulk_job_service.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-09</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/models/enrolment_job_model.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-10</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/repositories/enrolment_job/contract.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-11</td>
+<td>TEN03-003-A7</td>
+<td>S02</td>
+<td>backend/libs/employees/repositories/enrolment_job/database.py and <strong>init</strong>.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-12</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/ports/photo_staging_port.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-13</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/cache/services/ephemeral_blob_service.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-14</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/queues/ports/bulk_enrol_job_port.py and services/job_names_service.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-15</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/errors/too_many_photos_exception.py and list_row_invalid_exception.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-16</td>
+<td>-</td>
+<td>-</td>
+<td>backend/migrations/versions/0012_enrolment_jobs_and_rows.py</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>ST-TEN03-003-BE-17</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/services/test_bulk_upload_service.py</td>
+<td>6.3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD when pass 2 exists; until then build from the LLD steps named on the card.</li>
+<li>Test first: write the tests of the test-pack card from the criteria, watch them fail, then write the code.</li>
+<li>Update the LLD in the same change when the code differs from it. Where the decision register and the LLD differ, the register wins.</li>
+<li>Status values in the class block: pseudo, then elaborated, then built. A control class is built only when its S test passes.</li>
+<li>No secret, photo, template or personal value in a log line, an error body or a test output.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 by name; do not copy them. Their method names are placeholders until its LLD is accepted.</li>
+<li>Keep to the limits: no class over 250 lines, no method over 30.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-03</td>
+<td>List template and how a photo is matched to its row</td>
+<td><span class="blue">CSV of employee_id, name, group_id; photo file named by employee id</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>B-04</td>
+<td>File types, largest upload, source of the list (CQ-01, Q-005, Q-010)</td>
+<td><span class="blue">Keep 500 and JPEG or PNG until ABC answers; all are settings</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>B-10</td>
+<td>Where the report (personal data) is stored</td>
+<td><span class="blue">Table enrolment_job_rows, encrypted at rest, deleted with the tenant and after 3 months</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>D-03</td>
+<td>The stories say upload_jobs; HLD has enrolment_jobs with result_ref in object storage</td>
+<td><span class="blue">Use enrolment_jobs and a table enrolment_job_rows; no object storage in Phase 1</span></td>
+<td>Decided by the register: DR-14</td>
+</tr>
+<tr>
+<td>D-05</td>
+<td>Annex D.1 says base64 in JSON; 500 photos need multipart</td>
+<td><span class="blue">Single and replace use JSON base64; bulk uses multipart; amend Annex D</span></td>
+<td>Decided by the register: DR-14</td>
+</tr>
+<tr>
+<td>R-01</td>
+<td>ST-TEN03-003-BE-16: the LLD names <code>backend/migrations/versions/0010_enrolment_job_rows.py</code></td>
+<td>Use <code>backend/migrations/versions/0012_enrolment_jobs_and_rows.py</code></td>
+<td>Decided by the register: DR-11</td>
+</tr>
+<tr>
+<td>T-01</td>
+<td>The LLD names the J test file only; the P, E, S and UX test files of this story are not in its tables</td>
+<td><span class="blue">Use the suggested names in section 2 and add them to the LLD v0.2</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document, written from LLD v0.1 pass 1 (no pseudo-code files yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,511 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-API04-004 Protect gate-limit changes: platform range, roles and audit</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-API04-004 Protect gate-limit changes: platform range, roles and audit</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-api04-004-be-01-presencerangespolicy-ranges-validate-diff'>ST-API04-004-BE-01 PresenceRangesPolicy: ranges, validate, diff</a></li><li><a href='#st-api04-004-be-02-gaterangesadapterservice'>ST-API04-004-BE-02 GateRangesAdapterService</a></li><li><a href='#st-api04-004-be-03-permission-row-gate_limitswrite'>ST-API04-004-BE-03 Permission row gate_limits.write</a></li><li><a href='#st-api04-004-in-01-route-fake-for-gate-limit-saves-tests-only'>ST-API04-004-IN-01 Route fake for gate-limit saves (tests only)</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-api04-004-protect-gate-limit-changes-platform-range-roles-and-audit">Sub-tasks US-API04-004 Protect gate-limit changes: platform range, roles and audit</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026 - Deepmindz</p>
+<p>Colours: black is stated or agreed. <span class="blue">Blue is Suggested - to confirm.</span> Back end only: this story has no screen.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>As a Platform Super Admin I want gate limits that a Tenant Admin saves to stay inside a platform range and be audited, so that nobody can switch the gate off or change it from a terminal key.</p>
+<p>This document breaks the story into sub-tasks. Each card names the file, class and method, what to do, what it needs, the test written first and when it is done. The ids come from the LLD and are never changed here. Sizes are relative; hours are shared out at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-API04-004 Protect gate-limit changes: platform range, roles and audit</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-04 Presence gate - user stories</td>
+</tr>
+<tr>
+<td>Story type</td>
+<td>BE (back end)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-API-04-presence-gate-v0.1.md (sections 6, 7a, 8, 10); stories.json v0.1; epic.json v0.1; decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01..DR-22; the register wins where it differs)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>owns: C-API04-04; uses: none</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>4 (<code>ST-API04-004-BE-01</code> to <code>ST-API04-004-IN-01</code>)</td>
+</tr>
+<tr>
+<td>Test cases</td>
+<td>7 (C, J, P, S)</td>
+</tr>
+<tr>
+<td>Test-pack card</td>
+<td><code>ST-API04-004-BE-02</code> closes the story's tests</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 Dec 2026, draft (pass 1: pseudo-code does not exist yet; it comes in pass 2 of the LLD)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case id form: <code>TC-API04-004-&lt;letter&gt;&lt;nn&gt;</code>. Letters: J unit test (pytest, beside the code), P API test (pytest with httpx), E journey (pytest with httpx, DR-19: no Playwright in an API-only epic), C contract test, S security test. Security criteria are counted apart: S01, S02, ... The J, P and E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC-API04-004-01</td>
+<td>AC-API-04-10</td>
+<td><span class="blue">it is refused with the standard error naming the field and the old value stays.</span></td>
+<td><code>TC-API04-004-J01</code> unit (pytest); <code>TC-API04-004-P01</code> API (pytest + httpx)</td>
+<td><code>ST-API04-004-BE-01</code>, <code>ST-API04-004-BE-02</code>, <code>ST-API04-004-IN-01</code></td>
+</tr>
+<tr>
+<td>SC-API04-004-02</td>
+<td>AC-SEC-API-04-03</td>
+<td>the call is refused (403 <code>FORBIDDEN</code>) and logged; the limits are unchanged, whatever the screen shows.</td>
+<td><code>TC-API04-004-S01</code> security (pytest)</td>
+<td><code>ST-API04-004-BE-03</code>, <code>ST-API04-004-IN-01</code></td>
+</tr>
+<tr>
+<td>SC-API04-004-03</td>
+<td>AC-SEC-API-04-04</td>
+<td><span class="blue">the call is refused and logged; Platform Super Admin (10001) may set limits only where EPIC-TEN-06 allows it.</span></td>
+<td><code>TC-API04-004-S02</code> security (pytest)</td>
+<td><code>ST-API04-004-BE-03</code>, <code>ST-API04-004-IN-01</code></td>
+</tr>
+<tr>
+<td>SC-API04-004-04</td>
+<td>AC-SEC-API-04-10</td>
+<td>an entry shows who changed which limit from which value to which, and when.</td>
+<td><code>TC-API04-004-S03</code> security (pytest)</td>
+<td><code>ST-API04-004-BE-02</code></td>
+</tr>
+<tr>
+<td>SC-API04-004-05</td>
+<td>AC-SEC-API-04-11</td>
+<td><span class="blue">it is refused; the platform keeps a minimum range for every limit.</span></td>
+<td><code>TC-API04-004-S04</code> security (pytest)</td>
+<td><code>ST-API04-004-BE-01</code>, <code>ST-API04-004-BE-02</code></td>
+</tr>
+<tr>
+<td>Contract of the story</td>
+<td>C-API04-04</td>
+<td>Reply and errors match the OpenAPI file</td>
+<td><code>TC-API04-004-C04</code> contract (pytest)</td>
+<td><code>ST-API04-004-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each security criterion is tested by one S case and is made true by the cards that carry an OWASP row.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD reserves no foundation id with story number 000 for this epic. The thin foundation of slice 6.0 is reserved under story numbers (see the LLD file tables); the cards of this story need the items below. Platform classes are reused, never rebuilt.</p>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why this story needs it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-API04-003-BE-04</code> PresenceGateSettings</td>
+<td>this epic, slice 6.3 (story US-API04-003)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+<tr>
+<td>Reuse PlatformLimitsPolicy (EPIC-TEN-06)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+<tr>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 writes every test case of the story as a failing placeholder from the criteria (the test-pack card). Every later card starts by making its own tests real, then writes the code. The test-pack card is closed last, when all cases pass.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ST-API04-004-BE-02</code></td>
+<td>all test cases of the story: TC-API04-004-C04, TC-API04-004-J01, TC-API04-004-P01, TC-API04-004-S01, TC-API04-004-S02, TC-API04-004-S03, TC-API04-004-S04</td>
+<td>no production code yet: placeholders only</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ST-API04-004-BE-01</code></td>
+<td><code>TC-API04-004-J01</code>, <code>TC-API04-004-P01</code>, <code>TC-API04-004-S04</code></td>
+<td><code>PresenceRangesPolicy</code>: <code>ranges</code>, <code>validate</code>, <code>diff</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ST-API04-004-BE-02</code></td>
+<td><code>TC-API04-004-J01</code>, <code>TC-API04-004-P01</code>, <code>TC-API04-004-S03</code>, <code>TC-API04-004-S04</code>, <code>TC-API04-004-C04</code></td>
+<td><code>GateRangesAdapterService</code>: <code>validate_for_save</code>, <code>audit_detail</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ST-API04-004-BE-03</code></td>
+<td><code>TC-API04-004-S01</code>, <code>TC-API04-004-S02</code></td>
+<td><code>RolePermissionPolicy</code>: <code>allows</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ST-API04-004-IN-01</code></td>
+<td><code>TC-API04-004-J01</code>, <code>TC-API04-004-P01</code>, <code>TC-API04-004-S01</code>, <code>TC-API04-004-S02</code></td>
+<td><code>GateLimitsRouteFake</code>: <code>put_limits</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-api04-004-be-01-presencerangespolicy-ranges-validate-diff">ST-API04-004-BE-01 PresenceRangesPolicy: ranges, validate, diff</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/presence_gate/policies/presence_ranges_policy.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>PresenceRangesPolicy</code>: <code>ranges</code>, <code>validate</code>, <code>diff</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>PresenceRangesPolicy.ranges</code>, <code>validate</code> and <code>diff</code>. Ranges (Suggested, open point 7): face height 10 to 35 %, minimum pixels 40 to 200, centre zone 20 to 50 %, yaw and pitch 10 to 35 degrees, roll 10 to 30, dominance 1.2 to 3.0; held in <code>PresenceGateSettings</code>.<br>Steps (from the LLD, plain words):<br><strong>PresenceRangesPolicy.validate</strong><br>1. For each given field check type and the platform range of <code>ranges()</code>.<br>2. Control (A04, AC-SEC-API-04-11): a value outside the range, for example face height 0 %, becomes a violation that names the field and the range; nothing is saved.<br>3. Return the list of violations (empty when good).<br><strong>PresenceRangesPolicy.diff</strong><br>1. Compare the old and new values field by field.<br>2. Return one entry per changed field: field, old value, new value.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API04-003-BE-04</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API04-004-J01</code>, <code>TC-API04-004-P01</code>, <code>TC-API04-004-S04</code> (SC-API04-004-01, SC-API04-004-05). Written in the files named by the test-pack card <code>ST-API04-004-BE-02</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4, table "Steps of the non-trivial methods"</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A04 · AC-SEC-API-04-11 · A gate limit outside the platform range is refused with the field named; the old value stays</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API04-004-J01, TC-API04-004-P01, TC-API04-004-S04 pass; the security test S04 of AC-SEC-API-04-11 passes, and <code>@owasp A04 AC-SEC-API-04-11</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api04-004-be-02-gaterangesadapterservice">ST-API04-004-BE-02 GateRangesAdapterService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/pipeline/services/gate_ranges_adapter_service.py</code> (New - file in the pipeline lib)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>GateRangesAdapterService</code>: <code>validate_for_save</code>, <code>audit_detail</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>GateRangesAdapterService.validate_for_save</code> and <code>audit_detail</code>. <code>policy_service.save</code> of EPIC-TEN-06 calls it through a port that EPIC-TEN-06 declares.<br>Steps (from the LLD, plain words):<br><strong>GateRangesAdapterService.validate_for_save</strong><br>1. Call <code>PresenceRangesPolicy.validate</code>.<br>2. Map each violation to the range error of EPIC-TEN-06 (<code>PlatformLimitsPolicy</code>), field named.<br>3. Raise nothing else; the old value stays because nothing is saved.<br><strong>GateRangesAdapterService.audit_detail</strong><br>1. Control (A09, AC-SEC-API-04-10): build the audit detail from <code>PresenceRangesPolicy.diff</code> (who, which limit, from which value to which).<br>2. <code>policy_service.save</code> passes it to <code>AuditService.record</code> in the same transaction.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API04-004-BE-01</code>; Reuse AuditService (EPIC-SEC-01); Reuse PlatformLimitsPolicy (EPIC-TEN-06)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, from the criteria, as failing placeholders: <code>TC-API04-004-C04</code>, <code>TC-API04-004-J01</code>, <code>TC-API04-004-P01</code>, <code>TC-API04-004-S01</code>, <code>TC-API04-004-S02</code>, <code>TC-API04-004-S03</code>, <code>TC-API04-004-S04</code>. Files: J cases in <code>backend/libs/presence_gate/policies/test_presence_ranges_policy.py</code> (ST-API04-007-IN-06); P cases in <span class="blue"><code>backend/tests/api/test_gate_limits.py</code> (Suggested file, uses the route fake of ST-API04-004-IN-01; the LLD reserves no P file for this story)</span>; S cases in <code>backend/tests/security/test_gate_security.py</code> (ST-API04-007-IN-08), saved under <code>test-results/security/</code>; C case: the reply and errors compared with the OpenAPI file, written in the P file of the story.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4, table "Steps of the non-trivial methods"</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A09 · AC-SEC-API-04-10 · A saved limit leaves an audit entry: who, which limit, from which value to which, when</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test case of the story is real and passes, and the results are saved under <code>test-results/</code> (security cases under <code>test-results/security/</code>); the security test S03 of AC-SEC-API-04-10 passes, and <code>@owasp A09 AC-SEC-API-04-10</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: the saved limit and its audit entry are in one transaction (done by <code>policy_service.save</code>); make the audit write fail and show the limit is not saved (TC-API04-004-S03). Others: not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api04-004-be-03-permission-row-gate_limitswrite">ST-API04-004-BE-03 Permission row gate_limits.write</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/access/policies/role_permission_policy.py</code> (Extend - file built by EPIC-SEC-01; one permission row <code>gate_limits.write</code>)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>RolePermissionPolicy</code>: <code>allows</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Extend <code>RolePermissionPolicy</code> (built by EPIC-SEC-01) with one permission row <code>gate_limits.write</code> and its <code>allows</code> check. A device-scope key, Viewer (20002) and Platform Support (10002) are refused with 403 FORBIDDEN and a security-log entry.<br>Steps (from the LLD, plain words):<br><strong>RolePermissionPolicy.allows</strong><br>1. Control (A01, AC-SEC-API-04-03 and -04): the permission <code>gate_limits.write</code> is granted to Tenant Admin (20001) only; a device-scope key, Viewer (20002) and Platform Support (10002) are refused with 403 <code>FORBIDDEN</code> and a security-log entry. Platform Super Admin (10001) only where EPIC-TEN-06 allows it.<br><strong>Register DR-20:</strong> Platform Super Administrator and Platform Support are refused on tenant routes; only Tenant Admin (20001) may save a gate limit.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01); Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API04-004-S01</code>, <code>TC-API04-004-S02</code> (SC-API04-004-02, SC-API04-004-03). Written in the files named by the test-pack card <code>ST-API04-004-BE-02</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4, table "Steps of the non-trivial methods"</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-API-04-03 · A device-scope key cannot change gate limits (403 and a log entry)<br>A01 · AC-SEC-API-04-04 · Only Tenant Admin (20001) may save a gate limit; Viewer and Platform Support are refused</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API04-004-S01, TC-API04-004-S02 pass; the security test S01 of AC-SEC-API-04-03, S02 of AC-SEC-API-04-04 passes, and <code>@owasp A01 AC-SEC-API-04-03</code>; <code>@owasp A01 AC-SEC-API-04-04</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: device key (403), Viewer (403), Platform Support (403), Platform Super Administrator (403, DR-20), Tenant Admin (allowed). Each has a test (TC-API04-004-S01, TC-API04-004-S02). Others: not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api04-004-in-01-route-fake-for-gate-limit-saves-tests-only">ST-API04-004-IN-01 Route fake for gate-limit saves (tests only)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/support/gate_limits_route_fake.py</code> (New - stand-in route for tests only)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>GateLimitsRouteFake</code>: <code>put_limits</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>GateLimitsRouteFake.put_limits</code> in the test support folder: a stand-in route for tests only, never shipped. It calls the same adapter, role check and audit as the real route of EPIC-TEN-06, so the S tests can run now.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API04-004-BE-01</code>; <code>ST-API04-004-BE-02</code>; <code>ST-API04-004-BE-03</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API04-004-J01</code>, <code>TC-API04-004-P01</code>, <code>TC-API04-004-S01</code>, <code>TC-API04-004-S02</code> (SC-API04-004-01, SC-API04-004-02, SC-API04-004-03). This card is a test file: write the test methods named in Classes and methods first, from the criteria. Test-pack card: <code>ST-API04-004-BE-02</code>.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API04-004-J01, TC-API04-004-P01, TC-API04-004-S01, TC-API04-004-S02 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-API04-004-BE-01</code></td>
+<td>SC-API04-004-01, SC-API04-004-05</td>
+<td>TC-API04-004-J01, TC-API04-004-P01, TC-API04-004-S04</td>
+<td>backend/libs/presence_gate/policies/presence_ranges_policy.py</td>
+<td>LLD 6.4</td>
+</tr>
+<tr>
+<td><code>ST-API04-004-BE-02</code></td>
+<td>SC-API04-004-01, SC-API04-004-04, SC-API04-004-05, contract of the story</td>
+<td>TC-API04-004-J01, TC-API04-004-P01, TC-API04-004-S03, TC-API04-004-S04, TC-API04-004-C04</td>
+<td>backend/libs/pipeline/services/gate_ranges_adapter_service.py</td>
+<td>LLD 6.4</td>
+</tr>
+<tr>
+<td><code>ST-API04-004-BE-03</code></td>
+<td>SC-API04-004-02, SC-API04-004-03</td>
+<td>TC-API04-004-S01, TC-API04-004-S02</td>
+<td>backend/libs/access/policies/role_permission_policy.py</td>
+<td>LLD 6.4</td>
+</tr>
+<tr>
+<td><code>ST-API04-004-IN-01</code></td>
+<td>SC-API04-004-01, SC-API04-004-02, SC-API04-004-03</td>
+<td>TC-API04-004-J01, TC-API04-004-P01, TC-API04-004-S01, TC-API04-004-S02</td>
+<td>backend/tests/api/support/gate_limits_route_fake.py</td>
+<td>LLD 6.4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code once pass 2 exists: copy it into the class, then write the code. Until then use the numbered steps of the card (taken from the LLD).</li>
+<li>Test first: write the card's test cases from the test-pack card before the code. A test that cannot fail is not a test.</li>
+<li>Update the LLD with the code: if the real method differs from the LLD, change the LLD in the same pull request.</li>
+<li>Status values in the class block: <code>pseudo</code> -&gt; <code>elaborated</code> -&gt; <code>built</code>. Do not mark <code>built</code> before the card's Done when is true.</li>
+<li>No secrets in logs, replies or tests: no photo, key secret, token, threshold or model name. Images stay in memory.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 and the classes of the other epics named in the cards. Do not write a second copy (DR-01).</li>
+<li>Stand-ins (fake gate, default policy reader) are bound only when <code>PIPELINE_STAND_INS=true</code>; the production profile refuses them (DR-17).</li>
+<li>Write "secure coding baseline" in comments and documents, and say only what the tests show.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="blue">Register DR-20</span> on <code>ST-API04-004-BE-03</code>: the register says: Platform Super Administrator and Platform Support are refused on tenant routes; only Tenant Admin (20001) may save a gate limit. LLD says: Platform Super Admin (10001) only where EPIC-TEN-06 allows it (blue).</td>
+<td><span class="blue">Follow the register; the LLD is corrected in v0.2.</span></td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Platform ranges of the limits and who changes them (open point 7).</td>
+<td><span class="blue">As in the card; held in <code>PresenceGateSettings</code>; ABC to confirm after calibration.</span></td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Role for gate limits (open point 6; DR-20).</td>
+<td><span class="blue">Tenant Admin only; one permission row <code>gate_limits.write</code>.</span></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document from LLD v0.1 (pass 1, no pseudo-code yet) and the decision register v0.1.</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

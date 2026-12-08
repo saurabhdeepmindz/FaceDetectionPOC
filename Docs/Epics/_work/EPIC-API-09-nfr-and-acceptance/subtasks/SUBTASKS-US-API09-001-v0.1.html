@@ -1,0 +1,751 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-API09-001 Request size and rate limits on every call</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-API09-001 Request size and rate limits on every call</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-api09-001-be-01-bodysizemiddleware'>ST-API09-001-BE-01 - BodySizeMiddleware</a></li><li><a href='#st-api09-001-be-02-payloadtoolargeexception'>ST-API09-001-BE-02 - PayloadTooLargeException</a></li><li><a href='#st-api09-001-be-03-uploadsizeguard'>ST-API09-001-BE-03 - UploadSizeGuard</a></li><li><a href='#st-api09-001-be-04-imagedownscaleservice'>ST-API09-001-BE-04 - ImageDownscaleService</a></li><li><a href='#st-api09-001-be-05-ratelimitservice'>ST-API09-001-BE-05 - RateLimitService</a></li><li><a href='#st-api09-001-be-06-testuploadsizeguard'>ST-API09-001-BE-06 - TestUploadSizeGuard</a></li><li><a href='#st-api09-001-be-07-testlimitsheaders-testcontracteverycall'>ST-API09-001-BE-07 - TestLimitsHeaders, TestContractEveryCall</a></li><li><a href='#st-api09-001-be-08-testsizeandratelimits'>ST-API09-001-BE-08 - TestSizeAndRateLimits</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-api09-001-request-size-and-rate-limits-on-every-call-v01">Sub-tasks US-API09-001 Request size and rate limits on every call - v0.1</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026. Author: Deepmindz. Status: draft for review. Colours: black is stated or agreed; <span class="blue">blue is Suggested - to confirm</span>.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document splits the story into the smallest pieces a developer picks up. Each card names the file, the class and method, what to do, what it needs, the test written first and when it is done. The ids come from the LLD and are not changed. Sizes are relative; hours are shared out at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-API09-001 Request size and rate limits on every call (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-09 Non-functional requirements and acceptance</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td><code>LLD-EPIC-API-09-nfr-and-acceptance-v0.1.md</code> (reserved ids, file tables, steps, section 7a), <code>stories.json</code> (criteria), decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22; the register wins)</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>8 (001-BE-01, 001-BE-02, 001-BE-03, 001-BE-04, 001-BE-05, 001-BE-06, 001-BE-07, 001-BE-08)</td>
+</tr>
+<tr>
+<td>Cards changed by the register</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2); each card points to the LLD steps table</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Story.</strong> As an integrator developer I want clear limits on image size, body size and request rate so that one caller cannot overload the service and I know the answer when I pass a limit.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case ids: <code>TC-API09-001-&lt;letter&gt;&lt;nn&gt;</code>. J = unit test (pytest, beside the code); P = API test (pytest and httpx); S = security test (marker <code>security</code>, saved under <code>test-results/security/</code>). Security criteria are counted separately (S01, S02, ...); the J, P and E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test case ids</th>
+<th>Test file and methods</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-API09-001-01</td>
+<td>AC-API-09-13</td>
+<td>Oversized image refused. Given an image over 12 MB or a compressed body over 50 MB, when it is sent, then the answer is HTTP 413 and nothing is processed.</td>
+<td>TC-API09-001-J01<br>TC-API09-001-P01</td>
+<td><code>TC-API09-001-J01</code>: <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (ST-API09-001-BE-06): <code>test_over_12mb_refused</code>, <code>test_small_image_untouched</code><br><code>TC-API09-001-P01</code>: <code>backend/tests/api/test_limits_headers.py</code> (ST-API09-001-BE-07): <code>test_413_nothing_processed</code></td>
+<td>ST-API09-001-BE-01, ST-API09-001-BE-06, ST-API09-001-BE-07</td>
+</tr>
+<tr>
+<td>AC-API09-001-02</td>
+<td>AC-API-09-14</td>
+<td>Large image downscaled. Given an image with a longest side over 1280 pixels and within the size limit, when it is processed, then it is downscaled to 1280 pixels before use and the result is returned as normal.</td>
+<td>TC-API09-001-J02<br>TC-API09-001-P02</td>
+<td><code>TC-API09-001-J02</code>: <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (ST-API09-001-BE-06): <code>test_1280_downscale</code>, <code>test_small_image_untouched</code><br><code>TC-API09-001-P02</code>: <code>backend/tests/api/test_limits_headers.py</code> (ST-API09-001-BE-07): <code>test_downscaled_result_normal</code></td>
+<td>ST-API09-001-BE-01, ST-API09-001-BE-03, ST-API09-001-BE-04, ST-API09-001-BE-06, ST-API09-001-BE-07</td>
+</tr>
+<tr>
+<td>AC-API09-001-03</td>
+<td>AC-API-09-15</td>
+<td>Rate limit per key. Given a key sends more than its limit in a minute (default 600), when the next call arrives, then the answer is 429 <code>RATE_LIMITED</code> with <code>Retry-After</code>; every reply carries <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>.</td>
+<td>TC-API09-001-J03<br>TC-API09-001-P03</td>
+<td><code>TC-API09-001-J03</code>: no J test file of this epic fits this criterion; the cases sit beside the reused class (see Depends on of the cards that make it pass); names fixed from the criterion at pass 2<br><code>TC-API09-001-P03</code>: <code>backend/tests/api/test_limits_headers.py</code> (ST-API09-001-BE-07): <code>test_429_with_retry_after_and_headers</code></td>
+<td>ST-API09-001-BE-05, ST-API09-001-BE-07</td>
+</tr>
+<tr>
+<td>AC-API09-001-04</td>
+<td>AC-SEC-API-09-09 (security)</td>
+<td><span class="blue">Compressed body cannot hide size. Given a gzip body within 50 MB compressed that expands far beyond a safe size, when it is read, then reading stops at the decompressed limit and the request is refused.</span></td>
+<td>TC-API09-001-S01</td>
+<td><code>TC-API09-001-S01</code>: <code>backend/tests/security/test_size_and_rate_limits.py</code> (ST-API09-001-BE-08): <code>test_gzip_bomb_stops_at_decompressed_limit</code></td>
+<td>ST-API09-001-BE-01, ST-API09-001-BE-08</td>
+</tr>
+<tr>
+<td>AC-API09-001-05</td>
+<td>AC-SEC-API-09-10 (security)</td>
+<td><span class="blue">Limits are per key. Given one key floods the service, when another tenant's key calls, then the other key is not slowed by the first key's limit.</span></td>
+<td>TC-API09-001-S02</td>
+<td><code>TC-API09-001-S02</code>: <code>backend/tests/security/test_size_and_rate_limits.py</code> (ST-API09-001-BE-08): <code>test_one_key_flood_does_not_slow_other_key</code></td>
+<td>ST-API09-001-BE-08</td>
+</tr>
+<tr>
+<td>AC-API09-001-06</td>
+<td>AC-SEC-API-09-11 (security)</td>
+<td>Standard error for every refusal. Given a 401, 403, 413 or 429 answer, when the body is read, then it is the standard failure body with no stack, path, query or library name.</td>
+<td>TC-API09-001-S03</td>
+<td><code>TC-API09-001-S03</code>: <code>backend/tests/security/test_size_and_rate_limits.py</code> (ST-API09-001-BE-08): <code>test_refusals_use_standard_body</code></td>
+<td>ST-API09-001-BE-08</td>
+</tr>
+</tbody>
+</table>
+<p>Contract owned: C-API09-01. It is a rule every call follows, not a route.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>No foundation sub-tasks (story number 000) are reserved in the LLD for this epic; section 6.0 of the LLD lists shared items only. What must exist before or beside this story:</p>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>Where it comes from</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse LimitSettings (EPIC-API-08)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-01, ST-API09-001-BE-03</td>
+</tr>
+<tr>
+<td>Reuse BodySizeMiddleware (EPIC-SEC-01, ST-SEC01-011-BE-02; built there)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-01</td>
+</tr>
+<tr>
+<td>Reuse ErrorPresenter (EPIC-SEC-01, ST-SEC01-026-BE-04)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-01</td>
+</tr>
+<tr>
+<td>Reuse PayloadTooLargeException (EPIC-SEC-01, ST-SEC01-008-BE-03; built there)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-02</td>
+</tr>
+<tr>
+<td>Reuse ImageDecoderService (EPIC-API-07)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-03</td>
+</tr>
+<tr>
+<td>Reuse RateLimitService (EPIC-SEC-01, ST-SEC01-011-BE-04; built there)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-05</td>
+</tr>
+<tr>
+<td>Reuse SecurityTestKit (EPIC-SEC-01, ST-SEC01-028-IN-01)</td>
+<td>Platform or another epic; reused, not rebuilt</td>
+<td>ST-API09-001-BE-07, ST-API09-001-BE-08</td>
+</tr>
+</tbody>
+</table>
+<p>Stand-ins, ports and open items from the LLD (section 8) that touch this story are in section 8 of this document.</p>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 is the test-pack card ST-API09-001-BE-08: it writes every test of the story as a placeholder. Every other card then starts by writing its own tests from it. The pack card closes last, when all cases pass.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Code to write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-API09-001-BE-08</td>
+<td>TC-API09-001-S01, TC-API09-001-S02, TC-API09-001-S03 (all cases of the story, as placeholders)</td>
+<td><code>backend/tests/security/test_size_and_rate_limits.py</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-API09-001-BE-06</td>
+<td>TC-API09-001-J01, TC-API09-001-J02</td>
+<td><code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (tests only)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-API09-001-BE-07</td>
+<td>TC-API09-001-P01, TC-API09-001-P02, TC-API09-001-P03</td>
+<td><code>backend/tests/api/test_limits_headers.py</code> (tests only)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-API09-001-BE-02</td>
+<td>supporting test only</td>
+<td>PayloadTooLargeException</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-API09-001-BE-04</td>
+<td>TC-API09-001-J02, TC-API09-001-P02</td>
+<td>ImageDownscaleService</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-API09-001-BE-03</td>
+<td>TC-API09-001-J02, TC-API09-001-P02</td>
+<td>UploadSizeGuard</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-API09-001-BE-01</td>
+<td>TC-API09-001-J01, TC-API09-001-P01, TC-API09-001-J02, TC-API09-001-P02, TC-API09-001-S01</td>
+<td>BodySizeMiddleware</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-API09-001-BE-05</td>
+<td>TC-API09-001-J03, TC-API09-001-P03</td>
+<td>RateLimitService</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-api09-001-be-01-bodysizemiddleware">ST-API09-001-BE-01 - BodySizeMiddleware</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/middleware/body_size_middleware.py</code> - Extend (file created by EPIC-SEC-01 ST-SEC01-011-BE-02)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>BodySizeMiddleware</code>: <code>dispatch</code>, <code>_read_with_cap</code>. Stops reading a gzip body at the decompressed limit (<span class="blue">suggested</span>, AC-SEC-API-09-09); body over 50 MB compressed gives 413 with nothing processed</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Extend <code>backend/apps/recognition_api/middleware/body_size_middleware.py</code>.<br>2. Build what the LLD names: <code>BodySizeMiddleware</code>: <code>dispatch</code>, <code>_read_with_cap</code>. Stops reading a gzip body at the decompressed limit (<span class="blue">suggested</span>, AC-SEC-API-09-09); body over 50 MB compressed gives 413 with nothing processed.<br>3. Steps of BodySizeMiddleware.dispatch (LLD 6.1): 1. Read <code>Content-Length</code>; over the 50 MB limit gives 413 at once (control A04). 2. <code>_read_with_cap</code>: stream the body; for a gzip body count decompressed bytes and stop at the decompressed limit (control A04, blue). 3. Hand the body to the route; images pass <code>UploadSizeGuard.check_image</code> later in the pipeline. 4. Every refusal is the standard failure body without stack, path or library name (control A05).<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API09-001-BE-03 (UploadSizeGuard)<br>Reuse LimitSettings (EPIC-API-08)<br>Reuse BodySizeMiddleware (EPIC-SEC-01, ST-SEC01-011-BE-02; built there)<br>Reuse ErrorPresenter (EPIC-SEC-01, ST-SEC01-026-BE-04)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API09-001-J01</code> (AC-API-09-13) in <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (card ST-API09-001-BE-06)<br><code>TC-API09-001-P01</code> (AC-API-09-13) in <code>backend/tests/api/test_limits_headers.py</code> (card ST-API09-001-BE-07)<br><code>TC-API09-001-J02</code> (AC-API-09-14) in <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (card ST-API09-001-BE-06)<br><code>TC-API09-001-P02</code> (AC-API-09-14) in <code>backend/tests/api/test_limits_headers.py</code> (card ST-API09-001-BE-07)<br><code>TC-API09-001-S01</code> (AC-SEC-API-09-09) in <code>backend/tests/security/test_size_and_rate_limits.py</code> (card ST-API09-001-BE-08)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table (BodySizeMiddleware.dispatch)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td><span class="blue">A04 · AC-SEC-API-09-09 · A gzip body within 50 MB compressed cannot expand past the decompressed limit (BodySizeMiddleware._read_with_cap)</span></td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-API-09-09</code> passes, and <code>@owasp A04 AC-SEC-API-09-09</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401, 403, 500, network failure, late call; one supporting case each (see ST-API09-001-BE-08); <span class="blue">test_<branch> names are Suggested</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-02-payloadtoolargeexception">ST-API09-001-BE-02 - PayloadTooLargeException</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/common/errors/payload_too_large_exception.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>PayloadTooLargeException</code>. HTTP 413; reason code name is <span class="blue">suggested</span> <code>PAYLOAD_TOO_LARGE</code> (Annex D.5 lists none: TBD-API09-B05)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/common/errors/payload_too_large_exception.py</code>.<br>2. Build what the LLD names: <code>PayloadTooLargeException</code>. HTTP 413; reason code name is <span class="blue">suggested</span> <code>PAYLOAD_TOO_LARGE</code> (Annex D.5 lists none: TBD-API09-B05).<br>3. <strong>Register DR-10:</strong> <code>PayloadTooLargeException</code> belongs to EPIC-SEC-01 (ST-SEC01-008-BE-03) and the reason code <code>PAYLOAD_TOO_LARGE</code> (413) is agreed in DR-16. This card does not create the file: it checks the reason code and the 413 mapping and adds the test for this epic.<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse PayloadTooLargeException (EPIC-SEC-01, ST-SEC01-008-BE-03; built there)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test case of its own. Supporting test (no TC id): <span class="blue">a pytest unit test beside the class</span> that carries US-API09-001; the story's cases are closed in ST-API09-001-BE-08.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-03-uploadsizeguard">ST-API09-001-BE-03 - UploadSizeGuard</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/ml_runtime/services/upload_size_guard_service.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>UploadSizeGuard</code>: <code>check_image</code>. Image over 12 MB gives <code>PayloadTooLargeException</code>; then calls the downscale</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/ml_runtime/services/upload_size_guard_service.py</code>.<br>2. Build what the LLD names: <code>UploadSizeGuard</code>: <code>check_image</code>. Image over 12 MB gives <code>PayloadTooLargeException</code>; then calls the downscale.<br>3. Steps of UploadSizeGuard.check_image (LLD 6.1): 1. Refuse an image over 12 MB (per image; TBD-API09-B05) with <code>PayloadTooLargeException</code>. 2. Downscale when the longest side is over 1280 px. 3. Return the image to the decoder; no copy is written (EPIC-API-07).<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API09-001-BE-02 (PayloadTooLargeException)<br>ST-API09-001-BE-04 (ImageDownscaleService)<br>Reuse ImageDecoderService (EPIC-API-07)<br>Reuse LimitSettings (EPIC-API-08)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API09-001-J02</code> (AC-API-09-14) in <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (card ST-API09-001-BE-06)<br><code>TC-API09-001-P02</code> (AC-API-09-14) in <code>backend/tests/api/test_limits_headers.py</code> (card ST-API09-001-BE-07)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 steps table (UploadSizeGuard.check_image)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-04-imagedownscaleservice">ST-API09-001-BE-04 - ImageDownscaleService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/ml_runtime/services/image_downscale_service.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>ImageDownscaleService</code>: <code>downscale</code>. Longest side over 1280 px is reduced to 1280 before use; runs in the bounded pool</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/ml_runtime/services/image_downscale_service.py</code>.<br>2. Build what the LLD names: <code>ImageDownscaleService</code>: <code>downscale</code>. Longest side over 1280 px is reduced to 1280 before use; runs in the bounded pool.<br>3. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API09-001-J02</code> (AC-API-09-14) in <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> (card ST-API09-001-BE-06)<br><code>TC-API09-001-P02</code> (AC-API-09-14) in <code>backend/tests/api/test_limits_headers.py</code> (card ST-API09-001-BE-07)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-05-ratelimitservice">ST-API09-001-BE-05 - RateLimitService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/cache/services/rate_limit_service.py</code> - Reuse (file created by EPIC-SEC-01 ST-SEC01-011-BE-04)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>RateLimitService</code>: <code>check</code>. Reuse; headers <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>Retry-After</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Do not change (reuse) <code>backend/libs/cache/services/rate_limit_service.py</code>.<br>2. Build what the LLD names: <code>RateLimitService</code>: <code>check</code>. Reuse; headers <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>Retry-After</code>.<br>3. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse RateLimitService (EPIC-SEC-01, ST-SEC01-011-BE-04; built there)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API09-001-J03</code> (AC-API-09-15): no J test file of this epic fits; the cases sit beside the reused class, names fixed at pass 2<br><code>TC-API09-001-P03</code> (AC-API-09-15) in <code>backend/tests/api/test_limits_headers.py</code> (card ST-API09-001-BE-07)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Date rule: compare days and times through <code>ClockService</code> (the shared day helper); <span class="blue">a case with the clock at 23:00 local time</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-06-testuploadsizeguard">ST-API09-001-BE-06 - TestUploadSizeGuard</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestUploadSizeGuard</code>: <code>test_over_12mb_refused</code>, <code>test_1280_downscale</code>, <code>test_small_image_untouched</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code>. Write one test per name in the row above, each a placeholder named from the Given / When / Then of its criterion; it turns real as the control cards are built.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-API09-001-BE-03 (UploadSizeGuard)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card holds the tests; write them first.<br><code>TC-API09-001-J01</code> (AC-API-09-13): <code>test_over_12mb_refused</code>, <code>test_small_image_untouched</code><br><code>TC-API09-001-J02</code> (AC-API-09-14): <code>test_1280_downscale</code>, <code>test_small_image_untouched</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test named in this card exists and runs in the suite; its cases pass once the cards that build the behaviour are done; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-07-testlimitsheaders-testcontracteverycall">ST-API09-001-BE-07 - TestLimitsHeaders, TestContractEveryCall</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/test_limits_headers.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestLimitsHeaders</code>: <code>test_413_nothing_processed</code>, <code>test_downscaled_result_normal</code>, <code>test_429_with_retry_after_and_headers</code>; <code>TestContractEveryCall</code>: <code>test_c_api09_01_limits_on_every_route</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/api/test_limits_headers.py</code>. Write one test per name in the row above, each a placeholder named from the Given / When / Then of its criterion; it turns real as the control cards are built.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse SecurityTestKit (EPIC-SEC-01, ST-SEC01-028-IN-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card holds the tests; write them first.<br><code>TC-API09-001-P01</code> (AC-API-09-13): <code>test_413_nothing_processed</code><br><code>TC-API09-001-P02</code> (AC-API-09-14): <code>test_downscaled_result_normal</code><br><code>TC-API09-001-P03</code> (AC-API-09-15): <code>test_429_with_retry_after_and_headers</code></td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test named in this card exists and runs in the suite; its cases pass once the cards that build the behaviour are done; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api09-001-be-08-testsizeandratelimits">ST-API09-001-BE-08 - TestSizeAndRateLimits</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/security/test_size_and_rate_limits.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><code>TestSizeAndRateLimits</code>: <code>test_gzip_bomb_stops_at_decompressed_limit</code>, <code>test_one_key_flood_does_not_slow_other_key</code>, <code>test_refusals_use_standard_body</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/security/test_size_and_rate_limits.py</code>. Write one test per name in the row above, each a placeholder named from the Given / When / Then of its criterion; it turns real as the control cards are built.<br>2. Mark the tests with the pytest marker <code>security</code> (frontend specs: Playwright). Results are saved under <code>test-results/security/</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse SecurityTestKit (EPIC-SEC-01, ST-SEC01-028-IN-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card holds the tests; write them first.<br><code>TC-API09-001-S01</code> (AC-SEC-API-09-09): <code>test_gzip_bomb_stops_at_decompressed_limit</code><br><code>TC-API09-001-S02</code> (AC-SEC-API-09-10): <code>test_one_key_flood_does_not_slow_other_key</code><br><code>TC-API09-001-S03</code> (AC-SEC-API-09-11): <code>test_refusals_use_standard_body</code><br>This is the test-pack card of the story: it closes the story's tests and lists every case (section 2). It is started first and closed when all of them pass.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td><span class="blue">A04 · AC-SEC-API-09-10 · One key's flood does not slow another tenant's key (RateLimitService.check)</span><br>A05 · AC-SEC-API-09-11 · Every 401, 403, 413 and 429 uses the standard failure body without stack, path, query or library name (ErrorPresenter.present)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-API09-001-J01, TC-API09-001-P01, TC-API09-001-J02, TC-API09-001-P02, TC-API09-001-J03, TC-API09-001-P03, TC-API09-001-S01, TC-API09-001-S02, TC-API09-001-S03; the security test <code>S02</code> of <code>AC-SEC-API-09-10</code> passes, and <code>@owasp A04 AC-SEC-API-09-10</code> is in the class block of the pseudo-code; the security test <code>S03</code> of <code>AC-SEC-API-09-11</code> passes, and <code>@owasp A05 AC-SEC-API-09-11</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files (first)</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-API09-001-BE-01</td>
+<td>AC-API09-001-01, AC-API09-001-02, AC-API09-001-04</td>
+<td>TC-API09-001-J01, TC-API09-001-P01, TC-API09-001-J02, TC-API09-001-P02, TC-API09-001-S01</td>
+<td><code>backend/apps/recognition_api/middleware/body_size_middleware.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-02</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/common/errors/payload_too_large_exception.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-03</td>
+<td>AC-API09-001-02</td>
+<td>TC-API09-001-J02, TC-API09-001-P02</td>
+<td><code>backend/libs/ml_runtime/services/upload_size_guard_service.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-04</td>
+<td>AC-API09-001-02</td>
+<td>TC-API09-001-J02, TC-API09-001-P02</td>
+<td><code>backend/libs/ml_runtime/services/image_downscale_service.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-05</td>
+<td>AC-API09-001-03</td>
+<td>TC-API09-001-J03, TC-API09-001-P03</td>
+<td><code>backend/libs/cache/services/rate_limit_service.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-06</td>
+<td>AC-API09-001-01, AC-API09-001-02</td>
+<td>TC-API09-001-J01, TC-API09-001-P01, TC-API09-001-J02, TC-API09-001-P02</td>
+<td><code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-07</td>
+<td>AC-API09-001-01, AC-API09-001-02, AC-API09-001-03</td>
+<td>TC-API09-001-J01, TC-API09-001-P01, TC-API09-001-J02, TC-API09-001-P02, TC-API09-001-J03, TC-API09-001-P03</td>
+<td><code>backend/tests/api/test_limits_headers.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-API09-001-BE-08</td>
+<td>AC-API09-001-04, AC-API09-001-05, AC-API09-001-06</td>
+<td>TC-API09-001-S01, TC-API09-001-S02, TC-API09-001-S03</td>
+<td><code>backend/tests/security/test_size_and_rate_limits.py</code></td>
+<td>EPIC-API-09 LLD 6.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD (pass 2 adds it to each card). Until then use the LLD steps table named in the card.</li>
+<li>Write the test first. The test-pack card holds the cases; each other card starts by turning its own cases from placeholder to real.</li>
+<li>Reuse, do not rebuild: where a card says <code>Reuse &lt;class&gt; (EPIC-...)</code>, call the class and test only the behaviour (DR-01).</li>
+<li>Update the LLD with the code. Status values in the class block: <code>pseudo</code>, <code>elaborated</code>, <code>built</code>. A control class is not <code>built</code> before its security test passes and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in its block.</li>
+<li>No secret, key, token, image or template in a log line, a reply or a test report.</li>
+<li>Class under 250 lines, method under 30 lines. Where the decision register and the LLD differ, the register applies.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-API09-001-BE-02: register DR-10 applied. LLD says: new file in this epic.</td>
+<td><span class="blue">Written as the register says: <code>PayloadTooLargeException</code> belongs to EPIC-SEC-01 (ST-SEC01-008-BE-03) and the reason code <code>PAYLOAD_TOO_LARGE</code> (413) is agreed in DR-16. This card does not create the file: it checks the reason code and the 413 mapping and adds the test for this epic.</span></td>
+<td>Register DR-10 (decided)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>TBD-API09-B05: 413 code and per-image or per-request size (Appendix B B-05)</td>
+<td><span class="blue">Use the Suggested stand-in of the LLD (section 8); change by setting only</span></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>3</td>
+<td>LLD point B-05: 413 code and size per image or per request.</td>
+<td><span class="blue">Add 413 and the three values to Annex D; 12 MB per image.</span></td>
+<td>Open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft from the LLD v0.1, stories v0.1 and the decision register (no pseudo-code yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

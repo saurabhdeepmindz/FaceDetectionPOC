@@ -1,0 +1,2276 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-PLT-01-tenant-onboarding-and-lifecycle",
+    "title": "User Stories · EPIC-PLT-01 Tenant onboarding and lifecycle",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 · Tenant onboarding and lifecycle · Draft v0.1 · 5 Dec 2026 · HTML first",
+    "colour_note": "Text in blue is a suggestion made by Deepmindz that ABC must confirm; black text is stated in the FRD, the HLD, a workflow or a decision already agreed.",
+    "epic_id": "EPIC-PLT-01",
+    "module": "M001 Platform and Tenant Management (PLT)"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance per screen (allowance.json, 5 Dec 2026)",
+    "screens": 2,
+    "fe_hours_per_screen": 9.1,
+    "be_hours_per_screen": 28.6,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance as supplied (allowance.json)",
+        "9.1",
+        "28.6",
+        "75.4 h"
+      ]
+    ],
+    "observation": "The allowance (2 screens x (9.1 h front end + 28.6 h back end) = 75.4 h) looks too small for this epic: 14 stories, 6 contracts and 50 criteria, 23 of them security criteria, with an all-or-nothing create (tenant, limits, first administrator, invitation) and an irreversible offboarding that deletes data in several places and must roll back as a whole. Shared by points, an average story gets about 5 hours at 75.4 h, which is thin for the two High back-end stories (create and offboard) that each carry a rollback test. Some effort is reused from EPIC-SEC-01 and EPIC-LGN-01, which lowers the figure a little. The front end (two screens, nine states, three dialogs) looks closer to the allowance than the back end. Please review the allowance against the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths and verbs follow Annex D.4 (tenants group); the resend-invitation path is Suggested because Annex D does not list it. Field names are suggested where Annex D gives no field list. The tenant of a console user comes from the session, never from the request body. A reference TBD-PLT01-nn means Appendix B point nn of the epic.",
+  "screens": {
+    "PLT-04-main": {
+      "name": "Tenant list with status and row actions",
+      "image": "images/PLT-04-tenant-list-and-status_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html#main"
+    },
+    "PLT-04-empty-list": {
+      "name": "No tenants found",
+      "image": "images/PLT-04-tenant-list-and-status_empty-list.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html#empty-list"
+    },
+    "PLT-04-suspend-dialog": {
+      "name": "Suspend tenant dialog",
+      "image": "images/PLT-04-tenant-list-and-status_suspend-dialog.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html#suspend-dialog"
+    },
+    "PLT-04-offboard-confirmation": {
+      "name": "Offboard tenant confirmation",
+      "image": "images/PLT-04-tenant-list-and-status_offboard-confirmation.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-04-tenant-list-and-status.html#offboard-confirmation"
+    },
+    "PLT-05-main": {
+      "name": "Create tenant form",
+      "image": "images/PLT-05-create-tenant_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html#main"
+    },
+    "PLT-05-validation-errors": {
+      "name": "Please correct the highlighted fields",
+      "image": "images/PLT-05-create-tenant_validation-errors.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html#validation-errors"
+    },
+    "PLT-05-duplicate-short-code": {
+      "name": "Short code already in use",
+      "image": "images/PLT-05-create-tenant_duplicate-short-code.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html#duplicate-short-code"
+    },
+    "PLT-05-tenant-created": {
+      "name": "Tenant created",
+      "image": "images/PLT-05-create-tenant_tenant-created.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-05-create-tenant.html#tenant-created"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-PLT01-01",
+      "method": "GET",
+      "path": "/admin/v1/tenants",
+      "purpose": "List tenants with search and status filter",
+      "owner": "US-PLT01-001",
+      "request": [
+        [
+          "q",
+          "query, string, 0 to 100",
+          "no",
+          "Search text for name or code; treated as plain text, never as part of a query (hostile strings change nothing)"
+        ],
+        [
+          "status",
+          "query, one of active, suspended, offboarded",
+          "no",
+          "Any other value is refused; absent means all statuses"
+        ],
+        [
+          "limit, cursor",
+          "query, integer 1 to 200 (default 50), opaque text",
+          "no",
+          "Pagination rules of Annex D.1"
+        ]
+      ],
+      "response": "200 standard body with a list of items: tenant name, code (TEN-nnn), delivery type, status, last activity, and for an Offboarded tenant the flag `data_deleted`; an empty list is a normal answer; internal values are left out",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ],
+        [
+          "403 FORBIDDEN",
+          "A tenant role calls this platform route"
+        ],
+        [
+          "400 VALIDATION_FAILED (code name suggested)",
+          "A status name that is not on the list, or q longer than allowed; names the field"
+        ]
+      ],
+      "notes": "Path and verb from Annex D.4. The reply field names are suggested."
+    },
+    {
+      "id": "C-PLT01-02",
+      "method": "POST",
+      "path": "/admin/v1/tenants",
+      "purpose": "Create a tenant, its limits and its first administrator",
+      "owner": "US-PLT01-002",
+      "request": [
+        [
+          "company_name",
+          "string, 1 to 200",
+          "yes",
+          "Plain text"
+        ],
+        [
+          "short_code",
+          "string, letters and digits, 1 to 8",
+          "yes",
+          "Unique, case-insensitive, never reused (Appendix B point 15, suggested)"
+        ],
+        [
+          "primary_contact",
+          "string, 1 to 200",
+          "yes",
+          "Plain text; its form (name, e-mail, phone) is open (Appendix B point 5)"
+        ],
+        [
+          "deployment_type",
+          "cloud_hosted or on_premise",
+          "yes",
+          "Wrong value refused"
+        ],
+        [
+          "region",
+          "string, `india_mumbai` (suggested value)",
+          "when cloud_hosted",
+          "Required for cloud_hosted; must be absent for on_premise (decision P-D3)"
+        ],
+        [
+          "requests_per_minute",
+          "integer, whole and positive",
+          "yes",
+          "Starting limit per API key; default and range open (Appendix B point 7)"
+        ],
+        [
+          "monthly_allowance",
+          "integer, whole and positive",
+          "yes",
+          "Starting checks per month"
+        ],
+        [
+          "first_admin_name",
+          "string, 1 to 200",
+          "yes",
+          "Plain text"
+        ],
+        [
+          "first_admin_email",
+          "string, e-mail format, at most 254",
+          "yes",
+          "Line breaks removed; the invitation goes only to this address"
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "Same key returns the first result: one tenant (suggested for this call, Appendix B point 18)"
+        ]
+      ],
+      "response": "201 standard body with the tenant identifier (display code TEN-nnn), delivery type and region, `invitation_sent` (true or false), the invitation validity (7 days) and the status Active; the tenant, its limits and its first administrator are saved together or not at all",
+      "errors": [
+        [
+          "409 SHORT_CODE_IN_USE (code name suggested)",
+          "The short code is used: the body names the other tenant (name and code) so the page can say it; nothing is created"
+        ],
+        [
+          "400 VALIDATION_FAILED (code name suggested)",
+          "Any field with a wrong type, length, format or range; names every wrong field; nothing is saved"
+        ],
+        [
+          "403 FORBIDDEN",
+          "Caller is not a Platform Super Administrator (View-only Support, tenant roles); an audit entry is written"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ],
+        [
+          "409 REQUEST_IN_PROGRESS (suggested)",
+          "Same Idempotency-Key still running"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "A dependency is down; nothing half-created"
+        ]
+      ],
+      "notes": "Path and verb from Annex D.4; field names are suggested."
+    },
+    {
+      "id": "C-PLT01-03",
+      "method": "POST",
+      "path": "/admin/v1/tenants/{tenant_id}/suspend",
+      "purpose": "Suspend an Active tenant with a reason",
+      "owner": "US-PLT01-004",
+      "request": [
+        [
+          "tenant_id",
+          "path, tenant identifier",
+          "yes",
+          "Valid identifier format only"
+        ],
+        [
+          "reason",
+          "string, 5 to 500 (suggested)",
+          "yes",
+          "Plain text; empty or over-long refused (Appendix B point 11)"
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "Same key returns the first result: one change, one record"
+        ]
+      ],
+      "response": "200 standard body with the new status Suspended; from the next request every key of the tenant is refused with TENANT_SUSPENDED; no data is deleted",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "Caller is not a Platform Super Administrator; refused on the server and logged"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such tenant"
+        ],
+        [
+          "409 INVALID_STATUS_CHANGE (code suggested)",
+          "The tenant is not Active"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Reason empty, too short or too long"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ]
+      ],
+      "notes": "Path from Annex D.4."
+    },
+    {
+      "id": "C-PLT01-04",
+      "method": "POST",
+      "path": "/admin/v1/tenants/{tenant_id}/reactivate",
+      "purpose": "Reactivate a Suspended tenant with a reason",
+      "owner": "US-PLT01-004",
+      "request": [
+        [
+          "tenant_id",
+          "path, tenant identifier",
+          "yes",
+          "Valid identifier format only"
+        ],
+        [
+          "reason",
+          "string, 5 to 500 (suggested)",
+          "yes",
+          "Plain text"
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "Same key returns the first result"
+        ]
+      ],
+      "response": "200 standard body with the new status Active; the tenant's API calls are allowed again; employees and data are as they were",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "Caller is not a Platform Super Administrator; logged"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such tenant"
+        ],
+        [
+          "409 INVALID_STATUS_CHANGE (suggested)",
+          "The tenant is not Suspended (an Offboarded tenant cannot be reactivated)"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Reason empty or out of range"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ]
+      ],
+      "notes": "Path from Annex D.4."
+    },
+    {
+      "id": "C-PLT01-05",
+      "method": "POST",
+      "path": "/admin/v1/tenants/{tenant_id}/offboard",
+      "purpose": "Offboard a tenant: delete templates and keys, keep the usage record",
+      "owner": "US-PLT01-005",
+      "request": [
+        [
+          "tenant_id",
+          "path, tenant identifier",
+          "yes",
+          "Valid identifier format only"
+        ],
+        [
+          "reason",
+          "string, 5 to 500 (suggested)",
+          "yes",
+          "Plain text"
+        ],
+        [
+          "confirm_code",
+          "string",
+          "yes",
+          "Must equal the tenant's code (the code the dialog asks to type); checked on the server"
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "Same key returns the first result: one deletion run"
+        ]
+      ],
+      "response": "200 standard body with the new status Offboarded; face templates and API keys are deleted, the usage record is kept for the agreed period (12 months suggested, decision P-D5)",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "Caller is not a Platform Super Administrator; logged"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such tenant"
+        ],
+        [
+          "409 INVALID_STATUS_CHANGE (suggested)",
+          "Already Offboarded"
+        ],
+        [
+          "400 VALIDATION_FAILED (suggested)",
+          "Reason missing, or confirm_code missing or not equal to the tenant code; nothing is deleted"
+        ],
+        [
+          "500 standard failure body",
+          "A deletion step failed: every earlier deletion is undone and the status is unchanged"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "No session"
+        ]
+      ],
+      "notes": "Path from Annex D.4. The 12-month period is not final (Appendix B point 1, Q-016)."
+    },
+    {
+      "id": "C-PLT01-06",
+      "method": "POST",
+      "path": "/admin/v1/tenants/{tenant_id}/invitation/resend (path suggested)",
+      "purpose": "Send the first administrator's invitation again",
+      "owner": "US-PLT01-003",
+      "request": [
+        [
+          "tenant_id",
+          "path, tenant identifier",
+          "yes",
+          "Valid identifier format only"
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "Same key returns the first result"
+        ]
+      ],
+      "response": "202 standard body with `invitation_sent`; the earlier link is cancelled and a new one-time link (valid 7 days) is sent to the address on the first administrator's account",
+      "errors": [
+        [
+          "403 FORBIDDEN",
+          "Caller is not a Platform Super Administrator; logged"
+        ],
+        [
+          "404 NOT_FOUND",
+          "No such tenant"
+        ],
+        [
+          "409 ALREADY_ACCEPTED (suggested)",
+          "The first administrator already set the password"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "Mail service slow or down: clear result without internal detail"
+        ]
+      ],
+      "notes": "{blue}Path suggested (Annex D does not list it). Not in Annex D; offered because AC-PLT-05-12 asks for Send again. Path and fields suggested."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-PLT01-001",
+      "name": "Platform administrator reads the tenant list with search and status filter",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-002.1"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 (list step)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT01-01"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want the list of every tenant with its status, searchable by name or code and filtered by status, so that I can find the tenant I need.",
+      "actor": "Platform Super Administrator (actions); Platform View-only Support (read only)",
+      "trigger": "A platform user opens Tenant List and Status.",
+      "flow": [
+        "The server checks a platform session (Super Administrator or View-only Support).",
+        "It checks q and status against the allowed values.",
+        "It reads tenants in pages and returns name, code, delivery type, status and last activity; an Offboarded tenant carries `data_deleted`.",
+        "An empty result is a normal answer."
+      ],
+      "alt": [
+        "Search text with quote, comment or markup characters: treated as plain text; nothing changes in the query.",
+        "A status that is not on the list: refused.",
+        "A new tenant appears with status Active (AC-PLT-05-09).",
+        "A tenant role calls the route: refused."
+      ],
+      "states": "Read only; no state change.",
+      "fields": [],
+      "entities": [
+        "tenants: read (status, delivery type, display code)",
+        "usage and check logs: read for last activity"
+      ],
+      "rules": [
+        "Identifiers in the path: none; filters are query values checked against the allowed list.",
+        "Search matches name and display code (and short code, suggested); parameters are bound, never joined into text.",
+        "Last activity is the time of the tenant's most recent check or sign-in (Appendix B point 20, TBD-PLT01-20).",
+        "A platform administrator reads tenant records but never a face template.",
+        "View-only Support may call this route (decision P-D7)."
+      ],
+      "vals": [
+        [
+          "status",
+          "active, suspended or offboarded",
+          "400 VALIDATION_FAILED"
+        ],
+        [
+          "q",
+          "at most 100 characters",
+          "400 VALIDATION_FAILED"
+        ]
+      ],
+      "integ": [
+        "Role guard `platform_role_dependency` and tenant list presenter [INTERNAL-CONFIRMED] - uses `libs/access`; behaviour tests only",
+        "Last-activity source from usage and logs (EPIC-PLT-03) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check the session and that the role is a platform role.",
+        "Validate q (length) and status (allowed list); refuse with 400 naming the field.",
+        "Read tenants with bound parameters, newest or by name, in pages of the requested size.",
+        "Join the last activity of each tenant.",
+        "Shape the items with the presenter (no internal values) and answer."
+      ],
+      "errors": [
+        [
+          "Forbidden",
+          "Tenant role on a platform route",
+          "403"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-001-01",
+          "AC-PLT-04-01",
+          "Given tenants exist, when a platform user calls the list, then every tenant is returned with name, code, delivery type, status (Active, Suspended or Offboarded) and last activity."
+        ],
+        [
+          "AC-US-PLT01-001-02",
+          "AC-PLT-04-02",
+          "Given the list, when q holds part of a name or code, or status is given, then only matching tenants are returned; when nothing matches, the answer is an empty list."
+        ],
+        [
+          "AC-US-PLT01-001-03",
+          "AC-PLT-04-13",
+          "Given a View-only Support user, when they call the list, then they can read it; the answer is the same list."
+        ],
+        [
+          "{blue}AC-US-PLT01-001-04",
+          "AC-PLT-04-15",
+          "{blue}Given the Last activity field, when it is returned, then it holds the time of the tenant's most recent check or sign-in. The meaning is not defined in the FRD."
+        ],
+        [
+          "AC-US-PLT01-001-05",
+          "AC-PLT-05-09",
+          "Given a new tenant, when the list is called, then it appears with status Active."
+        ],
+        [
+          "AC-US-PLT01-001-06",
+          "AC-SEC-PLT-04-09",
+          "Given a search text or a status name that is not on the list, when it is sent, then the status is refused and the search text is treated as plain text (hostile strings do not change the query)."
+        ]
+      ],
+      "cls": "tenants_router.py (list route), tenant presenter, tenant repository (backend/apps/admin_api/routers/tenants, presenters/tenants; backend/libs/tenants/repositories)",
+      "tbd": [
+        "TBD-PLT01-20"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-09": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT01-002",
+      "name": "Platform administrator creates a tenant with limits and a first administrator",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-001.1",
+        "FR-001.2",
+        "FR-001.3",
+        "FR-001.4"
+      ],
+      "workflow": "W1",
+      "wf_steps": "W1 steps 2, 3, 4, 5, 6 (create tenant)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT01-02"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want one call that creates the tenant, its starting limits and its first administrator together, so that a new customer is never left half set up.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A customer agreement is signed and the administrator presses Create tenant.",
+      "flow": [
+        "The server checks the caller is a Platform Super Administrator and the Idempotency-Key is new.",
+        "It checks every field for type, length, format and range, including the region rule for the deployment type.",
+        "It checks the short code is free (case-insensitive).",
+        "In one unit of work it saves the tenant with status Active, its limits and its first administrator account, and issues the tenant identifier.",
+        "It asks US-LGN01-007 to create the one-time invitation and sends it (US-PLT01-003).",
+        "It writes the audit entry and answers with the identifier and `invitation_sent`."
+      ],
+      "alt": [
+        "Short code used (also in another letter case, or by an Offboarded tenant): refused and names the other tenant; nothing created.",
+        "Create pressed twice, or two administrators send the same short code at once: one tenant, one first administrator, one invitation; only one request succeeds.",
+        "A step fails (for example the first administrator cannot be created): the tenant and its limits are not left behind.",
+        "On-premise tenant: no region is accepted; what the entry means for delivery is open (Appendix B point 4, TBD-PLT01-04).",
+        "The first administrator's e-mail already exists on another tenant: the rule is open (Appendix B point 16, TBD-PLT01-16)."
+      ],
+      "states": "Tenant: none, then Active (created); first administrator: none, then invited.",
+      "fields": [],
+      "entities": [
+        "tenants: write (status Active)",
+        "tenant_limits: write",
+        "admin_users: write (first administrator, invited)",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format. Create takes no identifier in the path; the new identifier is issued by the server (non-guessable internally; TEN-nnn is a display number, Appendix B point 3, TBD-PLT01-03).",
+        "Does the story write more than one row? Yes: tenant, limits and first administrator in one unit of work; a rollback test is an acceptance criterion.",
+        "Short code: letters and digits, up to 8, unique and never reused (suggested, Appendix B point 15).",
+        "Starting limits are whole positive numbers; default and range are not given (Appendix B point 7, TBD-PLT01-07). The tenant can change them later on EPIC-PLT-02; the tenant administrator is warned at 80%.",
+        "Region: one region, India (Mumbai), for cloud-hosted; none for on-premise (decision P-D3, Q-011 open).",
+        "Primary contact is one field; its form is open (Appendix B point 5, TBD-PLT01-05).",
+        "The tenant comes from the credential only; no request body can name another tenant (FR-001.3).",
+        "The first administrator's name and e-mail are shown only to platform roles and masked or left out of logs."
+      ],
+      "vals": [
+        [
+          "short_code",
+          "letters and digits, 1 to 8",
+          "VALIDATION_FAILED naming the field"
+        ],
+        [
+          "region",
+          "required for cloud_hosted, absent for on_premise",
+          "VALIDATION_FAILED"
+        ],
+        [
+          "requests_per_minute, monthly_allowance",
+          "whole positive numbers",
+          "VALIDATION_FAILED"
+        ],
+        [
+          "first_admin_email",
+          "e-mail format, line breaks removed",
+          "VALIDATION_FAILED"
+        ]
+      ],
+      "integ": [
+        "Accounts: first administrator and invitation (EPIC-LGN-01, US-LGN01-007 and 012) [INTERNAL-CONFIRMED]",
+        "Shared controls: role guard, tenant filter, audit writer, input checks (EPIC-SEC-01) [INTERNAL-CONFIRMED] - behaviour tests only",
+        "Idempotency on create tenant [INTERNAL-TBD-Future TBD-PLT01-18] - Annex D names the header for enrolment and bulk calls only; added here as suggested"
+      ],
+      "algo": [
+        "Check the role, the session and the Idempotency-Key (return the first result for a seen key).",
+        "Validate every field; refuse with all wrong fields named.",
+        "Check the short code case-insensitively against all tenants including Offboarded ones; a unique index closes the race of two requests at once.",
+        "In one unit of work: insert the tenant (Active) and its limits, create the first administrator without a password, store the key; roll back on any failure.",
+        "Ask the account service for the invitation; send it (US-PLT01-003); record whether it was sent.",
+        "Write the audit entry; answer 201 with the identifier and `invitation_sent`."
+      ],
+      "errors": [
+        [
+          "ShortCodeInUseException",
+          "Code taken",
+          "409 naming the other tenant"
+        ],
+        [
+          "ValidationError",
+          "Wrong field",
+          "400 naming fields"
+        ],
+        [
+          "Forbidden",
+          "Not a Super Administrator",
+          "403 and an audit entry"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-002-01",
+          "AC-PLT-05-03",
+          "Given a required field is empty or wrong, when the create call is sent, then the answer is a validation error that names every wrong field, and the tenant is not created."
+        ],
+        [
+          "AC-US-PLT01-002-02",
+          "AC-PLT-05-04",
+          "Given a short code already used by another tenant, when the create call is sent, then the answer names that tenant and asks for another code; nothing is created (workflow W1)."
+        ],
+        [
+          "AC-US-PLT01-002-03",
+          "AC-PLT-05-05",
+          "Given valid values, when the create call is sent, then the tenant is created with the limits entered, the server issues a unique tenant identifier, creates the first administrator and sends the one-time invitation (valid 7 days) to the e-mail entered."
+        ],
+        [
+          "AC-US-PLT01-002-04",
+          "AC-PLT-05-10",
+          "Given the starting limits, when they are saved, then they can be changed later on Tenant Limits and Features, and the tenant administrator is warned at 80% of the monthly allowance."
+        ],
+        [
+          "AC-US-PLT01-002-05",
+          "AC-PLT-05-11",
+          "Given a View-only Support user, when they send a create call directly, then it is refused (decision P-D7)."
+        ],
+        [
+          "AC-US-PLT01-002-06",
+          "AC-SEC-PLT-05-01",
+          "Given a user who is not a Platform Super Administrator, when they call create tenant directly on the API, then the server refuses with the standard error and writes an audit entry."
+        ],
+        [
+          "AC-US-PLT01-002-07",
+          "AC-SEC-PLT-05-02",
+          "Given a company name, contact, e-mail, short code, limits, deployment type or region with a wrong type, length, format or range (short code not letters and digits or longer than 8; limits not whole positive numbers; a region not on the list; a region sent for an on-premise tenant), when it is sent, then the server refuses it with the standard error naming the field and nothing is saved."
+        ],
+        [
+          "AC-US-PLT01-002-08",
+          "AC-SEC-PLT-05-03",
+          "Given hostile strings (quote, comment, markup) in any field, when they are saved, then they are kept as plain text, no query is altered, and they show as text in the list, on the result page and in the invitation."
+        ],
+        [
+          "AC-US-PLT01-002-09",
+          "AC-SEC-PLT-05-04",
+          "Given Create tenant sent twice (double click, retry, replay), when the second arrives, then it has no second effect: one tenant, one first administrator, one invitation; and when two requests with the same short code arrive together, only one succeeds."
+        ],
+        [
+          "AC-US-PLT01-002-10",
+          "AC-SEC-PLT-05-05",
+          "Given a creation in which a step fails (for example the first administrator cannot be created), when the failure happens, then the tenant and its limits are not left behind half-created and the administrator gets the standard error."
+        ],
+        [
+          "AC-US-PLT01-002-11",
+          "AC-SEC-PLT-05-07",
+          "Given the first administrator's name and e-mail, when they are stored, shown or logged, then they are shown only to platform roles and are masked or left out of logs; the invitation e-mail holds no password or secret."
+        ],
+        [
+          "AC-US-PLT01-002-12",
+          "AC-SEC-PLT-05-10",
+          "Given a tenant is created, when the action is complete, then an entry with who, when, the tenant identifier, the delivery type, the starting limits and the invitation result is written."
+        ]
+      ],
+      "cls": "tenants_router.py, create_tenant_schema.py, onboarding_service.py (backend/apps/admin_api/routers/tenants, schemas/tenants; backend/libs/tenants/services)",
+      "tbd": [
+        "TBD-PLT01-03",
+        "TBD-PLT01-04",
+        "TBD-PLT01-05",
+        "TBD-PLT01-07",
+        "TBD-PLT01-16",
+        "TBD-PLT01-18"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-05-01": [
+          "A01",
+          "A09"
+        ],
+        "AC-SEC-PLT-05-02": [
+          "A03"
+        ],
+        "AC-SEC-PLT-05-03": [
+          "A03"
+        ],
+        "AC-SEC-PLT-05-04": [
+          "A04"
+        ],
+        "AC-SEC-PLT-05-05": [
+          "A04"
+        ],
+        "AC-SEC-PLT-05-07": [
+          "A02"
+        ],
+        "AC-SEC-PLT-05-10": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT01-003",
+      "name": "First administrator's invitation is sent and can be sent again",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-001.2"
+      ],
+      "workflow": "W1",
+      "wf_steps": "W1 step 7 (invitation)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT01-06"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want the first administrator's invitation sent safely and sent again if it failed, so that the new customer can sign in.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A tenant was created, or the administrator presses Send again.",
+      "flow": [
+        "The service asks the account service for a one-time link valid 7 days for the first administrator (US-LGN01-007).",
+        "It sends it to the e-mail typed in the create form, with line breaks removed, through the shared sender (timeout, growing retry waits, a stated number of tries).",
+        "If sending fails, the create call still succeeds with `invitation_sent` false, and the page can offer Send again.",
+        "Send again cancels the earlier link, creates a new one and sends it to the address on the account."
+      ],
+      "alt": [
+        "Mail service slow or down: a clear result without internal detail.",
+        "The first administrator already accepted: Send again is refused.",
+        "A caller who is not a Platform Super Administrator: refused and logged.",
+        "The mail relay for on-premise delivery is not contracted (HLD 7.8)."
+      ],
+      "states": "Invitation: created, then sent or not sent, then used or cancelled or expired.",
+      "fields": [],
+      "entities": [
+        "auth_links (EPIC-LGN-01): one-time link",
+        "admin_audit_log: write"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "The Super Administrator never sees a password or the link.",
+        "Invitation valid 7 days, one time, unguessable, for the invited account only.",
+        "Retries wait longer each time and stop after a stated number (shared outside-call client).",
+        "Can a call arrive after the user ended the session? Resend refused without a session."
+      ],
+      "vals": [],
+      "integ": [
+        "Account service invitation (EPIC-LGN-01) [INTERNAL-CONFIRMED]",
+        "E-mail service INT-04 [EXTERNAL-CONFIRMED] - HLD 13.2; on-premise relay not contracted"
+      ],
+      "algo": [
+        "On create or resend ask the account service to cancel earlier links and make a new one-time link for the first administrator.",
+        "Remove line breaks from every value placed in a header or subject.",
+        "Send through the shared sender with a timeout and a limited number of retries with growing waits.",
+        "Record `invitation_sent` and write the audit entry; answer with a clear result."
+      ],
+      "errors": [
+        [
+          "MailUnavailable",
+          "Mail failed or slow",
+          "invitation_sent false, standard answer"
+        ],
+        [
+          "AlreadyAccepted",
+          "Password already set",
+          "409"
+        ]
+      ],
+      "ac": [
+        [
+          "{blue}AC-US-PLT01-003-01",
+          "AC-PLT-05-12",
+          "{blue}Given the invitation cannot be sent, when the tenant is created, then the result says that the invitation was not sent and Send again is available through C-PLT01-06. This state is not drawn."
+        ],
+        [
+          "AC-US-PLT01-003-02",
+          "AC-SEC-PLT-05-06",
+          "Given an invitation link, when it is created, then it is one-time, cannot be guessed, expires after 7 days, can be used only for the invited account, and the Super Administrator never sees a password or link."
+        ],
+        [
+          "AC-US-PLT01-003-03",
+          "AC-SEC-PLT-05-08",
+          "Given the invitation e-mail, when it is sent, then it goes only to the address typed in the form with line breaks removed, a slow or failing mail service ends in a clear result without internal detail, and retries wait longer each time and stop after a stated number."
+        ]
+      ],
+      "cls": "onboarding_service.py (invitation part), E-mail sender port (backend/libs/tenants/services; shared outside-call client)",
+      "owasp": {
+        "AC-SEC-PLT-05-06": [
+          "A07",
+          "A02"
+        ],
+        "AC-SEC-PLT-05-08": [
+          "A10",
+          "A05",
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT01-004",
+      "name": "Platform administrator suspends and reactivates a tenant with a reason",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-002.2",
+        "FR-002.4"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 steps 2, 6, 7 (suspend, reactivate)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT01-03",
+        "C-PLT01-04"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want to suspend a tenant and reactivate it with a reason, so that a paused contract stops its API calls without deleting any data.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A contract is paused or resumes and the administrator confirms a dialog.",
+      "flow": [
+        "The server checks the caller is a Platform Super Administrator and the status step is allowed (Active to Suspended, Suspended to Active).",
+        "It checks the reason (required, plain text, length).",
+        "It uses the lifecycle rules service (US-PLT01-006) to change the status, record who, when, the reason and the old and new status, and clear the key cache.",
+        "It answers with the new status. Nothing is deleted."
+      ],
+      "alt": [
+        "Suspend of a tenant that is already Suspended, or reactivate of an Active one: refused, no second record.",
+        "Double click or retry: one change, one record.",
+        "A caller who is a View-only Support user or a tenant role: refused on the server and logged.",
+        "Reason empty: refused and the status is unchanged."
+      ],
+      "states": "Tenant: Active, then Suspended, then Active again.",
+      "fields": [],
+      "entities": [
+        "tenants: status updated",
+        "admin_audit_log: write (who, when, reason, old and new status)"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "Reason is required in every dialog; length 5 to 500 (suggested, Appendix B point 11, TBD-PLT01-11).",
+        "Allowed steps follow US-PLT01-006 (Appendix B point 12).",
+        "Suspension applies from the next request for every key of the tenant (key cache cleared; Appendix B point 8, TBD-PLT01-08).",
+        "Whether a suspended tenant's administrators can read but not write is a rule for every tenant write route (Appendix B point 9, TBD-PLT01-09)."
+      ],
+      "vals": [
+        [
+          "reason",
+          "5 to 500 characters, plain text",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "tenant_id",
+          "identifier format",
+          "404 NOT_FOUND"
+        ]
+      ],
+      "integ": [
+        "Lifecycle rules service (US-PLT01-006) [INTERNAL-CONFIRMED]",
+        "Device API refusal TENANT_SUSPENDED (EPIC-API-05) [INTERNAL-TBD-Future TBD-PLT01-08] - assumed interface: the key check returns TENANT_SUSPENDED when the status is not Active; resolves when EPIC-API-05 fixes the reply"
+      ],
+      "algo": [
+        "Check the session, the role and the identifier format.",
+        "Check the Idempotency-Key; return the first result if seen.",
+        "Validate the reason.",
+        "Ask the lifecycle service to apply the step; it refuses a step that is not allowed.",
+        "Answer with the new status."
+      ],
+      "errors": [
+        [
+          "Forbidden",
+          "Not a Super Administrator",
+          "403 and an audit entry"
+        ],
+        [
+          "InvalidStatusChangeException",
+          "Step not allowed",
+          "409"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-004-01",
+          "AC-PLT-04-03",
+          "Given an Active tenant, when the Super Administrator confirms Suspend with a reason, then the status becomes Suspended and no data is deleted; the tenant's keys are refused at once with TENANT_SUSPENDED (checked end to end in US-PLT01-012)."
+        ],
+        [
+          "AC-US-PLT01-004-02",
+          "AC-PLT-04-05",
+          "Given a Suspended tenant, when the Super Administrator confirms Reactivate with a reason, then the status becomes Active and all employees and data are as they were."
+        ],
+        [
+          "AC-US-PLT01-004-03",
+          "AC-PLT-04-06",
+          "Given a Suspend or Reactivate call with an empty reason, when it is sent, then it is refused with a validation error naming the reason and nothing changes."
+        ],
+        [
+          "AC-US-PLT01-004-04",
+          "AC-PLT-04-13",
+          "Given a View-only Support user, when they call Suspend or Reactivate directly, then it is refused (decision P-D7)."
+        ],
+        [
+          "AC-US-PLT01-004-05",
+          "AC-SEC-PLT-04-01",
+          "Given a user who is not a Platform Super Administrator (View-only Support, tenant administrator, tenant viewer, or no session), when they call suspend or reactivate directly on the API, then the server refuses with the standard error and writes an audit entry; hiding the buttons is not the control."
+        ]
+      ],
+      "cls": "tenants_router.py (suspend, reactivate), lifecycle_schema.py, platform_role_dependency.py, lifecycle_service.py (backend/apps/admin_api; backend/libs/tenants/services)",
+      "tbd": [
+        "TBD-PLT01-08",
+        "TBD-PLT01-09",
+        "TBD-PLT01-11"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-01": [
+          "A01",
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT01-005",
+      "name": "Platform administrator offboards a tenant after a confirmation",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-002.3",
+        "FR-002.4"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 steps 2, 3, 4, 5, 7 (offboard)",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-PLT01-05"
+      ],
+      "uses": [],
+      "goal": "As a Platform Super Administrator, I want offboarding to delete the tenant's face templates and keys only after a reason and the typed tenant code, all or nothing, so that a customer's data is never lost by a wrong click or a half-finished run.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A contract ends and the administrator confirms the offboard dialog.",
+      "flow": [
+        "The server checks the role, the reason and that confirm_code equals the tenant's code.",
+        "It checks the tenant is Active or Suspended.",
+        "In one unit of work it deletes the face templates and API keys, changes the status to Offboarded, keeps the usage record and records the change.",
+        "If any step fails, every earlier deletion is undone, the status is unchanged and the standard error is returned.",
+        "After this the tenant's calls are refused and no role can read its templates or keys."
+      ],
+      "alt": [
+        "Reason missing or code not equal: refused and nothing is deleted, whatever the screen did.",
+        "Offboard sent twice: one deletion run, one record.",
+        "A deletion fails halfway (for example the keys): all deletions are undone.",
+        "Offboard of a Suspended tenant is allowed; of an Offboarded tenant is refused.",
+        "What happens to employee records, logs, sites, tenant users and sessions is open (Appendix B point 2, TBD-PLT01-02)."
+      ],
+      "states": "Tenant: Active or Suspended, then Offboarded (final).",
+      "fields": [],
+      "entities": [
+        "face_templates, api_keys: deleted",
+        "tenants: status Offboarded",
+        "usage_monthly: kept for the agreed period",
+        "admin_audit_log: write",
+        "deletion_records: write (Phase 3 table; assumed interface)"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "Several rows are deleted: a forced-failure rollback test is an acceptance criterion.",
+        "The usage record is kept 12 months after offboarding (decision P-D5; ABC to confirm, Q-016; HLD says 24 months; Appendix B point 1, TBD-PLT01-01).",
+        "confirm_code is checked on the server against the tenant code, not only on the screen.",
+        "Can a call arrive after the user ended the session? Refused without a session."
+      ],
+      "vals": [
+        [
+          "reason",
+          "5 to 500 characters",
+          "400 VALIDATION_FAILED"
+        ],
+        [
+          "confirm_code",
+          "equal to the tenant code",
+          "400 VALIDATION_FAILED, nothing deleted"
+        ]
+      ],
+      "integ": [
+        "Template and key deletion (EPIC-API-07, EPIC-TEN-05) [INTERNAL-TBD-Future TBD-PLT01-01] - assumed interface: a delete-all-for-tenant call that is all-or-nothing; resolves when those epics' LLDs name it",
+        "Usage record keeper (EPIC-PLT-03) [INTERNAL-CONFIRMED]",
+        "Lifecycle rules service (US-PLT01-006) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check the role, identifier format and Idempotency-Key.",
+        "Validate reason and compare confirm_code with the tenant code; refuse with nothing changed.",
+        "Check the allowed step (not already Offboarded).",
+        "Open one unit of work: delete templates, delete keys, change status, keep usage; commit; on any failure roll back and answer with the standard error.",
+        "Clear the key cache; write the audit entry."
+      ],
+      "errors": [
+        [
+          "Forbidden",
+          "Not a Super Administrator",
+          "403"
+        ],
+        [
+          "InvalidStatusChangeException",
+          "Already Offboarded",
+          "409"
+        ],
+        [
+          "DeletionFailed",
+          "A deletion step failed",
+          "standard error, all undone"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-005-01",
+          "AC-PLT-04-08",
+          "Given a reason and a confirm code equal to the tenant code, when the offboard call is sent, then the face templates and API keys of the tenant are deleted, the status becomes Offboarded, and the tenant's API calls are refused."
+        ],
+        [
+          "AC-US-PLT01-005-02",
+          "AC-PLT-04-09",
+          "Given an offboard call whose confirm code does not match, when it is sent, then nothing is deleted and the status does not change (workflow W2)."
+        ],
+        [
+          "AC-US-PLT01-005-03",
+          "AC-PLT-04-10",
+          "Given an Offboarded tenant, when any status call is sent for it, then it is refused: no Suspend, Reactivate or Offboard is possible."
+        ],
+        [
+          "{blue}AC-US-PLT01-005-04",
+          "AC-PLT-04-11",
+          "{blue}Given offboarding, when it completes, then the usage record of the tenant is kept for 12 months after offboarding (decision P-D5; ABC to confirm, Q-016)."
+        ],
+        [
+          "AC-US-PLT01-005-05",
+          "AC-SEC-PLT-04-04",
+          "Given an offboard request without a reason or without the matching tenant code, when it reaches the server, then it is refused and nothing is deleted, whatever the screen did."
+        ],
+        [
+          "AC-US-PLT01-005-06",
+          "AC-SEC-PLT-04-05",
+          "Given an offboarding in which one step fails (for example the key deletion), when the failure happens, then every earlier deletion of that action is undone, the status is not changed and the administrator gets the standard error."
+        ],
+        [
+          "AC-US-PLT01-005-07",
+          "AC-SEC-PLT-04-07",
+          "Given an offboarded tenant, when any role calls any route for its templates or keys, then nothing is returned; the face templates and keys no longer exist."
+        ]
+      ],
+      "cls": "tenants_router.py (offboard), lifecycle_service.py, key and template removal (names by LLD) (backend/apps/admin_api; backend/libs/tenants, api_keys, employees)",
+      "tbd": [
+        "TBD-PLT01-01",
+        "TBD-PLT01-02"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-04": [
+          "A04"
+        ],
+        "AC-SEC-PLT-04-05": [
+          "A04"
+        ],
+        "AC-SEC-PLT-04-07": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT01-006",
+      "name": "Every status change follows the allowed steps and is recorded once",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-002.2",
+        "FR-002.3",
+        "FR-002.4"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 steps 7, 8, 9 (all lifecycle steps)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want one lifecycle rule service that allows only the three status steps, makes repeats harmless, clears the key cache and records every change, so that no tenant changes state wrongly or unseen.",
+      "actor": "Security reviewer; Platform Super Administrator",
+      "trigger": "Any suspend, reactivate or offboard call, allowed or refused.",
+      "flow": [
+        "The service holds the table of allowed steps: Active to Suspended, Suspended to Active, Active or Suspended to Offboarded.",
+        "It refuses every other step and leaves the status unchanged.",
+        "It treats a repeated request (same Idempotency-Key) as the first: one status change, one record.",
+        "It clears the key cache for every key of the tenant on each change.",
+        "It writes who, what, when, tenant, old and new status, reason and result, also for a refusal.",
+        "It answers every failure with the standard failure body without stack, query or path."
+      ],
+      "alt": [
+        "A tenant identifier that does not exist: the standard not-found error; no status changes.",
+        "A reason with markup, quotes or a very long text: over-long or empty refused; what is accepted is shown only as text.",
+        "Two calls at the same moment: one wins; the other sees the new status and is refused.",
+        "A call made at the moment of suspension is refused or completed, never counted twice."
+      ],
+      "states": "Tenant status: Active, Suspended, Offboarded with only the three steps.",
+      "fields": [],
+      "entities": [
+        "tenants: status; admin_audit_log: append-only entry per change or refusal",
+        "key cache: cleared"
+      ],
+      "rules": [
+        "Identifiers in the path: the tenant identifier, valid format only; unknown is NOT_FOUND.",
+        "Several writes (status, record, cache) form one action and a failure leaves none (rollback test).",
+        "The entry cannot be changed unseen (shared audit chain).",
+        "Reason: 5 to 500 characters, plain text (suggested)."
+      ],
+      "vals": [],
+      "integ": [
+        "Audit writer and key cache (EPIC-SEC-01, EPIC-API-05) [INTERNAL-CONFIRMED] - uses `audit_service` and `key_cache_service`; behaviour tests only"
+      ],
+      "algo": [
+        "Hold the transition table as data and test every pair.",
+        "Look up the Idempotency-Key and return the first result for a seen key.",
+        "Apply the step in one unit of work with the record; on refusal write a refusal record.",
+        "Clear the key cache for the tenant after the commit.",
+        "Map every exception to the standard failure body."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT01-006-01",
+          "AC-PLT-04-12",
+          "Given any status change, when it is saved, then the change is recorded with who made it, when, the reason and the old and new status."
+        ],
+        [
+          "AC-US-PLT01-006-02",
+          "AC-SEC-PLT-04-02",
+          "Given a tenant in any status, when a change that is not an allowed step is requested (Active to Suspended, Suspended to Active, Active or Suspended to Offboarded are allowed), then it is refused and the status is unchanged; an Offboarded tenant cannot be changed."
+        ],
+        [
+          "AC-US-PLT01-006-03",
+          "AC-SEC-PLT-04-03",
+          "Given a suspend or offboard sent twice (double click, retry), when the second arrives, then it has no second effect: one status change, one record, one deletion run."
+        ],
+        [
+          "AC-US-PLT01-006-04",
+          "AC-SEC-PLT-04-06",
+          "Given a tenant that was suspended or offboarded, when a call arrives with any of its keys, including a key held in the cache, then it is refused with the suspended reply from the next request on, for every key of the tenant."
+        ],
+        [
+          "AC-US-PLT01-006-05",
+          "AC-SEC-PLT-04-08",
+          "Given a reason with markup, quote characters or a very long text, when it is sent, then over-long or empty values are refused with the standard error, and what is accepted is shown only as text wherever it appears."
+        ],
+        [
+          "AC-US-PLT01-006-06",
+          "AC-SEC-PLT-04-10",
+          "Given a status change, when it happens or is refused, then an entry with who, what, when, the tenant, the old and new status, the reason and the result is written; the entry cannot be changed unseen."
+        ],
+        [
+          "AC-US-PLT01-006-07",
+          "AC-SEC-PLT-04-11",
+          "Given a tenant identifier that does not exist, when an action is sent for it, then the reply is the standard not-found error and no status changes."
+        ],
+        [
+          "AC-US-PLT01-006-08",
+          "AC-SEC-PLT-04-12",
+          "Given any failure of an action, when the server answers, then the body is the standard failure body without stack, query or path."
+        ]
+      ],
+      "cls": "lifecycle_service.py, invalid_status_change_exception.py, audit_service.py and key_cache_service.py (reuse) (backend/libs/tenants/services, errors)",
+      "tbd": [
+        "TBD-PLT01-08",
+        "TBD-PLT01-12"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-02": [
+          "A04"
+        ],
+        "AC-SEC-PLT-04-03": [
+          "A04"
+        ],
+        "AC-SEC-PLT-04-06": [
+          "A01"
+        ],
+        "AC-SEC-PLT-04-08": [
+          "A03"
+        ],
+        "AC-SEC-PLT-04-10": [
+          "A09"
+        ],
+        "AC-SEC-PLT-04-11": [
+          "A01"
+        ],
+        "AC-SEC-PLT-04-12": [
+          "A05"
+        ]
+      },
+      "platform": true,
+      "join_note": "Internal service story used by US-PLT01-004 and 005; no screen calls it directly."
+    },
+    {
+      "id": "US-PLT01-007",
+      "name": "Platform user reads, searches and filters the tenant list",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-002.1"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 (list step)",
+      "screens": [
+        "PLT-04 · HF-PLT-04-tenant-list-and-status.html#main",
+        "PLT-04 · HF-PLT-04-tenant-list-and-status.html#empty-list"
+      ],
+      "pictures": [
+        "PLT-04-main",
+        "PLT-04-empty-list"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT01-01"
+      ],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want the tenant list with search, a status filter and clear row actions, so that I can find a tenant and act on it.",
+      "actor": "Platform Super Administrator (actions); Platform View-only Support (read only)",
+      "trigger": "A platform user opens Tenant List and Status.",
+      "flow": [
+        "The page asks C-PLT01-01 and shows 'Tenant List and Status': 'See every tenant and change its state.' with the table Tenant, Code, Delivery, Status, Last activity, Actions.",
+        "Each Active row offers Limits, Suspend and Offboard; a Suspended row offers Limits, Reactivate and Offboard; an Offboarded row shows 'Data deleted' and no action.",
+        "Typing in 'Search by name or code' or choosing All statuses, Active, Suspended or Offboarded calls the list again.",
+        "When nothing matches the page says 'No tenants found' - 'No tenant matches the search or the status. Clear the filter to see all tenants.' - and offers Clear filter.",
+        "Limits opens Tenant Limits and Features for that tenant (EPIC-PLT-02). The Create tenant button opens PLT-05.",
+        "A View-only Support user sees: 'You can read the list and open Limits. Suspend, reactivate and offboard are not available to your role (P-D7).' and the buttons Create tenant, Suspend, Reactivate and Offboard are hidden."
+      ],
+      "alt": [
+        "List call fails: the standard error banner; the filter keeps its values.",
+        "No tenant exists at all: 'No tenants yet' with Create tenant is suggested (Appendix B point 13, TBD-PLT01-13).",
+        "A tenant name with markup is shown as text.",
+        "Network error: banner."
+      ],
+      "states": "Page: loading, then list or empty list; filter changes reload.",
+      "fields": [
+        [
+          "Search by name or code",
+          "text",
+          "query q"
+        ],
+        [
+          "All statuses / Active / Suspended / Offboarded",
+          "select",
+          "query status"
+        ],
+        [
+          "Tenant, Code, Delivery, Status, Last activity",
+          "table columns",
+          "C-PLT01-01"
+        ],
+        [
+          "Limits, Suspend, Reactivate, Offboard",
+          "row actions",
+          "dialogs and EPIC-PLT-02"
+        ],
+        [
+          "Create tenant",
+          "button",
+          "PLT-05"
+        ],
+        [
+          "Clear filter",
+          "button",
+          "resets filter"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-PLT01-01"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format. The list page takes no identifier in its path.",
+        "The form has no credential or personal data; the search text goes in the query as plain text.",
+        "Hidden buttons are only a convenience; the server refuses the same actions (US-PLT01-004, 005).",
+        "Can a call arrive after the user ended the session? A refused call sends the person to sign-in.",
+        "HF items not covered here: the breadcrumb 'Platform Overview / Tenant List and Status' and the console menu - moved to the console shell (EPIC-PLT-03); the page banner 'A suspended tenant (P-D4)' is an explanatory note shown on the page and is kept as it is; Suspend, Reactivate and Offboard dialogs - moved to US-PLT01-008 and US-PLT01-009."
+      ],
+      "vals": [],
+      "integ": [
+        "Backend contract C-PLT01-01 (US-PLT01-001) [INTERNAL-CONFIRMED]",
+        "Tenant Limits and Features (EPIC-PLT-02) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Tenant role",
+          "Standard message, no list"
+        ],
+        [
+          "VALIDATION_FAILED",
+          "Bad status or text",
+          "Standard message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-007-01",
+          "AC-PLT-04-01",
+          "Given tenants exist, when the Super Administrator opens the list, then every tenant is shown with name, code, delivery type, status (Active, Suspended or Offboarded) and last activity."
+        ],
+        [
+          "AC-US-PLT01-007-02",
+          "AC-PLT-04-02",
+          "Given the list, when the administrator types part of a name or code, or picks a status, then only matching tenants are shown; when nothing matches, the page says 'No tenants found' and offers Clear filter."
+        ],
+        [
+          "AC-US-PLT01-007-03",
+          "AC-PLT-04-10",
+          "Given an Offboarded tenant, when the list is read, then it shows 'Data deleted' and offers no Suspend, Reactivate or Offboard for that tenant."
+        ],
+        [
+          "AC-US-PLT01-007-04",
+          "AC-PLT-04-13",
+          "Given a View-only Support user, when they open the list, then they can read it and open Limits; Create tenant, Suspend, Reactivate and Offboard are not shown (decision P-D7)."
+        ],
+        [
+          "AC-US-PLT01-007-05",
+          "AC-PLT-04-14",
+          "Given a row, when the administrator chooses Limits, then Tenant Limits and Features opens for that tenant (decision P-D2)."
+        ],
+        [
+          "{blue}AC-US-PLT01-007-06",
+          "AC-PLT-04-15",
+          "{blue}Given the Last activity column, when it is shown, then it holds the time of the tenant's most recent check or sign-in. The meaning is not defined in the FRD."
+        ],
+        [
+          "AC-US-PLT01-007-07",
+          "AC-SEC-PLT-04-08",
+          "Given a tenant name or reason that holds markup or quote characters, when it is shown anywhere on the page, then it is shown as text and nothing runs."
+        ],
+        [
+          "AC-US-PLT01-007-08",
+          "AC-SEC-PLT-04-09",
+          "Given a search text with quote, comment or markup characters, when it is typed, then it is sent as plain text and the list shows only matching tenants or 'No tenants found'."
+        ]
+      ],
+      "cls": "TenantListPage, TenantListRoute, FilterBar, EmptyState, Status pill, tenants.service.ts (frontend/src/features/tenants/components; route app/(platform)/tenants/tenantlist/page.tsx)",
+      "tbd": [
+        "TBD-PLT01-13",
+        "TBD-PLT01-20"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-08": [
+          "A03"
+        ],
+        "AC-SEC-PLT-04-09": [
+          "A03"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-04-tenant-list-and-status.html",
+          "states": [
+            "main",
+            "empty-list"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT01-008",
+      "name": "Platform administrator suspends or reactivates a tenant in a reason dialog",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-002.2",
+        "FR-002.4"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 steps 2, 6 (suspend, reactivate)",
+      "screens": [
+        "PLT-04 · HF-PLT-04-tenant-list-and-status.html#suspend-dialog",
+        "PLT-04 · HF-PLT-04-tenant-list-and-status.html#main"
+      ],
+      "pictures": [
+        "PLT-04-suspend-dialog"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT01-03",
+        "C-PLT01-04"
+      ],
+      "goal": "As a Platform Super Administrator, I want a clear dialog that asks for a reason before I suspend or reactivate a tenant, so that every change has a name and a reason.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator chooses Suspend or Reactivate on a row.",
+      "flow": [
+        "The Suspend dialog shows 'Suspend tenant': 'Suspending Kaveri Pharma (TEN-004) stops all its API calls at once. Nothing is deleted; you can reactivate later.' with Reason and 'Recorded with your name and the time (FR-002.4, item 5).'",
+        "The Reactivate dialog shows 'Reactivate tenant': 'Reactivating Orion Steel (TEN-005) lets its API calls through again.'",
+        "Cancel closes the dialog. Confirm sends C-PLT01-03 or C-PLT01-04 with the reason and a fresh Idempotency-Key.",
+        "With an empty reason the dialog stays open and marks the reason as required; nothing is sent as a change.",
+        "On success the row shows the new status and a confirmation toast.",
+        "Confirm is disabled while the call runs so a double click sends one request."
+      ],
+      "alt": [
+        "Server refuses (403, 409): the dialog shows the standard message and the row is reloaded.",
+        "Another administrator already changed the tenant: the 409 message and a reload.",
+        "Reason with markup is sent and shown as text.",
+        "A session that ended while the dialog was open: the person is sent to sign-in."
+      ],
+      "states": "Dialog: open, then submitting, then closed with the new status, or error.",
+      "fields": [
+        [
+          "Reason",
+          "text area, required",
+          "user input; recorded with name and time"
+        ],
+        [
+          "Cancel",
+          "button",
+          "closes dialog"
+        ],
+        [
+          "Suspend tenant / Reactivate tenant",
+          "button",
+          "C-PLT01-03 / C-PLT01-04"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the dialog works through C-PLT01-03 and C-PLT01-04"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format. The dialog sends the tenant identifier of the row only in the path.",
+        "No credential or personal data; reasons go in the POST body.",
+        "A fresh Idempotency-Key per confirmation; repeated clicks are one request.",
+        "Can a call arrive after the user ended the session? Refused; the page goes to sign-in.",
+        "HF items not covered here: the toast text is not drawn - suggested 'Tenant suspended' and 'Tenant reactivated'; the Offboard dialog - moved to US-PLT01-009."
+      ],
+      "vals": [
+        [
+          "Reason",
+          "not empty; 5 to 500 characters (suggested)",
+          "Marked as required"
+        ]
+      ],
+      "integ": [
+        "Backend contracts C-PLT01-03 and C-PLT01-04 (US-PLT01-004) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Role not allowed",
+          "Standard message"
+        ],
+        [
+          "INVALID_STATUS_CHANGE",
+          "Already changed",
+          "Message and reload"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-008-01",
+          "AC-PLT-04-03",
+          "Given an Active tenant, when the Super Administrator chooses Suspend, gives a reason and confirms, then the status becomes Suspended and the row shows it; the dialog said that its API calls stop at once and nothing is deleted."
+        ],
+        [
+          "AC-US-PLT01-008-02",
+          "AC-PLT-04-05",
+          "Given a Suspended tenant, when the Super Administrator chooses Reactivate, gives a reason and confirms, then the status becomes Active."
+        ],
+        [
+          "AC-US-PLT01-008-03",
+          "AC-PLT-04-06",
+          "Given any Suspend, Reactivate or Offboard dialog, when the reason is empty and the action is confirmed, then the dialog stays open, marks the reason as required and nothing changes."
+        ],
+        [
+          "AC-US-PLT01-008-04",
+          "AC-SEC-PLT-04-03",
+          "Given a suspend sent twice (double click, retry), when the second click arrives, then the dialog sends only one request, so there is one status change and one record."
+        ]
+      ],
+      "cls": "ConfirmWithReason (frontend/src/components/console; shared) and tenants.service.ts",
+      "tbd": [
+        "TBD-PLT01-11"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-03": [
+          "A04"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-04-tenant-list-and-status.html",
+          "states": [
+            "suspend-dialog (the Reactivate dialog has no separate picture)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT01-009",
+      "name": "Platform administrator offboards a tenant by typing the tenant code",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-002.3",
+        "FR-002.4"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 steps 2, 3 (offboard)",
+      "screens": [
+        "PLT-04 · HF-PLT-04-tenant-list-and-status.html#offboard-confirmation"
+      ],
+      "pictures": [
+        "PLT-04-offboard-confirmation"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT01-05"
+      ],
+      "goal": "As a Platform Super Administrator, I want the offboard dialog to say that it cannot be undone and to ask for a reason and the tenant code, so that I never delete a customer's data by accident.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator chooses Offboard on a row.",
+      "flow": [
+        "The dialog shows 'Offboard tenant', 'This cannot be undone': 'Face templates and API keys are deleted. The usage record is kept for 12 months after offboarding (P-D5).' and 'Offboarding Sahyadri Textiles (TEN-003).'",
+        "It asks for Reason ('Recorded with your name and the time (FR-002.4, item 5).') and 'Type the tenant code to confirm' ('Type the code shown above.').",
+        "The Offboard tenant button stays disabled until a reason is given and the typed code equals the tenant code; the server checks again.",
+        "Confirm sends C-PLT01-05; on success the row shows 'Data deleted' and no action.",
+        "Cancel, or a code that does not match, deletes nothing."
+      ],
+      "alt": [
+        "Server refuses or a deletion step failed: the standard error is shown and the row stays as it was.",
+        "Offboard is clicked twice: one request.",
+        "Session ended: the person is sent to sign-in."
+      ],
+      "states": "Dialog: open, then ready to confirm, then submitting, then closed with 'Data deleted', or error.",
+      "fields": [
+        [
+          "Reason",
+          "text area, required",
+          "user input"
+        ],
+        [
+          "Type the tenant code to confirm",
+          "text, required",
+          "user input, compared with the code"
+        ],
+        [
+          "Cancel",
+          "button",
+          "closes dialog"
+        ],
+        [
+          "Offboard tenant",
+          "button",
+          "C-PLT01-05"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the dialog works through C-PLT01-05"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "The tenant code is typed by the person and sent in the POST body; no credential is involved.",
+        "The deletion is irreversible: the dialog shows the 12-month rule as a suggested figure (decision P-D5; Q-016, TBD-PLT01-01).",
+        "A rollback test of the multi-row deletion belongs to US-PLT01-005; this story shows the standard error when it happens.",
+        "HF items not covered here: none left on the dialog."
+      ],
+      "vals": [
+        [
+          "Reason",
+          "not empty",
+          "Marked as required"
+        ],
+        [
+          "Type the tenant code to confirm",
+          "equal to the tenant code",
+          "Confirm stays off"
+        ]
+      ],
+      "integ": [
+        "Backend contract C-PLT01-05 (US-PLT01-005) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "VALIDATION_FAILED",
+          "Reason or code wrong",
+          "Server message shown, nothing deleted"
+        ],
+        [
+          "standard failure body",
+          "Deletion step failed",
+          "Standard error, all undone"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-009-01",
+          "AC-PLT-04-07",
+          "Given the Offboard dialog, when it opens, then it says the action cannot be undone, that face templates and API keys are deleted and that the usage record is kept for the agreed period, and it asks for the reason and for the tenant code to be typed."
+        ],
+        [
+          "AC-US-PLT01-009-02",
+          "AC-PLT-04-08",
+          "Given the Offboard dialog, when the reason is given and the typed code equals the tenant code and the administrator confirms, then the row shows 'Data deleted' and offers no action."
+        ],
+        [
+          "AC-US-PLT01-009-03",
+          "AC-PLT-04-09",
+          "Given the Offboard dialog, when it is cancelled or the typed code does not match, then nothing is deleted and the status does not change (workflow W2)."
+        ],
+        [
+          "AC-US-PLT01-009-04",
+          "AC-SEC-PLT-04-04",
+          "Given the Offboard dialog, when the reason is empty or the typed code does not equal the tenant code, then the confirm button stays off and, if a call is sent anyway, the server's refusal is shown and nothing is deleted."
+        ],
+        [
+          "AC-US-PLT01-009-05",
+          "AC-SEC-PLT-04-05",
+          "Given an offboarding in which one step fails, when the failure happens, then the dialog shows the standard error, the status is not changed and the row shows no 'Data deleted'."
+        ]
+      ],
+      "cls": "ConfirmOffboardDialog (frontend/src/features/tenants/components/ConfirmOffboardDialog)",
+      "tbd": [
+        "TBD-PLT01-01"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-04": [
+          "A04"
+        ],
+        "AC-SEC-PLT-04-05": [
+          "A04"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-04-tenant-list-and-status.html",
+          "states": [
+            "offboard-confirmation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT01-010",
+      "name": "Platform administrator fills in the Create Tenant form",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-001.1",
+        "FR-001.2",
+        "FR-001.4"
+      ],
+      "workflow": "W1",
+      "wf_steps": "W1 steps 2, 5 (create tenant form)",
+      "screens": [
+        "PLT-05 · HF-PLT-05-create-tenant.html#main",
+        "PLT-05 · HF-PLT-05-create-tenant.html#validation-errors",
+        "PLT-05 · HF-PLT-05-create-tenant.html#duplicate-short-code"
+      ],
+      "pictures": [
+        "PLT-05-main",
+        "PLT-05-validation-errors",
+        "PLT-05-duplicate-short-code"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT01-02"
+      ],
+      "goal": "As a Platform Super Administrator, I want a form for the company, delivery, starting limits and first administrator that tells me what is wrong, so that I can open a customer account correctly.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A customer agreement is signed and the administrator chooses Create tenant.",
+      "flow": [
+        "The page shows 'Create Tenant': 'Enter the company, choose the delivery type and set the starting limits. The first administrator receives a one-time invitation.' with the sections Company (company name, short code, primary contact), Delivery (deployment type, region), Starting limits (requests per minute per key, monthly check allowance) and First administrator (name, e-mail).",
+        "Cloud-hosted needs a region and offers India (Mumbai); On-premise disables the region and does not require it.",
+        "Create tenant sends C-PLT01-02 with a fresh Idempotency-Key; Cancel returns to the list.",
+        "With wrong fields the page says 'Please correct the highlighted fields' - 'The tenant was not created.' - and marks each field with its message ('Enter the company name.', 'Enter a short code.', 'Enter the administrator name.', 'Enter a valid e-mail address.').",
+        "A used short code shows 'Short code already in use' - 'Choose a different short code; nothing was created.' and on the field 'The short code ABCIND is already used by ABC Industries (TEN-001). Choose another.'",
+        "On success the result page is shown (US-PLT01-011).",
+        "The note under the limits reads 'The tenant administrator is warned at 80% (WF-06).'"
+      ],
+      "alt": [
+        "Server refusal for a field the page did not catch: the server's field message is shown.",
+        "Create pressed twice: the button is disabled while the call runs; one request.",
+        "A View-only Support user: the menu item and button are not shown, and a direct address shows no form (the server refuses the call).",
+        "Markup typed in a field stays plain text everywhere.",
+        "Session ended: sign-in."
+      ],
+      "states": "Page: form, then submitting, then result, validation errors or duplicate-short-code state.",
+      "fields": [
+        [
+          "Company name",
+          "text, required",
+          "user input"
+        ],
+        [
+          "Short code",
+          "text, letters and digits, up to 8, required",
+          "user input"
+        ],
+        [
+          "Primary contact",
+          "text, required",
+          "user input"
+        ],
+        [
+          "Deployment type",
+          "Cloud-hosted or On-premise, required",
+          "user input"
+        ],
+        [
+          "Region",
+          "India (Mumbai); disabled for On-premise",
+          "user input"
+        ],
+        [
+          "Requests per minute per key",
+          "whole number, required",
+          "user input"
+        ],
+        [
+          "Monthly check allowance",
+          "whole number, required",
+          "user input"
+        ],
+        [
+          "First administrator, name",
+          "text, required",
+          "user input"
+        ],
+        [
+          "First administrator, e-mail",
+          "e-mail, required",
+          "user input"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page works through C-PLT01-02"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format. The create page takes no identifier in its path.",
+        "The form carries personal data (administrator name and e-mail): it is sent as POST and never shown in the address.",
+        "A fresh Idempotency-Key per submit; double clicks are one request.",
+        "Short code: letters and digits, up to 8; limits are whole positive numbers; defaults and range are open (TBD-PLT01-07).",
+        "HF items not covered here: 'Used in the tenant identifier (FR-001.1)' under Short code - kept as the page's own text, but the identifier TEN-008 is a display number (Appendix B point 3, TBD-PLT01-03); the result page - moved to US-PLT01-011; breadcrumb and menu - console shell."
+      ],
+      "vals": [
+        [
+          "Company name",
+          "not empty",
+          "Enter the company name."
+        ],
+        [
+          "Short code",
+          "not empty, letters and digits, up to 8",
+          "Enter a short code."
+        ],
+        [
+          "First administrator, name",
+          "not empty",
+          "Enter the administrator name."
+        ],
+        [
+          "First administrator, e-mail",
+          "valid e-mail",
+          "Enter a valid e-mail address."
+        ]
+      ],
+      "integ": [
+        "Backend contract C-PLT01-02 (US-PLT01-002) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "SHORT_CODE_IN_USE",
+          "Code taken",
+          "'The short code ... is already used by <tenant>. Choose another.'"
+        ],
+        [
+          "VALIDATION_FAILED",
+          "Wrong field",
+          "Highlighted fields with the server's messages"
+        ],
+        [
+          "FORBIDDEN",
+          "Not a Super Administrator",
+          "Standard message"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-010-01",
+          "AC-PLT-05-01",
+          "Given the Create Tenant form, when it opens, then it asks for company name, short code (letters and digits, up to 8), primary contact, deployment type (Cloud-hosted or On-premise), region, requests per minute per key, monthly check allowance, and the first administrator's name and e-mail."
+        ],
+        [
+          "AC-US-PLT01-010-02",
+          "AC-PLT-05-02",
+          "Given the deployment type, when Cloud-hosted is chosen, then the region is required and offers India (Mumbai); when On-premise is chosen, the region is disabled and not required (decision P-D3)."
+        ],
+        [
+          "AC-US-PLT01-010-03",
+          "AC-PLT-05-03",
+          "Given a required field is empty or wrong, when Create tenant is pressed, then the page says 'Please correct the highlighted fields', marks each field with its message, and the tenant is not created."
+        ],
+        [
+          "AC-US-PLT01-010-04",
+          "AC-PLT-05-04",
+          "Given a short code already used by another tenant, when Create tenant is pressed, then the page says the code is already used by that tenant and asks for another; nothing is created (workflow W1)."
+        ],
+        [
+          "AC-US-PLT01-010-05",
+          "AC-PLT-05-10",
+          "Given the starting limits, when they are saved, then they can be changed later on Tenant Limits and Features, and the form says that the tenant administrator is warned at 80% of the monthly allowance."
+        ],
+        [
+          "AC-US-PLT01-010-06",
+          "AC-PLT-05-11",
+          "Given a View-only Support user, when they look for Create Tenant, then the menu item and the button are not shown (decision P-D7)."
+        ],
+        [
+          "AC-US-PLT01-010-07",
+          "AC-SEC-PLT-05-02",
+          "Given a field with a wrong type, length, format or range, when it is sent, then the page shows the server's message named for that field and nothing is saved."
+        ],
+        [
+          "AC-US-PLT01-010-08",
+          "AC-SEC-PLT-05-03",
+          "Given hostile strings (quote, comment, markup) in any field, when they are typed and saved, then they are sent as plain text and show as text in the list, on the result page and in the invitation."
+        ]
+      ],
+      "cls": "CreateTenantPage, CreateTenantRoute, tenantSchema.ts (zod), tenants.service.ts (frontend/src/features/tenants; route app/(platform)/tenants/createtenant/page.tsx)",
+      "tbd": [
+        "TBD-PLT01-03",
+        "TBD-PLT01-07"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-05-02": [
+          "A03"
+        ],
+        "AC-SEC-PLT-05-03": [
+          "A03"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-05-create-tenant.html",
+          "states": [
+            "main",
+            "validation-errors",
+            "duplicate-short-code"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT01-011",
+      "name": "Platform administrator sees the Tenant created result and can send the invitation again",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "size": "Low",
+      "frd": [
+        "FR-001.2"
+      ],
+      "workflow": "W1",
+      "wf_steps": "W1 steps 7, 8 (result page)",
+      "screens": [
+        "PLT-05 · HF-PLT-05-create-tenant.html#tenant-created"
+      ],
+      "pictures": [
+        "PLT-05-tenant-created"
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT01-02",
+        "C-PLT01-06"
+      ],
+      "goal": "As a Platform Super Administrator, I want a result page that shows the new tenant identifier and where the invitation went, so that I can tell the customer what happens next.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The create call succeeded.",
+      "flow": [
+        "The page shows 'Tenant created': 'Tenant TEN-008 (Deccan Auto, code DECAUTO) was issued its unique identifier. An invitation was sent to s.kulkarni@deccanauto.example; it is valid for 7 days.'",
+        "Next steps: 'Tenant created - TEN-008 · Cloud-hosted · India (Mumbai)'; 'Invitation sent - The administrator sets a password and registers the second factor'; 'Tenant ready - Sites, groups and API keys are set up by the tenant administrator'.",
+        "Review limits opens Tenant Limits and Features for the new tenant; Back to Tenant List returns to the list.",
+        "If `invitation_sent` is false, the page says that the invitation was not sent and offers Send again, which calls C-PLT01-06 (suggested wording; not drawn)."
+      ],
+      "alt": [
+        "Send again fails: the clear result without internal detail.",
+        "The page is reloaded: the identifier is read again from the list, not from the address.",
+        "The e-mail of the first administrator is shown as text, only to platform roles."
+      ],
+      "states": "Page: tenant created, then optionally invitation not sent, then Send again.",
+      "fields": [
+        [
+          "Tenant identifier",
+          "text, TEN-nnn",
+          "C-PLT01-02"
+        ],
+        [
+          "Delivery and region",
+          "text",
+          "C-PLT01-02"
+        ],
+        [
+          "Invitation e-mail and validity",
+          "text",
+          "C-PLT01-02"
+        ],
+        [
+          "Review limits",
+          "button",
+          "EPIC-PLT-02"
+        ],
+        [
+          "Back to Tenant List",
+          "button",
+          "list page"
+        ],
+        [
+          "{blue}Send again",
+          "button",
+          "C-PLT01-06"
+        ]
+      ],
+      "entities": [
+        "No direct database access; the page shows the answer of C-PLT01-02 and calls C-PLT01-06"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "No password or link is ever shown to the Super Administrator.",
+        "The identifier shown gives no access by itself (AC-SEC-PLT-05-11, US-PLT01-014).",
+        "HF items not covered here: the 'invitation not sent' state is not drawn (AC-PLT-05-12) and is suggested; the step icons are decoration."
+      ],
+      "vals": [],
+      "integ": [
+        "Backend contracts C-PLT01-02 and C-PLT01-06 (US-PLT01-002 and 003) [INTERNAL-CONFIRMED]",
+        "Tenant Limits and Features (EPIC-PLT-02) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [],
+      "errors": [
+        [
+          "SERVICE_UNAVAILABLE",
+          "Mail down on Send again",
+          "Clear result without internal detail"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-PLT01-011-01",
+          "AC-PLT-05-06",
+          "Given a tenant was created, when the result page opens, then it shows the identifier, the delivery and region, the e-mail the invitation went to and its validity, the three next steps, and offers Review limits and Back to Tenant List."
+        ],
+        [
+          "{blue}AC-US-PLT01-011-02",
+          "AC-PLT-05-12",
+          "{blue}Given the invitation cannot be sent, when the tenant is created, then the result page says that the invitation was not sent and offers Send again. This state is not drawn."
+        ],
+        [
+          "AC-US-PLT01-011-03",
+          "AC-SEC-PLT-05-07",
+          "Given the first administrator's name and e-mail, when they are shown, then they appear only on this platform page as text, and the page holds no password, link or secret."
+        ]
+      ],
+      "cls": "CreateTenantPage (result part) (frontend/src/features/tenants/components)",
+      "owasp": {
+        "AC-SEC-PLT-05-07": [
+          "A02"
+        ]
+      },
+      "hf": [
+        {
+          "file": "HF-PLT-05-create-tenant.html",
+          "states": [
+            "tenant-created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "US-PLT01-012",
+      "name": "A suspended or offboarded tenant's device calls are refused at once",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "High",
+      "frd": [
+        "FR-001.3",
+        "FR-002.2",
+        "FR-002.3"
+      ],
+      "workflow": "W2",
+      "wf_steps": "W2 steps 6, 7 (effect on the device API)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As an Integrator developer, I want calls with a suspended or offboarded tenant's key to be refused at once with a clear reply, and allowed again after reactivation, so that a paused customer cannot use the service.",
+      "actor": "Integrator developer; Terminal operator; Platform Super Administrator",
+      "trigger": "A status change is saved while terminals are sending calls.",
+      "flow": [
+        "A Super Administrator suspends a tenant (US-PLT01-004).",
+        "The next call with any key of that tenant, including a cached key, is refused with TENANT_SUSPENDED.",
+        "Reactivation lets the calls through again.",
+        "Offboarding refuses the calls and removes the templates and keys; no role can read them afterwards."
+      ],
+      "alt": [
+        "EPIC-API-05 has not fixed the reply: the assumed reply TENANT_SUSPENDED of Annex D.5 is used.",
+        "A call made at the moment of suspension is refused or completed, never counted twice.",
+        "The key cache is not cleared on a change: the test fails the build."
+      ],
+      "states": "Test run: prepared, then run, then results saved.",
+      "fields": [],
+      "entities": [
+        "Test data only: tenants, api_keys, key cache, check log of a test tenant"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "Time limit for 'at once': the key cache clears on every status change; a stated delay otherwise (Appendix B point 8, TBD-PLT01-08).",
+        "Each test uses the real key check, not a mock."
+      ],
+      "vals": [],
+      "integ": [
+        "Device API key check (EPIC-API-05) [INTERNAL-TBD-Future TBD-PLT01-08] - assumed interface: TENANT_SUSPENDED when the tenant status is not Active; resolves when EPIC-API-05 fixes the reply",
+        "Template and key deletion (EPIC-API-07, EPIC-TEN-05) [INTERNAL-TBD-Future TBD-PLT01-01]"
+      ],
+      "algo": [
+        "Create a tenant with two keys and warm the key cache.",
+        "Suspend it and call with each key; expect TENANT_SUSPENDED.",
+        "Reactivate and call again; expect success.",
+        "Offboard and check that calls are refused and templates and keys are gone.",
+        "Save results and screenshots by test case ID."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT01-012-01",
+          "AC-PLT-04-03",
+          "Given an Active tenant, when the Super Administrator suspends it, then an API call with a key of that tenant is refused at once with TENANT_SUSPENDED and no data is deleted."
+        ],
+        [
+          "AC-US-PLT01-012-02",
+          "AC-PLT-04-05",
+          "Given a Suspended tenant, when it is reactivated, then API calls are allowed again and all employees and data are as they were."
+        ],
+        [
+          "AC-US-PLT01-012-03",
+          "AC-PLT-04-08",
+          "Given a completed offboarding, when a call arrives with a key of the tenant, then it is refused and the tenant's face templates and API keys no longer exist."
+        ],
+        [
+          "AC-US-PLT01-012-04",
+          "AC-SEC-PLT-04-06",
+          "Given a tenant that was suspended or offboarded, when a call arrives with any of its keys, including a key held in the cache, then it is refused with the suspended reply from the next request on, for every key of the tenant."
+        ],
+        [
+          "AC-US-PLT01-012-05",
+          "AC-SEC-PLT-04-07",
+          "Given an offboarded tenant, when any role calls any route for its templates or keys, then nothing is returned; the face templates and keys no longer exist."
+        ]
+      ],
+      "cls": "End-to-end tests (tests/api, tests/security/test_tenant_boundary_*; names by LLD)",
+      "tbd": [
+        "TBD-PLT01-01",
+        "TBD-PLT01-08"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-04-06": [
+          "A01"
+        ],
+        "AC-SEC-PLT-04-07": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT01-013",
+      "name": "Suspended tenant's administrators read but cannot change; first administrator completes the invitation",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": "Medium",
+      "frd": [
+        "FR-001.2",
+        "FR-002.2"
+      ],
+      "workflow": "W1",
+      "wf_steps": "W1 step 8 and W2 step 10 (hand-off to the tenant console and sign-in)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a Tenant Administrator of a suspended tenant and as a newly invited first administrator, I want to sign in and see what the tenant console should show, so that suspension and onboarding are felt end to end.",
+      "actor": "Tenant Administrator; first tenant administrator; Platform Super Administrator",
+      "trigger": "A tenant is created, or an Active tenant is suspended.",
+      "flow": [
+        "The first administrator opens the invitation, sets a password and registers the second factor (EPIC-LGN-01), then reaches the console of their own tenant.",
+        "A Super Administrator suspends the tenant; its administrators can sign in, see a Suspended banner (EPIC-TEN-01) and read everything.",
+        "Any change from the tenant console is refused by the status check on write routes (EPIC-SEC-01).",
+        "After reactivation changes work again."
+      ],
+      "alt": [
+        "The write-refusal rule is not yet in EPIC-SEC-01 (Appendix B point 9, TBD-PLT01-09): the check runs on the tenant routes that exist.",
+        "The invitation was not sent: the first administrator cannot start until Send again (US-PLT01-003)."
+      ],
+      "states": "Test run: prepared, then run, then results saved.",
+      "fields": [],
+      "entities": [
+        "Test data only: tenants, admin_users of a test tenant"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "The tenant of the signed-in administrator comes from the session, never from the body (EPIC-API-08).",
+        "Each test runs on the real screens and contracts."
+      ],
+      "vals": [],
+      "integ": [
+        "Sign-in and invitation completion (EPIC-LGN-01, US-LGN01-018 and 019) [INTERNAL-CONFIRMED]",
+        "Suspended banner (EPIC-TEN-01) and status check on write routes (EPIC-SEC-01) [INTERNAL-TBD-Future TBD-PLT01-09] - assumed interface: a status check on every tenant write route; resolves when EPIC-SEC-01 and EPIC-TEN-01 place it"
+      ],
+      "algo": [
+        "Create a tenant through the API and read the invitation from the test mail trap.",
+        "Walk the sign-in pages to the tenant console.",
+        "Suspend the tenant and sign in as its administrator; check the banner and that writes are refused.",
+        "Reactivate and check that writes work again."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT01-013-01",
+          "AC-PLT-04-04",
+          "Given a Suspended tenant, when the administrators of that tenant sign in, then they can sign in, see a Suspended banner and read everything, and nothing can be changed (decision P-D4)."
+        ],
+        [
+          "AC-US-PLT01-013-02",
+          "AC-PLT-05-07",
+          "Given the invitation, when the first administrator opens it, then they set a password and register the second factor (EPIC-LGN-01) and then reach the tenant console of their own tenant."
+        ]
+      ],
+      "cls": "End-to-end tests (frontend/tests/e2e, tests/api; names by LLD)",
+      "tbd": [
+        "TBD-PLT01-09"
+      ],
+      "sec_none": "end-to-end check of behaviour whose security criteria sit in US-PLT01-002, 003 and 006"
+    },
+    {
+      "id": "US-PLT01-014",
+      "name": "Tenant separation test pack for a newly created tenant",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "size": null,
+      "frd": [
+        "FR-001.3"
+      ],
+      "workflow": "W1",
+      "wf_steps": "W1 steps 3, 4 (effect of creating a tenant)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want one test pack that proves a tenant created here can see and change only its own data, so that no customer can reach another's employees, templates, logs or keys.",
+      "actor": "Security reviewer; Tenant Administrator of tenant A and of tenant B",
+      "trigger": "Before each release.",
+      "flow": [
+        "Create tenants A and B with their first administrators.",
+        "Sign in as B and call routes with A's identifiers; expect nothing of A.",
+        "Call with a key of B naming tenant A in the body; expect only B's data.",
+        "Check that knowing the tenant identifier gives no access."
+      ],
+      "alt": [
+        "A route that takes a tenant from the body is found: the build fails."
+      ],
+      "states": "Test pack: run, then pass or fail per criterion.",
+      "fields": [],
+      "entities": [
+        "Test data only; row-level security checked on every tenant table"
+      ],
+      "rules": [
+        "No identifier travels in the path except the tenant identifier of a status call, which must have the valid identifier format.",
+        "The pack carries no build hours (its effort sits in the Testing line).",
+        "The deployment side is tested in EPIC-API-08; the shared controls in EPIC-SEC-01 (Appendix B point 17)."
+      ],
+      "vals": [],
+      "integ": [
+        "EPIC-SEC-01 tenant filter and row-level security; EPIC-API-08 isolation [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Create tenants A and B with data.",
+        "Run every route with A's identifiers as B.",
+        "Check the log entries for each attempt.",
+        "Report each criterion pass or fail."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-PLT01-014-01",
+          "AC-PLT-05-08",
+          "Given two tenants A and B, when the first administrator of B uses the console or when a request with a key of B names tenant A in its body, then only B's data is seen or used; A's employees, templates, logs and keys are not reachable."
+        ],
+        [
+          "AC-US-PLT01-014-02",
+          "AC-SEC-PLT-05-09",
+          "Given a user of tenant B, when they call any route with the identifier of tenant A, change an identifier in a request, or name tenant A in a body, then nothing of A is returned or changed and the attempt is logged; the tenant is taken from the credential only."
+        ],
+        [
+          "{blue}AC-US-PLT01-014-03",
+          "AC-SEC-PLT-05-11",
+          "{blue}Given the tenant identifier shown on the result page, when someone knows it, then it gives no access: access still needs a key or a signed-in user of that tenant."
+        ]
+      ],
+      "cls": "Security test pack (tests/security/test_tenant_boundary_*; names by LLD)",
+      "tbd": [
+        "TBD-PLT01-17"
+      ],
+      "owasp": {
+        "AC-SEC-PLT-05-09": [
+          "A01"
+        ],
+        "AC-SEC-PLT-05-11": [
+          "A01"
+        ]
+      },
+      "test_pack": true
+    }
+  ]
+}

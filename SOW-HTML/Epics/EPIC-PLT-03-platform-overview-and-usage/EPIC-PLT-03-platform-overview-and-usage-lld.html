@@ -1,0 +1,2096 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-and-status'>1. Purpose, scope and status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end'>4.1 Back end</a></li><li><a href='#42-status-of-the-roll-up-job'>4.2 Status of the roll-up job</a></li><li><a href='#43-front-end-folders'>4.3 Front end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-shared-thin'>6.0 Foundation (shared, thin)</a></li><li><a href='#61-slice-a-counter-us-plt03-001-back-end'>6.1 Slice A - Counter (US-PLT03-001, back end)</a></li><li><a href='#62-slice-b-roll-up-and-rebuild-us-plt03-002-back-end'>6.2 Slice B - Roll-up and rebuild (US-PLT03-002, back end)</a></li><li><a href='#63-slice-c-usage-report-api-us-plt03-003-back-end'>6.3 Slice C - Usage report API (US-PLT03-003, back end)</a></li><li><a href='#64-slice-d-csv-export-us-plt03-004-back-end'>6.4 Slice D - CSV export (US-PLT03-004, back end)</a></li><li><a href='#65-slice-e-overview-api-us-plt03-005-back-end'>6.5 Slice E - Overview API (US-PLT03-005, back end)</a></li><li><a href='#66-slice-f-overview-page-us-plt03-006-007-008-front-end'>6.6 Slice F - Overview page (US-PLT03-006, 007, 008, front end)</a></li><li><a href='#67-slice-g-usage-report-page-us-plt03-009-010-011-front-end'>6.7 Slice G - Usage report page (US-PLT03-009, 010, 011, front end)</a></li><li><a href='#68-slice-h-test-packs-us-plt03-012-013-014-integration'>6.8 Slice H - Test packs (US-PLT03-012, 013, 014, integration)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points-with-a-suggested-answer'>11. Open points with a suggested answer</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-plt-03-platform-overview-and-usage">LLD EPIC-PLT-03 Platform overview and usage</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026</p>
+<h2 id="1-purpose-scope-and-status">1. Purpose, scope and status</h2>
+<p>This LLD turns EPIC-PLT-03 into files, classes, methods and reserved sub-task ids. It covers the usage counter, the roll-up job, the platform usage report with CSV export, the platform overview figures and the two console screens PLT-02 and PLT-07 (IA 01, Platform Super Admin). Invoicing is outside the product.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>14 (BE 5, FE 6, INT 3)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>3 owned here (C-PLT03-01 to C-PLT03-03); none reference-only</td>
+</tr>
+<tr>
+<td>Screens and states</td>
+<td>2 screens, 4 HF states (PLT-02 main and no tenants yet; PLT-07 main and no data for period)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>9 (6.0 foundation, then 6.1 to 6.8)</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>74 (one per file row)</td>
+</tr>
+<tr>
+<td>Sources</td>
+<td>Epic v0.1, stories v0.1, HLD v0.9 with annexes C, D and G, security baseline v0.1, project structure v0.2</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review. Blue text is Suggested - to confirm.</td>
+</tr>
+</tbody>
+</table>
+<p>The letter J in the test plan means a back-end unit test (written with pytest). Other letters: P API, E end-to-end, C contract, S security, V front-end unit (Vitest), UX one case per screen state.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li>Reuse first. Every guard, validator, audit writer, rate limiter and error body comes from EPIC-SEC-01; this epic names them and builds none of them again.</li>
+<li>Thin routers: guard, schema, one service call. Rules live in <code>libs/usage</code>. Only repositories touch the database (B5).</li>
+<li>One owner per contract. All three contracts are owned here. The route <code>GET /admin/v1/usage</code> has two scopes by role; this epic owns the platform scope and EPIC-TEN-08 owns the tenant scope (C-TEN08-01).</li>
+<li>The count is written inside the transaction of the check, so a check and its count cannot disagree (NFR-PLT3-02).</li>
+<li><span class="blue">Counter and roll-up (design choice): the counter adds one to the daily and monthly rows in the check transaction. The roll-up job never adds again. It locks the month row, sets the monthly figure to the sum of the daily rows and records the time up to which figures are complete. This avoids double counting and makes a rebuild safe (open point 1).</span></li>
+<li>Assume, never block. Work of other epics (device API outcome names, tenant data, invoicing) is reached through a named port with a stand-in (section 8).</li>
+<li>Short classes: a service stops at 250 lines and a method at 30 lines; the steps tables show where a method is split.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Action</th>
+<th>Where</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session and role guard of admin_api (platform roles only)</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td>apps/admin_api/dependencies/ (SEC-01 builds it)</td>
+<td>Named PlatformRoleDependency in 9c; wired in usage_dependency.py</td>
+</tr>
+<tr>
+<td>RolePermissionPolicy, SessionAuthenticationService, TenantScopeService</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td>libs/access</td>
+<td>Called by the guard</td>
+</tr>
+<tr>
+<td>AuditService, standard failure body, shared validation, RateLimitService</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>Reuse</td>
+<td>libs/audit, libs/common, libs/cache</td>
+<td>No change</td>
+</tr>
+<tr>
+<td>ClockService (IST day helper)</td>
+<td>Platform (libs/common)</td>
+<td>New (named, absent)</td>
+<td>libs/common/services</td>
+<td>Add to platform; first use here</td>
+</tr>
+<tr>
+<td>CsvSafeTextService</td>
+<td>Platform (libs/common)</td>
+<td>New, add to platform</td>
+<td>libs/common/services</td>
+<td>Why New: SEC-01 lists no CSV helper (AC-SEC-PLT-07-03 is not in the baseline catalogue). EPIC-TEN-01 reuses it</td>
+</tr>
+<tr>
+<td>usage_router.py</td>
+<td>Domain admin_api</td>
+<td>Extend (skeleton stub)</td>
+<td>routers/usage</td>
+<td>Add the GET handler</td>
+</tr>
+<tr>
+<td>overview_router.py</td>
+<td>Domain admin_api</td>
+<td>New</td>
+<td>routers/usage</td>
+<td>See open point 7</td>
+</tr>
+<tr>
+<td>create_app, scheduler main</td>
+<td>Foundation</td>
+<td>Extend (stubs)</td>
+<td>apps/admin_api/main.py, apps/scheduler/main.py</td>
+<td>Include and register only</td>
+</tr>
+<tr>
+<td>libs/usage (models, repositories, services, policies, ports, errors, enums)</td>
+<td>Domain</td>
+<td>New (only <strong>init</strong>.py exists)</td>
+<td>libs/usage</td>
+<td>Public door extended</td>
+</tr>
+<tr>
+<td>TenantDirectoryPort, AllowanceRulePort and their adapter</td>
+<td>Domain (epic-specific)</td>
+<td>New</td>
+<td>libs/usage/ports, admin_api/dependencies</td>
+<td>Tenant status and the 80% rule stay in EPIC-PLT-01 and EPIC-PLT-02</td>
+</tr>
+<tr>
+<td>UsageRollupTask</td>
+<td>Domain scheduler</td>
+<td>New</td>
+<td>apps/scheduler/tasks</td>
+<td>Folder has .gitkeep only</td>
+</tr>
+<tr>
+<td>features/tenants (overview) and features/usage (report)</td>
+<td>Domain front end</td>
+<td>New components in existing feature folders</td>
+<td>frontend/src/features</td>
+<td>Both folders have index.ts and empty sub-folders</td>
+</tr>
+<tr>
+<td>PlatformShell, SideMenu, TopBar</td>
+<td>Platform front end</td>
+<td>Reuse</td>
+<td>components/layout</td>
+<td>Not built here</td>
+</tr>
+<tr>
+<td>EmptyState, Pill, MeterBar</td>
+<td>Platform front end</td>
+<td>New if absent (folders empty)</td>
+<td>components/console, components/ui</td>
+<td>Shared with other epics (F5)</td>
+</tr>
+<tr>
+<td>Annex C tables usage_daily, usage_monthly</td>
+<td>Data</td>
+<td>Extend (outcome and photo columns)</td>
+<td>migrations</td>
+<td>Appendix B item 8</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end">4.1 Back end</h3>
+<pre class="mermaid">flowchart LR
+  DEV[libs/pipeline of recognition_api] --&gt;|UsageRecorderPort| CNT[UsageCounterService]
+  CNT --&gt; RD[(usage_daily)]
+  CNT --&gt; RM[(usage_monthly)]
+  JOB[scheduler UsageRollupTask] --&gt; ROL[UsageRollupService]
+  ROL --&gt; RD
+  ROL --&gt; RM
+  ROL --&gt; RS[(usage_rollup_state)]
+  UI[Console] --&gt; RT1[usage_router.get_usage]
+  UI --&gt; RT2[overview_router.get_overview]
+  RT1 --&gt; G[Platform guard EPIC-SEC-01]
+  RT2 --&gt; G
+  RT1 --&gt; REP[UsageReportService and UsageExportService]
+  RT2 --&gt; OV[PlatformOverviewService]
+  REP --&gt; RM
+  OV --&gt; RM
+  REP --&gt;|TenantDirectoryPort| ADP[TenantDirectoryAdapter]
+  OV --&gt;|TenantDirectoryPort and AllowanceRulePort| ADP
+  ADP --&gt; TEN[libs/tenants EPIC-PLT-01 and 02]
+  REP --&gt; AUD[AuditService EPIC-SEC-01]
+</pre>
+<h3 id="42-status-of-the-roll-up-job">4.2 Status of the roll-up job</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Idle
+  Idle --&gt; Running: every minute
+  Running --&gt; Done: months reconciled, complete_up_to written
+  Running --&gt; Failed: error, transaction undone
+  Failed --&gt; Idle: next run starts at last good time
+  Done --&gt; Idle
+  Idle --&gt; Rebuilding: rebuild command
+  Rebuilding --&gt; Done: one transaction commits
+  Rebuilding --&gt; Failed: rollback
+</pre>
+<h3 id="43-front-end-folders">4.3 Front end folders</h3>
+<pre class="mermaid">flowchart TB
+  A1[&quot;app/platform/overview/page.tsx&quot;] --&gt; F1[features/tenants PlatformOverviewPage]
+  A2[&quot;app/platform/usage/platformusage/page.tsx&quot;] --&gt; F2[features/usage PlatformUsageRoute]
+  F2 --&gt; F3[PlatformUsagePage]
+  F1 --&gt; H1[usePlatformOverview] --&gt; S1[overview.service.ts]
+  F3 --&gt; H2[usePlatformUsage and useUsageExport] --&gt; S2[usage.service.ts]
+  S1 --&gt; API[lib/api-client.ts]
+  S2 --&gt; API
+  F1 --&gt; SH[console EmptyState, ui MeterBar and Pill]
+  F3 --&gt; SH
+</pre>
+<h2 id="5-data">5. Data</h2>
+<p>Tables are described in HLD Annex C (usage_daily, usage_monthly, tenants, admin_audit_log). The schema is not repeated. Columns the stories add are suggested (matched, not_matched, refused, spoof, photos_received) and so is the one-row usage_rollup_state table.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Table or record</th>
+<th>Read / write</th>
+<th>Columns or note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT03-001</td>
+<td>usage_daily</td>
+<td>write</td>
+<td>tenant, day, checks, matched, not_matched, refused, spoof, photos_received</td>
+</tr>
+<tr>
+<td>US-PLT03-001</td>
+<td>usage_monthly</td>
+<td>write</td>
+<td>tenant, month, same columns (Annex C; outcome columns suggested, Appendix B item 8)</td>
+</tr>
+<tr>
+<td>US-PLT03-002</td>
+<td>usage_daily</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-002</td>
+<td>usage_monthly</td>
+<td>read and write</td>
+<td>monthly totals and 'complete up to' time</td>
+</tr>
+<tr>
+<td>US-PLT03-003</td>
+<td>usage_daily</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-003</td>
+<td>usage_monthly</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-003</td>
+<td>tenants</td>
+<td>read</td>
+<td>name, code, status</td>
+</tr>
+<tr>
+<td>US-PLT03-004</td>
+<td>usage_daily</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-004</td>
+<td>usage_monthly</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-004</td>
+<td>admin_audit_log</td>
+<td>write</td>
+<td>export entry</td>
+</tr>
+<tr>
+<td>US-PLT03-005</td>
+<td>tenants</td>
+<td>read</td>
+<td>status, name, code, monthly allowance</td>
+</tr>
+<tr>
+<td>US-PLT03-005</td>
+<td>usage_monthly</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-012</td>
+<td>usage_daily</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-012</td>
+<td>usage_monthly</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-012</td>
+<td>check log</td>
+<td>read in the test</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-013</td>
+<td>usage_monthly</td>
+<td>read</td>
+<td></td>
+</tr>
+<tr>
+<td>US-PLT03-014</td>
+<td>admin_audit_log</td>
+<td>read in the test</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-foundation-shared-thin">6.0 Foundation (shared, thin)</h3>
+<p>Built once. The slices below add only what is specific to their stories.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-001-BE-01</td>
+<td><code>backend/libs/common/services/clock_service.py</code></td>
+<td>New (named in structure doc 4.4; not in the skeleton)</td>
+<td>ClockService.ist_day, ClockService.ist_month, ClockService.month_bounds</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>The shared day helper (IST day and month from a UTC time). First user is this epic.</td>
+</tr>
+<tr>
+<td>ST-PLT03-004-BE-01</td>
+<td><code>backend/libs/common/services/csv_safe_text_service.py</code></td>
+<td>New (add to platform)</td>
+<td>CsvSafeTextService.safe_cell, CsvSafeTextService.write_row</td>
+<td>US-PLT03-004</td>
+<td>C-PLT03-02</td>
+<td>Also reused by EPIC-TEN-01 and other CSV exports. Open point 3.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-01</td>
+<td><code>backend/config/limits.py</code></td>
+<td>New</td>
+<td>UsageLimitsSettings (max_period_months, export_per_minute, overview_refresh_seconds)</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>B12: settings only through config/. Values are suggested.</td>
+</tr>
+<tr>
+<td>ST-PLT03-005-BE-01</td>
+<td><code>backend/libs/usage/ports/tenant_directory_port.py</code></td>
+<td>New</td>
+<td>TenantDirectoryPort.count_by_status, TenantDirectoryPort.list_tenants, TenantDirectoryPort.allowances</td>
+<td>US-PLT03-005</td>
+<td>C-PLT03-03</td>
+<td>Port for EPIC-PLT-01 and EPIC-PLT-02 data (usage must not import tenants, rule B3).</td>
+</tr>
+<tr>
+<td>ST-PLT03-005-BE-02</td>
+<td><code>backend/libs/usage/ports/allowance_rule_port.py</code></td>
+<td>New</td>
+<td>AllowanceRulePort.is_near_allowance</td>
+<td>US-PLT03-005</td>
+<td>C-PLT03-03</td>
+<td>Port for the 80% rule owned by EPIC-PLT-02.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-02</td>
+<td><code>backend/libs/usage/errors/invalid_period_exception.py</code></td>
+<td>New</td>
+<td>InvalidPeriodException</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>400 VALIDATION_FAILED naming from or to.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-03</td>
+<td><code>backend/libs/usage/errors/period_too_long_exception.py</code></td>
+<td>New</td>
+<td>PeriodTooLongException</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>400 VALIDATION_FAILED; period over 24 months.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-04</td>
+<td><code>backend/libs/usage/errors/unknown_tenant_filter_exception.py</code></td>
+<td>New</td>
+<td>UnknownTenantFilterException</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>400 VALIDATION_FAILED naming tenant.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-02</td>
+<td><code>backend/libs/usage/__init__.py</code></td>
+<td>Extend (exists, empty)</td>
+<td><strong>all</strong> (public door)</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>B17: exports UsageCounterService, UsageReportService, UsageExportService, PlatformOverviewService, ports, enums.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-01</td>
+<td><code>frontend/tokens/ and frontend/src/styles/ (port of hf-tokens.css, hf-ui.css)</code></td>
+<td>New (shared by IA 01; ported once)</td>
+<td>design tokens, base styles</td>
+<td>US-PLT03-006</td>
+<td>-</td>
+<td>Source: Docs/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/assets. Tailwind tokens, no .module.css (F11).</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-02</td>
+<td><code>frontend/src/components/layout/PlatformShell/PlatformShell.tsx</code></td>
+<td>Reuse (shell of EPIC-LGN-01 or EPIC-PLT-01)</td>
+<td>PlatformShell, SideMenu, TopBar</td>
+<td>US-PLT03-006</td>
+<td>-</td>
+<td>The HF frame (side menu, top bar, breadcrumb). Not drawn here.</td>
+</tr>
+<tr>
+<td>ST-PLT03-007-FE-01</td>
+<td><code>frontend/src/components/console/EmptyState/EmptyState.tsx</code></td>
+<td>New if absent (folder has .gitkeep only)</td>
+<td>EmptyState</td>
+<td>US-PLT03-007</td>
+<td>-</td>
+<td>Shared by overview, report and EPIC-TEN-01.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-03</td>
+<td><code>frontend/src/components/ui/MeterBar/MeterBar.tsx</code></td>
+<td>New (shared with EPIC-TEN-01 AllowanceMeter)</td>
+<td>MeterBar</td>
+<td>US-PLT03-006</td>
+<td>-</td>
+<td>Bar with a percentage, used for share and used-of-allowance.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-04</td>
+<td><code>frontend/src/components/ui/Pill/Pill.tsx</code></td>
+<td>New if absent</td>
+<td>Pill (status pill)</td>
+<td>US-PLT03-006</td>
+<td>-</td>
+<td>Active, Suspended, Offboarded labels.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-12</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>Extend if present (folder has .gitkeep only)</td>
+<td>ROUTES.overview, ROUTES.platformUsage</td>
+<td>US-PLT03-009</td>
+<td>-</td>
+<td>F18: one place for addresses. The foundation creates the file.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-13</td>
+<td><code>frontend/src/lib/istDay.ts</code></td>
+<td>New</td>
+<td>istDay, istMonthStart</td>
+<td>US-PLT03-009</td>
+<td>-</td>
+<td>Same IST rule as ClockService; a shared test case file keeps them equal.</td>
+</tr>
+</tbody>
+</table>
+<p>HF fidelity (once for IA 01): stylesheet port from <code>hf-tokens.css</code> and <code>hf-ui.css</code>; frame component PlatformShell (side menu, top bar). The pseudo-code header of every front-end file carries <code>@hf &lt;screen id&gt;</code>.</p>
+<h3 id="61-slice-a-counter-us-plt03-001-back-end">6.1 Slice A - Counter (US-PLT03-001, back end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-001-BE-03</td>
+<td><code>backend/libs/usage/models/usage_daily_model.py</code></td>
+<td>New</td>
+<td>UsageDailyModel</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>Key (tenant_id, day); columns checks, matched, not_matched, refused, spoof, photos_received.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-04</td>
+<td><code>backend/libs/usage/models/usage_monthly_model.py</code></td>
+<td>New</td>
+<td>UsageMonthlyModel</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>Key (tenant_id, month); same columns.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-05</td>
+<td><code>backend/migrations/versions/&lt;rev&gt;_usage_counters.py</code></td>
+<td>New</td>
+<td>upgrade, downgrade</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>Alembic. Part of Annex C group 0005 (operations). Adds the outcome and photo columns (Appendix B item 8).</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-06</td>
+<td><code>backend/libs/usage/repositories/usage_daily/contract.py</code></td>
+<td>New</td>
+<td>UsageDailyRepository (Protocol): add_check, sum_range, sum_month</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>The promise services depend on (B5).</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-07</td>
+<td><code>backend/libs/usage/repositories/usage_daily/database.py</code></td>
+<td>New</td>
+<td>DatabaseUsageDailyRepository.add_check, .sum_range, .sum_month</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>Upsert (insert, on conflict add). Tenant comes from the caller, never a body.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-08</td>
+<td><code>backend/libs/usage/repositories/usage_monthly/contract.py</code></td>
+<td>New</td>
+<td>UsageMonthlyRepository (Protocol): add_check, read_range, lock_month, set_month</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td></td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-09</td>
+<td><code>backend/libs/usage/repositories/usage_monthly/database.py</code></td>
+<td>New</td>
+<td>DatabaseUsageMonthlyRepository.add_check, .read_range, .lock_month, .set_month</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>lock_month = SELECT ... FOR UPDATE on the month row.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-10</td>
+<td><code>backend/libs/usage/enums/check_outcome_enum.py</code></td>
+<td>New</td>
+<td>CheckOutcome (MATCHED, NOT_MATCHED, REFUSED, SPOOF)</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>Exactly one outcome per check.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-11</td>
+<td><code>backend/libs/usage/policies/check_outcome_policy.py</code></td>
+<td>New</td>
+<td>CheckOutcomePolicy.classify</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>Provisional mapping from pipeline result and reason code to the four outcomes (TBD-PLT03-01).</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-12</td>
+<td><code>backend/libs/usage/ports/usage_recorder_port.py</code></td>
+<td>New</td>
+<td>UsageRecorderPort.record_check</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>What libs/pipeline calls for each processed check.</td>
+</tr>
+<tr>
+<td>ST-PLT03-001-BE-13</td>
+<td><code>backend/libs/usage/services/usage_counter_service.py</code></td>
+<td>New (named in structure doc)</td>
+<td>UsageCounterService.record_check</td>
+<td>US-PLT03-001</td>
+<td>-</td>
+<td>test_usage_counter_service.py beside. Runs inside the caller transaction.</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of <code>UsageCounterService.record_check</code> (30 lines or fewer; the classification is in <code>CheckOutcomePolicy</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Calls</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Receive tenant id (from the device key), UTC time, pipeline result, reason code, photo count</td>
+<td>UsageRecorderPort.record_check</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Classify into exactly one outcome</td>
+<td>CheckOutcomePolicy.classify</td>
+<td>Four figures add up to checks (AC-US-PLT03-001-03)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Work out the IST day and month</td>
+<td>ClockService.ist_day, ClockService.ist_month</td>
+<td>Never a hand-made date</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Add one check, the outcome and the photos to the daily row (create it if missing)</td>
+<td>DatabaseUsageDailyRepository.add_check</td>
+<td>Tenant from the credential, never a path</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Add the same to the monthly row</td>
+<td>DatabaseUsageMonthlyRepository.add_check</td>
+<td>Same session, so same transaction</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Return; the caller commits with the check or rolls both back</td>
+<td>-</td>
+<td>NFR-PLT3-02</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant P as libs/pipeline
+  participant C as UsageCounterService
+  participant O as CheckOutcomePolicy
+  participant D as DatabaseUsageDailyRepository
+  participant M as DatabaseUsageMonthlyRepository
+  P-&gt;&gt;C: record_check(tenant, time, result, reason, photos)
+  C-&gt;&gt;O: classify(result, reason)
+  O--&gt;&gt;C: CheckOutcome
+  C-&gt;&gt;D: add_check(tenant, ist_day, outcome, photos)
+  C-&gt;&gt;M: add_check(tenant, ist_month, outcome, photos)
+  C--&gt;&gt;P: done (caller commits or rolls back both)
+</pre>
+<h3 id="62-slice-b-roll-up-and-rebuild-us-plt03-002-back-end">6.2 Slice B - Roll-up and rebuild (US-PLT03-002, back end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-002-BE-01</td>
+<td><code>backend/libs/usage/models/usage_rollup_state_model.py</code></td>
+<td>New</td>
+<td>UsageRollupStateModel</td>
+<td>US-PLT03-002</td>
+<td>-</td>
+<td>One row: job name, complete_up_to. Suggested (open point 6).</td>
+</tr>
+<tr>
+<td>ST-PLT03-002-BE-02</td>
+<td><code>backend/libs/usage/repositories/usage_rollup_state/contract.py</code></td>
+<td>New</td>
+<td>UsageRollupStateRepository (Protocol): read, write</td>
+<td>US-PLT03-002</td>
+<td>-</td>
+<td>database.py and <strong>init</strong>.py in the same folder (same sub-task).</td>
+</tr>
+<tr>
+<td>ST-PLT03-002-BE-03</td>
+<td><code>backend/libs/usage/services/usage_rollup_service.py</code></td>
+<td>New</td>
+<td>UsageRollupService.roll_up, UsageRollupService.reconcile_month, UsageRollupService.rebuild_month</td>
+<td>US-PLT03-002</td>
+<td>-</td>
+<td>test_usage_rollup_service.py beside.</td>
+</tr>
+<tr>
+<td>ST-PLT03-002-BE-04</td>
+<td><code>backend/apps/scheduler/tasks/usage_rollup_task.py</code></td>
+<td>New (named in structure doc)</td>
+<td>UsageRollupTask.run, UsageRollupTask.rebuild</td>
+<td>US-PLT03-002</td>
+<td>-</td>
+<td>Folder has .gitkeep only; delete it with the first file (G5).</td>
+</tr>
+<tr>
+<td>ST-PLT03-002-BE-05</td>
+<td><code>backend/apps/scheduler/main.py</code></td>
+<td>Extend (skeleton stub)</td>
+<td>main (register the job, every minute)</td>
+<td>US-PLT03-002</td>
+<td>-</td>
+<td>Only the registration line.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens (UsageRollupService.roll_up and reconcile_month)</th>
+<th>Calls</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read last good complete_up_to</td>
+<td>UsageRollupStateRepository.read</td>
+<td>Failure keeps earlier totals</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Find months with daily rows touched since then</td>
+<td>UsageDailyRepository.sum_range</td>
+<td>Counts older than 3 months stay from counters</td>
+</tr>
+<tr>
+<td>3</td>
+<td>For each month, lock the monthly row</td>
+<td>UsageMonthlyRepository.lock_month</td>
+<td>Counts written meanwhile wait, none lost</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sum the daily rows of the month and set the monthly figures</td>
+<td>UsageDailyRepository.sum_month, UsageMonthlyRepository.set_month</td>
+<td>Overview and report read the same totals (AC-PLT-02-05)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Write the new complete_up_to in the same transaction</td>
+<td>UsageRollupStateRepository.write</td>
+<td>One transaction; rollback test</td>
+</tr>
+<tr>
+<td>6</td>
+<td>rebuild_month: recompute one month from the daily rows (and the check log for the last 3 months through a read port when EPIC-API-06 exists)</td>
+<td>UsageRollupService.reconcile_month</td>
+<td>Single transaction</td>
+</tr>
+</tbody>
+</table>
+<p>Months come from <code>ClockService</code>; a clock test fixes the month boundary at midnight IST. Failures are logged without personal data.</p>
+<h3 id="63-slice-c-usage-report-api-us-plt03-003-back-end">6.3 Slice C - Usage report API (US-PLT03-003, back end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-003-BE-05</td>
+<td><code>backend/libs/usage/policies/usage_period_policy.py</code></td>
+<td>New</td>
+<td>UsagePeriodPolicy.check</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Dates real, from &lt;= to, not in the future, at most 24 months.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-06</td>
+<td><code>backend/apps/admin_api/schemas/usage/usage_query_schema.py</code></td>
+<td>New (reuses EPIC-SEC-01 shared validation)</td>
+<td>UsageQuerySchema.validate_filters</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Fields from, to, tenant, format. Also used by C-PLT03-02.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-07</td>
+<td><code>backend/apps/admin_api/schemas/usage/usage_report_schema.py</code></td>
+<td>New</td>
+<td>UsageReportSchema, UsageRowSchema</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Reply shape; no price or invoice field.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-08</td>
+<td><code>backend/libs/usage/services/usage_report_service.py</code></td>
+<td>New</td>
+<td>UsageReportService.build_report, UsageReportService._check_sums</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>test_usage_report_service.py beside. Under 250 lines.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-09</td>
+<td><code>backend/apps/admin_api/presenters/usage/usage_presenter.py</code></td>
+<td>New</td>
+<td>UsagePresenter.present_report, .present_overview, .csv_headers</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Whitelist: names, codes, counts only.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-10</td>
+<td><code>backend/apps/admin_api/dependencies/usage_dependency.py</code></td>
+<td>New</td>
+<td>get_usage_report_service, get_overview_service, get_export_service</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Wiring only. Uses the platform guard and rate-limit dependency of EPIC-SEC-01.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-11</td>
+<td><code>backend/apps/admin_api/dependencies/tenant_directory_dependency.py</code></td>
+<td>New</td>
+<td>TenantDirectoryAdapter.count_by_status, .list_tenants, .allowances, .is_near_allowance</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Fills both ports from libs/tenants through its public door; stand-in until PLT-01 and PLT-02 exist.</td>
+</tr>
+<tr>
+<td>ST-PLT03-003-BE-12</td>
+<td><code>backend/apps/admin_api/routers/usage/usage_router.py</code></td>
+<td>Extend (skeleton stub, prefix /usage)</td>
+<td>usage_router.get_usage (JSON or CSV by format)</td>
+<td>US-PLT03-003</td>
+<td>C-PLT03-01</td>
+<td>Thin: guard, schema, one service call.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens (UsageReportService.build_report)</th>
+<th>Calls</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: platform role only; tenant credentials refused and the refusal audited</td>
+<td>Reuse PlatformRoleDependency, RolePermissionPolicy, AuditService (EPIC-SEC-01)</td>
+<td>AC-SEC-PLT-07-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Validate from, to, tenant, format with the shared validation</td>
+<td>UsageQuerySchema.validate_filters</td>
+<td>AC-SEC-PLT-07-02</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Check dates and the 24 month limit</td>
+<td>UsagePeriodPolicy.check</td>
+<td>AC-SEC-PLT-07-05</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Check the tenant code is on the platform list (never put into a query as text)</td>
+<td>TenantDirectoryPort.list_tenants</td>
+<td>AC-SEC-PLT-07-02</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Read monthly rows for whole months and daily rows for the edges of the period</td>
+<td>UsageMonthlyRepository.read_range, UsageDailyRepository.sum_range</td>
+<td>Counters, not the 3 month log</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Add zero rows for tenants with no checks; add the total row</td>
+<td>UsageReportService.build_report</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Check that the four outcomes add up to checks for each row</td>
+<td>UsageReportService._check_sums</td>
+<td>AC-PLT-07-03</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Shape: names, codes, counts, the how-counted text; no price or invoice field</td>
+<td>UsagePresenter.present_report</td>
+<td>AC-SEC-PLT-07-04</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant U as Console PLT-07
+  participant R as usage_router.get_usage
+  participant G as Platform guard
+  participant S as UsageReportService
+  participant T as TenantDirectoryAdapter
+  participant M as UsageMonthlyRepository
+  U-&gt;&gt;R: GET /admin/v1/usage?from&amp;to&amp;tenant
+  R-&gt;&gt;G: role and rate limit
+  G--&gt;&gt;R: platform scope, or 401 or 403 (audited)
+  R-&gt;&gt;S: build_report(query)
+  S-&gt;&gt;T: list_tenants()
+  S-&gt;&gt;M: read_range(from, to)
+  S--&gt;&gt;R: report (rows, total, tenant_options)
+  R--&gt;&gt;U: 200 data via UsagePresenter
+</pre>
+<h3 id="64-slice-d-csv-export-us-plt03-004-back-end">6.4 Slice D - CSV export (US-PLT03-004, back end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-004-BE-02</td>
+<td><code>backend/libs/usage/services/usage_export_service.py</code></td>
+<td>New</td>
+<td>UsageExportService.export, UsageExportService.build_csv</td>
+<td>US-PLT03-004</td>
+<td>C-PLT03-02</td>
+<td>test_usage_export_service.py beside. Audit and file in one unit of work.</td>
+</tr>
+<tr>
+<td>ST-PLT03-004-IN-01</td>
+<td><code>backend/tests/security/test_usage_csv_safety.py</code></td>
+<td>New</td>
+<td>TestUsageCsvSafety.test_formula_cells_made_safe, .test_no_store_header, .test_rate_limit</td>
+<td>US-PLT03-004</td>
+<td>C-PLT03-02</td>
+<td>Belongs to the security criteria of story 004.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens (UsageExportService.export)</th>
+<th>Calls</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Same guard, schema and period checks as the report (format must be csv)</td>
+<td>usage_router.get_usage</td>
+<td>AC-SEC-PLT-07-01, 02</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Build the same rows</td>
+<td>UsageReportService.build_report</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Write BOM, header, one row per tenant, total row; make unsafe cells text</td>
+<td>UsageExportService.build_csv, CsvSafeTextService.safe_cell</td>
+<td>AC-SEC-PLT-07-03</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Write the audit entry (who, when, period, tenant filter) in the same unit of work; refuse the export if this fails</td>
+<td>AuditService (EPIC-SEC-01)</td>
+<td>AC-SEC-PLT-07-06</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Return file <code>platform-usage-&lt;period&gt;.csv</code> with Cache-Control no-store; the rate limit answers 429</td>
+<td>UsagePresenter.csv_headers</td>
+<td>AC-SEC-PLT-07-04, 05</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Empty period: header row only (open point 4). Support may export (open point 5).</span></p>
+<h3 id="65-slice-e-overview-api-us-plt03-005-back-end">6.5 Slice E - Overview API (US-PLT03-005, back end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-005-BE-03</td>
+<td><code>backend/apps/admin_api/schemas/usage/overview_response_schema.py</code></td>
+<td>New</td>
+<td>OverviewResponseSchema</td>
+<td>US-PLT03-005</td>
+<td>C-PLT03-03</td>
+<td></td>
+</tr>
+<tr>
+<td>ST-PLT03-005-BE-04</td>
+<td><code>backend/libs/usage/services/platform_overview_service.py</code></td>
+<td>New</td>
+<td>PlatformOverviewService.build_overview, ._busiest, ._near_allowance</td>
+<td>US-PLT03-005</td>
+<td>C-PLT03-03</td>
+<td>test_platform_overview_service.py beside.</td>
+</tr>
+<tr>
+<td>ST-PLT03-005-BE-05</td>
+<td><code>backend/apps/admin_api/routers/usage/overview_router.py</code></td>
+<td>New</td>
+<td>overview_router.get_overview</td>
+<td>US-PLT03-005</td>
+<td>C-PLT03-03</td>
+<td>Prefix /overview. 9c names usage_router; split because the path differs (open point 7).</td>
+</tr>
+<tr>
+<td>ST-PLT03-005-BE-06</td>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Extend (skeleton stub)</td>
+<td>create_app (include the two routers)</td>
+<td>US-PLT03-005</td>
+<td>C-PLT03-03</td>
+<td>Foundation owns create_app; one include line each.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens (PlatformOverviewService.build_overview)</th>
+<th>Calls</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: platform role, reads only</td>
+<td>Reuse PlatformRoleDependency (EPIC-SEC-01)</td>
+<td>AC-SEC-PLT-02-01, 03</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Count tenants by status (rule of EPIC-PLT-01)</td>
+<td>TenantDirectoryPort.count_by_status</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>This IST month: totals per tenant from the monthly rows</td>
+<td>UsageMonthlyRepository.read_range</td>
+<td>Same totals as the report</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Busiest tenants (3 now, 5 suggested) with share of all checks</td>
+<td>PlatformOverviewService._busiest</td>
+<td>Tenants with no checks left out</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tenants at 80% or more of the allowance, highest first; tenants with no allowance left out</td>
+<td>PlatformOverviewService._near_allowance, AllowanceRulePort.is_near_allowance</td>
+<td>Rule of EPIC-PLT-02</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Read complete_up_to as data_to</td>
+<td>UsageRollupStateRepository.read</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Shape the reply: names, codes, counts only</td>
+<td>UsagePresenter.present_overview</td>
+<td>AC-SEC-PLT-02-02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-slice-f-overview-page-us-plt03-006-007-008-front-end">6.6 Slice F - Overview page (US-PLT03-006, 007, 008, front end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-006-FE-05</td>
+<td><code>frontend/src/app/(platform)/overview/page.tsx</code></td>
+<td>New</td>
+<td>page (thin)</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>Renders PlatformOverviewPage. No URL parameter, so no Route wrapper (F3).</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-06</td>
+<td><code>frontend/src/features/tenants/components/PlatformOverviewPage/PlatformOverviewPage.tsx</code></td>
+<td>New (named in structure doc)</td>
+<td>PlatformOverviewPage</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>Plus PlatformOverviewPage.test.tsx and index.ts. Chooses main, empty or error state from the reply.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-07</td>
+<td><code>frontend/src/features/tenants/components/OverviewTiles/OverviewTiles.tsx</code></td>
+<td>New</td>
+<td>OverviewTiles</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>Four tiles; each opens the tenant list or the usage report.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-08</td>
+<td><code>frontend/src/features/tenants/components/BusiestTenantsCard/BusiestTenantsCard.tsx</code></td>
+<td>New</td>
+<td>BusiestTenantsCard</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>Tenant, Checks, Share bar; note on P-D6.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-09</td>
+<td><code>frontend/src/features/tenants/components/NearAllowanceCard/NearAllowanceCard.tsx</code></td>
+<td>New</td>
+<td>NearAllowanceCard</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>Used of allowance, bar, Limits button (link to EPIC-PLT-02).</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-10</td>
+<td><code>frontend/src/features/tenants/hooks/usePlatformOverview.ts</code></td>
+<td>New</td>
+<td>usePlatformOverview</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>TanStack Query (F8). Key file tenants.keys.ts is owned by EPIC-PLT-01; add one key.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-11</td>
+<td><code>frontend/src/features/tenants/services/overview.service.ts</code></td>
+<td>New</td>
+<td>getPlatformOverview</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td>Calls the shared api-client.</td>
+</tr>
+<tr>
+<td>ST-PLT03-006-FE-12</td>
+<td><code>frontend/src/features/tenants/types/overview.types.ts</code></td>
+<td>New</td>
+<td>PlatformOverview, BusiestTenant, NearAllowanceTenant</td>
+<td>US-PLT03-006</td>
+<td>C-PLT03-03</td>
+<td></td>
+</tr>
+<tr>
+<td>ST-PLT03-007-FE-02</td>
+<td><code>frontend/src/features/tenants/components/NoTenantsCard/NoTenantsCard.tsx</code></td>
+<td>New</td>
+<td>NoTenantsCard</td>
+<td>US-PLT03-007</td>
+<td>C-PLT03-03</td>
+<td>Uses EmptyState; Create tenant button (link only, EPIC-PLT-01).</td>
+</tr>
+<tr>
+<td>ST-PLT03-008-FE-01</td>
+<td><code>frontend/src/features/tenants/components/ViewOnlyNote/ViewOnlyNote.tsx</code></td>
+<td>New</td>
+<td>ViewOnlyNote</td>
+<td>US-PLT03-008</td>
+<td>C-PLT03-03</td>
+<td>Support note; Create tenant hidden.</td>
+</tr>
+</tbody>
+</table>
+<p>HF screens and states: PLT-02 <code>main</code> and <code>no-tenants-yet</code> (file <code>HF-PLT-02-platform-overview.html</code>); the View-only Support variant is the <code>main</code> state with a role note. Stylesheet: the IA 01 port of section 6.0.</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component that draws it</th>
+<th>HF state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title and subtitle</td>
+<td>PlatformOverviewPage</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Four tiles: Active, Suspended, Offboarded, Checks this month</td>
+<td>OverviewTiles (Pill, links)</td>
+<td>main, no-tenants-yet (all 0)</td>
+</tr>
+<tr>
+<td>Checks this month: busiest tenants with share bar and P-D6 note</td>
+<td>BusiestTenantsCard (MeterBar)</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Close to their allowance with Limits button</td>
+<td>NearAllowanceCard (MeterBar)</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Usage report button</td>
+<td>PlatformOverviewPage</td>
+<td>main</td>
+</tr>
+<tr>
+<td>No tenants yet card and Create tenant</td>
+<td>NoTenantsCard (EmptyState)</td>
+<td>no-tenants-yet</td>
+</tr>
+<tr>
+<td>View-only Support note, Create tenant hidden</td>
+<td>ViewOnlyNote</td>
+<td>main (Support variant)</td>
+</tr>
+</tbody>
+</table>
+<p>Behaviour: the page decides nothing. It draws what <code>usePlatformOverview</code> returns; the empty state is chosen when the server returns zero tenants. Tenant text is rendered as text (never <code>dangerouslySetInnerHTML</code>). A 401 sends the page to sign-in; any other failure shows the standard message and no figures.</p>
+<h3 id="67-slice-g-usage-report-page-us-plt03-009-010-011-front-end">6.7 Slice G - Usage report page (US-PLT03-009, 010, 011, front end)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-009-FE-01</td>
+<td><code>frontend/src/app/(platform)/usage/platformusage/page.tsx</code></td>
+<td>New</td>
+<td>page (thin)</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Renders PlatformUsageRoute.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-02</td>
+<td><code>frontend/src/features/usage/components/PlatformUsageRoute/PlatformUsageRoute.tsx</code></td>
+<td>New</td>
+<td>PlatformUsageRoute</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Reads from, to, tenant from the address (F3) and renders the page.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-03</td>
+<td><code>frontend/src/features/usage/components/PlatformUsagePage/PlatformUsagePage.tsx</code></td>
+<td>New (named in project structure)</td>
+<td>PlatformUsagePage</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Main and error state; picks the empty state from the reply.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-04</td>
+<td><code>frontend/src/features/usage/components/UsageFilter/UsageFilter.tsx</code></td>
+<td>New</td>
+<td>UsageFilter</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Period list (this month, earlier months, Choose dates) and tenant list.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-05</td>
+<td><code>frontend/src/features/usage/components/UsageTable/UsageTable.tsx</code></td>
+<td>New</td>
+<td>UsageTable</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Seven columns and the All tenants total row; tenant text as plain text.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-06</td>
+<td><code>frontend/src/features/usage/components/HowCountedBox/HowCountedBox.tsx</code></td>
+<td>New</td>
+<td>HowCountedBox</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>The P-D6 and P-D9 box; says invoicing is outside the product.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-07</td>
+<td><code>frontend/src/features/usage/hooks/usePlatformUsage.ts</code></td>
+<td>New</td>
+<td>usePlatformUsage</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td></td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-08</td>
+<td><code>frontend/src/features/usage/services/usage.service.ts</code></td>
+<td>New</td>
+<td>getPlatformUsage, downloadPlatformUsageCsv</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01, C-PLT03-02</td>
+<td>Only file that calls the api-client for usage (F8).</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-09</td>
+<td><code>frontend/src/features/usage/schemas/usageSchema.ts</code></td>
+<td>New</td>
+<td>usageFilterSchema (zod)</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Comfort check only; the server decides.</td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-10</td>
+<td><code>frontend/src/features/usage/types/usage.types.ts</code></td>
+<td>New</td>
+<td>PlatformUsageReport, UsageRow</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td></td>
+</tr>
+<tr>
+<td>ST-PLT03-009-FE-11</td>
+<td><code>frontend/src/features/usage/utils/periodOptions.ts</code></td>
+<td>New</td>
+<td>buildPeriodOptions</td>
+<td>US-PLT03-009</td>
+<td>C-PLT03-01</td>
+<td>Uses src/lib/istDay.ts (new, front-end twin of ClockService).</td>
+</tr>
+<tr>
+<td>ST-PLT03-010-FE-01</td>
+<td><code>frontend/src/features/usage/components/UsageEmptyPeriod/UsageEmptyPeriod.tsx</code></td>
+<td>New</td>
+<td>UsageEmptyPeriod</td>
+<td>US-PLT03-010</td>
+<td>C-PLT03-01</td>
+<td>Uses EmptyState: No checks in this period.</td>
+</tr>
+<tr>
+<td>ST-PLT03-011-FE-01</td>
+<td><code>frontend/src/features/usage/components/ExportCsvButton/ExportCsvButton.tsx</code></td>
+<td>New</td>
+<td>ExportCsvButton</td>
+<td>US-PLT03-011</td>
+<td>C-PLT03-02</td>
+<td>Calls useUsageExport; shows the server message on 429.</td>
+</tr>
+<tr>
+<td>ST-PLT03-011-FE-02</td>
+<td><code>frontend/src/features/usage/hooks/useUsageExport.ts</code></td>
+<td>New</td>
+<td>useUsageExport</td>
+<td>US-PLT03-011</td>
+<td>C-PLT03-02</td>
+<td>Makes the browser download; no address data.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component that draws it</th>
+<th>HF state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Period list and tenant list</td>
+<td>UsageFilter</td>
+<td>main, no-data-for-period</td>
+</tr>
+<tr>
+<td>Table: Tenant, Checks, Matched, Not matched, Refused, Spoof, Photos received, total row</td>
+<td>UsageTable</td>
+<td>main</td>
+</tr>
+<tr>
+<td>How checks are counted (P-D6, P-D9) box</td>
+<td>HowCountedBox</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Export CSV button</td>
+<td>ExportCsvButton</td>
+<td>main, no-data-for-period</td>
+</tr>
+<tr>
+<td>No checks in this period</td>
+<td>UsageEmptyPeriod (EmptyState)</td>
+<td>no-data-for-period</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant A as PlatformUsageRoute
+  participant H as usePlatformUsage
+  participant S as usage.service.ts
+  participant API as admin_api usage_router
+  A-&gt;&gt;H: from, to, tenant (from the address)
+  H-&gt;&gt;S: getPlatformUsage(filter)
+  S-&gt;&gt;API: GET /admin/v1/usage
+  API--&gt;&gt;S: 200 rows, total, tenant_options, or 400 field message
+  S--&gt;&gt;H: report or error
+  H--&gt;&gt;A: table, empty state or field message
+  A-&gt;&gt;H: export pressed (useUsageExport)
+  H-&gt;&gt;S: downloadPlatformUsageCsv(filter)
+  S-&gt;&gt;API: GET /admin/v1/usage?format=csv
+  API--&gt;&gt;S: file or 429
+</pre>
+<p>Behaviour: the page sends only from, to and tenant as query values (no credential, no personal data). It checks dates for comfort with <code>usageFilterSchema</code>; the server decides and a 400 shows its field message next to the field. The page offers no invoice, price or payment action.</p>
+<h3 id="68-slice-h-test-packs-us-plt03-012-013-014-integration">6.8 Slice H - Test packs (US-PLT03-012, 013, 014, integration)</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT03-012-IN-01</td>
+<td><code>backend/tests/api/test_usage_counting.py</code></td>
+<td>New</td>
+<td>TestUsageCounting.test_each_outcome_counted_once, .test_three_photos_one_check, .test_rollback_undoes_count, .test_midnight_ist_boundary</td>
+<td>US-PLT03-012</td>
+<td>C-PLT03-01</td>
+<td>Fixed clock. Stand-in recorder until EPIC-API-02, 03, 04 exist.</td>
+</tr>
+<tr>
+<td>ST-PLT03-013-IN-01</td>
+<td><code>backend/tests/api/test_overview_usage_agree.py</code></td>
+<td>New</td>
+<td>TestOverviewUsageAgree.test_totals_equal, .test_outcomes_add_up</td>
+<td>US-PLT03-013</td>
+<td>C-PLT03-03</td>
+<td></td>
+</tr>
+<tr>
+<td>ST-PLT03-013-IN-02</td>
+<td><code>frontend/tests/e2e/platform-overview-usage.spec.ts</code></td>
+<td>New</td>
+<td>overview to usage report journey</td>
+<td>US-PLT03-013</td>
+<td>C-PLT03-03</td>
+<td>Playwright; compares shown totals.</td>
+</tr>
+<tr>
+<td>ST-PLT03-014-IN-01</td>
+<td><code>backend/tests/security/test_platform_usage_access.py</code></td>
+<td>New</td>
+<td>TestPlatformRouteAccess.test_support_cannot_change_tenants, .test_tenant_roles_refused, .test_reads_only, .test_each_refusal_audited</td>
+<td>US-PLT03-014</td>
+<td>C-PLT03-01</td>
+<td>Role matrix of callers.</td>
+</tr>
+</tbody>
+</table>
+<p>Packs carry no build hours (their effort is in the Testing line). Story 012 drives the counter with a stand-in recorder while EPIC-API-02, 03 and 04 are not built.</p>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route</th>
+<th>Owner</th>
+<th>Used by stories</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-PLT03-01</td>
+<td>GET <code>/admin/v1/usage</code></td>
+<td>EPIC-PLT-03 US-PLT03-003</td>
+<td>US-PLT03-003 (owner), US-PLT03-009, US-PLT03-010</td>
+<td>public</td>
+</tr>
+<tr>
+<td>C-PLT03-02</td>
+<td>GET <code>/admin/v1/usage?format=csv</code></td>
+<td>EPIC-PLT-03 US-PLT03-004</td>
+<td>US-PLT03-004 (owner), US-PLT03-011</td>
+<td>public</td>
+</tr>
+<tr>
+<td>C-PLT03-03</td>
+<td>GET <code>/admin/v1/overview</code></td>
+<td>EPIC-PLT-03 US-PLT03-005</td>
+<td>US-PLT03-005 (owner), US-PLT03-006, US-PLT03-007, US-PLT03-008</td>
+<td>public</td>
+</tr>
+</tbody>
+</table>
+<p>Request and reply tables are in the stories and are not repeated. C-PLT03-01 is the platform scope of <code>GET /admin/v1/usage</code>; the tenant scope is C-TEN08-01 (EPIC-TEN-08), which EPIC-TEN-01 calls.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>Secure coding baseline, one row per control. The code letters are an internal tag. Platform classes are named with their epic; the LLD of EPIC-SEC-01 is written in parallel, so method names of platform classes are not repeated here.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Platform routes refuse tenant roles, tenant viewers and no session; tenant never taken from the request</td>
+<td>US-PLT03-005, C-PLT03-03</td>
+<td>overview_router.get_overview</td>
+<td>ST-PLT03-005-BE-05</td>
+<td>AC-SEC-PLT-02-01</td>
+<td>Reuse PlatformRoleDependency, RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Same refusal on the platform usage route and the CSV; tenant credentials get nothing</td>
+<td>US-PLT03-003, C-PLT03-01</td>
+<td>usage_router.get_usage</td>
+<td>ST-PLT03-003-BE-12</td>
+<td>AC-SEC-PLT-07-01</td>
+<td>Reuse PlatformRoleDependency (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>View-only Support cannot call Create tenant or Limits change; the hidden button is not the control</td>
+<td>US-PLT03-014</td>
+<td>TestPlatformRouteAccess.test_support_cannot_change_tenants</td>
+<td>ST-PLT03-014-IN-01</td>
+<td>AC-SEC-PLT-02-03</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01); proved by the test here</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Usage routes accept reads only; no write handler exists</td>
+<td>US-PLT03-003, C-PLT03-01</td>
+<td>usage_router.get_usage</td>
+<td>ST-PLT03-003-BE-12</td>
+<td>AC-SEC-PLT-07-07</td>
+<td>New (epic-specific: GET only)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Overview reply holds tenant names, codes and counts only (presenter whitelist)</td>
+<td>US-PLT03-005, C-PLT03-03</td>
+<td>UsagePresenter.present_overview</td>
+<td>ST-PLT03-003-BE-09</td>
+<td>AC-SEC-PLT-02-02</td>
+<td>Reuse presenter rule (EPIC-SEC-01); the whitelist is New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>CSV holds counts and tenant names and codes only; file name without personal data; no-store header</td>
+<td>US-PLT03-004, C-PLT03-02</td>
+<td>UsageExportService.build_csv</td>
+<td>ST-PLT03-004-BE-02</td>
+<td>AC-SEC-PLT-07-04</td>
+<td>New (epic-specific)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Tenant name or code with markup is shown as text on the overview (also NearAllowanceCard.render)</td>
+<td>US-PLT03-006</td>
+<td>BusiestTenantsCard.render</td>
+<td>ST-PLT03-006-FE-08</td>
+<td>AC-SEC-PLT-02-04</td>
+<td>Reuse console output rule (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Wrong date, start after end, tenant not on the list, quote characters: refused naming the field; no query altered</td>
+<td>US-PLT03-003, C-PLT03-01</td>
+<td>UsageQuerySchema.validate_filters</td>
+<td>ST-PLT03-003-BE-06</td>
+<td>AC-SEC-PLT-07-02</td>
+<td>Reuse shared validation (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A cell starting with = + - or @ is made text in the CSV</td>
+<td>US-PLT03-004, C-PLT03-02</td>
+<td>CsvSafeTextService.safe_cell</td>
+<td>ST-PLT03-004-BE-01</td>
+<td>AC-SEC-PLT-07-03</td>
+<td>New (add to platform; not in baseline catalogue)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Period over 24 months refused; repeated exports limited with 429 and Retry-After</td>
+<td>US-PLT03-003, 004</td>
+<td>UsagePeriodPolicy.check</td>
+<td>ST-PLT03-003-BE-05</td>
+<td>AC-SEC-PLT-07-05</td>
+<td>New (period limit); rate limit Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Any failure answers with the standard failure body: no stack, query or path</td>
+<td>US-PLT03-003, 004</td>
+<td>usage_router.get_usage</td>
+<td>ST-PLT03-003-BE-12</td>
+<td>AC-SEC-PLT-07-08</td>
+<td>Reuse base exception handler (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>No new library; a CSV library, if chosen, falls under the dependency audit of EPIC-SEC-01</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No library is added in this epic; the CSV is written with the standard library</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in and session rules are built in EPIC-LGN-01 and EPIC-SEC-01; this epic adds no sign-in or session code</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Epic has no criterion for A07; the guard of A01 already refuses ended sessions</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>No upload and no software update; the export is a download of counts</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No file upload, plugin or update path in this epic</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Refused calls to the overview and usage routes write an audit entry (who, when, route)</td>
+<td>US-PLT03-005, C-PLT03-03</td>
+<td>overview_router.get_overview</td>
+<td>ST-PLT03-005-BE-05</td>
+<td>AC-SEC-PLT-02-01</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every export writes who, when, period and tenant filter in the same unit of work; export refused if the entry cannot be written</td>
+<td>US-PLT03-004, C-PLT03-02</td>
+<td>UsageExportService.export</td>
+<td>ST-PLT03-004-BE-02</td>
+<td>AC-SEC-PLT-07-06</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>No call to another address is made from this epic; invoicing takes the CSV file outside the product</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No outside call and no user-supplied address</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>From</th>
+<th>Status</th>
+<th>Port or interface</th>
+<th>Stand-in until it exists</th>
+<th>TBD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outcome names and one call per processed check, inside the check transaction</td>
+<td>EPIC-API-02, 03, 04</td>
+<td>INTERNAL-TBD-Future</td>
+<td>UsageRecorderPort.record_check, CheckOutcomePolicy.classify</td>
+<td>Stand-in recorder in tests; provisional mapping table; counts start when the pipeline calls the port</td>
+<td>TBD-PLT03-01</td>
+</tr>
+<tr>
+<td>Invoicing system takes the exported totals</td>
+<td>ABC or Deepmindz finance</td>
+<td>Outside the product, TBD-Future</td>
+<td>The CSV file</td>
+<td>No API; file only</td>
+<td>TBD-PLT03-02</td>
+</tr>
+<tr>
+<td>Platform export route and CSV details (columns, byte-order mark, file name, daily breakdown, empty file)</td>
+<td>Annex D (not yet listed)</td>
+<td>TBD-Future</td>
+<td>C-PLT03-02 <code>?format=csv</code></td>
+<td>Suggested design in this LLD</td>
+<td>TBD-PLT03-03</td>
+</tr>
+<tr>
+<td>Overview route, refresh time and the contents of PLT-02</td>
+<td>Decision P-D1 and Annex D</td>
+<td>TBD-Future</td>
+<td>C-PLT03-03; setting overview_refresh_seconds</td>
+<td>One minute refresh, top 3 tenants (5 suggested)</td>
+<td>TBD-PLT03-04</td>
+</tr>
+<tr>
+<td>Longest period, future dates, day boundary</td>
+<td>Annex D.1</td>
+<td>TBD-Future</td>
+<td>UsagePeriodPolicy.check, UsageLimitsSettings</td>
+<td>24 months, IST day</td>
+<td>TBD-PLT03-05</td>
+</tr>
+<tr>
+<td>Tenant status, names, allowances</td>
+<td>EPIC-PLT-01, EPIC-PLT-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>TenantDirectoryPort, AllowanceRulePort</td>
+<td>tenant_directory_fakes.py in tests; the adapter reads libs/tenants once it exports a reader</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Guards, validation, audit, rate limit, error body</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>Named platform classes (section 3)</td>
+<td>Test doubles of the guard in unit tests</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Check log for a rebuild of the last 3 months</td>
+<td>EPIC-API-06</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>CheckLogReaderPort (read only)</td>
+<td>Rebuild from the daily rows only until the port is filled</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-TEN-08</td>
+<td>Same usage tables; the tenant scope of GET /admin/v1/usage</td>
+<td>UsageMonthlyRepository, UsageReportService (reads)</td>
+</tr>
+<tr>
+<td>EPIC-TEN-01</td>
+<td>CsvSafeTextService; MeterBar and EmptyState; the usage figure itself comes from EPIC-TEN-08</td>
+<td>Section 6.0</td>
+</tr>
+<tr>
+<td>EPIC-PLT-04</td>
+<td>Exports are one of the actions it records</td>
+<td>Audit entry of UsageExportService.export</td>
+</tr>
+<tr>
+<td>EPIC-API-02, 03, 04</td>
+<td>UsageRecorderPort to call for each check</td>
+<td>libs/usage public door</td>
+</tr>
+<tr>
+<td>EPIC-PLT-01, PLT-02</td>
+<td>Links from the overview (tenant list, create tenant, Limits)</td>
+<td>ROUTES in addressMap.ts</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-risks">8.3 Risks</h3>
+<ul>
+<li>What counts as one billable check is open (Q-001, Q-014): counts are kept by outcome so any rule can be applied later.</li>
+<li>A shared CSV helper owned here may be late for EPIC-TEN-01: it has a local stand-in.</li>
+<li>The workbook allowance (75.4 h for 14 stories) looks small against this design.</li>
+</ul>
+<h2 id="9-build-order">9. Build order</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>What</th>
+<th>Why first</th>
+<th>Stories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Foundation 6.0 (clock, config, ports, errors, front-end tokens, shell reuse)</td>
+<td>Everything uses them</td>
+<td>001, 003, 005, 006</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Models, migration, repositories, counter</td>
+<td>Data must exist before reports</td>
+<td>001</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Roll-up job</td>
+<td>Report and overview read its totals</td>
+<td>002</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Report API, then CSV</td>
+<td>Overview page links to it</td>
+<td>003, 004</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Overview API</td>
+<td>Uses report data and ports</td>
+<td>005</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Overview page and states, then report page and export</td>
+<td>Need the APIs</td>
+<td>006 to 011</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Test packs 012, 013, 014</td>
+<td>Need everything</td>
+<td>012 to 014</td>
+</tr>
+</tbody>
+</table>
+<p>Sprint allocation comes at sprint planning.</p>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>How counted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J (unit, back end)</td>
+<td>pytest, beside the code</td>
+<td>20</td>
+<td>Functional criteria of the 5 BE stories</td>
+</tr>
+<tr>
+<td>P (API)</td>
+<td>pytest, tests/api</td>
+<td>33</td>
+<td>All criteria of the 5 BE stories</td>
+</tr>
+<tr>
+<td>C (contract)</td>
+<td>pytest against docs/openapi</td>
+<td>3</td>
+<td>One per contract owned</td>
+</tr>
+<tr>
+<td>S (security)</td>
+<td>pytest, tests/security</td>
+<td>17</td>
+<td>AC-SEC criteria of the BE stories plus the security pack (story 014); section 7a is the list</td>
+</tr>
+<tr>
+<td>V (front-end unit)</td>
+<td>Vitest, beside the component</td>
+<td>22</td>
+<td>Criteria of the 6 FE stories</td>
+</tr>
+<tr>
+<td>E (end to end)</td>
+<td>Playwright, tests/e2e</td>
+<td>6</td>
+<td>Criteria of the integration stories 012 and 013</td>
+</tr>
+<tr>
+<td>UX per screen state</td>
+<td>Playwright, tests/ux</td>
+<td>5</td>
+<td>HF states: HF-PLT-02-platform-overview.html main; HF-PLT-02-platform-overview.html main (View-only Support variant); HF-PLT-02-platform-overview.html no-tenants-yet; HF-PLT-07-platform-usage-report.html main; HF-PLT-07-platform-usage-report.html no-data-for-period</td>
+</tr>
+<tr>
+<td>WF and IT journeys</td>
+<td>Playwright and pytest</td>
+<td>2</td>
+<td>WF W14 path (overview to report) and IT counting and agreement (stories 012, 013)</td>
+</tr>
+</tbody>
+</table>
+<p>The stories carry acceptance criteria but no separate test lists, so the counts above are taken from the criteria (one case per criterion and layer). The dedicated O, N and F suites are named when their skills exist.</p>
+<h2 id="11-open-points-with-a-suggested-answer">11. Open points with a suggested answer</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Counter writes daily and monthly; the roll-up only reconciles and records complete_up_to (the story wording says the job adds monthly totals).</td>
+<td><span class="blue">Reconcile by locking and setting, never adding.</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>What counts as one billable check (Q-001, Q-014, P-D6).</td>
+<td><span class="blue">Confirm P-D6; keep all outcomes visible.</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>CsvSafeTextService is a platform class but not in the SEC-01 list.</td>
+<td><span class="blue">Add it to EPIC-SEC-01; this LLD builds it first (sub-task of story 004).</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Empty period export.</td>
+<td><span class="blue">Header-only file; keep the button visible as drawn.</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>May View-only Support export?</td>
+<td><span class="blue">Yes, read-only data (Appendix B item 4).</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Where the complete_up_to time lives.</td>
+<td><span class="blue">A one-row usage_rollup_state table (a column on usage_monthly fails for tenants with no row).</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Overview route file: 9c puts it in usage_router.py, but the path /admin/v1/overview needs its own router.</td>
+<td><span class="blue">overview_router.py in routers/usage.</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Busiest tenants: 3 on the screen.</td>
+<td><span class="blue">Top 5; share of all tenants checks this month.</span></td>
+</tr>
+<tr>
+<td>9</td>
+<td>No daily breakdown in the report.</td>
+<td><span class="blue">Add one row per tenant and day to the CSV only.</span></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Retention: usage counts 24 months, offboarded usage 12 months (P-D5).</td>
+<td><span class="blue">State one rule with EPIC-PLT-01.</span></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Role name View-only Support is not in HLD section 11 and Annex D.</td>
+<td><span class="blue">Add it.</span></td>
+</tr>
+<tr>
+<td>12</td>
+<td>ClockService is named in the structure document but absent from the skeleton.</td>
+<td><span class="blue">Build it here, first use.</span></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Id format AC-SEC-PLT-02-nn next to baseline AC-SEC-PLT-02.</td>
+<td><span class="blue">Keep, confirm.</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft, pass 1 (LLD document; no pseudo-code yet)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

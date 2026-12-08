@@ -1,0 +1,2478 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-05 REST contract and terminal link</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-05 REST contract and terminal link</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-and-status'>1. Purpose, scope and status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-request-path-and-middleware-order'>4.1 Request path and middleware order</a></li><li><a href='#42-back-end-structure'>4.2 Back-end structure</a></li><li><a href='#43-status-diagram-webhook-delivery'>4.3 Status diagram: webhook delivery</a></li><li><a href='#44-front-end-folders'>4.4 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-shared-foundation'>6.0 Shared foundation</a></li><li><a href='#61-slice-a-reply-envelope-status-codes-and-the-fixed-code-list-us-api05-001-c-api05-01'>6.1 Slice A - Reply envelope, status codes and the fixed code list (US-API05-001, C-API05-01)</a></li><li><a href='#62-slice-b-key-sign-in-tenant-and-scope-from-the-key-us-api05-002-c-api05-02'>6.2 Slice B - Key sign-in: tenant and scope from the key (US-API05-002, C-API05-02)</a></li><li><a href='#63-slice-c-photo-inputs-frames-single-image-infrared-image-and-the-tier-us-api05-003-c-api05-03'>6.3 Slice C - Photo inputs: frames, single image, infrared image and the tier (US-API05-003, C-API05-03)</a></li><li><a href='#64-slice-d-body-size-gzip-and-safe-header-values-us-api05-004-c-api05-04'>6.4 Slice D - Body size, gzip and safe header values (US-API05-004, C-API05-04)</a></li><li><a href='#65-slice-e-rate-limit-headers-and-https-only-us-api05-005-c-api05-05'>6.5 Slice E - Rate limit headers and HTTPS only (US-API05-005, C-API05-05)</a></li><li><a href='#66-slice-f-idempotency-key-and-paging-us-api05-006-c-api05-06'>6.6 Slice F - Idempotency-Key and paging (US-API05-006, C-API05-06)</a></li><li><a href='#67-slice-g-key-routes-need-an-admin-scope-key-us-api05-007-c-api05-07-reference-only'>6.7 Slice G - Key routes need an admin-scope key (US-API05-007, C-API05-07, reference only)</a></li><li><a href='#68-slice-h-test-keys-sample-data-only-not-counted-marked-as-test-us-api05-008-c-api05-08-reference-only'>6.8 Slice H - Test keys: sample data only, not counted, marked as test (US-API05-008, C-API05-08, reference only)</a></li><li><a href='#69-slice-i-versioned-paths-openapi-file-and-the-docs-page-us-api05-009-us-api05-010-c-api05-09-c-api05-10'>6.9 Slice I - Versioned paths, OpenAPI file and the /docs page (US-API05-009, US-API05-010, C-API05-09, C-API05-10)</a></li><li><a href='#610-slice-j-integration-guide-us-api05-011'>6.10 Slice J - Integration guide (US-API05-011)</a></li><li><a href='#611-slice-k-result-block-for-the-terminal-us-api05-012-c-api05-11'>6.11 Slice K - Result block for the terminal (US-API05-012, C-API05-11)</a></li><li><a href='#612-slice-l-optional-signed-webhook-after-a-matched-check-us-api05-013-c-api05-12-to-14'>6.12 Slice L - Optional signed webhook after a matched check (US-API05-013, C-API05-12 to -14)</a></li><li><a href='#613-slice-m-terminal-link-end-to-end-and-the-contract-test-pack-us-api05-014-us-api05-015'>6.13 Slice M - Terminal link end to end and the contract test pack (US-API05-014, US-API05-015)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-05-rest-contract-and-terminal-link-v01">LLD EPIC-API-05 REST contract and terminal link (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1. Colour rule: black is stated or agreed; <span class="blue">blue is Suggested, to confirm</span>. Paths are relative to <code>source-code/</code>. Letter J keeps its meaning of back-end unit test (here pytest, beside the code); P is an API test in <code>tests/api</code>, E end-to-end, C contract, S security.</p>
+<h2 id="1-purpose-scope-and-status">1. Purpose, scope and status</h2>
+<p>This is the low-level design of the single, versioned REST contract of the device API: one reply envelope, one list of fixed reason codes, one key header, inline images with compression, the reference page and written guide, the sandbox (test keys), and the link to ABC's terminal and attendance system (result in the reply, optional signed webhook). It is back end only. The behaviour of each business call stays with EPIC-API-01 to -04 and -07; this epic fixes what they have in common.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>15 (13 back end, 2 integration; one of them, US-API05-015, is the test pack)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>14 (12 owned here; 2 reference only: C-API05-07 owned by EPIC-TEN-05 C-TEN05-05, C-API05-08 owned by EPIC-TEN-07 C-TEN07-04)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>13 (A envelope, B key sign-in, C photo inputs, D body and headers, E rate limit and HTTPS, F idempotency and paging, G key routes, H test keys, I OpenAPI and docs, J guide, K terminal result block, L webhook, M terminal link and contract pack)</td>
+</tr>
+<tr>
+<td>File rows</td>
+<td>71</td>
+</tr>
+<tr>
+<td>Classes (distinct)</td>
+<td>58</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>71</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>42 (24 functional AC-API-05, 18 security AC-SEC-API-05)</td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>Epic v0.1 and stories v0.1 (5 Dec 2026); HLD v0.9 (5.5, 11, 13); Annex C, D, G; security baseline v0.1; Project Structure v0.2; EPIC-SEC-01 epic and stories v0.1 (its LLD is written in parallel; its classes are cited by the names of its section 9c)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review. Pass 1 (LLD document). Pseudo-code comes after acceptance.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Key guard, tenant filter, rate limit, body cap, request id, error handler, repeat protection, outside-call client and pipeline gates belong to EPIC-SEC-01. This LLD binds them to the <code>/v1</code> routes and adds only what the contract needs.</li>
+<li><strong>One envelope, one place.</strong> Every reply is made by <code>ReplyEnvelopePresenter</code> from an allow-list. A router returns a typed result; it never builds JSON.</li>
+<li><strong>Codes never change.</strong> <code>ReasonCode</code> is the single master list (Annex D.5). <code>ReasonStatusPolicy</code> gives each code its HTTP status and its text for the person. A code is added, never renamed.</li>
+<li><strong>Thin routers, small classes.</strong> Each middleware, dependency and util has one job and stays under the limits (250 lines a class, 30 lines a method).</li>
+<li><strong>One contract owner.</strong> The 14 contracts have one owner each (section 7). The two routes that overlap with other epics are reference only here.</li>
+<li><strong>Assume never block.</strong> Anything owned by a later epic is reached through a named port with a stand-in (section 8): key creation and test keys (EPIC-TEN-05), log rows (EPIC-TEN-07), the check pipeline (EPIC-API-02), the terminal and Q-009.</li>
+<li><strong>Fail closed.</strong> If the key cache and the database both fail, the call is refused (503), never allowed.</li>
+<li><strong>Attendance stays outside.</strong> FDAPI returns the recognition result only (FR-034.1). <span class="blue">The webhook is optional and is built only if ABC chooses it (Q-009).</span></li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Skeleton facts (seen with <code>ls</code> on 5 Dec 2026): <code>apps/recognition_api/main.py</code> has <code>create_app</code> that raises <code>NotImplementedError</code>. The folders <code>dependencies</code>, <code>middleware</code>, <code>presenters</code>, <code>schemas</code> of <code>recognition_api</code> hold only <code>.gitkeep</code>; there is no <code>utils/</code>, <code>constants/</code> or <code>enums/</code> folder yet. Router stubs exist (<code>routers/enrollment</code>, <code>recognition</code>, <code>liveness</code>, <code>telemetry</code>, <code>keys</code>, <code>health</code>) with an empty <code>APIRouter</code>. In <code>admin_api</code>, <code>routers/workspace</code> has <code>keys_router.py</code>, <code>policy_router.py</code>, <code>sites_router.py</code> as stubs. All libraries hold only an empty <code>__init__.py</code> (<code>libs/webhooks</code> does not exist). <code>backend/config/</code> and <code>apps/control_panel/commands/</code> hold <code>.gitkeep</code>. <code>source-code/docs/openapi/</code> exists and is empty. <code>source-code/scripts/check.sh</code> runs the two structure checks only. <code>backend/tests/api</code>, <code>e2e</code>, <code>security</code> hold <code>.gitkeep</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>In the skeleton today</th>
+<th>Action</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ApiKeyDependency</code>, <code>TenantDependency</code>, <code>RateLimitDependency</code> and the classes behind them</td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>reuse; bound to every router of <code>/v1</code> in <code>create_app</code></td>
+<td>002, 005</td>
+</tr>
+<tr>
+<td><code>BodySizeMiddleware</code>, <code>RequestIdMiddleware</code></td>
+<td>platform (EPIC-SEC-01; request id extended by EPIC-API-06)</td>
+<td>not built</td>
+<td>reuse; <code>BodySizeMiddleware</code> is extended with the gzip guard</td>
+<td>004</td>
+</tr>
+<tr>
+<td>Exception handler and <code>BaseApiException</code></td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>reuse; <code>ErrorHandlerUtil</code> plugs the envelope into it</td>
+<td>001</td>
+</tr>
+<tr>
+<td>Request validator, image check, <code>LogMaskingService</code>, <code>AuditService</code>, <code>OutsideCallService</code>, repeat-protection helper, pipeline gates</td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>reuse; named in the steps</td>
+<td>001 to 013</td>
+</tr>
+<tr>
+<td><code>KeyService</code>, <code>KeyVerificationService</code>, key creation route</td>
+<td>EPIC-TEN-05</td>
+<td>not built</td>
+<td>reuse (contract C-TEN05-05 is theirs); this epic adds the scope guard only</td>
+<td>007</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/logs</code> and the <code>is_test</code> marker in a log row</td>
+<td>EPIC-TEN-07</td>
+<td>stub <code>routers/telemetry/logs_router.py</code></td>
+<td>reference only (C-TEN07-04); this epic fixes the rule <code>SandboxTrafficPolicy.log_marker</code></td>
+<td>008</td>
+</tr>
+<tr>
+<td><code>CheckPipelineService</code>, verify and identify routers</td>
+<td>EPIC-API-02</td>
+<td>stubs only</td>
+<td>reuse; they call <code>ReplyEnvelopePresenter</code>, <code>CheckResultPresenter</code>, <code>SandboxTrafficPolicy</code> and <code>WebhookDispatchService.enqueue</code></td>
+<td>012, 013</td>
+</tr>
+<tr>
+<td><code>apps/recognition_api/main.py</code> (<code>create_app</code>)</td>
+<td>domain (module M009)</td>
+<td>stub that raises <code>NotImplementedError</code></td>
+<td>extend</td>
+<td>001</td>
+</tr>
+<tr>
+<td><code>apps/recognition_api/routers/keys/keys_router.py</code></td>
+<td>domain</td>
+<td>empty router stub</td>
+<td>extend: add the scope dependency only</td>
+<td>007</td>
+</tr>
+<tr>
+<td>Reason codes, envelope, safe-header and tier helpers in <code>libs/common</code></td>
+<td>base layer</td>
+<td><code>libs/common/__init__.py</code> only</td>
+<td>new files</td>
+<td>001, 003, 004</td>
+</tr>
+<tr>
+<td><code>libs/webhooks</code> (new library)</td>
+<td>domain</td>
+<td>does not exist</td>
+<td>new; <span class="blue">add it to the domain layer of <code>structure.config.json</code> (rule B3: every library is in a layer)</span></td>
+<td>013</td>
+</tr>
+<tr>
+<td><code>apps/admin_api/routers/workspace/webhook_router.py</code></td>
+<td>domain</td>
+<td>folder exists with other stubs</td>
+<td>new file</td>
+<td>013</td>
+</tr>
+<tr>
+<td><code>apps/worker/tasks/webhook_delivery_task.py</code></td>
+<td>domain</td>
+<td><code>tasks/.gitkeep</code> only</td>
+<td>new</td>
+<td>013</td>
+</tr>
+<tr>
+<td><code>SecretCipherService</code> (libs/common)</td>
+<td>platform gap</td>
+<td>not in EPIC-SEC-01 section 9c</td>
+<td>new; <span class="blue">suggested to add to the platform set (section 11 point 20)</span></td>
+<td>013</td>
+</tr>
+<tr>
+<td><code>docs/openapi/openapi.json</code>, <code>scripts/check.sh</code>, <code>backend/scripts/export_openapi.py</code></td>
+<td>domain</td>
+<td>folder empty; <code>check.sh</code> exists; script missing</td>
+<td>new and extend</td>
+<td>009</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform change register.</strong> (1) <code>ApiKeyAuthenticationService.authenticate</code> returns a key context with <code>is_test</code> (one field, section 11 point 7). (2) <code>JobNamesService</code> gains the job name <code>webhook_delivery</code> with a plain-data schema. (3) <span class="blue"><code>SecretCipherService</code> is new and should join the platform security LLD.</span></p>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-request-path-and-middleware-order">4.1 Request path and middleware order</h3>
+<pre class="mermaid">flowchart TD
+  C[Terminal or client application] --&gt; RI[RequestIdMiddleware EPIC-API-06]
+  RI --&gt; HS[HttpsOnlyMiddleware]
+  HS --&gt; CL[CallLogMiddleware]
+  CL --&gt; RC[ReplyCompressionMiddleware]
+  RC --&gt; RH[RateLimitHeaderMiddleware]
+  RH --&gt; BS[BodySizeMiddleware with GzipBodyUtil]
+  BS --&gt; D1[ApiKeyDependency]
+  D1 --&gt; D2[TenantDependency]
+  D2 --&gt; D3[RateLimitDependency]
+  D3 --&gt; D4[IdempotencyDependency on enrol and bulk]
+  D4 --&gt; RT[Router of the owner epic]
+  RT --&gt; SV[Service call]
+  SV --&gt; PR[ReplyEnvelopePresenter]
+  RT -.-&gt;|any exception| EH[ErrorHandlerUtil]
+  EH --&gt; PR
+  PR --&gt; C
+</pre>
+<p>Order rule: the request-id middleware is outermost so that 401, 413, 429 and 503 replies also carry the id; the call-log middleware wraps everything below it so that refused calls are logged; the body cap runs before any parsing so that an oversize body is never read into work memory.</p>
+<h3 id="42-back-end-structure">4.2 Back-end structure</h3>
+<pre class="mermaid">flowchart LR
+  subgraph app[apps/recognition_api]
+    MW[middleware] --&gt; DP[dependencies]
+    DP --&gt; RO[routers of API-01 to API-04, API-07]
+    RO --&gt; PRS[presenters]
+    SCH[schemas] --&gt; RO
+    UT[utils]
+  end
+  subgraph common[libs/common]
+    RC[ReasonCode, ReasonStatusPolicy]
+    SH[SafeHeaderService]
+    SC[SecretCipherService]
+  end
+  subgraph wh[libs/webhooks]
+    WS[services] --&gt; WP[policies]
+    WS --&gt; WR[repositories]
+    WS --&gt; WPO[ports]
+  end
+  app --&gt; common
+  app --&gt; wh
+  WK[apps/worker WebhookDeliveryTask] --&gt; wh
+  AD[apps/admin_api WebhookRouter] --&gt; wh
+  wh --&gt; common
+</pre>
+<h3 id="43-status-diagram-webhook-delivery">4.3 Status diagram: webhook delivery</h3>
+<p>A delivery is a row of <code>webhook_deliveries</code>. The retry plan is <span class="blue">suggested: 1 min, 5 min, 15 min, 1 h, 3 h, then every 6 h until 24 h after the first try</span>; after 24 h the row is <code>failed</code> and the operator may replay it (HLD 13.4).</p>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; queued: matched check ends
+  queued --&gt; sending: worker takes the job
+  sending --&gt; sent: tenant address answers 2xx
+  sending --&gt; retrying: timeout, 5xx or breaker open
+  retrying --&gt; sending: wait over (back-off)
+  retrying --&gt; failed: 24 hours passed
+  failed --&gt; queued: operator replay
+  sent --&gt; [*]
+</pre>
+<p>The other objects have no lifecycle of their own: the key context is read per call; the idempotency marker expires by time.</p>
+<h3 id="44-front-end-folders">4.4 Front-end folders</h3>
+<p>None. There is no screen and no front-end file. Test-key creation and the key list are screens of EPIC-TEN-05. <span class="blue">A console page for the webhook address and the delivery log is not in the stories; it would be a new story (section 11 point 19).</span></p>
+<h2 id="5-data">5. Data</h2>
+<p>The schema is not repeated; see HLD Appendix A and Annex C (<code>api_keys</code>, <code>verification_logs</code>, <code>tenants</code>). R means read, W means write.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Table or store</th>
+<th>R/W</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001, 003, 004, 005, 007, 009, 010, 012</td>
+<td>none</td>
+<td>-</td>
+<td>reply shape, input rules, headers, docs</td>
+</tr>
+<tr>
+<td>002</td>
+<td><code>api_keys</code> (cached in Redis)</td>
+<td>R</td>
+<td>hash lookup on every call; cache cleared at revoke; fails closed</td>
+</tr>
+<tr>
+<td>002</td>
+<td>log stream (structured log; security events through <code>AuditService</code>)</td>
+<td>W</td>
+<td>one entry per call: request id, tenant, key id, route, outcome, time. No secret.</td>
+</tr>
+<tr>
+<td>006</td>
+<td>idempotency marker (Redis, platform store)</td>
+<td>R/W</td>
+<td>key = tenant, route, <code>Idempotency-Key</code>; stores the first result; <span class="blue">kept 24 hours</span></td>
+</tr>
+<tr>
+<td>008</td>
+<td><code>tenants</code>, <code>verification_logs</code></td>
+<td>R</td>
+<td><span class="blue">a sandbox flag on the tenant and an <code>is_test</code> column on the log row are needed (section 11 point 7); both are migrations owned by EPIC-PLT-01 and EPIC-TEN-07</span></td>
+</tr>
+<tr>
+<td>013</td>
+<td><code>webhook_settings</code></td>
+<td>R/W</td>
+<td>new table: <code>tenant_id</code> (key), <code>url</code>, <code>secret_enc</code>, <code>enabled</code>, <code>updated_by</code>, <code>updated_at</code></td>
+</tr>
+<tr>
+<td>013</td>
+<td><code>webhook_deliveries</code></td>
+<td>R/W</td>
+<td>new table: <code>id</code>, <code>tenant_id</code>, <code>request_id</code>, <code>event</code>, <code>status</code>, <code>attempts</code>, <code>next_attempt_at</code>, <code>last_http_status</code>, <code>last_error_code</code>, <code>created_at</code>, <code>finished_at</code>; index <code>(tenant_id, created_at desc)</code>; <span class="blue">kept 3 months, like the check log (open: Requires Customer Input)</span></td>
+</tr>
+<tr>
+<td>014, 015, 011</td>
+<td>none</td>
+<td>-</td>
+<td>tests and a document</td>
+</tr>
+</tbody>
+</table>
+<p>Both new tables carry <code>tenant_id</code>, are filtered in the repository from the credential and are covered by row-level security (Annex C.3). They are created by one Alembic migration (<code>&lt;revision&gt;_webhooks.py</code>, slice L); no model code imports the database tools outside <code>models/</code> and <code>repositories/&lt;entity&gt;/database.py</code> (rule B5).</p>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-shared-foundation">6.0 Shared foundation</h3>
+<p>No front-end foundation. The back-end foundation is slice A (reason codes, envelope, error handler, <code>create_app</code>) and <code>ApiContractSettings</code> (slice D). Everything else in the epic uses them. All other slices are vertical: one concern from middleware to test.</p>
+<h3 id="61-slice-a-reply-envelope-status-codes-and-the-fixed-code-list-us-api05-001-c-api05-01">6.1 Slice A - Reply envelope, status codes and the fixed code list (US-API05-001, C-API05-01)</h3>
+<p>One reply shape and one failure body for every call. The list of codes is the master list of Annex D.5.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/common/enums/reason_code_enum.py</code></td>
+<td><code>ReasonCode</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-01</td>
+<td>new (master list of Annex D.5)</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/policies/reason_status_policy.py</code></td>
+<td><code>ReasonStatusPolicy</code>: <code>status_for</code>, <code>person_text_for</code>, <code>is_known</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/errors/invalid_image_exception.py</code></td>
+<td><code>InvalidImageException</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/errors/payload_too_large_exception.py</code></td>
+<td><code>PayloadTooLargeException</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/common/reply_envelope_schema.py</code></td>
+<td><code>ReplyEnvelopeSchema</code>; <code>ErrorBodySchema</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/reply_envelope_presenter.py</code></td>
+<td><code>ReplyEnvelopePresenter</code>: <code>ok</code>, <code>rejected</code>, <code>error</code>, <code>_allow_fields</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/utils/error_handler_util.py</code></td>
+<td><code>ErrorHandlerUtil</code>: <code>handle_app_exception</code>, <code>handle_unknown</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-07</td>
+<td>new (plugs into the platform exception handler)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td><code>create_app</code></td>
+<td>US-API05-001</td>
+<td>C-API05-01</td>
+<td>ST-API05-001-BE-08</td>
+<td>extend (skeleton raises NotImplementedError)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReplyEnvelopePresenter.ok</code></td>
+<td>1. Take the typed result of the router and the request id.<br>2. <code>_allow_fields</code>: copy only fields on the allow-list of the call's response schema (no secret, image, template, token). Control (A02, AC-SEC-API-05-11).<br>3. Return <code>request_id</code>, <code>outcome</code>, <code>data</code>, <code>error</code> = null.</td>
+<td><code>ReplyEnvelopeSchema</code>, <code>LogMaskingService.filter</code></td>
+</tr>
+<tr>
+<td><code>ReplyEnvelopePresenter.error</code></td>
+<td>1. Take the code, message, hint and optional <code>data</code> (signals).<br>2. Check the code with <code>ReasonStatusPolicy.is_known</code>; an unknown code becomes <code>SERVICE_UNAVAILABLE</code> and is logged.<br>3. Return <code>outcome</code> rejected or error, <code>data</code>, and <code>error</code> = code, message, hint. Control (A05, AC-SEC-API-05-09): never stack, query, path or library names.</td>
+<td><code>ReasonStatusPolicy.is_known</code>, <code>ReasonStatusPolicy.person_text_for</code></td>
+</tr>
+<tr>
+<td><code>ErrorHandlerUtil.handle_app_exception</code></td>
+<td>1. Read <code>code</code> and <code>data</code> from the <code>BaseApiException</code>.<br>2. Get the HTTP status from <code>ReasonStatusPolicy.status_for</code> (422 for a refused check, 200 is never used for an exception).<br>3. Build the body with <code>ReplyEnvelopePresenter.error</code>.</td>
+<td><code>ReasonStatusPolicy.status_for</code>, <code>ReplyEnvelopePresenter.error</code></td>
+</tr>
+<tr>
+<td><code>ErrorHandlerUtil.handle_unknown</code></td>
+<td>1. Log the exception with the request id (masked).<br>2. Control (A05): return the standard 503 or 500 body with no internal text; an unknown route returns the standard <code>NOT_FOUND</code> body.</td>
+<td><code>ReplyEnvelopePresenter.error</code>, <code>LogMaskingService.filter</code></td>
+</tr>
+<tr>
+<td><code>ReasonStatusPolicy.status_for</code></td>
+<td>1. Look up the code: 400 <code>INVALID_IMAGE</code>; 401 <code>UNAUTHORIZED</code>; 403 <code>FORBIDDEN</code>; 404 <code>NOT_FOUND</code>; 413; 422 for every quality, gate and spoof code; 429 <code>RATE_LIMITED</code>; 503 <code>SERVICE_UNAVAILABLE</code>; <span class="blue"><code>TENANT_SUSPENDED</code> and <code>ALLOWANCE_EXCEEDED</code> as 403 (suggested; Annex D.2 does not say, section 11 point 2)</span>.</td>
+<td><code>ReasonCode</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant R as Router (owner epic)
+  participant S as Service
+  participant P as ReplyEnvelopePresenter
+  participant H as ErrorHandlerUtil
+  R-&gt;&gt;S: one call
+  alt completed check (matched or not)
+    S--&gt;&gt;R: typed result
+    R-&gt;&gt;P: ok(result, request_id)
+    P--&gt;&gt;R: 200 envelope
+  else refused or failed
+    S--&gt;&gt;H: BaseApiException(code)
+    H-&gt;&gt;P: error(code, hint, data)
+    P--&gt;&gt;H: envelope
+    H--&gt;&gt;R: 400, 401, 403, 404, 413, 422, 429 or 503
+  end
+</pre>
+<h3 id="62-slice-b-key-sign-in-tenant-and-scope-from-the-key-us-api05-002-c-api05-02">6.2 Slice B - Key sign-in: tenant and scope from the key (US-API05-002, C-API05-02)</h3>
+<p>The guards are platform classes. This slice binds them to every <code>/v1</code> router, makes the refusals visible in the log, and proves the behaviour.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/api_key_dependency.py</code></td>
+<td><code>ApiKeyDependency</code>: <code>__call__</code></td>
+<td>US-API05-002</td>
+<td>C-API05-02</td>
+<td>ST-API05-002-BE-01</td>
+<td>reuse (built in EPIC-SEC-01; bound here to every /v1 router)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/tenant_dependency.py</code></td>
+<td><code>TenantDependency</code>: <code>__call__</code></td>
+<td>US-API05-002</td>
+<td>C-API05-02</td>
+<td>ST-API05-002-BE-02</td>
+<td>reuse (built in EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/call_log_middleware.py</code></td>
+<td><code>CallLogMiddleware</code>: <code>dispatch</code>, <code>_entry</code></td>
+<td>US-API05-002</td>
+<td>C-API05-02</td>
+<td>ST-API05-002-BE-03</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ApiKeyDependency.__call__</code></td>
+<td>1. Read <code>X-API-Key</code> (<code>&lt;key_id&gt;.&lt;secret&gt;</code>); never from the path or query.<br>2. Control (A07, A01, AC-SEC-API-05-01): <code>ApiKeyAuthenticationService.authenticate</code> looks the key up in the cache, then the database; no key, wrong key or revoked key gives 401 <code>UNAUTHORIZED</code> and no further work.<br>3. Control (A07, AC-SEC-API-05-04): <code>KeyService.hash_secret</code> and <code>KeyVerificationService.verify</code> compare the secret hash in constant time; revoke clears the cache entry with <code>KeyCacheService.invalidate</code>, so a revoked key is refused at once and in any case within 60 seconds.<br>4. Control (A04, AC-SEC-API-05-13): if both the cache and the database fail, raise 503 <code>SERVICE_UNAVAILABLE</code>; never allow by default.<br>5. Put tenant, scope and <code>is_test</code> in the request context.</td>
+<td><code>ApiKeyAuthenticationService.authenticate</code>, <code>KeyVerificationService.verify</code>, <code>KeyCacheService.invalidate</code></td>
+</tr>
+<tr>
+<td><code>TenantDependency.__call__</code></td>
+<td>1. Control (A01, AC-SEC-API-05-02): take the tenant from the key context only; <code>TenantScopeService.scope_for</code> is the only source for repositories.<br>2. A tenant, employee id or key id named in a body, path or query is never used as the tenant; a record of another tenant gives <code>NOT_FOUND</code>.</td>
+<td><code>TenantScopeService.scope_for</code></td>
+</tr>
+<tr>
+<td><code>CallLogMiddleware.dispatch</code></td>
+<td>1. Call the next layer and measure the outcome.<br>2. <code>_entry</code>: build the entry: request id, tenant (if known), key id (not the secret), route template, status, outcome, time. Control (A09, AC-SEC-API-05-12).<br>3. Failed key checks are written as security events through <code>AuditService.record</code>.<br>4. <code>LogMaskingService.filter</code> is applied; nothing from the body is logged.</td>
+<td><code>LogMaskingService.filter</code>, <code>AuditService.record</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant T as Terminal
+  participant D as ApiKeyDependency
+  participant K as ApiKeyAuthenticationService
+  participant C as Key cache and database
+  participant L as CallLogMiddleware
+  T-&gt;&gt;D: call with X-API-Key
+  D-&gt;&gt;K: authenticate(key)
+  K-&gt;&gt;C: lookup (cache, then database)
+  alt unknown, wrong or revoked
+    K--&gt;&gt;D: refused
+    D--&gt;&gt;T: 401 envelope (no work done)
+  else cache and database both fail
+    K--&gt;&gt;D: error
+    D--&gt;&gt;T: 503 envelope (fail closed)
+  else good
+    K--&gt;&gt;D: tenant, scope, is_test
+  end
+  D--&gt;&gt;L: outcome for the log entry
+</pre>
+<h3 id="63-slice-c-photo-inputs-frames-single-image-infrared-image-and-the-tier-us-api05-003-c-api05-03">6.3 Slice C - Photo inputs: frames, single image, infrared image and the tier (US-API05-003, C-API05-03)</h3>
+<p>One schema for the photo fields shared by verify, identify, liveness and enrol. The behaviour of each call stays with its own epic.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/common/enums/liveness_tier_enum.py</code></td>
+<td><code>LivenessTier</code></td>
+<td>US-API05-003</td>
+<td>C-API05-03</td>
+<td>ST-API05-003-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/faces/photo_inputs_schema.py</code></td>
+<td><code>PhotoInputsSchema</code>: <code>check_counts</code>, <code>reject_links</code>, <code>select_tier</code></td>
+<td>US-API05-003</td>
+<td>C-API05-03</td>
+<td>ST-API05-003-BE-02</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PhotoInputsSchema.check_counts</code></td>
+<td>1. Count <code>frames</code>: 2 to 5 images; 1 or 6 or more is refused with 400 naming the field. Control (A03, AC-SEC-API-05-07, AC-API-05-21).<br>2. Each image must be base64 text; the type (JPEG, PNG, WebP) is read from the content by the platform image check, not from a name.</td>
+<td>image check (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>PhotoInputsSchema.reject_links</code></td>
+<td>1. Control (A10, AC-SEC-API-05-08): a value that starts with a scheme (<code>http</code>, <code>https</code>, <code>ftp</code>, <code>file</code>, <code>data:</code> with a host) or is not base64 is refused with <code>INVALID_IMAGE</code>. The class imports no HTTP client; a static test proves it. No connection is ever opened for an image.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>PhotoInputsSchema.select_tier</code></td>
+<td>1. <code>frames</code> present: tier 2 (burst). <code>image</code> only: tier 1 (single, weaker). <code>ir_image</code> present as well: tier 3 is added. All three present: the strongest tier the input allows runs (edge case 9d).<br>2. Return the tier as <code>LivenessTier</code>; the owner epic adds it to the reply (AC-API-05-03 to -05).</td>
+<td><code>LivenessTier</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-slice-d-body-size-gzip-and-safe-header-values-us-api05-004-c-api05-04">6.4 Slice D - Body size, gzip and safe header values (US-API05-004, C-API05-04)</h3>
+<p>The body is limited while it is read, also after decompression. Two caller-supplied headers are cleaned by one helper that EPIC-API-06 also uses.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/config/api_contract.py</code></td>
+<td><code>ApiContractSettings</code></td>
+<td>US-API05-004</td>
+<td>C-API05-04</td>
+<td>ST-API05-004-BE-01</td>
+<td>new (folder holds .gitkeep only)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/body_size_middleware.py</code></td>
+<td><code>BodySizeMiddleware</code>: <code>dispatch</code></td>
+<td>US-API05-004</td>
+<td>C-API05-04</td>
+<td>ST-API05-004-BE-02</td>
+<td>extend (built in EPIC-SEC-01; adds the decompressed-size guard)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/utils/gzip_body_util.py</code></td>
+<td><code>GzipBodyUtil</code>: <code>read_limited</code></td>
+<td>US-API05-004</td>
+<td>C-API05-04</td>
+<td>ST-API05-004-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/services/safe_header_service.py</code></td>
+<td><code>SafeHeaderService</code>: <code>clean_request_id</code>, <code>clean_idempotency_key</code></td>
+<td>US-API05-004</td>
+<td>C-API05-04</td>
+<td>ST-API05-004-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/reply_compression_middleware.py</code></td>
+<td><code>ReplyCompressionMiddleware</code>: <code>dispatch</code></td>
+<td>US-API05-004</td>
+<td>C-API05-04</td>
+<td>ST-API05-004-BE-05</td>
+<td>new (blue: Appendix B 8)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BodySizeMiddleware.dispatch</code></td>
+<td>1. Refuse at once when <code>Content-Length</code> is above the cap of the route (50 MB general; a smaller cap for inspect-frame, set in <code>ApiContractSettings</code>): 413 <code>PayloadTooLargeException</code>.<br>2. If <code>Content-Encoding</code> is gzip, hand the stream to <code>GzipBodyUtil.read_limited</code>.<br>3. Control (A03, AC-SEC-API-05-06): an image above the longest-side cap is refused with <code>INVALID_IMAGE</code> by the image check; the body is never read whole into work memory first.</td>
+<td><code>GzipBodyUtil.read_limited</code>, <code>PayloadTooLargeException</code></td>
+</tr>
+<tr>
+<td><code>GzipBodyUtil.read_limited</code></td>
+<td>1. Read the compressed stream in blocks.<br>2. Control (A04, AC-SEC-API-05-06): count the decompressed bytes as they appear; stop and raise 413 as soon as the total passes 50 MB, so a small compressed bomb is stopped early.<br>3. Return the decompressed stream to the parser.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SafeHeaderService.clean_request_id</code></td>
+<td>1. Accept a value of up to 64 characters from <code>A-Z a-z 0-9 - _ .</code> only (<span class="blue">suggested rule, Appendix B 9 of EPIC-API-06</span>).<br>2. Control (A03, AC-SEC-API-05-18): anything else (line break, too long, other characters) is replaced by a generated id; no extra header or log line can appear.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SafeHeaderService.clean_idempotency_key</code></td>
+<td>1. Same rule, up to 64 characters.<br>2. An unsafe <code>Idempotency-Key</code> is refused with 400 naming the header (a replaced key would make a repeat look new).</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ReplyCompressionMiddleware.dispatch</code></td>
+<td>1. <span class="blue">If the caller sends <code>Accept-Encoding: gzip</code>, compress a reply above a small size (suggested 1 KB). Request bodies are accepted gzip-compressed in any case (AC-API-05-10; Appendix B 8).</span><br>2. Never compress a reply that carries a key secret in a way that changes its headers (the no-store header is kept).</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-slice-e-rate-limit-headers-and-https-only-us-api05-005-c-api05-05">6.5 Slice E - Rate limit headers and HTTPS only (US-API05-005, C-API05-05)</h3>
+<p>The limit itself is the platform's. This slice shows the limit on every reply and refuses plain HTTP.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/rate_limit_dependency.py</code></td>
+<td><code>RateLimitDependency</code>: <code>__call__</code></td>
+<td>US-API05-005</td>
+<td>C-API05-05</td>
+<td>ST-API05-005-BE-01</td>
+<td>reuse (built in EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/rate_limit_header_middleware.py</code></td>
+<td><code>RateLimitHeaderMiddleware</code>: <code>dispatch</code></td>
+<td>US-API05-005</td>
+<td>C-API05-05</td>
+<td>ST-API05-005-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/https_only_middleware.py</code></td>
+<td><code>HttpsOnlyMiddleware</code>: <code>dispatch</code>, <code>_is_secure</code></td>
+<td>US-API05-005</td>
+<td>C-API05-05</td>
+<td>ST-API05-005-BE-03</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RateLimitDependency.__call__</code></td>
+<td>1. Control (A04, AC-SEC-API-05-05): <code>RateLimitService.hit(key)</code> counts the call in the per-minute window (default 600; set per key by <code>rate_limit_rpm</code>).<br>2. Over the limit: 429 <code>RATE_LIMITED</code> with <code>Retry-After</code>; the call is not processed.<br>3. Store limit and remaining in the request state for the header middleware.</td>
+<td><code>RateLimitService.hit</code></td>
+</tr>
+<tr>
+<td><code>RateLimitHeaderMiddleware.dispatch</code></td>
+<td>1. After the call, copy <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> from the request state to every reply, including 401 and 429 where they are known.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>HttpsOnlyMiddleware.dispatch</code></td>
+<td>1. <code>_is_secure</code>: the request is secure when the scheme is https or when <code>X-Forwarded-Proto</code> is https from a trusted proxy address listed in <code>ApiContractSettings</code> (TLS ends at the proxy).<br>2. Control (A02, AC-SEC-API-05-10): a plain request in the production profile is refused <span class="blue">(suggested: 403 <code>FORBIDDEN</code>, no redirect, so a secret is never sent twice; a 308 redirect in other profiles)</span>.<br>3. Add <code>Cache-Control: no-store</code> to every reply on the paths of <code>no_store_prefixes</code> (default <code>/v1/api-keys</code>), where a key secret may be shown once.</td>
+<td><code>ApiContractSettings</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-slice-f-idempotency-key-and-paging-us-api05-006-c-api05-06">6.6 Slice F - Idempotency-Key and paging (US-API05-006, C-API05-06)</h3>
+<p>Repeat protection and paging as shared helpers for the owner epics. The enrol behaviour is in EPIC-API-01.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/idempotency_dependency.py</code></td>
+<td><code>IdempotencyDependency</code>: <code>__call__</code>, <code>store_result</code></td>
+<td>US-API05-006</td>
+<td>C-API05-06</td>
+<td>ST-API05-006-BE-01</td>
+<td>new (wraps the platform repeat-protection helper)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/utils/paging_util.py</code></td>
+<td><code>PagingUtil</code>: <code>clamp_limit</code>, <code>encode_cursor</code>, <code>decode_cursor</code></td>
+<td>US-API05-006</td>
+<td>C-API05-06</td>
+<td>ST-API05-006-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/common/page_schema.py</code></td>
+<td><code>PageQuerySchema</code>; <code>PageSchema</code></td>
+<td>US-API05-006</td>
+<td>C-API05-06</td>
+<td>ST-API05-006-BE-03</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IdempotencyDependency.__call__</code></td>
+<td>1. Read <code>Idempotency-Key</code> through <code>SafeHeaderService.clean_idempotency_key</code>.<br>2. Call the platform repeat-protection helper <code>begin(tenant, route, key)</code>: a first call returns a token and the route runs; a repeat returns the stored result of the first call and creates nothing new (AC-API-05-12).<br>3. A repeat that arrives while the first is still running waits for it (no second effect).</td>
+<td><code>SafeHeaderService.clean_idempotency_key</code>, repeat-protection helper (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>IdempotencyDependency.store_result</code></td>
+<td>1. After a good first call store status and body in the marker <span class="blue">(24 hours)</span>. The body is the envelope, which holds no template or image.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>PagingUtil.clamp_limit</code></td>
+<td>1. Default 50; a <code>limit</code> above 200 is cut to 200 (<span class="blue">or refused; Annex D.1 allows either; suggested: cut</span>); below 1 is refused.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>PagingUtil.encode_cursor</code></td>
+<td>1. Build an opaque cursor from the last key of the page, signed with the tenant id so a cursor of another tenant is refused (A01). <code>decode_cursor</code> checks the signature and gives 400 on a bad cursor.</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="67-slice-g-key-routes-need-an-admin-scope-key-us-api05-007-c-api05-07-reference-only">6.7 Slice G - Key routes need an admin-scope key (US-API05-007, C-API05-07, reference only)</h3>
+<p>Key creation and revoke are owned by EPIC-TEN-05 (C-TEN05-05). This slice adds only the scope guard and its test. Stand-in until EPIC-TEN-05 is delivered: a test route in the contract tests.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/key_scope_dependency.py</code></td>
+<td><code>KeyScopeDependency</code>: <code>require_admin</code></td>
+<td>US-API05-007</td>
+<td>C-API05-07 (owned by EPIC-TEN-05 C-TEN05-05)</td>
+<td>ST-API05-007-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/routers/keys/keys_router.py</code></td>
+<td><code>KeysRouter</code></td>
+<td>US-API05-007</td>
+<td>C-API05-07 (owned by EPIC-TEN-05 C-TEN05-05)</td>
+<td>ST-API05-007-BE-02</td>
+<td>extend (stub exists; handlers are built in EPIC-TEN-05)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KeyScopeDependency.require_admin</code></td>
+<td>1. Read the scope from the key context.<br>2. Control (A01, AC-SEC-API-05-03): a <code>device</code> scope gets 403 <code>FORBIDDEN</code>, and a security-log entry through <code>AuditService.record</code>; only <code>admin</code> passes.<br>3. The key services of EPIC-TEN-05 are called only after this check.</td>
+<td><code>AuditService.record</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="68-slice-h-test-keys-sample-data-only-not-counted-marked-as-test-us-api05-008-c-api05-08-reference-only">6.8 Slice H - Test keys: sample data only, not counted, marked as test (US-API05-008, C-API05-08, reference only)</h3>
+<p>This is built on the choice suggested in section 11 point 7: <span class="blue">the sandbox is a separate tenant created by Platform Super Admin; test keys (<code>sk_test_</code>) belong to it. Isolation then comes from the tenant filter itself.</span></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/access/services/api_key_authentication_service.py</code></td>
+<td><code>ApiKeyAuthenticationService</code>: <code>authenticate</code></td>
+<td>US-API05-008</td>
+<td>C-API05-08 (owned by EPIC-TEN-07 C-TEN07-04)</td>
+<td>ST-API05-008-BE-01</td>
+<td>extend (built in EPIC-SEC-01; adds <code>is_test</code> to the key context)</td>
+</tr>
+<tr>
+<td><code>backend/libs/access/policies/sandbox_traffic_policy.py</code></td>
+<td><code>SandboxTrafficPolicy</code>: <code>is_test</code>, <code>counts_in_usage</code>, <code>log_marker</code></td>
+<td>US-API05-008</td>
+<td>C-API05-08 (owned by EPIC-TEN-07 C-TEN07-04)</td>
+<td>ST-API05-008-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/control_panel/commands/seed_demo_command.py</code></td>
+<td><code>SeedDemoCommand</code>: <code>seed_sandbox</code></td>
+<td>US-API05-008</td>
+<td>C-API05-08 (owned by EPIC-TEN-07 C-TEN07-04)</td>
+<td>ST-API05-008-BE-03</td>
+<td>new (named in the structure; the folder holds .gitkeep only)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ApiKeyAuthenticationService.authenticate</code></td>
+<td>1. As in slice B, plus: set <code>is_test</code> in the key context from the tenant's sandbox flag (not from the key text).</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SandboxTrafficPolicy.is_test</code></td>
+<td>1. Return the <code>is_test</code> flag of the key context.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SandboxTrafficPolicy.counts_in_usage</code></td>
+<td>1. Return false for a test key. The pipeline of EPIC-API-02 skips the usage increment (AC-API-05-18).</td>
+<td><code>SandboxTrafficPolicy.is_test</code></td>
+</tr>
+<tr>
+<td><code>SandboxTrafficPolicy.log_marker</code></td>
+<td>1. Return the marker <code>is_test = true</code> that <code>CheckLogService.write</code> stores; the log read of EPIC-TEN-07 shows it. Control (A01, AC-SEC-API-05-14): live and sample data never mix because the sandbox tenant has its own rows; a test key that names a live employee gets <code>NOT_FOUND</code>, and the reverse.</td>
+<td><code>TenantScopeService.scope_for</code></td>
+</tr>
+<tr>
+<td><code>SeedDemoCommand.seed_sandbox</code></td>
+<td>1. Create the sandbox tenant (if absent), synthetic employees and one <code>sk_test_</code> key; print the secret once. Idempotent; refuses to run with the production profile.</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="69-slice-i-versioned-paths-openapi-file-and-the-docs-page-us-api05-009-us-api05-010-c-api05-09-c-api05-10">6.9 Slice I - Versioned paths, OpenAPI file and the /docs page (US-API05-009, US-API05-010, C-API05-09, C-API05-10)</h3>
+<p>The reference is generated from code and checked in the build. The interactive page uses libraries from the lock file and is off or protected in production.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/scripts/export_openapi.py</code></td>
+<td><code>OpenApiExporter</code>: <code>export</code>, <code>compare</code></td>
+<td>US-API05-009</td>
+<td>C-API05-09</td>
+<td>ST-API05-009-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>docs/openapi/openapi.json</code></td>
+<td>generated file, committed</td>
+<td>US-API05-009</td>
+<td>C-API05-09</td>
+<td>ST-API05-009-BE-02</td>
+<td>new (generated; folder exists and is empty)</td>
+</tr>
+<tr>
+<td><code>scripts/check.sh</code></td>
+<td>shell gate: adds export, compare and the dependency audit steps</td>
+<td>US-API05-009</td>
+<td>C-API05-09</td>
+<td>ST-API05-009-BE-03</td>
+<td>extend (exists: two structure checks only)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/utils/docs_page_util.py</code></td>
+<td><code>DocsPageUtil</code>: <code>mount_docs</code>, <code>_enabled</code></td>
+<td>US-API05-010</td>
+<td>C-API05-10</td>
+<td>ST-API05-010-BE-01</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OpenApiExporter.export</code></td>
+<td>1. Build the app with <code>create_app</code> (test profile) and dump <code>app.openapi()</code> as sorted JSON.<br>2. Write to <code>docs/openapi/openapi.json</code>.</td>
+<td><code>create_app</code></td>
+</tr>
+<tr>
+<td><code>OpenApiExporter.compare</code></td>
+<td>1. Export to a temporary file and compare with the committed file.<br>2. Any difference fails <code>make check</code> with the changed paths listed (AC-API-05-15). Also checks that every path of FR-031.1 and Annex D.3 is present under <code>/v1</code> (AC-API-05-01).</td>
+<td><code>OpenApiExporter.export</code></td>
+</tr>
+<tr>
+<td><code>scripts/check.sh (new steps)</code></td>
+<td>1. Run the export compare.<br>2. Control (A06, AC-SEC-API-05-17): run the dependency audit of the platform gate; critical and high findings with a fix stop the build; install from the lock file only.</td>
+<td><code>PipelineGates.dependency_audit</code> (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>DocsPageUtil.mount_docs</code></td>
+<td>1. <code>_enabled</code>: read <code>docs_mode</code> from <code>ApiContractSettings</code>: <code>on</code> (sandbox, staging), <code>key</code> (needs a key) or <code>off</code>.<br>2. Control (A05, AC-SEC-API-05-16): <span class="blue">in production the page and <code>/openapi.json</code> are off or behind a key (decision of Appendix B 5); no debug route exists.</span><br>3. Serve the page assets from the locked package, not from a CDN.</td>
+<td><code>ApiContractSettings</code></td>
+</tr>
+</tbody>
+</table>
+<p>Versioning (AC-API-05-11, <span class="blue">blue</span>): the device API lives under <code>/v1</code> and the console API under <code>/admin/v1</code>. A breaking change is a new router prefix (<code>/v2</code>) mounted next to <code>/v1</code> in <code>create_app</code>; the old one keeps running for the notice period <span class="blue">(suggested 6 months, stated in the guide)</span>.</p>
+<h3 id="610-slice-j-integration-guide-us-api05-011">6.10 Slice J - Integration guide (US-API05-011)</h3>
+<p>A written document, <span class="blue">suggested to be written by Deepmindz in English, with ABC supplying message wording</span>. It uses test values only; no secret appears in an example.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/guides/FDAPI-Integration-Guide-v0.1.md</code></td>
+<td>document, no class</td>
+<td>US-API05-011</td>
+<td>C-API05-10</td>
+<td>ST-API05-011-IN-01</td>
+<td>new (blue; location to be fixed, Appendix B 13)</td>
+</tr>
+</tbody>
+</table>
+<p>Content plan: get a key (Tenant Admin), enrol one employee, run a check; request and reply examples taken from the OpenAPI file; the code table of Annex D.5; capture guidelines (distance, lighting, number of photos; values from HLD 12.3); versioning and the notice period; the sandbox. Review with ABC.</p>
+<h3 id="611-slice-k-result-block-for-the-terminal-us-api05-012-c-api05-11">6.11 Slice K - Result block for the terminal (US-API05-012, C-API05-11)</h3>
+<p>The reply carries the recognition result and nothing about attendance. Verify and identify routers (EPIC-API-02) call the presenter.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/faces/check_result_schema.py</code></td>
+<td><code>CheckResultSchema</code></td>
+<td>US-API05-012</td>
+<td>C-API05-11</td>
+<td>ST-API05-012-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/check_result_presenter.py</code></td>
+<td><code>CheckResultPresenter</code>: <code>present</code>, <code>_reason_on_no_match</code></td>
+<td>US-API05-012</td>
+<td>C-API05-11</td>
+<td>ST-API05-012-BE-02</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CheckResultPresenter.present</code></td>
+<td>1. Take the check result of the pipeline (outcome, employee id, similarity, tier, stage timings, gate figures).<br>2. Copy only the allowed fields; no attendance, shift or late-mark field exists in the schema (AC-API-05-19).<br>3. <code>_reason_on_no_match</code>: for a completed non-match return HTTP 200 with <code>matched</code> false and the reason, so the terminal can show it (AC-API-05-24); FDAPI records no employee.<br>4. Return the result in the same reply, so no polling is needed (AC-API-05-20).</td>
+<td><code>CheckResultSchema</code>, <code>ReplyEnvelopePresenter.ok</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="612-slice-l-optional-signed-webhook-after-a-matched-check-us-api05-013-c-api05-12-to-14">6.12 Slice L - Optional signed webhook after a matched check (US-API05-013, C-API05-12 to -14)</h3>
+<p><span class="blue">Built only if ABC chooses the webhook way (Q-009). The slice is complete so that it can start the day the answer is yes; until then no row of <code>webhook_settings</code> exists and the pipeline hook does nothing.</span></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/structure.config.json</code></td>
+<td>configuration, no class</td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-01</td>
+<td>extend (add <code>webhooks</code> to the domain layer)</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/__init__.py</code></td>
+<td>public door (rule B17)</td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-02</td>
+<td>new (blue: new library)</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/models/webhook_setting_model.py</code></td>
+<td><code>WebhookSettingModel</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/models/webhook_delivery_model.py</code></td>
+<td><code>WebhookDeliveryModel</code></td>
+<td>US-API05-013</td>
+<td>C-API05-14</td>
+<td>ST-API05-013-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/repositories/webhook_setting/contract.py</code></td>
+<td><code>WebhookSettingRepository</code>: <code>get</code>, <code>save</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/repositories/webhook_setting/database.py</code></td>
+<td><code>DatabaseWebhookSettingRepository</code>: <code>get</code>, <code>save</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/repositories/webhook_setting/__init__.py</code></td>
+<td>exports the contract and the database version</td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/repositories/webhook_delivery/contract.py</code></td>
+<td><code>WebhookDeliveryRepository</code>: <code>add</code>, <code>mark</code>, <code>list_for_tenant</code></td>
+<td>US-API05-013</td>
+<td>C-API05-14</td>
+<td>ST-API05-013-BE-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/repositories/webhook_delivery/database.py</code></td>
+<td><code>DatabaseWebhookDeliveryRepository</code>: <code>add</code>, <code>mark</code>, <code>list_for_tenant</code></td>
+<td>US-API05-013</td>
+<td>C-API05-14</td>
+<td>ST-API05-013-BE-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/repositories/webhook_delivery/__init__.py</code></td>
+<td>exports the contract and the database version</td>
+<td>US-API05-013</td>
+<td>C-API05-14</td>
+<td>ST-API05-013-BE-10</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/policies/webhook_address_policy.py</code></td>
+<td><code>WebhookAddressPolicy</code>: <code>check</code>, <code>_is_public_address</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-11</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/policies/webhook_retry_policy.py</code></td>
+<td><code>WebhookRetryPolicy</code>: <code>next_delay</code>, <code>is_expired</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-12</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/services/webhook_signing_service.py</code></td>
+<td><code>WebhookSigningService</code>: <code>sign</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-13</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/services/secret_cipher_service.py</code></td>
+<td><code>SecretCipherService</code>: <code>encrypt</code>, <code>decrypt</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-14</td>
+<td>new (blue: added to the platform set)</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/services/webhook_setting_service.py</code></td>
+<td><code>WebhookSettingService</code>: <code>save</code>, <code>get</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-15</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/services/webhook_dispatch_service.py</code></td>
+<td><code>WebhookDispatchService</code>: <code>enqueue</code>, <code>deliver</code>, <code>_record</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-16</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/ports/webhook_sender_port.py</code></td>
+<td><code>WebhookSenderPort</code>: <code>post</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-17</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/services/outside_call_sender_service.py</code></td>
+<td><code>OutsideCallSenderService</code>: <code>post</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-18</td>
+<td>new (adapter over the platform outside-call client)</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/errors/webhook_address_rejected_exception.py</code></td>
+<td><code>WebhookAddressRejectedException</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-19</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/worker/tasks/webhook_delivery_task.py</code></td>
+<td><code>WebhookDeliveryTask</code>: <code>run</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-20</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/queues/services/job_names_service.py</code></td>
+<td><code>JobNamesService</code></td>
+<td>US-API05-013</td>
+<td>C-API05-12</td>
+<td>ST-API05-013-BE-21</td>
+<td>extend (built in EPIC-SEC-01; adds the job name <code>webhook_delivery</code> and its plain-data schema)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/workspace/webhook_router.py</code></td>
+<td><code>WebhookRouter</code>: <code>put_webhook</code>, <code>get_webhook</code>, <code>list_deliveries</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13, C-API05-14</td>
+<td>ST-API05-013-BE-22</td>
+<td>new (folder holds keys, policy and sites routers)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/webhook/webhook_setting_schema.py</code></td>
+<td><code>WebhookSettingSchema</code>: <code>check_url</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13</td>
+<td>ST-API05-013-BE-23</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/webhook/webhook_delivery_schema.py</code></td>
+<td><code>WebhookDeliverySchema</code></td>
+<td>US-API05-013</td>
+<td>C-API05-14</td>
+<td>ST-API05-013-BE-24</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/webhook_presenter.py</code></td>
+<td><code>WebhookPresenter</code>: <code>present_setting</code>, <code>present_delivery</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13, C-API05-14</td>
+<td>ST-API05-013-BE-25</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/&lt;revision&gt;_webhooks.py</code></td>
+<td><code>WebhooksMigration</code>: <code>upgrade</code>, <code>downgrade</code></td>
+<td>US-API05-013</td>
+<td>C-API05-13, C-API05-14</td>
+<td>ST-API05-013-BE-26</td>
+<td>new (revision id set when the file is created)</td>
+</tr>
+<tr>
+<td><code>backend/libs/webhooks/services/test_webhook_services.py</code></td>
+<td>test file</td>
+<td>US-API05-015</td>
+<td>C-API05-12</td>
+<td>ST-API05-015-IN-07</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WebhookAddressPolicy.check</code></td>
+<td>1. Control (A10, AC-SEC-API-05-15): the address must be https, have no user info, port 443 <span class="blue">(or 8443)</span>, and a host name, not an IP literal.<br>2. <code>_is_public_address</code>: resolve the host; refuse if any answer is private, loopback, link-local, multicast or reserved (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7, fe80::/10).<br>3. The same check runs again at every delivery (against name changes after saving). Redirects are never followed.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>WebhookSettingService.save</code></td>
+<td>1. Only a Tenant Admin session reaches it (route guard; the address is chosen by the admin, never by a device call).<br>2. Call <code>WebhookAddressPolicy.check</code>; refused address gives 400 naming the field.<br>3. Control (A02): <code>SecretCipherService.encrypt</code> the secret before it is stored; the secret is never returned or logged.<br>4. Save the setting and an audit entry in one transaction.</td>
+<td><code>WebhookAddressPolicy.check</code>, <code>SecretCipherService.encrypt</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td><code>WebhookDispatchService.enqueue</code></td>
+<td>1. Called after a matched check commits (hook in <code>CheckPipelineService</code>, EPIC-API-02).<br>2. If the tenant has no enabled setting, return (no row, no job).<br>3. Build the message: <code>event</code> <code>check.completed</code>, <code>request_id</code>, <code>tenant</code>, <code>group_id</code>, <code>outcome</code>, <code>employee_id</code>, <code>similarity</code>, <code>occurred_at</code>. No photo, no template.<br>4. Write the delivery row <code>queued</code>; queue the job <code>webhook_delivery</code> (plain data, schema in <code>JobNamesService</code>).</td>
+<td><code>WebhookDeliveryRepository.add</code>, <code>JobNamesService</code></td>
+</tr>
+<tr>
+<td><code>WebhookDispatchService.deliver</code></td>
+<td>1. Re-check the address; decrypt the secret with <code>SecretCipherService.decrypt</code>.<br>2. Control (A08, AC-SEC-API-05-15): <code>WebhookSigningService.sign</code> computes HMAC-SHA256 over timestamp, a dot and the body <span class="blue">(headers <code>X-FDAPI-Timestamp</code> and <code>X-FDAPI-Signature: sha256=&lt;hex&gt;</code>)</span>.<br>3. Post through <code>WebhookSenderPort.post</code> (adapter over <code>OutsideCallService</code>: timeout, back-off, breaker).<br>4. <code>_record</code>: mark the row sent, or retrying with <code>next_attempt_at</code> from <code>WebhookRetryPolicy.next_delay</code>, or failed when <code>is_expired</code> (24 hours).</td>
+<td><code>WebhookAddressPolicy.check</code>, <code>WebhookSigningService.sign</code>, <code>WebhookSenderPort.post</code>, <code>WebhookRetryPolicy.next_delay</code></td>
+</tr>
+<tr>
+<td><code>OutsideCallSenderService.post</code></td>
+<td>1. Control (A10): <code>OutsideCallService.call</code> with a connect timeout of <span class="blue">3 s and a read timeout of 5 s</span>, growing retry, breaker and call cap (AC-SEC-PLT-52, 53); no redirect; the reply body is not stored.</td>
+<td><code>OutsideCallService.call</code> (EPIC-SEC-01)</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant P as CheckPipelineService
+  participant D as WebhookDispatchService
+  participant Q as Queue (webhook_delivery)
+  participant K as WebhookDeliveryTask
+  participant X as Tenant HTTPS address
+  P-&gt;&gt;D: enqueue(matched result)
+  D-&gt;&gt;Q: job (plain data)
+  Q-&gt;&gt;K: run
+  K-&gt;&gt;D: deliver
+  D-&gt;&gt;X: POST signed body (timeout)
+  alt 2xx
+    X--&gt;&gt;D: ok
+    D-&gt;&gt;D: row sent
+  else failure
+    D-&gt;&gt;D: row retrying with back-off, failed after 24 hours
+  end
+</pre>
+<p>Tenant routes: <code>PUT /admin/v1/webhook</code> and <code>GET /admin/v1/webhook-deliveries</code> (paths suggested, Annex D is silent) are in <code>WebhookRouter</code>, thin: guard, schema, one service call. The role is Tenant Admin <span class="blue">(section 11 point 15)</span>.</p>
+<h3 id="613-slice-m-terminal-link-end-to-end-and-the-contract-test-pack-us-api05-014-us-api05-015">6.13 Slice M - Terminal link end to end and the contract test pack (US-API05-014, US-API05-015)</h3>
+<p>Integration stories. They add a terminal simulator and the contract tests. Each story's own J, P, C and S cases are written into the files below by the TDD sub-tasks of slices A to L.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/support/terminal_simulator.py</code></td>
+<td><code>TerminalSimulator</code>: <code>send_burst</code>, <code>send_single</code>, <code>receive_webhook</code></td>
+<td>US-API05-014</td>
+<td>C-API05-11, C-API05-12</td>
+<td>ST-API05-014-IN-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_terminal_link.py</code></td>
+<td>test file</td>
+<td>US-API05-014</td>
+<td>C-API05-11 to C-API05-14</td>
+<td>ST-API05-014-IN-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_contract_envelope.py</code></td>
+<td>test file</td>
+<td>US-API05-015</td>
+<td>C-API05-01</td>
+<td>ST-API05-015-IN-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_contract_codes.py</code></td>
+<td>test file</td>
+<td>US-API05-015</td>
+<td>C-API05-01, C-API05-03</td>
+<td>ST-API05-015-IN-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_contract_headers.py</code></td>
+<td>test file</td>
+<td>US-API05-015</td>
+<td>C-API05-02, C-API05-04, C-API05-05</td>
+<td>ST-API05-015-IN-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_contract_versions.py</code></td>
+<td>test file</td>
+<td>US-API05-015</td>
+<td>C-API05-09</td>
+<td>ST-API05-015-IN-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_contract_idempotency_paging.py</code></td>
+<td>test file</td>
+<td>US-API05-015</td>
+<td>C-API05-06, C-API05-07, C-API05-08</td>
+<td>ST-API05-015-IN-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_contract_security.py</code></td>
+<td>test file (S tests of the 18 criteria)</td>
+<td>US-API05-015</td>
+<td>C-API05-01 to C-API05-09</td>
+<td>ST-API05-015-IN-06</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TerminalSimulator.send_burst</code></td>
+<td>1. Send 3 photos and a challenge to verify; read employee id and time from the reply (W12 steps 2 and 3).</td>
+<td><code>CheckResultPresenter.present</code></td>
+</tr>
+<tr>
+<td><code>TerminalSimulator.send_single</code></td>
+<td>1. Send one photo; the reply states tier 1 and the result is marked weaker (AC-API-05-22).</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TerminalSimulator.receive_webhook</code></td>
+<td>1. A small HTTPS listener that checks the signature and the timestamp of a delivery (AC-API-05-23).</td>
+<td><code>WebhookSigningService.sign</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>The contract tables are not repeated (see <code>stories.json</code> and Annex D). Reference-only rows are marked.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Call</th>
+<th>Owner</th>
+<th>Owner story</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API05-01</td>
+<td>any <code>/v1</code> and <code>/admin/v1</code> call: reply envelope and status</td>
+<td>this epic</td>
+<td>US-API05-001</td>
+<td>slice A</td>
+</tr>
+<tr>
+<td>C-API05-02</td>
+<td>device key header</td>
+<td>this epic</td>
+<td>US-API05-002</td>
+<td>slice B</td>
+</tr>
+<tr>
+<td>C-API05-03</td>
+<td>photo inputs of verify, identify, liveness, enrol</td>
+<td>this epic</td>
+<td>US-API05-003</td>
+<td>slice C; behaviour owned by EPIC-API-01 to -03</td>
+</tr>
+<tr>
+<td>C-API05-04</td>
+<td>body size, gzip, header safety</td>
+<td>this epic</td>
+<td>US-API05-004</td>
+<td>slice D</td>
+</tr>
+<tr>
+<td>C-API05-05</td>
+<td>rate limit headers and HTTPS only</td>
+<td>this epic</td>
+<td>US-API05-005</td>
+<td>slice E</td>
+</tr>
+<tr>
+<td>C-API05-06</td>
+<td>idempotency and paging</td>
+<td>this epic</td>
+<td>US-API05-006</td>
+<td>slice F</td>
+</tr>
+<tr>
+<td>C-API05-07</td>
+<td><code>POST /v1/api-keys</code></td>
+<td>owned by EPIC-TEN-05 (C-TEN05-05); reference only here</td>
+<td>US-API05-007</td>
+<td>this epic adds the scope guard; stand-in until EPIC-TEN-05 exists: a test route</td>
+</tr>
+<tr>
+<td>C-API05-08</td>
+<td><code>GET /v1/telemetry/logs</code></td>
+<td>owned by EPIC-TEN-07 (C-TEN07-04); reference only here</td>
+<td>US-API05-008</td>
+<td>this epic fixes the test marker rule; stand-in: a recording fake of the log writer</td>
+</tr>
+<tr>
+<td>C-API05-09</td>
+<td><code>GET /openapi.json</code> (path suggested)</td>
+<td>this epic</td>
+<td>US-API05-009</td>
+<td>slice I</td>
+</tr>
+<tr>
+<td>C-API05-10</td>
+<td><code>GET /docs</code></td>
+<td>this epic</td>
+<td>US-API05-010</td>
+<td>slice I</td>
+</tr>
+<tr>
+<td>C-API05-11</td>
+<td>result block of verify and identify</td>
+<td>this epic</td>
+<td>US-API05-012</td>
+<td>slice K; routers owned by EPIC-API-02</td>
+</tr>
+<tr>
+<td>C-API05-12</td>
+<td>signed <code>check.completed</code> message sent by FDAPI</td>
+<td>this epic</td>
+<td>US-API05-013</td>
+<td>slice L (optional)</td>
+</tr>
+<tr>
+<td>C-API05-13</td>
+<td><code>PUT /admin/v1/webhook</code> (path suggested)</td>
+<td>this epic</td>
+<td>US-API05-013</td>
+<td>slice L</td>
+</tr>
+<tr>
+<td>C-API05-14</td>
+<td><code>GET /admin/v1/webhook-deliveries</code> (path suggested)</td>
+<td>this epic</td>
+<td>US-API05-013</td>
+<td>slice L</td>
+</tr>
+</tbody>
+</table>
+<p>From <code>contract-overlaps.md</code> (settled 5 Dec 2026): <code>POST /v1/api-keys</code> is owned by EPIC-TEN-05 and <code>GET /v1/telemetry/logs</code> by EPIC-TEN-07; the other epic keeps a reference-only contract, as here. <code>GET /health/live</code>, <code>/health/ready</code> and <code>/metrics</code> are owned by EPIC-API-06.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline of the project. Controls reuse the platform classes of EPIC-SEC-01 (names from its section 9c; method names are to be aligned when its LLD is published). The code letters are an internal tag.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Any call with no key, a wrong key or a revoked key gets 401, does no work and is logged</td>
+<td>US-API05-002 / C-API05-02</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API05-002-BE-01</td>
+<td>AC-SEC-API-05-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The tenant comes from the key only; another tenant's record gives NOT_FOUND</td>
+<td>US-API05-002 / C-API05-02</td>
+<td>TenantScopeService.scope_for</td>
+<td>ST-API05-002-BE-02</td>
+<td>AC-SEC-API-05-02</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A device-scope key cannot call the key-management routes (403 and a log entry)</td>
+<td>US-API05-007 / C-API05-07</td>
+<td>KeyScopeDependency.require_admin</td>
+<td>ST-API05-007-BE-01</td>
+<td>AC-SEC-API-05-03</td>
+<td>New: scope guard, using the key context of EPIC-SEC-01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">Test and live data never mix: each is NOT_FOUND to the other kind of key</span></td>
+<td>US-API05-008 / C-API05-08</td>
+<td>SandboxTrafficPolicy.log_marker</td>
+<td>ST-API05-008-BE-02</td>
+<td>AC-SEC-API-05-14</td>
+<td><span class="blue">New: sandbox rule on top of TenantScopeService (EPIC-SEC-01)</span></td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Key secret stored as a hash and shown once; a revoked key is refused at once</td>
+<td>US-API05-002 / C-API05-02</td>
+<td>KeyService.hash_secret</td>
+<td>ST-API05-002-BE-01</td>
+<td>AC-SEC-API-05-04</td>
+<td>Reuse KeyService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Plain HTTP is refused; replies that carry a key secret are marked not to be stored</td>
+<td>US-API05-005 / C-API05-05</td>
+<td>HttpsOnlyMiddleware.dispatch</td>
+<td>ST-API05-005-BE-03</td>
+<td>AC-SEC-API-05-10</td>
+<td>New: HTTPS rule for the device API</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No image, template, key secret, password or token in any reply or log line</td>
+<td>US-API05-001 / C-API05-01</td>
+<td>ReplyEnvelopePresenter.ok</td>
+<td>ST-API05-001-BE-06</td>
+<td>AC-SEC-API-05-11</td>
+<td>New: allow-list presenter on the shared presenter rule</td>
+</tr>
+<tr>
+<td>A02</td>
+<td><span class="blue">The webhook secret is stored encrypted and never returned or logged</span></td>
+<td>US-API05-013 / C-API05-13</td>
+<td>SecretCipherService.encrypt</td>
+<td>ST-API05-013-BE-14</td>
+<td>AC-SEC-API-05-15</td>
+<td><span class="blue">New: cipher helper, suggested for the platform set</span></td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Caller-supplied X-Request-Id and Idempotency-Key with line breaks, over the length or unsafe are replaced or refused</td>
+<td>US-API05-004 / C-API05-04</td>
+<td>SafeHeaderService.clean_request_id</td>
+<td>ST-API05-004-BE-04</td>
+<td>AC-SEC-API-05-18</td>
+<td>New: one helper, also used by EPIC-API-06</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Wrong type, length, format or range, or an image of the wrong type by content, gives 400 naming the field</td>
+<td>US-API05-003 / C-API05-03</td>
+<td>PhotoInputsSchema.check_counts</td>
+<td>ST-API05-003-BE-02</td>
+<td>AC-SEC-API-05-07</td>
+<td>New: schema rule, on top of the shared request validator (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>An image over the longest-side cap is refused before it is read whole</td>
+<td>US-API05-004 / C-API05-04</td>
+<td>BodySizeMiddleware.dispatch</td>
+<td>ST-API05-004-BE-02</td>
+<td>AC-SEC-API-05-06</td>
+<td>Reuse BodySizeMiddleware (EPIC-SEC-01), extended here</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A body over 50 MB after decompression is stopped while it is read</td>
+<td>US-API05-004 / C-API05-04</td>
+<td>GzipBodyUtil.read_limited</td>
+<td>ST-API05-004-BE-03</td>
+<td>AC-SEC-API-05-06</td>
+<td>New: decompressed-size guard</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A key above its per-minute limit gets 429 with Retry-After and the rate headers</td>
+<td>US-API05-005 / C-API05-05</td>
+<td>RateLimitService.hit</td>
+<td>ST-API05-005-BE-01</td>
+<td>AC-SEC-API-05-05</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>If the key cache and the database both fail, the call is refused (503), never allowed</td>
+<td>US-API05-002 / C-API05-02</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API05-002-BE-01</td>
+<td>AC-SEC-API-05-13</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A failure of any kind, or an unknown route, gets the standard failure body with no stack, query, path or library names</td>
+<td>US-API05-001 / C-API05-01</td>
+<td>ErrorHandlerUtil.handle_unknown</td>
+<td>ST-API05-001-BE-07</td>
+<td>AC-SEC-API-05-09</td>
+<td>New: plugs the envelope into the platform exception handler</td>
+</tr>
+<tr>
+<td>A05</td>
+<td><span class="blue">In production <code>/docs</code> and the OpenAPI description are off or behind a key; no debug route</span></td>
+<td>US-API05-010 / C-API05-10</td>
+<td>DocsPageUtil.mount_docs</td>
+<td>ST-API05-010-BE-01</td>
+<td>AC-SEC-API-05-16</td>
+<td><span class="blue">New: documentation switch</span></td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Reference-page libraries come from the lock file and the dependency audit stops the build on critical and high findings</td>
+<td>US-API05-009 / C-API05-09</td>
+<td>PipelineGates.dependency_audit</td>
+<td>ST-API05-009-BE-03</td>
+<td>AC-SEC-API-05-17</td>
+<td>Reuse PipelineGates (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Key header sign-in; revoke clears the cache so a revoked key is refused within 60 seconds</td>
+<td>US-API05-002 / C-API05-02</td>
+<td>KeyCacheService.invalidate</td>
+<td>ST-API05-002-BE-01</td>
+<td>AC-SEC-API-05-04</td>
+<td>Reuse KeyCacheService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td><span class="blue">A webhook message is signed (HMAC-SHA256 with timestamp) and holds no photo or template</span></td>
+<td>US-API05-013 / C-API05-12</td>
+<td>WebhookSigningService.sign</td>
+<td>ST-API05-013-BE-13</td>
+<td>AC-SEC-API-05-15</td>
+<td><span class="blue">New: signing for the optional webhook</span></td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every call (accepted or refused) leaves an entry: request id, tenant, key id (not the secret), route, outcome, time</td>
+<td>US-API05-002 / C-API05-02</td>
+<td>CallLogMiddleware.dispatch</td>
+<td>ST-API05-002-BE-03</td>
+<td>AC-SEC-API-05-12</td>
+<td>New: call log; writes through AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Sensitive fields are masked in replies and logs</td>
+<td>US-API05-001 / C-API05-01</td>
+<td>LogMaskingService.filter</td>
+<td>ST-API05-001-BE-06</td>
+<td>AC-SEC-API-05-11</td>
+<td>Reuse LogMaskingService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>An image given as a link, including an internal address, is refused and no connection is opened</td>
+<td>US-API05-003 / C-API05-03</td>
+<td>PhotoInputsSchema.reject_links</td>
+<td>ST-API05-003-BE-02</td>
+<td>AC-SEC-API-05-08</td>
+<td>New: link refusal; the class imports no HTTP client</td>
+</tr>
+<tr>
+<td>A10</td>
+<td><span class="blue">A webhook address must be https, chosen by the Tenant Admin, and not internal; delivery has timeout, retry and breaker</span></td>
+<td>US-API05-013 / C-API05-13</td>
+<td>WebhookAddressPolicy.check</td>
+<td>ST-API05-013-BE-11</td>
+<td>AC-SEC-API-05-15</td>
+<td><span class="blue">New: address rule; delivery reuses OutsideCallService (EPIC-SEC-01)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Criteria: all 18 <code>AC-SEC-API-05-01</code> to <code>-18</code> are in the table. <span class="blue">Rows for -14, -15 and -16 are suggestions from the epic.</span> If Q-009 says no webhook, rows for -15 fall away and the baseline control rows that were N/A for webhooks stay N/A (Appendix B 6). Controls built ahead of a change request keep the CR-baseline mark of the epic. Pseudo-code tags <code>@owasp</code> follow in pass 2.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key guard, tenant filter, rate limit, body cap, request id, exception handler, validator, image check, repeat protection, log filter, audit, outside-call client, pipeline gates</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED (epic exists)</td>
+<td>slices A to I, L</td>
+<td>platform classes of its section 9c</td>
+<td>fakes in <code>tests/api/support</code></td>
+</tr>
+<tr>
+<td>TBD-Future: EPIC-TEN-05 delivered; key creation, key services and test keys (Appendix B 7)</td>
+<td>EPIC-TEN-05</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slices G, H</td>
+<td><code>KeyService</code>, <code>POST /v1/api-keys</code>; the sandbox seed</td>
+<td>test route and a seeded sandbox key from <code>SeedDemoCommand</code></td>
+</tr>
+<tr>
+<td>TBD-Future: EPIC-TEN-05 delivered and Appendix B 7 decided; sandbox flag and <code>is_test</code> log column</td>
+<td>EPIC-TEN-05, EPIC-PLT-01, EPIC-TEN-07</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slice H</td>
+<td><code>SandboxTrafficPolicy</code>, <code>CheckLogService.write</code></td>
+<td>recording fake of the log writer; flag read from the test tenant</td>
+</tr>
+<tr>
+<td>Check pipeline, verify and identify routers, usage counter</td>
+<td>EPIC-API-01, -02, -03, -04</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slices A, C, K, L</td>
+<td>routers return typed results through the shared presenters; the pipeline calls <code>WebhookDispatchService.enqueue</code> and <code>SandboxTrafficPolicy</code></td>
+<td>fake routers that return the envelope in the contract tests</td>
+</tr>
+<tr>
+<td>TBD-Future: Q-009 decided; webhook way and address of ABC's attendance system (Appendix B 6)</td>
+<td>ABC (INT-02)</td>
+<td>EXTERNAL-CONFIRMED for the terminal-passes-it-on way; webhook open</td>
+<td>slice L</td>
+<td>HTTPS POST of a signed message</td>
+<td>the slice is built but dormant: no setting row, no job; the simulator receives test deliveries</td>
+</tr>
+<tr>
+<td>TBD-Future: Q-002, Q-008, Q-009 answered by ABC; terminal make, model, photos per check (Appendix B 10)</td>
+<td>ABC (INT-01)</td>
+<td>EXTERNAL-CONFIRMED for the contract; device open</td>
+<td>slices C, K, M</td>
+<td>HTTPS REST with a device key</td>
+<td><code>TerminalSimulator</code> for burst and single-photo terminals</td>
+</tr>
+<tr>
+<td>Object of the reference page decision (Appendix B 5), notice period (Appendix B 9), reply compression (Appendix B 8)</td>
+<td>ABC and Deepmindz</td>
+<td>open</td>
+<td>slices D, I</td>
+<td>settings in <code>ApiContractSettings</code></td>
+<td>defaults suggested in section 11</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-01, -02, -03, -04, -07</td>
+<td>reply envelope, status mapping, reason codes, photo inputs, tier</td>
+<td><code>ReplyEnvelopePresenter</code>, <code>ReasonStatusPolicy</code>, <code>ReasonCode</code>, <code>PhotoInputsSchema</code>, <code>LivenessTier</code></td>
+</tr>
+<tr>
+<td>EPIC-API-01</td>
+<td>idempotency on enrol, paging on <code>GET /v1/faces</code></td>
+<td><code>IdempotencyDependency</code>, <code>PagingUtil</code></td>
+</tr>
+<tr>
+<td>EPIC-API-02</td>
+<td>result block; usage skip for test keys; webhook enqueue after a matched check</td>
+<td><code>CheckResultPresenter</code>, <code>SandboxTrafficPolicy.counts_in_usage</code>, <code>WebhookDispatchService.enqueue</code></td>
+</tr>
+<tr>
+<td>EPIC-API-04</td>
+<td>gate codes in the list; inspect-frame in the endpoint list</td>
+<td><code>ReasonCode</code>, <code>ReasonStatusPolicy</code></td>
+</tr>
+<tr>
+<td>EPIC-API-06</td>
+<td>one header-safety rule for <code>X-Request-Id</code></td>
+<td><code>SafeHeaderService.clean_request_id</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-05</td>
+<td>admin-scope guard for key routes; test-key rule</td>
+<td><code>KeyScopeDependency</code>, <code>SandboxTrafficPolicy</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-07</td>
+<td>the <code>is_test</code> marker on a log row</td>
+<td><code>SandboxTrafficPolicy.log_marker</code></td>
+</tr>
+<tr>
+<td>EPIC-API-09</td>
+<td>contract conformance as acceptance (FR-045)</td>
+<td>the contract pack (<code>tests/api/test_contract_*.py</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terminal cannot send 3 photos or run the waiting rule</td>
+<td>tier 1 and tier 2 both supported; simulator tests both</td>
+</tr>
+<tr>
+<td>Contract and OpenAPI file drift</td>
+<td>file generated from code and compared in <code>make check</code> (AC-API-05-15)</td>
+</tr>
+<tr>
+<td>Test and live keys mix</td>
+<td><span class="blue">sandbox as a separate tenant; isolation by the tenant filter; S test for AC-SEC-API-05-14</span></td>
+</tr>
+<tr>
+<td>Webhook chosen late; the baseline treats webhooks as absent</td>
+<td>slice L is complete and dormant; Q-009 asked early</td>
+</tr>
+<tr>
+<td><code>/docs</code> exposed in production</td>
+<td>documentation switch with <code>off</code> or <code>key</code> in production</td>
+</tr>
+<tr>
+<td>Compressed-body attack</td>
+<td>decompressed size counted while reading</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Why first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ReasonCode</code>, <code>ReasonStatusPolicy</code>, the two exceptions, envelope schema and presenter, error handler, <code>create_app</code></td>
+<td>001</td>
+<td>every other epic returns through them</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ApiContractSettings</code>, <code>SafeHeaderService</code>, <code>GzipBodyUtil</code>, <code>BodySizeMiddleware</code> extension</td>
+<td>004</td>
+<td>input safety before any business call</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bind the key and tenant dependencies; <code>CallLogMiddleware</code></td>
+<td>002</td>
+<td>needs the envelope for refusals</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>RateLimitHeaderMiddleware</code>, <code>HttpsOnlyMiddleware</code></td>
+<td>005</td>
+<td>small; needs steps 1 and 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>LivenessTier</code>, <code>PhotoInputsSchema</code></td>
+<td>003</td>
+<td>needed by EPIC-API-01 to -03</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>IdempotencyDependency</code>, paging helpers</td>
+<td>006</td>
+<td>needed by enrol and list calls</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>CheckResultPresenter</code></td>
+<td>012</td>
+<td>needed by EPIC-API-02 routers</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>OpenApiExporter</code>, <code>check.sh</code> steps, <code>DocsPageUtil</code></td>
+<td>009, 010</td>
+<td>after the routers exist, so the file is not empty</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>KeyScopeDependency</code>, sandbox rule and seed</td>
+<td>007, 008</td>
+<td>needs EPIC-TEN-05 key services or the stand-in</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Integration guide</td>
+<td>011</td>
+<td>needs the OpenAPI file</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Webhook slice (library, migration, router, worker task)</td>
+<td>013</td>
+<td>last of the build; only when Q-009 says yes</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Terminal simulator, contract pack</td>
+<td>014, 015</td>
+<td>run as soon as each piece exists; completed last</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Tools: pytest for J and P (back end), Playwright for E and C (contract checks run through the API client), pytest in <code>tests/security</code> for S. Results go to <code>docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/&lt;tool&gt;/</code> as the stories state. There is no screen, so UX cases are 0.</p>
+<p>Counts are taken from the test plans of the fifteen stories (<code>STORIES-API-05-rest-contract-and-terminal-link.html</code>, section 16 of each story).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J unit (pytest)</th>
+<th>P API (pytest)</th>
+<th>E end-to-end</th>
+<th>C contract</th>
+<th>S security</th>
+<th>UX</th>
+<th>All</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API05-001</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>11</td>
+</tr>
+<tr>
+<td>US-API05-002</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-API05-003</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>12</td>
+</tr>
+<tr>
+<td>US-API05-004</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API05-005</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API05-006</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API05-007</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API05-008</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API05-009</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API05-010</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API05-011</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API05-012</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API05-013</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API05-014</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API05-015</td>
+<td>0</td>
+<td>5</td>
+<td>5</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>19</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>22</td>
+<td>29</td>
+<td>7</td>
+<td>29</td>
+<td>18</td>
+<td>0</td>
+<td>105</td>
+</tr>
+</tbody>
+</table>
+<p>Total 105 cases: J 22, P 29, E 7, C 29, S 18. The 18 security criteria of section 7a each have at least one S case (18 S cases in all, because some criteria have several cases). The dedicated OWASP, negative-case and performance suites (letters O, N, F) are named here once their skills exist.</p>
+<table>
+<thead>
+<tr>
+<th>Journey</th>
+<th>Covered by</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W12 Pass the result to attendance</td>
+<td>E cases of US-API05-014 and -015</td>
+<td>burst and single-photo terminals; webhook case only if Q-009 is yes</td>
+</tr>
+<tr>
+<td>WF- and IT- journeys</td>
+<td>none assigned in the stories</td>
+<td>the contract pack runs through the check journeys of EPIC-API-01 to -03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-open-points">11. Open points</h2>
+<p>Each has a suggested answer (blue) until confirmed. Points 1 to 17 repeat Appendix B of the epic (same numbers); points 18 to 23 are design questions met while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Suggested answer</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Endpoint list of FR-031.1 differs from Annex D.3 (challenge, series, parameters, evaluations; <code>{external_user_id}</code>)</td>
+<td><span class="blue">Annex D.3 is the list; update FR-031.1 in the next FRD version.</span></td>
+<td>Appendix B 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Master code list: FR-031.3, Annex D.5 and HLD 13.4 differ; status of <code>TENANT_SUSPENDED</code> and <code>ALLOWANCE_EXCEEDED</code></td>
+<td><span class="blue">Annex D.5 is the master; replace <code>LIVENESS_FAILED</code> by the spoof codes; both tenant codes answer 403.</span></td>
+<td>Appendix B 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>413 is not in Annex D.2</td>
+<td><span class="blue">Add 413 to Annex D.2; <code>ReasonStatusPolicy</code> already maps it.</span></td>
+<td>Appendix B 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>FR-031.1 says every endpoint needs a key, but health is public and <code>/docs</code> is not covered</td>
+<td><span class="blue">Reword: every call except the written public routes.</span></td>
+<td>Appendix B 4</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>/docs</code> in production</td>
+<td><span class="blue">On in sandbox and staging; in production behind a key or off, with the OpenAPI file and the guide handed over. <code>docs_mode</code> in settings.</span></td>
+<td>Appendix B 5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Webhook versus the baseline statement 'no callbacks'</td>
+<td><span class="blue">If Q-009 chooses the webhook, switch the baseline controls on (A08, A10) and keep AC-SEC-API-05-15.</span></td>
+<td>Appendix B 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Test keys: a flag on a key in the tenant, or a sandbox tenant</td>
+<td><span class="blue">A sandbox tenant created by Platform Super Admin; <code>sk_test_</code> keys belong to it; <code>tenants.is_sandbox</code> and <code>verification_logs.is_test</code> are the two new fields. Then fix Annex D.3.</span></td>
+<td>Appendix B 7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Reply compression and binary images</td>
+<td><span class="blue">Keep base64 JSON; gzip the reply when <code>Accept-Encoding</code> says so.</span></td>
+<td>Appendix B 8</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Notice period for an old version</td>
+<td><span class="blue">6 months, stated in the guide; ABC to confirm.</span></td>
+<td>Appendix B 9</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Terminal unknowns (make, photos per check, fields, wording)</td>
+<td><span class="blue">Ask ABC; keep tiers 1 and 2; fields as in <code>CheckResultSchema</code>.</span></td>
+<td>Appendix B 10</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Idempotency on checks</td>
+<td><span class="blue">Accept the header on checks too, or state the counting rule (Q-014); the helper already works for any route.</span></td>
+<td>Appendix B 11</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Rate limit 600 per key per minute</td>
+<td><span class="blue">ABC to confirm; separate bucket for inspect-frame (EPIC-API-04).</span></td>
+<td>Appendix B 12</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Integration guide: author, language, format, place</td>
+<td><span class="blue">Deepmindz, English, Markdown rendered to HTML, in <code>docs/guides/</code>.</span></td>
+<td>Appendix B 13</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Request examples</td>
+<td><span class="blue">Take them from the OpenAPI file; do not invent them here.</span></td>
+<td>Appendix B 14</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Who may create test keys or set the webhook</td>
+<td><span class="blue">Tenant Admin only; Viewer and Platform Support none.</span></td>
+<td>Appendix B 15</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Template size in the FRD glossary (128) against HLD (512)</td>
+<td><span class="blue">Correct the glossary; no effect on this design.</span></td>
+<td>Appendix B 16</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Independent security testing not included</td>
+<td><span class="blue">Keep as written (CR-baseline).</span></td>
+<td>Appendix B 17</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>libs/webhooks</code> as a new library in the domain layer</td>
+<td><span class="blue">Yes; add it to <code>structure.config.json</code> (module M009; B14 says a new module area gets a new library).</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>19</td>
+<td>A console page for the webhook address and delivery log</td>
+<td><span class="blue">Not in the stories; add a story to EPIC-TEN-05 or EPIC-TEN-07 if ABC chooses the webhook.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Where <code>SecretCipherService</code> belongs</td>
+<td><span class="blue">Add it to the platform set of EPIC-SEC-01 (key from settings, not from source); here it is listed as new.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Reason-code exceptions and the enum in <code>libs/common</code></td>
+<td><span class="blue">This epic owns the enum and policy; each business epic owns the exception files of its own codes (rule B7).</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Method names of the platform classes (<code>authenticate</code>, <code>hit</code>, <code>invalidate</code>, <code>record</code>, <code>mask</code>)</td>
+<td><span class="blue">Align this LLD with the LLD of EPIC-SEC-01 when it is published.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Plain value objects and the <code>utils/</code> folder in <code>apps/recognition_api</code></td>
+<td><span class="blue">Allowed by rule B1 (<code>utils</code>); confirm that the structure checker accepts <code>_util.py</code> there.</span></td>
+<td>design question</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft (pass 1): sections 1 to 12, 7a control table</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

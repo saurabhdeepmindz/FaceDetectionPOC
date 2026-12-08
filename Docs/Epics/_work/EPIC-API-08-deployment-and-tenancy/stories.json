@@ -1,0 +1,1303 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-API-08-deployment-and-tenancy",
+  "title": "EPIC-API-08 Deployment and tenancy - User stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-API-08",
+  "module": "API - M011 Deployment and Tenancy Models (FR-039 to FR-041)"
+ },
+ "sizing": {
+  "baseline": "allowance of the estimation workbook (docs/Epics/_work/allowance.json)",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 40.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance in use (API-only epic, no front end)",
+    0.0,
+    40.0,
+    40.0
+   ]
+  ],
+  "observation": "The allowance is 40 h for 15 stories. It looks too small for what the epic holds: infrastructure code for the cloud set-up, the single-command on-premise package, the signed update bundle, scaling rules, settings and secrets handling and an install test on a clean server. The security criteria add checks (public-port scan, non-root image, bundle signature, model hash) on top. The front-end share is zero by design. Suggested: treat 40 h as the build of the application side (stories 001 to 003, 012 to 014) and ask for the infrastructure, packaging and install work (004 to 011, 015) to be estimated separately once Q-011 (provider and region) and the on-premise package form (Appendix B B-03) are decided."
+ },
+ "contract_note": "The deployment has few API calls. C-API08-01 to 03 are the probe and metrics calls of Annex D.3. C-API08-04 and 05 are calls between server parts (the tenant-prefixed cache key and the start-up settings load) and are internal. {blue}The reply content of the probes, the guard of `/metrics` and the names of the settings are not fixed in Annex D; suggested here and listed in the report.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-API08-01",
+   "method": "GET",
+   "path": "/health/live",
+   "purpose": "Reference only. Owned by EPIC-API-06 (C-API06-01): the health route is owned by the operations epic; this epic only requires it for deployment. Tell the platform that the process is running",
+   "owner": "US-API08-001",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "-",
+     "No request fields; no credential"
+    ]
+   ],
+   "response": "`200` with a status only. No version, no setting, no dependency detail.",
+   "errors": [
+    [
+     "(none)",
+     "Always answers while the process runs"
+    ]
+   ],
+   "internal": true,
+   "owned_by": "EPIC-API-06 C-API06-01"
+  },
+  {
+   "id": "C-API08-02",
+   "method": "GET",
+   "path": "/health/ready",
+   "purpose": "Reference only. Owned by EPIC-API-06 (C-API06-02): as above. Tell the platform that the service can take checks (database, cache and models ready)",
+   "owner": "US-API08-001",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "-",
+     "No request fields; no credential"
+    ]
+   ],
+   "response": "`200` with a status only; stays 'not ready' until the models are loaded.",
+   "errors": [
+    [
+     "SERVICE_UNAVAILABLE (503)",
+     "A dependency is down or the models are not loaded; standard failure body, no internal detail"
+    ]
+   ],
+   "internal": true,
+   "owned_by": "EPIC-API-06 C-API06-02"
+  },
+  {
+   "id": "C-API08-03",
+   "method": "GET",
+   "path": "/metrics",
+   "purpose": "Reference only. Owned by EPIC-API-06 (C-API06-03): as above. Give the platform scraper the metrics (latency per stage, errors, queue length, spoof counters)",
+   "owner": "US-API08-001",
+   "request": [
+    [
+     "(scraper credential or network)",
+     "-",
+     "-",
+     "{blue}Suggested: reachable from the platform network only or behind a guard (Appendix B B-09)"
+    ]
+   ],
+   "response": "Metrics in Prometheus text format.",
+   "errors": [
+    [
+     "UNAUTHORIZED (401)",
+     "{blue}Caller outside the platform network without a credential"
+    ],
+    [
+     "FORBIDDEN (403)",
+     "{blue}Credential without scope for metrics"
+    ]
+   ],
+   "internal": true,
+   "owned_by": "EPIC-API-06 C-API06-03"
+  },
+  {
+   "id": "C-API08-04",
+   "method": "CALL",
+   "path": "libs/cache: build_key(tenant, name)",
+   "purpose": "Build a cache key that always starts with the tenant",
+   "owner": "US-API08-003",
+   "request": [
+    [
+     "tenant",
+     "text",
+     "yes",
+     "From the verified credential"
+    ],
+    [
+     "name",
+     "text",
+     "yes",
+     "Name of the entry"
+    ]
+   ],
+   "response": "The key `tenant:name`.",
+   "errors": [
+    [
+     "(none)",
+     "A missing tenant is refused"
+    ]
+   ]
+  },
+  {
+   "id": "C-API08-05",
+   "method": "CALL",
+   "path": "config: load_settings(environment)",
+   "purpose": "Read typed settings and secrets at start and refuse to start on a missing or bad value",
+   "owner": "US-API08-012",
+   "request": [
+    [
+     "environment",
+     "text",
+     "yes",
+     "Local, test, production or on-premise profile"
+    ]
+   ],
+   "response": "A checked settings object; or the service does not start and names the setting.",
+   "errors": [
+    [
+     "START_REFUSED",
+     "A required setting or secret is missing, not a number, or outside its range"
+    ]
+   ]
+  },
+  {
+   "id": "C-API08-06",
+   "method": "CALL",
+   "path": "deployment: verify_update_bundle(bundle)",
+   "purpose": "Check the signature of an on-premise update bundle before install",
+   "owner": "US-API08-009",
+   "request": [
+    [
+     "bundle",
+     "file",
+     "yes",
+     "The signed bundle supplied by Deepmindz"
+    ]
+   ],
+   "response": "Accepted, or refused with nothing changed.",
+   "errors": [
+    [
+     "BUNDLE_REFUSED",
+     "Unsigned or changed bundle"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-API08-001",
+   "name": "Health and metrics calls",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B09: guard of `/metrics` (Appendix B B-09)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-039.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API08-01",
+    "C-API08-02",
+    "C-API08-03"
+   ],
+   "uses": [],
+   "goal": "As Deepmindz operations I want probe and metrics calls that say whether the service is alive and ready so that the load balancer and the monitoring can act.",
+   "actor": "Deepmindz operations",
+   "trigger": "The load balancer, container platform or scraper calls a probe",
+   "flow": [
+    "`GET /health/live` answers with a status while the process runs.",
+    "`GET /health/ready` answers ready only when database, cache and models are ready.",
+    "`GET /metrics` gives the figures to the scraper on the platform network."
+   ],
+   "alt": [
+    "A dependency is down: `/health/ready` answers 503 with the standard failure body.",
+    "Cold start of a container: the ready probe stays not ready until the models are loaded.",
+    "{blue}`/metrics` called from outside the platform network: refused."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None of its own; it reads or writes through the shared repositories."
+   ],
+   "rules": [
+    "(1) The routes take no identifiers. (2) No credential or personal data. (3) No writes. (4) No dates compared. (5) Not applicable: no session.",
+    "The two health routes show a status only, never a version, setting or dependency detail.",
+    "`/metrics` is not public; the baseline names only the health check as public (Appendix B B-09)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the standard error handler and header set of EPIC-SEC-01 (AC-SEC-PLT-25, 28); tests only the behaviour.",
+    "Metrics are produced by `MetricsService` of `libs/observability`."
+   ],
+   "algo": [
+    "Live: return status.",
+    "Ready: check database, cache and model state; return status or 503.",
+    "Metrics: return the counters if the caller is on the platform network."
+   ],
+   "errors": [
+    [
+     "SERVICE_UNAVAILABLE",
+     "Dependency down or models not loaded",
+     "503, standard body, no detail"
+    ],
+    [
+     "UNAUTHORIZED / FORBIDDEN",
+     "{blue}Metrics from outside",
+     "Refused, logged"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API08-001-01",
+     "AC-SEC-API-08-07",
+     "{blue}Probe and metrics routes. Given a caller outside the platform network, when it requests `/metrics`, then it is refused; `/health/live` and `/health/ready` answer with a status only, with no version, setting or dependency detail."
+    ],
+    [
+     "AC-API08-001-02",
+     "AC-SEC-API-08-17",
+     "Standard failure body. Given any failure at start-up or in a call, when the server answers, then the body is the standard failure body without stack, path, setting or secret."
+    ]
+   ],
+   "cls": "HealthRouter, HealthService, MetricsService (9c)",
+   "owasp": {
+    "AC-SEC-API-08-07": [
+     "A05",
+     "A01"
+    ],
+    "AC-SEC-API-08-17": [
+     "A05"
+    ]
+   }
+  },
+  {
+   "id": "US-API08-002",
+   "name": "Tenants are kept apart on every call",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "High",
+   "frd": [
+    "FR-039.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want my tenant's employees, logs, keys and figures to be seen only by my tenant so that no call of another tenant returns my data.",
+   "actor": "Tenant Admin (20001) and integrator developer",
+   "trigger": "Any call is made with a key or a session",
+   "flow": [
+    "The guard verifies the credential and takes the tenant from it.",
+    "The tenant filter adds the tenant to every query and sets it for the transaction.",
+    "Row-level security in the database returns no row of another tenant even if a query forgot the filter.",
+    "A request that names another tenant's id in path, query or body is ignored or refused."
+   ],
+   "alt": [
+    "A repository query written without the filter: row-level security still returns nothing of another tenant.",
+    "Platform Super Admin acts across tenants: the tenant comes from the route and the audit entry names it."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Every tenant table (tenant column and row-level security policy)"
+   ],
+   "rules": [
+    "(1) The tenant is never read from the path or body. (2) No credential in the address. (3) Not a write story. (4) No dates. (5) A call after the key is revoked or session ended is refused (EPIC-SEC-01).",
+    "On-premise is a single-tenant instance of the same product (HLD 14)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `TenantScopeService` and the row-level security migrations of EPIC-SEC-01 (AC-SEC-PLT-02); tests only the behaviour.",
+    "Applies to all API and console epics."
+   ],
+   "algo": [
+    "Resolve tenant from the credential.",
+    "Apply the filter in each repository.",
+    "Set the tenant on the database transaction.",
+    "Run the negative tests with two tenants."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-002-01",
+     "AC-API-08-01",
+     "Tenants kept apart. Given tenants A and B in the cloud service, when each calls the device and console APIs with its own credential, then each sees only its own employees, logs, keys and figures, and no call of A returns data of B."
+    ],
+    [
+     "AC-API08-002-02",
+     "AC-SEC-API-08-01",
+     "Tenant comes from the credential. Given a key or session of tenant A, when the request carries another tenant's id in the path, query or body, then the id is ignored or refused and only tenant A's data is touched."
+    ],
+    [
+     "AC-API08-002-03",
+     "AC-SEC-API-08-02",
+     "Row-level safety net. Given a repository query written without the tenant filter, when it runs against the database, then row-level security returns no row of another tenant."
+    ]
+   ],
+   "cls": "Tenant filter and row-level security setting (9c)",
+   "owasp": {
+    "AC-SEC-API-08-01": [
+     "A01"
+    ],
+    "AC-SEC-API-08-02": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Cross-cutting rule; no endpoint of its own."
+  },
+  {
+   "id": "US-API08-003",
+   "name": "Cache entries and stored objects are tenant-prefixed",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-039.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API08-04"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want every cache entry and object path to start with my tenant so that another tenant's key cannot read my entries.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "Any code writes or reads a cache entry or an object",
+   "flow": [
+    "The cache key builder (C-API08-04) makes every key start with the tenant.",
+    "A listing of cache entries or object paths shows the tenant first.",
+    "A key of tenant A cannot read an entry of tenant B."
+   ],
+   "alt": [
+    "A call without a tenant is refused by the builder."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Redis keys, object paths"
+   ],
+   "rules": [
+    "(1) The tenant comes from the credential, not from the call. (2) to (5) not applicable."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the tenant scope of EPIC-SEC-01 (AC-SEC-PLT-02)."
+   ],
+   "algo": [
+    "Build the key from tenant and name.",
+    "List entries and assert the prefix.",
+    "Try a read with another tenant's key."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-003-01",
+     "AC-SEC-API-08-03",
+     "Cache and storage are tenant-prefixed. Given any cache entry or object path, when it is listed, then it starts with the tenant; a key of tenant A cannot read an entry of tenant B."
+    ]
+   ],
+   "cls": "Cache key builder (9c)",
+   "owasp": {
+    "AC-SEC-API-08-03": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-API08-004",
+   "name": "Cloud service in India with managed, closed data stores",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B01: provider and region (Appendix B B-01, Q-011)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-039.1",
+    "FR-039.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want the cloud service, database, cache and backups to sit in an Indian data centre and be reachable only from the application zone so that data stays in India and is not exposed.",
+   "actor": "Deepmindz operations",
+   "trigger": "A release is promoted to the cloud environment",
+   "flow": [
+    "Terraform creates network, tasks, managed database and cache in the chosen Indian region.",
+    "Only the load balancer is public.",
+    "Database and cache accept traffic from the application zone only.",
+    "The configuration is inspected: application, database, cache and backups are in India."
+   ],
+   "alt": [
+    "Provider or region not yet confirmed: the HLD assumption (AWS Mumbai) is used and marked open (Q-011)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}AWS Mumbai (ap-south-1) is an assumption until Q-011 and G.1-01 are answered.",
+    "(1) to (5) not applicable: infrastructure story."
+   ],
+   "vals": [],
+   "integ": [
+    "Cloud hosting provider (EXTERNAL-CONFIRMED, assumption to confirm); uses the container and permission settings of EPIC-SEC-01 (AC-SEC-PLT-30)."
+   ],
+   "algo": [
+    "Write the infrastructure code.",
+    "Apply it to the test environment.",
+    "Scan from the internet; read the region settings."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-004-01",
+     "AC-API-08-02",
+     "Data centre in India. Given the production cloud service, when its configuration is inspected, then the application, database, cache and backups are all in a data centre in India; the exact region follows Q-011 (the HLD assumes Mumbai)."
+    ],
+    [
+     "AC-API08-004-02",
+     "AC-API-08-04",
+     "Managed database and cache, secured access. Given the cloud set-up, when the database and cache are reached from outside the application network, then the connection is refused; only the application zone reaches them."
+    ],
+    [
+     "AC-API08-004-03",
+     "AC-SEC-API-08-04",
+     "Only the load balancer is public. Given a scan from the internet, when it probes the cloud set-up, then only the load balancer answers; database, cache and tasks accept traffic from the application zone only."
+    ]
+   ],
+   "cls": "Terraform files (9c)",
+   "owasp": {
+    "AC-SEC-API-08-04": [
+     "A05"
+    ]
+   },
+   "platform": true,
+   "join_note": "Infrastructure story; no endpoint of its own."
+  },
+  {
+   "id": "US-API08-005",
+   "name": "Closed production configuration and encryption settings",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-039.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want the production profile to have no default credentials, no documentation endpoints, non-root containers and encrypted storage so that the cloud service is closed by default.",
+   "actor": "Deepmindz operations",
+   "trigger": "The production configuration is prepared or inspected",
+   "flow": [
+    "The production profile turns documentation endpoints off.",
+    "Containers run as a non-root user with least-privilege cloud roles.",
+    "Database, backups and object storage are encrypted with managed keys; transport is secure at the edge, to the database and to the cache."
+   ],
+   "alt": [
+    "A default credential is found outside the sandbox tenant: the release stops."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Uses the baseline rules; no wildcard cloud permissions.",
+    "(1) to (5) not applicable."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the production profile, non-root image and encryption settings of EPIC-SEC-01 (AC-SEC-PLT-05, 06, 27, 30); tests only the settings."
+   ],
+   "algo": [
+    "Read the production settings.",
+    "Check the container user and the role policies.",
+    "Check encryption flags and transport settings."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-005-01",
+     "AC-SEC-API-08-05",
+     "Production configuration is closed. Given the production configuration, when it is inspected, then there are no default credentials outside the sandbox tenant, documentation endpoints are off, and containers run as a non-root user with least-privilege cloud roles."
+    ],
+    [
+     "AC-API08-005-02",
+     "AC-SEC-API-08-06",
+     "Encryption settings. Given the cloud storage, when the settings are read, then database, backups and object storage are encrypted with managed keys, and transport is secure at the edge, to the database and to the cache."
+    ]
+   ],
+   "cls": "Settings classes, Dockerfile, Terraform files (9c)",
+   "owasp": {
+    "AC-SEC-API-08-05": [
+     "A05"
+    ],
+    "AC-SEC-API-08-06": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Configuration story; no endpoint of its own."
+  },
+  {
+   "id": "US-API08-006",
+   "name": "Scale out with load without session state",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B02: scaling rules (Appendix B B-02)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-039.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want the cloud service to grow from about 2 instances to 6 or 8 in the rush and shrink back so that checks continue without failures.",
+   "actor": "Deepmindz operations",
+   "trigger": "Load rises or falls",
+   "flow": [
+    "Instances hold no per-user session state.",
+    "A load test raises the load to the rush level.",
+    "More instances start; checks continue without failures.",
+    "When load falls the number returns to about 2."
+   ],
+   "alt": [
+    "One instance stops during a rush: others carry on.",
+    "Autoscaling rules and the services that scale are decided after the load test (Appendix B B-02)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "(1) to (5) not applicable: no endpoint."
+   ],
+   "vals": [],
+   "integ": [
+    "Container platform autoscaling; load test of EPIC-API-09."
+   ],
+   "algo": [
+    "Define the scaling rule per service.",
+    "Run the ramp test.",
+    "Record instance count, errors and latency."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-006-01",
+     "AC-API-08-03",
+     "Scale with load. Given the service runs on about 2 instances, when load rises to the rush level in a load test, then more instances start (up to 6 or 8) and checks continue without failures, and when load falls the number returns to about 2."
+    ]
+   ],
+   "cls": "Terraform files (9c)",
+   "sec_none": "Capacity behaviour only, no input and no restricted action; isolation is in stories 002 and 003.",
+   "platform": true,
+   "join_note": "Infrastructure story; no endpoint of its own."
+  },
+  {
+   "id": "US-API08-007",
+   "name": "Confirm the hosting provider and region",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B01: Q-011 not yet answered"
+   ],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-039.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want ABC's answer on country and cloud to be on file before go-live so that the provider and region used equal it, or the assumption is recorded as open.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Production go-live is planned",
+   "flow": [
+    "Ask ABC for the answer to Q-011.",
+    "Compare provider and region in the production configuration with the answer.",
+    "Record equal, or record the assumption as open."
+   ],
+   "alt": [
+    "No answer yet: the assumption stays open and is listed."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}FR-039.3 is a suggestion; no code is built."
+   ],
+   "vals": [],
+   "integ": [
+    "ABC's answer to Q-011 (EXTERNAL-CONFIRMED); HLD G.1-01."
+   ],
+   "algo": [
+    "Read the file of answers.",
+    "Read the production region.",
+    "Record the result."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-007-01",
+     "AC-API-08-05",
+     "{blue}Provider and region confirmed. Given the production go-live is planned, when ABC's answer to Q-011 (country and preferred cloud) is on file, then the provider and region used equal that answer; otherwise the assumption is recorded as open."
+    ]
+   ],
+   "cls": "None (decision record)",
+   "sec_none": "Decision record only; no input and no restricted action."
+  },
+  {
+   "id": "US-API08-008",
+   "name": "One-command on-premise package that needs no outside connection",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B03: package form and install tool (Appendix B B-03)",
+    "TBD-API08-B04: on-premise substitutes (Appendix B B-04)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-040.1",
+    "FR-040.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC server team member I want to install the whole product on one customer server with a single command, with all recognition models inside, so that it works without any outside connection.",
+   "actor": "ABC server team",
+   "trigger": "A customer receives the on-premise package",
+   "flow": [
+    "Run the install command once on a clean server of the reference size (8 cores, 16 GB).",
+    "All services start.",
+    "`/health/ready` reports ready.",
+    "Disconnect the network and enrol, verify and identify: everything works."
+   ],
+   "alt": [
+    "Nothing at start-up may need an outside address: certificate checks, model fetch, time source, mail (Appendix B B-04).",
+    "The single server is a single point of failure; a second server is a customer decision."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}Suggested: Docker Compose for one server and one install script (Appendix B B-03).",
+    "{blue}Local database and cache, customer mail relay, local time source and customer certificate replace outside services (Appendix B B-04).",
+    "{blue}Database disk and backups are encrypted and the install guide says who sets it up (Appendix B B-13)."
+   ],
+   "vals": [],
+   "integ": [
+    "Customer server, backup storage and mail relay (EXTERNAL-CONFIRMED, details to confirm).",
+    "Uses the container settings of EPIC-SEC-01 (AC-SEC-PLT-06, 30)."
+   ],
+   "algo": [
+    "Build the package with models baked in.",
+    "Run the install script.",
+    "Wait for ready.",
+    "Run the enrol, verify, identify checks with the network off."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-008-01",
+     "AC-API-08-06",
+     "One-command install. Given a clean customer server of the reference size (8 cores, 16 GB), when the install command is run once, then all services start and `/health/ready` reports ready."
+    ],
+    [
+     "AC-API08-008-02",
+     "AC-API-08-07",
+     "No outside connection. Given the server has no outside network, when it is installed, started and used to enrol, verify and identify, then everything works because all recognition models are inside the package."
+    ],
+    [
+     "AC-API08-008-03",
+     "AC-SEC-API-08-12",
+     "{blue}Encrypted local data. Given the on-premise server, when its storage settings are read, then the database disk and backups are encrypted; the install guide states who sets it up."
+    ]
+   ],
+   "cls": "docker-compose.yml, on-premise package definition (9c)",
+   "owasp": {
+    "AC-SEC-API-08-12": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Delivery story; no endpoint of its own."
+  },
+  {
+   "id": "US-API08-009",
+   "name": "Signed update bundle and checked model files",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-040.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API08-06"
+   ],
+   "uses": [],
+   "goal": "As an ABC server team member I want an unsigned or changed update bundle, or a changed model file, to be refused so that only what Deepmindz released can run on my server; and a list of components for each release.",
+   "actor": "ABC server team",
+   "trigger": "An update bundle is installed or the service starts",
+   "flow": [
+    "At release the bundle is signed (C-API08-06).",
+    "Before install the signature is checked.",
+    "At start-up the hash of each model file is checked.",
+    "The release carries a list of all components and versions, and the image scan found nothing critical or high with a fix."
+   ],
+   "alt": [
+    "Unsigned or changed bundle: install refused, nothing changes.",
+    "Changed model file: start refused with a clear message."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Release inventory file"
+   ],
+   "rules": [
+    "(1) to (5) not applicable: no endpoint beyond the contract.",
+    "Uses the model hash check of EPIC-SEC-01 (AC-SEC-PLT-44) and the bill of materials gate (AC-SEC-PLT-31, 33)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the model fetch and integrity check and the pipeline gates of EPIC-SEC-01; tests only the behaviour."
+   ],
+   "algo": [
+    "Sign the bundle at release.",
+    "Verify before install.",
+    "Verify model hashes at start.",
+    "Attach the components list to the release."
+   ],
+   "errors": [
+    [
+     "BUNDLE_REFUSED",
+     "Unsigned or changed bundle",
+     "Install stops, nothing changes"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API08-009-01",
+     "AC-SEC-API-08-08",
+     "Signed update bundle. Given an update bundle that is unsigned or has been changed, when the customer installs it, then the install is refused and nothing changes."
+    ],
+    [
+     "AC-API08-009-02",
+     "AC-SEC-API-08-09",
+     "Model files are checked. Given a model file that has been changed, when the service starts, then the start is refused with a clear message; the hash of each model is checked at start."
+    ],
+    [
+     "AC-API08-009-03",
+     "AC-SEC-API-08-10",
+     "Components list per release. Given a release, when asked, then a list of all components and versions of the package exists for that release, and the image scan found no critical or high finding with a fix."
+    ]
+   ],
+   "cls": "Update bundle signer and checker, Model fetch and hash check script (9c)",
+   "owasp": {
+    "AC-SEC-API-08-08": [
+     "A08"
+    ],
+    "AC-SEC-API-08-09": [
+     "A08"
+    ],
+    "AC-SEC-API-08-10": [
+     "A06"
+    ]
+   }
+  },
+  {
+   "id": "US-API08-010",
+   "name": "Same features in both delivery modes and same security controls",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B05: platform console on-premise (Appendix B B-05)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-040.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC server team member I want the cloud and on-premise delivery of one release to show the same routes, menus and security behaviour so that features do not differ.",
+   "actor": "ABC server team",
+   "trigger": "A release is prepared for both modes",
+   "flow": [
+    "Compare the route list of the generated OpenAPI file for both modes.",
+    "Compare the console menus.",
+    "Run the security tests of the cloud against the on-premise instance.",
+    "Record any difference as a defect."
+   ],
+   "alt": [
+    "Only settings may differ between modes."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}Whether the platform console and tenant creation ship on-premise is open (Appendix B B-05)."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-API-05 route list; EPIC-API-09 security tests."
+   ],
+   "algo": [
+    "Export both route lists.",
+    "Diff.",
+    "Run the security suite on the on-premise instance."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-010-01",
+     "AC-API-08-09",
+     "Same features in both modes. Given the same release in the cloud and on-premise, when the route list of the generated OpenAPI file and the console menus are compared, then they are identical; only settings differ."
+    ],
+    [
+     "AC-API08-010-02",
+     "AC-SEC-API-08-11",
+     "Same security controls. Given the on-premise instance, when the security tests of the cloud run against it, then the same refusals, tenant checks and error bodies result."
+    ]
+   ],
+   "cls": "Install and deployment tests (9c)",
+   "owasp": {
+    "AC-SEC-API-08-11": [
+     "A01",
+     "A05"
+    ]
+   }
+  },
+  {
+   "id": "US-API08-011",
+   "name": "Reference server load run",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-040.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC server team member I want the load test of EPIC-API-09 to run on the reference server so that the measured checks a second are reported against the target of 15 to 25.",
+   "actor": "ABC server team",
+   "trigger": "The on-premise package is installed on the reference server",
+   "flow": [
+    "Install on the reference server.",
+    "Run the load test of EPIC-API-09.",
+    "Report measured checks a second and response times against 15 to 25 checks a second."
+   ],
+   "alt": [
+    "The figure is a target until measured."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The load tool is named in the LLD (EPIC-API-09 Appendix B B-13)."
+   ],
+   "vals": [],
+   "integ": [
+    "Load test of EPIC-API-09 (INTERNAL-CONFIRMED)."
+   ],
+   "algo": [
+    "Install.",
+    "Ramp the load.",
+    "Write the report."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-011-01",
+     "AC-API-08-08",
+     "Reference size sustains the target. Given the reference server, when the load test of EPIC-API-09 runs, then the measured checks per second and response times are reported against the target of 15 to 25 checks a second; the figure is a target until measured."
+    ]
+   ],
+   "cls": "Install and deployment tests (9c)",
+   "sec_none": "Measurement only; no input and no restricted action."
+  },
+  {
+   "id": "US-API08-012",
+   "name": "Thresholds and limits come from settings and bad values stop the start",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B06: split between settings and stored policy (Appendix B B-06)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-041.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API08-05"
+   ],
+   "uses": [],
+   "goal": "As Deepmindz operations I want the recognition threshold, live-person pass mark, presence limits and request limit to be set in configuration, checked at start and never switchable off in production so that a limit changes without a code change and a bad value is refused.",
+   "actor": "Deepmindz operations",
+   "trigger": "A limit or threshold is changed in configuration and the service starts",
+   "flow": [
+    "Read the typed settings (C-API08-05).",
+    "Check each value: present, a number, inside its range.",
+    "In the production profile refuse zero, unlimited or disabled for the request limit, size limit or bulk limit.",
+    "Apply the new value without a new build."
+   ],
+   "alt": [
+    "A value is missing, not a number or out of range: the service refuses to start and names the setting.",
+    "Whether a restart is needed is open (Appendix B B-06)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None (settings)"
+   ],
+   "rules": [
+    "{blue}Global defaults and service limits are settings (restart allowed); per-site and per-tenant values are stored data (Appendix B B-06).",
+    "Defaults: threshold 0.42, request limit 600 a minute, bulk upload 500 photos, challenge life 45 seconds (HLD 12.3).",
+    "Settings are read only in the configuration folder (AC-SEC-PLT-29)."
+   ],
+   "vals": [
+    [
+     "Each setting",
+     "Present, a number, inside its allowed range",
+     "Start refused naming the setting"
+    ],
+    [
+     "Request limit, size limit, bulk limit (production)",
+     "Not zero, not unlimited",
+     "Start refused"
+    ]
+   ],
+   "integ": [
+    "Per-site thresholds (EPIC-TEN-06) and per-tenant limits (EPIC-PLT-02) are stored data; the split is open."
+   ],
+   "algo": [
+    "Load the settings.",
+    "Validate type and range.",
+    "Refuse to start and name the setting on a bad value.",
+    "Refuse unlimited values in production."
+   ],
+   "errors": [
+    [
+     "START_REFUSED",
+     "Missing, bad or unlimited value",
+     "Service does not start; standard message, no secret"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API08-012-01",
+     "AC-API-08-10",
+     "Change without a code change. Given a new value for the recognition threshold, live-person pass mark, a presence limit or the request limit, when it is set in configuration and the service reads it, then the new value applies without a new build or code change. (server side; the stored policy values of EPIC-TEN-06 and EPIC-PLT-02 are separate)."
+    ],
+    [
+     "AC-API08-012-02",
+     "AC-API-08-11",
+     "{blue}Bad values are refused. Given a value that is missing, not a number or out of its allowed range, when the service starts, then it refuses to start and names the setting."
+    ],
+    [
+     "AC-API08-012-03",
+     "AC-SEC-API-08-14",
+     "Settings only from configuration. Given the code, when it is checked, then settings are read only in the configuration folder; no production value is stored in the repository."
+    ],
+    [
+     "AC-API08-012-04",
+     "AC-SEC-API-08-15",
+     "{blue}Limits cannot be switched off in production. Given the production profile, when the request limit, size limit or bulk limit is set to zero, unlimited or disabled, then the service refuses to start."
+    ]
+   ],
+   "cls": "Settings classes, .env.example (9c)",
+   "owasp": {
+    "AC-SEC-API-08-14": [
+     "A05"
+    ],
+    "AC-SEC-API-08-15": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-API08-013",
+   "name": "Secrets come from the secret store and never from code",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API08-B07: meaning of the admin master key (Appendix B B-07)",
+    "TBD-API08-B08: on-premise secret store (Appendix B B-08)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-041.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want database address, cache address, admin master key and certificates to come from the secret store at start so that no secret is in the repository, an image or a log and a rotated secret applies after a restart.",
+   "actor": "Deepmindz operations",
+   "trigger": "The service starts or a secret is rotated",
+   "flow": [
+    "Read secrets from the hosting provider's store (or the on-premise equivalent) at start.",
+    "Stop with a clear message when a required secret is absent; never run with a default.",
+    "After a secret is replaced and the service restarted, the new value is used without a rebuild.",
+    "Scan repository, images, fixtures and logs: no secret is found; `.env.example` holds names only."
+   ],
+   "alt": [
+    "On-premise secret store: container secrets or a file with owner-only rights (Appendix B B-08).",
+    "The 'admin master key' is not defined elsewhere (Appendix B B-07)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}On-premise equivalent of the secret store is suggested (Appendix B B-08).",
+    "Secret values never appear in a message or a log."
+   ],
+   "vals": [],
+   "integ": [
+    "Secrets Manager and KMS (cloud, EXTERNAL-CONFIRMED); uses the secrets scan of EPIC-SEC-01 (AC-SEC-PLT-08, 29)."
+   ],
+   "algo": [
+    "Resolve each required secret at start.",
+    "Stop if absent.",
+    "Run the secrets scan in the pipeline."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-013-01",
+     "AC-API-08-12",
+     "No secret in code. Given the repository and the images, when they are scanned for the database address, cache address, admin master key and certificates, then none is found; values arrive from the secret store or equivalent."
+    ],
+    [
+     "AC-API08-013-02",
+     "AC-API-08-13",
+     "Missing secret stops the start. Given a required secret is absent, when the service starts, then it stops with a clear message and never runs with a default."
+    ],
+    [
+     "AC-API08-013-03",
+     "AC-API-08-14",
+     "{blue}Rotated secret applies without a rebuild. Given a secret is replaced in the store, when the service is restarted, then the new value is used and no image is rebuilt."
+    ],
+    [
+     "AC-API08-013-04",
+     "AC-SEC-API-08-13",
+     "No secret in repository, image or logs. Given the repository, the build images, test fixtures and logs, when they are scanned, then no secret, key, token or password is found; `.env.example` holds names only."
+    ]
+   ],
+   "cls": "Settings classes, .env.example, Pipeline definition (9c)",
+   "owasp": {
+    "AC-SEC-API-08-13": [
+     "A02",
+     "A05"
+    ]
+   },
+   "platform": true,
+   "join_note": "Start-up rule; shares the settings load of C-API08-05 (story 012)."
+  },
+  {
+   "id": "US-API08-014",
+   "name": "Record a change of a threshold or limit",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-041.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want every change of a threshold or limit in production to be recorded with who, what and when so that a release or change record shows it.",
+   "actor": "Deepmindz operations",
+   "trigger": "A threshold or limit is changed in production",
+   "flow": [
+    "The change goes through the release or change process.",
+    "The change record holds who, what (old and new value) and when.",
+    "The record is kept with the release."
+   ],
+   "alt": [
+    "{blue}A change outside the process is found at the next start by comparing settings with the last record."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Change record"
+   ],
+   "rules": [
+    "{blue}Suggested; no FRD row (HLD 12.3).",
+    "(4) Time is UTC from the shared clock."
+   ],
+   "vals": [],
+   "integ": [
+    "Release or change record of the pipeline; audit of administrator actions stays in EPIC-TEN-07."
+   ],
+   "algo": [
+    "Take the old and new values.",
+    "Write the change record.",
+    "Attach it to the release."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-014-01",
+     "AC-SEC-API-08-16",
+     "{blue}A configuration change is recorded. Given a change of a threshold or limit in production, when it is made, then the change is recorded (who, what, when) in the release or change record."
+    ]
+   ],
+   "cls": "Pipeline definition (9c)",
+   "owasp": {
+    "AC-SEC-API-08-16": [
+     "A09"
+    ]
+   },
+   "platform": true,
+   "join_note": "Process story; no endpoint of its own."
+  },
+  {
+   "id": "US-API08-015",
+   "name": "Hosting-mode test pack",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": null,
+   "frd": [
+    "FR-039.1",
+    "FR-039.2",
+    "FR-040.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API08-01",
+    "C-API08-02",
+    "C-API08-03",
+    "C-API08-04",
+    "C-API08-05",
+    "C-API08-06"
+   ],
+   "goal": "As a QA engineer I want one set of install, scale, tenant isolation and configuration tests so that the proof of this epic is repeatable on every release.",
+   "actor": "QA engineer",
+   "trigger": "A release candidate is built",
+   "flow": [
+    "Run the install test on a clean server.",
+    "Run the scale test.",
+    "Run the tenant isolation test with two tenants.",
+    "Run the configuration test with bad and missing values.",
+    "Store the reports."
+   ],
+   "alt": [
+    "A test fails: the release is not promoted."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The pack carries no build hours."
+   ],
+   "vals": [],
+   "integ": [
+    "Tests under `backend/tests/`."
+   ],
+   "algo": [
+    "Collect the test reports.",
+    "Compare with the criteria."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API08-015-01",
+     "AC-API-08-03",
+     "Scale with load. Given the service runs on about 2 instances, when load rises to the rush level in a load test, then more instances start (up to 6 or 8) and checks continue without failures, and when load falls the number returns to about 2."
+    ],
+    [
+     "AC-API08-015-02",
+     "AC-API-08-06",
+     "One-command install. Given a clean customer server of the reference size (8 cores, 16 GB), when the install command is run once, then all services start and `/health/ready` reports ready."
+    ]
+   ],
+   "cls": "Install and deployment tests (9c)",
+   "sec_none": "Test pack; the security criteria are tested in the stories that build them.",
+   "test_pack": true
+  }
+ ]
+}

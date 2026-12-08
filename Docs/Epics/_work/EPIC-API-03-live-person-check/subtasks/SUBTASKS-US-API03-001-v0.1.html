@@ -1,0 +1,956 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-API03-001 Integrator developer asks only whether a real person is in front of the camera</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-API03-001 Integrator developer asks only whether a real person is in front of the camera</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-api03-001-be-01-public-door-of-libsliveness'>ST-API03-001-BE-01 Public door of libs/liveness</a></li><li><a href='#st-api03-001-be-02-live-person-check-port-and-value-classes'>ST-API03-001-BE-02 Live-person check port and value classes</a></li><li><a href='#st-api03-001-be-03-standalone-route-post-v1facesliveness'>ST-API03-001-BE-03 Standalone route POST /v1/faces/liveness</a></li><li><a href='#st-api03-001-be-04-liveness-reply-schema'>ST-API03-001-BE-04 Liveness reply schema</a></li><li><a href='#st-api03-001-be-05-liveness-reply-presenter'>ST-API03-001-BE-05 Liveness reply presenter</a></li><li><a href='#st-api03-001-be-06-standalone-live-person-pipeline'>ST-API03-001-BE-06 Standalone live-person pipeline</a></li><li><a href='#st-api03-001-be-07-pipeline-dependency-for-the-liveness-route'>ST-API03-001-BE-07 Pipeline dependency for the liveness route</a></li><li><a href='#st-api03-001-be-08-unit-tests-of-the-standalone-pipeline'>ST-API03-001-BE-08 Unit tests of the standalone pipeline</a></li><li><a href='#st-api03-001-be-09-contract-test-of-both-routes'>ST-API03-001-BE-09 Contract test of both routes</a></li><li><a href='#st-api03-001-be-10-wire-capturestageservice-into-the-standalone-call'>ST-API03-001-BE-10 Wire CaptureStageService into the standalone call</a></li><li><a href='#st-api03-001-be-11-wire-the-standalone-switch-policyreaderport'>ST-API03-001-BE-11 Wire the standalone switch (PolicyReaderPort)</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-api03-001-integrator-developer-asks-only-whether-a-real-person-is-in-front-of-the-camera">Sub-tasks US-API03-001 Integrator developer asks only whether a real person is in front of the camera</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026 - Deepmindz</p>
+<p>Colours: black is stated or agreed. <span class="blue">Blue is Suggested - to confirm.</span> Back end only: this story has no screen.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>As an integrator developer, I want to call POST /v1/faces/liveness and get a verdict on whether a live person is present, without searching or matching anyone, so that a kiosk can check presence without enrolling people.</p>
+<p>This document breaks the story into sub-tasks. Each card names the file, class and method, what to do, what it needs, the test written first and when it is done. The ids come from the LLD and are never changed here. Sizes are relative; hours are shared out at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-API03-001 Integrator developer asks only whether a real person is in front of the camera</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-03 Live-person check</td>
+</tr>
+<tr>
+<td>Story type</td>
+<td>BE (back end)</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-API-03-live-person-check-v0.1.md (sections 6, 7a, 8, 10); stories.json v0.1; epic.json v0.1; decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01..DR-22; the register wins where it differs)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>owns: C-API03-01; uses: none</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>11 (<code>ST-API03-001-BE-01</code> to <code>ST-API03-001-BE-11</code>)</td>
+</tr>
+<tr>
+<td>Test cases</td>
+<td>10 (C, J, P, S)</td>
+</tr>
+<tr>
+<td>Test-pack card</td>
+<td><code>ST-API03-001-BE-08</code> closes the story's tests</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 Dec 2026, draft (pass 1: pseudo-code does not exist yet; it comes in pass 2 of the LLD)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case id form: <code>TC-API03-001-&lt;letter&gt;&lt;nn&gt;</code>. Letters: J unit test (pytest, beside the code), P API test (pytest with httpx), E journey (pytest with httpx, DR-19: no Playwright in an API-only epic), C contract test, S security test. Security criteria are counted apart: S01, S02, ... The J, P and E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-US-API03-001-01</td>
+<td>AC-API-03-15</td>
+<td>only the live-person check runs and the reply is HTTP 200 with the verdict.</td>
+<td><code>TC-API03-001-J01</code> unit (pytest); <code>TC-API03-001-P01</code> API (pytest + httpx)</td>
+<td><code>ST-API03-001-BE-01</code>, <code>ST-API03-001-BE-02</code>, <code>ST-API03-001-BE-03</code>, <code>ST-API03-001-BE-06</code>, <code>ST-API03-001-BE-07</code>, <code>ST-API03-001-BE-10</code></td>
+</tr>
+<tr>
+<td>AC-US-API03-001-02</td>
+<td>AC-API-03-16</td>
+<td>it holds is_live, the tier, the score, the reason code and the signals, and it carries no employee ID, no similarity and no candidate; no face is searched, matched or stored, and the person need not be enrolled.</td>
+<td><code>TC-API03-001-J02</code> unit (pytest); <code>TC-API03-001-P02</code> API (pytest + httpx)</td>
+<td><code>ST-API03-001-BE-04</code>, <code>ST-API03-001-BE-05</code>, <code>ST-API03-001-BE-06</code></td>
+</tr>
+<tr>
+<td>AC-US-API03-001-03</td>
+<td>AC-API-03-17</td>
+<td>it takes about 32 ms (measured in the POC; target, to be validated on ABC's site).</td>
+<td><code>TC-API03-001-J03</code> unit (pytest); <code>TC-API03-001-P03</code> API (pytest + httpx)</td>
+<td><code>ST-API03-001-BE-06</code>, <code>ST-API03-001-BE-08</code></td>
+</tr>
+<tr>
+<td><span class="blue">AC-US-API03-001-04</span></td>
+<td>AC-API-03-18</td>
+<td><span class="blue">it is refused with FORBIDDEN and nothing is run; the tenant switch is set in EPIC-PLT-02.</span></td>
+<td><code>TC-API03-001-J04</code> unit (pytest); <code>TC-API03-001-P04</code> API (pytest + httpx)</td>
+<td><code>ST-API03-001-BE-06</code>, <code>ST-API03-001-BE-08</code>, <code>ST-API03-001-BE-11</code></td>
+</tr>
+<tr>
+<td>AC-US-API03-001-05</td>
+<td>AC-SEC-API-03-16</td>
+<td>the reply cannot be used to find out who is enrolled: it holds no employee ID, similarity or candidate, and a call for an unknown person and for an enrolled person look the same.</td>
+<td><code>TC-API03-001-S01</code> security (pytest)</td>
+<td><code>ST-API03-001-BE-05</code>, <code>ST-API03-001-BE-06</code>, <code>ST-API03-001-BE-08</code></td>
+</tr>
+<tr>
+<td>Contract of the story</td>
+<td>C-API03-01</td>
+<td>Reply and errors match the OpenAPI file</td>
+<td><code>TC-API03-001-C01</code> contract (pytest)</td>
+<td><code>ST-API03-001-BE-09</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each security criterion is tested by one S case and is made true by the cards that carry an OWASP row.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>The LLD reserves no foundation id with story number 000 for this epic. The thin foundation of slice 6.0 is reserved under story numbers (see the LLD file tables); the cards of this story need the items below. Platform classes are reused, never rebuilt.</p>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why this story needs it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-API03-002-BE-06</code> Liveness facade: choose the tier</td>
+<td>this epic, slice 6.2 (story US-API03-002)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-002-BE-07</code> Stage adapter LivePersonStageService</td>
+<td>this epic, slice 6.2 (story US-API03-002)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-003-BE-01</code> Pass codes enum</td>
+<td>this epic, slice 6.0 (story US-API03-003)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-006-BE-02</code> Challenge route POST /v1/sessions/challenge</td>
+<td>this epic, slice 6.4 (story US-API03-006)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-006-BE-04</code> ChallengeService: issue and consume</td>
+<td>this epic, slice 6.4 (story US-API03-006)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-008-BE-01</code> SpoofAttemptService</td>
+<td>this epic, slice 6.5 (story US-API03-008)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-008-BE-03</code> Wire CallRecordService for every live-person call</td>
+<td>this epic, slice 6.5 (story US-API03-008)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td><code>ST-API03-010-BE-01</code> Liveness request schema</td>
+<td>this epic, slice 6.6 (story US-API03-010)</td>
+<td>Built first so the cards below can call it and the tests can run</td>
+</tr>
+<tr>
+<td>Reuse api_key_dependency, tenant_dependency, rate_limit_dependency (EPIC-SEC-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+<tr>
+<td>Reuse CaptureStageService, CallRecordService (EPIC-API-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+<tr>
+<td>Reuse PolicyReaderPort (EPIC-API-01)</td>
+<td>platform or another epic, as named</td>
+<td>Reused, not rebuilt; a test double or stand-in is used until it exists (LLD section 8)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 writes every test case of the story as a failing placeholder from the criteria (the test-pack card). Every later card starts by making its own tests real, then writes the code. The test-pack card is closed last, when all cases pass.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ST-API03-001-BE-08</code></td>
+<td>all test cases of the story: TC-API03-001-C01, TC-API03-001-J01, TC-API03-001-J02, TC-API03-001-J03, TC-API03-001-J04, TC-API03-001-P01, TC-API03-001-P02, TC-API03-001-P03, TC-API03-001-P04, TC-API03-001-S01</td>
+<td>no production code yet: placeholders only</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ST-API03-001-BE-02</code></td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code></td>
+<td>LivePersonCheckPort.check; LivenessInput; LivenessVerdict</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ST-API03-001-BE-01</code></td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code></td>
+<td><strong>all</strong> = LivenessCheckService, ChallengeService, LivePersonCheckPort, LivenessVerdict</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ST-API03-001-BE-04</code></td>
+<td><code>TC-API03-001-J02</code>, <code>TC-API03-001-P02</code></td>
+<td>LivenessResponse.from_verdict; LivenessData</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ST-API03-001-BE-05</code></td>
+<td><code>TC-API03-001-J02</code>, <code>TC-API03-001-P02</code>, <code>TC-API03-001-S01</code></td>
+<td>LivenessResponsePresenter.present; LivenessResponsePresenter.visible_signals</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ST-API03-001-BE-10</code></td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code></td>
+<td>CaptureStageService.run</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>ST-API03-001-BE-11</code></td>
+<td><code>TC-API03-001-J04</code>, <code>TC-API03-001-P04</code></td>
+<td>PolicyReaderPort.read</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>ST-API03-001-BE-06</code></td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code>, <code>TC-API03-001-J02</code>, <code>TC-API03-001-P02</code>, <code>TC-API03-001-J03</code>, <code>TC-API03-001-P03</code>, <code>TC-API03-001-J04</code>, <code>TC-API03-001-P04</code>, <code>TC-API03-001-S01</code></td>
+<td>LivenessOnlyPipelineService.run</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>ST-API03-001-BE-07</code></td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code></td>
+<td>pipeline_dependency.get_liveness_pipeline</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>ST-API03-001-BE-03</code></td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code></td>
+<td>liveness_router.check</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>ST-API03-001-BE-09</code></td>
+<td><code>TC-API03-001-C01</code></td>
+<td>TestLivenessContract.test_reply_matches_openapi</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-api03-001-be-01-public-door-of-libsliveness">ST-API03-001-BE-01 Public door of libs/liveness</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/liveness/__init__.py</code> (Extend - empty door today)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>all</strong> = LivenessCheckService, ChallengeService, LivePersonCheckPort, LivenessVerdict</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Fill the public door of <code>libs/liveness</code>: export <code>LivenessCheckService</code>, <code>ChallengeService</code>, <code>LivePersonCheckPort</code> and <code>LivenessVerdict</code>, nothing else (rule B17). Add each name only when its class exists.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-02</code>; <code>ST-API03-002-BE-06</code>; <code>ST-API03-006-BE-04</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code> (AC-US-API03-001-01). A small import test: other libraries import only these four names from the door (<code>__all__</code> holds exactly them). Supporting test, no own case id.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J01, TC-API03-001-P01 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-02-live-person-check-port-and-value-classes">ST-API03-001-BE-02 Live-person check port and value classes</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/liveness/ports/live_person_check_port.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LivePersonCheckPort.check; LivenessInput; LivenessVerdict</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>LivePersonCheckPort.check</code> as a <code>typing.Protocol</code>, with two plain frozen classes: <code>LivenessInput</code> (frames, image, ir_image, challenge, tenant switches) and <code>LivenessVerdict</code> (is_live, tier, score, reason, signals). The real service satisfies the port without an adapter file.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-003-BE-01</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code> (AC-US-API03-001-01). A shape test: <code>LivenessVerdict</code> has is_live, tier, score, reason, signals; a fake satisfies the port. Supporting test, no own case id.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.0 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J01, TC-API03-001-P01 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-03-standalone-route-post-v1facesliveness">ST-API03-001-BE-03 Standalone route POST /v1/faces/liveness</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/routers/liveness/liveness_router.py</code> (Extend - stub with prefix /liveness today)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>liveness_router.check</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Extend the stub router: change the prefix from <code>/liveness</code> to <code>/faces</code> and add the route <code>/liveness</code>, so the call is <code>POST /v1/faces/liveness</code> (C-API03-01). The router checks the guards, validates the body with <code>LivenessRequest</code> and makes one call to <code>LivenessOnlyPipelineService.run</code> (through <code>get_liveness_pipeline</code>), then returns the presenter reply. No repository and no database tool is imported (rule B4).<br><strong>Per DR-17:</strong> a standalone call that finds the person not live answers HTTP 200 with <code>is_live: false</code> and the reason code (the check completed); only enrol, verify and identify answer 422.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-04</code>; <code>ST-API03-001-BE-05</code>; <code>ST-API03-001-BE-06</code>; <code>ST-API03-001-BE-07</code>; <code>ST-API03-010-BE-01</code>; Reuse api_key_dependency, tenant_dependency, rate_limit_dependency (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code> (AC-US-API03-001-01). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J01, TC-API03-001-P01 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table (answer classes of the route): 400 INVALID_REQUEST, 401, 403, 413, 429, 503 and the 200 answer; each has a test, P cases of this story plus the S and P cases of stories 009 to 012 (for example TC-API03-009-S01 to S04, TC-API03-010-S01 to S03, TC-API03-011-S01, TC-API03-012-S01 to S03). Identifiers in the path: none (the route takes no path identifier); the route is added to the hostile-input sweep and to the company-scope manifest. Credential question: not applicable (no form). Late call: not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-04-liveness-reply-schema">ST-API03-001-BE-04 Liveness reply schema</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/schemas/liveness/liveness_response_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LivenessResponse.from_verdict; LivenessData</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>LivenessResponse.from_verdict</code> and <code>LivenessData</code>: the reply <code>{request_id, outcome, data:{is_live, tier, score, reason, signals}, error:null}</code>. The model refuses any other field, so no employee ID, similarity or candidate can be added by mistake.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-02</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J02</code>, <code>TC-API03-001-P02</code> (AC-US-API03-001-02). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J02, TC-API03-001-P02 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-05-liveness-reply-presenter">ST-API03-001-BE-05 Liveness reply presenter</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/presenters/liveness_response_presenter.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LivenessResponsePresenter.present; LivenessResponsePresenter.visible_signals</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>LivenessResponsePresenter.present</code> and <code>visible_signals</code>. A device-scope key gets verdict, tier, score band and reason; an administrator-scope key and the log get the full signals (Appendix B item 8, DQ-05). The reply holds no employee ID, similarity or candidate, and no photo, key secret or token. A single-photo result is marked as the weaker tier.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-04</code>; <code>ST-API03-001-BE-02</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J02</code>, <code>TC-API03-001-P02</code>, <code>TC-API03-001-S01</code> (AC-US-API03-001-02, AC-US-API03-001-05). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-API-03-16 · The reply holds no employee ID, similarity or candidate; device keys get verdict, tier, score band and reason only<br>A02 · AC-SEC-API-03-08 · No photo, key secret or token in a reply, error or log line</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J02, TC-API03-001-P02, TC-API03-001-S01 pass; the security test S01 of AC-SEC-API-03-16 passes, and <code>@owasp A02 AC-SEC-API-03-16</code>; <code>@owasp A02 AC-SEC-API-03-08</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-06-standalone-live-person-pipeline">ST-API03-001-BE-06 Standalone live-person pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/pipeline/services/liveness_only_pipeline_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LivenessOnlyPipelineService.run</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>LivenessOnlyPipelineService.run</code>. It has no path to the recognition or employee libraries, so it cannot be used to probe who is enrolled. It stops after the live-person decision: no embedding, no search, no storage.<br>Steps (from the LLD, plain words):<br>1. Read the tenant switch for the standalone call; when it is off refuse with FORBIDDEN and run nothing (blue; stand-in: on). [calls PolicyReaderPort.read]<br>2. Consume the challenge if one was sent. [calls LivePersonPort.consume_challenge]<br>3. Decode the photos and run the presence gate with the check profile. Open point 5 of the epic asks whether the gate applies; HLD 12.4 says it does. [calls CaptureStageService.run]<br>4. Run the live-person service for the tier chosen by the input (burst, single photo, infrared added). The call ends here: no embedding, no search, no storage. [calls LivenessCheckService.check]<br>5. Record the call once, including a refusal. [calls CallRecordService.record]<br>6. Build the reply: verdict, tier, score band, reason code. Full signals only for administrator-scope keys and the log. [calls LivenessResponsePresenter.present]<br><strong>Per DR-17:</strong> the gate and policy stand-ins (<code>FakePresenceGate</code>, <code>DefaultPolicyReader</code>) are bound only when <code>PIPELINE_STAND_INS=true</code> and are refused by the production profile; the standalone non-live answer is HTTP 200 with <code>is_live: false</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-02</code>; <code>ST-API03-001-BE-10</code>; <code>ST-API03-001-BE-11</code>; <code>ST-API03-002-BE-06</code>; <code>ST-API03-008-BE-03</code>; <code>ST-API03-008-BE-01</code>; Reuse CaptureStageService, CallRecordService (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code>, <code>TC-API03-001-J02</code>, <code>TC-API03-001-P02</code>, <code>TC-API03-001-J03</code>, <code>TC-API03-001-P03</code>, <code>TC-API03-001-J04</code>, <code>TC-API03-001-P04</code>, <code>TC-API03-001-S01</code> (AC-US-API03-001-01, AC-US-API03-001-02, AC-US-API03-001-03, AC-US-API03-001-04, AC-US-API03-001-05). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1, table "Steps: LivenessOnlyPipelineService.run (US-API03-001)"</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-API-03-16 · The standalone call never reads or compares any employee: its pipeline has no path to the recognition or employee libraries, so it cannot be used to probe who is enrolled</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J01, TC-API03-001-P01, TC-API03-001-J02, TC-API03-001-P02, TC-API03-001-J03, TC-API03-001-P03, TC-API03-001-J04, TC-API03-001-P04, TC-API03-001-S01 pass; the security test S01 of AC-SEC-API-03-16 passes, and <code>@owasp A01 AC-SEC-API-03-16</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-07-pipeline-dependency-for-the-liveness-route">ST-API03-001-BE-07 Pipeline dependency for the liveness route</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/recognition_api/dependencies/pipeline_dependency.py</code> (Extend - created by EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>pipeline_dependency.get_liveness_pipeline</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Extend <code>pipeline_dependency.py</code> (created by EPIC-API-01): add <code>get_liveness_pipeline</code>, which builds <code>LivenessOnlyPipelineService</code>. In the same file change one line so <code>LivePersonStageService</code> replaces <code>FakeLivePerson</code> (DQ-09).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-06</code>; <code>ST-API03-002-BE-07</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code> (AC-US-API03-001-01). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J01, TC-API03-001-P01 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-08-unit-tests-of-the-standalone-pipeline">ST-API03-001-BE-08 Unit tests of the standalone pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/pipeline/services/test_liveness_only_pipeline_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TestLivenessOnly.test_switch_off_is_forbidden; TestLivenessOnly.test_no_employee_fields_in_reply; TestLivenessOnly.test_stops_after_live_step; TestLivenessOnly.test_tier_always_stated</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the four unit tests of <code>TestLivenessOnly</code> first: <code>test_switch_off_is_forbidden</code>, <code>test_no_employee_fields_in_reply</code>, <code>test_stops_after_live_step</code>, <code>test_tier_always_stated</code>. The speed case J03 / P03 (about 32 ms) is measured by ST-API03-015-IN-03; the unit side asserts that the standalone path calls no embedding and no search.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-06</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, from the criteria, as failing placeholders: <code>TC-API03-001-C01</code>, <code>TC-API03-001-J01</code>, <code>TC-API03-001-J02</code>, <code>TC-API03-001-J03</code>, <code>TC-API03-001-J04</code>, <code>TC-API03-001-P01</code>, <code>TC-API03-001-P02</code>, <code>TC-API03-001-P03</code>, <code>TC-API03-001-P04</code>, <code>TC-API03-001-S01</code>. Files: J cases in <code>backend/libs/pipeline/services/test_liveness_only_pipeline_service.py</code> (ST-API03-001-BE-08); P cases in <code>backend/tests/api/test_liveness.py</code> (file reserved by ST-API03-014-IN-01; the card that needs it first creates it); S cases in <span class="blue"><code>backend/tests/security/test_liveness_controls.py</code> (Suggested file: the LLD reserves no security test file for this story)</span>, saved under <code>test-results/security/</code>; C case in <code>backend/tests/api/test_liveness_contract.py</code> (ST-API03-001-BE-09).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test case of the story is real and passes, and the results are saved under <code>test-results/</code> (security cases under <code>test-results/security/</code>); pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-09-contract-test-of-both-routes">ST-API03-001-BE-09 Contract test of both routes</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/test_liveness_contract.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TestLivenessContract.test_reply_matches_openapi (one case per story, both routes)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write <code>TestLivenessContract.test_reply_matches_openapi</code> once, with one case per story and both routes: the reply and the error answers are compared with the OpenAPI file (the file wins over Annex D).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td><code>ST-API03-001-BE-03</code>; <code>ST-API03-006-BE-02</code></td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-C01</code> (contract of the story). This card is a test file: write the test methods named in Classes and methods first, from the criteria. Test-pack card: <code>ST-API03-001-BE-08</code>.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-C01 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-10-wire-capturestageservice-into-the-standalone-call">ST-API03-001-BE-10 Wire CaptureStageService into the standalone call</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>No new file (reuse). Built by: backend/libs/pipeline/services/capture_stage_service.py (EPIC-API-01). Wired in: LivenessOnlyPipelineService.run (decode, gate, live person; no embed). Action: reuse and wire</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>CaptureStageService.run</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Reuse <code>CaptureStageService.run</code> (backend/libs/pipeline/services/capture_stage_service.py (EPIC-API-01)). Do not rebuild it. Call it where the LLD says: LivenessOnlyPipelineService.run (decode, gate, live person; no embed). Write the test that proves the behaviour.<br><strong>Per DR-17:</strong> the quality-gate port lives in <code>libs/pipeline/ports</code>; the capture stage calls the presence gate through it (EPIC-API-04 satisfies it).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>nothing in this story (platform stand-ins only)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J01</code>, <code>TC-API03-001-P01</code> (AC-US-API03-001-01). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J01, TC-API03-001-P01 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-api03-001-be-11-wire-the-standalone-switch-policyreaderport">ST-API03-001-BE-11 Wire the standalone switch (PolicyReaderPort)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>No new file (reuse). Built by: backend/libs/pipeline/ports/policy_reader_port.py (EPIC-API-01; PolicyService by EPIC-TEN-06; switch from EPIC-PLT-02). Wired in: LivenessOnlyPipelineService.run (standalone switch). Action: reuse and wire</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>PolicyReaderPort.read</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Reuse <code>PolicyReaderPort.read</code> (backend/libs/pipeline/ports/policy_reader_port.py (EPIC-API-01; PolicyService by EPIC-TEN-06; switch from EPIC-PLT-02)). Do not rebuild it. Call it where the LLD says: LivenessOnlyPipelineService.run (standalone switch). Write the test that proves the behaviour. Read the standalone switch through <code>PolicyReaderPort.read</code>. Until EPIC-PLT-02 gives it, <code>DefaultPolicyReader</code> answers (standalone on, blue); when the switch is off the call is refused with FORBIDDEN and nothing runs.<br><strong>Per DR-17:</strong> the stand-in is bound only when <code>PIPELINE_STAND_INS=true</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Reuse PolicyReaderPort (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td><code>TC-API03-001-J04</code>, <code>TC-API03-001-P04</code> (AC-US-API03-001-04). Written in the files named by the test-pack card <code>ST-API03-001-BE-08</code> (see section 2)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table (no steps table for this method)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the cases TC-API03-001-J04, TC-API03-001-P04 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; file under 250 lines and each method under 30 lines (LLD design limit).</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared guard branches, multi-row write, date rule, path identifier, form or late call in this card).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST-API03-001-BE-01</code></td>
+<td>AC-US-API03-001-01</td>
+<td>TC-API03-001-J01, TC-API03-001-P01</td>
+<td>backend/libs/liveness/<strong>init</strong>.py</td>
+<td>LLD 6.0</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-02</code></td>
+<td>AC-US-API03-001-01</td>
+<td>TC-API03-001-J01, TC-API03-001-P01</td>
+<td>backend/libs/liveness/ports/live_person_check_port.py</td>
+<td>LLD 6.0</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-03</code></td>
+<td>AC-US-API03-001-01</td>
+<td>TC-API03-001-J01, TC-API03-001-P01</td>
+<td>backend/apps/recognition_api/routers/liveness/liveness_router.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-04</code></td>
+<td>AC-US-API03-001-02</td>
+<td>TC-API03-001-J02, TC-API03-001-P02</td>
+<td>backend/apps/recognition_api/schemas/liveness/liveness_response_schema.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-05</code></td>
+<td>AC-US-API03-001-02, AC-US-API03-001-05</td>
+<td>TC-API03-001-J02, TC-API03-001-P02, TC-API03-001-S01</td>
+<td>backend/apps/recognition_api/presenters/liveness_response_presenter.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-06</code></td>
+<td>AC-US-API03-001-01, AC-US-API03-001-02, AC-US-API03-001-03, AC-US-API03-001-04, AC-US-API03-001-05</td>
+<td>TC-API03-001-J01, TC-API03-001-P01, TC-API03-001-J02, TC-API03-001-P02, TC-API03-001-J03, TC-API03-001-P03, TC-API03-001-J04, TC-API03-001-P04, TC-API03-001-S01</td>
+<td>backend/libs/pipeline/services/liveness_only_pipeline_service.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-07</code></td>
+<td>AC-US-API03-001-01</td>
+<td>TC-API03-001-J01, TC-API03-001-P01</td>
+<td>backend/apps/recognition_api/dependencies/pipeline_dependency.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-08</code></td>
+<td>AC-US-API03-001-03, AC-US-API03-001-04, AC-US-API03-001-05</td>
+<td>TC-API03-001-J03, TC-API03-001-P03, TC-API03-001-J04, TC-API03-001-P04, TC-API03-001-S01</td>
+<td>backend/libs/pipeline/services/test_liveness_only_pipeline_service.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-09</code></td>
+<td>contract of the story</td>
+<td>TC-API03-001-C01</td>
+<td>backend/tests/api/test_liveness_contract.py</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-10</code></td>
+<td>AC-US-API03-001-01</td>
+<td>TC-API03-001-J01, TC-API03-001-P01</td>
+<td>CaptureStageService.run</td>
+<td>LLD 6.1</td>
+</tr>
+<tr>
+<td><code>ST-API03-001-BE-11</code></td>
+<td>AC-US-API03-001-04</td>
+<td>TC-API03-001-J04, TC-API03-001-P04</td>
+<td>PolicyReaderPort.read</td>
+<td>LLD 6.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code once pass 2 exists: copy it into the class, then write the code. Until then use the numbered steps of the card (taken from the LLD).</li>
+<li>Test first: write the card's test cases from the test-pack card before the code. A test that cannot fail is not a test.</li>
+<li>Update the LLD with the code: if the real method differs from the LLD, change the LLD in the same pull request.</li>
+<li>Status values in the class block: <code>pseudo</code> -&gt; <code>elaborated</code> -&gt; <code>built</code>. Do not mark <code>built</code> before the card's Done when is true.</li>
+<li>No secrets in logs, replies or tests: no photo, key secret, token, threshold or model name. Images stay in memory.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 and the classes of the other epics named in the cards. Do not write a second copy (DR-01).</li>
+<li>Stand-ins (fake gate, default policy reader) are bound only when <code>PIPELINE_STAND_INS=true</code>; the production profile refuses them (DR-17).</li>
+<li>Write "secure coding baseline" in comments and documents, and say only what the tests show.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Whether the presence gate applies to the standalone call (Appendix B item 5; HLD 12.4 says it does).</td>
+<td><span class="blue">Run the gate with the check profile, as the LLD steps say; confirm with the product owner.</span></td>
+<td>-</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>liveness_router.py</code> prefix: skeleton has <code>/liveness</code>, contract path is <code>/v1/faces/liveness</code> (DQ-04, Appendix B item 3).</td>
+<td><span class="blue">Prefix <code>/faces</code>, route <code>/liveness</code>; correct HLD 5.5.</span></td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>No reserved file for the security cases of this epic's stories.</td>
+<td><span class="blue">One shared file <code>backend/tests/security/test_liveness_controls.py</code>; the LLD should reserve it.</span></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document from LLD v0.1 (pass 1, no pseudo-code yet) and the decision register v0.1.</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

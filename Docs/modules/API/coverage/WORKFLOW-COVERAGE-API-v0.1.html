@@ -1,0 +1,1275 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Workflow coverage API</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Workflow coverage API</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-how-to-read-this'>1. How to read this</a></li><li><a href='#2-summary'>2. Summary</a></li><li><a href='#w5-enroll-an-employee-through-the-api'>W5 Enroll an employee through the API</a></li><li><a href='#w6-identify-a-person-at-the-gate-one-to-many'>W6 Identify a person at the gate (one-to-many)</a></li><li><a href='#w7-verify-a-person-against-an-employee-id-one-to-one'>W7 Verify a person against an employee ID (one-to-one)</a></li><li><a href='#w8-guide-the-person-and-trigger-the-check-dwell'>W8 Guide the person and trigger the check (dwell)</a></li><li><a href='#w9-delete-an-employees-data'>W9 Delete an employee&#x27;s data</a></li><li><a href='#w12-pass-the-result-to-abcs-attendance-system'>W12 Pass the result to ABC&#x27;s attendance system</a></li><li><a href='#ibw2-a-shift-start-with-a-refusal-and-a-dispute'>IBW2 A shift start with a refusal and a dispute</a></li><li><a href='#ibw3-an-employee-joins-through-the-api-enters-with-card-and-face-and-leaves'>IBW3 An employee joins through the API, enters with card and face, and leaves</a></li></ul></nav><div class='wrap'><h1 id="workflow-coverage-matrix-module-api-device-and-integration-interface-v01">Workflow coverage matrix - module API device and integration interface (v0.1)</h1>
+<p>Version 0.1 | 6 December 2026 | made with check-workflow-coverage v1.0 | read-only on all sources | moment: after the test cases (S19 to S24), before any code</p>
+<div class="toc">
+<ul>
+<li><a href="#1-how-to-read-this">1. How to read this</a></li>
+<li><a href="#2-summary">2. Summary</a></li>
+<li><a href="#w5-enroll-an-employee-through-the-api">W5 Enroll an employee through the API</a></li>
+<li><a href="#w6-identify-a-person-at-the-gate-one-to-many">W6 Identify a person at the gate (one-to-many)</a></li>
+<li><a href="#w7-verify-a-person-against-an-employee-id-one-to-one">W7 Verify a person against an employee ID (one-to-one)</a></li>
+<li><a href="#w8-guide-the-person-and-trigger-the-check-dwell">W8 Guide the person and trigger the check (dwell)</a></li>
+<li><a href="#w9-delete-an-employees-data">W9 Delete an employee's data</a></li>
+<li><a href="#w12-pass-the-result-to-abcs-attendance-system">W12 Pass the result to ABC's attendance system</a></li>
+<li><a href="#ibw2-a-shift-start-with-a-refusal-and-a-dispute">IBW2 A shift start with a refusal and a dispute</a></li>
+<li><a href="#ibw3-an-employee-joins-through-the-api-enters-with-card-and-face-and-leaves">IBW3 An employee joins through the API, enters with card and face, and leaves</a></li>
+</ul>
+</div>
+<h2 id="1-how-to-read-this">1. How to read this</h2>
+<ul>
+<li>Step numbers are the position of the step in the workflow swimlane of the FRD (1 is the start marker), the same numbering the journeys of S22 use.</li>
+<li><strong>designed</strong>: a story names the step, sub-task cards and test cases exist, and the workflow has a journey. The skill reserves <code>covered</code> for a step whose test has passed; no test exists yet, so no row can be <code>covered</code> today.</li>
+<li><strong>partly</strong>, <strong>missing</strong>, <strong>other workflow</strong> (the step runs another workflow and is as covered as that one), <strong>not applicable</strong> (start and end markers).</li>
+<li>A decision is designed only when the other outcome has an alternative flow or a named error.</li>
+</ul>
+<h2 id="2-summary">2. Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Title</th>
+<th>Kind</th>
+<th>Steps</th>
+<th>Designed</th>
+<th>Partly</th>
+<th>Missing</th>
+<th>Other workflow</th>
+<th>Not applicable</th>
+<th>Journey</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W5</td>
+<td>Enroll an employee through the API</td>
+<td>module</td>
+<td>10</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>TC-API01-013-E03</td>
+</tr>
+<tr>
+<td>W6</td>
+<td>Identify a person at the gate (one-to-many)</td>
+<td>module</td>
+<td>19</td>
+<td>17</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API02-015-E03</td>
+</tr>
+<tr>
+<td>W7</td>
+<td>Verify a person against an employee ID (one-to-one)</td>
+<td>module</td>
+<td>15</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API02-015-E04</td>
+</tr>
+<tr>
+<td>W8</td>
+<td>Guide the person and trigger the check (dwell)</td>
+<td>module</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API04-007-E06</td>
+</tr>
+<tr>
+<td>W9</td>
+<td>Delete an employee's data</td>
+<td>module</td>
+<td>7</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API07-011-E02</td>
+</tr>
+<tr>
+<td>W12</td>
+<td>Pass the result to ABC's attendance system</td>
+<td>integration</td>
+<td>4</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API05-014-E02</td>
+</tr>
+<tr>
+<td>IBW2</td>
+<td>A shift start with a refusal and a dispute</td>
+<td>integrated</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API02-015-E05</td>
+</tr>
+<tr>
+<td>IBW3</td>
+<td>An employee joins through the API, enters with card and face, and leaves</td>
+<td>integrated</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>TC-API05-014-E03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w5-enroll-an-employee-through-the-api">W5 Enroll an employee through the API</h2>
+<p>Steps 10; home story US-API01-013; journey TC-API01-013-E03.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Application has an employee ID and a photo</td>
+<td>start</td>
+<td>-</td>
+<td>FR-011.1, FR-011.2</td>
+<td>API-01</td>
+<td>API01-001, API01-013</td>
+<td>faces_router.enroll, PhotoInput.check_photos, EnrollRequest.check_text_fields (+6 more)</td>
+<td>21 named, e.g. TC-API01-001-J01, TC-API01-001-J02</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sends the enrollment call with the API key</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-011.1</td>
+<td>API-01</td>
+<td>API01-001, API01-005, API01-006, API01-009, API01-012, API01-013, API01-014</td>
+<td>faces_router.enroll, PhotoInput.check_photos, EnrollRequest.check_text_fields (+26 more)</td>
+<td>53 named, e.g. TC-API01-001-J01, TC-API01-001-J02</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Checks the key, tenant and request limit</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-044.1</td>
+<td>API-01</td>
+<td>API01-007, API01-008, API01-009, API01-012, API01-013, API01-014</td>
+<td>TestGuardOrder.test_key_before_body_before_images, Wire KeyVerificationService (EPIC-TEN-05), Wire RolePermissionPolicy.allow_key_scope (+15 more)</td>
+<td>36 named, e.g. TC-API01-007-J01, TC-API01-007-P01</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>reads M4 · M2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-011.1, FR-011.2</td>
+<td>API-01</td>
+<td>API01-002, API01-003, API01-013, API01-015</td>
+<td>RejectionCode.from_text, RejectionReplyPolicy.reply_for, ImageDecoderPort.decode (+17 more)</td>
+<td>40 named, e.g. TC-API01-002-J01, TC-API01-002-J02</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Photo passes quality and live-person checks?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-011.2</td>
+<td>API-01</td>
+<td>API01-004, API01-005, API01-009, API01-013</td>
+<td>FaceEmbedderPort.embed, AuraFaceEmbedderService.embed, MlFactory.image_decoder (+22 more)</td>
+<td>34 named, e.g. TC-API01-004-J01, TC-API01-004-J02</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Stores the face record against the user ID</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-011.3</td>
+<td>API-01</td>
+<td>API01-001, API01-005, API01-010, API01-013</td>
+<td>faces_router.enroll, PhotoInput.check_photos, EnrollRequest.check_text_fields (+20 more)</td>
+<td>37 named, e.g. TC-API01-001-J01, TC-API01-001-J02</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>writes M3 employee</td>
+<td>data</td>
+<td>-</td>
+<td>FR-011.1, FR-011.2</td>
+<td>API-01</td>
+<td>API01-002, API01-003, API01-005, API01-010, API01-013</td>
+<td>RejectionCode.from_text, RejectionReplyPolicy.reply_for, ImageDecoderPort.decode (+30 more)</td>
+<td>47 named, e.g. TC-API01-002-J01, TC-API01-002-J02</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Receives the enrolled confirmation</td>
+<td>end</td>
+<td>-</td>
+<td>FR-011.1</td>
+<td>API-01</td>
+<td>API01-002, API01-013</td>
+<td>RejectionCode.from_text, RejectionReplyPolicy.reply_for, ImageDecoderPort.decode (+11 more)</td>
+<td>21 named, e.g. TC-API01-002-J01, TC-API01-002-J02</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Returns the reason code, for example TOO_BLURRY</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-011.4</td>
+<td>API-01</td>
+<td>API01-002</td>
+<td>RejectionCode.from_text, RejectionReplyPolicy.reply_for, ImageDecoderPort.decode (+11 more)</td>
+<td>14 named, e.g. TC-API01-002-J01, TC-API01-002-J02</td>
+<td>TC-API01-013-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Application asks for another photo</td>
+<td>end</td>
+<td>-</td>
+<td>FR-011.1, FR-011.2</td>
+<td>API-01</td>
+<td>API01-002</td>
+<td>RejectionCode.from_text, RejectionReplyPolicy.reply_for, ImageDecoderPort.decode (+11 more)</td>
+<td>14 named, e.g. TC-API01-002-J01, TC-API01-002-J02</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w6-identify-a-person-at-the-gate-one-to-many">W6 Identify a person at the gate (one-to-many)</h2>
+<p>Steps 19; home story US-API02-015; journey TC-API02-015-E03.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Person walks up and stands at the terminal</td>
+<td>start</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Waits about 0.6 s in position (W8), then sends 3 photos</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-022.2</td>
+<td>API-02, API-03</td>
+<td>API02-015, API03-006, API03-014</td>
+<td>InvalidChallengeException, Challenge route POST /v1/sessions/challenge, Challenge reply schema (+5 more)</td>
+<td>26 named, e.g. TC-API02-015-E01, TC-API02-015-E02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sends the identify call with the API key</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-015.1</td>
+<td>API-02, API-03</td>
+<td>API02-003, API02-010, API02-012, API02-015, API03-010, API03-012</td>
+<td>identify_router.identify, IdentifyResponse.from_result, IdentifyResponsePresenter.present (+20 more)</td>
+<td>31 named, e.g. TC-API02-003-J01, TC-API02-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Checks the key, tenant and request limit</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-044.1</td>
+<td>API-02, API-03</td>
+<td>API02-003, API02-009, API02-011, API02-012, API02-016, API03-007, API03-009, API03-011, API03-012, API03-016</td>
+<td>identify_router.identify, IdentifyResponse.from_result, IdentifyResponsePresenter.present (+23 more)</td>
+<td>31 named, e.g. TC-API02-003-J01, TC-API02-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>reads M4 · M2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>API-02, API-03</td>
+<td>API02-012, API03-012</td>
+<td>Wire ErrorBodyService and ErrorPresenter (EPIC-SEC-01), Wire AppSettings.require_secure_transport, Wire api_key_dependency.require_api_key (+4 more)</td>
+<td>3 named, e.g. TC-API02-012-P01, TC-API02-012-P02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Presence gate passed (size, centre, facing)?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-021.1</td>
+<td>API-02, API-03</td>
+<td>API02-012, API02-013, API03-001, API03-002, API03-003, API03-004, API03-005, API03-012, API03-014, API03-015</td>
+<td>Wire ErrorBodyService and ErrorPresenter (EPIC-SEC-01), Wire AppSettings.require_secure_transport, Wire api_key_dependency.require_api_key (+40 more)</td>
+<td>76 named, e.g. TC-API02-012-P01, TC-API02-012-P02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Live person, not a photo or screen?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-017.1</td>
+<td>API-02, API-03</td>
+<td>API02-003, API02-004, API02-005, API02-012, API02-016, API02-017, API03-012</td>
+<td>identify_router.identify, IdentifyResponse.from_result, IdentifyResponsePresenter.present (+17 more)</td>
+<td>31 named, e.g. TC-API02-003-J01, TC-API02-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Searches the group for the closest stored face</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-015.2</td>
+<td>API-02, API-03</td>
+<td>API02-003, API02-006, API02-012, API02-017, API03-012</td>
+<td>identify_router.identify, IdentifyResponse.from_result, IdentifyResponsePresenter.present (+13 more)</td>
+<td>31 named, e.g. TC-API02-003-J01, TC-API02-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>9</td>
+<td>reads M3</td>
+<td>data</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>API-02, API-03</td>
+<td>API02-003, API02-006, API02-008, API02-012, API02-015, API03-012</td>
+<td>identify_router.identify, IdentifyResponse.from_result, IdentifyResponsePresenter.present (+18 more)</td>
+<td>40 named, e.g. TC-API02-003-J01, TC-API02-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Close enough to a stored face?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-016.1</td>
+<td>API-02, API-03</td>
+<td>API02-007, API02-008, API02-012, API03-012</td>
+<td>ProcessingTimeMiddleware.dispatch, TestProcessingTime.test_header_and_field_present, Wire RequestIdMiddleware.dispatch (+13 more)</td>
+<td>13 named, e.g. TC-API02-007-J01, TC-API02-007-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Returns the matched user, score and timings</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-016.1</td>
+<td>API-02, API-03</td>
+<td>API02-007, API02-008, API02-012, API03-003, API03-008, API03-012</td>
+<td>ProcessingTimeMiddleware.dispatch, TestProcessingTime.test_header_and_field_present, Wire RequestIdMiddleware.dispatch (+23 more)</td>
+<td>29 named, e.g. TC-API02-007-J01, TC-API02-007-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>12</td>
+<td>writes T1 log · T2 usage</td>
+<td>data</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>API-02, API-03</td>
+<td>API02-003, API02-006, API02-007, API02-008, API02-012, API03-012</td>
+<td>identify_router.identify, IdentifyResponse.from_result, IdentifyResponsePresenter.present (+22 more)</td>
+<td>36 named, e.g. TC-API02-003-J01, TC-API02-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Returns the presence reason (too far, off-centre, turned away)</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-021.1</td>
+<td>API-02, API-03</td>
+<td>API02-012, API02-015, API03-008, API03-012</td>
+<td>Wire ErrorBodyService and ErrorPresenter (EPIC-SEC-01), Wire AppSettings.require_secure_transport, Wire api_key_dependency.require_api_key (+8 more)</td>
+<td>17 named, e.g. TC-API02-012-P01, TC-API02-012-P02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>14</td>
+<td>writes T1 · T2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>API-02</td>
+<td>API02-008</td>
+<td>CallRow, LoggingUsageCounter.count, TestCheckRecordRows.test_one_row_and_one_count_per_outcome (+2 more)</td>
+<td>4 named, e.g. TC-API02-008-J01, TC-API02-008-P01</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Returns the spoof reason, for example static replay</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-017.4</td>
+<td>API-03</td>
+<td>API03-003</td>
+<td>Pass codes enum, SpoofRejectedException, LivenessSettings (+3 more)</td>
+<td>12 named, e.g. TC-API03-003-J01, TC-API03-003-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>16</td>
+<td>writes T1 · T2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>API-02</td>
+<td>API02-008</td>
+<td>CallRow, LoggingUsageCounter.count, TestCheckRecordRows.test_one_row_and_one_count_per_outcome (+2 more)</td>
+<td>4 named, e.g. TC-API02-008-J01, TC-API02-008-P01</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Returns "not matched" with the score</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-016.4</td>
+<td>API-02</td>
+<td>API02-006</td>
+<td>RecognitionSettings, DecisionService.decide, TestDecision.test_default_threshold_042 (+1 more)</td>
+<td>9 named, e.g. TC-API02-006-J01, TC-API02-006-J02</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>18</td>
+<td>writes T1 · T2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-015.1, FR-015.4</td>
+<td>API-02</td>
+<td>API02-008</td>
+<td>CallRow, LoggingUsageCounter.count, TestCheckRecordRows.test_one_row_and_one_count_per_outcome (+2 more)</td>
+<td>4 named, e.g. TC-API02-008-J01, TC-API02-008-P01</td>
+<td>TC-API02-015-E03</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Shows the result; passes it to attendance (W12)</td>
+<td>end</td>
+<td>-</td>
+<td>FR-034.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w7-verify-a-person-against-an-employee-id-one-to-one">W7 Verify a person against an employee ID (one-to-one)</h2>
+<p>Steps 15; home story US-API02-015; journey TC-API02-015-E04.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Person taps a card or enters the employee number</td>
+<td>start</td>
+<td>-</td>
+<td>FR-014.1, FR-014.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sends the verify call with photos and employee ID</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-014.1</td>
+<td>API-02, API-03</td>
+<td>API02-001, API02-010, API02-012, API02-015, API03-006, API03-010, API03-012, API03-014</td>
+<td><strong>init</strong>.py, UserNotEnrolledException.<strong>init</strong>, verify_router.verify (+32 more)</td>
+<td>47 named, e.g. TC-API02-001-J01, TC-API02-001-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Checks the key, tenant and request limit</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-044.1</td>
+<td>API-02, API-03</td>
+<td>API02-002, API02-009, API02-011, API02-012, API02-016, API03-007, API03-009, API03-011, API03-012, API03-016</td>
+<td>CheckPipelineService.verify, GateProfilePolicy.check_profile, TestCheckPipeline.test_gate_then_live_then_compare (+22 more)</td>
+<td>28 named, e.g. TC-API02-002-J01, TC-API02-002-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>reads M4 · M2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-014.1, FR-014.2</td>
+<td>API-02, API-03</td>
+<td>API02-002, API02-012, API02-013, API03-001, API03-002, API03-003, API03-004, API03-005, API03-012, API03-014, API03-015</td>
+<td>CheckPipelineService.verify, GateProfilePolicy.check_profile, TestCheckPipeline.test_gate_then_live_then_compare (+44 more)</td>
+<td>87 named, e.g. TC-API02-002-J01, TC-API02-002-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Presence and live-person checks passed?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-014.4</td>
+<td>API-02, API-03</td>
+<td>API02-001, API02-005, API02-012, API02-016, API02-017, API03-012</td>
+<td><strong>init</strong>.py, UserNotEnrolledException.<strong>init</strong>, verify_router.verify (+15 more)</td>
+<td>26 named, e.g. TC-API02-001-J01, TC-API02-001-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Compares with that employee's stored face</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-014.1</td>
+<td>API-02, API-03</td>
+<td>API02-001, API02-006, API02-012, API02-017, API03-012</td>
+<td><strong>init</strong>.py, UserNotEnrolledException.<strong>init</strong>, verify_router.verify (+17 more)</td>
+<td>31 named, e.g. TC-API02-001-J01, TC-API02-001-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>reads M3</td>
+<td>data</td>
+<td>-</td>
+<td>FR-014.1, FR-014.2</td>
+<td>API-02, API-03</td>
+<td>API02-001, API02-006, API02-008, API02-012, API02-015, API03-012</td>
+<td><strong>init</strong>.py, UserNotEnrolledException.<strong>init</strong>, verify_router.verify (+22 more)</td>
+<td>40 named, e.g. TC-API02-001-J01, TC-API02-001-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Close enough?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-014.2</td>
+<td>API-02, API-03</td>
+<td>API02-002, API02-007, API02-008, API02-012, API03-003, API03-008, API03-012</td>
+<td>CheckPipelineService.verify, GateProfilePolicy.check_profile, TestCheckPipeline.test_gate_then_live_then_compare (+27 more)</td>
+<td>40 named, e.g. TC-API02-002-J01, TC-API02-002-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Returns verified yes with the score</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-014.2</td>
+<td>API-02, API-03</td>
+<td>API02-001, API02-006, API02-008, API02-012, API03-012</td>
+<td><strong>init</strong>.py, UserNotEnrolledException.<strong>init</strong>, verify_router.verify (+22 more)</td>
+<td>30 named, e.g. TC-API02-001-J01, TC-API02-001-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>10</td>
+<td>writes T1 · T2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-014.1, FR-014.2</td>
+<td>API-02, API-03</td>
+<td>API02-008, API02-012, API02-015, API03-008, API03-012</td>
+<td>CallRow, LoggingUsageCounter.count, TestCheckRecordRows.test_one_row_and_one_count_per_outcome (+13 more)</td>
+<td>21 named, e.g. TC-API02-008-J01, TC-API02-008-P01</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Returns the refusal reason</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-014.4</td>
+<td>API-03</td>
+<td>API03-003</td>
+<td>Pass codes enum, SpoofRejectedException, LivenessSettings (+3 more)</td>
+<td>12 named, e.g. TC-API03-003-J01, TC-API03-003-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>12</td>
+<td>writes T1 · T2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-014.1, FR-014.2</td>
+<td>API-02</td>
+<td>API02-008</td>
+<td>CallRow, LoggingUsageCounter.count, TestCheckRecordRows.test_one_row_and_one_count_per_outcome (+2 more)</td>
+<td>4 named, e.g. TC-API02-008-J01, TC-API02-008-P01</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Returns verified no with the score</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-014.2</td>
+<td>API-02</td>
+<td>API02-006</td>
+<td>RecognitionSettings, DecisionService.decide, TestDecision.test_default_threshold_042 (+1 more)</td>
+<td>9 named, e.g. TC-API02-006-J01, TC-API02-006-J02</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>14</td>
+<td>writes T1 · T2</td>
+<td>data</td>
+<td>-</td>
+<td>FR-014.1, FR-014.2</td>
+<td>API-02</td>
+<td>API02-008</td>
+<td>CallRow, LoggingUsageCounter.count, TestCheckRecordRows.test_one_row_and_one_count_per_outcome (+2 more)</td>
+<td>4 named, e.g. TC-API02-008-J01, TC-API02-008-P01</td>
+<td>TC-API02-015-E04</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Shows the result; passes it to attendance (W12)</td>
+<td>end</td>
+<td>-</td>
+<td>FR-034.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w8-guide-the-person-and-trigger-the-check-dwell">W8 Guide the person and trigger the check (dwell)</h2>
+<p>Steps 6; home story US-API04-007; journey TC-API04-007-E06.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Person approaches the terminal</td>
+<td>start</td>
+<td>-</td>
+<td>FR-022.1, FR-022.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sends a frame to the guidance call</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-022.1</td>
+<td>API-04</td>
+<td>API04-005</td>
+<td>Inspect-frame route, Router folder door, Inspect-frame request schema (+3 more)</td>
+<td>17 named, e.g. TC-API04-005-J01, TC-API04-005-J02</td>
+<td>TC-API04-007-E06</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Returns position guidance in about 15 ms</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-022.1</td>
+<td>API-04</td>
+<td>API04-001, API04-002, API04-003, API04-005, API04-007</td>
+<td>GateLimits value class, FrameFaces value class, GateFigures and GateResult value classes (+28 more)</td>
+<td>58 named, e.g. TC-API04-001-J01, TC-API04-001-J02</td>
+<td>TC-API04-007-E06</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Well placed for about 0.6 s?</td>
+<td>decision</td>
+<td>-</td>
+<td>FR-022.2</td>
+<td>API-04</td>
+<td>API04-006</td>
+<td>-</td>
+<td>4 named, e.g. TC-API04-006-E01, TC-API04-006-P01</td>
+<td>TC-API04-007-E06</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Starts the full check (W6 or W7)</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-022.2</td>
+<td>API-04</td>
+<td>API04-001, API04-002, API04-006, API04-007</td>
+<td>GateLimits value class, FrameFaces value class, GateFigures and GateResult value classes (+17 more)</td>
+<td>38 named, e.g. TC-API04-001-J01, TC-API04-001-J02</td>
+<td>TC-API04-007-E06</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Full check fired</td>
+<td>end</td>
+<td>-</td>
+<td>FR-022.1, FR-022.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w9-delete-an-employees-data">W9 Delete an employee's data</h2>
+<p>Steps 7; home story US-API07-011; journey TC-API07-011-E02.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Employee leaves or asks for deletion</td>
+<td>start</td>
+<td>-</td>
+<td>FR-027.1, FR-027.2</td>
+<td>TEN-02</td>
+<td>TEN02-008</td>
+<td>-</td>
+<td>10 named, e.g. TC-TEN02-008-E01, TC-TEN02-008-E02</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Chooses Delete on the employee</td>
+<td>human</td>
+<td>Employee List</td>
+<td>FR-027.1</td>
+<td>API-07, TEN-02</td>
+<td>API07-002, TEN02-004, TEN02-008</td>
+<td>EmployeesRouter (employees_router.py), DeleteEmployeeRequestSchema (delete_employee_request_schema.py), DeleteEmployeeResponsePresenter (delete_employee_response_presenter.py) (+10 more)</td>
+<td>27 named, e.g. TC-API07-002-J01, TC-API07-002-P01</td>
+<td>TC-API07-011-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Deletes the face record for this tenant only</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-027.1</td>
+<td>API-07, TEN-02</td>
+<td>API07-001, API07-002, API07-003, API07-011, TEN02-004, TEN02-011</td>
+<td>FacesRouter (faces_router.py), DeleteFaceRequestSchema (delete_face_request_schema.py), DeleteFaceResponseSchema (delete_face_response_schema.py) (+33 more)</td>
+<td>46 named, e.g. TC-API07-001-J01, TC-API07-001-J02</td>
+<td>TC-API07-011-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>writes M3 deleted</td>
+<td>data</td>
+<td>-</td>
+<td>FR-027.1, FR-027.2</td>
+<td>API-07, TEN-02</td>
+<td>API07-001, API07-002, API07-004, API07-011, TEN02-004, TEN02-011</td>
+<td>FacesRouter (faces_router.py), DeleteFaceRequestSchema (delete_face_request_schema.py), DeleteFaceResponseSchema (delete_face_response_schema.py) (+24 more)</td>
+<td>43 named, e.g. TC-API07-001-J01, TC-API07-001-J02</td>
+<td>TC-API07-011-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Records the deletion in the audit log</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-027.2</td>
+<td>API-07, TEN-02</td>
+<td>API07-001, API07-003, API07-011, TEN02-008, TEN02-011</td>
+<td>FacesRouter (faces_router.py), DeleteFaceRequestSchema (delete_face_request_schema.py), DeleteFaceResponseSchema (delete_face_response_schema.py) (+20 more)</td>
+<td>39 named, e.g. TC-API07-001-J01, TC-API07-001-J02</td>
+<td>TC-API07-011-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>writes T3</td>
+<td>data</td>
+<td>-</td>
+<td>FR-027.1, FR-027.2</td>
+<td>TEN-02</td>
+<td>TEN02-011</td>
+<td>-</td>
+<td>4 named, e.g. TC-TEN02-011-E01, TC-TEN02-011-P01</td>
+<td>TC-API07-011-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Employee can no longer be recognised</td>
+<td>end</td>
+<td>-</td>
+<td>FR-027.1, FR-027.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w12-pass-the-result-to-abcs-attendance-system">W12 Pass the result to ABC's attendance system</h2>
+<p>Steps 4; home story US-API05-014; journey TC-API05-014-E02.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>FDAPI returns a matched result (W6 or W7)</td>
+<td>start</td>
+<td>-</td>
+<td>FR-016.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Reads the employee ID and time from the reply</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-034.1</td>
+<td>API-05</td>
+<td>API05-001, API05-002, API05-003, API05-004, API05-005, API05-006, API05-012, API05-014, API05-015</td>
+<td>ReasonCode (enum, new), ReasonStatusPolicy (policy, new), InvalidImageException (exception, new) (+23 more)</td>
+<td>65 named, e.g. TC-API05-001-J01, TC-API05-001-J02</td>
+<td>TC-API05-014-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Records entry, shift and late mark in its own system</td>
+<td>optional</td>
+<td>-</td>
+<td>FR-034.1</td>
+<td>API-05</td>
+<td>API05-001, API05-012, API05-013, API05-014</td>
+<td>ReasonCode (enum, new), ReasonStatusPolicy (policy, new), InvalidImageException (exception, new) (+31 more)</td>
+<td>28 named, e.g. TC-API05-001-J01, TC-API05-001-J02</td>
+<td>TC-API05-014-E02</td>
+<td>designed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Terminal opens the gate</td>
+<td>end</td>
+<td>-</td>
+<td>FR-034.1, FR-034.2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ibw2-a-shift-start-with-a-refusal-and-a-dispute">IBW2 A shift start with a refusal and a dispute</h2>
+<p>Steps 6; home story US-API02-015; journey TC-API02-015-E05.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Shift starts; people queue at the gate</td>
+<td>start</td>
+<td>-</td>
+<td>FR-015.1, FR-021.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Guides each person and waits for position</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-015.1, FR-021.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API02-015-E05</td>
+<td>designed - runs W8 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Identifies each person</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-015.1, FR-021.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API02-015-E05</td>
+<td>designed - runs W6 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Passes each result to attendance</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-015.1, FR-021.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API02-015-E05</td>
+<td>designed - runs W12 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Reviews refusals and disputes in the log</td>
+<td>human</td>
+<td>W10</td>
+<td>FR-015.1, FR-021.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API02-015-E05</td>
+<td>designed - runs W10 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Adjusts match strictness if needed</td>
+<td>end</td>
+<td>-</td>
+<td>FR-015.1, FR-021.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ibw3-an-employee-joins-through-the-api-enters-with-card-and-face-and-leaves">IBW3 An employee joins through the API, enters with card and face, and leaves</h2>
+<p>Steps 6; home story US-API05-014; journey TC-API05-014-E03.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Type</th>
+<th>Screen</th>
+<th>FRD ID</th>
+<th>Epic</th>
+<th>Stories</th>
+<th>LLD methods (sub-task cards)</th>
+<th>Test cases</th>
+<th>Workflow test</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A new employee joins</td>
+<td>start</td>
+<td>-</td>
+<td>FR-011.1, FR-014.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Enrolls the employee through the API</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-011.1, FR-014.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API05-014-E03</td>
+<td>designed - runs W5 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Taps the card at the sensitive door</td>
+<td>human</td>
+<td>W7</td>
+<td>FR-011.1, FR-014.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API05-014-E03</td>
+<td>designed - runs W7 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Verifies the face against that employee</td>
+<td>auto</td>
+<td>-</td>
+<td>FR-011.1, FR-014.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API05-014-E03</td>
+<td>designed - runs W7 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Deletes the data when the employee leaves</td>
+<td>human</td>
+<td>W9</td>
+<td>FR-011.1, FR-014.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TC-API05-014-E03</td>
+<td>designed - runs W9 (all of its steps are designed)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Employee can no longer be recognised</td>
+<td>end</td>
+<td>-</td>
+<td>FR-011.1, FR-014.1</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not applicable - start or end marker; the outcome it states is checked by the steps before it</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

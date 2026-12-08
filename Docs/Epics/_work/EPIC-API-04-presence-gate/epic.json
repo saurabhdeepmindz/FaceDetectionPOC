@@ -1,0 +1,1496 @@
+{
+ "meta": {
+  "file_stem": "EPIC-API-04-presence-gate",
+  "title": "EPIC-API-04 Presence gate",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 epic",
+  "colour_note": "Text in blue is a suggestion that ABC must confirm; everything in black is stated in the FRD, the HLD or a workflow, or agreed."
+ },
+ "header": [
+  [
+   "Epic ID",
+   "EPIC-API-04"
+  ],
+  [
+   "Name",
+   "Presence gate"
+  ],
+  [
+   "Module",
+   "M006 Presence Gate"
+  ],
+  [
+   "IA / role",
+   "API only (no IA); callers: terminal or client application with a device key"
+  ],
+  [
+   "Map no.",
+   "E19"
+  ],
+  [
+   "Version",
+   "v0.1"
+  ],
+  [
+   "Date",
+   "5 December 2026"
+  ],
+  [
+   "Status",
+   "Draft for review"
+  ],
+  [
+   "Author",
+   "Deepmindz"
+  ],
+  [
+   "FRD baseline",
+   "FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026"
+  ],
+  [
+   "Requirements",
+   "8"
+  ],
+  [
+   "Screens",
+   "0 (API-only epic)"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h2",
+   "text": "FRD Feature IDs"
+  },
+  {
+   "t": "p",
+   "text": "Features: FR-021, FR-022. Requirements in this epic: **8** (stated, black: **7**; suggestion, blue: **1**). Blue requirements need ABC's confirmation."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Requirement",
+    "Status",
+    "Feature"
+   ],
+   "rows": [
+    [
+     "FR-021.1",
+     "The face shall fill at least 18 to 20% of the frame height and a minimum pixel size, otherwise the check is refused (ROAMING_TOO_FAR).",
+     "black",
+     "FR-021 Presence Gate (Anti-Roaming)"
+    ],
+    [
+     "FR-021.2",
+     "When one face is at least 1.8 times larger than the next, the smaller background faces shall be ignored and counted; two equally close faces shall be refused (MULTIPLE_FOREGROUND_FACES).",
+     "black",
+     "FR-021 Presence Gate (Anti-Roaming)"
+    ],
+    [
+     "FR-021.3",
+     "Faces on the edge of the picture shall be refused (FACE_OFF_CENTER).",
+     "black",
+     "FR-021 Presence Gate (Anti-Roaming)"
+    ],
+    [
+     "FR-021.4",
+     "The head angles (yaw, pitch, roll) shall be estimated and a face turned or tilted away refused (HEAD_TURNED_AWAY, HEAD_TILTED_AWAY).",
+     "black",
+     "FR-021 Presence Gate (Anti-Roaming)"
+    ],
+    [
+     "FR-021.5",
+     "The limits above shall be adjustable per tenant or group through configuration (FR-009, FR-041).",
+     "black",
+     "FR-021 Presence Gate (Anti-Roaming)"
+    ],
+    [
+     "FR-022.1",
+     "The system shall provide POST /v1/faces/inspect-frame that returns position and quality guidance for one frame in about 15 ms.",
+     "black",
+     "FR-022 Live Frame Guide and Dwell Trigger"
+    ],
+    [
+     "FR-022.2",
+     "The waiting rule (the face stays aligned for about 0.6 second before a check is fired) shall run in the terminal; FDAPI supplies the guidance.",
+     "black",
+     "FR-022 Live Frame Guide and Dwell Trigger"
+    ],
+    [
+     "{blue}FR-022.3",
+     "{blue}Whether ABC's terminal can run the waiting rule and show the guide is to be confirmed (Q-002).",
+     "blue",
+     "{blue}FR-022 Live Frame Guide and Dwell Trigger"
+    ]
+   ],
+   "widths": [
+    10,
+    60,
+    8,
+    22
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This epic is an API-only epic; the API contract pages below take the place of screen pictures."
+  },
+  {
+   "t": "h3",
+   "text": "API contract pages"
+  },
+  {
+   "t": "p",
+   "text": "Source: Annex D (API contract outline) sections D.2, D.3, D.5; HLD 5.5, 5.6, 12.3; FRD FR-021, FR-022; workflow W8. The OpenAPI file generated from the code becomes the exact contract (Annex D, introduction)."
+  },
+  {
+   "t": "h5",
+   "text": "1. Guidance call (terminal to FDAPI)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Method and path",
+    "Caller",
+    "Request fields",
+    "Reply",
+    "Reason codes"
+   ],
+   "rows": [
+    [
+     "`POST /v1/faces/inspect-frame`",
+     "Terminal or client application with a device key (`X-API-Key`)",
+     "`image` (base64, JPEG, PNG or WebP), `mode` (`verify` or `enroll`)",
+     "Standard reply shape (`request_id`, `outcome`, `data`, `error`); `data` = gate figures and a hint to show the person; nothing is logged (Annex D.3)",
+     "The gate codes below; `INVALID_IMAGE`, `UNAUTHORIZED`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`"
+    ]
+   ],
+   "widths": [
+    14,
+    18,
+    22,
+    28,
+    18
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "2. Gate rules inside every check (verify, identify, liveness, enrol)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Rule",
+    "Standard value (HLD 12.3, proof-of-concept default)",
+    "Reason code",
+    "FRD"
+   ],
+   "rows": [
+    [
+     "Face height",
+     "at least 18% of the frame height (20% at enrolment) and at least 80 pixels",
+     "`ROAMING_TOO_FAR`",
+     "FR-021.1"
+    ],
+    [
+     "Centre zone",
+     "face centre within 32% of the frame centre",
+     "`FACE_OFF_CENTER`",
+     "FR-021.3"
+    ],
+    [
+     "Head pose",
+     "yaw 22, pitch 22, roll 20 degrees",
+     "`HEAD_TURNED_AWAY`, `HEAD_TILTED_AWAY`, `HEAD_TILTED_ROLL` (the third is in Annex D.5 only)",
+     "FR-021.4"
+    ],
+    [
+     "Foreground dominance",
+     "main face at least 1.8 times the next face in area: the others are ignored and counted (`background_faces_ignored`); otherwise refused",
+     "`MULTIPLE_FOREGROUND_FACES`",
+     "FR-021.2"
+    ],
+    [
+     "Detector confidence",
+     "0.72 (how sure the detector must be that it sees a face)",
+     "`NO_FACE`",
+     "FR-031.3 (code list)"
+    ]
+   ],
+   "widths": [
+    18,
+    40,
+    28,
+    14
+   ]
+  },
+  {
+   "t": "p",
+   "text": "These values are defaults from the proof of concept; they are held as settings and calibrated on ABC's pictures before go-live (HLD 12.3 and 15.3). Nothing here is a promise until it is measured."
+  },
+  {
+   "t": "h5",
+   "text": "3. Where the limits are set (console API, owned by EPIC-TEN-06)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Method and path",
+    "Caller",
+    "Purpose"
+   ],
+   "rows": [
+    [
+     "`GET/PUT /admin/v1/sites/{id}/policy`",
+     "Tenant Admin session (console)",
+     "match strictness and gate limits per site (Annex D.4); this epic only reads the limits at check time"
+    ]
+   ],
+   "widths": [
+    30,
+    25,
+    45
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "4. Data and timing rules"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Rule",
+    "Detail",
+    "Source"
+   ],
+   "rows": [
+    [
+     "Guidance time",
+     "about 15 ms per frame",
+     "FR-022.1; Annex D.3"
+    ],
+    [
+     "Waiting rule",
+     "the face must stay aligned about 0.6 second before the terminal fires the check; it runs in the terminal",
+     "FR-022.2; W8"
+    ],
+    [
+     "Order in a check",
+     "key and rate limit, then the presence gate, then the live-person burst, then embedding and match",
+     "HLD 5.6 (one check)"
+    ],
+    [
+     "Image handling",
+     "processed in memory and discarded; nothing stored",
+     "FR-028; Annex G G.2"
+    ],
+    [
+     "Refusal status",
+     "HTTP 422 for a refused check (quality or live-person); 200 for a completed check, matched or not",
+     "Annex D.2"
+    ]
+   ],
+   "widths": [
+    22,
+    56,
+    22
+   ]
+  },
+  {
+   "t": "note",
+   "text": "Workflow W8 (Guide the person and trigger the check): the person approaches; the terminal sends a frame to the guidance call; FDAPI answers in about 15 ms; if the face has been well placed for about 0.6 s the terminal starts the full check (W6 or W7); a person who only walks past never triggers a check. W8 depends on client input (OI-002)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "EPIC-API-04 Presence gate"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "FaceDetectAPI (FDAPI) Phase 1: module M006 Presence Gate; features FR-021 Presence Gate (Anti-Roaming) and FR-022 Live Frame Guide and Dwell Trigger; workflow W8; HLD 5.5, 12.3; Annex D.3 and D.5."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "The presence gate makes sure the person who is checked is close to the camera, roughly in the middle of the picture and facing it, and ignores people walking past behind. It runs before any matching in every check. A second, very fast call tells the terminal whether the face is well placed so the terminal can show a guide and fire the check only when the person has stayed in place for about 0.6 second. Both are used only through the API."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "At a busy gate many people walk behind the person who wants to enter. Without a rule the camera might read a passer-by and mark them present, or ABC would pay for scanning them (FR-021 layman text). The gate insists on intent and returns a short fixed code so the terminal can tell the person what to do ('step closer', 'look at the camera'). The guidance call avoids wasted checks on people who only glance at the camera (FR-022). No screen belongs to this epic; the limits are set on the match-policy screen of the tenant console (EPIC-TEN-06)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Person at the terminal (employee): sees the guide and the hint; never calls FDAPI.",
+    "ABC's biometric terminal or client application (device or client application): calls inspect-frame and the checks with a device key; runs the 0.6-second waiting rule.",
+    "Tenant Admin (20001): sets the gate limits per site or group in the console (EPIC-TEN-06).",
+    "Platform operations: calibrate the limits on ABC's pictures before go-live (HLD 15.3)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "ol",
+   "items": [
+    "A person approaches; the terminal captures a frame and calls `POST /v1/faces/inspect-frame` (W8 step 2).",
+    "FDAPI returns the gate figures and a hint in about 15 ms (W8 step 3).",
+    "The terminal shows the guide; if the face stays well placed for about 0.6 s it starts the full check (W8 steps 4 and 5).",
+    "In the full check, the gate runs after the key and rate-limit check and before the live-person burst (HLD 5.6).",
+    "A face that fails any rule gets a coded refusal (HTTP 422); a dominant face with people behind goes on and the number ignored is returned.",
+    "A person who only passes by never holds still long enough, so no check is sent."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "EPIC-SEC-01 controls (key guard, tenant filter, rate limit, standard error body) in place.",
+    "A tenant with at least one site or group and a device-scope API key (EPIC-TEN-05).",
+    "Detector and head-pose model files available in the container image (Annex B).",
+    "For the guide and the waiting rule: a terminal that can run them (OI-002, Q-002). Without it the gate still works inside the check."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "p",
+   "text": "A terminal posts a frame to inspect-frame (W8), or posts a check (verify, identify, liveness) that passes through the gate."
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a Module"
+  },
+  {
+   "t": "p",
+   "text": "M006 Presence Gate, back-end only: the `presence_gate` library and the guidance router of `recognition_api` (Project Structure section 4.2). Phase 1. FRD status: Available (POC); the device side depends on ABC's terminal."
+  },
+  {
+   "t": "h5",
+   "text": "9b Features"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "FR-021 Presence Gate: face size, one foreground face, centre zone, head pose, limits per tenant or group (FR-021.1 to FR-021.5).",
+    "FR-022 Live Frame Guide and Dwell Trigger: the guidance call and the division of work with the terminal (FR-022.1 to FR-022.3)."
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9c Class and component inventory"
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the LLD fixes them. `[security]` marks a class that carries a security control and reuses the shared platform class named."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class / component",
+    "Purpose in plain words",
+    "Location (Project Structure)",
+    "State"
+   ],
+   "rows": [
+    [
+     "`presence_gate_service.py`",
+     "applies the five gate rules to the detected faces of one frame and returns the figures or a coded refusal",
+     "`backend/libs/presence_gate/services/`",
+     "new (proof-of-concept logic exists, to be hardened)"
+    ],
+    [
+     "`presence_limits_policy.py`",
+     "holds the standard limits and reads the group's overrides within the platform range",
+     "`backend/libs/presence_gate/policies/`",
+     "new"
+    ],
+    [
+     "`dwell_service.py`",
+     "listed in the structure for the waiting rule; FRD says the rule runs in the terminal (see Appendix B 1)",
+     "`backend/libs/presence_gate/services/`",
+     "to be decided"
+    ],
+    [
+     "`inspect_frame_router.py`",
+     "thin route for `POST /v1/faces/inspect-frame`",
+     "`backend/apps/recognition_api/routers/presence_gate/` (folder per module)",
+     "new [security]"
+    ],
+    [
+     "`inspect_frame_request.py`, `inspect_frame_response.py`",
+     "request and reply shapes; image type, size and `mode` list",
+     "`backend/apps/recognition_api/schemas/`",
+     "new [security] reuses the shared request validator"
+    ],
+    [
+     "`inspect_frame_presenter.py`",
+     "shapes the reply; leaves out secrets, templates and images",
+     "`backend/apps/recognition_api/presenters/`",
+     "new [security]"
+    ],
+    [
+     "`api_key_dependency.py`, `tenant_dependency.py`, `rate_limit_dependency.py`",
+     "key check, tenant from the key, per-key limit (reused, not rebuilt)",
+     "`backend/apps/recognition_api/dependencies/`",
+     "existing platform [security]"
+    ],
+    [
+     "`body_size_middleware.py`, `request_id_middleware.py`",
+     "413 on oversize body; request id on the reply (reused)",
+     "`backend/apps/recognition_api/middleware/`",
+     "existing platform [security]"
+    ],
+    [
+     "`check_pipeline_service.py`",
+     "calls the gate in the order gate, live-person, embed, match (owned by EPIC-API-02)",
+     "`backend/libs/pipeline/services/`",
+     "existing / EPIC-API-02"
+    ],
+    [
+     "`policy_service.py`",
+     "supplies the group's limits to the gate (owned by EPIC-TEN-06)",
+     "`backend/libs/policy/services/`",
+     "existing / EPIC-TEN-06"
+    ],
+    [
+     "Detector and head-pose ports",
+     "swap-able model back-ends with a checksum check on load",
+     "`backend/libs/ml_runtime/ports/`",
+     "existing platform [security]"
+    ],
+    [
+     "`test_inspect_frame.py`, `test_presence_gate_*.py`",
+     "API tests and unit tests for each rule and each code",
+     "`backend/tests/api/`, beside the services",
+     "new"
+    ]
+   ],
+   "widths": [
+    24,
+    38,
+    26,
+    12
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9d Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Two faces with a size ratio just under 1.8: refused as `MULTIPLE_FOREGROUND_FACES`; just over: the smaller is ignored.",
+    "No face at all: `NO_FACE`, before the gate rules.",
+    "A person at the edge of the frame who is also too small: the first rule that fires decides; the order of the rules inside the gate is a design choice for the LLD.",
+    "Frame sent by a terminal that cannot run the waiting rule: the check still applies the gate (AC-API-04-17).",
+    "Inspect-frame called many times a second by several gates that share one key: the key's rate limit applies (Appendix B 6).",
+    "A group with a limit set by the Tenant Admin and a check with enrolment mode: the enrolment minimum (20%) applies for enrol frames."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "M006 Presence Gate; backend packages `libs/presence_gate` (with `libs/policy` and `libs/pipeline` as callers) and the `recognition_api` app; Python 3.12, FastAPI (HLD section 9)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Detail"
+   ],
+   "rows": [
+    [
+     "ABC's biometric terminal (INT-01): calls inspect-frame and the checks",
+     "EXTERNAL-CONFIRMED (contract); device capability open (OI-002, Q-002)",
+     "HTTPS REST with a device key. Whether the terminal can run the waiting rule and show a guide is not yet known (FR-022.3)."
+    ],
+    [
+     "Policy library, gate limits per site or group (EPIC-TEN-06)",
+     "INTERNAL-TBD-Future",
+     "Other epic: EPIC-TEN-06. Assumed interface: `policy_service` returns the limit values of a group, or the standard values when none are set. Resolution trigger: EPIC-TEN-06 delivered. Until then the standard values of HLD 12.3 apply. Does not block this epic."
+    ],
+    [
+     "Check pipeline (EPIC-API-02, EPIC-API-03)",
+     "INTERNAL-TBD-Future",
+     "Other epics: EPIC-API-02, EPIC-API-03. Assumed interface: `presence_gate_service.evaluate(frame_faces, limits)` returns figures or a coded refusal. Resolution trigger: the pipeline service is written. Does not block this epic."
+    ],
+    [
+     "Shared platform controls (EPIC-SEC-01)",
+     "INTERNAL-CONFIRMED",
+     "Key guard, tenant filter, rate limit, request validator, standard error body, audit writer."
+    ]
+   ],
+   "widths": [
+    34,
+    26,
+    40
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "There are no screens. Criteria are grouped by behaviour. Functional criteria are `AC-API-04-nn`; security criteria are `AC-SEC-API-04-nn`. Blue rows are suggestions for ABC to confirm."
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group A: the gate inside every check"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-04-01",
+     "FR-021.1",
+     "a check request whose largest face is smaller than the minimum face height (18% of the frame height, at least 80 pixels)",
+     "the check is sent",
+     "the reply is refused with `ROAMING_TOO_FAR` and the hint 'step closer'; no match is attempted and no template is read"
+    ],
+    [
+     "AC-API-04-02",
+     "FR-021.2",
+     "a frame with several faces where the largest is at least 1.8 times the area of the next",
+     "the check is sent",
+     "the check runs for the largest face only; the smaller faces are ignored and their number is returned as `background_faces_ignored`"
+    ],
+    [
+     "AC-API-04-03",
+     "FR-021.2",
+     "a frame with two faces where the largest is less than 1.8 times the next",
+     "the check is sent",
+     "the reply is refused with `MULTIPLE_FOREGROUND_FACES` and the hint 'approach one at a time'"
+    ],
+    [
+     "AC-API-04-04",
+     "FR-021.3",
+     "a face whose centre lies outside 32% of the frame centre",
+     "the check is sent",
+     "the reply is refused with `FACE_OFF_CENTER`"
+    ],
+    [
+     "AC-API-04-05",
+     "FR-021.4",
+     "a face turned or tilted beyond 22 degrees (yaw, pitch) or 20 degrees (roll)",
+     "the check is sent",
+     "the reply is refused with the head-pose code (`HEAD_TURNED_AWAY`, `HEAD_TILTED_AWAY` or `HEAD_TILTED_ROLL`) and the hint 'look at the camera'"
+    ],
+    [
+     "AC-API-04-06",
+     "FR-021.1, FR-021.2, FR-021.3, FR-021.4",
+     "any refusal by the gate",
+     "the reply is read",
+     "it uses the standard reply shape (`outcome` = rejected, `error.code`, `error.message`, `error.hint`) with HTTP 422 and carries the gate figures in `data`; no stack or internal detail"
+    ],
+    [
+     "AC-API-04-07",
+     "FR-021.1, FR-021.4",
+     "a frame that passes all gate rules",
+     "the check is sent",
+     "the check goes on to the live-person step; the gate never decides a match or a spoof itself"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group B: limits per tenant or group"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-04-08",
+     "FR-021.5",
+     "a tenant administrator has set a different minimum face height for one group",
+     "a check for that group and a check for another group are sent with the same frame",
+     "each check uses its own group's limit; the other group is unchanged"
+    ],
+    [
+     "AC-API-04-09",
+     "FR-021.5",
+     "no limit has been set for a group",
+     "a check for that group is sent",
+     "the standard limits of the service are used (18%, 32%, 22/22/20 degrees, 1.8 times)"
+    ],
+    [
+     "{blue}AC-API-04-10",
+     "{blue}FR-021.5",
+     "{blue}a limit is set outside a range fixed by the platform",
+     "{blue}the setting is saved",
+     "{blue}it is refused with the standard error naming the field and the old value stays"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Behaviour group C: live frame guide and waiting rule"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then"
+   ],
+   "rows": [
+    [
+     "AC-API-04-11",
+     "FR-022.1",
+     "a terminal with a device key",
+     "it posts one frame to `POST /v1/faces/inspect-frame` with `mode` verify or enroll",
+     "the reply carries the gate figures and a hint to show the person, in about 15 ms for the call"
+    ],
+    [
+     "AC-API-04-12",
+     "FR-022.1, FR-021.1",
+     "`mode` = enroll",
+     "the frame is inspected",
+     "the stricter enrolment minimum (20% of the frame height) is applied, as in the enrolment check"
+    ],
+    [
+     "AC-API-04-13",
+     "FR-022.1",
+     "an inspect-frame call",
+     "it ends",
+     "nothing about the call is written to the check log, and no image or template is kept"
+    ],
+    [
+     "{blue}AC-API-04-14",
+     "{blue}FR-022.1",
+     "{blue}an inspect-frame call",
+     "{blue}it ends",
+     "{blue}it is not counted as a check in the usage figures and does not use the monthly allowance"
+    ],
+    [
+     "AC-API-04-15",
+     "FR-022.2",
+     "the same frame is sent twice, with other frames in between",
+     "the replies are compared",
+     "the two replies are the same: FDAPI keeps no waiting time or earlier-frame state; the 0.6-second waiting rule is the terminal's"
+    ],
+    [
+     "AC-API-04-16",
+     "FR-022.2",
+     "a terminal that has sent only inspect-frame calls",
+     "it has not sent a check",
+     "no check, usage count or match is produced by FDAPI on its own"
+    ],
+    [
+     "{blue}AC-API-04-17",
+     "{blue}FR-022.3",
+     "{blue}a terminal that cannot run the waiting rule or show a guide (Q-002)",
+     "{blue}it sends checks without calling inspect-frame",
+     "{blue}the check applies the full gate and refuses with the same codes, so the gate does not depend on the guide"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Security acceptance criteria (all behaviour groups)"
+  },
+  {
+   "t": "p",
+   "text": "Prompts used: role-restricted action (A01), key sign-in (A07), input (A03), rate and size (A04), personal data (A02), outside call (none, because this epic calls no outside system), audit (A09), libraries (none new, because the epic adds no library; models are checked by hash under AC-SEC-PLT-44)."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "FRD / NFR",
+    "Given",
+    "When",
+    "Then",
+    "OWASP / baseline"
+   ],
+   "rows": [
+    [
+     "AC-SEC-API-04-01",
+     "FR-031.1, FR-022.1",
+     "a call to inspect-frame or a check with no key, a wrong key or a revoked key",
+     "it is sent",
+     "the server answers 401 with the standard error, does no image work and writes a security-log entry",
+     "OWASP: A01, A07; baseline AC-SEC-PLT-01, 36..42"
+    ],
+    [
+     "AC-SEC-API-04-02",
+     "FR-021.5, FR-009",
+     "a body or query that names another tenant or group of another tenant",
+     "a gate check or inspect-frame is sent",
+     "the tenant comes from the key only; the limits applied are those of the key's tenant and the foreign name is ignored or refused",
+     "OWASP: A01; baseline AC-SEC-PLT-02"
+    ],
+    [
+     "AC-SEC-API-04-03",
+     "FR-021.5",
+     "a terminal (device-scope) key",
+     "it tries to change gate limits through the policy route",
+     "the call is refused (403 `FORBIDDEN`) and logged; the limits are unchanged, whatever the screen shows",
+     "OWASP: A01; baseline AC-SEC-PLT-03"
+    ],
+    [
+     "{blue}AC-SEC-API-04-04",
+     "{blue}FR-021.5",
+     "{blue}a Viewer (20002), Platform Support (10002) or any role other than Tenant Admin (20001)",
+     "{blue}it saves a gate limit directly on the API",
+     "{blue}the call is refused and logged; Platform Super Admin (10001) may set limits only where EPIC-TEN-06 allows it",
+     "{blue}OWASP: A01; baseline AC-SEC-PLT-01, 03"
+    ],
+    [
+     "AC-SEC-API-04-05",
+     "FR-031.4, FR-022.1",
+     "an image that cannot be read, is not JPEG, PNG or WebP by content, is over the size cap, or a `mode` value not on the list",
+     "inspect-frame or a check is sent",
+     "it is refused with `INVALID_IMAGE` (400) or 413 and nothing is processed further",
+     "OWASP: A03; baseline AC-SEC-PLT-12, 15"
+    ],
+    [
+     "AC-SEC-API-04-06",
+     "FR-022.1, FR-042",
+     "a key that has reached its per-minute limit",
+     "inspect-frame or a check is sent",
+     "the reply is 429 `RATE_LIMITED` with `Retry-After` and the rate-limit headers; the call is not processed",
+     "OWASP: A04; baseline AC-SEC-PLT-21"
+    ],
+    [
+     "AC-SEC-API-04-07",
+     "FR-028, FR-022.1",
+     "any gate or inspect-frame call",
+     "the reply, the logs and the metrics are read",
+     "no image, template or key appears; only codes, figures and the request id are kept",
+     "OWASP: A02, A09; baseline AC-SEC-PLT-09, 48"
+    ],
+    [
+     "AC-SEC-API-04-08",
+     "FR-021.1",
+     "the detector or pose model fails, or a model file does not match its stored checksum",
+     "a check is sent",
+     "the check is refused with 503 `SERVICE_UNAVAILABLE`; it never passes the gate by default",
+     "OWASP: A04, A08; baseline AC-SEC-PLT-23, 44"
+    ],
+    [
+     "AC-SEC-API-04-09",
+     "FR-021.1, FR-023.1",
+     "a check refused by the gate",
+     "the check log is read",
+     "a row exists with the request id, tenant, reason code, gate figures and time, and no image",
+     "OWASP: A09; baseline AC-SEC-PLT-47"
+    ],
+    [
+     "AC-SEC-API-04-10",
+     "FR-021.5",
+     "a limit saved for a group",
+     "the audit log is read",
+     "an entry shows who changed which limit from which value to which, and when",
+     "OWASP: A09, A01; baseline AC-SEC-PLT-04, 47"
+    ],
+    [
+     "{blue}AC-SEC-API-04-11",
+     "{blue}FR-021.5",
+     "{blue}a gate limit set so wide that the gate no longer refuses anyone (for example a face height of 0%)",
+     "{blue}the setting is saved",
+     "{blue}it is refused; the platform keeps a minimum range for every limit",
+     "{blue}OWASP: A04; baseline AC-SEC-PLT-19, 21"
+    ]
+   ],
+   "widths": [
+    11,
+    11,
+    24,
+    22,
+    32,
+    10
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR",
+    "Source",
+    "Status"
+   ],
+   "rows": [
+    [
+     "Guidance call about 15 ms per frame",
+     "FR-022.1; Annex D.3",
+     "Stated; to be measured (OI-005)"
+    ],
+    [
+     "Full check p95 under 250 ms including the gate",
+     "FR-043; HLD 15",
+     "Stated target, validated on ABC's pictures (OI-005)"
+    ],
+    [
+     "Throughput 15 to 25 checks a second per 8-core server; the gate runs on every one",
+     "FR-042; HLD 15",
+     "Stated"
+    ],
+    [
+     "Availability 99.5% a month for the device API (cloud option)",
+     "HLD 15 [S]; Q-017",
+     "Suggested in the HLD, ABC's figure open (Q-017)"
+    ],
+    [
+     "Gate limit values (18%, 32%, 22/22/20, 1.8) are defaults to calibrate on ABC's pictures",
+     "HLD 12.3, 15.3",
+     "Requires Customer Input (ABC test pictures under agreement)"
+    ],
+    [
+     "Rate limit for inspect-frame calls (several a second per terminal)",
+     "Annex D.1 gives 600 per key per minute for all calls",
+     "Requires Customer Input (Appendix B 6)"
+    ]
+   ],
+   "widths": [
+    50,
+    28,
+    22
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Security rows (source: secure coding baseline):"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Security NFR",
+    "Source",
+    "Controls reused / criteria",
+    "Scope"
+   ],
+   "rows": [
+    [
+     "Access control, server-enforced and role-based (key scope, tenant from the credential)",
+     "Secure coding baseline; HLD section 11; Annex G T3, T8",
+     "AC-SEC-PLT-01..03; AC-SEC-API-04-01..11",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Authentication and key rules (hashed keys, revoke within 60 s, lock-out where a console is involved)",
+     "Secure coding baseline; HLD section 11",
+     "AC-SEC-PLT-07, 36..42",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Input validation (type, length, format, image content, size)",
+     "Secure coding baseline; Annex D.1",
+     "AC-SEC-PLT-12, 15, 21",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Protection of sensitive data (no image, template, key or secret in replies or logs; TLS)",
+     "Secure coding baseline; Annex G G.2, G.8; FR-028",
+     "AC-SEC-PLT-05, 09, 10, 48",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Audit logging (who, what, when, result; no biometric or secret data)",
+     "Secure coding baseline; Annex G G.8",
+     "AC-SEC-PLT-47, 50",
+     "{blue}CR-baseline"
+    ],
+    [
+     "Secure configuration and dependency checks (headers, no default keys, locked versions, scans)",
+     "Secure coding baseline; HLD section 11",
+     "AC-SEC-PLT-25..35",
+     "{blue}CR-baseline"
+    ]
+   ]
+  },
+  {
+   "t": "note",
+   "text": "Where the contract treats formal security testing as a change request, the criteria marked CR-baseline are built ahead of that decision (baseline gaps G-1 and G-2; query Q-018). Independent testing is not part of this epic."
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Passers-by are not read, matched or paid for (FR-021 layman text).",
+    "The person gets a short, clear instruction instead of a silent refusal.",
+    "The terminal sends fewer wasted checks, which saves allowance and server time (FR-022 layman text).",
+    "One gate rule set serves every terminal and every tenant, tuned per group."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Epic",
+    "Name",
+    "Dependency",
+    "Note"
+   ],
+   "rows": [
+    [
+     "EPIC-LGN-01",
+     "Administrator sign-in and recovery",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-01",
+     "Tenant onboarding and lifecycle",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-02",
+     "Tenant limits and features",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-03",
+     "Platform overview and usage",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-PLT-04",
+     "Platform administrators",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-01",
+     "Tenant dashboard",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-02",
+     "Employee list",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-03",
+     "Employee photo upload",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-04",
+     "Sites and groups",
+     "Dependency: sites and groups that carry the limits.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-05",
+     "API keys",
+     "Dependency: device-scope keys used by the terminal.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-06",
+     "Match strictness and policy",
+     "Dependency: screen where the Tenant Admin sets the gate limits (INTERNAL-TBD-Future, see section 11).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-07",
+     "Audit log",
+     "Dependency: refusals by the gate appear in the audit log.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-TEN-08",
+     "Tenant usage",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-09",
+     "Tenant users and roles",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-TEN-10",
+     "Accuracy and speed dashboard",
+     "None",
+     "-"
+    ],
+    [
+     "EPIC-API-01",
+     "Enrolment API",
+     "Dependency: enrolment runs the same gate in enrol mode (20% minimum, one person only).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-02",
+     "Recognition API (verify, identify, decision)",
+     "Dependency: verify and identify run the gate first and return `background_faces_ignored`.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-03",
+     "Live-person check",
+     "Dependency: the live-person check starts only after the gate passes (same check pipeline).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-05",
+     "REST contract and terminal link",
+     "Dependency: reply shape, reason-code list, HTTP statuses, key header and compression.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-06",
+     "Operations and reports",
+     "Dependency: request id and timing headers on every reply.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-07",
+     "Privacy and data protection",
+     "Dependency: images are not stored (FR-028).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-08",
+     "Deployment and tenancy",
+     "Dependency: per-tenant configuration (FR-041).",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-API-09",
+     "Non-functional requirements and acceptance",
+     "Dependency: guidance speed and calibration of the limits are proved there.",
+     "Listed as a dependency, not copied"
+    ],
+    [
+     "EPIC-SEC-01",
+     "Security baseline (platform epic)",
+     "INTERNAL-CONFIRMED (the epic exists in this set)",
+     "Shared controls (AC-SEC-PLT-01..53) reused by this epic: key guard, tenant filter, rate limit, request validation, error body, audit."
+    ]
+   ],
+   "widths": [
+    14,
+    30,
+    42,
+    14
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Live-person (spoof) decisions: EPIC-API-03.",
+    "The match decision and the check reply: EPIC-API-02.",
+    "Enrolment quality checks and the one-person rule at enrolment (`MULTIPLE_FACES`): EPIC-API-01.",
+    "Picture-quality refusals `TOO_BLURRY`, `TOO_DARK`, `TOO_BRIGHT` (HLD 12.3 picture quality): no epic names them as a requirement (Appendix B 9).",
+    "The waiting rule itself and the guide on the terminal screen: ABC's terminal (FR-022.2).",
+    "The policy screen: EPIC-TEN-06. Phase 2 requirements FR-035 to FR-038."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Risk",
+    "Exposure",
+    "Mitigation"
+   ],
+   "rows": [
+    [
+     "1",
+     "ABC's terminal cannot run the waiting rule or show a guide (OI-002)",
+     "High (HLD 15.2 risk 3)",
+     "the gate still works inside the check; early device test; fall back to checks without guide"
+    ],
+    [
+     "2",
+     "Gate values from the proof of concept refuse too many genuine people on ABC's lighting and distance",
+     "Medium",
+     "calibrate on ABC's pictures; per-group limits (FR-021.5)"
+    ],
+    [
+     "3",
+     "Guidance calls overload the key's rate limit",
+     "Medium",
+     "separate limit for inspect-frame (Appendix B 6)"
+    ],
+    [
+     "4",
+     "Someone loosens the limits so far that the gate no longer protects",
+     "Medium",
+     "platform range for every limit (AC-SEC-API-04-11, suggested)"
+    ]
+   ],
+   "widths": [
+    5,
+    45,
+    18,
+    32
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix A - Traceability (RTM rows)"
+  },
+  {
+   "t": "p",
+   "text": "One row per requirement. The last five columns stay empty until their step."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Source",
+    "IA workflow",
+    "Screen",
+    "EPIC",
+    "HLD ref",
+    "Acceptance criteria",
+    "OWASP",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "FR-021.1",
+     "S01 Proposal §1 item 5",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "5.6, 12.3, Annex D.5",
+     "AC-API-04-01, AC-API-04-06, AC-API-04-07, AC-API-04-12, AC-SEC-API-04-08, AC-SEC-API-04-09",
+     "A04, A08, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-021.2",
+     "S01 Proposal §1 item 5",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "12.3, Annex D.3",
+     "AC-API-04-02, AC-API-04-03, AC-API-04-06",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-021.3",
+     "S01 Proposal §1 item 5",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "12.3, Annex D.5",
+     "AC-API-04-04, AC-API-04-06",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-021.4",
+     "S01 Proposal §1 item 5",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "12.3, Annex D.5",
+     "AC-API-04-05, AC-API-04-06, AC-API-04-07",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-021.5",
+     "S01 Proposal §5.3",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "12.3, Annex D.4",
+     "AC-API-04-08, AC-API-04-09, AC-API-04-10, AC-SEC-API-04-02, AC-SEC-API-04-03, AC-SEC-API-04-04, AC-SEC-API-04-10, AC-SEC-API-04-11",
+     "A01, A04, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-022.1",
+     "S01 Proposal §4.1",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "5.5, Annex D.3",
+     "AC-API-04-11, AC-API-04-12, AC-API-04-13, AC-API-04-14, AC-SEC-API-04-01, AC-SEC-API-04-05, AC-SEC-API-04-06, AC-SEC-API-04-07",
+     "A01, A02, A03, A04, A07, A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-022.2",
+     "S01 Proposal §1 item 5",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "13.3 INT-01",
+     "AC-API-04-15, AC-API-04-16",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "{blue}FR-022.3",
+     "S02 Analyst",
+     "W8",
+     "None (API)",
+     "EPIC-API-04",
+     "13.3 INT-01, 15.2 risk 3",
+     "AC-API-04-17",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "widths": [
+    7,
+    9,
+    6,
+    6,
+    7,
+    9,
+    18,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Appendix B - Open points"
+  },
+  {
+   "t": "p",
+   "text": "Every gap or conflict found between the FRD, workflows, HLD, Project Structure and the secure coding baseline. Phase 2 (FR-035 to FR-038) is out of scope. The owner decides; nothing here is decided."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Gap or conflict (where found)",
+    "Suggested decision",
+    "Blocks"
+   ],
+   "rows": [
+    [
+     "1",
+     "Waiting rule: FRD FR-022.2 says the 0.6-second rule runs in the terminal; Project Structure 4.2 lists `dwell_service.py` inside `libs/presence_gate` on the server (FRD vs Project Structure).",
+     "Drop the server dwell service, or keep it only for the demo web page that uses a webcam (HLD 5.3 presentation layer). Owner decides.",
+     "LLD"
+    ],
+    [
+     "2",
+     "Q-002 and Q-008: whether ABC's terminal can run the waiting rule and show a guide is not known (FR-022.3, OI-002). Blue criterion AC-API-04-17 assumes a fallback.",
+     "Keep the fallback (checks without guide); ask ABC for the terminal's make and model.",
+     "FR-022.3"
+    ],
+    [
+     "3",
+     "Head-pose codes: FRD FR-021.4 and FR-031.3 name two codes; Annex D.5 adds `HEAD_TILTED_ROLL`; the mapping of yaw, pitch and roll to codes is not stated.",
+     "Yaw gives `HEAD_TURNED_AWAY`, pitch and roll give `HEAD_TILTED_AWAY` and `HEAD_TILTED_ROLL`; add the third code to FR-031.3.",
+     "AC-API-04-05"
+    ],
+    [
+     "4",
+     "Level of the limits: FR-021.5 says per tenant or group; Annex D.4 and HLD 12.3 say per site (`/sites/{id}/policy`, 'per site where noted'); EPIC-TEN-06 owns the screen.",
+     "Set at site level and let a group override it, or state one level. Product owner decides.",
+     "FR-021.5"
+    ],
+    [
+     "5",
+     "Face-height rule: FR-021.1 says 18 to 20% and a minimum pixel size; HLD 12.3 gives 18% for checks, 20% for enrolment, 80 pixels. Which value inspect-frame uses for `mode` is not stated.",
+     "18% for `verify`, 20% for `enroll`, as in AC-API-04-12. Confirm.",
+     "FR-021.1"
+    ],
+    [
+     "6",
+     "Rate limit: Annex D.1 gives 600 calls per key per minute (10 a second). A guide that calls several times a second per gate, with several gates on one key, will reach 429. Whether inspect-frame counts against it is not stated.",
+     "Separate, higher limit for inspect-frame, or none; per terminal rather than per key. ABC to state the number of gates (busiest-minutes query).",
+     "FR-022.1"
+    ],
+    [
+     "7",
+     "Usage and logging: Annex D.3 says inspect-frame logs nothing; whether it counts in usage is not stated (AC-API-04-14 is blue). Whether a check refused by the gate counts as a check is open (Q-014, OI-001).",
+     "Do not count inspect-frame; follow Q-014 for refused checks.",
+     "FR-004, Q-014"
+    ],
+    [
+     "8",
+     "No range is stated for the adjustable limits (AC-API-04-10 and AC-SEC-API-04-11 are blue).",
+     "Platform-set minimum and maximum per limit, changed only by Platform Super Admin.",
+     "FR-021.5"
+    ],
+    [
+     "9",
+     "Picture-quality refusals (`TOO_BLURRY`, `TOO_DARK`, `TOO_BRIGHT`) appear in FR-031.3, Annex D.5 and HLD 12.3 (sharpness 30, brightness 38 to 225) but no requirement or epic owns them at check time (FR-011 covers enrolment).",
+     "Add them to this epic's gate or to EPIC-API-02; the owner decides.",
+     "FR-031.3"
+    ],
+    [
+     "10",
+     "`MULTIPLE_FACES` at enrolment (HLD 12.3, second face of 20% or more) belongs to EPIC-API-01. 'Two equally close faces' (FR-021.2) is read here as 'ratio under 1.8'.",
+     "Confirm the reading of 'equally close'.",
+     "FR-021.2"
+    ],
+    [
+     "11",
+     "Field names of the gate figures and the hint in the inspect-frame reply are not in Annex D.3; the wording of person-facing hints in ABC's language is open (Annex D.8 item 4).",
+     "Fix in the OpenAPI file; ABC supplies wording.",
+     "FR-022.1"
+    ],
+    [
+     "12",
+     "Role rules not stated for API-only epics: who may change limits is a console rule (Tenant Admin per HLD 11 RBAC); Viewer (20002) and Platform Support (10002) are not named for gate limits.",
+     "Tenant Admin only; Platform Support read-only; confirm with EPIC-TEN-06 (AC-SEC-API-04-04 is blue).",
+     "FR-021.5"
+    ],
+    [
+     "13",
+     "Image size cap for the fast path of inspect-frame is not stated (Annex D.1 gives only a longest-side cap and 50 MB per request).",
+     "Set a smaller cap for inspect-frame after measuring the 15 ms target.",
+     "FR-022.1"
+    ],
+    [
+     "14",
+     "Baseline: the secure coding baseline lists only the health check as a public route; inspect-frame needs a key (no conflict). Independent security testing is not included (Q-018); criteria are marked CR-baseline in section 13.",
+     "Keep as written.",
+     "-"
+    ]
+   ],
+   "widths": [
+    4,
+    50,
+    36,
+    10
+   ]
+  }
+ ]
+}

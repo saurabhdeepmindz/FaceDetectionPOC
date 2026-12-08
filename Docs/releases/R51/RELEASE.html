@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R51 - Admin application, part 23 (EPIC-TEN-03): Bulk upload of photos</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R51 - Admin application, part 23 (EPIC-TEN-03): Bulk upload of photos</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R51 as you recommend": the rest of EPIC-TEN-03 after the single photo (R50).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN03-003</td>
+<td>Start a bulk upload of photos and a list (server)</td>
+<td>S101</td>
+</tr>
+<tr>
+<td>US-TEN03-004</td>
+<td>The job runs photo by photo; the report is served (server)</td>
+<td>S101</td>
+</tr>
+<tr>
+<td>US-TEN03-006</td>
+<td>Start a bulk upload (page)</td>
+<td>S102</td>
+</tr>
+<tr>
+<td>US-TEN03-007</td>
+<td>Follow the upload and read the report (page)</td>
+<td>S102</td>
+</tr>
+<tr>
+<td>US-TEN03-009</td>
+<td>One pipeline for the console and the device API</td>
+<td>S101 (the worker uses the same pipeline)</td>
+</tr>
+<tr>
+<td>US-TEN03-010, 011</td>
+<td>Library scan and test pack</td>
+<td>gates run; the pack is the journey on PostgreSQL</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S101</td>
+<td>Migration 0021, store, start service, worker, routes, start-up hook, journey</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (backend 3256, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S102</td>
+<td>Readers, service, hook, panel, tabs and address, browser tests</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 963, Playwright 175)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li>On <strong>Employee Photo Upload</strong> the <strong>Many employees</strong> tab takes the photos (JPEG or PNG, named after the employee ID, for example <code>E-1001.jpg</code>) and a CSV list with the columns employee_id, name and group.</li>
+<li><strong>Start upload</strong> answers at once. Every problem of a row (bad ID or name, an unknown group, the same ID twice, an ID that already exists, a row with no photo, a photo with no row) is a line of the report with its reason; the other rows run.</li>
+<li>A worker enrols the people one by one through the same pipeline as the device API. A photo that is refused or fails is that person's result; the job goes on.</li>
+<li>The page shows "Bulk upload - n photos", the counts the server sent, and when it has finished a table with Result (words) and Reason. The address keeps <code>?job=</code>, so leaving and coming back shows the same report.</li>
+<li>Photos are kept <strong>sealed (encrypted) for the minutes until their row is done and are then deleted</strong>; nothing of a photo is in the queue, the report, the audit or a log.</li>
+</ol>
+<h2>Important: nothing runs until the picture models are installed</h2>
+<p>As in R50, the pipeline needs the real picture models. With none installed the <strong>upload is accepted and stays Waiting</strong> (the page says so) and no photo is checked; it starts by itself when the pipeline is installed. The whole path is proved with stand-in models in the tests and on PostgreSQL 16 with the real store, the sealed slots and the worker.</p>
+<h2>What running the code found</h2>
+<ul>
+<li><strong>500 photos of up to 12 MB do not fit in the 50 MB request limit</strong> of Annex D.1: the page warns above about 35 MB; larger sets must be split or the photos made smaller. ABC should say how large its photos are.</li>
+<li>The job's start entry in the audit log is written by a second writer (the known open point).</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 17 (needs the model files; until then the upload stays Waiting).</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Model files and ABC photos</strong> to install the real pipeline; then a real bulk upload can be tried.</li>
+<li><strong>Privacy review of the sealed photo slot</strong> (photos at rest for minutes), the report retention (3 months, suggested) and its clean-up job, a CSV download of the report.</li>
+<li><strong>ABC's photo sizes</strong> against the 50 MB request limit (500 photos per upload).</li>
+<li>Removing a person's face data (EPIC-API-07), recognition reading the deactivated state, adopting existing group ids from terminals, a Replace photo control (not drawn).</li>
+<li>Mail provider settings from Deepmindz IT; removal of an account that has signed in; the platform administrators' action log; inviting a further tenant Administrator from the platform side.</li>
+<li>Reading the limits into the limiter and the monthly counter (PLT-02); the tenant state is read on every request.</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>The cache is in memory in one API process; two error shapes; the audit is written on its own session.</li>
+<li>Wording <code>[S]</code> of the new page and the limits go to ABC for confirmation.</li>
+<li>Remaining work: <code>Docs/releases/planned/REMAINING-WORK-2026-12-08.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3256 passed, 0 skipped, 3 xfailed; Vitest 963)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 175 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; Administrator only, platform refused, same 404, plain-base64 photos, 500 limit, request cap, formula cells refused, photos sealed and deleted, no photo in a report, audit or log, text-only display)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes the bulk upload from start to report)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

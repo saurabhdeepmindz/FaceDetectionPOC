@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex B — Model selection and licence note (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#b1-models-in-the-poc">B.1 Models in the POC</a></li>
+<li><a href="#b2-models-seen-in-the-other-sources">B.2 Models seen in the other sources</a></li>
+<li><a href="#b3-selection-rule">B.3 Selection rule</a></li>
+<li><a href="#b4-template-versioning">B.4 Template versioning</a></li>
+<li><a href="#b5-to-confirm-before-contract">B.5 To confirm before contract</a></li>
+<li><a href="#b6-recommendation">B.6 Recommendation</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-b-model-selection-and-licence-note-fdapi">Annex B — Model selection and licence note (FDAPI)</h1>
+<p><strong>Version:</strong> v0.1 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft; licences must be confirmed by legal review before contract</p>
+<p><strong>Purpose.</strong> FDAPI must be sold as a hosted service and as an on-premise package, so every model that ships must allow <strong>commercial use and redistribution</strong>. This annex records the models in the POC, the models seen in the other sources, and the rule for choosing between them.</p>
+<blockquote>
+<p>The licence statements below are Deepmindz's reading of the published terms and from the POC's own manifest. They are <strong>not legal advice</strong>. Item B.5 lists what must be confirmed.</p>
+</blockquote>
+<h2 id="b1-models-in-the-poc">B.1 Models in the POC</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Model</th>
+<th>Licence (as stated by the POC)</th>
+<th>Size and form</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Face detector and 5-point landmarks</td>
+<td>OpenCV YuNet <code>face_detection_yunet_2023mar.onnx</code></td>
+<td>MIT</td>
+<td>small ONNX</td>
+<td>CPU friendly</td>
+</tr>
+<tr>
+<td>Recogniser</td>
+<td>AuraFace-v1 (<code>glintr100.onnx</code>), ResNet-100, 512-D</td>
+<td>Apache-2.0</td>
+<td>about 250 MB</td>
+<td>Published as commercially usable; training data is stated by its authors</td>
+</tr>
+<tr>
+<td>Live-person</td>
+<td>MiniFASNetV2 (2.7x crop) + MiniFASNetV1SE (4.0x crop)</td>
+<td>Apache-2.0</td>
+<td>about 2 MB each</td>
+<td>Training data of the public weights must be confirmed</td>
+</tr>
+<tr>
+<td>Burst analysis</td>
+<td>Optical flow, glare, screen-pattern checks (OpenCV, our code)</td>
+<td>ours</td>
+<td>none</td>
+<td>No model needed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b2-models-seen-in-the-other-sources">B.2 Models seen in the other sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Model</th>
+<th>Why not as the default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Book ch. 28</td>
+<td>OpenCV Haar cascade, MTCNN</td>
+<td>Older, less accurate on angled and small faces; YuNet is better and lighter</td>
+</tr>
+<tr>
+<td>Book ch. 29</td>
+<td>VGGFace (ResNet-50, Keras)</td>
+<td>Needs TensorFlow; weights trained on a research dataset; lower accuracy than current models</td>
+</tr>
+<tr>
+<td>Book ch. 30</td>
+<td>FaceNet (Keras, 128-D) + SVM</td>
+<td>Needs TensorFlow; SVM fits a fixed list of people and must be retrained for every new employee, so it cannot serve open enrolment</td>
+</tr>
+<tr>
+<td>Smartin</td>
+<td>deepface wrapper, <code>keras-facenet</code>, InsightFace</td>
+<td>TensorFlow 2.16 stack is heavy (about 40 s to load); InsightFace pre-trained models carry a non-commercial licence; <strong>do not ship them</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="b3-selection-rule">B.3 Selection rule</h2>
+<p>A model may ship only if <strong>all</strong> are true:</p>
+<ol>
+<li>The licence allows commercial use and redistribution inside a customer's own package.</li>
+<li>It runs through ONNX Runtime on <strong>CPU</strong> at the speeds in FR-043 (GPU optional).</li>
+<li>It is swappable behind a port (structure rule B18); a new model never changes a caller.</li>
+<li>Its accuracy has been measured on the <strong>customer's</strong> pictures (Annex E), not only on public figures.</li>
+<li>It can be fetched at build time and baked into the container (no download at run time, so on-premise starts offline).</li>
+</ol>
+<h2 id="b4-template-versioning">B.4 Template versioning</h2>
+<p>Every stored template carries <code>embed_model_version</code> (the POC already does). A model change creates a <strong>new version</strong> of the template, never an in-place edit. The service can hold two versions during a migration, a worker re-embeds from the stored consented source photo only where the customer allows keeping photos, and otherwise asks employees to re-enrol. This must be decided with the customer (privacy position, Annex G) because "templates only" means the photo is gone.</p>
+<h2 id="b5-to-confirm-before-contract">B.5 To confirm before contract</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Written licence terms of AuraFace-v1 weights and of the data they were trained on</td>
+<td>Deepmindz legal</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Licence and training data of the MiniFASNet weights (the public weights)</td>
+<td>Deepmindz legal</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Whether a commercial live-person model or SDK is preferred for the customer's required attack level</td>
+<td>Customer and Deepmindz</td>
+</tr>
+<tr>
+<td>4</td>
+<td>That no model with a non-commercial licence is present anywhere in the delivery package</td>
+<td>Delivery lead</td>
+</tr>
+<tr>
+<td>5</td>
+<td>A software bill of materials for the container (models and Python packages)</td>
+<td>Delivery lead</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b6-recommendation">B.6 Recommendation</h2>
+<p>Keep the POC set (YuNet, AuraFace-v1, MiniFASNet pair) as the <strong>default</strong> because it passes rules 1, 2 and 5 and has measured CPU speed. Keep the port open so that a stronger commercial recogniser or live-person model can replace one stage if Annex E shows a miss on the customer's data.</p></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

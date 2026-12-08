@@ -1,0 +1,358 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EPIC-API-02 Recognition API (verify, identify, decision)</title><style>
+:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--blue:#1F4FBF;--line:#cfdede}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;opacity:.9}.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0;color:var(--teal);text-decoration:none;font-size:13px}
+h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:34px}
+h3{color:var(--teal);margin-top:26px}h4{color:var(--teal);margin-top:22px}h5{margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.hdr td:first-child{background:#e6f2f2;font-weight:600;width:200px}
+.blue{color:var(--blue)}code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12.5px}
+figure{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line)}figcaption{font-size:13px;color:#445;margin-top:6px;text-align:left}
+.note{font-style:italic;color:#445;margin:6px 0}.cn{font-size:13px;color:#445}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;margin-top:10px}
+@media print{header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.toc{display:none}}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid #cfdede;padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid #cfdede}
+nav.side a{display:block;color:#1c2b2b;text-decoration:none;padding:3px 8px;border-radius:4px}nav.side a:hover{background:#eef6f6}
+nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.layout nav.toc{display:none}.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;box-shadow:4px 0 16px #0004}
+nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px}}
+@media print{nav.side,.menubtn{display:none}.layout{display:block}}
+</style></head><body>
+<header class='top'><div class='wrap' style='padding:0 16px'><h1>EPIC-API-02 Recognition API (verify, identify, decision)</h1><p>FaceDetectAPI (FDAPI) - Phase 1 epic</p>
+<a class='btn' href='EPIC-API-02-recognition-api.docx'>Download Word file</a>
+<a class='btn' href='../index.html'>All epics</a>
+</div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#0'>FRD Feature IDs</a></li><li><a href='#1'>Screens in this EPIC</a><ul><li><a href='#m1'>API contract pages</a></li></ul></li><li><a href='#2'>Section 1 - EPIC Name</a></li><li><a href='#3'>Section 2 - Initiative Reference</a></li><li><a href='#4'>Section 3 - Summary</a></li><li><a href='#5'>Section 4 - Business Context</a></li><li><a href='#6'>Section 5 - Key Actors</a></li><li><a href='#7'>Section 6 - High-Level Flow</a></li><li><a href='#8'>Section 7 - Pre-requisites</a></li><li><a href='#9'>Section 8 - Trigger</a></li><li><a href='#10'>Section 9 - Scope</a></li><li><a href='#11'>Section 10 - Module / Package Name</a></li><li><a href='#12'>Section 11 - Integration Domains</a></li><li><a href='#13'>Section 12 - Acceptance Criteria</a></li><li><a href='#14'>Section 13 - NFRs</a></li><li><a href='#15'>Section 14 - Business Value</a></li><li><a href='#16'>Section 15 - Integration with Other EPICs</a></li><li><a href='#17'>Section 16 - Out of Scope</a></li><li><a href='#18'>Section 17 - Risks</a></li><li><a href='#19'>Appendix A - Traceability (RTM rows)</a></li><li><a href='#20'>Appendix B - Open Points</a></li></ul></nav><div class='wrap'>
+<p class='cn'>Text in blue is a suggestion that ABC must confirm (it is not stated in the FRD, the HLD or a workflow). Black text is stated or agreed.</p>
+<nav class='toc'><b>Contents:</b> <a href='#0'>FRD Feature IDs</a> <a href='#1'>Screens in this EPIC</a> <a href='#2'>Section 1 - EPIC Name</a> <a href='#3'>Section 2 - Initiative Reference</a> <a href='#4'>Section 3 - Summary</a> <a href='#5'>Section 4 - Business Context</a> <a href='#6'>Section 5 - Key Actors</a> <a href='#7'>Section 6 - High-Level Flow</a> <a href='#8'>Section 7 - Pre-requisites</a> <a href='#9'>Section 8 - Trigger</a> <a href='#10'>Section 9 - Scope</a> <a href='#11'>Section 10 - Module / Package Name</a> <a href='#12'>Section 11 - Integration Domains</a> <a href='#13'>Section 12 - Acceptance Criteria</a> <a href='#14'>Section 13 - NFRs</a> <a href='#15'>Section 14 - Business Value</a> <a href='#16'>Section 15 - Integration with Other EPICs</a> <a href='#17'>Section 16 - Out of Scope</a> <a href='#18'>Section 17 - Risks</a> <a href='#19'>Appendix A - Traceability (RTM rows)</a> <a href='#20'>Appendix B - Open Points</a></nav>
+<table class='hdr'>
+<tr><td>Epic ID</td><td>EPIC-API-02</td></tr>
+<tr><td>Name</td><td>Recognition API (verify, identify, decision)</td></tr>
+<tr><td>Module</td><td>M004 Recognition</td></tr>
+<tr><td>IA / role</td><td>None (API-only epic). Caller: ABC biometric terminal or integrator application with a device-API key; the person at the terminal is the end user (keys are issued in EPIC-TEN-05).</td></tr>
+<tr><td>Map no.</td><td>E17</td></tr>
+<tr><td>Version</td><td>v0.1</td></tr>
+<tr><td>Date</td><td>5 December 2026</td></tr>
+<tr><td>Status</td><td>Draft for review</td></tr>
+<tr><td>Author</td><td>Deepmindz</td></tr>
+<tr><td>FRD baseline</td><td>FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026</td></tr>
+<tr><td>Requirements</td><td>12</td></tr>
+<tr><td>Screens</td><td>0 (API-only epic)</td></tr>
+</table>
+<h2 id='0'>FRD Feature IDs</h2>
+<p>This epic covers 12 requirements of 3 features: <b>12 stated (black)</b> and <b>0 suggestions (blue)</b>. Every requirement is assigned to this epic only (map.json, E17).</p>
+<div style='overflow-x:auto'><table><tr><th>Feature</th><th>Title</th><th>Module</th><th>Requirements</th><th>Black</th><th>Blue</th></tr>
+<tr><td>FR-014</td><td>One-to-One Face Verification</td><td>M004</td><td>4</td><td>4</td><td>0</td></tr>
+<tr><td>FR-015</td><td>One-to-Many Face Identification</td><td>M004</td><td>4</td><td>4</td><td>0</td></tr>
+<tr><td>FR-016</td><td>Match Decision and Real-Time Response</td><td>M004</td><td>4</td><td>4</td><td>0</td></tr>
+</table></div>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Source (session)</th></tr>
+<tr><td>FR-014.1</td><td>The system shall verify a live capture against one enrolled user ID through POST /v1/faces/verify.</td><td>black (stated)</td><td>S01 Proposal §1 item 2</td></tr>
+<tr><td>FR-014.2</td><td>The reply shall contain a clear verified yes/no, the closeness score (0.0 to 1.0), the threshold used, the live-person result and stage timings.</td><td>black (stated)</td><td>S01 Proposal §1 item 2</td></tr>
+<tr><td>FR-014.3</td><td>Verification shall work with a burst of photos, a single photo or a photo plus an infrared image, using the same call.</td><td>black (stated)</td><td>S01 Proposal §3.3</td></tr>
+<tr><td>FR-014.4</td><td>Verification shall apply the presence checks of FR-021 and the live-person checks of M005 unless the tenant policy switches them off.</td><td>black (stated)</td><td>S01 Proposal §4.1</td></tr>
+<tr><td>FR-015.1</td><td>The system shall search a live capture across the tenant or the named group through POST /v1/faces/identify and return the ranked top candidates and the matched user.</td><td>black (stated)</td><td>S01 Proposal §1 item 3</td></tr>
+<tr><td>FR-015.2</td><td>The search shall use a vector index so that matching stays fast at 100,000 or more faces (target: search under 5 ms, to be validated).</td><td>black (stated)</td><td>S01 Proposal §1 item 3, §2.1</td></tr>
+<tr><td>FR-015.3</td><td>The reply shall include the live-person and presence results and the stage timings.</td><td>black (stated)</td><td>S01 Proposal §1 item 3</td></tr>
+<tr><td>FR-015.4</td><td>Identification shall search only the faces of the tenant behind the API key and only the group named in the request.</td><td>black (stated)</td><td>S01 Proposal §2.2 A</td></tr>
+<tr><td>FR-016.1</td><td>The decision (matched, not matched, or refused with a reason code) shall be returned in the same call.</td><td>black (stated)</td><td>S02 Chat 4 Dec: real-time detection</td></tr>
+<tr><td>FR-016.2</td><td>Target server time for a full check with three photos: about 145 to 180 ms on CPU and 20 to 30 ms on a GPU, to be validated on ABC&#x27;s site; the end-to-end wait shown to the person is a query (Q-007).</td><td>black (stated)</td><td>S01 Proposal §2.3</td></tr>
+<tr><td>FR-016.3</td><td>Every reply shall carry a request ID, the processing time and the rate-limit headers.</td><td>black (stated)</td><td>S01 Proposal §3.3</td></tr>
+<tr><td>FR-016.4</td><td>A refusal shall always carry a reason code from the rejection-code list (FR-031) and never a silent failure.</td><td>black (stated)</td><td>S01 Proposal §4.3</td></tr>
+</table></div>
+<h2 id='1'>Screens in this EPIC</h2>
+<p>None. This epic is an API-only epic; the API contract pages below take the place of screen pictures.</p>
+<h3 id='m1'>API contract pages</h3>
+<p>Source: Annex D D.1 to D.5 and D.3 (device API), HLD 5.5, 12.2 to 12.4 and 13.3 (INT-01). Where Annex D and the generated OpenAPI file differ, the OpenAPI file wins.</p>
+<h5>Endpoint group: Recognition (device API, recognition_api)</h5>
+<div style='overflow-x:auto'><table><tr><th>Method and path</th><th>Caller</th><th>Purpose</th><th>Key request fields</th><th>Key reply fields</th><th>Source</th></tr>
+<tr><td>POST /v1/faces/verify</td><td>ABC terminal or integrator application, device-API key</td><td>1:1 check of a named employee (card or number first, then the face)</td><td>external_user_id, group_id, photos (frames 2 to 5, or image, optional ir_image, challenge_id), optional threshold</td><td>matched, similarity, liveness result, gate figures, stage timings</td><td>Annex D D.3; FR-014; W7</td></tr>
+<tr><td>POST /v1/faces/identify</td><td>ABC terminal or integrator application, device-API key</td><td>1:N search of a group (walk-up recognition)</td><td>group_id, photos as above, optional threshold, top_k (1 to 10)</td><td>matched, best match and candidates with similarity, liveness result, background_faces_ignored</td><td>Annex D D.3; FR-015; W6</td></tr>
+</table></div>
+<h5>Request rules</h5>
+<div style='overflow-x:auto'><table><tr><th>Item</th><th>Rule</th><th>Source</th></tr>
+<tr><td>Headers</td><td>X-API-Key required; Idempotency-Key is for enrolment and bulk calls; X-Request-Id optional (echoed); Content-Encoding gzip allowed (50 MB)</td><td>Annex D D.1</td></tr>
+<tr><td>Tenant</td><td>Taken from the key, never from the body or path</td><td>Annex D D.1; FR-015.4</td></tr>
+<tr><td>Photos</td><td>frames: burst of 2 to 5 about 300 ms apart (3 recommended, Tier 2); image alone: single photo (Tier 1); ir_image adds Tier 3; base64 in JSON; the service never stores them</td><td>Annex D D.3, D.1</td></tr>
+<tr><td>threshold</td><td>Optional in Annex D; the site policy value is the default (0.42)</td><td>Annex D D.3; HLD 12.3</td></tr>
+<tr><td>top_k</td><td>1 to 10; default not stated</td><td>Annex D D.3</td></tr>
+<tr><td>group_id</td><td>Named in the request; FRD says tenant or the named group (open point)</td><td>FR-015.1; FR-015.4</td></tr>
+</table></div>
+<h5>Reply shape and HTTP status</h5>
+<pre>{
+  &quot;request_id&quot;: &quot;req_8f2c...&quot;,
+  &quot;outcome&quot;: &quot;matched&quot;,
+  &quot;data&quot;: { &quot;...&quot;: &quot;call specific&quot; },
+  &quot;error&quot;: null
+}
+
+// on a refusal: outcome &quot;rejected&quot; or &quot;error&quot;, and
+&quot;error&quot;: { &quot;code&quot;: &quot;FACE_OFF_CENTER&quot;, &quot;message&quot;: &quot;...&quot;, &quot;hint&quot;: &quot;Center your face inside the oval&quot; }</pre>
+<p class='note'>Generic reply shape of Annex D D.2. The outcome value for a completed non-match is not named in Annex D (Appendix B).</p>
+<div style='overflow-x:auto'><table><tr><th>HTTP status</th><th>When</th><th>Source</th></tr>
+<tr><td>200</td><td>A completed check, matched or not matched (a non-match is a normal result)</td><td>Annex D D.2</td></tr>
+<tr><td>400</td><td>Bad request</td><td>Annex D D.2</td></tr>
+<tr><td>401 / 403</td><td>Key missing, wrong or out of scope</td><td>Annex D D.2</td></tr>
+<tr><td>404</td><td>Employee not found (Annex D D.2); USER_NOT_ENROLLED is also listed as a refusal (open point)</td><td>Annex D D.2, D.5</td></tr>
+<tr><td>413</td><td>Image or request over the cap</td><td>FR-031.3; FR-044.3</td></tr>
+<tr><td>422</td><td>Refused check (quality, presence or live-person)</td><td>Annex D D.2</td></tr>
+<tr><td>429</td><td>Over the key&#x27;s limit; Retry-After</td><td>Annex D D.1</td></tr>
+<tr><td>503</td><td>A dependency is down</td><td>Annex D D.2</td></tr>
+</table></div>
+<h5>Reason codes and refusal reasons (Annex D D.5)</h5>
+<div style='overflow-x:auto'><table><tr><th>Group</th><th>Codes</th><th>Shown to the person</th></tr>
+<tr><td>Presence gate (EPIC-API-04)</td><td>NO_FACE, MULTIPLE_FOREGROUND_FACES, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL</td><td>stand in front, approach one at a time, step closer, centre, look at the camera</td></tr>
+<tr><td>Picture quality</td><td>INVALID_IMAGE, TOO_BLURRY, TOO_DARK, TOO_BRIGHT</td><td>retake</td></tr>
+<tr><td>Live person (EPIC-API-03)</td><td>STATIC_REPLAY_DETECTED, SPOOF_DETECTED_PASSIVE_PAD, SPOOF_DETECTED_MULTI_FRAME_PAD, PLANAR_MOTION_SPOOF_DETECTED, BORDERLINE_LOW_MOTION_SPOOF, SCREEN_GLARE_SPOOF_SUSPECTED, IR_NO_LIVE_FACE, IR_FLAT_SURFACE_SPOOF</td><td>live face please / retry</td></tr>
+<tr><td>Challenge</td><td>INVALID_OR_REPLAYED_CHALLENGE</td><td>start again</td></tr>
+<tr><td>Employee</td><td>USER_NOT_ENROLLED, NOT_FOUND</td><td>contact the administrator</td></tr>
+<tr><td>Credentials, limits, service</td><td>UNAUTHORIZED, FORBIDDEN, RATE_LIMITED, TENANT_SUSPENDED, ALLOWANCE_EXCEEDED, SERVICE_UNAVAILABLE</td><td>wait and retry, contact the administrator</td></tr>
+</table></div>
+<h5>Data and timing rules</h5>
+<div style='overflow-x:auto'><table><tr><th>Rule</th><th>Value</th><th>Source</th></tr>
+<tr><td>Order of work</td><td>Key, tenant, limit, challenge; decode; detect; presence gate; best photo; live-person; embed; search (identify) or compare (verify); decide with the site threshold; write log, usage and metrics; reply. A refusal before the live-person decision ends the check and no template work is done for a spoof.</td><td>HLD 12.4</td></tr>
+<tr><td>Similarity and threshold</td><td>Cosine similarity of length-1 vectors; match threshold default 0.42, set per site, applied after the search; higher refuses more wrong people but also more right ones</td><td>HLD 12.3; Annex C C.4; FR-009</td></tr>
+<tr><td>Vector search</td><td>HNSW (m 16, ef_construction 64, ef_search 40, iterative scan); exact scan for groups below about 5,000; filter by tenant and group; recall at or above 99 percent</td><td>Annex C C.4; FR-015.2</td></tr>
+<tr><td>Search time</td><td>Under 5 ms at 100,000 or more faces (target, to be validated)</td><td>FR-015.2</td></tr>
+<tr><td>Full check time (3 photos)</td><td>About 145 to 180 ms CPU, 20 to 30 ms GPU (FR-016.2); POC measured 61 ms (1:1) and 104 ms (1:N) on CPU; p95 under 250 ms</td><td>FR-016.2; FR-043.5</td></tr>
+<tr><td>Stage timings returned</td><td>decode, detect and gate, live-person, embed, vector search</td><td>HLD 12.4; Annex D D.3</td></tr>
+<tr><td>Rate limit</td><td>600 requests per minute per key by default; replies carry X-RateLimit-Limit and X-RateLimit-Remaining; over the limit gives 429 with Retry-After</td><td>Annex D D.1; FR-003.2</td></tr>
+<tr><td>Redis down</td><td>Key lookups go to the database; limits and challenges fail closed for the burst tier</td><td>HLD 13.4</td></tr>
+<tr><td>Result to attendance</td><td>Terminal passes it on (assumed, Q-009); FDAPI returns only the result</td><td>FR-034.1; HLD INT-02</td></tr>
+</table></div>
+<h4 id='2'>Section 1 - EPIC Name</h4>
+<p>EPIC-API-02 - Recognition API (verify, identify, decision)</p>
+<h4 id='3'>Section 2 - Initiative Reference</h4>
+<p>FDAPI Phase 1. Features FR-014 One-to-One Face Verification, FR-015 One-to-Many Face Identification and FR-016 Match Decision and Real-Time Response, module M004. Workflows W6 (identify a person at the gate) and W7 (verify a person against an employee ID). HLD v0.9 sections 5.5, 5.6, 12.3, 12.4 and 13.3 (INT-01); Annex D D.3.</p>
+<h4 id='4'>Section 3 - Summary</h4>
+<p>This epic builds the two calls that decide who a person is: POST /v1/faces/verify (is this person the named employee?) and POST /v1/faces/identify (who is this person, searching one group?). Both return the decision in the same call: matched, not matched, or refused with a reason code, together with the closeness score, the live-person and presence results, the stage timings, a request ID and the rate-limit headers.</p>
+<p>Identification searches only the tenant behind the key and only the group named; the vector index keeps the search fast at 100,000 or more faces.</p>
+<h4 id='5'>Section 4 - Business Context</h4>
+<p>There is no screen in this epic, so no screen is cited; the epic is cited by workflow and FRD feature instead.</p>
+<p>Face detection at ABC&#x27;s gates has to happen in real time (FRD FR-016 overview; clarification session of 4 Dec 2026). Which mode ABC uses is open: walk-up identification is assumed (Q-008); verification suits a gate that first reads a card or number (W7).</p>
+<p>The result goes back to the terminal, which passes the employee number and time to ABC&#x27;s attendance system itself (assumed, Q-009); attendance stays in ABC&#x27;s system (FR-034.1).</p>
+<h4 id='6'>Section 5 - Key Actors</h4>
+<div style='overflow-x:auto'><table><tr><th>Actor</th><th>Role in this epic</th><th>Source</th></tr>
+<tr><td>Person at the terminal (A3)</td><td>Stands in front of the camera; may tap a card or enter a number first (W7)</td><td>W6, W7</td></tr>
+<tr><td>ABC biometric terminal (A5) or integrator application</td><td>Sends the photos and the key; shows the result; passes it to attendance</td><td>W6, W7; INT-01</td></tr>
+<tr><td>Tenant Admin (20001)</td><td>Creates the device-API key; reads the logs and strictness settings; no direct role in the call</td><td>IA 02; FR-008, FR-009</td></tr>
+<tr><td>Platform Super Admin (10001)</td><td>Sets request limits, allowance and the limits of match strictness for the tenant; cannot read templates</td><td>FR-003; FR-009.1</td></tr>
+<tr><td>FDAPI platform (recognition_api)</td><td>Runs presence, live-person, search or compare, decision, logging and counting</td><td>W6, W7; HLD 12.4</td></tr>
+</table></div>
+<h4 id='7'>Section 6 - High-Level Flow</h4>
+<ol><li>The person stands at the terminal (W6) or taps a card or enters an employee number (W7).</li><li>The terminal waits about 0.6 s in position (W8, EPIC-API-04) and sends 3 photos with the key (FR-015.1 or FR-014.1).</li><li>FDAPI checks the key, the tenant and the request limit (FR-044.1).</li><li>Presence gate: size, centre, facing? If not, the presence reason is returned and the check is logged and counted.</li><li>Live person, not a photo or screen? If not, the spoof reason is returned and the check is logged and counted.</li><li>Identify: search the named group for the closest stored face. Verify: compare with that one employee.</li><li>Close enough? The decision is matched or not matched with the score; one log row and one usage count are written.</li><li>The reply returns in the same call; the terminal shows the result and passes it to attendance (W6/W7, FR-034.1).</li></ol>
+<h4 id='8'>Section 7 - Pre-requisites</h4>
+<ul><li>Employees are enrolled (EPIC-API-01 or console upload, EPIC-TEN-03).</li><li>A device-API key exists for the tenant (EPIC-TEN-05).</li><li>The tenant is active and has request limit and allowance set (EPIC-PLT-01, EPIC-PLT-02).</li><li>Match strictness is set or the platform default applies (EPIC-TEN-06).</li><li>Presence gate and live-person check are available (EPIC-API-04, EPIC-API-03).</li><li>Models and the vector index are installed (EPIC-SEC-01, EPIC-API-08).</li></ul>
+<h4 id='9'>Section 8 - Trigger</h4>
+<p>A person stands at the terminal and the terminal sends the photos (W6 trigger), or taps a card or enters a number (W7 trigger).</p>
+<h4 id='10'>Section 9 - Scope</h4>
+<h5>9a - Module</h5>
+<p>M004 Recognition, device-API side.</p>
+<h5>9b - Features</h5>
+<ul><li>POST /v1/faces/verify (FR-014.1 to FR-014.4).</li><li>POST /v1/faces/identify with ranked candidates and group filter (FR-015.1, FR-015.3, FR-015.4).</li><li>Vector index search for 100,000 or more faces (FR-015.2).</li><li>Decision, reason codes, request ID, processing time and rate-limit headers (FR-016.1 to FR-016.4).</li></ul>
+<h5>9c - Class and component inventory</h5>
+<p>Names are suggestions; the LLD fixes them. Locations follow the project structure (v0.2). Classes that carry a security control are tagged [security] and name the shared platform class they reuse from EPIC-SEC-01.</p>
+<div style='overflow-x:auto'><table><tr><th>Class or component</th><th>Purpose in plain words</th><th>Location</th><th>State</th></tr>
+<tr><td><code>verify_router.py</code>, <code>identify_router.py</code> [security] (guard, schema, one service call)</td><td>Receive the two calls and hand them on</td><td>apps/recognition_api/routers/recognition/</td><td>new</td></tr>
+<tr><td>Verify and identify request and reply schemas [security] (reuse AC-SEC-PLT-12)</td><td>Define and check every field; top_k 1 to 10</td><td>apps/recognition_api/schemas/recognition/</td><td>new</td></tr>
+<tr><td>Reply presenters [security] (reuse AC-SEC-PLT-09)</td><td>Shape the reply; no template or vector leaves the server; similarity clamped</td><td>apps/recognition_api/presenters/</td><td>new</td></tr>
+<tr><td><code>api_key_dependency.py</code>, <code>tenant_dependency.py</code>, <code>rate_limit_dependency.py</code> [security] (reuse libs/access and libs/cache)</td><td>Key, tenant and requests per minute</td><td>apps/recognition_api/dependencies/</td><td>shared (EPIC-SEC-01)</td></tr>
+<tr><td><code>body_size_middleware.py</code> [security], <code>request_id_middleware.py</code></td><td>Size cap (413); request ID on every reply</td><td>apps/recognition_api/middleware/</td><td>shared (EPIC-SEC-01)</td></tr>
+<tr><td><code>check_pipeline_service.py</code> [security]</td><td>The one tested path: gate, live-person, embed, match, decide, count, record; stops at the first refusal</td><td>libs/pipeline/services/</td><td>new (POC logic reused)</td></tr>
+<tr><td><code>verify_service.py</code>, <code>identify_service.py</code>, <code>decision_service.py</code></td><td>1:1 compare, 1:N search, and the threshold decision</td><td>libs/recognition/services/</td><td>new (POC logic reused)</td></tr>
+<tr><td><code>vector_search</code> repository (contract, database) [security] (tenant filter and row-level security, AC-SEC-PLT-02)</td><td>HNSW cosine search filtered by tenant and group</td><td>libs/recognition/repositories/vector_search/</td><td>new</td></tr>
+<tr><td><code>policy_service.py</code> (threshold, limits)</td><td>Supplies the site&#x27;s threshold and the platform limits</td><td>libs/policy/services/</td><td>shared (EPIC-TEN-06)</td></tr>
+<tr><td><code>usage_counter_service.py</code></td><td>One check is one count; photos recorded too</td><td>libs/usage/services/</td><td>shared (EPIC-TEN-08)</td></tr>
+<tr><td><code>check_log_service.py</code> [security] (reuses libs/audit, AC-SEC-PLT-45, 47)</td><td>One unchangeable log row per check</td><td>libs/audit/services/</td><td>shared (EPIC-TEN-07)</td></tr>
+<tr><td><code>libs/presence_gate</code>, <code>libs/liveness</code>, <code>libs/ml_runtime</code></td><td>Gate, live-person decision, decode and embed behind ports</td><td>libs/</td><td>EPIC-API-04, EPIC-API-03; ml_runtime shared</td></tr>
+<tr><td>Tests: <code>test_verify_identify.py</code>, <code>test_far_frr_apcer_bpcer.py</code>, <code>locustfile.py</code>, tenant-boundary tests</td><td>API, accuracy, load and security tests</td><td>tests/api, accuracy, load, security</td><td>new</td></tr>
+</table></div>
+<h5>9d - Edge cases</h5>
+<ul><li>Verify with an unknown or other-tenant ID: USER_NOT_ENROLLED.</li><li>Identify with a very small group (exact scan) and a very large group (index).</li><li>Two people equally close: MULTIPLE_FOREGROUND_FACES (EPIC-API-04).</li><li>A non-match that is close to the threshold: score shown, no name (Appendix B).</li><li>A deactivated employee is never recognised (FR-013.3, blue).</li><li>The request carries both frames and image (Appendix B).</li><li>Redis down: limits and challenges fail closed for the burst tier (HLD 13.4).</li><li>The terminal cannot send 3 photos: single-photo tier, weaker and marked (OI-002).</li></ul>
+<h4 id='11'>Section 10 - Module / Package Name</h4>
+<p>Python package area: apps/recognition_api (routers/recognition), libs/pipeline, libs/recognition, libs/policy, libs/usage, libs/audit, libs/presence_gate, libs/liveness, libs/ml_runtime (HLD section 17; Project Structure v0.2, section 4.2).</p>
+<h4 id='12'>Section 11 - Integration Domains</h4>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Integration</th><th>Direction and data</th><th>Status</th><th>Notes (other epic, assumed interface, resolution trigger)</th></tr>
+<tr><td>INT-01</td><td>ABC biometric terminal to FDAPI</td><td>In: photos, optional employee ID, key. Out: decision, reason code, score. HTTPS REST (HLD INT-01)</td><td>EXTERNAL-CONFIRMED</td><td>The REST contract is confirmed. The terminal make, model, photos per check and whether it can run the waiting rule are not (OI-002, Q-002, Q-008); see Appendix B.</td></tr>
+<tr><td>INT-02</td><td>Result to ABC&#x27;s attendance system</td><td>Out of FDAPI: terminal passes the result on, or a signed webhook</td><td>INTERNAL-TBD-Future</td><td>Other epic: EPIC-API-05 (FR-034). Assumed interface: terminal passes the result on; FDAPI sends no webhook (Q-009 suggestion). Resolution trigger: Q-009 answered. Does not block this epic.</td></tr>
+<tr><td>INT-G</td><td>PostgreSQL 16 with pgvector (templates, logs, usage)</td><td>In: query. Out: nearest templates; log and usage rows</td><td>INTERNAL-CONFIRMED</td><td>HLD 9, Annex C.</td></tr>
+<tr><td>INT-H</td><td>Redis (key cache, rate limit, challenge)</td><td>Short-lived values</td><td>INTERNAL-CONFIRMED</td><td>HLD 5.6, 13.4.</td></tr>
+<tr><td>INT-I</td><td>Models behind ml_runtime</td><td>Decoded photos in, scores out</td><td>INTERNAL-CONFIRMED</td><td>Annex B.</td></tr>
+<tr><td>INT-J</td><td>Presence gate (EPIC-API-04) and live-person check (EPIC-API-03)</td><td>Photos in, verdict and reason code out</td><td>INTERNAL-TBD-Future</td><td>Other epics: EPIC-API-04, EPIC-API-03. Assumed interface: ports returning verdict, reason code and signals. Resolution trigger: their LLDs. Does not block this epic.</td></tr>
+<tr><td>INT-K</td><td>Policy, usage and check log (EPIC-TEN-06, EPIC-TEN-08, EPIC-TEN-07)</td><td>Threshold in; usage and log rows out</td><td>INTERNAL-TBD-Future</td><td>Other epics as named. Assumed interface: libs/policy, libs/usage, libs/audit services. Resolution trigger: Q-014 and their LLDs.</td></tr>
+</table></div>
+<h4 id='13'>Section 12 - Acceptance Criteria</h4>
+<p>There are no screens. Criteria are grouped by endpoint or behaviour group. Each has an ID and an FRD ID. Security criteria follow the functional ones. A criterion in blue is a suggestion for ABC to confirm.</p>
+<h5>Group A - Verify one employee (POST /v1/faces/verify)</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD ID</th><th>Source</th></tr>
+<tr><td>AC-API-02-01</td><td><b>Given</b> a valid key, an enrolled external_user_id, a group_id and live photos, <b>when</b> the caller posts to /v1/faces/verify, <b>then</b> the reply is HTTP 200 and decides matched or not matched for that one employee only; only that employee&#x27;s stored face is compared.</td><td>FR-014.1</td><td>W7; Annex D D.3</td></tr>
+<tr><td>AC-API-02-02</td><td><b>Given</b> an external_user_id that is not enrolled in the tenant (or is enrolled only in another tenant), <b>when</b> it is verified, <b>then</b> the reply is a refusal with USER_NOT_ENROLLED and no comparison is made. The HTTP status (404 or 422) is an open point.</td><td>FR-014.1</td><td>Annex D D.2, D.5; HLD 12.4</td></tr>
+<tr><td>AC-API-02-03</td><td><b>Given</b> a completed verification, <b>when</b> the reply is read, <b>then</b> it holds a clear yes or no (matched), the closeness score from 0.0 to 1.0, the threshold used, the live-person result and the stage timings.</td><td>FR-014.2</td><td>FR-014.2; Annex D D.3</td></tr>
+<tr><td>AC-API-02-04</td><td><b>Given</b> a burst of photos, one photo, or one photo plus an infrared image, <b>when</b> it is sent, <b>then</b> the same call handles all three and the reply states which live-person tier ran.</td><td>FR-014.3</td><td>FR-014.3; FR-031.2</td></tr>
+<tr><td>AC-API-02-05</td><td><b>Given</b> the tenant policy has the presence checks (FR-021) and live-person checks (M005) on, <b>when</b> a verification is sent, <b>then</b> both run before any comparison; if either refuses, the reply is rejected with its reason code and the employee&#x27;s face is not compared.</td><td>FR-014.4</td><td>W7; HLD 12.4</td></tr>
+<tr><td><span class="blue">AC-API-02-06</span></td><td><span class="blue"><b>Given</b> the tenant policy switches the presence check or the live-person check off, <b>when</b> a verification is sent, <b>then</b> the reply states that the check was not run.</span></td><td><span class="blue">FR-014.4</span></td><td>FR-014.4 (policy switch); suggested wording</td></tr>
+<tr><td>AC-API-02-07</td><td><b>Given</b> a person whose face is not close enough to the named employee, <b>when</b> the check completes, <b>then</b> the reply is HTTP 200 with matched no and the score; a non-match is a normal result, not an error.</td><td>FR-014.2, FR-016.1</td><td>Annex D D.2; W7</td></tr>
+</table></div>
+<h5>Group B - Identify in a group (POST /v1/faces/identify)</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD ID</th><th>Source</th></tr>
+<tr><td>AC-API-02-08</td><td><b>Given</b> a valid key, a group_id and live photos, <b>when</b> the caller posts to /v1/faces/identify, <b>then</b> the reply holds the matched user (when the best score reaches the threshold) and the ranked top candidates, each with its similarity; top_k is 1 to 10.</td><td>FR-015.1</td><td>W6; Annex D D.3</td></tr>
+<tr><td>AC-API-02-09</td><td><b>Given</b> employees enrolled in other groups or other tenants, <b>when</b> an identification is made, <b>then</b> only the faces of the tenant behind the key and only the group named in the request are searched; a better score elsewhere is never returned.</td><td>FR-015.4</td><td>FR-015.4; HLD 14</td></tr>
+<tr><td>AC-API-02-10</td><td><b>Given</b> a tenant with 100,000 or more faces, <b>when</b> identifications are timed on the reference server, <b>then</b> the vector-index search stage is under 5 ms and recall is at or above 99 percent compared with an exact scan (target, to be validated on the Annex E runs).</td><td>FR-015.2</td><td>FR-015.2; Annex C C.4; Annex E</td></tr>
+<tr><td>AC-API-02-11</td><td><b>Given</b> an identification, <b>when</b> the reply is read, <b>then</b> it includes the live-person result, the presence results (including how many background faces were ignored) and the stage timings.</td><td>FR-015.3</td><td>FR-015.3; Annex D D.3</td></tr>
+<tr><td>AC-API-02-12</td><td><b>Given</b> no stored face reaches the threshold, <b>when</b> the check completes, <b>then</b> the reply is HTTP 200 not matched with the best score, and the presence or live-person refusal paths are unchanged.</td><td>FR-015.1, FR-016.1</td><td>W6</td></tr>
+<tr><td><span class="blue">AC-API-02-13</span></td><td><span class="blue"><b>Given</b> a deactivated employee (FR-013.3), <b>when</b> an identification or verification is made, <b>then</b> that employee is not recognised.</span></td><td><span class="blue">FR-015.1</span></td><td>FR-013.3 is blue</td></tr>
+</table></div>
+<h5>Group C - Decision and real-time response</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD ID</th><th>Source</th></tr>
+<tr><td>AC-API-02-14</td><td><b>Given</b> a check that completes, <b>when</b> the reply is sent, <b>then</b> the decision (matched, not matched, or refused with a reason code) is in that same reply; the terminal does not wait for a later message or poll.</td><td>FR-016.1</td><td>FR-016.1; W6; W7</td></tr>
+<tr><td>AC-API-02-15</td><td><b>Given</b> a full check of 3 photos on the reference server, <b>when</b> it is timed, <b>then</b> the server time is about 145 to 180 ms on CPU and 20 to 30 ms on a GPU, and p95 is under 250 ms (targets, to be validated on ABC&#x27;s site; the wait shown to the person is Q-007).</td><td>FR-016.2</td><td>FR-016.2; FR-043.5</td></tr>
+<tr><td>AC-API-02-16</td><td><b>Given</b> any reply, <b>when</b> it is received, <b>then</b> it carries the request ID (header X-Request-Id and field request_id; the caller&#x27;s own ID is kept if sent), the processing time and the rate-limit headers X-RateLimit-Limit and X-RateLimit-Remaining.</td><td>FR-016.3</td><td>FR-016.3; Annex D D.1, D.2</td></tr>
+<tr><td>AC-API-02-17</td><td><b>Given</b> a refused check (presence, live-person, challenge, key or limit), <b>when</b> the reply is made, <b>then</b> it carries a reason code from the rejection-code list (FR-031) and a message; there is no silent failure and no bare 500.</td><td>FR-016.4</td><td>FR-016.4; HLD 5.5</td></tr>
+<tr><td>AC-API-02-18</td><td><b>Given</b> each result (matched, not matched, refused), <b>when</b> the call ends, <b>then</b> one check-log row and one usage count are written; the status codes are 200 for a completed check, 400 bad request, 401 or 403 credentials or scope, 422 refused check, 429 rate limit, 503 dependency down.</td><td>FR-016.1, FR-016.4</td><td>W6, W7 (writes T1, T2); Annex D D.2</td></tr>
+<tr><td>AC-API-02-19</td><td><b>Given</b> no threshold in the request, <b>when</b> a decision is made, <b>then</b> the site&#x27;s match threshold applies (default 0.42, cosine similarity, higher is stricter) and the reply names the threshold used.</td><td>FR-014.2, FR-016.1</td><td>HLD 12.3; FR-009.1</td></tr>
+<tr><td>AC-API-02-20</td><td><b>Given</b> the terminal receives the result, <b>when</b> attendance is recorded, <b>then</b> FDAPI returns only the recognition result; attendance, shifts and late marks stay in ABC&#x27;s system.</td><td>FR-016.1</td><td>FR-034.1 (EPIC-API-05); W6 step 13</td></tr>
+</table></div>
+<h5>Security acceptance criteria (all groups)</h5>
+<p>Every criterion maps to an FRD requirement or a security NFR row; shared controls come from EPIC-SEC-01. No console role calls these routes: callers hold keys. The console roles (Platform Super Admin 10001, Platform Support 10002, Tenant Admin 20001, Viewer 20002) see only the log rows of these calls, in EPIC-TEN-07.</p>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>FRD requirement or security NFR row served</th><th>Shared control reused</th></tr>
+<tr><td>AC-SEC-API-02-01</td><td><b>Given</b> a call to POST /v1/faces/verify or /v1/faces/identify with no key, an unknown key, a revoked key or only a console session cookie, <b>when</b> it is sent, <b>then</b> the server answers 401 UNAUTHORIZED with the standard failure body, no image is processed and no search is made, and writes a security-log entry; a key that is revoked is refused within 60 seconds and at once when the revoke call returns.</td><td>OWASP: A01, A07</td><td>FR-044.1; FR-008.2; HLD 11</td><td>AC-SEC-PLT-01, PLT-07, PLT-47</td></tr>
+<tr><td>AC-SEC-API-02-02</td><td><b>Given</b> a key whose scope does not allow this call (for example a key of another scope), <b>when</b> the call is made, <b>then</b> the server answers 403 FORBIDDEN, no image is processed and no search is made and the refusal is logged; the check is done on the route itself, not only by the caller&#x27;s software.</td><td>OWASP: A01</td><td>FR-044.1; HLD section 11 (RBAC: terminal or integrator key, one tenant, one scope)</td><td>AC-SEC-PLT-01, PLT-03</td></tr>
+<tr><td>AC-SEC-API-02-03</td><td><b>Given</b> two tenants, <b>when</b> a key of tenant A sends POST /v1/faces/verify or /v1/faces/identify (including a tenant name, a group of tenant B or an ID that exists only in tenant B in the body), <b>then</b> the tenant is taken from the key only, only that tenant&#x27;s faces are searched or compared, and nothing of tenant B is read, changed or described in the reply.</td><td>OWASP: A01</td><td>FR-044.1; FR-015.4; HLD section 14 (tenant from the credential)</td><td>AC-SEC-PLT-02</td></tr>
+<tr><td>AC-SEC-API-02-04</td><td><b>Given</b> a request with a field of the wrong type, length, format or range (external_user_id, group_id, frames, threshold, top_k outside 1 to 10, challenge_id), <b>when</b> it is sent, <b>then</b> the server answers 400 naming the field and no search is made; hostile text (quotes, comment marks, line breaks, script) in any text field is kept as plain text, changes no query and no log line.</td><td>OWASP: A03</td><td>Security NFR: input validation (secure coding baseline SC-A03-01, 02, 06)</td><td>AC-SEC-PLT-12, PLT-13, PLT-17</td></tr>
+<tr><td>AC-SEC-API-02-05</td><td><b>Given</b> an image that is not JPEG, PNG or WebP by its content, is damaged, is larger than 12 MB, or a request larger than 50 MB compressed, <b>when</b> it is sent, <b>then</b> damaged or wrong-type images are refused with INVALID_IMAGE, oversized ones with 413, nothing is processed and no file is written.</td><td>OWASP: A03, A04</td><td>FR-044.3; FR-031.4; HLD 5.5 (50 MB cap, gzip accepted)</td><td>AC-SEC-PLT-15, PLT-21</td></tr>
+<tr><td>AC-SEC-API-02-06</td><td><b>Given</b> a request that carries a web address where an image is expected, <b>when</b> it is sent, <b>then</b> it is refused with INVALID_IMAGE and the server makes no outside call to that address.</td><td>OWASP: A10</td><td>FR-031.4 (images inline, never a link the system would fetch)</td><td>AC-SEC-PLT-15</td></tr>
+<tr><td>AC-SEC-API-02-07</td><td><b>Given</b> a key that has used its requests per minute (default 600), <b>when</b> another call arrives in the same minute, <b>then</b> the server answers 429 with Retry-After and the rate-limit headers, does no image work, and the count restarts with the next minute; a monthly allowance that is used up refuses with ALLOWANCE_EXCEEDED.</td><td>OWASP: A04</td><td>FR-044.3; FR-003.1, FR-003.2; Annex D D.1</td><td>AC-SEC-PLT-21</td></tr>
+<tr><td>AC-SEC-API-02-08</td><td><b>Given</b> any reply, error body, log line or trace of POST /v1/faces/verify or /v1/faces/identify, <b>when</b> it is read, <b>then</b> it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none.</td><td>OWASP: A02, A05</td><td>FR-028.1; FR-044.2; HLD 11 (sensitive data); Annex G G.8</td><td>AC-SEC-PLT-09, PLT-28, PLT-48</td></tr>
+<tr><td>AC-SEC-API-02-09</td><td><b>Given</b> a request made over plain HTTP, <b>when</b> it reaches the entry point, <b>then</b> it is refused or redirected and no image is read; the database, cache and outside connections use secure transport.</td><td>OWASP: A02</td><td>FR-044.2 (TLS version differs between FRD and HLD, see Appendix B)</td><td>AC-SEC-PLT-05</td></tr>
+<tr><td>AC-SEC-API-02-10</td><td><b>Given</b> Each verify or identify call is made, <b>when</b> it ends (accepted, refused or failed), <b>then</b> one log entry with time, tenant, key prefix, group, outcome, reason code, request ID and stage timings is written, without any image or template, and it cannot be changed afterwards; a refusal is logged as well as a success.</td><td>OWASP: A09</td><td>FR-023.1 (EPIC-TEN-07); HLD 11 (audit); Annex G G.8</td><td>AC-SEC-PLT-45, PLT-47</td></tr>
+<tr><td>AC-SEC-API-02-11</td><td><b>Given</b> an error inside a security check (key lookup, scope check, cache) or in the service, <b>when</b> the request is handled, <b>then</b> it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely.</td><td>OWASP: A04, A05</td><td>HLD 13.4 (failure table); Annex C C.6</td><td>AC-SEC-PLT-23, PLT-24, PLT-28</td></tr>
+<tr><td>AC-SEC-API-02-12</td><td><b>Given</b> repeated calls with wrong keys or a sudden jump in refusals from one key, <b>when</b> the stated threshold is passed, <b>then</b> the calls are limited, the reply does not say whether the key ID exists, and an alert goes to the operations list.</td><td>OWASP: A07, A09</td><td>FR-044.1; Annex G G.3 T4; HLD 11</td><td>AC-SEC-PLT-39, PLT-49</td></tr>
+<tr><td>AC-SEC-API-02-13</td><td><b>Given</b> the service starts or a build is made, <b>when</b> a model file differs from its recorded checksum, or a dependency has a known critical or high finding with a fix, <b>then</b> the service does not become ready, or the build stops.</td><td>OWASP: A06, A08</td><td>FR-044.5; HLD 9.1 and 11; baseline SC-A06-01, SC-A08-02</td><td>AC-SEC-PLT-31, PLT-44</td></tr>
+<tr><td><span class="blue">AC-SEC-API-02-14</span></td><td><span class="blue"><b>Given</b> a request that carries its own threshold, <b>when</b> the value is below the lowest the platform allows for the tenant (FR-009.1), <b>then</b> it is refused or raised to the limit, the reply names the threshold used, and the use is logged; a caller cannot make matching looser than the tenant policy.</span></td><td>OWASP: A04, A01</td><td><span class="blue">FR-009.1 (adjust only within limits set by the platform administrator); FR-009.3</span></td><td>AC-SEC-PLT-03, PLT-21</td></tr>
+<tr><td>AC-SEC-API-02-15</td><td><b>Given</b> the reply of any identify or verify call, <b>when</b> it is read, <b>then</b> it names only employees of the caller&#x27;s tenant and group, holds no face template and no vector, and the similarity is clamped to 0.0 to 1.0.</td><td>OWASP: A01, A02</td><td>FR-013.1 (templates never returned); FR-044.1; Annex G G.2</td><td>AC-SEC-PLT-02, PLT-09</td></tr>
+<tr><td>AC-SEC-API-02-16</td><td><b>Given</b> an ID that exists only in tenant B, <b>when</b> tenant A verifies it, <b>then</b> the reply is identical to the reply for an ID that exists nowhere (USER_NOT_ENROLLED), so a key cannot probe other tenants&#x27; staff lists.</td><td>OWASP: A01</td><td>FR-044.1; HLD 14</td><td>AC-SEC-PLT-02</td></tr>
+<tr><td><span class="blue">AC-SEC-API-02-17</span></td><td><span class="blue"><b>Given</b> the tenant policy turns the presence or live-person check off, <b>when</b> the policy value is changed, <b>then</b> the change is an audited administrator action (who, when, old and new value) and every reply made while it is off states the check was not run; a key cannot switch a check off by itself.</span></td><td>OWASP: A09, A04</td><td><span class="blue">FR-009.3; FR-009.4 (blue, change recorded); FR-014.4</span></td><td>AC-SEC-PLT-47, PLT-04</td></tr>
+<tr><td><span class="blue">AC-SEC-API-02-18</span></td><td><span class="blue"><b>Given</b> a not-matched result, <b>when</b> the reply is read, <b>then</b> it shows the best score but does not name the closest other person to the terminal; the names of the ranked candidates are shown to a key only where the tenant policy allows (suggested: administrator-scope keys and the console log).</span></td><td>OWASP: A01, A02</td><td><span class="blue">Suggested; privacy of lookalike staff (HLD 11, sensitive data)</span></td><td>AC-SEC-PLT-09</td></tr>
+<tr><td>AC-SEC-API-02-19</td><td><b>Given</b> a captured valid request is sent again, <b>when</b> it carries a challenge that was already used or has expired, <b>then</b> it is refused with INVALID_OR_REPLAYED_CHALLENGE and no decision is returned (rules in EPIC-API-03).</td><td>OWASP: A04</td><td>HLD 12.2 layer 3; Annex G G.3 T2</td><td>AC-SEC-PLT-20, PLT-23</td></tr>
+<tr><td>AC-SEC-API-02-20</td><td><b>Given</b> the search is run for a tenant, <b>when</b> a defect leaves out the tenant filter, <b>then</b> the row-level security of the database still returns only that tenant&#x27;s faces (tested with two tenants and with an identical embedding in each).</td><td>OWASP: A01</td><td>FR-015.4; Annex C C.3, C.4 (filter applies to the HNSW query)</td><td>AC-SEC-PLT-02</td></tr>
+</table></div>
+<h4 id='14'>Section 13 - NFRs</h4>
+<p>Each row names its source. A row without a source is flagged Requires Customer Input.</p>
+<h5>Performance, capacity and availability</h5>
+<div style='overflow-x:auto'><table><tr><th>NFR</th><th>Target</th><th>Source</th><th>Status</th></tr>
+<tr><td>Latency, full check of 3 photos</td><td>About 145 to 180 ms on CPU, 20 to 30 ms on GPU; p95 under 250 ms; to be validated on ABC&#x27;s site</td><td>FR-016.2; FR-043.5; Q-007</td><td>Sourced; target only (OI-005)</td></tr>
+<tr><td>Search time</td><td>Under 5 ms at 100,000 or more faces; recall at or above 99 percent</td><td>FR-015.2; Annex C C.4</td><td>Sourced; to be validated</td></tr>
+<tr><td>Accuracy</td><td>FAR below 0.01 percent and FRR below 1.5 percent at the chosen threshold</td><td>FR-043.3; Annex E E.4</td><td>Sourced; validated on ABC pictures</td></tr>
+<tr><td>Throughput</td><td>15 to 25 checks per second per 8-core server; 40 to 60 per T4 GPU server</td><td>FR-042.2; FR-043.6</td><td>Sourced</td></tr>
+<tr><td>Capacity</td><td>300,000 checks a month, peaks 10 to 15 per second (checks or photos is open)</td><td>FR-042.1; OI-001; Q-001</td><td>Sourced; open</td></tr>
+<tr><td>End-to-end wait at the gate</td><td>Less than one second assumed</td><td>Q-007</td><td><span class="blue">Assumption to be confirmed by ABC</span></td></tr>
+<tr><td>Availability</td><td>99.5 percent a month (suggested); gate falls back to manual entry if FDAPI is unreachable (assumed)</td><td>HLD 15; Q-017</td><td><span class="blue">To be replaced by ABC&#x27;s figure</span></td></tr>
+</table></div>
+<h5>Security rows</h5>
+<div style='overflow-x:auto'><table><tr><th>NFR</th><th>Target</th><th>Source</th><th>Status</th></tr>
+<tr><td>Access control: server-enforced, role and scope based, tenant from the key</td><td>Every route has a guard; no cross-tenant read or change</td><td>FR-044.1; HLD 11 and 14; secure coding baseline SC-A01-01 to 03 (AC-SEC-PLT-01 to 03)</td><td>Sourced</td></tr>
+<tr><td>Authentication of the caller</td><td>API key, one tenant and one scope; revoked key refused within 60 seconds; keys held as hashes</td><td>FR-044.1; FR-008.2; HLD 11; baseline SC-A02-03, SC-A07-04</td><td>Sourced</td></tr>
+<tr><td>Input validation</td><td>Wrong type, length, format or range refused with the standard error; no injection</td><td>Secure coding baseline SC-A03-01, 02, 04, 06 (AC-SEC-PLT-12, 13, 15, 17); FR-031.4</td><td>Sourced</td></tr>
+<tr><td>Protection of sensitive data</td><td>No image stored; template never returned or logged; TLS in transit; encryption at rest</td><td>FR-028.1; FR-044.2; HLD 11; Annex G G.2 and G.4; baseline SC-A02-01, 02, 05</td><td>Sourced; TLS version differs (Appendix B)</td></tr>
+<tr><td>Audit logging</td><td>Every call logged without images; log cannot be changed; kept 3 months in the cloud option</td><td>FR-023.1, FR-023.3; HLD 11; baseline SC-A08-03, SC-A09-01 to 04</td><td>Sourced; on-premise period open (OI-004)</td></tr>
+<tr><td>Secure configuration and dependency checks</td><td>Security headers, no default credentials, dependency audit and secrets scan in the build; models checked by checksum</td><td>FR-044.5; HLD 9.1 and 11; baseline SC-A05-01 to 06, SC-A06-01 to 05, SC-A08-02</td><td>Sourced</td></tr>
+<tr><td>Rate and size limits</td><td>600 requests per minute per key (default); 12 MB per image; 50 MB per compressed request; 413 and 429</td><td>FR-044.3; FR-003.1, FR-003.2; Annex D D.1; baseline SC-A04-03</td><td>Sourced</td></tr>
+<tr><td>Security tests run by Deepmindz</td><td>OWASP-based tests of the controls, key and tenant boundary tests before release</td><td>FR-044.5; FR-045.2; baseline section 2 (included)</td><td>Sourced</td></tr>
+<tr><td>Independent penetration test and certification</td><td>Not built and not claimed</td><td>Baseline section 2 and gap G-2; Q-018 open; HLD section 11</td><td><span class="blue">CR-baseline: priced separately if ABC asks (Q-018)</span></td></tr>
+<tr><td>Effort of building all applicable baseline controls</td><td>Estimate v1 prices 72 hours build and 52 hours test; may be exceeded</td><td>Baseline gap G-1</td><td><span class="blue">CR-baseline: any excess to be raised as a change request</span></td></tr>
+</table></div>
+<h4 id='15'>Section 14 - Business Value</h4>
+<ul><li>The gate gets a clear answer while the person is still standing there (FR-016.1).</li><li>Only the right tenant and group are searched, so one company can never be matched against another&#x27;s staff (FR-015.4).</li><li>Every refusal has a plain reason, so the terminal can tell the person what to do (FR-016.4).</li><li>Request ID and timings let a slow or odd result be traced (FR-016.3).</li></ul>
+<h4 id='16'>Section 15 - Integration with Other EPICs</h4>
+<p>Every other epic of the set is listed. EPIC-SEC-01 is INTERNAL-CONFIRMED: the epic exists as part of this set and supplies the shared controls (AC-SEC-PLT-01 to 53) that this epic reuses.</p>
+<div style='overflow-x:auto'><table><tr><th>Epic ID</th><th>Name</th><th>Dependency</th></tr>
+<tr><td>EPIC-LGN-01</td><td>Administrator sign-in and recovery</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-PLT-01</td><td>Tenant onboarding and lifecycle</td><td>Tenant status; a suspended tenant is refused.</td></tr>
+<tr><td>EPIC-PLT-02</td><td>Tenant limits and features</td><td>Sets the key&#x27;s request limit and the tenant&#x27;s monthly allowance (FR-003).</td></tr>
+<tr><td>EPIC-PLT-03</td><td>Platform overview and usage</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-PLT-04</td><td>Platform administrators</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-01</td><td>Tenant dashboard</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-02</td><td>Employee list</td><td>Employee deactivation (FR-013.3) affects who can be recognised.</td></tr>
+<tr><td>EPIC-TEN-03</td><td>Employee photo upload</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-04</td><td>Sites and groups</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-05</td><td>API keys</td><td>Creates the device-API key.</td></tr>
+<tr><td>EPIC-TEN-06</td><td>Match strictness and policy</td><td>Sets the match strictness (threshold) this epic reads.</td></tr>
+<tr><td>EPIC-TEN-07</td><td>Audit log</td><td>Shows the check log rows written by every call.</td></tr>
+<tr><td>EPIC-TEN-08</td><td>Tenant usage</td><td>Shows the usage counted by every call.</td></tr>
+<tr><td>EPIC-TEN-09</td><td>Tenant users and roles</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-TEN-10</td><td>Accuracy and speed dashboard</td><td>Reads the timings and outcomes written by these calls.</td></tr>
+<tr><td>EPIC-API-01</td><td>Enrolment API</td><td>Creates the templates that verify and identify compare against.</td></tr>
+<tr><td>EPIC-API-03</td><td>Live-person check</td><td>Provides the live-person verdict used before any comparison (FR-014.4). INTERNAL-TBD-Future until built.</td></tr>
+<tr><td>EPIC-API-04</td><td>Presence gate</td><td>Provides the presence gate (FR-021) applied before any comparison.</td></tr>
+<tr><td>EPIC-API-05</td><td>REST contract and terminal link</td><td>Owns the rejection-code list, REST conventions and the terminal link (FR-031, FR-034).</td></tr>
+<tr><td>EPIC-API-06</td><td>Operations and reports</td><td>No direct dependency.</td></tr>
+<tr><td>EPIC-API-07</td><td>Privacy and data protection</td><td>Owns in-memory image handling and deletion (FR-027, FR-028).</td></tr>
+<tr><td>EPIC-API-08</td><td>Deployment and tenancy</td><td>Owns tenancy and per-site configuration the threshold relies on (FR-041).</td></tr>
+<tr><td>EPIC-API-09</td><td>Non-functional requirements and acceptance</td><td>Owns the speed, accuracy and capacity acceptance (FR-042, FR-043 are validated there and in Annex E).</td></tr>
+<tr><td>EPIC-SEC-01</td><td>Security baseline (platform epic)</td><td>INTERNAL-CONFIRMED. Supplies the guards, tenant filter, validation, rate limits, audit writer and error body reused here.</td></tr>
+</table></div>
+<h4 id='17'>Section 16 - Out of Scope</h4>
+<ul><li>Presence gate rules (EPIC-API-04) and live-person rules (EPIC-API-03).</li><li>Enrolment (EPIC-API-01) and employee management (EPIC-TEN-02, EPIC-TEN-03).</li><li>The rejection-code list and REST conventions as a whole (EPIC-API-05).</li><li>Sending the result to the attendance system and any webhook (EPIC-API-05; Q-009).</li><li>Telemetry calls and dashboards (EPIC-TEN-10), reports (EPIC-API-06).</li><li>Phase 2 requirements FR-035 to FR-038.</li></ul>
+<h4 id='18'>Section 17 - Risks</h4>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Risk</th><th>Exposure</th><th>Mitigation</th><th>Source</th></tr>
+<tr><td>1</td><td>Accuracy or spoof targets are not met on ABC&#x27;s pictures</td><td>High</td><td>Validate early (Annex E); swap a model behind the port; adjust the threshold</td><td>HLD 15.2 #1</td></tr>
+<tr><td>2</td><td>HNSW with a tenant and group filter loses recall on small groups</td><td>Medium</td><td>Iterative scans, exact scan for small groups, recall test at 100,000 templates</td><td>HLD 15.2 #4; Annex C C.4</td></tr>
+<tr><td>3</td><td>Terminal cannot send 3 photos or run the waiting rule</td><td>High</td><td>Single-photo tier; adapter; early device test</td><td>HLD 15.2 #3; OI-002</td></tr>
+<tr><td>4</td><td>Volume reading (checks or photos) is wrong</td><td>Low</td><td>Sizing holds for both readings</td><td>HLD 15.2 #8; OI-001</td></tr>
+<tr><td>5</td><td>A caller can loosen the match threshold or switch a check off</td><td>Medium</td><td>Policy limits enforced on the server (Appendix B, items 2 and 10)</td><td>Suggested</td></tr>
+<tr><td>6</td><td>Cold start of a container with models delays failover</td><td>Medium</td><td>Models baked in; warm-up; readiness probe</td><td>HLD 15.2 #5</td></tr>
+</table></div>
+<h2 id='19'>Appendix A - Traceability (RTM rows)</h2>
+<p>One row per requirement of this epic. The last five columns stay empty until their step.</p>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Source</th><th>IA workflow</th><th>Screen</th><th>EPIC</th><th>HLD ref</th><th>Acceptance criteria</th><th>OWASP</th><th>User story</th><th>LLD file</th><th>Sub-task</th><th>Test case</th><th>Sprint</th></tr>
+<tr><td>FR-014.1</td><td>S01 Proposal §1 item 2</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>5.5; 12.4 (verify row); Annex D D.3</td><td>AC-API-02-01, AC-API-02-02, AC-SEC-API-02-01, AC-SEC-API-02-02, AC-SEC-API-02-03, AC-SEC-API-02-04, AC-SEC-API-02-06, AC-SEC-API-02-12, AC-SEC-API-02-14, AC-SEC-API-02-16</td><td>A01, A03, A04, A07, A09, A10</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>S01 Proposal §1 item 2</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>12.3; 12.4; Annex D D.3</td><td>AC-API-02-03, AC-API-02-07, AC-API-02-19, AC-SEC-API-02-08</td><td>A02, A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>S01 Proposal §3.3</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>12.2 (tiers); Annex D D.3</td><td>AC-API-02-04, AC-SEC-API-02-05</td><td>A03, A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.4</td><td>S01 Proposal §4.1</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>12.2; 12.4 steps 6 to 11</td><td>AC-API-02-05, AC-API-02-06, AC-SEC-API-02-11, AC-SEC-API-02-13, AC-SEC-API-02-17, AC-SEC-API-02-19</td><td>A04, A05, A06, A08, A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-015.1</td><td>S01 Proposal §1 item 3</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>5.6 (one check); 12.4; Annex D D.3</td><td>AC-API-02-08, AC-API-02-12, AC-API-02-13, AC-SEC-API-02-01, AC-SEC-API-02-02, AC-SEC-API-02-04, AC-SEC-API-02-05, AC-SEC-API-02-06, AC-SEC-API-02-12, AC-SEC-API-02-14, AC-SEC-API-02-15, AC-SEC-API-02-18</td><td>A01, A02, A03, A04, A07, A09, A10</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-015.2</td><td>S01 Proposal §1 item 3, §2.1</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>Annex C C.4; 15.3; Annex E</td><td>AC-API-02-10, AC-SEC-API-02-13</td><td>A06, A08</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-015.3</td><td>S01 Proposal §1 item 3</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>12.4; Annex D D.3</td><td>AC-API-02-11, AC-SEC-API-02-19</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-015.4</td><td>S01 Proposal §2.2 A</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>14 (vector search); Annex C C.4</td><td>AC-API-02-09, AC-SEC-API-02-03, AC-SEC-API-02-15, AC-SEC-API-02-20</td><td>A01, A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-016.1</td><td>S02 Chat 4 Dec: real-time detection</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>12.4 step 14 and 15; Annex D D.2</td><td>AC-API-02-07, AC-API-02-12, AC-API-02-14, AC-API-02-18, AC-API-02-19, AC-API-02-20, AC-SEC-API-02-09, AC-SEC-API-02-10, AC-SEC-API-02-18</td><td>A01, A02, A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-016.2</td><td>S01 Proposal §2.3</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>15, 15.1; Annex E E.6</td><td>AC-API-02-15</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-016.3</td><td>S01 Proposal §3.3</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>Annex D D.1, D.2</td><td>AC-API-02-16, AC-SEC-API-02-07, AC-SEC-API-02-08</td><td>A02, A04, A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-016.4</td><td>S01 Proposal §4.3</td><td>W6, W7</td><td>None (API)</td><td>EPIC-API-02</td><td>Annex D D.5; 5.5</td><td>AC-API-02-17, AC-API-02-18, AC-SEC-API-02-07, AC-SEC-API-02-10, AC-SEC-API-02-11</td><td>A04, A05, A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<h2 id='20'>Appendix B - Open Points</h2>
+<p>Gaps and conflicts between the FRD, the workflows, the HLD, Annex D and the secure coding baseline. Each has a suggested decision; the owner decides. Phase 2 (FR-035 to FR-038) is out of scope.</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Gap or conflict</th><th>Suggested decision</th><th>Who decides</th></tr>
+<tr><td>1</td><td><b>Group on identify.</b> FR-015.1 says search across the tenant or the named group; FR-015.4 says only the group named; Annex D lists group_id as the search scope.</td><td>Decide: group_id required (suggested), or whole-tenant search allowed for some keys.</td><td>Product owner</td></tr>
+<tr><td>2</td><td><b>Threshold in the request.</b> Annex D lets the caller send threshold; FR-009.1 says strictness is adjusted only within limits set by the platform administrator. A caller could loosen matching.</td><td>Ignore the field, or accept it only inside the platform limits and log it (AC-SEC-API-02-14, blue).</td><td>Product owner, security lead</td></tr>
+<tr><td>3</td><td><b>Reply fields.</b> FR-014.2 wants the threshold used in the reply; Annex D verify reply does not list it. FR-016.3 wants the processing time; Annex D D.1 names X-Request-Id only. The outcome value for a completed non-match is not named (D.2 names matched, rejected, error).</td><td>Add the threshold, the processing time and an outcome value (suggested not_matched) to Annex D.</td><td>Solution architect</td></tr>
+<tr><td>4</td><td><b>Unknown employee.</b> Annex D D.2 says 404 when the employee is not found; D.5 lists USER_NOT_ENROLLED as a code and D.2 says 422 for a refused check.</td><td>Pick one status for USER_NOT_ENROLLED (suggested 422 with the code).</td><td>Solution architect</td></tr>
+<tr><td>5</td><td><b>Code names.</b> FR-003.2 says RATE_LIMIT_EXCEEDED; Annex D D.5 says RATE_LIMITED. HLD 13.4 uses LIVENESS_FAILED, not in D.5. FR-031.3 names 413; D.2 has no 413.</td><td>One code list in the OpenAPI file; align FRD, HLD and Annex D.</td><td>Solution architect</td></tr>
+<tr><td>6</td><td><b>Names of candidates.</b> On a non-match the identify reply returns ranked candidates; this shows the terminal who looks like the person.</td><td>Show the best score only to a device key; show candidates to an administrator-scope key and in the console log (blue criterion).</td><td>Product owner, ABC</td></tr>
+<tr><td>7</td><td><b>top_k and candidates.</b> Default top_k and whether candidates below the threshold are returned are not stated.</td><td>Suggested default 3; return candidates below the threshold only to administrator-scope keys.</td><td>Solution architect</td></tr>
+<tr><td>8</td><td><b>Deactivated employees.</b> FR-013.3 (blue) says a deactivated employee is not recognised; the search rule is not written in FR-015.</td><td>Exclude them in the search filter (blue criterion).</td><td>Product owner</td></tr>
+<tr><td>9</td><td><b>Both frames and image sent.</b> Precedence not stated (FR-031.2 says frames activates burst, image single).</td><td>Suggested: frames wins; refuse a mismatch with 400.</td><td>Solution architect</td></tr>
+<tr><td>10</td><td><b>Switching checks off.</b> FR-014.4 allows the tenant policy to switch presence and live-person checks off; who may do it, and whether the reply says so, is not stated. Switching off weakens attendance fraud protection.</td><td>Platform administrator only, audited, shown in the reply (blue criterion).</td><td>Product owner, ABC</td></tr>
+<tr><td>11</td><td><b>Timing figures.</b> FR-016.2 says 145 to 180 ms CPU; FR-043.5 and HLD say 104 ms (1:N) and 61 ms (1:1) measured in the POC; p95 under 250 ms. Q-007 end-to-end under 1 second is an assumption. All are targets (OI-005).</td><td>State which figure is the acceptance figure in the FRD; validate on ABC&#x27;s site (Annex E).</td><td>Product owner</td></tr>
+<tr><td>12</td><td><b>Webhook.</b> Annex D D.6 and HLD INT-02 describe a signed webhook; the secure coding baseline (section 3 and SC-A08-07) says no callbacks or webhooks, and the Q-009 suggestion is that the terminal passes the result on.</td><td>Settle with Q-009; if no webhook, remove D.6; if yes, baseline control SC-A08-07 changes.</td><td>ABC (Q-009), project owner</td></tr>
+<tr><td>13</td><td><b>Counting.</b> Q-014 is open on whether refused checks count; W6 and W7 write a count on every outcome.</td><td>Follow the Q-014 suggestion (every processed check counts once, including refused ones).</td><td>ABC (Q-014)</td></tr>
+<tr><td>14</td><td><b>Mode and device.</b> Q-008 (identify or verify), Q-002 and OI-002 (device, photos per check, dwell rule) block the choice of tier and the integration guide.</td><td>Answer before LLD.</td><td>ABC</td></tr>
+<tr><td>15</td><td><b>Roles.</b> No console role calls these routes. Role rules for Platform Support and Viewer do not apply to /v1; only log rows are visible (EPIC-TEN-07).</td><td>State that /v1 accepts keys only.</td><td>Solution architect</td></tr>
+<tr><td>16</td><td><b>Similarity range.</b> FR-014.2 says 0.0 to 1.0; cosine similarity can be negative.</td><td>Clamp to 0.0 to 1.0 in the reply.</td><td>Solution architect</td></tr>
+<tr><td>17</td><td><b>Security gaps from the baseline.</b> G-1 (effort), G-2 and Q-018 (no penetration test), G-5 (plain vector); TLS version differs (FR-044.2 says 1.3, HLD says 1.2 or higher).</td><td>As suggested in the baseline section 8; decide the TLS minimum.</td><td>Project owner, ABC</td></tr>
+</table></div>
+</div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script></body></html>

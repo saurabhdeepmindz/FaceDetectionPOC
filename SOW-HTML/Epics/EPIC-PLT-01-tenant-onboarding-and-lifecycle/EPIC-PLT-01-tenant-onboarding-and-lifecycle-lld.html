@@ -1,0 +1,2900 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-PLT-01 Tenant onboarding and lifecycle</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-PLT-01 Tenant onboarding and lifecycle</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-thin-shared'>6.0 Foundation (thin, shared)</a></li><li><a href='#61-slice-s1-tenant-model-and-the-tenant-list-be-story-001'>6.1 Slice S1 - Tenant model and the tenant list (BE, story 001)</a></li><li><a href='#62-slice-s2-create-a-tenant-and-send-the-first-invitation-be-stories-002-and-003'>6.2 Slice S2 - Create a tenant and send the first invitation (BE, stories 002 and 003)</a></li><li><a href='#63-slice-s3-suspend-reactivate-and-the-lifecycle-rules-be-stories-004-and-006'>6.3 Slice S3 - Suspend, reactivate and the lifecycle rules (BE, stories 004 and 006)</a></li><li><a href='#64-slice-s4-offboard-be-story-005'>6.4 Slice S4 - Offboard (BE, story 005)</a></li><li><a href='#65-slice-s5-screen-plt-04-tenant-list-and-status-the-list-fe-story-007'>6.5 Slice S5 - Screen PLT-04 Tenant List and Status: the list (FE, story 007)</a></li><li><a href='#66-slice-s6-plt-04-suspend-and-reactivate-dialog-fe-story-008'>6.6 Slice S6 - PLT-04 suspend and reactivate dialog (FE, story 008)</a></li><li><a href='#67-slice-s7-plt-04-offboard-confirmation-fe-story-009'>6.7 Slice S7 - PLT-04 offboard confirmation (FE, story 009)</a></li><li><a href='#68-slice-s8-screen-plt-05-create-tenant-and-the-result-page-fe-stories-010-and-011'>6.8 Slice S8 - Screen PLT-05 Create Tenant and the result page (FE, stories 010 and 011)</a></li><li><a href='#69-slice-s9-end-to-end-and-test-packs-int-stories-012-013-014'>6.9 Slice S9 - End to end and test packs (INT, stories 012, 013, 014)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li><li><a href='#84-references-to-open-decisions-tbd-and-what-the-design-does-meanwhile'>8.4 References to open decisions (TBD) and what the design does meanwhile</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-plt-01-tenant-onboarding-and-lifecycle-v01">LLD EPIC-PLT-01 Tenant onboarding and lifecycle (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Text in <span class="blue">blue</span> is Suggested - to confirm; black is stated or agreed.</p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p><strong>Purpose.</strong> Design the back end, the front end and the tests for creating a tenant (screen PLT-05) and for listing, suspending, reactivating and offboarding tenants (screen PLT-04): FR-001.1 to FR-001.4 and FR-002.1 to FR-002.4.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>14 (6 BE, 5 FE, 3 INT)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>6, all owned here (C-PLT01-01 to 06); none reference-only</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>2 screens, 8 HF states: PLT-04 (main, empty-list, suspend-dialog, offboard-confirmation) and PLT-05 (main, validation-errors, duplicate-short-code, tenant-created)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>9 (S1 to S9)</td>
+</tr>
+<tr>
+<td>File rows / classes / sub-tasks</td>
+<td>107 file rows, 69 named classes or modules, 107 reserved sub-tasks (52 BE, 48 FE, 7 IN)</td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>Epic v0.1, stories v0.1 (5 Dec 2026), HLD v0.9 with Annexes C, D and G, secure coding baseline v0.1, project structure v0.2, HF pages of 5 Dec 2026</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review. Pass 1 only: no pseudo-code files yet.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope.</strong> In: the tenant record, create with limits and first administrator in one unit of work, invitation request and resend, the tenant list, the three status steps with reason, offboarding with typed code and all-or-nothing deletion through a port, the two screens, the test packs. Out: setting limits after creation (EPIC-PLT-02), the platform audit view (EPIC-PLT-04), the invitation link and its e-mail (EPIC-LGN-01), the deletion of templates and keys themselves (EPIC-API-07, EPIC-TEN-05), the suspended banner (EPIC-TEN-01), device-side refusal (EPIC-API-05), invoicing.</p>
+<p><strong>Letters used in section 10.</strong> J is kept for back-end unit tests (pytest); the skill names Jest, which this project does not use.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How it shows here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse first</td>
+<td>Guards, tenant scope, idempotency helper, unit of work, audit writer, key cache, exception handler, <code>ConfirmWithReason</code> come from EPIC-SEC-01. The invitation link and mail come from EPIC-LGN-01. This epic writes the tenant record and the status rules.</td>
+</tr>
+<tr>
+<td>Thin routers</td>
+<td><code>tenants_router.py</code> (skeleton exists) gets six routes, each a guard, a schema and one service call (B4).</td>
+</tr>
+<tr>
+<td>Small classes</td>
+<td>Services are split by job: <code>TenantListService</code>, <code>OnboardingService</code>, <code>InvitationService</code>, <code>LifecycleService</code>, <code>OffboardService</code>, <code>TenantStatusService</code>. No class passes 250 lines; no method passes 30.</td>
+</tr>
+<tr>
+<td>One contract owner</td>
+<td>Six contracts, six owners in stories 001 to 005; none is shared (section 7).</td>
+</tr>
+<tr>
+<td>Never block</td>
+<td>Deletion of templates and keys, the device-side refusal, the last-activity source and the first-administrator account are reached through named ports with stand-ins (section 8).</td>
+</tr>
+<tr>
+<td>All or nothing</td>
+<td>Create and offboard use one unit of work; a failure leaves nothing half-done.</td>
+</tr>
+<tr>
+<td>Applied at once</td>
+<td>Every status change clears the key cache after commit, so the device API refuses the next call.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Names of EPIC-SEC-01 and EPIC-LGN-01 classes follow their epic section 9c; their LLDs are written in parallel, so method names of those classes are suggested and checked when the LLDs exist. Existing files were checked on disk (<code>source-code/</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Layer</th>
+<th>Exists now</th>
+<th>Action</th>
+<th>Owner epic</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>domain (app)</td>
+<td>Yes, skeleton with <code>router = APIRouter(prefix="/tenants")</code></td>
+<td>Extend</td>
+<td>EPIC-PLT-01</td>
+<td>Six routes added; EPIC-PLT-02 adds its own file <code>limits_router.py</code>.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>app</td>
+<td>Yes, <code>create_app</code> raises NotImplementedError</td>
+<td>Extend</td>
+<td>EPIC-PLT-01 first (or LGN-01)</td>
+<td>Includes the router and the standard handler.</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/__init__.py</code></td>
+<td>domain</td>
+<td>Yes, empty <code>__all__</code></td>
+<td>Extend</td>
+<td>EPIC-PLT-01</td>
+<td>Export services, <code>TenantStatusService</code>, ports, exceptions (B17).</td>
+</tr>
+<tr>
+<td><code>libs/tenants</code> folders services, repositories, models, errors, policies, ports, enums</td>
+<td>domain</td>
+<td>No (only <code>__init__.py</code>)</td>
+<td>New</td>
+<td>EPIC-PLT-01</td>
+<td>Names follow structure 4.3.</td>
+</tr>
+<tr>
+<td><code>platform_role_dependency.py</code></td>
+<td>platform guard (app)</td>
+<td>No (<code>dependencies/</code> has <code>.gitkeep</code>)</td>
+<td>New</td>
+<td>EPIC-PLT-01 over RolePermissionPolicy (EPIC-SEC-01)</td>
+<td>Reused by EPIC-PLT-02, PLT-03, PLT-04. May be renamed by the SEC-01 LLD.</td>
+</tr>
+<tr>
+<td>RolePermissionPolicy, TenantScopeService, AuditService, IdempotencyGuard, UnitOfWork, KeyCacheService, ExceptionHandler, Logging filter</td>
+<td>platform</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-SEC-01</td>
+<td>Never redesigned here.</td>
+</tr>
+<tr>
+<td><code>UserService.create_invited_user</code>, <code>CredentialLinkService</code>, <code>InvitationMailService</code></td>
+<td>domain (accounts)</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-LGN-01</td>
+<td>Reached through <code>FirstAdminPort</code>.</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/</code>, <code>presenters/tenants/</code>, <code>utils/</code></td>
+<td>app</td>
+<td>No (folders have <code>.gitkeep</code> or are missing)</td>
+<td>New</td>
+<td>EPIC-PLT-01</td>
+<td>One schema per file (B8).</td>
+</tr>
+<tr>
+<td><code>backend/config/tenants.py</code></td>
+<td>config</td>
+<td>No (<code>config/</code> has <code>.gitkeep</code>)</td>
+<td>New</td>
+<td>EPIC-PLT-01</td>
+<td>Settings read from the environment (B12).</td>
+</tr>
+<tr>
+<td>Alembic revision <code>plt01_tenants</code></td>
+<td>migration</td>
+<td>No (<code>versions/</code> has <code>.gitkeep</code>)</td>
+<td>New</td>
+<td>EPIC-PLT-01</td>
+<td>Additive to base revision 0001 of Annex C.</td>
+</tr>
+<tr>
+<td><code>libs/usage</code>, <code>libs/employees</code>, <code>libs/api_keys</code></td>
+<td>domain</td>
+<td>Empty <code>__init__.py</code></td>
+<td>Reuse</td>
+<td>EPIC-PLT-03, API-07, TEN-05</td>
+<td>Only through <code>TenantDataRemovalPort</code> and <code>LastActivityPort</code>.</td>
+</tr>
+<tr>
+<td>Front end <code>features/tenants</code> (<code>index.ts</code>, empty folders)</td>
+<td>feature</td>
+<td>Yes, skeleton</td>
+<td>Extend</td>
+<td>EPIC-PLT-01</td>
+<td>First epic to add files to it.</td>
+</tr>
+<tr>
+<td><code>ui</code> Pill, Modal, Textarea, Toast, Select; <code>console</code> FilterBar, EmptyState</td>
+<td>shared</td>
+<td>No (<code>.gitkeep</code> only)</td>
+<td>New (shared)</td>
+<td>EPIC-PLT-01</td>
+<td>First needed here; later screens reuse.</td>
+</tr>
+<tr>
+<td><code>console/ConfirmWithReason</code></td>
+<td>shared</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-SEC-01</td>
+<td>Stand-in: a minimal version made here and handed over.</td>
+</tr>
+<tr>
+<td><code>PlatformShell</code>, <code>Card</code>, <code>Alert</code>, <code>Button</code>, <code>Input</code>, HF stylesheet port</td>
+<td>shared</td>
+<td>No</td>
+<td>Reuse</td>
+<td>EPIC-PLT-03, EPIC-LGN-01</td>
+<td>See 6.0.</td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code>, <code>frontend/src/lib/idempotency.ts</code></td>
+<td>shared</td>
+<td>No</td>
+<td>Extend / New</td>
+<td>EPIC-LGN-01 makes the map; here adds two entries and the key helper</td>
+<td>F18 keeps all addresses in one file.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<pre class="mermaid">flowchart LR
+  subgraph Apps
+    ADM[admin_api: tenants_router, platform_role_dependency, adapters]
+  end
+  subgraph Domain
+    TEN[tenants: OnboardingService, InvitationService, LifecycleService, OffboardService, TenantStatusService]
+    ACC[accounts: UserService, CredentialLinkService]
+    API[api_keys, employees - removal]
+    USG[usage - last activity]
+  end
+  subgraph Technical
+    AUD[audit: AuditService]
+    CAC[cache: KeyCacheService]
+    DB[(PostgreSQL: tenants, tenant_limits, admin_users)]
+  end
+  ADM --&gt; TEN
+  ADM -. FirstAdminPort adapter .-&gt; ACC
+  ADM -. TenantDataRemovalPort adapter .-&gt; API
+  ADM -. LastActivityPort adapter .-&gt; USG
+  ADM -. KeyCacheAdapter .-&gt; CAC
+  TEN --&gt; AUD
+  TEN --&gt; DB
+</pre>
+<p>Layer rule (B3): <code>tenants</code>, <code>accounts</code>, <code>api_keys</code>, <code>employees</code>, <code>usage</code> are domain peers and do not import each other; the app wires them through four ports. <code>tenants</code> does not import <code>access</code> or <code>cache</code>.</p>
+<p><strong>Status diagrams</strong> are in slices S1 (tenant status), S2 (invitation) and S8 (create page states). <strong>Front-end folders</strong> (feature <code>tenants</code>, route group <code>(platform)</code>):</p>
+<pre><code class="language-text">frontend/src/
+  app/(platform)/tenants/tenantlist/page.tsx  createtenant/page.tsx
+  features/tenants/
+    components/ TenantListRoute TenantListPage TenantTable TenantRowActions TenantListBanners TenantStatusDialog
+                ConfirmOffboardDialog CreateTenantRoute CreateTenantPage TenantCreatedResult
+    hooks/      useTenants.ts useTenantStatusChange.ts useCreateTenant.ts useResendInvitation.ts tenants.keys.ts
+    services/   tenants.service.ts
+    schemas/    tenantSchema.ts statusReasonSchema.ts offboardConfirmSchema.ts
+    types/      tenant.types.ts
+    constants/  tenants.constants.ts
+  components/ui/ Pill Modal Textarea Toast Select      components/console/ FilterBar EmptyState (ConfirmWithReason: EPIC-SEC-01)
+  lib/idempotency.ts
+</code></pre>
+<h2 id="5-data">5. Data</h2>
+<p>Tables are described in HLD v0.9 Appendix A and Annex C: <code>tenants</code>, <code>tenant_limits</code>, <code>admin_users</code>, <code>admin_audit_log</code>, <code>usage_monthly</code>, <code>face_templates</code>, <code>api_keys</code>. They are not repeated here. Changes by this epic (one additive Alembic revision):</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Table</th>
+<th>Why</th>
+<th>Slice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add <code>short_code</code> text not null, unique on lower-case value, never reused</td>
+<td>tenants</td>
+<td>Duplicate check without letter case; Offboarded codes stay taken (Suggested, point 15)</td>
+<td>S1</td>
+</tr>
+<tr>
+<td>Add <code>display_no</code> (TEN-nnn from a sequence); the internal <code>tenant_id</code> stays non-guessable</td>
+<td>tenants</td>
+<td><span class="blue">Display number apart from the id (Suggested, point 3)</span></td>
+<td>S1</td>
+</tr>
+<tr>
+<td>Add <code>delivery_type</code>, <code>primary_contact</code>, <code>offboarded_at</code>, <code>usage_retain_until</code>; make <code>region</code> nullable</td>
+<td>tenants</td>
+<td>On-premise has no region (P-D3); 12-month usage record (Suggested, P-D5)</td>
+<td>S1</td>
+</tr>
+<tr>
+<td>Table <code>tenant_limits</code> is created or confirmed by base revision 0001 (Annex C)</td>
+<td>tenant_limits</td>
+<td>Rows are written at creation (FR-001.4)</td>
+<td>S2</td>
+</tr>
+<tr>
+<td>The first administrator is a row of <code>admin_users</code> with status invited and no password</td>
+<td>admin_users</td>
+<td>Made through <code>FirstAdminPort</code> by EPIC-LGN-01 code</td>
+<td>S2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Read and write per story</strong> (from the stories):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Layer</th>
+<th>Tables and data touched (from the story)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT01-001</td>
+<td>BE</td>
+<td>tenants: read (status, delivery type, display code); usage and check logs: read for last activity</td>
+</tr>
+<tr>
+<td>US-PLT01-002</td>
+<td>BE</td>
+<td>tenants: write (status Active); tenant_limits: write; admin_users: write (first administrator, invited); admin_audit_log: write</td>
+</tr>
+<tr>
+<td>US-PLT01-003</td>
+<td>BE</td>
+<td>auth_links (EPIC-LGN-01): one-time link; admin_audit_log: write</td>
+</tr>
+<tr>
+<td>US-PLT01-004</td>
+<td>BE</td>
+<td>tenants: status updated; admin_audit_log: write (who, when, reason, old and new status)</td>
+</tr>
+<tr>
+<td>US-PLT01-005</td>
+<td>BE</td>
+<td>face_templates, api_keys: deleted; tenants: status Offboarded; usage_monthly: kept for the agreed period; admin_audit_log: write; deletion_records: write (Phase 3 table; assumed interface)</td>
+</tr>
+<tr>
+<td>US-PLT01-006</td>
+<td>BE</td>
+<td>tenants: status; admin_audit_log: append-only entry per change or refusal; key cache: cleared</td>
+</tr>
+<tr>
+<td>US-PLT01-007</td>
+<td>FE</td>
+<td>No direct database access; the page works through C-PLT01-01</td>
+</tr>
+<tr>
+<td>US-PLT01-008</td>
+<td>FE</td>
+<td>No direct database access; the dialog works through C-PLT01-03 and C-PLT01-04</td>
+</tr>
+<tr>
+<td>US-PLT01-009</td>
+<td>FE</td>
+<td>No direct database access; the dialog works through C-PLT01-05</td>
+</tr>
+<tr>
+<td>US-PLT01-010</td>
+<td>FE</td>
+<td>No direct database access; the page works through C-PLT01-02</td>
+</tr>
+<tr>
+<td>US-PLT01-011</td>
+<td>FE</td>
+<td>No direct database access; the page shows the answer of C-PLT01-02 and calls C-PLT01-06</td>
+</tr>
+<tr>
+<td>US-PLT01-012</td>
+<td>INT</td>
+<td>Test data only: tenants, api_keys, key cache, check log of a test tenant</td>
+</tr>
+<tr>
+<td>US-PLT01-013</td>
+<td>INT</td>
+<td>Test data only: tenants, admin_users of a test tenant</td>
+</tr>
+<tr>
+<td>US-PLT01-014</td>
+<td>INT</td>
+<td>Test data only; row-level security checked on every tenant table</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-foundation-thin-shared">6.0 Foundation (thin, shared)</h3>
+<p>Every file row below has its test beside the code (<code>test_*.py</code>, <code>Name.test.tsx</code>, G7) under the same sub-task; those files are not listed again. The first four are not built by this epic.</p>
+<table>
+<thead>
+<tr>
+<th>Foundation item</th>
+<th>Owner</th>
+<th>Used by slice</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session guard <code>session_dependency.py</code></td>
+<td>EPIC-LGN-01 over SessionAuthenticationService (EPIC-SEC-01)</td>
+<td>S1 to S4</td>
+<td>Test fixture signing a fake platform session</td>
+</tr>
+<tr>
+<td>Standard failure body, exception handler, AuditService, IdempotencyGuard, UnitOfWork, KeyCacheService, TenantScopeService</td>
+<td>EPIC-SEC-01</td>
+<td>S1 to S4, S9</td>
+<td>In-memory fakes in <code>tests/</code> only</td>
+</tr>
+<tr>
+<td><code>UserService.create_invited_user</code>, <code>CredentialLinkService.create_invitation</code>, <code>InvitationMailService.send_link</code></td>
+<td>EPIC-LGN-01</td>
+<td>S2</td>
+<td><code>FakeFirstAdmin</code> in tests; the port keeps the rest unchanged</td>
+</tr>
+<tr>
+<td>Console shell <code>PlatformShell</code> (side menu, top bar, crumbs), breadcrumb 'Platform Overview / Tenant List and Status'</td>
+<td>EPIC-PLT-03</td>
+<td>S5 to S8</td>
+<td>Minimal placeholder shell</td>
+</tr>
+<tr>
+<td>Ported HF stylesheet <code>frontend/src/styles/hf-tokens.css</code>, <code>hf-ui.css</code> (blocks used here: card, field, input, select, btn, badge, alert, modal, scrim, toolbar, tbl, toasts)</td>
+<td>EPIC-LGN-01 (first front-end epic)</td>
+<td>S5 to S8</td>
+<td>Copy from <code>Docs/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/assets/</code></td>
+</tr>
+<tr>
+<td><code>ui</code> Card, Alert, Button, Input; <code>lib/api-client.ts</code>; session store with the role</td>
+<td>EPIC-LGN-01</td>
+<td>S5 to S8</td>
+<td>Plain markup with the HF classes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-slice-s1-tenant-model-and-the-tenant-list-be-story-001">6.1 Slice S1 - Tenant model and the tenant list (BE, story 001)</h3>
+<p>The first slice makes the tenant record and the guard, then the read-only list with search and a status filter. The router file already exists as a skeleton and is extended, never replaced.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>Extend (skeleton exists, no route yet)</td>
+<td>tenants_router: list_tenants</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/dependencies/platform_role_dependency.py</code></td>
+<td>New (reuses libs/access)</td>
+<td>platform_role_dependency: require_platform_read, require_super_admin (thin: calls RolePermissionPolicy.authorize (EPIC-SEC-01) and writes the refusal audit entry)</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_list_query_schema.py</code></td>
+<td>New</td>
+<td>TenantListQuerySchema: validate_q, validate_status</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/tenant_list_response_schema.py</code></td>
+<td>New</td>
+<td>TenantListItemSchema: model_validate</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/tenants/tenant_presenter.py</code></td>
+<td>New</td>
+<td>TenantPresenter: present_list_item, present_created (no internal id, no hash; present_created is used by story 002)</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/tenant_list_service.py</code></td>
+<td>New</td>
+<td>TenantListService: list_tenants</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/tenant/</code></td>
+<td>New (named in structure)</td>
+<td>TenantRepository: list_page, get_by_id, get_by_short_code_ci, insert, update_status (contract.py, database.py, <strong>init</strong>.py; bound parameters only)</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/models/tenant_model.py</code></td>
+<td>New (named in structure)</td>
+<td>TenantModel</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/enums/tenant_status_enum.py</code></td>
+<td>New</td>
+<td>TenantStatus: ACTIVE, SUSPENDED, OFFBOARDED; DeliveryType: CLOUD_HOSTED, ON_PREMISE</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/last_activity_port.py</code></td>
+<td>New</td>
+<td>LastActivityPort: last_activity_for (Protocol; adapter reads usage and logs)</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/utils/tenant_data_adapters_util.py</code></td>
+<td>New</td>
+<td>LastActivityAdapter: last_activity_for; KeyCacheAdapter: clear_tenant; TenantDataRemovalAdapter: delete_all_for_tenant (adapters of the ports; the app may import several libs)</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/{rev}_plt01_tenants.py</code></td>
+<td>New (Alembic, additive)</td>
+<td>upgrade: tenants short_code (unique, lower-case index), display_no, delivery_type, primary_contact, offboarded_at, usage_retain_until; region nullable</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-12</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_tenant_list_api.py</code></td>
+<td>New</td>
+<td>test_list_all, test_search_plain_text, test_status_filter, test_bad_status_400, test_support_may_read, test_tenant_role_refused</td>
+<td>US-PLT01-001</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-001-BE-13</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: TenantListService.list_tenants (US-PLT01-001)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard has checked a platform session; Super Administrator and View-only Support may read.</td>
+<td>platform_role_dependency.require_platform_read</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Check q (0 to 100 characters, plain text) and status (one of three); refuse naming the field (control step for AC-SEC-PLT-04-09).</td>
+<td>TenantListQuerySchema.validate_q, TenantListQuerySchema.validate_status</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Read one page with bound parameters: q matches name, display code and short code; the cursor is opaque.</td>
+<td>TenantRepository.list_page</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Join the last activity of each tenant; a missing value is shown as empty until the source exists.</td>
+<td>LastActivityPort.last_activity_for</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Shape each item; an Offboarded tenant carries <code>data_deleted</code>; internal values are left out.</td>
+<td>TenantPresenter.present_list_item</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tenant status (the only three steps; see slice S3)</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Active: created (S2)
+    Active --&gt; Suspended: suspend with reason
+    Suspended --&gt; Active: reactivate with reason
+    Active --&gt; Offboarded: offboard with reason and code
+    Suspended --&gt; Offboarded: offboard with reason and code
+    Offboarded --&gt; [*]
+</pre>
+<h3 id="62-slice-s2-create-a-tenant-and-send-the-first-invitation-be-stories-002-and-003">6.2 Slice S2 - Create a tenant and send the first invitation (BE, stories 002 and 003)</h3>
+<p>One call creates the tenant, its starting limits and its first administrator together, or nothing. <code>tenants</code> and <code>accounts</code> are domain peers (B3), so the first administrator is made through <code>FirstAdminPort</code>; the adapter sits in the app. The invitation link and the e-mail belong to EPIC-LGN-01; this epic only asks for them and records whether they were sent.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>Extend</td>
+<td>tenants_router: create_tenant</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/create_tenant_schema.py</code></td>
+<td>New</td>
+<td>CreateTenantSchema: validate_short_code, validate_region_rule, validate_limits, validate_admin_email, validate_text</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/onboarding_service.py</code></td>
+<td>New (named in structure)</td>
+<td>OnboardingService: create_tenant, write_creation_audit</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/models/tenant_limits_model.py</code></td>
+<td>New</td>
+<td>TenantLimitsModel (EPIC-PLT-02 adds the version column)</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/repositories/tenant_limits/</code></td>
+<td>New</td>
+<td>TenantLimitsRepository: create (contract.py, database.py, <strong>init</strong>.py; EPIC-PLT-02 extends)</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/first_admin_port.py</code></td>
+<td>New</td>
+<td>FirstAdminPort: create_first_admin, issue_invitation, cancel_open_invitations, invitation_state</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/utils/first_admin_adapter_util.py</code></td>
+<td>New</td>
+<td>FirstAdminAdapter: create_first_admin, issue_invitation, cancel_open_invitations, invitation_state (calls UserService.create_invited_user and CredentialLinkService.create_invitation (EPIC-LGN-01))</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/short_code_in_use_exception.py</code></td>
+<td>New</td>
+<td>ShortCodeInUseException (409 names the other tenant)</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/config/tenants.py</code></td>
+<td>New (structure 2.3 names config/)</td>
+<td>TenantSettings: reason_min, reason_max, short_code_max, usage_retention_months, region_values (usage_retention_months 12 is Suggested (P-D5, Q-016))</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/services/idempotency_service.py</code></td>
+<td>Reuse (EPIC-SEC-01) - call and test</td>
+<td>IdempotencyGuard: run_once (Idempotency-Key header; same key returns the first result)</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/libs/database/services/unit_of_work_service.py</code></td>
+<td>Reuse (EPIC-SEC-01) - call and test</td>
+<td>UnitOfWork: run (one commit or one rollback)</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_create_tenant_api.py</code></td>
+<td>New</td>
+<td>test_create_ok, test_validation_names_every_field, test_duplicate_short_code_409, test_double_send_one_tenant, test_two_same_code_race, test_rollback_when_first_admin_fails, test_view_only_refused, test_hostile_text_is_plain</td>
+<td>US-PLT01-002</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-002-BE-12</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/invitation_service.py</code></td>
+<td>New</td>
+<td>InvitationService: send_first_admin_invitation, resend</td>
+<td>US-PLT01-003</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-003-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>Extend</td>
+<td>tenants_router: resend_invitation</td>
+<td>US-PLT01-003</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-003-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/invitation_already_accepted_exception.py</code></td>
+<td>New</td>
+<td>InvitationAlreadyAcceptedException (409 ALREADY_ACCEPTED (suggested))</td>
+<td>US-PLT01-003</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-003-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/accounts/services/credential_link_service.py</code></td>
+<td>Reuse (EPIC-LGN-01) - call and test</td>
+<td>CredentialLinkService: create_invitation (one-time, unguessable, 7 days, newer cancels older; the Super Administrator never sees it)</td>
+<td>US-PLT01-003</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-003-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/accounts/services/invitation_mail_service.py</code></td>
+<td>Reuse (EPIC-LGN-01) - call and test</td>
+<td>InvitationMailService: send_link (goes only to the address on the account, through the shared outside-call client)</td>
+<td>US-PLT01-003</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-003-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_invitation_api.py</code></td>
+<td>New</td>
+<td>test_invitation_sent_flag, test_not_sent_still_201, test_resend_cancels_old_link, test_resend_after_accept_409, test_mail_down_clear_result</td>
+<td>US-PLT01-003</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-003-BE-06</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: OnboardingService.create_tenant (US-PLT01-002)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Guard: Super Administrator only; any other caller is refused and logged (control step for AC-SEC-PLT-05-01).</td>
+<td>platform_role_dependency.require_super_admin</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Look up the Idempotency-Key; a seen key returns the first result (control step for AC-SEC-PLT-05-04).</td>
+<td>IdempotencyGuard.run_once</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Validate every field and return all wrong fields together; region required for cloud-hosted and absent for on-premise; strip line breaks from the e-mail (control steps for AC-SEC-PLT-05-02, 05-03).</td>
+<td>CreateTenantSchema.validate_short_code, CreateTenantSchema.validate_region_rule, CreateTenantSchema.validate_limits, CreateTenantSchema.validate_admin_email, CreateTenantSchema.validate_text</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Check the short code case-insensitively against every tenant, Offboarded ones included; the unique index closes the race of two calls at once (control step for AC-SEC-PLT-05-04).</td>
+<td>TenantRepository.get_by_short_code_ci, ShortCodeInUseException</td>
+</tr>
+<tr>
+<td>5</td>
+<td>In one unit of work: insert the tenant (Active) and its limits, create the first administrator without a password, store the key; any failure undoes all (control step for AC-SEC-PLT-05-05).</td>
+<td>UnitOfWork.run, TenantRepository.insert, TenantLimitsRepository.create, FirstAdminPort.create_first_admin</td>
+</tr>
+<tr>
+<td>6</td>
+<td>After the commit ask for the invitation; a mail failure does not undo the tenant, <code>invitation_sent</code> is false.</td>
+<td>InvitationService.send_first_admin_invitation</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Write the audit entry: who, when, tenant, delivery type, starting limits, invitation result (control step for AC-SEC-PLT-05-10). Answer 201 with the presenter shape.</td>
+<td>OnboardingService.write_creation_audit, AuditService.record_event, TenantPresenter.present_created</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: InvitationService.send_first_admin_invitation and resend (US-PLT01-003)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ask the account side to cancel open links and make one new one-time link for the first administrator (control step for AC-SEC-PLT-05-06).</td>
+<td>FirstAdminPort.cancel_open_invitations, FirstAdminPort.issue_invitation, CredentialLinkService.create_invitation</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The mail goes to the address held on the account, line breaks removed, through the shared sender with a time limit and a limited number of growing retries (control step for AC-SEC-PLT-05-08).</td>
+<td>InvitationMailService.send_link</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Record <code>invitation_sent</code>; on failure answer with a clear result without internal detail.</td>
+<td>InvitationService.send_first_admin_invitation</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Resend: refuse with ALREADY_ACCEPTED when the password was already set.</td>
+<td>FirstAdminPort.invitation_state, InvitationAlreadyAcceptedException</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Create tenant (key flow)</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant UI as CreateTenantPage
+    participant R as tenants_router
+    participant O as OnboardingService
+    participant U as UnitOfWork
+    participant F as FirstAdminPort
+    participant I as InvitationService
+    UI-&gt;&gt;R: POST tenants (Idempotency-Key)
+    R-&gt;&gt;O: create_tenant
+    O-&gt;&gt;U: run
+    U-&gt;&gt;U: insert tenant, limits
+    U-&gt;&gt;F: create_first_admin (no password)
+    U--&gt;&gt;O: commit or rollback
+    O-&gt;&gt;I: send_first_admin_invitation
+    I--&gt;&gt;O: invitation_sent true or false
+    O--&gt;&gt;R: identifier, invitation_sent, 7 days
+    R--&gt;&gt;UI: 201 or 400, 403, 409, 503
+</pre>
+<p><strong>Invitation of the first administrator</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Created: tenant created
+    Created --&gt; Sent: mail accepted
+    Created --&gt; NotSent: mail failed
+    NotSent --&gt; Sent: Send again (old link cancelled)
+    Sent --&gt; Used: password set (EPIC-LGN-01)
+    Sent --&gt; Cancelled: newer link made
+    Sent --&gt; Expired: 7 days
+</pre>
+<h3 id="63-slice-s3-suspend-reactivate-and-the-lifecycle-rules-be-stories-004-and-006">6.3 Slice S3 - Suspend, reactivate and the lifecycle rules (BE, stories 004 and 006)</h3>
+<p>One rule service holds the three allowed steps, treats a repeat as the first call, clears the key cache and writes the record. Suspend and reactivate are thin calls on top of it.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/tenants/policies/tenant_status_policy.py</code></td>
+<td>New</td>
+<td>TenantStatusPolicy: is_allowed, allowed_steps, writes_allowed (three steps as data; follows Status tables and transition checks (EPIC-SEC-01))</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/lifecycle_service.py</code></td>
+<td>New (named in structure)</td>
+<td>LifecycleService: apply_step, load_tenant, write_status_audit</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/tenant_status_service.py</code></td>
+<td>New</td>
+<td>TenantStatusService: status_of, require_serving, require_writable (the one reader of status for the key check and the write routes)</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/tenant_status_port.py</code></td>
+<td>New</td>
+<td>TenantStatusPort: status_of, require_serving (Protocol for EPIC-SEC-01 and EPIC-API-05)</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/invalid_status_change_exception.py</code></td>
+<td>New</td>
+<td>InvalidStatusChangeException (409 INVALID_STATUS_CHANGE (suggested))</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/tenant_not_found_exception.py</code></td>
+<td>New</td>
+<td>TenantNotFoundException</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/tenant_suspended_exception.py</code></td>
+<td>New</td>
+<td>TenantSuspendedException (code TENANT_SUSPENDED (Annex D.5))</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>Extend (skeleton)</td>
+<td>main: create_app (include tenants router, register standard exception handler) (reuses ExceptionHandler.handle (EPIC-SEC-01): no stack, query or path in a failure body)</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-08</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/key_cache_service.py</code></td>
+<td>Reuse (EPIC-SEC-01, EPIC-API-05) - call and test</td>
+<td>KeyCacheService: invalidate_tenant (called through KeyCacheAdapter.clear_tenant)</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-09</td>
+</tr>
+<tr>
+<td><code>backend/libs/audit/services/audit_service.py</code></td>
+<td>Reuse (EPIC-SEC-01) - call and test</td>
+<td>AuditService: record_event</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-10</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_lifecycle_rules_api.py</code></td>
+<td>New</td>
+<td>test_every_pair_of_steps, test_repeat_is_one_change, test_unknown_tenant_404, test_failure_body_has_no_stack, test_refusal_is_audited</td>
+<td>US-PLT01-006</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>Extend</td>
+<td>tenants_router: suspend_tenant, reactivate_tenant</td>
+<td>US-PLT01-004</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-004-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/lifecycle_reason_schema.py</code></td>
+<td>New</td>
+<td>LifecycleReasonSchema: validate_reason (5 to 500 characters, plain text)</td>
+<td>US-PLT01-004</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-004-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_suspend_reactivate_api.py</code></td>
+<td>New</td>
+<td>test_suspend_ok, test_reactivate_ok, test_empty_reason_400, test_already_suspended_409, test_view_only_refused, test_double_click_one_record</td>
+<td>US-PLT01-004</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-004-BE-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: LifecycleService.apply_step (US-PLT01-004, 006)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Look up the Idempotency-Key; a seen key returns the first result (control step for AC-SEC-PLT-04-03).</td>
+<td>IdempotencyGuard.run_once</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Load the tenant; an unknown identifier is NotFound and no status changes (control step for AC-SEC-PLT-04-11).</td>
+<td>LifecycleService.load_tenant, TenantNotFoundException</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Check the step against the table; refuse every other step, an Offboarded tenant included, and write a refusal record (control step for AC-SEC-PLT-04-02).</td>
+<td>TenantStatusPolicy.is_allowed, InvalidStatusChangeException</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Validate the reason (5 to 500, plain text) before any change (control step for AC-SEC-PLT-04-08).</td>
+<td>LifecycleReasonSchema.validate_reason</td>
+</tr>
+<tr>
+<td>5</td>
+<td>In one unit of work change the status and write the entry with who, what, when, tenant, old and new status, reason and result (control step for AC-SEC-PLT-04-10).</td>
+<td>UnitOfWork.run, TenantRepository.update_status, LifecycleService.write_status_audit</td>
+</tr>
+<tr>
+<td>6</td>
+<td>After the commit clear the key cache for every key of the tenant; calls with any key are refused from the next request (control step for AC-SEC-PLT-04-06).</td>
+<td>KeyCacheAdapter.clear_tenant, KeyCacheService.invalidate_tenant</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Every failure becomes the standard failure body, never a stack, query or path (control step for AC-SEC-PLT-04-12).</td>
+<td>ExceptionHandler.handle</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: TenantStatusService.require_serving (used by the key check and by write routes, TBD-PLT01-08, 09)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The key check (EPIC-SEC-01, API-05) or a tenant write route asks with the tenant from the credential.</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the status; Active is served; Suspended is read-only; Offboarded is refused.</td>
+<td>TenantStatusService.status_of, TenantStatusPolicy.writes_allowed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A refusal raises TenantSuspendedException (code TENANT_SUSPENDED).</td>
+<td>TenantStatusService.require_serving, TenantStatusService.require_writable</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-slice-s4-offboard-be-story-005">6.4 Slice S4 - Offboard (BE, story 005)</h3>
+<p>Irreversible, so all or nothing. The deletion of templates and keys belongs to other epics; this epic calls one port and rolls everything back if it fails.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/admin_api/routers/tenants/tenants_router.py</code></td>
+<td>Extend</td>
+<td>tenants_router: offboard_tenant</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/tenants/offboard_request_schema.py</code></td>
+<td>New</td>
+<td>OffboardRequestSchema: validate_reason, validate_confirm_code (confirm_code compared with the tenant code on the server)</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/services/offboard_service.py</code></td>
+<td>New</td>
+<td>OffboardService: offboard, keep_usage_record (split from LifecycleService to stay under 250 lines)</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/ports/tenant_data_removal_port.py</code></td>
+<td>New</td>
+<td>TenantDataRemovalPort: delete_all_for_tenant (all or nothing inside the caller's unit of work)</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/tenants/errors/deletion_failed_exception.py</code></td>
+<td>New</td>
+<td>DeletionFailedException</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/employees/services/</code></td>
+<td>Reuse (EPIC-API-07, EPIC-TEN-05) - not yet built; stand-in below</td>
+<td>FaceTemplateRemoval: delete_for_tenant; ApiKeyRemoval: delete_for_tenant (behind TenantDataRemovalAdapter.delete_all_for_tenant)</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_offboard_api.py</code></td>
+<td>New</td>
+<td>test_offboard_ok, test_wrong_code_nothing_deleted, test_no_reason_400, test_forced_failure_rolls_back, test_twice_one_run, test_offboarded_refused_again, test_usage_retained</td>
+<td>US-PLT01-005</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-005-BE-07</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: OffboardService.offboard (US-PLT01-005)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Role, identifier format, Idempotency-Key (as in apply_step).</td>
+<td>platform_role_dependency.require_super_admin, IdempotencyGuard.run_once</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Reason present and confirm_code equal to the tenant's code, checked on the server whatever the screen did (control step for AC-SEC-PLT-04-04).</td>
+<td>OffboardRequestSchema.validate_reason, OffboardRequestSchema.validate_confirm_code</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The step must be allowed (Active or Suspended to Offboarded).</td>
+<td>TenantStatusPolicy.is_allowed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>In one unit of work: delete templates, delete keys, set status Offboarded with <code>offboarded_at</code>, set <code>usage_retain_until</code> (12 months, Suggested), write the audit entry; any failure undoes every earlier deletion (control step for AC-SEC-PLT-04-05).</td>
+<td>UnitOfWork.run, TenantDataRemovalPort.delete_all_for_tenant, OffboardService.keep_usage_record, LifecycleService.write_status_audit</td>
+</tr>
+<tr>
+<td>5</td>
+<td>After the commit clear the key cache; templates and keys no longer exist for any role (control step for AC-SEC-PLT-04-07).</td>
+<td>KeyCacheAdapter.clear_tenant</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Offboard (key flow, all or nothing)</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant UI as ConfirmOffboardDialog
+    participant R as tenants_router
+    participant S as OffboardService
+    participant U as UnitOfWork
+    participant P as TenantDataRemovalPort
+    UI-&gt;&gt;R: POST offboard (reason, confirm_code, key)
+    R-&gt;&gt;S: offboard
+    S-&gt;&gt;S: check reason and code
+    S-&gt;&gt;U: run
+    U-&gt;&gt;P: delete_all_for_tenant
+    P--&gt;&gt;U: ok or DeletionFailedException
+    U-&gt;&gt;U: status Offboarded, usage kept, audit entry
+    U--&gt;&gt;S: commit or rollback everything
+    S--&gt;&gt;R: 200 Offboarded or standard error, status unchanged
+</pre>
+<h3 id="65-slice-s5-screen-plt-04-tenant-list-and-status-the-list-fe-story-007">6.5 Slice S5 - Screen PLT-04 Tenant List and Status: the list (FE, story 007)</h3>
+<p>HF page <code>HF-PLT-04-tenant-list-and-status.html</code>, states <code>main</code> and <code>empty-list</code>. Blocks and the component that draws each: page-head and crumbs - PlatformShell (EPIC-PLT-03); toolbar (search and select) - FilterBar; table-wrap and tbl - TenantTable; badge b-success, b-warning, b-neutral - Pill; row actions (btn sm) - TenantRowActions; alert warning 'A suspended tenant' - TenantListBanners; empty card - EmptyState.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/app/(platform)/tenants/tenantlist/page.tsx</code></td>
+<td>New (named in structure 2.2)</td>
+<td>page: default export renders TenantListRoute</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>Extend (file made by the first front-end epic, EPIC-LGN-01)</td>
+<td>ROUTES: tenantList, createTenant</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantListRoute/TenantListRoute.tsx</code></td>
+<td>New</td>
+<td>TenantListRoute: render</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantListPage/TenantListPage.tsx</code></td>
+<td>New (named in structure 4.3)</td>
+<td>TenantListPage: render, onSearch, onFilter, onClear</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantTable/TenantTable.tsx</code></td>
+<td>New</td>
+<td>TenantTable: render, renderCell (text is escaped; no raw HTML)</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantRowActions/TenantRowActions.tsx</code></td>
+<td>New</td>
+<td>TenantRowActions: render, canAct (hidden for View-only Support; the server refuses anyway)</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-03, C-PLT01-04, C-PLT01-05</td>
+<td>ST-PLT01-007-FE-06</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantListBanners/TenantListBanners.tsx</code></td>
+<td>New</td>
+<td>TenantListBanners: renderSuspendedNote, renderReadOnlyNote, renderError</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-07</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ui/Pill/Pill.tsx</code></td>
+<td>New (shared ui, first needed here)</td>
+<td>Pill: render</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-08</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/console/FilterBar/FilterBar.tsx</code></td>
+<td>New (shared console piece)</td>
+<td>FilterBar: render, onChange</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-09</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/console/EmptyState/EmptyState.tsx</code></td>
+<td>New (shared console piece)</td>
+<td>EmptyState: render</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-10</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useTenants.ts</code></td>
+<td>New</td>
+<td>useTenants: query</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-11</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/tenants.keys.ts</code></td>
+<td>New</td>
+<td>tenantKeys: list, detail</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-12</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/tenants.service.ts</code></td>
+<td>New</td>
+<td>tenantsService: listTenants</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-13</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/types/tenant.types.ts</code></td>
+<td>New</td>
+<td>TenantListItem, TenantStatus</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-14</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/constants/tenants.constants.ts</code></td>
+<td>New</td>
+<td>TENANT_TEXT: HF wording (titles, hints, empty state, read-only note)</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-15</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-list.spec.ts</code></td>
+<td>New</td>
+<td>list, search, filter, empty state, view-only</td>
+<td>US-PLT01-007</td>
+<td>C-PLT01-01</td>
+<td>ST-PLT01-007-FE-16</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-list.ux.spec.ts</code></td>
+<td>New</td>
+<td>UX-PLT-04-main, UX-PLT-04-empty-list</td>
+<td>US-PLT01-007</td>
+<td>-</td>
+<td>ST-PLT01-007-FE-17</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-slice-s6-plt-04-suspend-and-reactivate-dialog-fe-story-008">6.6 Slice S6 - PLT-04 suspend and reactivate dialog (FE, story 008)</h3>
+<p>HF state <code>suspend-dialog</code> (the Reactivate dialog has no separate picture and uses the same frame). Blocks: scrim and modal - Modal; modal-head and modal-foot - TenantStatusDialog; reason field - Textarea; confirm button - Button; toast - Toast.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantStatusDialog/TenantStatusDialog.tsx</code></td>
+<td>New</td>
+<td>TenantStatusDialog: render, onConfirm (wraps ConfirmWithReason with the HF wording; Confirm disabled while the call runs)</td>
+<td>US-PLT01-008</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-008-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/console/ConfirmWithReason/ConfirmWithReason.tsx</code></td>
+<td>Reuse (EPIC-SEC-01) - stand-in below</td>
+<td>ConfirmWithReason: render (if not yet built, a minimal version is made here and handed to SEC-01)</td>
+<td>US-PLT01-008</td>
+<td>-</td>
+<td>ST-PLT01-008-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ui/Modal/Modal.tsx</code></td>
+<td>New (shared ui, first needed here)</td>
+<td>Modal: render</td>
+<td>US-PLT01-008</td>
+<td>-</td>
+<td>ST-PLT01-008-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ui/Textarea/Textarea.tsx</code></td>
+<td>New (shared ui)</td>
+<td>Textarea: render</td>
+<td>US-PLT01-008</td>
+<td>-</td>
+<td>ST-PLT01-008-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ui/Toast/Toast.tsx</code></td>
+<td>New (shared ui)</td>
+<td>Toast: show</td>
+<td>US-PLT01-008</td>
+<td>-</td>
+<td>ST-PLT01-008-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/schemas/statusReasonSchema.ts</code></td>
+<td>New</td>
+<td>statusReasonSchema: parse</td>
+<td>US-PLT01-008</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-008-FE-06</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useTenantStatusChange.ts</code></td>
+<td>New</td>
+<td>useTenantStatusChange: suspend, reactivate</td>
+<td>US-PLT01-008</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-008-FE-07</td>
+</tr>
+<tr>
+<td><code>frontend/src/lib/idempotency.ts</code></td>
+<td>New (shared lib)</td>
+<td>newIdempotencyKey (a fresh key per confirmation)</td>
+<td>US-PLT01-008</td>
+<td>-</td>
+<td>ST-PLT01-008-FE-08</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/tenants.service.ts</code></td>
+<td>Extend (same file)</td>
+<td>tenantsService: suspendTenant, reactivateTenant</td>
+<td>US-PLT01-008</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-008-FE-09</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-suspend.spec.ts</code></td>
+<td>New</td>
+<td>suspend, reactivate, empty reason, double click, 409 reload</td>
+<td>US-PLT01-008</td>
+<td>C-PLT01-03, C-PLT01-04</td>
+<td>ST-PLT01-008-FE-10</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-suspend.ux.spec.ts</code></td>
+<td>New</td>
+<td>UX-PLT-04-suspend-dialog</td>
+<td>US-PLT01-008</td>
+<td>-</td>
+<td>ST-PLT01-008-FE-11</td>
+</tr>
+</tbody>
+</table>
+<h3 id="67-slice-s7-plt-04-offboard-confirmation-fe-story-009">6.7 Slice S7 - PLT-04 offboard confirmation (FE, story 009)</h3>
+<p>HF state <code>offboard-confirmation</code>. The dialog says it cannot be undone, asks for the reason and the typed tenant code; the button stays off until both are right, and the server checks again.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/features/tenants/components/ConfirmOffboardDialog/ConfirmOffboardDialog.tsx</code></td>
+<td>New (named in structure)</td>
+<td>ConfirmOffboardDialog: render, canConfirm, onConfirm</td>
+<td>US-PLT01-009</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-009-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/schemas/offboardConfirmSchema.ts</code></td>
+<td>New</td>
+<td>offboardConfirmSchema: parse</td>
+<td>US-PLT01-009</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-009-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useTenantStatusChange.ts</code></td>
+<td>Extend (same file)</td>
+<td>useTenantStatusChange: offboard</td>
+<td>US-PLT01-009</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-009-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/tenants.service.ts</code></td>
+<td>Extend (same file)</td>
+<td>tenantsService: offboardTenant</td>
+<td>US-PLT01-009</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-009-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-offboard.spec.ts</code></td>
+<td>New</td>
+<td>code mismatch keeps button off, cancel deletes nothing, success shows Data deleted, failure shows standard error</td>
+<td>US-PLT01-009</td>
+<td>C-PLT01-05</td>
+<td>ST-PLT01-009-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-offboard.ux.spec.ts</code></td>
+<td>New</td>
+<td>UX-PLT-04-offboard-confirmation</td>
+<td>US-PLT01-009</td>
+<td>-</td>
+<td>ST-PLT01-009-FE-06</td>
+</tr>
+</tbody>
+</table>
+<h3 id="68-slice-s8-screen-plt-05-create-tenant-and-the-result-page-fe-stories-010-and-011">6.8 Slice S8 - Screen PLT-05 Create Tenant and the result page (FE, stories 010 and 011)</h3>
+<p>HF page <code>HF-PLT-05-create-tenant.html</code>, states <code>main</code>, <code>validation-errors</code>, <code>duplicate-short-code</code>, <code>tenant-created</code>. Blocks: card with card-head and card-body (one per section: Company, Delivery, Starting limits, First administrator) - FormSection inside CreateTenantPage; field, input, select, help, err - Input and Select with field messages; alert danger - the two error banners; alert success and the step list (dot done, dot cur) - TenantCreatedResult.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/src/app/(platform)/tenants/createtenant/page.tsx</code></td>
+<td>New (named in structure 2.2)</td>
+<td>page: default export renders CreateTenantRoute</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/CreateTenantRoute/CreateTenantRoute.tsx</code></td>
+<td>New</td>
+<td>CreateTenantRoute: render</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/CreateTenantPage/CreateTenantPage.tsx</code></td>
+<td>New</td>
+<td>CreateTenantPage: render, onSubmit, onCancel (form states only; the result moves to TenantCreatedResult)</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/schemas/tenantSchema.ts</code></td>
+<td>New</td>
+<td>tenantSchema: parse</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useCreateTenant.ts</code></td>
+<td>New</td>
+<td>useCreateTenant: mutate (one request per submit; fresh Idempotency-Key)</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-05</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ui/Select/Select.tsx</code></td>
+<td>New (shared ui)</td>
+<td>Select: render</td>
+<td>US-PLT01-010</td>
+<td>-</td>
+<td>ST-PLT01-010-FE-06</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/tenants.service.ts</code></td>
+<td>Extend (same file)</td>
+<td>tenantsService: createTenant</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-07</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-create.spec.ts</code></td>
+<td>New</td>
+<td>valid create, validation errors, duplicate code, on-premise disables region, view-only has no form</td>
+<td>US-PLT01-010</td>
+<td>C-PLT01-02</td>
+<td>ST-PLT01-010-FE-08</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-create.ux.spec.ts</code></td>
+<td>New</td>
+<td>UX-PLT-05-main, UX-PLT-05-validation-errors, UX-PLT-05-duplicate-short-code</td>
+<td>US-PLT01-010</td>
+<td>-</td>
+<td>ST-PLT01-010-FE-09</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/components/TenantCreatedResult/TenantCreatedResult.tsx</code></td>
+<td>New</td>
+<td>TenantCreatedResult: render, renderNotSent (HF tenant-created; the not-sent state is not drawn (Suggested))</td>
+<td>US-PLT01-011</td>
+<td>C-PLT01-02, C-PLT01-06</td>
+<td>ST-PLT01-011-FE-01</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/hooks/useResendInvitation.ts</code></td>
+<td>New</td>
+<td>useResendInvitation: mutate</td>
+<td>US-PLT01-011</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-011-FE-02</td>
+</tr>
+<tr>
+<td><code>frontend/src/features/tenants/services/tenants.service.ts</code></td>
+<td>Extend (same file)</td>
+<td>tenantsService: resendInvitation</td>
+<td>US-PLT01-011</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-011-FE-03</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-created.spec.ts</code></td>
+<td>New</td>
+<td>result page, review limits, back to list, send again</td>
+<td>US-PLT01-011</td>
+<td>C-PLT01-06</td>
+<td>ST-PLT01-011-FE-04</td>
+</tr>
+<tr>
+<td><code>frontend/tests/ux/tenant-created.ux.spec.ts</code></td>
+<td>New</td>
+<td>UX-PLT-05-tenant-created (and the not-sent variant)</td>
+<td>US-PLT01-011</td>
+<td>-</td>
+<td>ST-PLT01-011-FE-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: Front-end handling of the HF states (stories 007 to 011)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Depends on (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>List: load with <code>useTenants</code>; typing or choosing a status reloads; no match shows 'No tenants found' with Clear filter; a View-only Support user sees no action button.</td>
+<td>useTenants.query, TenantListPage.onSearch, TenantRowActions.canAct, EmptyState.render</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Suspend or Reactivate: open the dialog, reason required, send once with a fresh key; show the new status and a toast.</td>
+<td>TenantStatusDialog.onConfirm, useTenantStatusChange.suspend, newIdempotencyKey</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Offboard: button stays off until the reason is given and the typed code equals the code shown; the server checks again.</td>
+<td>ConfirmOffboardDialog.canConfirm, offboardConfirmSchema.parse</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Create: check with <code>tenantSchema</code>; on 400 mark each field with the server message; on 409 show the other tenant; on 201 show the result page.</td>
+<td>tenantSchema.parse, CreateTenantPage.onSubmit, TenantCreatedResult.render</td>
+</tr>
+<tr>
+<td>5</td>
+<td>If <code>invitation_sent</code> is false show 'not sent' and Send again.</td>
+<td>TenantCreatedResult.renderNotSent, useResendInvitation.mutate</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Page states of PLT-05</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Form
+    Form --&gt; Submitting: Create tenant
+    Submitting --&gt; ValidationErrors: 400
+    Submitting --&gt; DuplicateCode: 409
+    Submitting --&gt; Result: 201
+    ValidationErrors --&gt; Form: corrected
+    DuplicateCode --&gt; Form: other code
+    Result --&gt; ResultNotSent: invitation_sent false
+    ResultNotSent --&gt; Result: Send again ok
+</pre>
+<h3 id="69-slice-s9-end-to-end-and-test-packs-int-stories-012-013-014">6.9 Slice S9 - End to end and test packs (INT, stories 012, 013, 014)</h3>
+<p>No product code. The chain runs on stand-ins for EPIC-API-05, EPIC-API-07, EPIC-TEN-05, EPIC-TEN-01 until they exist, and repeats on the real parts. The packs carry no build hours.</p>
+<table>
+<thead>
+<tr>
+<th>File (repo path under source-code/)</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/tenant_chain_fakes.py</code></td>
+<td>New</td>
+<td>FakeKeyCheck, FakeTemplateStore, FakeKeyStore (stand-ins; TENANT_SUSPENDED read from one place)</td>
+<td>US-PLT01-012</td>
+<td>-</td>
+<td>ST-PLT01-012-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_suspended_calls_api.py</code></td>
+<td>New</td>
+<td>test_suspend_refuses_every_key_incl_cached, test_reactivate_allows, test_offboard_refuses_and_removes, test_cache_not_cleared_fails</td>
+<td>US-PLT01-012</td>
+<td>-</td>
+<td>ST-PLT01-012-IN-02</td>
+</tr>
+<tr>
+<td><code>frontend/tests/e2e/tenant-lifecycle-chain.spec.ts</code></td>
+<td>New</td>
+<td>create, accept invitation, suspend, banner and read-only, reactivate</td>
+<td>US-PLT01-013</td>
+<td>-</td>
+<td>ST-PLT01-013-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_suspended_writes_api.py</code></td>
+<td>New</td>
+<td>test_suspended_tenant_writes_refused_on_existing_routes</td>
+<td>US-PLT01-013</td>
+<td>-</td>
+<td>ST-PLT01-013-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/access/services/tenant_scope_service.py</code></td>
+<td>Reuse (EPIC-SEC-01) - call and test</td>
+<td>TenantScopeService: resolve_tenant (tenant from the credential only)</td>
+<td>US-PLT01-014</td>
+<td>-</td>
+<td>ST-PLT01-014-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_boundary_create.py</code></td>
+<td>New</td>
+<td>test_b_cannot_reach_a_by_path, test_body_tenant_ignored, test_attempt_logged, test_tenant_id_gives_no_access</td>
+<td>US-PLT01-014</td>
+<td>-</td>
+<td>ST-PLT01-014-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_controls.py</code></td>
+<td>New</td>
+<td>one test per AC-SEC-PLT-04-nn and AC-SEC-PLT-05-nn (see section 10)</td>
+<td>US-PLT01-014</td>
+<td>-</td>
+<td>ST-PLT01-014-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>Contract tables are in the stories and are not repeated. Each contract has one owner; reference-only contracts are marked.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Method and path</th>
+<th>Owner story</th>
+<th>Used by</th>
+<th>Owner epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-PLT01-01</td>
+<td>GET /admin/v1/tenants</td>
+<td>US-PLT01-001</td>
+<td>US-PLT01-007</td>
+<td>EPIC-PLT-01 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT01-02</td>
+<td>POST /admin/v1/tenants</td>
+<td>US-PLT01-002</td>
+<td>US-PLT01-010, 011</td>
+<td>EPIC-PLT-01 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT01-03</td>
+<td>POST /admin/v1/tenants/{tenant_id}/suspend</td>
+<td>US-PLT01-004</td>
+<td>US-PLT01-008</td>
+<td>EPIC-PLT-01 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT01-04</td>
+<td>POST /admin/v1/tenants/{tenant_id}/reactivate</td>
+<td>US-PLT01-004</td>
+<td>US-PLT01-008</td>
+<td>EPIC-PLT-01 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT01-05</td>
+<td>POST /admin/v1/tenants/{tenant_id}/offboard</td>
+<td>US-PLT01-005</td>
+<td>US-PLT01-009</td>
+<td>EPIC-PLT-01 (owned here)</td>
+</tr>
+<tr>
+<td>C-PLT01-06</td>
+<td>POST /admin/v1/tenants/{tenant_id}/invitation/resend (path suggested)</td>
+<td>US-PLT01-003</td>
+<td>US-PLT01-011</td>
+<td>EPIC-PLT-01 (owned here)</td>
+</tr>
+</tbody>
+</table>
+<p>Reference-only items: the device-side reply TENANT_SUSPENDED (Annex D.5) is owned by EPIC-API-05 (no C- id yet); the stand-in is <code>FakeKeyCheck</code>. The Limits row action opens a screen owned by EPIC-PLT-02. The invitation link routes are owned by EPIC-LGN-01 (C-LGN01-06 and following); this epic only calls them through <code>FirstAdminPort</code>.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline. Codes are an internal tag; this is not a compliance claim. Reuse rows name the platform class and EPIC-SEC-01 (or the owner epic) as its source.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Platform Super Administrator may create, suspend, reactivate or offboard; any other caller is refused on the server and the refusal is written to the audit log</td>
+<td>US-PLT01-002, 004, 005</td>
+<td>platform_role_dependency.require_super_admin</td>
+<td>ST-PLT01-001-BE-02</td>
+<td>AC-SEC-PLT-05-01</td>
+<td>New - thin guard over RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The same guard on suspend and reactivate; hiding the buttons is not the control</td>
+<td>US-PLT01-004</td>
+<td>platform_role_dependency.require_super_admin</td>
+<td>ST-PLT01-001-BE-02</td>
+<td>AC-SEC-PLT-04-01</td>
+<td>New - same guard, see the row above</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A suspended or offboarded tenant's keys are refused from the next request, including a cached key, because the cache is cleared on every status change</td>
+<td>US-PLT01-006</td>
+<td>KeyCacheAdapter.clear_tenant</td>
+<td>ST-PLT01-001-BE-11</td>
+<td>AC-SEC-PLT-04-06</td>
+<td>New adapter over KeyCacheService (EPIC-SEC-01, EPIC-API-05)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An unknown tenant identifier gives the standard not-found and changes nothing</td>
+<td>US-PLT01-006</td>
+<td>LifecycleService.load_tenant</td>
+<td>ST-PLT01-006-BE-02</td>
+<td>AC-SEC-PLT-04-11</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A user of tenant B cannot read or change anything of tenant A by path, body or changed identifier; the attempt is logged; the tenant comes from the credential only</td>
+<td>US-PLT01-014</td>
+<td>TenantScopeService.resolve_tenant</td>
+<td>ST-PLT01-014-IN-01</td>
+<td>AC-SEC-PLT-05-09</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Knowing a tenant identifier gives no access; a key or a signed-in user of that tenant is still needed</td>
+<td>US-PLT01-014</td>
+<td>TenantScopeService.resolve_tenant</td>
+<td>ST-PLT01-014-IN-01</td>
+<td>AC-SEC-PLT-05-11</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The first administrator's name and e-mail are shown only on the platform pages, masked or left out of logs, and the invitation holds no password</td>
+<td>US-PLT01-002, 011</td>
+<td>TenantPresenter.present_created</td>
+<td>ST-PLT01-001-BE-05</td>
+<td>AC-SEC-PLT-05-07</td>
+<td>New - masking by Logging filter (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The page shows the administrator's e-mail as text only on the result page and holds no password, link or secret</td>
+<td>US-PLT01-011</td>
+<td>TenantCreatedResult.render</td>
+<td>ST-PLT01-011-FE-01</td>
+<td>AC-SEC-PLT-05-07</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The Super Administrator never sees the invitation link; the account side keeps only its hash</td>
+<td>US-PLT01-003</td>
+<td>FirstAdminAdapter.issue_invitation</td>
+<td>ST-PLT01-002-BE-07</td>
+<td>AC-SEC-PLT-05-06</td>
+<td>New adapter over CredentialLinkService (EPIC-LGN-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>After offboarding the face templates and API keys no longer exist; no role can read them</td>
+<td>US-PLT01-005</td>
+<td>TenantDataRemovalAdapter.delete_all_for_tenant</td>
+<td>ST-PLT01-001-BE-11</td>
+<td>AC-SEC-PLT-04-07</td>
+<td>New adapter over the removal of EPIC-API-07 and EPIC-TEN-05</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Search text and status are checked; search text is plain text and bound as a parameter</td>
+<td>US-PLT01-001</td>
+<td>TenantListQuerySchema.validate_q</td>
+<td>ST-PLT01-001-BE-03</td>
+<td>AC-SEC-PLT-04-09</td>
+<td>New - follows Request schemas (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The search box sends plain text and the table shows tenant names as text</td>
+<td>US-PLT01-007</td>
+<td>TenantTable.renderCell</td>
+<td>ST-PLT01-007-FE-05</td>
+<td>AC-SEC-PLT-04-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Every field of create tenant is checked for type, length, format and range; all wrong fields are named; nothing is saved</td>
+<td>US-PLT01-002</td>
+<td>CreateTenantSchema.validate_short_code</td>
+<td>ST-PLT01-002-BE-02</td>
+<td>AC-SEC-PLT-05-02</td>
+<td>New - follows Request schemas (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile strings are kept as plain text and no query is altered</td>
+<td>US-PLT01-002</td>
+<td>TenantRepository.insert</td>
+<td>ST-PLT01-001-BE-07</td>
+<td>AC-SEC-PLT-05-03</td>
+<td>New - parameterised repository (EPIC-SEC-01 pattern)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The form checks the same rules before sending and shows the server's field messages</td>
+<td>US-PLT01-010</td>
+<td>tenantSchema.parse</td>
+<td>ST-PLT01-010-FE-04</td>
+<td>AC-SEC-PLT-05-02</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile text typed in the form is sent as plain text and shown as text in the list, the result page and the invitation</td>
+<td>US-PLT01-010</td>
+<td>CreateTenantPage.onSubmit</td>
+<td>ST-PLT01-010-FE-03</td>
+<td>AC-SEC-PLT-05-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A reason with markup, quotes or a very long text is refused when empty or over-long and is shown only as text</td>
+<td>US-PLT01-006</td>
+<td>LifecycleReasonSchema.validate_reason</td>
+<td>ST-PLT01-004-BE-02</td>
+<td>AC-SEC-PLT-04-08</td>
+<td>New - follows Request schemas (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Line breaks are removed from the administrator e-mail before it is used in a header, subject or log line</td>
+<td>US-PLT01-003</td>
+<td>CreateTenantSchema.validate_admin_email</td>
+<td>ST-PLT01-002-BE-02</td>
+<td>AC-SEC-PLT-05-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A repeated create, suspend or offboard has no second effect: one tenant, one status change, one record, one deletion run</td>
+<td>US-PLT01-002, 006</td>
+<td>IdempotencyGuard.run_once</td>
+<td>ST-PLT01-002-BE-10</td>
+<td>AC-SEC-PLT-05-04</td>
+<td>Reuse IdempotencyGuard (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Two creates with the same short code arrive together and only one succeeds, because of a unique case-insensitive index</td>
+<td>US-PLT01-002</td>
+<td>TenantRepository.get_by_short_code_ci</td>
+<td>ST-PLT01-001-BE-07</td>
+<td>AC-SEC-PLT-05-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Tenant, limits and first administrator are saved in one unit of work; a failed step leaves nothing behind</td>
+<td>US-PLT01-002</td>
+<td>OnboardingService.create_tenant</td>
+<td>ST-PLT01-002-BE-03</td>
+<td>AC-SEC-PLT-05-05</td>
+<td>New - uses UnitOfWork (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Only the three allowed status steps are possible; an Offboarded tenant cannot be changed</td>
+<td>US-PLT01-006</td>
+<td>TenantStatusPolicy.is_allowed</td>
+<td>ST-PLT01-006-BE-01</td>
+<td>AC-SEC-PLT-04-02</td>
+<td>New - follows Status tables and transition checks (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A suspend or offboard sent twice is one change and one record; the dialog also sends one request</td>
+<td>US-PLT01-006, 008</td>
+<td>IdempotencyGuard.run_once</td>
+<td>ST-PLT01-002-BE-10</td>
+<td>AC-SEC-PLT-04-03</td>
+<td>Reuse IdempotencyGuard (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The suspend dialog disables Confirm while the call runs</td>
+<td>US-PLT01-008</td>
+<td>TenantStatusDialog.onConfirm</td>
+<td>ST-PLT01-008-FE-01</td>
+<td>AC-SEC-PLT-04-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Offboarding needs a reason and the typed tenant code, checked on the server</td>
+<td>US-PLT01-005</td>
+<td>OffboardRequestSchema.validate_confirm_code</td>
+<td>ST-PLT01-005-BE-02</td>
+<td>AC-SEC-PLT-04-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The dialog keeps the confirm button off until reason and code are right</td>
+<td>US-PLT01-009</td>
+<td>ConfirmOffboardDialog.canConfirm</td>
+<td>ST-PLT01-009-FE-01</td>
+<td>AC-SEC-PLT-04-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failed deletion undoes every earlier deletion of the action and leaves the status unchanged</td>
+<td>US-PLT01-005</td>
+<td>OffboardService.offboard</td>
+<td>ST-PLT01-005-BE-03</td>
+<td>AC-SEC-PLT-04-05</td>
+<td>New - uses UnitOfWork (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The dialog shows the standard error and no Data deleted mark when a step fails</td>
+<td>US-PLT01-009</td>
+<td>ConfirmOffboardDialog.onConfirm</td>
+<td>ST-PLT01-009-FE-01</td>
+<td>AC-SEC-PLT-04-05</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Every failure is the standard failure body without stack, query or path</td>
+<td>US-PLT01-006</td>
+<td>ExceptionHandler.handle</td>
+<td>ST-PLT01-006-BE-08</td>
+<td>AC-SEC-PLT-04-12</td>
+<td>Reuse ExceptionHandler (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A slow or failing mail service ends in a clear result without internal detail</td>
+<td>US-PLT01-003</td>
+<td>InvitationService.send_first_admin_invitation</td>
+<td>ST-PLT01-003-BE-01</td>
+<td>AC-SEC-PLT-05-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No library is added by this epic; dependency audit and lock files are EPIC-SEC-01 (AC-SEC-PLT-31 to 33)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>The invitation link is one-time, cannot be guessed, expires after 7 days, works for the invited account only, and a newer link cancels the older one</td>
+<td>US-PLT01-003</td>
+<td>CredentialLinkService.create_invitation</td>
+<td>ST-PLT01-003-BE-04</td>
+<td>AC-SEC-PLT-05-06</td>
+<td>Reuse CredentialLinkService (EPIC-LGN-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No file, update or outside data enters; the append-only audit chain is EPIC-SEC-01 (AC-SEC-PLT-45) and deletion records are Phase 3</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Creation is recorded with who, when, tenant, delivery type, starting limits and invitation result</td>
+<td>US-PLT01-002</td>
+<td>OnboardingService.write_creation_audit</td>
+<td>ST-PLT01-002-BE-03</td>
+<td>AC-SEC-PLT-05-10</td>
+<td>New - writes through AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every status change or refusal is recorded with who, what, when, tenant, old and new status, reason and result; the entry cannot be changed unseen</td>
+<td>US-PLT01-006</td>
+<td>LifecycleService.write_status_audit</td>
+<td>ST-PLT01-006-BE-02</td>
+<td>AC-SEC-PLT-04-10</td>
+<td>New - writes through AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>The invitation e-mail goes only to the address held on the account, with a time limit and a limited number of retries</td>
+<td>US-PLT01-003</td>
+<td>InvitationMailService.send_link</td>
+<td>ST-PLT01-003-BE-05</td>
+<td>AC-SEC-PLT-05-08</td>
+<td>Reuse InvitationMailService (EPIC-LGN-01) over the outside-call client (EPIC-SEC-01)</td>
+</tr>
+</tbody>
+</table>
+<p>Wording note: every row is a control of the secure coding baseline built into the code. Controls built ahead of a change request keep the CR-baseline mark of the epic.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached (port)</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform guards, tenant scope, audit writer, idempotency, unit of work, key cache, standard error body</td>
+<td>EPIC-SEC-01, EPIC-LGN-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S1 to S4</td>
+<td>Direct reuse through each library door</td>
+<td>Fakes in tests; no product stand-in</td>
+</tr>
+<tr>
+<td>First administrator account and invitation (US-LGN01-007, 012)</td>
+<td>EPIC-LGN-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S2</td>
+<td><code>FirstAdminPort</code> (create_first_admin, issue_invitation, cancel_open_invitations, invitation_state)</td>
+<td><code>FakeFirstAdmin</code> in tests</td>
+</tr>
+<tr>
+<td>Device API refuses a suspended or offboarded tenant (TBD-PLT01-08)</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S3, S9</td>
+<td><code>TenantStatusPort.require_serving</code> and <code>TenantSuspendedException</code> (TENANT_SUSPENDED)</td>
+<td><code>FakeKeyCheck</code> in <code>tenant_chain_fakes.py</code></td>
+</tr>
+<tr>
+<td>Delete all templates and keys of a tenant, all or nothing (TBD-PLT01-01)</td>
+<td>EPIC-API-07, EPIC-TEN-05</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S4</td>
+<td><code>TenantDataRemovalPort.delete_all_for_tenant</code></td>
+<td><code>FakeTemplateStore</code>, <code>FakeKeyStore</code>; production profile refuses offboard until wired</td>
+</tr>
+<tr>
+<td>Status check on every tenant write route, suspended banner (TBD-PLT01-09)</td>
+<td>EPIC-SEC-01, EPIC-TEN-01</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S3, S9</td>
+<td><code>TenantStatusService.require_writable</code> via <code>TenantStatusPort</code></td>
+<td>Check on the tenant routes that exist; test <code>test_suspended_writes_api.py</code></td>
+</tr>
+<tr>
+<td>Last activity of a tenant (TBD-PLT01-20)</td>
+<td>EPIC-PLT-03, logs</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S1</td>
+<td><code>LastActivityPort.last_activity_for</code></td>
+<td>Returns empty; the table shows a dash</td>
+</tr>
+<tr>
+<td>Usage record kept after offboarding</td>
+<td>EPIC-PLT-03</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>S4</td>
+<td><code>tenants.usage_retain_until</code> column read by the usage owner</td>
+<td>None needed</td>
+</tr>
+<tr>
+<td>E-mail service INT-04 (invitation)</td>
+<td>EPIC-LGN-01 mail sender, EPIC-SEC-01 outside-call client</td>
+<td>EXTERNAL-CONFIRMED</td>
+<td>S2</td>
+<td><code>InvitationMailService.send_link</code></td>
+<td>Mail trap in tests; on-premise relay not contracted (HLD 7.8)</td>
+</tr>
+<tr>
+<td>Idempotency on create tenant (TBD-PLT01-18)</td>
+<td>EPIC-SEC-01 helper; Annex D</td>
+<td>INTERNAL-TBD-Future</td>
+<td>S2</td>
+<td><code>IdempotencyGuard.run_once</code></td>
+<td>Header is required by this epic; Annex D to be updated</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-PLT-02</td>
+<td>The tenant, its limits record, the guard and the Limits row action</td>
+<td><code>TenantRepository</code>, <code>TenantLimitsRepository.create</code>, <code>platform_role_dependency</code>, route <code>ROUTES.tenantLimitsFor</code></td>
+</tr>
+<tr>
+<td>EPIC-SEC-01, EPIC-API-05</td>
+<td>Tenant status for the key check and for write routes</td>
+<td><code>TenantStatusService.status_of</code>, <code>require_serving</code>, <code>require_writable</code>; <code>TenantStatusPort</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-01</td>
+<td>Suspended status to show the banner</td>
+<td><code>TenantStatusService.status_of</code></td>
+</tr>
+<tr>
+<td>EPIC-PLT-03</td>
+<td>Tenant list data, status, offboarded date for the usage report</td>
+<td><code>tenants</code> columns and <code>TenantRepository</code></td>
+</tr>
+<tr>
+<td>EPIC-PLT-04</td>
+<td>Lifecycle entries in the platform audit record</td>
+<td>Entries from <code>LifecycleService.write_status_audit</code></td>
+</tr>
+<tr>
+<td>EPIC-LGN-01</td>
+<td>Who is the first administrator and when to send the invitation</td>
+<td><code>FirstAdminPort</code> calls</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offboarding rule not settled (Q-016, P-D5, Annex G.6)</td>
+<td>Data deleted too early or kept too long</td>
+<td>Retention months and deletion scope are settings and a port; decide before build (TBD-PLT01-01, 02)</td>
+</tr>
+<tr>
+<td>Irreversible deletion by a wrong click</td>
+<td>Customer data lost</td>
+<td>Reason, typed code checked on the server, all-or-nothing, audit entry, Idempotency-Key</td>
+</tr>
+<tr>
+<td>Suspension applies late because of the key cache</td>
+<td>A suspended tenant keeps making checks</td>
+<td>Cache cleared after every status change; test <code>test_cache_not_cleared_fails</code></td>
+</tr>
+<tr>
+<td>Effort of shared controls may exceed the estimate (baseline G-1)</td>
+<td>Change request</td>
+<td>Criteria tagged CR-baseline stay marked</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-references-to-open-decisions-tbd-and-what-the-design-does-meanwhile">8.4 References to open decisions (TBD) and what the design does meanwhile</h3>
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Decision pending</th>
+<th>Design meanwhile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-PLT01-01</td>
+<td>Retention and what is deleted at offboarding; delete-all call of other epics</td>
+<td><code>TenantDataRemovalPort</code>; <code>usage_retention_months</code> = 12 setting</td>
+</tr>
+<tr>
+<td>TBD-PLT01-02</td>
+<td>Fate of employee records, logs, sites, tenant users, sessions</td>
+<td>Only templates and keys are deleted; tenant users' access ends because the tenant is not served</td>
+</tr>
+<tr>
+<td>TBD-PLT01-03</td>
+<td>TEN-nnn display number against internal id</td>
+<td><code>display_no</code> column; internal id non-guessable</td>
+</tr>
+<tr>
+<td>TBD-PLT01-04</td>
+<td>Meaning of an on-premise entry</td>
+<td>Record only; no region; decide with EPIC-API-08</td>
+</tr>
+<tr>
+<td>TBD-PLT01-05</td>
+<td>Form of primary contact</td>
+<td>One text field, as the HF page</td>
+</tr>
+<tr>
+<td>TBD-PLT01-07</td>
+<td>Defaults and range of starting limits</td>
+<td>Range from <code>TenantSettings</code>; default 600</td>
+</tr>
+<tr>
+<td>TBD-PLT01-08</td>
+<td>'At once' and the device reply</td>
+<td>Cache cleared on every change; TENANT_SUSPENDED through <code>TenantStatusPort</code></td>
+</tr>
+<tr>
+<td>TBD-PLT01-09</td>
+<td>Write refusal for a suspended tenant's administrators</td>
+<td><code>TenantStatusService.require_writable</code></td>
+</tr>
+<tr>
+<td>TBD-PLT01-11</td>
+<td>Reason length</td>
+<td>5 to 500 in <code>TenantSettings</code></td>
+</tr>
+<tr>
+<td>TBD-PLT01-12</td>
+<td>Allowed status steps</td>
+<td>Three steps in <code>TenantStatusPolicy</code></td>
+</tr>
+<tr>
+<td>TBD-PLT01-13</td>
+<td>'No tenants yet' state</td>
+<td><code>EmptyState</code> with two wordings; second one Suggested</td>
+</tr>
+<tr>
+<td>TBD-PLT01-16</td>
+<td>Duplicate first administrator e-mail</td>
+<td>Refused by <code>FirstAdminPort</code>; unit of work undoes the tenant</td>
+</tr>
+<tr>
+<td>TBD-PLT01-17</td>
+<td>Tests of FR-001.3 sit in other epics</td>
+<td>Pack 014 here; cross-tests in EPIC-SEC-01 and API-08</td>
+</tr>
+<tr>
+<td>TBD-PLT01-18</td>
+<td>Idempotency-Key on create tenant</td>
+<td>Required header; Annex D to change</td>
+</tr>
+<tr>
+<td>TBD-PLT01-20</td>
+<td>Meaning of Last activity</td>
+<td>Time of the last check or sign-in; empty until the source exists</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Needs first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Migration <code>plt01_tenants</code>; enums, <code>TenantModel</code>, <code>TenantRepository</code>, <code>TenantLimitsModel</code>, <code>TenantLimitsRepository</code></td>
+<td>Base revision 0001; EPIC-SEC-01 repository pattern</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>platform_role_dependency</code>, schemas, presenter, S1 list route (001)</td>
+<td>Step 1; EPIC-LGN-01 session guard; RolePermissionPolicy</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>TenantStatusPolicy</code>, <code>LifecycleService</code>, <code>TenantStatusService</code>, errors, <code>main.create_app</code> (006)</td>
+<td>Step 2; AuditService, IdempotencyGuard, UnitOfWork, KeyCacheService</td>
+</tr>
+<tr>
+<td>4</td>
+<td>S3 suspend and reactivate routes (004)</td>
+<td>Step 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>S2 create tenant and invitation (002, 003)</td>
+<td>Step 3; <code>FirstAdminPort</code> adapter over EPIC-LGN-01 classes (or <code>FakeFirstAdmin</code>)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>S4 offboard (005)</td>
+<td>Steps 3 and 4; <code>TenantDataRemovalPort</code> adapter (or <code>FakeTemplateStore</code>)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>S5 to S8 screens (007 to 011): shared ui first, then list, dialogs, create form and result</td>
+<td>Steps 2 to 6 for the routes; shell, HF port, <code>ConfirmWithReason</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>S9 chain tests and packs (012 to 014)</td>
+<td>Steps 1 to 7; repeat on the real EPIC-API-05, API-07, TEN-05, TEN-01 when they exist</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>The stories carry no separate test-plan field. Counts are taken from the stories' acceptance criteria and from the file tables of section 6; the formula is in the table.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>How counted</th>
+<th>Count</th>
+<th>Result folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>pytest unit (J = back-end unit tests; the letter is kept from the skill, which names Jest)</td>
+<td>one test per new or extended method in the file tables (min. 1 each)</td>
+<td>133</td>
+<td>beside the code, test_*.py (G7)</td>
+</tr>
+<tr>
+<td>P</td>
+<td>pytest API (httpx against the app)</td>
+<td>one test per functional criterion of a BE story</td>
+<td>20</td>
+<td>backend/tests/api</td>
+</tr>
+<tr>
+<td>C</td>
+<td>contract test against the committed OpenAPI</td>
+<td>one per contract this epic owns (reference-only: none here)</td>
+<td>6</td>
+<td>backend/tests/api, docs/openapi</td>
+</tr>
+<tr>
+<td>S</td>
+<td>security (pytest, tests/security)</td>
+<td>one per distinct AC-SEC criterion served by a BE or INT story; rows of the OWASP table</td>
+<td>23</td>
+<td>backend/tests/security</td>
+</tr>
+<tr>
+<td>S-FE</td>
+<td>security in the browser (Playwright)</td>
+<td>one per AC-SEC criterion row of an FE story</td>
+<td>8</td>
+<td>frontend/tests/e2e</td>
+</tr>
+<tr>
+<td>V</td>
+<td>Vitest unit (front end)</td>
+<td>one per new component, hook, schema or service file</td>
+<td>27</td>
+<td>beside the code, Name.test.tsx</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Playwright journey</td>
+<td>one per FE story</td>
+<td>5</td>
+<td>frontend/tests/e2e</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>UX state test per HF screen state</td>
+<td>one per screen state of stories.json (screens list)</td>
+<td>8</td>
+<td>frontend/tests/ux (+ tests/visual against the HF page)</td>
+</tr>
+<tr>
+<td>WF/IT</td>
+<td>workflow or integration journey</td>
+<td>one per INT story (the test packs count here too)</td>
+<td>3</td>
+<td>backend/tests/api, tests/security, tests/load, frontend/tests/e2e</td>
+</tr>
+<tr>
+<td>O, N, F</td>
+<td>dedicated OWASP, negative-case and performance suites</td>
+<td>named in the skill; not written yet</td>
+<td>0</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Security tests by criterion (S).</strong> One test per row of section 7a; pack file(s): <code>backend/tests/security/test_tenant_controls.py</code> (sub-task ST-PLT01-014-IN-03) and <code>test_tenant_boundary_create.py</code> (ST-PLT01-014-IN-02).</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Stories</th>
+<th>Test name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-SEC-PLT-04-01</td>
+<td>US-PLT01-004</td>
+<td>test_ac_sec_plt_04_01</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-02</td>
+<td>US-PLT01-006</td>
+<td>test_ac_sec_plt_04_02</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-03</td>
+<td>US-PLT01-006, US-PLT01-008</td>
+<td>test_ac_sec_plt_04_03</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-04</td>
+<td>US-PLT01-005, US-PLT01-009</td>
+<td>test_ac_sec_plt_04_04</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-05</td>
+<td>US-PLT01-005, US-PLT01-009</td>
+<td>test_ac_sec_plt_04_05</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-06</td>
+<td>US-PLT01-006, US-PLT01-012</td>
+<td>test_ac_sec_plt_04_06</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-07</td>
+<td>US-PLT01-005, US-PLT01-012</td>
+<td>test_ac_sec_plt_04_07</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-08</td>
+<td>US-PLT01-006, US-PLT01-007</td>
+<td>test_ac_sec_plt_04_08</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-09</td>
+<td>US-PLT01-001, US-PLT01-007</td>
+<td>test_ac_sec_plt_04_09</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-10</td>
+<td>US-PLT01-006</td>
+<td>test_ac_sec_plt_04_10</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-11</td>
+<td>US-PLT01-006</td>
+<td>test_ac_sec_plt_04_11</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-04-12</td>
+<td>US-PLT01-006</td>
+<td>test_ac_sec_plt_04_12</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-01</td>
+<td>US-PLT01-002</td>
+<td>test_ac_sec_plt_05_01</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-02</td>
+<td>US-PLT01-002, US-PLT01-010</td>
+<td>test_ac_sec_plt_05_02</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-03</td>
+<td>US-PLT01-002, US-PLT01-010</td>
+<td>test_ac_sec_plt_05_03</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-04</td>
+<td>US-PLT01-002</td>
+<td>test_ac_sec_plt_05_04</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-05</td>
+<td>US-PLT01-002</td>
+<td>test_ac_sec_plt_05_05</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-06</td>
+<td>US-PLT01-003</td>
+<td>test_ac_sec_plt_05_06</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-07</td>
+<td>US-PLT01-002, US-PLT01-011</td>
+<td>test_ac_sec_plt_05_07</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-08</td>
+<td>US-PLT01-003</td>
+<td>test_ac_sec_plt_05_08</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-09</td>
+<td>US-PLT01-014</td>
+<td>test_ac_sec_plt_05_09</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-10</td>
+<td>US-PLT01-002</td>
+<td>test_ac_sec_plt_05_10</td>
+</tr>
+<tr>
+<td>AC-SEC-PLT-05-11</td>
+<td>US-PLT01-014</td>
+<td>test_ac_sec_plt_05_11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>UX tests (one per screen state).</strong> UX-PLT-04-main, UX-PLT-04-empty-list, UX-PLT-04-suspend-dialog, UX-PLT-04-offboard-confirmation, UX-PLT-05-main, UX-PLT-05-validation-errors, UX-PLT-05-duplicate-short-code, UX-PLT-05-tenant-created, plus the View-only variants of the two main states.</p>
+<p><strong>Journeys.</strong> IT-PLT01-01 suspended and offboarded calls refused (US-PLT01-012); IT-PLT01-02 suspended administrators read but cannot change, first administrator completes the invitation (US-PLT01-013, with EPIC-LGN-01 WF journeys); IT-PLT01-03 tenant separation (US-PLT01-014). The forced-failure rollback tests of create and offboard sit in the API tests of stories 002 and 005.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p>From Appendix B of the epic (suggested answers in blue) and the design questions met while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point (epic Appendix B)</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Retention after offboarding differs (FR-002.3, P-D5, HLD 19.8, Annex G.6)</td>
+<td><span class="blue">Decide one rule; the build uses <code>usage_retention_months</code> = 12 as a setting</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>What happens to employee records, logs, sites, tenant users and sessions at offboarding</td>
+<td><span class="blue">List every data class; end tenant users' access at once</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tenant identifier TEN-nnn against a non-guessable id</td>
+<td><span class="blue">TEN-nnn is a display number; the internal id is separate</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>On-premise tenant in a cloud console</td>
+<td><span class="blue">Decide with EPIC-API-08 and FR-040; the record only until then</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Primary contact: one field, form open; Q-013</td>
+<td><span class="blue">Contact = name and e-mail, separate from the first administrator</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Region: one region in Phase 1</td>
+<td><span class="blue">Keep P-D3; answer Q-011</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Starting limits: no default or range</td>
+<td><span class="blue">Default 600; range as in EPIC-PLT-02 (setting)</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td>'At once' against the 60-second key cache</td>
+<td><span class="blue">Clear the cache on every status change (built)</span></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Suspended tenant's administrators read only: write refusal on every tenant write route</td>
+<td><span class="blue"><code>TenantStatusService.require_writable</code> called by SEC-01 for every write route; banner in EPIC-TEN-01</span></td>
+</tr>
+<tr>
+<td>10</td>
+<td>No screen reads the lifecycle record</td>
+<td><span class="blue">Decide with EPIC-PLT-04 (FR-005.4)</span></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Reason length</td>
+<td><span class="blue">Required, 5 to 500 characters (built as settings)</span></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Allowed status steps</td>
+<td><span class="blue">The three steps of AC-SEC-PLT-04-02</span></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Empty-list state when no tenant exists</td>
+<td><span class="blue">Show 'No tenants yet' with Create tenant</span></td>
+</tr>
+<tr>
+<td>14</td>
+<td>View-only Support role missing in HLD 11 and Annex D</td>
+<td><span class="blue">Add the role and its read-only scope</span></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Short code rules</td>
+<td><span class="blue">Case-insensitive and never reused (built)</span></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Invitation not sent; first administrator e-mail already used on another tenant</td>
+<td><span class="blue">Show 'not sent' with Send again; e-mail unique per tenant as in Annex C</span></td>
+</tr>
+<tr>
+<td>17</td>
+<td>FR-001.3 has no screen; tests belong to EPIC-SEC-01 and EPIC-API-08</td>
+<td><span class="blue">Keep as the effect of creation; cross-test in the other two epics (pack 014)</span></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Idempotency-Key on create tenant is not in Annex D</td>
+<td><span class="blue">Add create tenant to Annex D</span></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Bulk actions and export of the list</td>
+<td><span class="blue">Out of Phase 1 unless ABC asks</span></td>
+</tr>
+<tr>
+<td>20</td>
+<td>Meaning of Last activity</td>
+<td><span class="blue">Time of the last check or sign-in of the tenant</span></td>
+</tr>
+<tr>
+<td>21</td>
+<td>Id format AC-SEC-PLT-04-nn and 05-nn next to AC-SEC-PLT-04</td>
+<td><span class="blue">Confirm four blocks; the checker script needs a one-line change to accept them</span></td>
+</tr>
+<tr>
+<td>22</td>
+<td>Baseline gaps G-1 and G-2</td>
+<td><span class="blue">Project owner decides as in the baseline</span></td>
+</tr>
+<tr>
+<td>23</td>
+<td>TLS 1.3 (FR-029.2) against TLS 1.2 or higher (HLD)</td>
+<td><span class="blue">Align the documents</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design questions found while writing this LLD</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Epic names <code>lifecycle_schema.py</code> and a single <code>tenants_router</code> file; B8 asks one schema per file</td>
+<td><span class="blue">Two schema files (<code>lifecycle_reason_schema.py</code>, <code>offboard_request_schema.py</code>); one router file with six routes</span></td>
+</tr>
+<tr>
+<td>D2</td>
+<td><code>tenants</code> cannot import <code>accounts</code>, <code>api_keys</code>, <code>employees</code>, <code>usage</code>, <code>cache</code> (domain peers and lower layer, B3)</td>
+<td><span class="blue">Four ports in <code>libs/tenants/ports</code> with adapters in <code>apps/admin_api/utils</code>; confirm</span></td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Offboarding while EPIC-API-07 and TEN-05 do not exist: the stand-in must never claim data was deleted</td>
+<td><span class="blue">Production profile refuses offboard until the real adapter is wired; test profile uses fakes. Confirm</span></td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Who builds <code>platform_role_dependency.py</code>, <code>session_dependency.py</code> and the shared ui pieces (SEC-01, LGN-01 and PLT-01 all name them)</td>
+<td><span class="blue">Build order decides: LGN-01 makes the session guard, HF port and basic ui; PLT-01 makes the platform role guard and the pieces named in 6.0; adjust when the SEC-01 LLD exists</span></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>The first administrator is created inside the tenant unit of work but the invitation is sent after commit</td>
+<td><span class="blue">Keep: a mail failure must not undo the tenant; <code>invitation_sent</code> false and Send again cover it</span></td>
+</tr>
+<tr>
+<td>D6</td>
+<td><code>TenantStatusService</code> is the one reader of status for the key check and the write routes</td>
+<td><span class="blue">Export it from <code>libs/tenants</code>; EPIC-SEC-01 and API-05 call it; confirm names with their LLDs</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>First draft of the epic LLD, pass 1 (no pseudo-code)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,1909 @@
+{
+  "meta": {
+    "title": "EPIC-TEN-05 user stories",
+    "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories",
+    "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+    "epic_id": "EPIC-TEN-05",
+    "module": "TEN - M002 Tenant Workspace Administration",
+    "file_stem": "EPIC-TEN-05-api-keys-stories"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance",
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 32.0,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance in the workbook (this epic)",
+        "23.0",
+        "32.0",
+        "55.0 h"
+      ]
+    ],
+    "observation": "The workbook allowance is 55.0 h for one screen. The 13 build stories carry 26 points (front end 9, back end 13, integration 4), so one point is about 2.1 h: a Medium story gets about 4.2 h and a High story about 6.3 h for build, unit tests, API tests, Playwright and the security test together. Sharing by points would give the front end about 19.0 h against the workbook's 23.0 h, and the back end and integration about 36.0 h against 32.0 h. The allowance looks too small for the detail: this one screen carries two route groups (console and key-management calls), hashing, cache, rate limit, audit and alert, and 15 security criteria. Suggested: review the hours after the decisions on key format, scope and the shared service (Appendix B B-01, B-03, B-09)."
+  },
+  "contract_note": "Paths follow Annex D.3 (`/v1/api-keys`) and D.4 (`/admin/v1/api-keys`). Fields and codes marked in blue are suggested and need ABC's confirmation. C-TEN05-07 is an internal interface used by EPIC-API-05.",
+  "screens": {
+    "TEN-12": {
+      "image": "images/TEN-12-api-keys_main.png",
+      "name": "TEN-12 API Keys, main state",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-12-api-keys.html"
+    },
+    "TEN-12-create": {
+      "image": "images/TEN-12-api-keys_create-key.png",
+      "name": "TEN-12 Create an API key dialog",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-12-api-keys.html"
+    },
+    "TEN-12-secret": {
+      "image": "images/TEN-12-api-keys_secret-shown-once.png",
+      "name": "TEN-12 Copy the secret now (shown once)",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-12-api-keys.html"
+    },
+    "TEN-12-revoke": {
+      "image": "images/TEN-12-api-keys_revoke-confirmation.png",
+      "name": "TEN-12 Revoke key confirmation",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-12-api-keys.html"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN05-01",
+      "method": "GET",
+      "path": "/admin/v1/api-keys",
+      "purpose": "List the tenant's keys (FR-008.2).",
+      "owner": "US-TEN05-001",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; the tenant and role come from the session, never from the request."
+        ],
+        [
+          "limit",
+          "integer",
+          "no",
+          "Default 50, maximum 200 (Annex D.1)."
+        ],
+        [
+          "cursor",
+          "string",
+          "no",
+          "Opaque cursor from the previous page."
+        ]
+      ],
+      "response": "`data.keys[]`: `id`, `key_prefix`, `name`, `rate_limit_rpm`, `state` (`active` or `revoked`), `last_used_at` (UTC, ISO 8601, or null), `created_at`, `revoked_at`. {blue}`data.tenant_limit_rpm`: the highest limit the platform administrator set for the tenant, so the Create key dialog can state it (suggested field; Annex D is silent). Never any secret or hash.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or key (HTTP 401). The answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): Viewer on create or revoke, device-scope key on key management, platform user on a tenant route."
+        ],
+        [
+          "SERVICE_UNAVAILABLE",
+          "A dependency is down (HTTP 503)."
+        ]
+      ],
+      "notes": "Annex D.4 (`GET /admin/v1/api-keys`). Viewer and Tenant Admin may read."
+    },
+    {
+      "id": "C-TEN05-02",
+      "method": "POST",
+      "path": "/admin/v1/api-keys",
+      "purpose": "Create a key; the full secret is returned once (FR-008.1).",
+      "owner": "US-TEN05-002",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; the tenant and role come from the session, never from the request."
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "{blue}Suggested: one value per Create key press, so a double click or retry makes one key (AC-SEC-TEN-12-09). Annex D.1 lists it for enrolment calls only."
+        ],
+        [
+          "name",
+          "string",
+          "yes",
+          "{blue}3 to 60 characters, plain text, unique in the tenant (Appendix B point B-04); markup refused (AC-SEC-TEN-12-10)."
+        ],
+        [
+          "rate_limit_rpm",
+          "integer",
+          "yes",
+          "Whole number from 1 to the tenant's highest limit (EPIC-PLT-02)."
+        ],
+        [
+          "scope",
+          "string",
+          "no",
+          "{blue}`device` (default) or `admin`; only a Tenant Admin may choose `admin` (Appendix B point B-03). Not on the page yet."
+        ]
+      ],
+      "response": "HTTP 201. `data.key`: `id`, `key_prefix`, `name`, `rate_limit_rpm`, `state` (`active` or `revoked`), `last_used_at` (UTC, ISO 8601, or null), `created_at`, `revoked_at`; `data.secret`: the full secret, in this reply only. Headers: `Cache-Control: no-store`.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or key (HTTP 401). The answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): Viewer on create or revoke, device-scope key on key management, platform user on a tenant route."
+        ],
+        [
+          "VALIDATION_ERROR",
+          "Name empty, too long, with markup or already used; limit not a whole number, below 1 or above the tenant's limit (HTTP 400). Names the field."
+        ],
+        [
+          "{blue}KEY_LIMIT_REACHED",
+          "{blue}The tenant already holds the maximum number of keys (suggested 50, B-04)."
+        ]
+      ],
+      "notes": "Annex D.4. The secret format is open (Appendix B point B-01); the contract treats it as one opaque string."
+    },
+    {
+      "id": "C-TEN05-03",
+      "method": "DELETE",
+      "path": "/admin/v1/api-keys/{id}",
+      "purpose": "Revoke a key; effective at once (FR-008.2).",
+      "owner": "US-TEN05-003",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; the tenant and role come from the session, never from the request."
+        ],
+        [
+          "id (path)",
+          "string",
+          "yes",
+          "The `id` of a key of the signed-in tenant, as returned by C-TEN05-01. Any other value, or a key of another tenant, gives NOT_FOUND."
+        ]
+      ],
+      "response": "HTTP 200. `data.key`: `id`, `key_prefix`, `name`, `rate_limit_rpm`, `state` (`active` or `revoked`), `last_used_at` (UTC, ISO 8601, or null), `created_at`, `revoked_at` with `state` = `revoked`. A second revoke of the same key gives the same reply and changes nothing.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or key (HTTP 401). The answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): Viewer on create or revoke, device-scope key on key management, platform user on a tenant route."
+        ],
+        [
+          "NOT_FOUND",
+          "No such key in this tenant (HTTP 404). The same answer for an unknown id and another tenant's key."
+        ]
+      ],
+      "notes": "Annex D.4. The path takes the key `id`, not the secret."
+    },
+    {
+      "id": "C-TEN05-04",
+      "method": "GET",
+      "path": "/v1/api-keys",
+      "purpose": "List the tenant's keys with an administrator-scope key (FR-008.4).",
+      "owner": "US-TEN05-005",
+      "request": [
+        [
+          "X-API-Key",
+          "header",
+          "yes",
+          "Administrator-scope key; accepted in the header only, never in the address."
+        ],
+        [
+          "limit, cursor",
+          "integer, string",
+          "no",
+          "As C-TEN05-01."
+        ]
+      ],
+      "response": "Same `data.keys[]` as C-TEN05-01.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or key (HTTP 401). The answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): Viewer on create or revoke, device-scope key on key management, platform user on a tenant route."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the key's limit (HTTP 429, `Retry-After`)."
+        ]
+      ],
+      "notes": "Annex D.3. Same KeyService as the console call (Appendix B point B-09)."
+    },
+    {
+      "id": "C-TEN05-05",
+      "method": "POST",
+      "path": "/v1/api-keys",
+      "purpose": "Create a key with an administrator-scope key (FR-008.4).",
+      "owner": "US-TEN05-005",
+      "request": [
+        [
+          "X-API-Key",
+          "header",
+          "yes",
+          "Administrator-scope key."
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "{blue}As C-TEN05-02."
+        ],
+        [
+          "name",
+          "string",
+          "yes",
+          "As C-TEN05-02."
+        ],
+        [
+          "rate_limit_rpm",
+          "integer",
+          "yes",
+          "As C-TEN05-02 (Annex D.3 names the field `rate_limit_rpm`)."
+        ]
+      ],
+      "response": "As C-TEN05-02, including the secret once and `Cache-Control: no-store`.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or key (HTTP 401). The answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): Viewer on create or revoke, device-scope key on key management, platform user on a tenant route."
+        ],
+        [
+          "VALIDATION_ERROR",
+          "As C-TEN05-02."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the key's limit (HTTP 429)."
+        ]
+      ],
+      "notes": "Annex D.3."
+    },
+    {
+      "id": "C-TEN05-06",
+      "method": "DELETE",
+      "path": "/v1/api-keys/{key_id}",
+      "purpose": "Revoke a key with an administrator-scope key (FR-008.3, FR-008.4).",
+      "owner": "US-TEN05-006",
+      "request": [
+        [
+          "X-API-Key",
+          "header",
+          "yes",
+          "Administrator-scope key."
+        ],
+        [
+          "key_id (path)",
+          "string",
+          "yes",
+          "The `id` of a key of the key's own tenant. The key presented on this call is refused as a target."
+        ]
+      ],
+      "response": "As C-TEN05-03.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid sign-in or key (HTTP 401). The answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): Viewer on create or revoke, device-scope key on key management, platform user on a tenant route."
+        ],
+        [
+          "NOT_FOUND",
+          "No such key in this tenant (HTTP 404)."
+        ],
+        [
+          "{blue}CANNOT_REVOKE_SELF",
+          "{blue}The key in the header is the key to revoke (HTTP 403, suggested code name); it stays active."
+        ]
+      ],
+      "notes": "Annex D.3."
+    },
+    {
+      "id": "C-TEN05-07",
+      "method": "INTERNAL",
+      "path": "key_verification(key_id, secret) -> tenant, scope, limit | refused",
+      "purpose": "{blue}Interface the device-call authentication of EPIC-API-05 uses to check a presented key (assumed interface; resolution trigger: EPIC-API-05 LLD).",
+      "owner": "US-TEN05-004",
+      "request": [
+        [
+          "key_id",
+          "string",
+          "yes",
+          "Public part of the key (Appendix B point B-01 fixes the format)."
+        ],
+        [
+          "secret",
+          "string",
+          "yes",
+          "Compared by hash only; never logged."
+        ]
+      ],
+      "response": "On success: tenant, scope (`device` or `admin`), limit per minute. On failure: one refusal result, identical for unknown, revoked and wrong keys.",
+      "errors": [
+        [
+          "REFUSED",
+          "Key unknown, revoked, wrong secret, or tenant suspended (P-D4)."
+        ]
+      ],
+      "internal": true,
+      "notes": "Not an HTTP call. Owned here because this epic owns the key state; EPIC-API-05 consumes it."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN05-001",
+      "name": "List the tenant's API keys (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.2"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 step 3 (list of keys)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, answer the key list for the signed-in tenant and nobody else's, without any secret.",
+      "actor": "Tenant Admin or Viewer (through the console)",
+      "trigger": "The API Keys page loads.",
+      "flow": [
+        "The console sends `GET /admin/v1/api-keys` with its session cookies.",
+        "The server takes the tenant from the session and checks the role (Tenant Admin or Viewer).",
+        "It reads the tenant's keys (newest first) and returns prefix, name, limit, state and last used, plus the tenant's highest limit."
+      ],
+      "alt": [
+        "No session or expired session: UNAUTHORIZED, nothing returned.",
+        "A platform user (10001, 10002): FORBIDDEN until a decision gives a right (Appendix B point B-06).",
+        "A key id or prefix of another tenant is sent as a filter: not accepted; nothing of tenant B is returned."
+      ],
+      "states": "Request > role and tenant guard > read > reply. No state change.",
+      "entities": [
+        "`api_keys` (read): key_prefix, name, scope, rate_limit_rpm, state, last_used_at, revoked_at, tenant_id"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None. The tenant is taken from the session; no tenant identifier is read from the request.",
+        "The reply holds the key prefix only; the stored hash is never selected.",
+        "Revoked keys stay in the list (Appendix B point B-08).",
+        "Last used is stored in UTC and shown by the console in IST.",
+        "No form carries a credential or personal data; the call is a read."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Tenant's highest limit read from EPIC-PLT-02 (INTERNAL-CONFIRMED).",
+        "Rows written by the other stories of this epic; read model only."
+      ],
+      "ac": [
+        [
+          "TEN05-001-AC01",
+          "AC-TEN-12-01",
+          "Given a Tenant Admin or Viewer calls the list, when it is answered, then it holds the tenant's keys with key prefix, name, requests-per-minute limit, state and last used; the full secret and the hash are never in the reply."
+        ],
+        [
+          "TEN05-001-AC02",
+          "AC-TEN-12-06",
+          "Given a key was created, when the list is read later, then only the key prefix is returned for it."
+        ],
+        [
+          "TEN05-001-AC03",
+          "AC-SEC-TEN-12-02",
+          "Given a signed-in user of tenant A, when they send the identifier or prefix of a key of tenant B in a list or revoke call, then nothing of tenant B is returned or changed."
+        ],
+        [
+          "TEN05-001-AC04",
+          "AC-SEC-TEN-12-04",
+          "Given a call with no valid sign-in or key, when it lists, creates or revokes keys, then it is refused with the standard error; the answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "TEN05-001-AC05",
+          "AC-SEC-TEN-12-15",
+          "Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they call a tenant's key list, create or revoke through the tenant routes, then it is refused (not stated, Appendix B)."
+        ]
+      ],
+      "cls": "`api_keys_router` (console), `KeyService.list`, `ApiKeyRepository` (tenant filter).",
+      "size": "Low",
+      "tbd": [
+        "TBD-Future: role rule for platform users (Appendix B point B-06)"
+      ],
+      "owns": [
+        "C-TEN05-01"
+      ],
+      "algo": [
+        "Read the tenant from the session; check the role.",
+        "Select the tenant's keys with the repository filter, newest first, page by cursor.",
+        "Build the reply from prefix, name, limit, state and last used; leave out the hash.",
+        "Add the tenant's highest limit."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session",
+          "Standard error body, nothing returned"
+        ],
+        [
+          "FORBIDDEN",
+          "Platform user",
+          "Standard error body; refusal logged"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-04": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-12-15": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-002",
+      "name": "Create an API key and return the secret once (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.1"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 steps 3, 6, 7 (creates the key, stores the hash, shows the secret once)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, make a new key with a secure random secret, keep only its hash, and show the secret once.",
+      "actor": "Tenant Admin (through the console)",
+      "trigger": "The admin presses Create key in the dialog.",
+      "flow": [
+        "The console sends `POST /admin/v1/api-keys` with name, limit and an idempotency key.",
+        "The server checks session, role (Tenant Admin only), name and limit against the tenant's highest limit.",
+        "It makes the secret from the secure random source, stores the hash, prefix, name, scope and limit, and writes the audit entry in one transaction.",
+        "It returns the key and the secret once, with `Cache-Control: no-store`."
+      ],
+      "alt": [
+        "Limit above the tenant's highest limit or name empty: VALIDATION_ERROR naming the field; nothing stored.",
+        "The same idempotency key arrives again: the first key is returned without a second one being made; the secret is not stored, so the repeat does not return it (suggested).",
+        "The audit write fails: the whole create is rolled back; no key remains (rollback test).",
+        "The session has ended before the call: UNAUTHORIZED."
+      ],
+      "states": "Not created > Active. The secret exists only in the one reply.",
+      "entities": [
+        "`api_keys` (insert): key_prefix, key_hash (SHA-256), name, scope, rate_limit_rpm, state, tenant_id",
+        "`admin_audit_log` (insert)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the tenant comes from the session.",
+        "Name and limit travel in the POST body, never in the address; the secret is returned in the body of the POST reply only.",
+        "The create writes the key row and the audit row, so a rollback test is an acceptance criterion.",
+        "{blue}Secret: at least 32 random characters from the platform's secure random source (B-04); format open (B-01).",
+        "Only the SHA-256 hash is stored; the secret is in no table, cache entry, log, audit entry or error body.",
+        "Limit: whole number, at least 1, at most the tenant's highest limit, read at the moment of the call."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Tenant's highest limit from EPIC-PLT-02 (INTERNAL-CONFIRMED).",
+        "Audit entry through the shared audit service (`AC-SEC-PLT-47`); secure random and hash through the shared helpers (`AC-SEC-PLT-07, 11`).",
+        "Audit entries are read later by EPIC-TEN-07 (INTERNAL-TBD-Future, does not block)."
+      ],
+      "ac": [
+        [
+          "TEN05-002-AC01",
+          "AC-TEN-12-03",
+          "Given a limit above the one set for the tenant, or a name that is empty, when a create is sent, then the server refuses it, names the field and creates no key."
+        ],
+        [
+          "TEN05-002-AC02",
+          "AC-TEN-12-04",
+          "Given a valid name and limit, when the create is sent, then a key is created and the reply carries the full secret once, with the key prefix."
+        ],
+        [
+          "TEN05-002-AC03",
+          "AC-TEN-12-07",
+          "Given the secret was lost, when anyone asks for it again, then no call returns it; the only way forward is to revoke the key and create a new one."
+        ],
+        [
+          "TEN05-002-AC04",
+          "AC-TEN-12-16",
+          "{blue}Given a name already used by another key of the tenant or with unusual characters, when it is sent, then it is refused with VALIDATION_ERROR (suggested rule: 3 to 60 characters, unique in the tenant, B-04) until the owner decides."
+        ],
+        [
+          "TEN05-002-AC05",
+          "AC-SEC-TEN-12-01",
+          "Given a Viewer (20002), when they call create directly on the API (the button is hidden), then the server refuses with the standard error, no key is made, and a security-log entry is written."
+        ],
+        [
+          "TEN05-002-AC06",
+          "AC-SEC-TEN-12-05",
+          "Given a key was created, when the stored value is read from the database, then it is only the hash of the full key (not the secret), and the full secret is in no table, cache entry, log, audit entry or error body."
+        ],
+        [
+          "TEN05-002-AC07",
+          "AC-SEC-TEN-12-06",
+          "Given the reply that carries the new secret, when it is returned, then it tells browsers and proxies not to store it, it is sent only over secure transport, and the secret is not in any address, history or page state once the dialog is closed."
+        ],
+        [
+          "TEN05-002-AC08",
+          "AC-SEC-TEN-12-07",
+          "Given two keys created one after the other, when their secrets are compared, then they differ, come from the platform's secure random source, are at least the stated length, and cannot be guessed from the name, the time or the prefix."
+        ],
+        [
+          "TEN05-002-AC09",
+          "AC-SEC-TEN-12-09",
+          "Given Create key is sent twice (double click or retry with the same idempotency key), when the second arrives, then only one key and one secret exist."
+        ],
+        [
+          "TEN05-002-AC10",
+          "AC-SEC-TEN-12-10",
+          "Given a name that is too long or holds markup or hostile text, or a limit that is not a whole number or is out of range (below 1 or above the tenant's limit), when it is sent, then the server refuses it naming the field and creates no key; names are shown later as plain text."
+        ],
+        [
+          "TEN05-002-AC11",
+          "AC-SEC-TEN-12-12",
+          "Given a key is created, when it happens, then an audit entry with who, what (name and prefix, never the secret), when and result is written; a refused create is written too."
+        ]
+      ],
+      "cls": "`api_keys_router.create`, `KeyService.create`, `ApiKeyRepository`, `AuditService` (shared).",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: secret format and length, key naming and maximum number of keys (Appendix B points B-01, B-04)"
+      ],
+      "owns": [
+        "C-TEN05-02"
+      ],
+      "vals": [
+        [
+          "name",
+          "{blue}Required, 3 to 60 characters, plain text, unique in the tenant",
+          "VALIDATION_ERROR, field `name`"
+        ],
+        [
+          "rate_limit_rpm",
+          "Required whole number, 1 up to the tenant's highest limit",
+          "VALIDATION_ERROR, field `rate_limit_rpm`"
+        ]
+      ],
+      "algo": [
+        "Check session and role; reject a Viewer and a platform user.",
+        "Look up the idempotency key; if seen, return the first result.",
+        "Validate name and limit on the server; read the tenant's highest limit.",
+        "Draw the secret from the secure random source; build the prefix; hash the secret (SHA-256).",
+        "In one transaction store the key row and the audit entry; roll both back on any failure.",
+        "Return the key and the secret with no-store headers."
+      ],
+      "errors": [
+        [
+          "VALIDATION_ERROR",
+          "Name or limit not valid",
+          "HTTP 400, names the field, no key made"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer",
+          "HTTP 403, security-log entry"
+        ],
+        [
+          "UNAUTHORIZED",
+          "No session",
+          "HTTP 401"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-05": [
+          "A02"
+        ],
+        "AC-SEC-TEN-12-06": [
+          "A02"
+        ],
+        "AC-SEC-TEN-12-07": [
+          "A02"
+        ],
+        "AC-SEC-TEN-12-09": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-10": [
+          "A03"
+        ],
+        "AC-SEC-TEN-12-12": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-003",
+      "name": "Revoke an API key at once (server)",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-008.2"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 (revoke when a secret is lost)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, stop a key for good the moment the admin confirms, including its cache entry.",
+      "actor": "Tenant Admin (through the console)",
+      "trigger": "The admin confirms Revoke key.",
+      "flow": [
+        "The console sends `DELETE /admin/v1/api-keys/{id}`.",
+        "The server checks session, role and that the key belongs to the tenant.",
+        "It sets the state to Revoked with the time and writes the audit entry in one transaction.",
+        "After the commit it removes the key's cache entry and returns the revoked key."
+      ],
+      "alt": [
+        "The key is already revoked (two admins at once): the second answer is the same and nothing changes.",
+        "The key id is of another tenant or unknown: NOT_FOUND, the same answer.",
+        "The audit write fails: the revoke is rolled back (rollback test).",
+        "The call arrives after the session ended: UNAUTHORIZED."
+      ],
+      "states": "Active > Revoked. Revoked cannot return to Active.",
+      "entities": [
+        "`api_keys` (update state, revoked_at)",
+        "`admin_audit_log` (insert)"
+      ],
+      "rules": [
+        "Which identifier does the route take in the path? The key `id` of the tenant; anything else is NOT_FOUND.",
+        "Revoke writes the key row and the audit row and clears the cache: a rollback test is an acceptance criterion.",
+        "The change from Active to Revoked cannot be undone; there is no reactivate call.",
+        "A call in progress when the key is revoked may finish or be refused; the next call is refused (edge case 9d)."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Cache entry removed through the shared key cache service (60-second cache, HLD 11).",
+        "Audit through the shared audit service (`AC-SEC-PLT-47`)."
+      ],
+      "ac": [
+        [
+          "TEN05-003-AC01",
+          "AC-TEN-12-09",
+          "Given the admin confirms a revoke, when the next call with that key arrives, then it is refused at once; the key stays in the list as Revoked."
+        ],
+        [
+          "TEN05-003-AC02",
+          "AC-SEC-TEN-12-01",
+          "Given a Viewer (20002), when they call revoke directly on the API, then the server refuses with the standard error, no key is revoked, and a security-log entry is written."
+        ],
+        [
+          "TEN05-003-AC03",
+          "AC-SEC-TEN-12-02",
+          "Given a signed-in user of tenant A, when they send the identifier of a key of tenant B in a revoke call, then nothing of tenant B is changed and the answer is the same as for an unknown key."
+        ],
+        [
+          "TEN05-003-AC04",
+          "AC-SEC-TEN-12-08",
+          "Given a revoked key held in the key cache, when the next call arrives, then it is refused at once (the cache entry is removed on revoke), and the change from Active to Revoked cannot be undone."
+        ],
+        [
+          "TEN05-003-AC05",
+          "AC-SEC-TEN-12-09",
+          "Given Revoke is sent twice for the same key, when the second arrives, then it has no further effect."
+        ],
+        [
+          "TEN05-003-AC06",
+          "AC-SEC-TEN-12-12",
+          "Given a key is revoked, when it happens, then an audit entry with who, what (name and prefix), when and result is written; a refused revoke is written too."
+        ]
+      ],
+      "cls": "`api_keys_router.revoke`, `KeyService.revoke`, `key_cache_service`, `AuditService`.",
+      "size": "Medium",
+      "owns": [
+        "C-TEN05-03"
+      ],
+      "algo": [
+        "Check session, role, tenant of the key.",
+        "If already revoked, return the same reply.",
+        "Set state and revoked_at; write the audit entry; commit.",
+        "Delete the cache entry for the key; return the revoked key."
+      ],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Unknown id or another tenant's key",
+          "HTTP 404, same body"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer",
+          "HTTP 403, security-log entry"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-08": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-09": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-12": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-004",
+      "name": "Check a presented key: hash, scope, cache, last used, refusals",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.2",
+        "FR-008.3"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 step 4 (terminal calls with the key)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, decide on every device call whether the key may be used, without ever holding the secret.",
+      "actor": "Terminal operator (holds the key in the terminal settings)",
+      "trigger": "A terminal or application sends a call with the key in the request header.",
+      "flow": [
+        "The device route reads `X-API-Key` and hands key id and secret to the verification service.",
+        "The service finds the key (cache for 60 seconds, else the table), compares the hash, and checks state, tenant status and scope.",
+        "It counts the call against the key's limit.",
+        "On success it updates last used and passes tenant, scope and limit on; on failure it returns one refusal."
+      ],
+      "alt": [
+        "Tenant suspended (P-D4): keys stay but device calls are refused.",
+        "Last-used update fails: the call is still accepted; the next call updates it.",
+        "Many refused calls with a revoked or unknown key above the threshold: an alert goes to the named owner.",
+        "The key arrives in the address or query text: refused; the key is never logged."
+      ],
+      "states": "Presented > accepted or refused. Key state Active or Revoked; cache entry present or absent.",
+      "entities": [
+        "`api_keys` (read; update last_used_at)",
+        "Key cache (Redis, 60 seconds)"
+      ],
+      "rules": [
+        "The key is accepted in the request header only, never in the address or query text, and is not written to any access log.",
+        "Comparison is by hash; the secret is not kept after the call.",
+        "{blue}Last used is updated at most once per minute per key (suggested).",
+        "Revoked, unknown and wrong keys give the same refusal, with no hint which.",
+        "{blue}Alert threshold and named owner are not stated; suggested 10 refused calls in a minute.",
+        "Which identifiers does the route take in the path? None for this check; it reads headers only.",
+        "Times are taken from the shared clock and day helper in UTC."
+      ],
+      "integ": [
+        "Uses `api_key_authentication_service` and `key_cache_service` (`AC-SEC-PLT-23`) and `rate_limit_service` (`AC-SEC-PLT-21`); this story adds the key rules only.",
+        "Consumed by EPIC-API-05 and EPIC-API-02 (INTERNAL-TBD-Future, does not block).",
+        "Alert through the shared alert hook (`AC-SEC-PLT-49`)."
+      ],
+      "ac": [
+        [
+          "TEN05-004-AC01",
+          "AC-TEN-12-09",
+          "Given a revoked key, when the next device call arrives with it, then it is refused at once, even if it was in the cache a moment before."
+        ],
+        [
+          "TEN05-004-AC02",
+          "AC-TEN-12-10",
+          "Given a terminal uses a key, when it makes an accepted call, then the key's last-used time is updated (at most once a minute, suggested) and the list shows it."
+        ],
+        [
+          "TEN05-004-AC03",
+          "AC-TEN-12-12",
+          "Given a key that is not an administrator-scope key, when it calls a key-management call, or an administrator-scope key calls a recognition call, then it is refused."
+        ],
+        [
+          "TEN05-004-AC04",
+          "AC-SEC-TEN-12-04",
+          "Given a call with no valid key, when it arrives on any key-based route, then it is refused with the standard error; the answer is the same for an unknown, a revoked and a wrong key."
+        ],
+        [
+          "TEN05-004-AC05",
+          "AC-SEC-TEN-12-08",
+          "Given a revoked key held in the key cache, when the next call arrives, then it is refused at once because the cache entry was removed on revoke."
+        ],
+        [
+          "TEN05-004-AC06",
+          "AC-SEC-TEN-12-11",
+          "Given a key with a limit of 120 per minute, when the 121st call arrives in the same minute, then it is refused with RATE_LIMITED and the key is not revoked."
+        ],
+        [
+          "TEN05-004-AC07",
+          "AC-SEC-TEN-12-13",
+          "Given repeated calls with a revoked or unknown key above the stated threshold, when the threshold is passed, then an alert goes to the named owner."
+        ],
+        [
+          "TEN05-004-AC08",
+          "AC-SEC-TEN-12-14",
+          "Given a device call, when the key is sent, then it is accepted only in the request header, never in the address or query text, and is not written to any access log."
+        ]
+      ],
+      "cls": "`KeyVerificationService`, `api_key_authentication_service`, `key_cache_service`, `rate_limit_service`.",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: EPIC-API-05 LLD fixes the final interface; alert owner and threshold (Appendix B)"
+      ],
+      "owns": [
+        "C-TEN05-07"
+      ],
+      "algo": [
+        "Read the key from the header; refuse a key found in the address.",
+        "Look up in the cache; on a miss read the table by key id and hash the secret.",
+        "Refuse if the state is Revoked, the tenant is suspended or the hash differs, with one refusal result.",
+        "Check the scope against the route group; count the call against the limit.",
+        "Update last used (at most once a minute); count refusals toward the alert."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "Key missing, wrong, unknown or revoked",
+          "HTTP 401, one answer for all"
+        ],
+        [
+          "FORBIDDEN",
+          "Wrong scope for the route",
+          "HTTP 403"
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the key's limit",
+          "HTTP 429, `Retry-After`, key stays active"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-04": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-TEN-12-08": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-11": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-13": [
+          "A09"
+        ],
+        "AC-SEC-TEN-12-14": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-005",
+      "name": "List and create keys with an administrator-scope key",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.4",
+        "FR-008.1",
+        "FR-008.2"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 (key made by API)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As an integrator, list and create keys by API with an administrator-scope key.",
+      "actor": "Integrator developer",
+      "trigger": "A script or application calls `GET` or `POST /v1/api-keys`.",
+      "flow": [
+        "The caller sends `X-API-Key` of an administrator-scope key.",
+        "The device route checks the key and the scope (C-TEN05-07) and then calls the same KeyService as the console.",
+        "The reply has the same shape as the console reply."
+      ],
+      "alt": [
+        "Device-scope key: FORBIDDEN, audit entry for the refused attempt.",
+        "Same idempotency key twice: one key.",
+        "Over the key's limit: RATE_LIMITED."
+      ],
+      "states": "As the console calls; no extra states.",
+      "entities": [
+        "`api_keys` (read, insert)",
+        "`admin_audit_log` (insert)"
+      ],
+      "rules": [
+        "The same rules as the console: name, limit, tenant limit, one secret once, hash only (the two routes call one KeyService, Appendix B point B-09).",
+        "The tenant comes from the key, never from the body or path.",
+        "Key management is separate from recognition: only administrator-scope keys reach these routes.",
+        "The secret is returned in the POST reply body only, never in an address.",
+        "Create writes the key and the audit row: the same rollback test as the console create."
+      ],
+      "integ": [
+        "Uses `KeyService`, `KeyVerificationService` (C-TEN05-07) and `AuditService`.",
+        "REST envelope and error codes from EPIC-API-05 (INTERNAL-TBD-Future, does not block)."
+      ],
+      "ac": [
+        [
+          "TEN05-005-AC01",
+          "AC-TEN-12-13",
+          "Given a key is created through the key-management calls, when the admin opens the console, then the key is listed there, and the same rules apply as when it is created in the console."
+        ],
+        [
+          "TEN05-005-AC02",
+          "AC-TEN-12-12",
+          "Given a device-scope key calls the list or create of keys, when it arrives, then it is refused."
+        ],
+        [
+          "TEN05-005-AC03",
+          "AC-SEC-TEN-12-03",
+          "Given a key of device scope, when it calls create or list of keys, then it is refused with the standard error."
+        ],
+        [
+          "TEN05-005-AC04",
+          "AC-SEC-TEN-12-12",
+          "Given a key is created through the key-management call, or a refused attempt is made (wrong scope), when it happens, then an audit entry with who (the key's prefix), what, when and result is written; the secret never."
+        ]
+      ],
+      "cls": "`keys_router` (recognition_api), `KeyService`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: B-09 (one KeyService for both routes) to be confirmed"
+      ],
+      "owns": [
+        "C-TEN05-04",
+        "C-TEN05-05"
+      ],
+      "algo": [
+        "Verify the key and require scope `admin`.",
+        "Hand the call to `KeyService.list` or `KeyService.create` with the key's tenant.",
+        "Return the reply in the device-API envelope."
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Key not of administrator scope",
+          "HTTP 403, audit entry"
+        ],
+        [
+          "VALIDATION_ERROR",
+          "Name or limit not valid",
+          "As C-TEN05-02"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-12": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-006",
+      "name": "Revoke a key with an administrator-scope key; a key cannot revoke itself",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.3",
+        "FR-008.4",
+        "FR-008.2"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 (revoke when a terminal is retired)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As an integrator, revoke another key by API, never the key in use.",
+      "actor": "Integrator developer",
+      "trigger": "A script calls `DELETE /v1/api-keys/{key_id}` with an administrator-scope key.",
+      "flow": [
+        "The route verifies the key and its scope.",
+        "It compares the target key id with the key id of the caller; equal means refused.",
+        "Otherwise it calls the same `KeyService.revoke` as the console."
+      ],
+      "alt": [
+        "The target is the caller: refused; the key stays active; the attempt is audited.",
+        "The target is in another tenant or unknown: NOT_FOUND.",
+        "Revoke sent twice: the second has no further effect."
+      ],
+      "states": "Active > Revoked, same as the console.",
+      "entities": [
+        "`api_keys` (update)",
+        "`admin_audit_log` (insert)"
+      ],
+      "rules": [
+        "Which identifier does the route take in the path? `key_id`, a key of the caller's tenant; anything else is NOT_FOUND.",
+        "A key cannot revoke itself, even with administrator scope.",
+        "Revoke writes the key row, the audit row and the cache: rollback test as in the console story."
+      ],
+      "integ": [
+        "Uses `KeyService.revoke`, `KeyVerificationService` and `AuditService`.",
+        "Uses the shared access guard (`AC-SEC-PLT-01`)."
+      ],
+      "ac": [
+        [
+          "TEN05-006-AC01",
+          "AC-TEN-12-11",
+          "Given a call made with key K asks to revoke key K, when it arrives, then it is refused and K stays active."
+        ],
+        [
+          "TEN05-006-AC02",
+          "AC-TEN-12-12",
+          "Given a device-scope key calls revoke, when it arrives, then it is refused."
+        ],
+        [
+          "TEN05-006-AC03",
+          "AC-TEN-12-13",
+          "Given a key is revoked through `DELETE /v1/api-keys/{key_id}`, when the admin opens the console, then the key shows Revoked there, and the same rules apply as in the console."
+        ],
+        [
+          "TEN05-006-AC04",
+          "AC-SEC-TEN-12-03",
+          "Given an administrator-scope key, when it asks to revoke itself, then it is refused and stays active; a device-scope key calling revoke is refused."
+        ],
+        [
+          "TEN05-006-AC05",
+          "AC-SEC-TEN-12-02",
+          "Given a key of tenant A, when it sends the key_id of a key of tenant B, then nothing of tenant B is changed and the answer is the same as for an unknown key."
+        ],
+        [
+          "TEN05-006-AC06",
+          "AC-SEC-TEN-12-12",
+          "Given a revoke or a refused attempt (self-revoke, wrong scope) through this call, when it happens, then an audit entry with who, what (name and prefix), when and result is written."
+        ]
+      ],
+      "cls": "`keys_router.revoke` (recognition_api), `KeyService.revoke`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: error code name for a self-revoke attempt (suggested)"
+      ],
+      "owns": [
+        "C-TEN05-06"
+      ],
+      "algo": [
+        "Verify the key; require scope `admin`.",
+        "Refuse if the target equals the presented key.",
+        "Call `KeyService.revoke` for the tenant and return its reply."
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Wrong scope, or the key revokes itself",
+          "HTTP 403; audit entry"
+        ],
+        [
+          "NOT_FOUND",
+          "Unknown id or another tenant's key",
+          "HTTP 404"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-12": [
+          "A09"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-007",
+      "name": "API Keys page: key table and empty list",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-008.2",
+        "FR-008.1"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 step 3 (list shows prefix, state, last used)",
+      "screens": [
+        "TEN-12 API Keys (WF-12), HF-TEN-12-api-keys.html"
+      ],
+      "pictures": [
+        "TEN-12"
+      ],
+      "goal": "As a Tenant Admin I see every key of my tenant and when it was last used, so I know which terminals are connected.",
+      "actor": "Tenant Admin",
+      "trigger": "The admin opens Sites and Keys > API Keys.",
+      "flow": [
+        "The page calls C-TEN05-01 and shows a loading state.",
+        "It draws one row per key: prefix, name, limit as 'N / min', state (Active or Revoked), last used, action.",
+        "A revoked row shows Revoked, its last-used date and a dash instead of an action.",
+        "With no key the empty state replaces the table."
+      ],
+      "alt": [
+        "The call fails: the page shows the error of the contract and a Retry; no stale rows.",
+        "The session has ended: the console goes to sign-in.",
+        "A long name is cut with an ellipsis and the full name in a tooltip (suggested).",
+        "HF coverage: heading 'API Keys' and subtitle 'Let ABC's devices talk to the service. Create a key for each terminal or application.' covered here; the Create key button in the header and on the empty state, covered by US-TEN05-008; the Revoke button in a row, covered by US-TEN05-010; the Read only banner, covered by US-TEN05-011; the secret dialog, covered by US-TEN05-009."
+      ],
+      "states": "Loading > table | empty | error. HF states: main, empty list.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the screen put in the address? None; the route is fixed.",
+        "The table shows the prefix only; there is no control that reveals a secret.",
+        "Dates are shown through the shared day helper in IST ('Today, 09:41' on the same IST day); a clock test sets the day boundary.",
+        "A call after the user ended the session is not sent; the console returns to sign-in.",
+        "No form on this page carries a credential."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN05-007-AC01",
+          "AC-TEN-12-01",
+          "Given a Tenant Admin opens API Keys, when the page loads, then the table (columns Key prefix, Name, Limit, State, Last used, Actions) lists the tenant's keys, for example fdk_8f2a, Pune gate 1 terminal, 120 / min, Active, Today, 09:41; the full secret is never shown."
+        ],
+        [
+          "TEN05-007-AC02",
+          "AC-TEN-12-06",
+          "Given a key was created, when the table is read later, then it shows only the key prefix."
+        ],
+        [
+          "TEN05-007-AC03",
+          "AC-TEN-12-10",
+          "Given a terminal made an accepted call, when the page is read, then Last used shows that time, for example Today, 09:41, or a date such as 28-Nov-2026 for an older one."
+        ],
+        [
+          "TEN05-007-AC04",
+          "AC-TEN-12-14",
+          "Given the tenant has no key yet, when the page opens, then it shows 'No API keys yet', 'Create the first key to connect a terminal. The full secret is shown once.' and a Create key button."
+        ],
+        [
+          "TEN05-007-AC05",
+          "AC-SEC-TEN-12-10",
+          "Given a key name that holds markup or script, when it is shown in the table, then it appears as plain text and does not run."
+        ]
+      ],
+      "cls": "`ApiKeysPage`, `KeyTable`, `useApiKeys`, `api-keys.service.ts`",
+      "size": "Medium",
+      "uses": [
+        "C-TEN05-01"
+      ],
+      "fields": [
+        [
+          "Key prefix",
+          "text",
+          "C-TEN05-01 `key_prefix`"
+        ],
+        [
+          "Name",
+          "text",
+          "`name`"
+        ],
+        [
+          "Limit",
+          "text '120 / min'",
+          "`rate_limit_rpm`"
+        ],
+        [
+          "State",
+          "Active or Revoked",
+          "`state`"
+        ],
+        [
+          "Last used",
+          "date text",
+          "`last_used_at` (UTC shown as IST)"
+        ]
+      ],
+      "errors": [
+        [
+          "SERVICE_UNAVAILABLE",
+          "List call fails",
+          "Message and Retry"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-12-api-keys.html",
+          "states": [
+            "main",
+            "empty-list"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-10": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-008",
+      "name": "Create key dialog: name and requests per minute",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.1"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 step 3 (admin creates a key)",
+      "screens": [
+        "TEN-12 API Keys (WF-12), HF-TEN-12-api-keys.html"
+      ],
+      "pictures": [
+        "TEN-12-create"
+      ],
+      "goal": "As a Tenant Admin I make a key for a terminal with a name and a limit, and I am told at once if either is not allowed.",
+      "actor": "Tenant Admin",
+      "trigger": "The admin chooses Create key.",
+      "flow": [
+        "The dialog opens with the limit field set to 120 (HF) and the tenant's highest limit from C-TEN05-01.",
+        "The admin types a name and confirms the limit.",
+        "The dialog checks both for comfort, then sends C-TEN05-02 with a new idempotency key.",
+        "On success the dialog closes and the secret dialog opens (US-TEN05-009); on refusal the message is shown beside the field."
+      ],
+      "alt": [
+        "Cancel: the dialog closes, nothing is sent.",
+        "VALIDATION_ERROR: the message names the field; the dialog stays open.",
+        "FORBIDDEN or UNAUTHORIZED: the refusal text is shown; for a lost session the console goes to sign-in.",
+        "HF coverage: Create key button in the page header, covered here; the toast text of the HF page is covered by US-TEN05-009; the scope choice (device or administrator) is not on the HF page and is out of scope until B-03 is decided."
+      ],
+      "states": "Closed > open > sending > closed (success) | open with field message. HF state: create-key.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "The form carries no credential; name and limit are sent as POST body, never in the address.",
+        "Both fields are required; the limit is a whole number from 1 to the tenant's highest limit; the server decides.",
+        "{blue}The default 120 is the HF example; the platform default is 600 (Appendix B point B-02).",
+        "One idempotency key per opening of the dialog.",
+        "If the session ended while the dialog was open, the call is refused and the console goes to sign-in; nothing is retried."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN05-008-AC01",
+          "AC-TEN-12-02",
+          "Given the admin chooses Create key, when the dialog 'Create an API key' opens, then it asks for Name * ('For example the terminal or application that will use it.') and Requests per minute * ('Up to the limit the platform administrator set for your tenant.'), both required, with Cancel and Create key."
+        ],
+        [
+          "TEN05-008-AC02",
+          "AC-TEN-12-03",
+          "Given a limit above the one set for the tenant, or a name that is empty, when the admin confirms, then the dialog refuses, shows the message beside the field and no key is created."
+        ],
+        [
+          "TEN05-008-AC03",
+          "AC-TEN-12-16",
+          "{blue}Given the server refuses a name (already used or unusual characters), when the dialog gets VALIDATION_ERROR for `name`, then the message is shown beside Name and the dialog stays open."
+        ],
+        [
+          "TEN05-008-AC04",
+          "AC-SEC-TEN-12-01",
+          "Given a Viewer, when a create is made anyway, then the refusal is shown, no key appears in the table and no secret dialog opens (the button is hidden for a Viewer)."
+        ],
+        [
+          "TEN05-008-AC05",
+          "AC-SEC-TEN-12-09",
+          "Given Create key is pressed twice, when the second press happens, then the button is already disabled and only one create is sent with one idempotency key."
+        ],
+        [
+          "TEN05-008-AC06",
+          "AC-SEC-TEN-12-10",
+          "Given a name with markup or a limit that is not a whole number, when it is typed, then the dialog names the field and sends nothing; the server check still applies."
+        ]
+      ],
+      "cls": "`CreateKeyDialog`, `keySchema.ts`, `useApiKeys` (create)",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: naming rules and default limit (Appendix B points B-02, B-04)"
+      ],
+      "uses": [
+        "C-TEN05-02",
+        "C-TEN05-01"
+      ],
+      "fields": [
+        [
+          "Name *",
+          "text",
+          "Admin; sent as `name`"
+        ],
+        [
+          "Requests per minute *",
+          "whole number, default 120",
+          "Admin; sent as `rate_limit_rpm`; highest from `tenant_limit_rpm`"
+        ]
+      ],
+      "vals": [
+        [
+          "Name",
+          "Required; 3 to 60 characters {blue}(suggested)",
+          "Server message shown beside the field"
+        ],
+        [
+          "Requests per minute",
+          "Required whole number, 1 to the tenant's highest limit",
+          "Message beside the field naming the highest limit"
+        ]
+      ],
+      "errors": [
+        [
+          "VALIDATION_ERROR",
+          "Server refuses name or limit",
+          "Message beside the field"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer or other role",
+          "Refusal text; no change"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-12-api-keys.html",
+          "states": [
+            "create-key"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-09": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-10": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-009",
+      "name": "Secret shown once: copy and close",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-008.1"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 step 3 (copies the secret; shown once)",
+      "screens": [
+        "TEN-12 API Keys (WF-12), HF-TEN-12-api-keys.html"
+      ],
+      "pictures": [
+        "TEN-12-secret"
+      ],
+      "goal": "As a Tenant Admin I copy the secret of a new key once and know that it cannot be shown again.",
+      "actor": "Tenant Admin",
+      "trigger": "The create call (C-TEN05-02) succeeded.",
+      "flow": [
+        "The secret dialog opens with the secret in a read-only field.",
+        "The admin chooses Copy; the text 'Copied to the clipboard.' appears and the toast 'Copied - Paste the secret into the terminal settings.' is shown.",
+        "The admin chooses 'I have saved it'; the dialog closes and the secret is cleared from memory.",
+        "The table shows the new key by prefix, state Active."
+      ],
+      "alt": [
+        "The browser is closed or the page reloaded before copying: the secret is gone; the admin revokes the key and creates a new one.",
+        "Copy is refused by the browser: the secret can still be selected and copied with the keyboard (accessibility).",
+        "The close button in the dialog header behaves like 'I have saved it' (suggested).",
+        "HF coverage: all texts of the dialog covered here; the key format shown (fdk_live_...) differs from the HLD and Annex D (Appendix B point B-01) and is not copied into the story."
+      ],
+      "states": "Open (secret held in the dialog only) > copied > closed (secret cleared). HF states: secret-shown-once, copy-confirmation.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "The secret is never put in an address, local storage, session storage, the data cache or the page state outside the open dialog.",
+        "No back-navigation or refresh brings the secret back.",
+        "The secret field is read-only and the Copy control works with the keyboard.",
+        "Which identifiers does the route take in the path? None.",
+        "The reply is not cached (no-store from the contract); the screen adds no copy of it.",
+        "If the session ends while the dialog is open, the secret is cleared and the console goes to sign-in."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN05-009-AC01",
+          "AC-TEN-12-04",
+          "Given a valid name and limit, when the admin confirms, then the dialog 'Copy the secret now' (tag 'Shown once') shows the full secret once with a Copy button and the words 'Only a scrambled form is stored.'"
+        ],
+        [
+          "TEN05-009-AC02",
+          "AC-TEN-12-05",
+          "Given the secret dialog, when the admin chooses Copy, then the secret is copied and the page says 'Copied to the clipboard.'; when they choose 'I have saved it', the dialog closes and the secret is never shown again anywhere."
+        ],
+        [
+          "TEN05-009-AC03",
+          "AC-TEN-12-07",
+          "Given the secret was lost, when the admin looks for it, then it cannot be shown; the dialog already said 'If you lose this secret, revoke the key and create a new one.'"
+        ],
+        [
+          "TEN05-009-AC04",
+          "AC-SEC-TEN-12-06",
+          "Given the reply that carries the new secret, when the dialog is closed, then the secret is in no address, history or page state; it was held only in the open dialog and is cleared on close."
+        ]
+      ],
+      "cls": "`SecretShownOnceDialog` (shared `components/console/SecretShownOnce`)",
+      "size": "Medium",
+      "uses": [
+        "C-TEN05-02"
+      ],
+      "fields": [
+        [
+          "Secret",
+          "text, read-only",
+          "C-TEN05-02 `data.secret`, held in the dialog only"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-12-api-keys.html",
+          "states": [
+            "secret-shown-once",
+            "copy-confirmation"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-06": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-010",
+      "name": "Revoke confirmation and the Revoked row",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-008.2"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 (revoke when a secret is lost)",
+      "screens": [
+        "TEN-12 API Keys (WF-12), HF-TEN-12-api-keys.html"
+      ],
+      "pictures": [
+        "TEN-12-revoke"
+      ],
+      "goal": "As a Tenant Admin I stop a lost or retired terminal's key with one confirmed click.",
+      "actor": "Tenant Admin",
+      "trigger": "The admin chooses Revoke on an Active row.",
+      "flow": [
+        "The confirmation names the key prefix and the key's name.",
+        "The admin chooses Revoke key; the dialog sends C-TEN05-03 and disables the button.",
+        "On success the row changes to Revoked, the action becomes a dash and the toast shows.",
+        "Cancel or closing the dialog sends nothing."
+      ],
+      "alt": [
+        "NOT_FOUND (revoked by another admin meanwhile): the row is refreshed and shows Revoked.",
+        "FORBIDDEN or UNAUTHORIZED: refusal text; the row stays Active; a lost session goes to sign-in.",
+        "HF coverage: texts of the dialog and the toast covered here; the Revoked example row (fdk_77e1, Sandbox test key, 28-Nov-2026) is covered by US-TEN05-007."
+      ],
+      "states": "Row Active > confirmation > sending > Revoked | error. HF state: revoke-confirmation.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? The key `id` from the list, never the prefix or the secret.",
+        "A revoked row has no action; the change cannot be undone on the page.",
+        "A revoke after the session has ended is refused and the console returns to sign-in.",
+        "The key's name in the dialog is shown as plain text."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN05-010-AC01",
+          "AC-TEN-12-08",
+          "Given an active key, when the admin chooses Revoke, then the dialog 'Revoke the key fdk_8f2a?' says 'Revoking takes effect at once. Pune gate 1 terminal can no longer send checks until you give it a new key.'; Cancel leaves the key active."
+        ],
+        [
+          "TEN05-010-AC02",
+          "AC-TEN-12-09",
+          "Given the admin chooses Revoke key, when the server confirms, then the toast 'Key revoked - It stopped working at once.' appears, the row shows Revoked with no action, and the key stays in the list."
+        ],
+        [
+          "TEN05-010-AC03",
+          "AC-SEC-TEN-12-09",
+          "Given Revoke key is pressed twice, when the second press happens, then the button is already disabled and no second call is sent."
+        ]
+      ],
+      "cls": "`RevokeKeyDialog`, `useApiKeys` (revoke)",
+      "size": "Medium",
+      "uses": [
+        "C-TEN05-03"
+      ],
+      "fields": [
+        [
+          "Key",
+          "text",
+          "Row: prefix and name"
+        ]
+      ],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Key gone or already revoked",
+          "Row refreshed"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer",
+          "Refusal text"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-12-api-keys.html",
+          "states": [
+            "revoke-confirmation"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-09": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-011",
+      "name": "Viewer: read-only API Keys page",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-008.1",
+        "FR-008.2"
+      ],
+      "workflow": "W3",
+      "wf_steps": "none",
+      "screens": [
+        "TEN-12 API Keys (WF-12), HF-TEN-12-api-keys.html"
+      ],
+      "pictures": [
+        "TEN-12"
+      ],
+      "goal": "As a Viewer I can see which keys exist without being able to change them.",
+      "actor": "Viewer",
+      "trigger": "A Viewer opens API Keys.",
+      "flow": [
+        "The page loads the list (C-TEN05-01).",
+        "It shows the Read only banner and hides Create key (header and empty state) and Revoke.",
+        "The table is otherwise the same as for a Tenant Admin."
+      ],
+      "alt": [
+        "The server refuses a change attempt: the page shows the refusal and nothing changes.",
+        "HF coverage: the banner is covered here; its words 'and export it' do not fit this page (no export here): out of scope, wording suggested to be shortened (blue)."
+      ],
+      "states": "Read only. HF state: viewer (banner).",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "A hidden button is never the only control; the server refuses (US-TEN05-002, US-TEN05-003).",
+        "Which identifiers does the route take in the path? None.",
+        "The Viewer role comes from the session (EPIC-TEN-09)."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN05-011-AC01",
+          "AC-TEN-12-15",
+          "Given a user with the Viewer role, when they open API Keys, then they can read the table, see 'Read only - You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).', and Create key and Revoke are not offered."
+        ],
+        [
+          "TEN05-011-AC02",
+          "AC-SEC-TEN-12-01",
+          "Given a Viewer, when the page is shown, then Create key and Revoke are not offered, and if a change is still sent the page shows the server's refusal and changes nothing."
+        ]
+      ],
+      "cls": "`ApiKeysPage` (viewer banner), role check hook",
+      "size": "Low",
+      "uses": [
+        "C-TEN05-01"
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "A change attempt by a Viewer",
+          "Refusal text, no change"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-12-api-keys.html",
+          "states": [
+            "viewer"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-01": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-012",
+      "name": "Console and key-management calls give the same result",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.4",
+        "FR-008.3"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 (key made by API shows in the console)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As an integrator developer I can manage keys by API and the Tenant Admin sees the same result in the console.",
+      "actor": "Integrator developer",
+      "trigger": "A key is created or revoked by API.",
+      "flow": [
+        "Create a key with an administrator-scope key (C-TEN05-05).",
+        "Open API Keys in the console and read the new key (C-TEN05-01).",
+        "Revoke it by API (C-TEN05-06); reload the console and read Revoked.",
+        "Repeat the same limit and name faults on both routes and compare the refusals."
+      ],
+      "alt": [
+        "The two routes differ in a rule: the test fails and the owner story of the route is a defect until proven otherwise.",
+        "Device-scope key on key management: refused on both."
+      ],
+      "states": "Test run; no state of its own.",
+      "entities": [
+        "`api_keys`"
+      ],
+      "rules": [
+        "Both routes call one KeyService (Appendix B point B-09).",
+        "Which identifiers does the route take in the path? The key id of the tenant on both routes."
+      ],
+      "integ": [
+        "Key-management calls (recognition_api) and console routes (admin_api).",
+        "REST contract of EPIC-API-05 (INTERNAL-TBD-Future, does not block)."
+      ],
+      "ac": [
+        [
+          "TEN05-012-AC01",
+          "AC-TEN-12-12",
+          "Given a device-scope key and an administrator-scope key, when each calls a key-management and a recognition call, then only an administrator-scope key reaches key management and a device-scope key is refused there."
+        ],
+        [
+          "TEN05-012-AC02",
+          "AC-TEN-12-13",
+          "Given a key is created or revoked through the key-management calls, when the admin opens the console, then the key is listed or shown revoked there, and the same rules (limit, name, hash only, audit) applied as in the console."
+        ],
+        [
+          "TEN05-012-AC03",
+          "AC-SEC-TEN-12-03",
+          "Given a key of device scope, when it calls create, list or revoke on both route groups, then it is refused with the standard error, and an administrator-scope key asking to revoke itself is refused."
+        ]
+      ],
+      "cls": "Test pack over `keys_router` and `api_keys_router`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-API-05 LLD (envelope) and B-09"
+      ],
+      "uses": [
+        "C-TEN05-04",
+        "C-TEN05-05",
+        "C-TEN05-06"
+      ],
+      "algo": [
+        "Create, list and revoke through each route with the same inputs.",
+        "Compare replies, stored rows and audit entries.",
+        "Repeat with wrong scope and wrong tenant."
+      ],
+      "join_note": "Playwright reads the result through the console screen; pytest makes the API calls.",
+      "owasp": {
+        "AC-SEC-TEN-12-03": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-013",
+      "name": "Terminal hand-off: a key in use, then revoked, then over its limit",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.2",
+        "FR-008.3"
+      ],
+      "workflow": "W3",
+      "wf_steps": "W3 step 4",
+      "screens": [],
+      "pictures": [],
+      "goal": "As a Terminal operator I know the key works, stops when revoked, and is limited per minute, checked end to end.",
+      "actor": "Terminal operator",
+      "trigger": "A terminal (or a test client standing in for it) calls the service with a new key.",
+      "flow": [
+        "Create a key with a limit of 120 per minute; use it for accepted calls.",
+        "Reload API Keys and read Last used.",
+        "Send 121 calls in one minute; read the refusal of the 121st.",
+        "Revoke the key in the console and send one more call; read the refusal."
+      ],
+      "alt": [
+        "A call in progress while the key is revoked: it is refused or finishes; the next is refused (edge case).",
+        "Tenant suspended: device calls are refused although the key is Active (P-D4)."
+      ],
+      "states": "Test run; no state of its own.",
+      "entities": [
+        "`api_keys`",
+        "Key cache"
+      ],
+      "rules": [
+        "The terminal make and model are not known (Appendix B point B-10); a test client stands in.",
+        "The cache entry is removed on revoke and tested.",
+        "Sandbox (test) keys never work on live data (Annex D.7); out of scope here.",
+        "Which identifiers does the route take in the path? None on the device call; the key id on revoke."
+      ],
+      "integ": [
+        "EPIC-API-05 (key check on every device call) and EPIC-API-02 (recognition): INTERNAL-TBD-Future, does not block; assumed interface C-TEN05-07.",
+        "ABC's terminal: EXTERNAL-CONFIRMED, holds the key in the request header; no call from FDAPI to the terminal."
+      ],
+      "ac": [
+        [
+          "TEN05-013-AC01",
+          "AC-TEN-12-09",
+          "Given a terminal using key K, when the admin revokes K, then the terminal's next call is refused at once and the row shows Revoked."
+        ],
+        [
+          "TEN05-013-AC02",
+          "AC-TEN-12-10",
+          "Given a terminal makes an accepted call with key K, when the admin reloads API Keys, then Last used of K shows that time."
+        ],
+        [
+          "TEN05-013-AC03",
+          "AC-SEC-TEN-12-08",
+          "Given a revoked key held in the key cache, when the next call arrives, then it is refused at once."
+        ],
+        [
+          "TEN05-013-AC04",
+          "AC-SEC-TEN-12-11",
+          "Given a key with a limit of 120 per minute, when the 121st call arrives in the same minute, then it is refused with RATE_LIMITED and the key is not revoked."
+        ]
+      ],
+      "cls": "Test pack over `KeyVerificationService`, `rate_limit_service`, the key cache.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-API-05 LLD"
+      ],
+      "uses": [
+        "C-TEN05-01"
+      ],
+      "algo": [
+        "Create the key and run accepted calls.",
+        "Compare Last used in the list with the call time.",
+        "Exceed the limit and check RATE_LIMITED and the key state.",
+        "Revoke and check the refusal and the cache."
+      ],
+      "join_note": "Reads Last used and Revoked through the console list.",
+      "owasp": {
+        "AC-SEC-TEN-12-08": [
+          "A04"
+        ],
+        "AC-SEC-TEN-12-11": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN05-014",
+      "name": "Security test pack for API keys",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-008.1",
+        "FR-008.2",
+        "FR-008.3"
+      ],
+      "workflow": "W3",
+      "wf_steps": "none",
+      "screens": [],
+      "pictures": [],
+      "goal": "As a Security reviewer I run one pack that proves the key rules against the whole path.",
+      "actor": "Security reviewer",
+      "trigger": "Before a sprint release of the key screen and calls.",
+      "flow": [
+        "Run the cross-tenant list and revoke checks.",
+        "Create keys and scan every store and log for the secret.",
+        "Compare the secrets of 100 created keys.",
+        "Send refused calls above the threshold and check the alert."
+      ],
+      "alt": [
+        "A secret is found in a log: the release is blocked until fixed."
+      ],
+      "states": "Test pack; no state.",
+      "entities": [
+        "`api_keys`",
+        "`admin_audit_log`"
+      ],
+      "rules": [
+        "Run in the security suite; results saved under `test-results/security/`.",
+        "Which identifiers does the route take in the path? Key ids of both tenants."
+      ],
+      "integ": [
+        "Test data of two tenants; alert hook (`AC-SEC-PLT-49`)."
+      ],
+      "ac": [
+        [
+          "TEN05-014-AC01",
+          "AC-SEC-TEN-12-02",
+          "Given users of tenants A and B, when each sends the other's key identifier or prefix in list and revoke calls, then nothing of the other tenant is returned or changed."
+        ],
+        [
+          "TEN05-014-AC02",
+          "AC-SEC-TEN-12-05",
+          "Given keys were created, when the database, cache, logs, audit entries and error bodies are scanned, then the full secret is found nowhere; only the hash and the prefix are stored."
+        ],
+        [
+          "TEN05-014-AC03",
+          "AC-SEC-TEN-12-07",
+          "Given many keys created one after the other, when their secrets are compared, then they all differ, have the stated length and show no pattern of name, time or prefix."
+        ],
+        [
+          "TEN05-014-AC04",
+          "AC-SEC-TEN-12-13",
+          "Given repeated calls with a revoked or unknown key above the stated threshold, when the threshold is passed, then an alert goes to the named owner."
+        ]
+      ],
+      "cls": "Test pack only.",
+      "algo": [
+        "Prepare two tenants.",
+        "Run the checks.",
+        "Save the results."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-12-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-12-05": [
+          "A02"
+        ],
+        "AC-SEC-TEN-12-07": [
+          "A02"
+        ],
+        "AC-SEC-TEN-12-13": [
+          "A09"
+        ]
+      },
+      "test_pack": true
+    }
+  ]
+}

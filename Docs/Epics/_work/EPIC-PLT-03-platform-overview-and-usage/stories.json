@@ -1,0 +1,1681 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-PLT-03-v0.1",
+    "title": "User Stories - EPIC-PLT-03 Platform overview and usage",
+    "subtitle": "FaceDetectAPI (FDAPI) Phase 1 - Draft v0.1 - 5 Dec 2026 - HTML first",
+    "colour_note": "Colours: black text is stated in the FRD, the HLD, a workflow or a decision already agreed. Blue text is suggested by Deepmindz - ABC to confirm.",
+    "epic_id": "EPIC-PLT-03",
+    "module": "M001 Platform and Tenant Management (PLT)"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance (allowance.json)",
+    "screens": 2,
+    "fe_hours_per_screen": 9.1,
+    "be_hours_per_screen": 28.6,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Workbook allowance (current)",
+        "9.1",
+        "28.6",
+        "75.4 h"
+      ]
+    ],
+    "observation": "The workbook gives 75.4 h for 14 stories, about 3.1 h a story. That is small for the detail here: a counter written with every check, a roll-up job, two screens with four states, a CSV file with formula protection, and eight security criteria on the report. The allowance looks too small against the stories. Review it with the estimation workbook before the sprint plan; the shared controls of EPIC-SEC-01 are not in this figure and the criteria tagged CR-baseline may add effort."
+  },
+  "contract_note": "Paths follow Annex D.4: `GET /admin/v1/usage` (all tenants) is named there; its parameters and reply, the CSV format and the overview route are suggested (shown in blue) and listed for decision in Appendix B items 3, 5 and 7. Replies use the envelope of Annex D.2. The error code name `VALIDATION_FAILED` is suggested. The platform scope comes from the credential; no tenant identifier is taken from a body.",
+  "screens": {
+    "PLT-02": {
+      "name": "PLT-02 Platform Overview",
+      "image": "images/PLT-02-platform-overview_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-02-platform-overview.html#main"
+    },
+    "PLT-02-empty": {
+      "name": "PLT-02 Platform Overview - No tenants yet",
+      "image": "images/PLT-02-platform-overview_no-tenants-yet.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-02-platform-overview.html#no-tenants-yet"
+    },
+    "PLT-07": {
+      "name": "PLT-07 Platform Usage Report",
+      "image": "images/PLT-07-platform-usage-report_main.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-07-platform-usage-report.html#main"
+    },
+    "PLT-07-empty": {
+      "name": "PLT-07 Platform Usage Report - No data for period",
+      "image": "images/PLT-07-platform-usage-report_no-data-for-period.png",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/02-Platform-Super-Admin/HF-PLT-07-platform-usage-report.html#no-data-for-period"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-PLT03-01",
+      "method": "GET",
+      "path": "/admin/v1/usage",
+      "purpose": "Scope: all tenants (Platform roles). The same path serves the signed-in tenant only for tenant roles; that scope is owned by EPIC-TEN-08 (C-TEN08-01). One route, two scopes by role; decided 5 Dec 2026. Usage per tenant for a period, split by outcome, with the photos received (all tenants of the platform)",
+      "owner": "US-PLT03-003",
+      "request": [
+        [
+          "from",
+          "date, yyyy-mm-dd",
+          "yes",
+          "{blue}First day of the period, an IST day (shared day helper). Not after `to`; not in the future; period at most 24 months (suggested, Appendix B item 12)"
+        ],
+        [
+          "to",
+          "date, yyyy-mm-dd",
+          "yes",
+          "{blue}Last day of the period; see `from`"
+        ],
+        [
+          "tenant",
+          "string, tenant code",
+          "no",
+          "{blue}Must be on the platform's list of tenants; left out means all tenants. Never free text in a query"
+        ]
+      ],
+      "response": "200 `data`: `{period:{from,to}, rows:[{tenant_code, tenant_name, tenant_status, checks, matched, not_matched, refused, spoof, photos_received}], total:{...same figures}, tenant_options:[{code,name,status}], how_counted}`. Counts and tenant names and codes only. {blue}Field names are suggested; Annex C does not yet list the outcome columns (Appendix B item 8)",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid session, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The signed-in role may not make this call (the refusal is written to the audit log)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many calls; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "{blue}Annex D.4 lists `GET /admin/v1/usage` (all tenants) for the platform role but gives no parameters or reply; the parameters and reply here are suggested. The route is for platform roles and refuses tenant credentials."
+    },
+    {
+      "id": "C-PLT03-02",
+      "method": "GET",
+      "path": "/admin/v1/usage?format=csv",
+      "purpose": "{blue}Download the same figures as a CSV file that opens in Excel",
+      "owner": "US-PLT03-004",
+      "request": [
+        [
+          "from",
+          "date, yyyy-mm-dd",
+          "yes",
+          "Same rule as C-PLT03-01"
+        ],
+        [
+          "to",
+          "date, yyyy-mm-dd",
+          "yes",
+          "Same rule as C-PLT03-01"
+        ],
+        [
+          "tenant",
+          "string, tenant code",
+          "no",
+          "Same rule as C-PLT03-01"
+        ],
+        [
+          "format",
+          "string",
+          "yes",
+          "{blue}Only `csv`"
+        ]
+      ],
+      "response": "{blue}200 `text/csv`, UTF-8 with a byte-order mark, one row per tenant and a total row, file name `platform-usage-<period>.csv`, `Cache-Control: no-store`. A cell that starts with = + - or @ is made safe. Only counts, tenant names and codes",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid session, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The signed-in role may not make this call (the refusal is written to the audit log)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many calls; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "{blue}Path and format suggested (Appendix B item 3: Annex D has no platform export). Columns: the table of PLT-07; a daily breakdown is suggested for the file (Appendix B item 2)."
+    },
+    {
+      "id": "C-PLT03-03",
+      "method": "GET",
+      "path": "/admin/v1/overview",
+      "purpose": "{blue}Figures of the platform overview: tenants by status, checks this month, busiest tenants, tenants close to their allowance",
+      "owner": "US-PLT03-005",
+      "request": [
+        [
+          "(none)",
+          "-",
+          "-",
+          "{blue}No parameter; the month is the current IST month; the platform scope is taken from the credential"
+        ]
+      ],
+      "response": "{blue}200 `data`: `{tenant_counts:{active,suspended,offboarded}, checks_this_month, busiest:[{tenant_code, tenant_name, checks, share_percent}], near_allowance:[{tenant_code, tenant_name, used, allowance, percent}], data_to}`. Tenant names, codes and counts only",
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "No valid session, or the session has ended"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The signed-in role may not make this call (the refusal is written to the audit log)"
+        ],
+        [
+          "400 VALIDATION_FAILED",
+          "{blue}A parameter is missing or has a wrong type, length, format or range; the answer names the field (code name suggested; Annex D gives 400 for a bad request)"
+        ],
+        [
+          "429 RATE_LIMITED",
+          "Too many calls; `Retry-After` is returned"
+        ]
+      ],
+      "notes": "{blue}Path suggested: Annex D has no overview route (Appendix B items 5 to 7). The status counts and the near-allowance rule come from EPIC-PLT-01 and EPIC-PLT-02 and are displayed here, not redefined."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-PLT03-001",
+      "name": "Platform administrator: every processed check is counted per tenant, day and month",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "{blue}FR-004.3",
+        "{blue}FR-004.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "none (foundation: feeds steps 2 and 3)",
+      "screens": [
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator, I want every processed check counted for its tenant, its day and its month with its outcome and the photos received, so that any period can be summed and the numbers can be trusted for invoicing outside the product.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A device check is processed by the device API (EPIC-API-02, EPIC-API-03, EPIC-API-04).",
+      "flow": [
+        "The device API finishes a check and hands its tenant, time, outcome (matched, not matched, refused, spoof) and the number of photos received to the counter.",
+        "The counter adds one to the tenant's daily count and monthly count, and to the outcome column, in the same database transaction that stores the check.",
+        "A check of several photos adds one check and adds the photos received to the photos column.",
+        "If the transaction fails, neither the check nor the count is stored."
+      ],
+      "alt": [
+        "A refused or spoof check is counted under its own outcome; whether it is billable is open (Q-001, Q-014).",
+        "A tenant that makes no check has no row for the day; reports show zeros.",
+        "The day boundary is an IST day through the shared day helper; the API time stays UTC.",
+        "The outcome columns always add up to the checks (a check has exactly one outcome)."
+      ],
+      "states": "No state: a count only goes up.",
+      "entities": [
+        "usage_daily - write - tenant, day, checks, matched, not_matched, refused, spoof, photos_received",
+        "usage_monthly - write - tenant, month, same columns (Annex C; outcome columns suggested, Appendix B item 8)"
+      ],
+      "rules": [
+        "A check is one count however many photos it carries (decision P-D6, not yet confirmed by ABC).",
+        "The count is written in the same transaction as the check (NFR-PLT3-02), so counts and records cannot disagree; a rollback test is an acceptance criterion.",
+        "Day and month come from the shared day helper (IST), never from a hand-made date calculation; a clock test fixes the midnight boundary.",
+        "No identifier arrives in a path; the tenant comes from the key of the device call.",
+        "Nothing is shown to a person here; no personal data and no face template are copied into the counters."
+      ],
+      "integ": [
+        "Device API EPIC-API-02, EPIC-API-03, EPIC-API-04 [INTERNAL-TBD-Future TBD-PLT03-01] - assumed: each processed check hands outcome and photos received to `usage_counter_service` in the same transaction; resolves when those epics fix the outcome names. Does not block",
+        "Shared controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - none called, the counter has no route"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-001-01",
+          "AC-PLT-07-06",
+          "Given a processed check, when it is stored, then it is counted for its tenant, its day and its month, so that any period can be summed."
+        ],
+        [
+          "{blue}AC-US-PLT03-001-02",
+          "AC-PLT-07-04",
+          "{blue}Given a check of several photos, when it is counted, then it counts as one check and the number of photos received is also recorded."
+        ],
+        [
+          "{blue}AC-US-PLT03-001-03",
+          "AC-PLT-07-03",
+          "{blue}Given a counted check, when it is stored, then it is counted under exactly one of matched, not matched, refused or spoof, so that the four figures add up to the checks."
+        ]
+      ],
+      "cls": "UsageCounterService with usage_daily and usage_monthly repositories (libs/usage)",
+      "tbd": [
+        "TBD-PLT03-01"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Receive tenant, time, outcome and photo count from the device API call.",
+        "Work out the IST day and month with the shared day helper.",
+        "Inside the check's transaction add one to the daily row (create it if missing) and to the monthly row, in the outcome column and the photos column.",
+        "Commit with the check, or undo both."
+      ],
+      "platform": true,
+      "sec_none": "Internal write made inside the device API transaction; it has no route and no user input beyond what the device API already checks. Counts only, no personal data."
+    },
+    {
+      "id": "US-PLT03-002",
+      "name": "Platform administrator: usage counts are rolled up and can be rebuilt",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1"
+      ],
+      "workflow": "W14",
+      "wf_steps": "none (foundation: feeds steps 2 and 3)",
+      "screens": [
+        "PLT-02",
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator, I want the daily and monthly counts to be rolled up on a schedule and rebuilt if lost, so that the overview and the report always show the same totals.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The scheduler runs the roll-up job (every minute, suggested), or an operator asks for a rebuild.",
+      "flow": [
+        "The job reads the new daily counters since its last run.",
+        "It brings the monthly totals and the platform total for the month up to date.",
+        "It records the time up to which the figures are complete (the 'data to' time).",
+        "A rebuild recomputes daily and monthly counts from the daily counters and, for the last 3 months, from the check log."
+      ],
+      "alt": [
+        "The job fails part-way: the earlier totals stay as they were and the next run starts again from the last good time.",
+        "A rebuild runs while counts are written: the counts written meanwhile are not lost.",
+        "Counts older than the 3 months of check log are kept from the daily counters; they are not rebuilt from the log."
+      ],
+      "states": "Job: waiting -> running -> done, or failed (retried at the next run).",
+      "entities": [
+        "usage_daily - read",
+        "usage_monthly - read and write - monthly totals and 'complete up to' time"
+      ],
+      "rules": [
+        "The overview and the report read the same monthly totals, so equal totals are by construction (AC-PLT-02-05).",
+        "{blue}The refresh time of the overview is one minute (suggested; HLD 20.1 says live panels while usage is rolled up, Appendix B item 7).",
+        "Usage counts are kept 24 months (suggested in the HLD, NFR-PLT3-01).",
+        "Dates in the job use the shared day helper; a clock test fixes the month boundary at midnight IST. A rebuild is one transaction with a rollback test."
+      ],
+      "integ": [
+        "Scheduler app [INTERNAL-CONFIRMED] - runs the job; failure is logged without personal data",
+        "Counter (US-PLT03-001) [INTERNAL-CONFIRMED] - the source of the daily counts"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-002-01",
+          "AC-PLT-02-05",
+          "Given the totals on the overview and the usage report for the same month, when they are compared, then they are equal."
+        ],
+        [
+          "{blue}AC-US-PLT03-002-02",
+          "AC-PLT-02-09",
+          "{blue}Given a check that was just counted, when the overview is opened, then the figures include it within the refresh time. The refresh time is not stated."
+        ]
+      ],
+      "cls": "usage roll-up job (apps/scheduler/tasks; name by the LLD)",
+      "tbd": [
+        "TBD-PLT03-04"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Find the last good 'complete up to' time.",
+        "Sum the daily counters after that time into the monthly rows.",
+        "Write the new 'complete up to' time.",
+        "On a rebuild, delete and recompute the month from the daily counters (and the check log for the last 3 months), inside one transaction."
+      ],
+      "platform": true,
+      "sec_none": "Scheduled job with no route and no user input; it writes counts only."
+    },
+    {
+      "id": "US-PLT03-003",
+      "name": "Platform administrator: usage per tenant for a period, by outcome",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "FR-004.2",
+        "{blue}FR-004.3",
+        "{blue}FR-004.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 steps 3, 4",
+      "screens": [
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want the usage of every tenant (or one) for a period, split into matched, not matched, refused and spoof, with the photos received, so that I can review usage at month end.",
+      "actor": "Platform Super Administrator or Platform View-only Support",
+      "trigger": "The usage report page opens or the period or tenant is changed.",
+      "flow": [
+        "The API checks that the caller holds a platform role and refuses tenant credentials.",
+        "It checks `from`, `to` and `tenant` (dates real, start not after end, not in the future, at most 24 months, tenant on the list).",
+        "It sums the daily and monthly counts of the period for each tenant, adds a total row, and lists tenant options for the filter.",
+        "It answers with counts, tenant names and codes only, and the text of the box that says how checks are counted and that invoicing happens outside the product."
+      ],
+      "alt": [
+        "No check in the period for any tenant: `rows` hold zeros and the page shows the empty state (US-PLT03-010).",
+        "A Suspended tenant with no checks is listed with zeros; an Offboarded tenant is listed for the periods in which it made checks, while its usage record is kept (suggested).",
+        "A period that crosses the 3 months of check log is answered from the counters.",
+        "A View-only Support user reads the report; a request that tries to change a count is refused because the route accepts reads only.",
+        "The reply never carries a price, an invoice or a payment field."
+      ],
+      "states": "No state: a read.",
+      "entities": [
+        "usage_daily - read",
+        "usage_monthly - read",
+        "tenants - read - name, code, status"
+      ],
+      "rules": [
+        "For each tenant the four outcome figures add up to its checks.",
+        "A check of several photos is one check; the photos received are a separate column (decision P-D6, to confirm).",
+        "{blue}A Suspended tenant is listed with zeros; an Offboarded tenant is listed for the periods in which it made checks.",
+        "The route takes no identifier in its path; the tenant filter is a tenant code checked against the platform's list and never put into a query as text.",
+        "The filter is sent as query parameters (dates and a tenant code); no credential or personal data is in the address. Dates use the shared day helper and a clock test.",
+        "A call after the session has ended is refused with 401; nothing is returned.",
+        "{blue}The longest period is 24 months (suggested, Appendix B item 12)."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency` (libs/access), the shared validation and the standard error body, and `audit_service` for refusals",
+        "Tenant status and limits reader (EPIC-PLT-01, EPIC-PLT-02) [INTERNAL-CONFIRMED] - tenant names, codes and status",
+        "Counter and roll-up (US-PLT03-001, US-PLT03-002) [INTERNAL-CONFIRMED] - the figures"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-003-01",
+          "AC-PLT-07-01",
+          "Given the report, when it opens, then it shows this month's figures for all tenants, and offers the period (this month, earlier months, chosen dates) and the tenant (all, or one)."
+        ],
+        [
+          "AC-US-PLT03-003-02",
+          "AC-PLT-07-02",
+          "Given a period and a tenant, when they are chosen, then the table shows, for each tenant, the checks made in that period and a total row for all tenants."
+        ],
+        [
+          "{blue}AC-US-PLT03-003-03",
+          "AC-PLT-07-03",
+          "{blue}Given the table, when it is read, then each tenant shows separately the checks that matched, did not match, were refused by the quality or presence checks, and were stopped as spoof attempts, and for each tenant the four figures add up to its checks."
+        ],
+        [
+          "{blue}AC-US-PLT03-003-04",
+          "AC-PLT-07-04",
+          "{blue}Given a check of several photos, when it is counted, then it counts as one check and the number of photos received is also recorded and shown in the last column."
+        ],
+        [
+          "{blue}AC-US-PLT03-003-05",
+          "AC-PLT-07-09",
+          "{blue}Given a Suspended tenant with no checks, when the report is read, then it is listed with zeros; an Offboarded tenant is listed for the periods in which it made checks while its usage record is kept."
+        ],
+        [
+          "{blue}AC-US-PLT03-003-06",
+          "AC-PLT-07-10",
+          "{blue}Given a View-only Support user, when they call the report, then they can read it (decision P-D7); whether they may export is not stated."
+        ],
+        [
+          "AC-US-PLT03-003-07",
+          "AC-PLT-07-11",
+          "Given the report reply, when it is read, then it offers no invoice, price or payment field."
+        ],
+        [
+          "AC-US-PLT03-003-08",
+          "AC-SEC-PLT-07-01",
+          "Given a tenant administrator or tenant viewer who calls the platform usage route, when it is sent, then nothing is returned on the platform route and the refusal is logged; the tenant comes from the credential, never from the request."
+        ],
+        [
+          "AC-US-PLT03-003-09",
+          "AC-SEC-PLT-07-02",
+          "Given a period or tenant filter with a wrong value (a date that is not a date, a start after the end, a tenant that is not on the list, text with quote characters), when it is sent, then the server refuses it with the standard error naming the field and no query is altered."
+        ],
+        [
+          "AC-US-PLT03-003-10",
+          "AC-SEC-PLT-07-05",
+          "Given a very long period, when the size limit is passed, then the request is refused with the standard error."
+        ],
+        [
+          "AC-US-PLT03-003-11",
+          "AC-SEC-PLT-07-07",
+          "Given the usage figures, when a View-only Support user tries to change any count or setting through the usage routes, then the routes accept reads only."
+        ],
+        [
+          "AC-US-PLT03-003-12",
+          "AC-SEC-PLT-07-08",
+          "Given any failure of the report, when the server answers, then the body is the standard failure body without stack, query or path."
+        ]
+      ],
+      "cls": "usage_router, usage_query_schema, usage_report_service, usage_presenter (backend/apps/admin_api, libs/usage)",
+      "tbd": [
+        "TBD-PLT03-01",
+        "TBD-PLT03-05"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "from / to",
+          "real dates, `from` <= `to`, not in the future, period <= 24 months",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "tenant",
+          "a tenant code on the platform list",
+          "400 VALIDATION_FAILED naming `tenant`"
+        ]
+      ],
+      "errors": [
+        [
+          "ForbiddenError",
+          "A tenant credential or a missing platform role",
+          "403 FORBIDDEN, refusal audited, no figures"
+        ],
+        [
+          "PeriodTooLongError",
+          "Period over 24 months",
+          "400 VALIDATION_FAILED"
+        ],
+        [
+          "Any other failure",
+          "Database or internal error",
+          "Standard failure body, no stack, query or path"
+        ]
+      ],
+      "owns": [
+        "C-PLT03-01"
+      ],
+      "uses": [],
+      "size": "High",
+      "algo": [
+        "Check the platform role; refuse anything else (and audit the refusal).",
+        "Validate `from`, `to`, `tenant` with the shared validation.",
+        "Read the daily or monthly counts of the period for the chosen tenant or all tenants.",
+        "Add the total row and check that each row's four outcomes add up to its checks.",
+        "Shape the reply with the presenter (counts, names and codes only) and return it."
+      ],
+      "owasp": {
+        "AC-SEC-PLT-07-01": [
+          "A01"
+        ],
+        "AC-SEC-PLT-07-02": [
+          "A03"
+        ],
+        "AC-SEC-PLT-07-05": [
+          "A04"
+        ],
+        "AC-SEC-PLT-07-07": [
+          "A01"
+        ],
+        "AC-SEC-PLT-07-08": [
+          "A05"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-004",
+      "name": "Platform administrator: usage figures downloaded as a CSV file",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-004.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 3",
+      "screens": [
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want to download the usage figures as a CSV file that opens in Excel, so that the vendor's finance team can take the totals into its own invoicing.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator presses Export CSV.",
+      "flow": [
+        "The API runs the same role and parameter checks as the report (US-PLT03-003).",
+        "It builds the same rows and total row for the same period and tenants.",
+        "It makes every cell that starts with = + - or @ safe so Excel shows it as text.",
+        "It writes an audit entry with who, when, period and tenant filter.",
+        "It returns the file with a name made from the period and the header that tells the browser not to store it."
+      ],
+      "alt": [
+        "Empty period: a file with the header row only (suggested; Appendix B item 11 leaves it open).",
+        "Export requests repeat quickly: the rate limit answers 429 with `Retry-After`.",
+        "A tenant name that starts with = is exported with the safe prefix and is not run as a formula."
+      ],
+      "states": "No state: a read that also writes one audit entry.",
+      "entities": [
+        "usage_daily - read",
+        "usage_monthly - read",
+        "admin_audit_log - write - export entry"
+      ],
+      "rules": [
+        "{blue}The file is UTF-8 with a byte-order mark so that Excel shows names correctly; named `platform-usage-<period>.csv` (suggested, Appendix B item 3).",
+        "The file holds counts and tenant names and codes only; its name holds no personal data.",
+        "{blue}Whether a View-only Support user may export is not stated; the route allows it as read-only data (suggested, Appendix B item 4).",
+        "No identifier in the path; the filter is dates and a tenant code in the query, never a credential.",
+        "The audit entry is written in the same unit of work as the export; if it cannot be written the export is refused."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, the shared validation, `audit_service` and the standard error body",
+        "Usage report service (US-PLT03-003) [INTERNAL-CONFIRMED] - the same figures",
+        "Platform administrator audit (EPIC-PLT-04, FR-005.4) [INTERNAL-CONFIRMED] - the export entry is one of the recorded actions",
+        "Invoicing system [INTERNAL-TBD-Future TBD-PLT03-02] - outside the product; assumed interface: the CSV file; resolves if ABC asks for an API"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-004-01",
+          "AC-PLT-07-07",
+          "Given Export CSV, when the administrator presses it, then a CSV file that opens in Excel is downloaded with the same period, tenants and figures as the table, named for the period (decision P-D9)."
+        ],
+        [
+          "{blue}AC-US-PLT03-004-02",
+          "AC-PLT-07-08",
+          "{blue}Given a period in which no tenant made a check, when it is exported, then the file holds the header row only."
+        ],
+        [
+          "{blue}AC-US-PLT03-004-03",
+          "AC-SEC-PLT-07-03",
+          "{blue}Given a tenant name or code in the exported file that starts with =, +, - or @, when the file is made, then the cell is made safe so that Excel does not run it as a formula."
+        ],
+        [
+          "AC-US-PLT03-004-04",
+          "AC-SEC-PLT-07-04",
+          "Given the exported file and the download response, when they are read, then they hold counts and tenant names and codes only, no personal data and no template, the file name holds no personal data, and the response tells the browser not to store it."
+        ],
+        [
+          "AC-US-PLT03-004-05",
+          "AC-SEC-PLT-07-05",
+          "Given repeated export requests, when the size or rate limit is passed, then the request is refused or limited with the standard error."
+        ],
+        [
+          "AC-US-PLT03-004-06",
+          "AC-SEC-PLT-07-06",
+          "Given an export, when it is made, then an entry with who, when, the period and the tenant filter is written to the audit log."
+        ],
+        [
+          "AC-US-PLT03-004-07",
+          "AC-SEC-PLT-07-08",
+          "Given any failure of the export, when the server answers, then the body is the standard failure body without stack, query or path."
+        ]
+      ],
+      "cls": "usage_export_service, usage_router (libs/usage, apps/admin_api)",
+      "tbd": [
+        "TBD-PLT03-02",
+        "TBD-PLT03-03"
+      ],
+      "fields": [],
+      "vals": [
+        [
+          "from / to / tenant",
+          "as US-PLT03-003",
+          "400 VALIDATION_FAILED naming the field"
+        ],
+        [
+          "format",
+          "only `csv`",
+          "400 VALIDATION_FAILED naming `format`"
+        ]
+      ],
+      "errors": [
+        [
+          "ForbiddenError",
+          "Tenant credential or missing platform role",
+          "403 FORBIDDEN, audited"
+        ],
+        [
+          "RateLimitedError",
+          "Too many export requests",
+          "429 with Retry-After"
+        ],
+        [
+          "Any other failure",
+          "Internal error",
+          "Standard failure body"
+        ]
+      ],
+      "owns": [
+        "C-PLT03-02"
+      ],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Run the role check and the parameter checks.",
+        "Read the figures with the report service.",
+        "Write the header and one row per tenant, then the total row; prefix a cell that starts with = + - or @ so it stays text.",
+        "Write the audit entry; refuse the export if this fails.",
+        "Return the file with the name and the no-store header."
+      ],
+      "owasp": {
+        "AC-SEC-PLT-07-03": [
+          "A03"
+        ],
+        "AC-SEC-PLT-07-04": [
+          "A02"
+        ],
+        "AC-SEC-PLT-07-05": [
+          "A04"
+        ],
+        "AC-SEC-PLT-07-06": [
+          "A09"
+        ],
+        "AC-SEC-PLT-07-08": [
+          "A05"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-005",
+      "name": "Platform administrator: figures for the platform overview",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "{blue}FR-004.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 2",
+      "screens": [
+        "PLT-02",
+        "PLT-02-empty"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want the overview figures (tenants by status, checks this month, the busiest tenants and the tenants close to their allowance), so that I see at a glance how the platform stands.",
+      "actor": "Platform Super Administrator or Platform View-only Support",
+      "trigger": "The overview opens after sign-in or is refreshed.",
+      "flow": [
+        "The API checks the platform role and refuses everything else.",
+        "It counts tenants by Active, Suspended and Offboarded (rule of EPIC-PLT-01).",
+        "It adds the checks of the current IST month for all tenants and lists the busiest tenants with their checks and their share of the total.",
+        "It lists the tenants that used 80% or more of the monthly allowance with used, allowance and percent (rule of EPIC-PLT-02), and the time up to which the figures are complete.",
+        "It answers with tenant names, codes and counts only."
+      ],
+      "alt": [
+        "No tenant exists: all counts are zero and the lists are empty.",
+        "A tenant with no checks is not among the busiest tenants.",
+        "A tenant with no allowance set is left out of the near-allowance list.",
+        "A View-only Support user reads the reply; any Create tenant or Limits change sent to the overview route, or to the routes of EPIC-PLT-01 and EPIC-PLT-02, is refused for that role.",
+        "Tenant names with markup are returned as plain text."
+      ],
+      "states": "No state: a read.",
+      "entities": [
+        "tenants - read - status, name, code, monthly allowance",
+        "usage_monthly - read"
+      ],
+      "rules": [
+        "{blue}The number of busiest tenants is 3 on the screen; 5 is suggested (Appendix B item 6). The share is the tenant's checks over the checks of all tenants this month (suggested).",
+        "A check of several photos counts once (decision P-D6, to confirm).",
+        "Near allowance means 80% or more of the monthly allowance (decision P-D1, rule owned by EPIC-PLT-02).",
+        "The route takes no identifier and no input; tenant scope is the platform scope from the credential.",
+        "{blue}The figures are refreshed within one minute (suggested, Appendix B item 7).",
+        "The overview route accepts reads only."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency`, `audit_service` and the standard error body",
+        "Tenant status and limits reader (EPIC-PLT-01, EPIC-PLT-02) [INTERNAL-CONFIRMED] - status counts and allowances",
+        "Roll-up (US-PLT03-002) [INTERNAL-CONFIRMED] - monthly totals"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-005-01",
+          "AC-PLT-02-01",
+          "Given a signed-in platform administrator, when the overview opens, then it shows the number of Active, Suspended and Offboarded tenants, and the total checks this month for all tenants."
+        ],
+        [
+          "AC-US-PLT03-005-02",
+          "AC-PLT-02-02",
+          "Given tenants have made checks this month, when the overview opens, then it lists the busiest tenants with their checks and their share of the total, and a check of several photos is counted once."
+        ],
+        [
+          "AC-US-PLT03-005-03",
+          "AC-PLT-02-03",
+          "Given a tenant that has used 80% or more of its monthly allowance, when the overview opens, then it appears under Close to their allowance with used and allowance, the percentage and the data for a Limits link."
+        ],
+        [
+          "AC-US-PLT03-005-04",
+          "AC-PLT-02-06",
+          "Given no tenant exists, when the overview opens, then all counts are zero."
+        ],
+        [
+          "{blue}AC-US-PLT03-005-05",
+          "AC-PLT-02-08",
+          "{blue}Given the overview, when the busiest-tenant block is read, then it shows the three busiest tenants; the number of tenants listed is not stated."
+        ],
+        [
+          "{blue}AC-US-PLT03-005-06",
+          "AC-PLT-02-09",
+          "{blue}Given a check that was just counted, when the overview is opened, then the figures include it within the refresh time. The refresh time is not stated."
+        ],
+        [
+          "AC-US-PLT03-005-07",
+          "AC-SEC-PLT-02-01",
+          "Given a tenant administrator, a tenant viewer, or a person with no session, when they call the overview or platform usage routes directly, then the server refuses with the standard error and writes an audit entry; no tenant's figures are returned to them."
+        ],
+        [
+          "AC-US-PLT03-005-08",
+          "AC-SEC-PLT-02-02",
+          "Given the overview response, when it is read, then it holds tenant names, codes and counts only: no face template, no employee name or identifier, no key."
+        ],
+        [
+          "AC-US-PLT03-005-09",
+          "AC-SEC-PLT-02-03",
+          "Given a View-only Support user, when they call a Create tenant or Limits change from the overview directly, then the server refuses it (the hidden button is not the control)."
+        ]
+      ],
+      "cls": "usage_router (overview), usage_presenter, platform_role_dependency (apps/admin_api, libs/tenants, libs/usage)",
+      "tbd": [
+        "TBD-PLT03-04"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [
+        [
+          "ForbiddenError",
+          "Tenant credential, no session or a role that may not call the route",
+          "403 or 401, audited, no figures"
+        ],
+        [
+          "Any other failure",
+          "Internal error",
+          "Standard failure body"
+        ]
+      ],
+      "owns": [
+        "C-PLT03-03"
+      ],
+      "uses": [],
+      "size": "High",
+      "algo": [
+        "Check the platform role; refuse and audit anything else.",
+        "Count tenants by status.",
+        "Read this month's checks per tenant from the monthly totals; add the total; take the top tenants and work out the shares.",
+        "Read used and allowance per tenant; keep those at 80% or more, highest first.",
+        "Shape the reply with the presenter (names, codes and counts only) and return it with the 'data to' time."
+      ],
+      "owasp": {
+        "AC-SEC-PLT-02-01": [
+          "A01",
+          "A09"
+        ],
+        "AC-SEC-PLT-02-02": [
+          "A02"
+        ],
+        "AC-SEC-PLT-02-03": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-006",
+      "name": "Platform administrator reads the platform overview",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "{blue}FR-004.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 2",
+      "screens": [
+        "PLT-02"
+      ],
+      "pictures": [
+        "PLT-02"
+      ],
+      "goal": "As a Platform Super Administrator, I want a landing page that shows tenants by status, the checks this month, the busiest tenants and the tenants close to their allowance, so that I see how the platform stands without opening each tenant.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator signs in (EPIC-LGN-01) or opens Platform Overview from the menu.",
+      "flow": [
+        "The page asks for the figures (C-PLT03-03) and shows 'Platform Overview' with the line 'Status of all tenants, checks this month and tenants close to their allowance.'.",
+        "Four tiles: Active tenants ('of 7 tenants'), Suspended ('API calls stopped'), Offboarded ('data deleted'), Checks this month ('all tenants'). Each tile opens the tenant list or the usage report.",
+        "'Checks this month' lists the busiest tenants with Tenant, Checks and Share (a bar and a percentage), under the note 'a check of several photos counts once (P-D6)'.",
+        "'Close to their allowance' lists Tenant, Used / allowance, Used (bar and percentage) and a Limits button for each tenant at 80% or more.",
+        "The Usage report button opens the usage report."
+      ],
+      "alt": [
+        "The call fails: the standard message is shown and the figures are not drawn.",
+        "No tenant is close to its allowance: the block says so in plain words (wording to confirm).",
+        "The session has ended: the page goes to sign-in and shows no figures.",
+        "A tenant name that holds markup is shown as text and does not run."
+      ],
+      "states": "Loading -> loaded; or loaded -> empty (US-PLT03-007); or failed.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The page shows what the server returns and decides nothing. Tile and list wording is the wording of the high-fidelity page.",
+        "No form and no credential; the page is read only, so no POST is needed.",
+        "No identifier appears in the address except the tenant code on the Limits link, which EPIC-PLT-02 checks.",
+        "After sign-out or session end the next call is refused and the page returns to sign-in."
+      ],
+      "integ": [
+        "C-PLT03-03 [INTERNAL-CONFIRMED] - figures",
+        "Links to Tenant List (EPIC-PLT-01), Usage report (US-PLT03-009) and Limits and Features (EPIC-PLT-02) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-006-01",
+          "AC-PLT-02-01",
+          "Given a signed-in platform administrator, when the overview opens, then it shows the number of Active, Suspended and Offboarded tenants, and the total checks this month for all tenants."
+        ],
+        [
+          "AC-US-PLT03-006-02",
+          "AC-PLT-02-02",
+          "Given tenants have made checks this month, when the overview opens, then it lists the busiest tenants with their checks and their share of the total, and a check of several photos is counted once."
+        ],
+        [
+          "AC-US-PLT03-006-03",
+          "AC-PLT-02-03",
+          "Given a tenant that has used 80% or more of its monthly allowance, when the overview opens, then it appears under Close to their allowance with used and allowance, the percentage and a Limits link."
+        ],
+        [
+          "AC-US-PLT03-006-04",
+          "AC-PLT-02-04",
+          "Given the busiest-tenants block, when the administrator chooses Usage report, then the usage report opens."
+        ],
+        [
+          "{blue}AC-US-PLT03-006-05",
+          "AC-PLT-02-08",
+          "{blue}Given the overview, when the busiest-tenant block is read, then it shows the three busiest tenants; the number of tenants listed is not stated."
+        ],
+        [
+          "AC-US-PLT03-006-06",
+          "AC-SEC-PLT-02-04",
+          "Given a tenant name or code with markup or script text, when it is shown on the overview, then it is shown as text and does not run."
+        ]
+      ],
+      "cls": "PlatformOverviewPage, PlatformOverviewRoute, status pill (frontend/src/features/tenants/components)",
+      "tbd": [],
+      "fields": [
+        [
+          "Active tenants / Suspended / Offboarded",
+          "number",
+          "C-PLT03-03 tenant_counts"
+        ],
+        [
+          "Checks this month",
+          "number",
+          "C-PLT03-03 checks_this_month"
+        ],
+        [
+          "Busiest tenants: Tenant, Checks, Share",
+          "name + code, number, percent",
+          "C-PLT03-03 busiest"
+        ],
+        [
+          "Close to their allowance: Tenant, Used / allowance, Used",
+          "name + code, two numbers, percent",
+          "C-PLT03-03 near_allowance"
+        ]
+      ],
+      "vals": [],
+      "errors": [
+        [
+          "401 UNAUTHORIZED",
+          "Session ended",
+          "Go to sign-in"
+        ],
+        [
+          "Any failure",
+          "Call fails",
+          "Standard message, no figures"
+        ]
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT03-03"
+      ],
+      "size": "Medium",
+      "hf": [
+        {
+          "file": "HF-PLT-02-platform-overview.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - all four tiles, both lists, the Usage report and Limits buttons. Moved to US-PLT03-007 - the 'No tenants yet' state. Moved to US-PLT03-008 - the View-only Support note and the hidden Create tenant button. Out of scope - the side menu and top bar (shared console shell) and the line 'Figures are illustrative' (a mock-up note).",
+      "owasp": {
+        "AC-SEC-PLT-02-04": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-007",
+      "name": "Platform administrator sees 'No tenants yet' and can create the first tenant",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-004.1"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 2",
+      "screens": [
+        "PLT-02-empty"
+      ],
+      "pictures": [
+        "PLT-02-empty"
+      ],
+      "goal": "As a Platform Super Administrator, I want a clear page when no tenant exists, with a way to create the first one, so that I know what to do next.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The overview opens and the platform has no tenant.",
+      "flow": [
+        "The page shows the four tiles with 0.",
+        "Below them a card says 'No tenants yet' and 'Create the first tenant to start. Delivery is cloud-hosted (India, Mumbai) or on-premise.'.",
+        "The Create tenant button opens the create-tenant page (EPIC-PLT-01)."
+      ],
+      "alt": [
+        "The call fails: the standard message is shown instead of the card.",
+        "A View-only Support user sees the card without the Create tenant button (US-PLT03-008)."
+      ],
+      "states": "Loaded with zero tenants -> a tenant is created -> the normal page.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The empty state is chosen when the server returns zero tenants; the page does not count tenants itself.",
+        "Create tenant is offered to the Super Administrator only; the server decides (AC-SEC-PLT-02-03)."
+      ],
+      "integ": [
+        "C-PLT03-03 [INTERNAL-CONFIRMED] - tenant counts",
+        "Create tenant page (EPIC-PLT-01) [INTERNAL-CONFIRMED] - link only"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-007-01",
+          "AC-PLT-02-06",
+          "Given no tenant exists, when the overview opens, then all counts are zero, the page says 'No tenants yet' and offers Create tenant."
+        ]
+      ],
+      "cls": "PlatformOverviewPage empty state, EmptyState (frontend/src/components/console)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-PLT03-03"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-PLT-02-platform-overview.html",
+          "states": [
+            "no-tenants-yet"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - four zero tiles, the card text and the Create tenant button. Nothing left out.",
+      "sec_none": "Display state; the right to create a tenant is checked on the server by EPIC-PLT-01 and tested in US-PLT03-014."
+    },
+    {
+      "id": "US-PLT03-008",
+      "name": "Platform View-only Support reads the overview without management actions",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-004.1"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 2",
+      "screens": [
+        "PLT-02"
+      ],
+      "pictures": [
+        "PLT-02"
+      ],
+      "goal": "As a Platform View-only Support user, I want to read the overview and be told what my role cannot do, so that I am not offered actions that will be refused.",
+      "actor": "Platform View-only Support",
+      "trigger": "A View-only Support user opens the overview.",
+      "flow": [
+        "The page shows the same figures as for a Super Administrator.",
+        "A note 'View-only Support' says: 'You can read this page. Creating, suspending and offboarding tenants, changing limits and managing administrators are not available to your role (P-D7).'.",
+        "Create tenant is not shown."
+      ],
+      "alt": [
+        "The Limits buttons in the near-allowance list stay as links; the Limits page applies the role rule (EPIC-PLT-02).",
+        "A direct call that the hidden button would have made is refused by the server and the page shows the standard refusal message."
+      ],
+      "states": "No state.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The role comes from the session, not from the address.",
+        "Hiding is a convenience; the server refuses the call (AC-SEC-PLT-02-03)."
+      ],
+      "integ": [
+        "C-PLT03-03 [INTERNAL-CONFIRMED] - same figures",
+        "Session and role (EPIC-LGN-01) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-008-01",
+          "AC-PLT-02-07",
+          "Given a View-only Support user, when they open the overview, then they read the page, the page says that creating, suspending, offboarding, limits and administrators are not available to their role, and Create tenant is not shown (decision P-D7)."
+        ],
+        [
+          "AC-US-PLT03-008-02",
+          "AC-SEC-PLT-02-03",
+          "Given a View-only Support user, when a Create tenant or Limits change is called directly, then the server refuses it (the hidden button is not the control) and the page shows the standard refusal message."
+        ]
+      ],
+      "cls": "PlatformOverviewPage role note (frontend/src/features/tenants/components)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-PLT03-03"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-PLT-02-platform-overview.html",
+          "states": [
+            "main (View-only Support variant)"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the View-only Support note and the hidden Create tenant button. Nothing left out.",
+      "owasp": {
+        "AC-SEC-PLT-02-03": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-009",
+      "name": "Platform administrator reads the usage report for a period and tenant",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "FR-004.2",
+        "{blue}FR-004.3",
+        "{blue}FR-004.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 3",
+      "screens": [
+        "PLT-07"
+      ],
+      "pictures": [
+        "PLT-07"
+      ],
+      "goal": "As a Platform Super Administrator or View-only Support user, I want to choose a period and a tenant and read the checks of each tenant split by outcome, so that I can review usage at month end.",
+      "actor": "Platform Super Administrator or Platform View-only Support",
+      "trigger": "The administrator opens Platform Usage Report or changes the period or tenant.",
+      "flow": [
+        "The page opens on 'This month (1-5 Dec 2026)' and 'All tenants' and asks for the figures (C-PLT03-01).",
+        "The period list offers 'This month', earlier months (for example 'November 2026', 'October 2026') and 'Choose dates...'; the tenant list offers 'All tenants' and each tenant (a suspended one is marked '(suspended)').",
+        "The table has Tenant (name and code), Checks, Matched, Not matched, Refused, Spoof and Photos received, and a final 'All tenants' total row.",
+        "A box 'How checks are counted (P-D6)' says that a check of several photos counts as one check, that the photos received are recorded too and shown in the last column, and that the export is a CSV file that opens in Excel (P-D9). The page says that invoicing happens outside the product.",
+        "The page offers no invoice, price or payment action."
+      ],
+      "alt": [
+        "Chosen dates are wrong: the server's field message is shown next to the field and the table is not changed.",
+        "A Suspended tenant is shown with zeros.",
+        "The call fails: the standard message is shown without technical detail.",
+        "A tenant name that holds markup is shown as text.",
+        "A View-only Support user reads the report like the Super Administrator."
+      ],
+      "states": "Loading -> table; or empty (US-PLT03-010); or failed.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The page sends only `from`, `to` and `tenant` (C-PLT03-01); it checks dates for comfort only; the server decides.",
+        "The filter is a GET with no credential and no personal data in the address.",
+        "After the session ends the next call is refused and the page returns to sign-in.",
+        "Dates are shown as IST days; the period list is built by the shared day helper."
+      ],
+      "integ": [
+        "C-PLT03-01 [INTERNAL-CONFIRMED] - figures and tenant options",
+        "Session and role (EPIC-LGN-01) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-009-01",
+          "AC-PLT-07-01",
+          "Given the report, when it opens, then it shows this month's figures for all tenants, and offers the period (this month, earlier months, chosen dates) and the tenant (all, or one)."
+        ],
+        [
+          "AC-US-PLT03-009-02",
+          "AC-PLT-07-02",
+          "Given a period and a tenant, when they are chosen, then the table shows, for each tenant, the checks made in that period and a total row for all tenants."
+        ],
+        [
+          "{blue}AC-US-PLT03-009-03",
+          "AC-PLT-07-03",
+          "{blue}Given the table, when it is read, then each tenant shows separately the checks that matched, did not match, were refused by the quality or presence checks, and were stopped as spoof attempts, and for each tenant the four figures add up to its checks."
+        ],
+        [
+          "{blue}AC-US-PLT03-009-04",
+          "AC-PLT-07-04",
+          "{blue}Given a check of several photos, when it is counted, then it counts as one check and the number of photos received is also recorded and shown in the last column."
+        ],
+        [
+          "AC-US-PLT03-009-05",
+          "AC-PLT-07-05",
+          "Given the explanation box, when it is read, then it states how checks are counted and that invoicing happens outside the product."
+        ],
+        [
+          "{blue}AC-US-PLT03-009-06",
+          "AC-PLT-07-09",
+          "{blue}Given a Suspended tenant with no checks, when the report is read, then it is listed with zeros; an Offboarded tenant is listed for the periods in which it made checks while its usage record is kept."
+        ],
+        [
+          "{blue}AC-US-PLT03-009-07",
+          "AC-PLT-07-10",
+          "{blue}Given a View-only Support user, when they open the report, then they can read it (decision P-D7); whether they may export is not stated."
+        ],
+        [
+          "AC-US-PLT03-009-08",
+          "AC-PLT-07-11",
+          "Given the report, when it is read, then it offers no invoice, price or payment action (FR-004.2)."
+        ],
+        [
+          "AC-US-PLT03-009-09",
+          "AC-SEC-PLT-07-02",
+          "Given a period or tenant filter with a wrong value, when the server refuses it, then the page shows the standard error naming the field and the table is not changed."
+        ],
+        [
+          "AC-US-PLT03-009-10",
+          "AC-SEC-PLT-07-08",
+          "Given any failure of the report, when the server answers, then the page shows the standard failure message and no stack, query or path."
+        ]
+      ],
+      "cls": "PlatformUsagePage, UsageFilter, UsageTable, usage.service.ts, usageSchema.ts (frontend/src/features/usage)",
+      "tbd": [
+        "TBD-PLT03-01"
+      ],
+      "fields": [
+        [
+          "Period",
+          "list: This month, earlier months, Choose dates...",
+          "Chosen; sent as `from` and `to`"
+        ],
+        [
+          "Tenant",
+          "list: All tenants or one",
+          "C-PLT03-01 tenant_options; sent as `tenant`"
+        ],
+        [
+          "Tenant, Checks, Matched, Not matched, Refused, Spoof, Photos received",
+          "name + code, numbers",
+          "C-PLT03-01 rows and total"
+        ]
+      ],
+      "vals": [],
+      "errors": [
+        [
+          "400 VALIDATION_FAILED",
+          "Wrong period or tenant",
+          "Field message next to the field"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Session ended",
+          "Go to sign-in"
+        ],
+        [
+          "Any failure",
+          "Call fails",
+          "Standard message"
+        ]
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT03-01"
+      ],
+      "size": "High",
+      "hf": [
+        {
+          "file": "HF-PLT-07-platform-usage-report.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - period and tenant lists, the table with the total row, the explanation box and the subtitle. Moved to US-PLT03-010 - the 'No checks in this period' state. Moved to US-PLT03-011 - the Export CSV button. Out of scope - the breadcrumb and shell.",
+      "owasp": {
+        "AC-SEC-PLT-07-02": [
+          "A03"
+        ],
+        "AC-SEC-PLT-07-08": [
+          "A05"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-010",
+      "name": "Platform administrator sees 'No checks in this period'",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-004.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 3",
+      "screens": [
+        "PLT-07-empty"
+      ],
+      "pictures": [
+        "PLT-07-empty"
+      ],
+      "goal": "As a Platform Super Administrator, I want a clear message when the chosen period has no checks, so that I know to choose another period.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The report returns no checks for the chosen period.",
+      "flow": [
+        "The page keeps the period and tenant lists and the Export CSV button.",
+        "Instead of the table it shows 'No checks in this period' and 'No tenant made a check between the selected dates. Choose another period.'."
+      ],
+      "alt": [
+        "The administrator changes the period: the table returns if checks exist.",
+        "Export on an empty period: the server's answer decides (a header-only file, suggested; Appendix B item 11)."
+      ],
+      "states": "Loaded with zero checks -> a period with checks -> table.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The empty state is chosen from the server's answer (all counts zero); the page does not add the counts itself.",
+        "{blue}The Export CSV button stays visible on the empty state, as drawn; disabling it is suggested in Appendix B item 11."
+      ],
+      "integ": [
+        "C-PLT03-01 [INTERNAL-CONFIRMED] - same call as the report"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-010-01",
+          "AC-PLT-07-08",
+          "Given a period in which no tenant made a check, when it is chosen, then the page says 'No checks in this period' and asks for another period."
+        ]
+      ],
+      "cls": "UsageTable empty state, EmptyState (frontend/src/features/usage, components/console)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [
+        "C-PLT03-01"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-PLT-07-platform-usage-report.html",
+          "states": [
+            "no-data-for-period"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the empty-state title and text, the period and tenant lists and the Export CSV button. Nothing left out.",
+      "sec_none": "Display state with no input of its own; the filter checks are tested in US-PLT03-009."
+    },
+    {
+      "id": "US-PLT03-011",
+      "name": "Platform administrator exports the usage table as a CSV file",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 step 3",
+      "screens": [
+        "PLT-07"
+      ],
+      "pictures": [
+        "PLT-07"
+      ],
+      "goal": "As a Platform Super Administrator, I want to press Export CSV and get the same figures as the table in a file for the finance team, so that invoicing outside the product starts from exact numbers.",
+      "actor": "Platform Super Administrator",
+      "trigger": "The administrator presses Export CSV on the usage report.",
+      "flow": [
+        "The page calls the export with the period and tenant shown (C-PLT03-02).",
+        "The browser downloads the file named for the period.",
+        "If the server refuses or limits the export, the page shows the standard message and no file."
+      ],
+      "alt": [
+        "Too many exports: the page shows the 'try again later' message from the server.",
+        "A View-only Support user presses Export: allowed as read-only data (suggested; Appendix B item 4).",
+        "An empty period: a header-only file is downloaded (suggested)."
+      ],
+      "states": "Idle -> downloading -> idle.",
+      "entities": [
+        "None."
+      ],
+      "rules": [
+        "The page sends the same filter as the table; the file is made on the server.",
+        "No credential or personal data in the address; the file name holds no personal data."
+      ],
+      "integ": [
+        "C-PLT03-02 [INTERNAL-TBD-Future TBD-PLT03-02] - export path and columns are suggested until Annex D adds the platform export; does not block"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-011-01",
+          "AC-PLT-07-07",
+          "Given Export CSV, when the administrator presses it, then a CSV file that opens in Excel is downloaded with the same period, tenants and figures as the table, named for the period (decision P-D9)."
+        ],
+        [
+          "AC-US-PLT03-011-02",
+          "AC-SEC-PLT-07-05",
+          "Given repeated export requests, when the size or rate limit is passed, then the page shows the standard error and the administrator can try again later."
+        ]
+      ],
+      "cls": "ExportCsvButton on UsagePage, usage.service.ts (frontend/src/features/usage)",
+      "tbd": [
+        "TBD-PLT03-02"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [
+        [
+          "429 RATE_LIMITED",
+          "Too many exports",
+          "Message with the retry time"
+        ],
+        [
+          "403 FORBIDDEN",
+          "Role may not export",
+          "Standard refusal message"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Session ended",
+          "Go to sign-in"
+        ]
+      ],
+      "owns": [],
+      "uses": [
+        "C-PLT03-02"
+      ],
+      "size": "Low",
+      "hf": [
+        {
+          "file": "HF-PLT-07-platform-usage-report.html",
+          "states": [
+            "main",
+            "no-data-for-period"
+          ]
+        }
+      ],
+      "join_note": "HF page coverage: covered - the Export CSV button and the CSV note in the explanation box. Nothing left out.",
+      "owasp": {
+        "AC-SEC-PLT-07-05": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-PLT03-012",
+      "name": "Checks of the device API are counted with the right outcome and photos",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "{blue}FR-004.3",
+        "{blue}FR-004.4"
+      ],
+      "workflow": "W14",
+      "wf_steps": "none (hand-off from EPIC-API-02, EPIC-API-03, EPIC-API-04)",
+      "screens": [
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator, I want a matched, not matched, refused and spoof check, one-photo or three-photo, to be counted once with the right outcome, so that the report can be trusted.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A test or real check is sent to the device API.",
+      "flow": [
+        "A check is sent for each outcome (matched, not matched, refused by quality or presence, stopped as a spoof) with one photo and with three photos.",
+        "The count of the tenant for the day and month is read after each check.",
+        "The report (C-PLT03-01) shows each check once under its own outcome and the photos received."
+      ],
+      "alt": [
+        "The device API stores the check but the count fails: both are undone (rollback test).",
+        "The outcome names of EPIC-API-02 and EPIC-API-03 change: the mapping is updated and tested."
+      ],
+      "states": "No state.",
+      "entities": [
+        "usage_daily - read",
+        "usage_monthly - read",
+        "check log - read in the test"
+      ],
+      "rules": [
+        "A rollback test is an acceptance criterion because the check and its count are two writes in one transaction.",
+        "The test uses a fixed clock around midnight IST to test the day boundary."
+      ],
+      "integ": [
+        "Device API EPIC-API-02, EPIC-API-03, EPIC-API-04 [INTERNAL-TBD-Future TBD-PLT03-01] - assumed interface: one usage row with outcome and photos received per check, in the same transaction; resolves when those epics fix the outcome names"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-012-01",
+          "AC-PLT-07-06",
+          "Given a processed check, when it is stored, then it is counted for its tenant, its day and its month, so that any period can be summed."
+        ],
+        [
+          "{blue}AC-US-PLT03-012-02",
+          "AC-PLT-07-04",
+          "{blue}Given a check of several photos, when it is counted, then it counts as one check and the number of photos received is also recorded and shown in the last column."
+        ],
+        [
+          "{blue}AC-US-PLT03-012-03",
+          "AC-PLT-07-03",
+          "{blue}Given one check of each outcome, when the report is read, then each is under its own column and the four figures add up to the checks."
+        ]
+      ],
+      "cls": "Integration test pack across recognition_api, usage_counter_service and admin_api",
+      "tbd": [
+        "TBD-PLT03-01"
+      ],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "size": "Medium",
+      "algo": [
+        "Seed a tenant and keys.",
+        "Send one check of each outcome with one photo and with three photos.",
+        "Read the counters and the report and compare.",
+        "Force a failure of the count and check that the check is not stored.",
+        "Repeat around midnight IST with a fixed clock."
+      ],
+      "sec_none": "End-to-end counting check with no user input beyond the device API; security of the routes is tested in US-PLT03-014."
+    },
+    {
+      "id": "US-PLT03-013",
+      "name": "Overview and usage report agree for the same month",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "FR-004.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 steps 2, 3",
+      "screens": [
+        "PLT-02",
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Platform Super Administrator, I want the totals on the overview and on the usage report to be equal and the link between them to work, so that the two pages never disagree.",
+      "actor": "Platform Super Administrator",
+      "trigger": "A test month has checks for several tenants.",
+      "flow": [
+        "Open the overview and read 'Checks this month' and the shares.",
+        "Press Usage report and read the total row for the same month.",
+        "Compare totals, tenant by tenant, and check that the outcome columns add up."
+      ],
+      "alt": [
+        "A check is counted while the pages are open: the difference must be within the refresh time and disappear after it.",
+        "Tenants with zero checks appear on the report and not among the busiest tenants."
+      ],
+      "states": "No state.",
+      "entities": [
+        "usage_monthly - read"
+      ],
+      "rules": [
+        "Both pages read the same monthly totals (US-PLT03-002).",
+        "The Playwright check starts from the overview, follows the Usage report button and compares figures."
+      ],
+      "integ": [
+        "Overview (US-PLT03-005, US-PLT03-006) and report (US-PLT03-003, US-PLT03-009) [INTERNAL-CONFIRMED]"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-013-01",
+          "AC-PLT-02-05",
+          "Given the totals on the overview and the usage report for the same month, when they are compared, then they are equal."
+        ],
+        [
+          "AC-US-PLT03-013-02",
+          "AC-PLT-02-04",
+          "Given the busiest-tenants block, when the administrator chooses Usage report, then the usage report opens."
+        ],
+        [
+          "{blue}AC-US-PLT03-013-03",
+          "AC-PLT-07-03",
+          "{blue}Given the usage report, when the figures of a tenant are read, then the four outcome figures add up to its checks."
+        ]
+      ],
+      "cls": "Integration test pack (pytest API and Playwright)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "size": "Low",
+      "algo": [
+        "Seed checks for several tenants in one month.",
+        "Call C-PLT03-03 and C-PLT03-01 and compare totals and per-tenant figures.",
+        "In the browser, open the overview, press Usage report and compare the shown totals."
+      ],
+      "sec_none": "Consistency check of read-only figures; access control is tested in US-PLT03-014."
+    },
+    {
+      "id": "US-PLT03-014",
+      "name": "Test pack: platform routes refuse the wrong roles and the wrong tenants",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-004.1",
+        "FR-004.2"
+      ],
+      "workflow": "W14",
+      "wf_steps": "W14 steps 2, 3",
+      "screens": [
+        "PLT-02",
+        "PLT-07"
+      ],
+      "pictures": [],
+      "goal": "As a Security reviewer, I want a repeatable set of direct-call tests on the overview and usage routes, so that access rules are proven and not assumed.",
+      "actor": "Security reviewer",
+      "trigger": "Before each release and after any change to the platform routes.",
+      "flow": [
+        "Call the overview, usage and export routes with: no session, a tenant administrator, a tenant viewer, a View-only Support user (reads only), and a Super Administrator.",
+        "Try Create tenant and Limits change as View-only Support.",
+        "Try to change a count through the usage routes.",
+        "Check that each refusal is audited and no tenant figure is returned."
+      ],
+      "alt": [
+        "The audit log is down: the call is refused, not allowed (shared rule AC-SEC-PLT-23)."
+      ],
+      "states": "No state.",
+      "entities": [
+        "admin_audit_log - read in the test"
+      ],
+      "rules": [
+        "Uses the shared access guard of EPIC-SEC-01; only behaviour is tested here.",
+        "The test pack carries no build hours; its effort is in the Testing line."
+      ],
+      "integ": [
+        "Shared platform controls of EPIC-SEC-01 [INTERNAL-CONFIRMED] - uses `platform_role_dependency` and `audit_service`",
+        "Create tenant and Limits routes (EPIC-PLT-01, EPIC-PLT-02) [INTERNAL-CONFIRMED] - called directly in the test"
+      ],
+      "ac": [
+        [
+          "AC-US-PLT03-014-01",
+          "AC-SEC-PLT-02-01",
+          "Given a tenant administrator, a tenant viewer, or a person with no session, when they call the overview or platform usage routes directly, then the server refuses with the standard error and writes an audit entry; no tenant's figures are returned to them."
+        ],
+        [
+          "AC-US-PLT03-014-02",
+          "AC-SEC-PLT-02-03",
+          "Given a View-only Support user, when they call a Create tenant or Limits change from the overview directly, then the server refuses it (the hidden button is not the control)."
+        ],
+        [
+          "AC-US-PLT03-014-03",
+          "AC-SEC-PLT-07-01",
+          "Given a tenant administrator or tenant viewer who calls the platform usage route, or the own-tenant usage route with another tenant's identifier, when it is sent, then only their own tenant's figures are returned on the tenant route, nothing on the platform route, and the refusal is logged; the tenant comes from the credential, never from the request."
+        ],
+        [
+          "AC-US-PLT03-014-04",
+          "AC-SEC-PLT-07-07",
+          "Given the usage figures, when a View-only Support user tries to change any count or setting through the usage routes, then the routes accept reads only."
+        ]
+      ],
+      "cls": "Security test pack (pytest API)",
+      "tbd": [],
+      "fields": [],
+      "vals": [],
+      "errors": [],
+      "owns": [],
+      "uses": [],
+      "algo": [
+        "Build the role matrix of callers.",
+        "Call each route directly as each caller.",
+        "Assert status, standard error body, audit entry and absence of figures."
+      ],
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-PLT-02-01": [
+          "A01",
+          "A09"
+        ],
+        "AC-SEC-PLT-02-03": [
+          "A01"
+        ],
+        "AC-SEC-PLT-07-01": [
+          "A01"
+        ],
+        "AC-SEC-PLT-07-07": [
+          "A01"
+        ]
+      }
+    }
+  ]
+}

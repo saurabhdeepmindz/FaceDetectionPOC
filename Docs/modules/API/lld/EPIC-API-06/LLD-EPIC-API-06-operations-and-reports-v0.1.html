@@ -1,0 +1,2221 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-06 Operations and reports</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-06 Operations and reports</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-and-status'>1. Purpose, scope and status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-structure'>4.1 Back-end structure</a></li><li><a href='#42-status-diagram-instance-readiness'>4.2 Status diagram: instance readiness</a></li><li><a href='#43-status-diagram-report-job'>4.3 Status diagram: report job</a></li><li><a href='#44-front-end-folders'>4.4 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-shared-foundation'>6.0 Shared foundation</a></li><li><a href='#61-slice-a-liveness-and-readiness-routes-us-api06-001-us-api06-002-c-api06-01-c-api06-02'>6.1 Slice A - Liveness and readiness routes (US-API06-001, US-API06-002; C-API06-01, C-API06-02)</a></li><li><a href='#62-slice-b-metrics-route-us-api06-003-c-api06-03'>6.2 Slice B - Metrics route (US-API06-003; C-API06-03)</a></li><li><a href='#63-slice-c-request-id-and-process-time-on-every-reply-us-api06-004-c-api06-04'>6.3 Slice C - Request id and process time on every reply (US-API06-004; C-API06-04)</a></li><li><a href='#64-slice-d-stage-timings-in-each-recognition-reply-us-api06-005-c-api06-05'>6.4 Slice D - Stage timings in each recognition reply (US-API06-005; C-API06-05)</a></li><li><a href='#65-slice-e1-request-a-report-us-api06-006-c-api06-06'>6.5 Slice E1 - Request a report (US-API06-006; C-API06-06)</a></li><li><a href='#66-slice-e2-report-job-status-and-failure-us-api06-007-c-api06-07'>6.6 Slice E2 - Report job, status and failure (US-API06-007; C-API06-07)</a></li><li><a href='#67-slice-e3-download-a-report-file-safely-us-api06-008-c-api06-08'>6.7 Slice E3 - Download a report file safely (US-API06-008; C-API06-08)</a></li><li><a href='#68-slice-e4-schedule-a-report-for-named-users-us-api06-009-c-api06-09-c-api06-10'>6.8 Slice E4 - Schedule a report for named users (US-API06-009; C-API06-09, C-API06-10)</a></li><li><a href='#69-slice-f-monitoring-hook-up-us-api06-010'>6.9 Slice F - Monitoring hook-up (US-API06-010)</a></li><li><a href='#610-slice-g-test-pack-us-api06-011'>6.10 Slice G - Test pack (US-API06-011)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-06-operations-and-reports-v01">LLD EPIC-API-06 Operations and reports (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1. Colour rule: black is stated or agreed; <span class="blue">blue is Suggested, to confirm</span>. Paths are relative to <code>source-code/</code>. Letter J keeps its meaning of back-end unit test (here pytest, beside the code); P is an API test in <code>tests/api</code>, E end-to-end, C contract, S security.</p>
+<h2 id="1-purpose-scope-and-status">1. Purpose, scope and status</h2>
+<p>This is the low-level design of the means to run FDAPI: health routes (alive, ready), the metrics route, a request id and a process time on every reply, stage timings in each recognition reply, and ready-made downloadable reports with optional scheduled delivery. It is back end only. No screen belongs to this epic (the log and usage views are in EPIC-TEN-07 and EPIC-TEN-08).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>11 (9 back end, 2 integration; US-API06-011 is the test pack)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>10 (all owned here)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>7 (A health routes, B metrics, C request id and process time, D stage timings, E reports in four parts E1 to E4, F monitoring hook-up, G test pack)</td>
+</tr>
+<tr>
+<td>File rows</td>
+<td>70</td>
+</tr>
+<tr>
+<td>Classes (distinct)</td>
+<td>58</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>70</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>33 (15 functional AC-API-06, 18 security AC-SEC-API-06)</td>
+</tr>
+<tr>
+<td>Phase note</td>
+<td>FR-025 (slices A to D, F) is Phase 1 and stated. <span class="blue">FR-026 (slice E, reports and schedule) is Phase 2 in the FRD; its stories and criteria stay blue until the owner decides (Appendix B 1). The slice is designed now so that it can be built or postponed as a block.</span></td>
+</tr>
+<tr>
+<td>Sources and versions</td>
+<td>Epic v0.1 and stories v0.1 (5 Dec 2026); HLD v0.9 (5.3 J5, 5.5, 15, 19.4); Annex C, D, G; security baseline v0.1; Project Structure v0.2; EPIC-SEC-01 epic and stories v0.1 (its LLD is written in parallel; its classes are cited by the names of its section 9c)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review. Pass 1 (LLD document). Pseudo-code comes after acceptance.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Guards, request validator, repeat protection, audit, log masking, queue schema, no-store header and outside-call client belong to EPIC-SEC-01. Reports and health only use them.</li>
+<li><strong>Probes are tiny and honest.</strong> Alive means the process runs and nothing else is tested. Ready means models loaded and database reachable; any doubt gives 503. The body is a status word only.</li>
+<li><strong>One place for the request id.</strong> <code>TracingService</code> makes or accepts the id and sets the log context; the middleware puts it and the process time on every reply, also on 401, 413, 429 and 503. The header rule itself is the <code>SafeHeaderService</code> of EPIC-API-05.</li>
+<li><strong>Metrics without people.</strong> Labels are route templates, status classes and stage names. Never a tenant, key, employee name or id.</li>
+<li><strong>Reports are jobs.</strong> A request creates a job and returns its id; the worker builds a CSV in the tenant's own export folder; the download is a short-lived signed link; files go after 30 days. Every row comes from one tenant.</li>
+<li><strong>Libraries do not import each other.</strong> The app joins them (the readiness probes), or a port does (report data, report storage, tenant users).</li>
+<li><strong>Never block.</strong> Check logs and usage (EPIC-TEN-07, -08), tenant users (EPIC-TEN-09) and the e-mail sender (EPIC-LGN-01 and -TEN-09) are reached through ports with stand-ins (section 8). Class limits hold: 250 lines a class, 30 lines a method.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Skeleton facts (seen with <code>ls</code> on 5 Dec 2026): <code>apps/recognition_api/routers/health/health_router.py</code> exists with an empty <code>APIRouter(prefix="/health")</code>. <code>apps/admin_api/routers/monitoring/</code> holds <code>dashboard_router.py</code> and <code>logs_router.py</code> stubs; <code>admin_api</code> has no <code>routers/health/</code> folder. <code>libs/observability/__init__.py</code> exists and is empty; so are all other libraries. <code>libs/reports</code> does not exist. <code>apps/worker/tasks</code>, <code>apps/scheduler/tasks</code>, <code>backend/config</code>, <code>recognition_api/dependencies</code> and <code>middleware</code> hold only <code>.gitkeep</code>. <code>backend/Dockerfile</code> copies apps, libs and config and has no HEALTHCHECK. <code>backend/migrations/versions</code> holds <code>.gitkeep</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>In the skeleton today</th>
+<th>Action</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HealthRouter</code> in <code>recognition_api</code></td>
+<td>domain (module M007)</td>
+<td>empty router stub</td>
+<td>extend</td>
+<td>001 to 003</td>
+</tr>
+<tr>
+<td>Health router in <code>admin_api</code></td>
+<td>domain</td>
+<td>folder missing</td>
+<td><span class="blue">new (Appendix B 8: same routes on both apps)</span></td>
+<td>001 to 003</td>
+</tr>
+<tr>
+<td><code>libs/observability</code> services, ports, policies, models</td>
+<td>technical layer</td>
+<td>empty <code>__init__.py</code></td>
+<td>extend: add files</td>
+<td>002 to 004</td>
+</tr>
+<tr>
+<td><code>RequestIdMiddleware</code></td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>extend: process-time header, error paths, header rule</td>
+<td>004</td>
+</tr>
+<tr>
+<td><code>SafeHeaderService</code></td>
+<td>EPIC-API-05</td>
+<td>not built</td>
+<td>reuse</td>
+<td>004</td>
+</tr>
+<tr>
+<td><code>CheckPipelineService</code>, stage timing call sites</td>
+<td>EPIC-API-02</td>
+<td>not built</td>
+<td>reuse; this epic adds <code>StageTimerService</code> and the reply block</td>
+<td>005</td>
+</tr>
+<tr>
+<td><code>libs/reports</code> (new library)</td>
+<td>core layer</td>
+<td>does not exist</td>
+<td><span class="blue">new; add <code>reports</code> to the core layer of <code>structure.config.json</code> (it joins telemetry, usage and audit through ports)</span></td>
+<td>006 to 009</td>
+</tr>
+<tr>
+<td><code>reports_router.py</code>, <code>report_schedules_router.py</code></td>
+<td>domain</td>
+<td><code>routers/monitoring/</code> has two other stubs</td>
+<td>new</td>
+<td>006, 009</td>
+</tr>
+<tr>
+<td><code>RolePermissionPolicy</code></td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>extend: one permission row <code>reports.manage</code> (Tenant Admin 20001 only)</td>
+<td>006</td>
+</tr>
+<tr>
+<td><code>AuditService</code>, <code>LogMaskingService</code>, <code>RateLimitService</code>, public route policy, <code>SecurityHeadersMiddleware</code>, repeat-protection helper, <code>OutsideCallService</code></td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>reuse; named in steps</td>
+<td>001 to 009</td>
+</tr>
+<tr>
+<td>Queue job contract, <code>JobNamesService</code></td>
+<td>platform (EPIC-SEC-01)</td>
+<td>not built</td>
+<td>extend: job name <code>report_export</code> (J5)</td>
+<td>007</td>
+</tr>
+<tr>
+<td><code>export_report_task.py</code>, <code>report_retention_task.py</code>, <code>scheduled_report_task.py</code></td>
+<td>domain</td>
+<td><code>tasks/</code> folders hold <code>.gitkeep</code></td>
+<td>new</td>
+<td>007 to 009</td>
+</tr>
+<tr>
+<td>Check-log and usage reads</td>
+<td>EPIC-TEN-07, EPIC-TEN-08</td>
+<td>not built</td>
+<td>reuse through <code>ReportDataPort</code>; stand-in returns empty data</td>
+<td>007</td>
+</tr>
+<tr>
+<td>Tenant users list</td>
+<td>EPIC-TEN-09</td>
+<td>not built</td>
+<td>reuse through <code>TenantUsersPort</code></td>
+<td>009</td>
+</tr>
+<tr>
+<td>E-mail sender port</td>
+<td>EPIC-LGN-01, EPIC-TEN-09 (<code>email_sender_port.py</code>)</td>
+<td>not built</td>
+<td>reuse</td>
+<td>009</td>
+</tr>
+<tr>
+<td><code>backend/Dockerfile</code></td>
+<td>platform</td>
+<td>exists, no HEALTHCHECK</td>
+<td>extend</td>
+<td>010</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform change register.</strong> (1) One permission row <code>reports.manage</code> in <code>RolePermissionPolicy</code>. (2) Job name <code>report_export</code> in <code>JobNamesService</code>. (3) <span class="blue">An object-storage client library (S3, HLD 7) enters the lock file and the dependency audit when slice E is built (section 11 point 18).</span></p>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-structure">4.1 Back-end structure</h3>
+<pre class="mermaid">flowchart LR
+  LB[Load balancer and monitoring] --&gt;|live, ready, metrics| HR[HealthRouter]
+  HR --&gt; HS[HealthService]
+  HR --&gt; MS[MetricsService]
+  HS --&gt; PR[ReadinessProbePort]
+  PR -.-&gt; P1[ModelsLoadedProbe]
+  PR -.-&gt; P2[DatabaseProbe]
+  ANY[Every call] --&gt; RM[RequestIdMiddleware]
+  RM --&gt; TS[TracingService]
+  PL[CheckPipelineService EPIC-API-02] --&gt; ST[StageTimerService]
+  ST --&gt; MS
+  TA[Tenant Admin session] --&gt; RR[ReportsRouter]
+  RR --&gt; RQ[ReportRequestService]
+  RQ --&gt; Q[Queue J5 report_export]
+  Q --&gt; WT[ExportReportTask]
+  WT --&gt; RB[ReportBuilderService]
+  RB --&gt; DP[ReportDataPort EPIC-TEN-07 and -08]
+  RB --&gt; CS[CsvWriterService with CsvCellPolicy]
+  CS --&gt; SP[ReportStoragePort]
+  RR --&gt; DL[ReportDownloadService]
+  DL --&gt; SP
+  SC[ScheduledReportTask] --&gt; RQ
+  SC --&gt; ML[ReportMailService]
+</pre>
+<p>Layers (rule B3): <code>observability</code> is technical (layer 1) and imports no peer; the app passes the probes in. <code>reports</code> is in the core layer so that it may use <code>audit</code>, <code>usage</code>, <code>telemetry</code> and <code>accounts</code>, but the real reads go through ports so that nothing blocks.</p>
+<h3 id="42-status-diagram-instance-readiness">4.2 Status diagram: instance readiness</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Starting
+  Starting --&gt; Warming: process up (live answers 200)
+  Warming --&gt; Ready: models loaded and database reachable
+  Ready --&gt; NotReady: a probe fails or times out
+  NotReady --&gt; Ready: all probes good again
+  Ready --&gt; [*]: stop
+</pre>
+<p><code>/health/live</code> answers 200 in every state except stopped. <code>/health/ready</code> answers 200 only in <code>Ready</code>; in <code>Starting</code>, <code>Warming</code> and <code>NotReady</code> it answers 503 (HLD 15.2 risk 5).</p>
+<h3 id="43-status-diagram-report-job">4.3 Status diagram: report job</h3>
+<p><span class="blue">Statuses are suggested (Appendix B 2); the transition table is <code>ReportStatusPolicy.can_move</code>.</span></p>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; queued: POST /admin/v1/reports
+  queued --&gt; running: worker takes the job
+  running --&gt; done: file written
+  running --&gt; queued: failure, retry (twice)
+  running --&gt; failed: failure after the second retry
+  done --&gt; expired: 30 days passed, file removed
+  failed --&gt; [*]
+  expired --&gt; [*]
+</pre>
+<h3 id="44-front-end-folders">4.4 Front-end folders</h3>
+<p>None. There is no screen. Report screens of the web application are Phase 2 and not designed (FRD OI-008).</p>
+<h2 id="5-data">5. Data</h2>
+<p>The schema is not repeated; see HLD Appendix A and Annex C (<code>verification_logs</code>, <code>usage_daily</code>, <code>usage_monthly</code>, <code>admin_audit_log</code>). R means read, W means write.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Table or store</th>
+<th>R/W</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001, 002, 003, 004, 005, 010, 011</td>
+<td>none</td>
+<td>-</td>
+<td>probes, metrics (in memory), headers, timings in the reply; no table</td>
+</tr>
+<tr>
+<td>002</td>
+<td>database (ping only)</td>
+<td>R</td>
+<td>one trivial query with a short timeout; nothing stored</td>
+</tr>
+<tr>
+<td>004</td>
+<td>log stream</td>
+<td>W</td>
+<td>request id and tenant id on every log row; masked</td>
+</tr>
+<tr>
+<td>006</td>
+<td><code>report_jobs</code></td>
+<td>W</td>
+<td><span class="blue">new table: <code>id</code>, <code>tenant_id</code>, <code>requested_by</code>, <code>type</code>, <code>from_date</code>, <code>to_date</code>, <code>format</code>, <code>group_id</code>, <code>status</code>, <code>progress</code>, <code>file_key</code>, <code>error_code</code>, <code>idempotency_key</code>, <code>created_at</code>, <code>finished_at</code>, <code>expires_at</code></span>; index <code>(tenant_id, created_at desc)</code></td>
+</tr>
+<tr>
+<td>006</td>
+<td><code>admin_audit_log</code></td>
+<td>W</td>
+<td>one row per request, in the same transaction as the job row</td>
+</tr>
+<tr>
+<td>007</td>
+<td><code>verification_logs</code>, <code>usage_daily</code>, <code>usage_monthly</code></td>
+<td>R</td>
+<td>through <code>ReportDataPort</code>, tenant filter, retained data only (3 months of logs, cloud option); no image or template column is ever selected</td>
+</tr>
+<tr>
+<td>007, 008</td>
+<td>object storage <code>tenant/&lt;id&gt;/exports/&lt;job_id&gt;.csv</code></td>
+<td>W/R</td>
+<td>signed and short-lived access; removed after 30 days</td>
+</tr>
+<tr>
+<td>009</td>
+<td><code>report_schedules</code>, <code>report_schedule_recipients</code></td>
+<td>W/R</td>
+<td><span class="blue">new tables: schedule (<code>tenant_id</code>, <code>type</code>, <code>group_id</code>, <code>format</code>, <code>cadence</code>, <code>next_run_at</code>, <code>created_by</code>, <code>active</code>) and recipients (<code>schedule_id</code>, <code>user_id</code>)</span></td>
+</tr>
+<tr>
+<td>009</td>
+<td><code>admin_audit_log</code></td>
+<td>W</td>
+<td>schedule create, change and delete</td>
+</tr>
+</tbody>
+</table>
+<p>Both new groups of tables carry <code>tenant_id</code>, are filtered in the repository from the credential and are covered by row-level security (Annex C.3). Two Alembic migrations create them (<code>&lt;revision&gt;_reports.py</code>, <code>&lt;revision&gt;_report_schedules.py</code>). Job and schedule rows are removed with the tenant at offboarding (EPIC-API-07 rules). Test-key traffic is marked in the log and left out of usage reports (edge case of the epic; FR-033.2).</p>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-shared-foundation">6.0 Shared foundation</h3>
+<p>No front-end foundation. The back-end foundation is small: <code>ObservabilitySettings</code> (slice B), <code>TracingService</code> (slice C) and the <code>reports</code> library door with its enums and job model (slice E1). The pipeline stage names (slice D) are shared with EPIC-API-02.</p>
+<h3 id="61-slice-a-liveness-and-readiness-routes-us-api06-001-us-api06-002-c-api06-01-c-api06-02">6.1 Slice A - Liveness and readiness routes (US-API06-001, US-API06-002; C-API06-01, C-API06-02)</h3>
+<p>Two public routes. Liveness never looks at a dependency. Readiness looks at the models and the database and fails closed.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/health/health_router.py</code></td>
+<td><code>HealthRouter</code>: <code>live</code>, <code>ready</code>, <code>metrics</code></td>
+<td>US-API06-001</td>
+<td>C-API06-01, C-API06-02, C-API06-03</td>
+<td>ST-API06-001-BE-01</td>
+<td>extend (stub with an empty <code>APIRouter</code> exists)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/public_route_limit_dependency.py</code></td>
+<td><code>PublicRouteLimitDependency</code>: <code>__call__</code></td>
+<td>US-API06-001</td>
+<td>C-API06-01</td>
+<td>ST-API06-001-BE-02</td>
+<td>new (blue: AC-SEC-API-06-06)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/health/health_router.py</code></td>
+<td><code>AdminHealthRouter</code>: <code>live</code>, <code>ready</code>, <code>metrics</code></td>
+<td>US-API06-001</td>
+<td>C-API06-01, C-API06-02, C-API06-03</td>
+<td>ST-API06-001-BE-03</td>
+<td>new (blue: same routes on admin_api, Appendix B 8)</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/models/health_status_model.py</code></td>
+<td><code>HealthStatus</code>: <code>as_body</code></td>
+<td>US-API06-002</td>
+<td>C-API06-02</td>
+<td>ST-API06-002-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/ports/readiness_probe_port.py</code></td>
+<td><code>ReadinessProbePort</code>: <code>name</code>, <code>check</code></td>
+<td>US-API06-002</td>
+<td>C-API06-02</td>
+<td>ST-API06-002-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/services/health_service.py</code></td>
+<td><code>HealthService</code>: <code>liveness</code>, <code>readiness</code>, <code>_run_probe</code></td>
+<td>US-API06-002</td>
+<td>C-API06-02</td>
+<td>ST-API06-002-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/utils/readiness_probes_util.py</code></td>
+<td><code>ModelsLoadedProbe</code>: <code>check</code>; <code>DatabaseProbe</code>: <code>check</code></td>
+<td>US-API06-002</td>
+<td>C-API06-02</td>
+<td>ST-API06-002-BE-04</td>
+<td>new (the app joins the libraries: libs may not import each other)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/utils/readiness_probes_util.py</code></td>
+<td><code>AdminDatabaseProbe</code>: <code>check</code></td>
+<td>US-API06-002</td>
+<td>C-API06-02</td>
+<td>ST-API06-002-BE-05</td>
+<td>new (blue: admin_api probes)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HealthRouter.live</code></td>
+<td>1. Control (A01, A05, AC-SEC-API-06-01): the route is on the written public list (<code>PublicRoutePolicy.is_public</code>); no key or session is needed.<br>2. Apply <code>PublicRouteLimitDependency</code> (<span class="blue">per source address, AC-SEC-API-06-06</span>).<br>3. Call <code>HealthService.liveness</code>; return 200 and the body of <code>HealthStatus.as_body</code> (status only: no version, host name, dependency address or error text).</td>
+<td><code>PublicRoutePolicy.is_public</code>, <code>PublicRouteLimitDependency.__call__</code>, <code>HealthService.liveness</code></td>
+</tr>
+<tr>
+<td><code>HealthRouter.ready</code></td>
+<td>1. Same guard and limit as <code>live</code>.<br>2. Call <code>HealthService.readiness</code>; 200 with the status body when ready, 503 with the same short body when not (never a stack or a dependency name).</td>
+<td><code>HealthService.readiness</code></td>
+</tr>
+<tr>
+<td><code>PublicRouteLimitDependency.__call__</code></td>
+<td>1. <span class="blue">Take the caller address from the trusted proxy header only; call <code>RateLimitService.hit(source, bucket public_health)</code>; over the limit gives 429 <code>RATE_LIMITED</code> (suggested 60 per source per minute).</span> Control (A04, AC-SEC-API-06-06).</td>
+<td><code>RateLimitService.hit</code></td>
+</tr>
+<tr>
+<td><code>HealthService.readiness</code></td>
+<td>1. Run each probe of the list <code>ReadinessProbePort.check</code> with a short timeout (<code>_run_probe</code>, <span class="blue">1 second each</span>).<br>2. Control (A04, AC-SEC-API-06-07): a probe that returns false, raises or times out makes the answer not ready; an error inside the check itself is also not ready, never ready by default.<br>3. Return <code>HealthStatus(ready)</code>. Detail (which probe failed) goes to the log with the request id, not to the body (Appendix B 6).</td>
+<td><code>ReadinessProbePort.check</code>, <code>LogMaskingService.filter</code></td>
+</tr>
+<tr>
+<td><code>ModelsLoadedProbe.check</code></td>
+<td>1. Ask <code>libs.ml_runtime</code> through its door whether the detector, pose, embedder and live-person models are loaded and their checksums matched at start-up. False while warming (AC-API-06-03).</td>
+<td><code>ModelIntegrityCheck.verify</code> (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>DatabaseProbe.check</code></td>
+<td>1. Run one trivial query through <code>libs.database</code> with a short timeout; any error is false.</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant L as Load balancer
+  participant R as HealthRouter
+  participant H as HealthService
+  participant P as Probes (models, database)
+  L-&gt;&gt;R: GET /health/ready
+  R-&gt;&gt;H: readiness()
+  H-&gt;&gt;P: check() each, with timeout
+  alt all true
+    P--&gt;&gt;H: true, true
+    H--&gt;&gt;R: ready
+    R--&gt;&gt;L: 200 status
+  else any false, error or timeout
+    P--&gt;&gt;H: false
+    H--&gt;&gt;R: not ready
+    R--&gt;&gt;L: 503 status (no detail)
+  end
+</pre>
+<p><span class="blue">Redis and the queue are not part of readiness in this design (Appendix B 6): the device API still serves checks with Redis down (keys go to the database; burst limits fail closed). Their state is logged and shown on the internal route only.</span></p>
+<h3 id="62-slice-b-metrics-route-us-api06-003-c-api06-03">6.2 Slice B - Metrics route (US-API06-003; C-API06-03)</h3>
+<p>Counters and histograms are kept in memory and rendered in the Prometheus text format. Access is restricted.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/config/observability.py</code></td>
+<td><code>ObservabilitySettings</code></td>
+<td>US-API06-003</td>
+<td>C-API06-03</td>
+<td>ST-API06-003-BE-01</td>
+<td>new (folder holds .gitkeep only)</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/services/metrics_service.py</code></td>
+<td><code>MetricsService</code>: <code>observe_request</code>, <code>observe_stage</code>, <code>count_spoof</code>, <code>render</code></td>
+<td>US-API06-003</td>
+<td>C-API06-03</td>
+<td>ST-API06-003-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/policies/metrics_access_policy.py</code></td>
+<td><code>MetricsAccessPolicy</code>: <code>allows</code></td>
+<td>US-API06-003</td>
+<td>C-API06-03</td>
+<td>ST-API06-003-BE-03</td>
+<td>new (blue: AC-SEC-API-06-02)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/metrics_access_dependency.py</code></td>
+<td><code>MetricsAccessDependency</code>: <code>__call__</code></td>
+<td>US-API06-003</td>
+<td>C-API06-03</td>
+<td>ST-API06-003-BE-04</td>
+<td>new (blue)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MetricsService.observe_request</code></td>
+<td>1. Count a request by route template (never the raw path), method and status class; count errors by route and code.<br>2. Control (A02, AC-SEC-API-06-04): the label names are a fixed list; a tenant id, key id, employee name or id is never a label or a value.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>MetricsService.observe_stage</code></td>
+<td>1. Record a stage time in the histogram <code>fdapi_stage_seconds</code>, label <code>stage</code> from <code>StageName</code> only (AC-API-06-09). <code>count_spoof</code> counts spoof refusals by code.</td>
+<td><code>StageName</code></td>
+</tr>
+<tr>
+<td><code>MetricsService.render</code></td>
+<td>1. Render all counters and histograms as Prometheus text; nothing else is added (no host name, no environment detail).</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>MetricsAccessPolicy.allows</code></td>
+<td>1. <span class="blue">Control (A01, A05, AC-SEC-API-06-02): allow when the source address is inside <code>metrics_allowed_networks</code>, or the request carries the monitoring credential (a bearer value compared in constant time with the value from the environment). Otherwise 403 <code>FORBIDDEN</code> (or 401 with no credential) and a security-log entry.</span></td>
+<td><code>AuditService.record</code></td>
+</tr>
+<tr>
+<td><code>MetricsAccessDependency.__call__</code></td>
+<td>1. <span class="blue">Call the policy; the route <code>/metrics</code> answers only on its own path.</span><br>2. Production profile: no <code>/metrics</code> on any other path (AC-SEC-API-06-05).</td>
+<td><code>MetricsAccessPolicy.allows</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-slice-c-request-id-and-process-time-on-every-reply-us-api06-004-c-api06-04">6.3 Slice C - Request id and process time on every reply (US-API06-004; C-API06-04)</h3>
+<p>One middleware, outermost, so that every reply path carries both headers.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/observability/services/tracing_service.py</code></td>
+<td><code>TracingService</code>: <code>accept_or_create</code>, <code>bind_context</code>, <code>bind_tenant</code></td>
+<td>US-API06-004</td>
+<td>C-API06-04</td>
+<td>ST-API06-004-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/request_id_middleware.py</code></td>
+<td><code>RequestIdMiddleware</code>: <code>dispatch</code></td>
+<td>US-API06-004</td>
+<td>C-API06-04</td>
+<td>ST-API06-004-BE-02</td>
+<td>extend (first version built in EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/middleware/request_id_middleware.py</code></td>
+<td><code>AdminRequestIdMiddleware</code>: <code>dispatch</code></td>
+<td>US-API06-004</td>
+<td>C-API06-04</td>
+<td>ST-API06-004-BE-03</td>
+<td>new (blue: same rule on admin_api)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TracingService.accept_or_create</code></td>
+<td>1. Read the caller's <code>X-Request-Id</code>; give it to <code>SafeHeaderService.clean_request_id</code> (EPIC-API-05).<br>2. Control (A03, A09, AC-SEC-API-06-03): a value with a line break, over 64 characters or with unsafe characters is replaced by a new id (<code>req_</code> plus a random token from the platform secure-token helper); no extra header or log line can appear.<br>3. Return the id.</td>
+<td><code>SafeHeaderService.clean_request_id</code></td>
+</tr>
+<tr>
+<td><code>TracingService.bind_context</code></td>
+<td>1. Set the id in the logging context (a context variable) so every log row of the request carries it (AC-API-06-07). <code>bind_tenant</code> adds the tenant id after the key check.</td>
+<td><code>LogMaskingService.filter</code></td>
+</tr>
+<tr>
+<td><code>RequestIdMiddleware.dispatch</code></td>
+<td>1. Start a timer; call <code>accept_or_create</code> and <code>bind_context</code>; store the id in the request state so that the envelope presenter writes <code>request_id</code> in the body (same value as the header, AC-API-06-06).<br>2. Call the next layer inside a guard so that an exception still produces a response (the handler of EPIC-API-05).<br>3. Set <code>X-Request-Id</code> and <code>X-Process-Time-Ms</code> on the response, whatever the status (401, 413, 429, 503 included, AC-API-06-05). <span class="blue">Time is the whole server time in milliseconds with one decimal (Appendix B 9).</span></td>
+<td><code>TracingService.accept_or_create</code>, <code>TracingService.bind_context</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-slice-d-stage-timings-in-each-recognition-reply-us-api06-005-c-api06-05">6.4 Slice D - Stage timings in each recognition reply (US-API06-005; C-API06-05)</h3>
+<p>The pipeline times each stage; the reply carries the block; the same values feed the histogram. The pipeline itself is EPIC-API-02's (TBD-Future: EPIC-API-02 pipeline written; Appendix B 7).</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/pipeline/enums/stage_name_enum.py</code></td>
+<td><code>StageName</code></td>
+<td>US-API06-005</td>
+<td>C-API06-05</td>
+<td>ST-API06-005-BE-01</td>
+<td>new (names suggested, Appendix B 7)</td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/stage_timer_service.py</code></td>
+<td><code>StageTimerService</code>: <code>time</code>, <code>snapshot</code></td>
+<td>US-API06-005</td>
+<td>C-API06-05</td>
+<td>ST-API06-005-BE-02</td>
+<td>new (file in the pipeline lib of EPIC-API-02)</td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/faces/stage_timings_schema.py</code></td>
+<td><code>StageTimingsSchema</code></td>
+<td>US-API06-005</td>
+<td>C-API06-05</td>
+<td>ST-API06-005-BE-03</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>StageTimerService.time</code></td>
+<td>1. A context manager: start a timer for a <code>StageName</code>, stop it on exit, even when the stage raises.<br>2. Send the value to <code>MetricsService.observe_stage</code> and keep it for <code>snapshot</code>.</td>
+<td><code>MetricsService.observe_stage</code></td>
+</tr>
+<tr>
+<td><code>StageTimerService.snapshot</code></td>
+<td>1. Return the stage names with milliseconds and the total, as <code>StageTimingsSchema</code> (verify, identify and liveness replies; <span class="blue">suggested names: decode, gate, liveness, embed, match, decide</span>).</td>
+<td><code>StageTimingsSchema</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-slice-e1-request-a-report-us-api06-006-c-api06-06">6.5 Slice E1 - Request a report (US-API06-006; C-API06-06)</h3>
+<p><span class="blue">Phase 2 in the FRD (Appendix B 1); all of slice E is blue until decided.</span> A Tenant Admin asks for a report; a job is accepted and its id returned.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/structure.config.json</code></td>
+<td>configuration, no class</td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-01</td>
+<td>extend (add <code>reports</code> to the core layer)</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/__init__.py</code></td>
+<td>public door (rule B17)</td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-02</td>
+<td>new (blue: new library, Project Structure 3.2)</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/enums/report_type_enum.py</code></td>
+<td><code>ReportType</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/enums/report_status_enum.py</code></td>
+<td><code>ReportStatus</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/models/report_job_model.py</code></td>
+<td><code>ReportJobModel</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/repositories/report_job/contract.py</code></td>
+<td><code>ReportJobRepository</code>: <code>add</code>, <code>get</code>, <code>find_by_idempotency</code>, <code>mark</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/repositories/report_job/database.py</code></td>
+<td><code>DatabaseReportJobRepository</code>: <code>add</code>, <code>get</code>, <code>find_by_idempotency</code>, <code>mark</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/repositories/report_job/__init__.py</code></td>
+<td>exports the contract and the database version</td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/policies/report_period_policy.py</code></td>
+<td><code>ReportPeriodPolicy</code>: <code>clamp</code>, <code>retention_note</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/report_request_service.py</code></td>
+<td><code>ReportRequestService</code>: <code>request</code>, <code>_find_repeat</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-10</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/access/policies/role_permission_policy.py</code></td>
+<td><code>RolePermissionPolicy</code>: <code>allows</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-11</td>
+<td>extend (built in EPIC-SEC-01; one permission row <code>reports.manage</code>)</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/reports/report_request_schema.py</code></td>
+<td><code>ReportRequestSchema</code>: <code>check_lists</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-12</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/reports/report_response_schema.py</code></td>
+<td><code>ReportJobSchema</code>; <code>ReportStatusSchema</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-13</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/presenters/report_presenter.py</code></td>
+<td><code>ReportPresenter</code>: <code>present_job</code>, <code>present_status</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-14</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/monitoring/reports_router.py</code></td>
+<td><code>ReportsRouter</code>: <code>request_report</code>, <code>get_report</code>, <code>download_report</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06, C-API06-07, C-API06-08</td>
+<td>ST-API06-006-BE-15</td>
+<td>new (folder holds dashboard and logs routers)</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/&lt;revision&gt;_reports.py</code></td>
+<td><code>ReportsMigration</code>: <code>upgrade</code>, <code>downgrade</code></td>
+<td>US-API06-006</td>
+<td>C-API06-06</td>
+<td>ST-API06-006-BE-16</td>
+<td>new (revision id set when the file is created)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReportsRouter.request_report</code></td>
+<td>1. Guard: console session of a Tenant Admin (platform session and role guards of <code>admin_api</code>).<br>2. Control (A01, AC-SEC-API-06-08, -09): <code>RolePermissionPolicy.allows(role, reports.manage)</code>; a device-scope key, a Platform user, a Viewer <span class="blue">(20002, Appendix B 10)</span> or any other caller gets 403 <code>FORBIDDEN</code> and a security-log entry.<br>3. Validate with <code>ReportRequestSchema</code>; call <code>ReportRequestService.request</code> once; return <code>ReportPresenter.present_job</code>.</td>
+<td><code>RolePermissionPolicy.allows</code>, <code>ReportRequestSchema.check_lists</code>, <code>ReportRequestService.request</code>, <code>ReportPresenter.present_job</code></td>
+</tr>
+<tr>
+<td><code>ReportRequestSchema.check_lists</code></td>
+<td>1. Control (A03, AC-SEC-API-06-11): <code>type</code> must be one of <code>ReportType</code> (<span class="blue">checks, refusals_by_reason, usage</span>); <code>format</code> must be <code>csv</code> (<span class="blue">Appendix B 3</span>); <code>from</code> and <code>to</code> are dates; <code>group_id</code> is optional and checked against the tenant's groups; any other name or hostile string gives 400 naming the field and creates no job.</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>ReportRequestService.request</code></td>
+<td>1. Take the tenant from the session only.<br>2. <code>ReportPeriodPolicy.clamp</code>: limit the period (<span class="blue">suggested maximum 31 days and a row cap</span>); <code>retention_note</code> marks a period older than the log retention as partial (AC-API-06-13).<br>3. Control (A04, AC-SEC-API-06-13): <code>_find_repeat</code> looks for a job with the same <code>Idempotency-Key</code> (or same tenant, type, period, format within one minute); a repeat returns the first job id and creates nothing.<br>4. Control (A09, AC-SEC-API-06-18): in one transaction add the job row (<code>queued</code>) and <code>AuditService.record</code> (who, what, when; no report content).<br>5. After commit queue the job message <code>report_export</code> and return the id.</td>
+<td><code>ReportPeriodPolicy.clamp</code>, <code>ReportJobRepository.find_by_idempotency</code>, <code>ReportJobRepository.add</code>, <code>AuditService.record</code>, <code>JobQueuePort.enqueue</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-slice-e2-report-job-status-and-failure-us-api06-007-c-api06-07">6.6 Slice E2 - Report job, status and failure (US-API06-007; C-API06-07)</h3>
+<p>The worker builds the file. Rows come from the ports; the status is kept in the job row.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/reports/services/report_status_service.py</code></td>
+<td><code>ReportStatusService</code>: <code>get</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/policies/report_status_policy.py</code></td>
+<td><code>ReportStatusPolicy</code>: <code>can_move</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/models/report_job_message_model.py</code></td>
+<td><code>ReportJobMessage</code>: <code>from_json</code>, <code>to_json</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/ports/report_data_port.py</code></td>
+<td><code>ReportDataPort</code>: <code>checks</code>, <code>refusals_by_reason</code>, <code>usage</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/empty_report_data_service.py</code></td>
+<td><code>EmptyReportDataService</code>: <code>checks</code>, <code>refusals_by_reason</code>, <code>usage</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-05</td>
+<td>new (stand-in)</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/ports/report_storage_port.py</code></td>
+<td><code>ReportStoragePort</code>: <code>put</code>, <code>signed_url</code>, <code>delete_older_than</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/report_builder_service.py</code></td>
+<td><code>ReportBuilderService</code>: <code>build</code>, <code>_rows_for</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/worker/tasks/export_report_task.py</code></td>
+<td><code>ExportReportTask</code>: <code>run</code>, <code>_fail</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-08</td>
+<td>new (queue job J5; <code>tasks/</code> holds .gitkeep only)</td>
+</tr>
+<tr>
+<td><code>backend/libs/queues/services/job_names_service.py</code></td>
+<td><code>JobNamesService</code></td>
+<td>US-API06-007</td>
+<td>C-API06-07</td>
+<td>ST-API06-007-BE-09</td>
+<td>extend (built in EPIC-SEC-01; adds the job name <code>report_export</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReportStatusService.get</code></td>
+<td>1. Control (A01, AC-SEC-API-06-10): load the job with the tenant filter from the session (<code>TenantScopeService.scope_for</code>); a job of another tenant gives <code>NOT_FOUND</code> and nothing of it is shown.<br>2. Return status and progress; for <code>failed</code> only a generic message, no internal detail.</td>
+<td><code>ReportJobRepository.get</code>, <code>TenantScopeService.scope_for</code></td>
+</tr>
+<tr>
+<td><code>ReportJobMessage.from_json</code></td>
+<td>1. Control (A08, AC-SEC-API-06-15): the queue message is plain JSON with a schema (job id, tenant id); a message with any other field, code or object type is refused and the job is not run.</td>
+<td><code>JobQueuePort</code> (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td><code>ExportReportTask.run</code></td>
+<td>1. Read and validate the message with <code>ReportJobMessage.from_json</code>.<br>2. Mark <code>running</code> (<code>ReportStatusPolicy.can_move</code>).<br>3. Build the rows with <code>ReportBuilderService.build</code> for that tenant only; write the file with <code>CsvWriterService.write</code> and <code>ReportStoragePort.put</code> under <code>tenant/&lt;id&gt;/exports/</code>.<br>4. Mark <code>done</code> with <code>expires_at</code> 30 days ahead.<br>5. <code>_fail</code>: on an error retry up to twice (queue retry); then mark <code>failed</code> with a code and tell the requester that the report failed, with no internal detail (AC-API-06-12).</td>
+<td><code>ReportJobMessage.from_json</code>, <code>ReportBuilderService.build</code>, <code>CsvWriterService.write</code>, <code>ReportStoragePort.put</code>, <code>ReportStatusPolicy.can_move</code></td>
+</tr>
+<tr>
+<td><code>ReportBuilderService.build</code></td>
+<td>1. <code>_rows_for</code>: ask <code>ReportDataPort</code> for <code>checks</code>, <code>refusals_by_reason</code> or <code>usage</code> for the tenant and period (stand-in <code>EmptyReportDataService</code> until EPIC-TEN-07 and EPIC-TEN-08 exist).<br>2. Leave out test-key rows from usage and checks of the usage type (FR-033.2).<br>3. Add a line that says when the period is only partly covered by the retained data (AC-API-06-13). No image or template field exists in any row.</td>
+<td><code>ReportDataPort.checks</code>, <code>ReportDataPort.refusals_by_reason</code>, <code>ReportDataPort.usage</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant A as Tenant Admin
+  participant R as ReportsRouter
+  participant S as ReportRequestService
+  participant Q as Queue (J5)
+  participant W as ExportReportTask
+  participant B as ReportBuilderService
+  participant O as Object storage
+  A-&gt;&gt;R: POST /admin/v1/reports
+  R-&gt;&gt;S: request(params)
+  S--&gt;&gt;R: job id (queued)
+  S-&gt;&gt;Q: report_export message
+  Q-&gt;&gt;W: run
+  W-&gt;&gt;B: build(job)
+  B--&gt;&gt;W: rows (that tenant only)
+  W-&gt;&gt;O: put tenant/id/exports/job.csv
+  W--&gt;&gt;W: status done
+  A-&gt;&gt;R: GET /admin/v1/reports/id
+  R--&gt;&gt;A: status and progress
+</pre>
+<h3 id="67-slice-e3-download-a-report-file-safely-us-api06-008-c-api06-08">6.7 Slice E3 - Download a report file safely (US-API06-008; C-API06-08)</h3>
+<p>Cells are made safe when the file is written. The download is a short-lived signed link; old files are removed.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/reports/policies/csv_cell_policy.py</code></td>
+<td><code>CsvCellPolicy</code>: <code>neutralise</code></td>
+<td>US-API06-008</td>
+<td>C-API06-08</td>
+<td>ST-API06-008-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/csv_writer_service.py</code></td>
+<td><code>CsvWriterService</code>: <code>write</code></td>
+<td>US-API06-008</td>
+<td>C-API06-08</td>
+<td>ST-API06-008-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/object_storage_adapter_service.py</code></td>
+<td><code>ObjectStorageAdapterService</code>: <code>put</code>, <code>signed_url</code>, <code>delete_older_than</code></td>
+<td>US-API06-008</td>
+<td>C-API06-08</td>
+<td>ST-API06-008-BE-03</td>
+<td>new (adapter of the storage port)</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/report_download_service.py</code></td>
+<td><code>ReportDownloadService</code>: <code>link_for</code></td>
+<td>US-API06-008</td>
+<td>C-API06-08</td>
+<td>ST-API06-008-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/tasks/report_retention_task.py</code></td>
+<td><code>ReportRetentionTask</code>: <code>run</code></td>
+<td>US-API06-008</td>
+<td>C-API06-08</td>
+<td>ST-API06-008-BE-05</td>
+<td>new (<code>tasks/</code> holds .gitkeep only)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CsvCellPolicy.neutralise</code></td>
+<td>1. <span class="blue">Control (A03, AC-SEC-API-06-12): a text cell that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> (also after a tab or space) is written with a leading apostrophe-style prefix, so a spreadsheet shows it as plain text and runs no formula. Numbers are left as numbers.</span></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>CsvWriterService.write</code></td>
+<td>1. Write the header and the rows; run each text cell through <code>CsvCellPolicy.neutralise</code>; quote per RFC 4180; no image, template, key or password is ever a column.</td>
+<td><code>CsvCellPolicy.neutralise</code></td>
+</tr>
+<tr>
+<td><code>ReportDownloadService.link_for</code></td>
+<td>1. Load the job with the tenant filter; another tenant's job or a missing file gives <code>NOT_FOUND</code>; an expired job gives <code>NOT_FOUND</code> (AC-API-06-14).<br>2. Control (A02, A01, AC-SEC-API-06-14): ask <code>ReportStoragePort.signed_url</code> for a link that lives <span class="blue">5 minutes</span> and points into the tenant's own export folder.<br>3. <code>ReportsRouter.download_report</code> answers a 307 redirect to that link with <code>Cache-Control: no-store</code> (the platform <code>SecurityHeadersMiddleware</code>), so browsers and proxies do not keep it.<br>4. <code>AuditService.record</code> writes who downloaded which report (AC-SEC-API-06-18).</td>
+<td><code>ReportJobRepository.get</code>, <code>ReportStoragePort.signed_url</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td><code>ReportRetentionTask.run</code></td>
+<td>1. Daily: mark <code>done</code> jobs older than 30 days <code>expired</code>; call <code>ReportStoragePort.delete_older_than</code> for the tenant folders; the download then answers <code>NOT_FOUND</code>. <span class="blue">An object-storage lifecycle rule of 30 days is a second safety net (section 11 point 19).</span></td>
+<td><code>ReportStoragePort.delete_older_than</code>, <code>ReportJobRepository.mark</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="68-slice-e4-schedule-a-report-for-named-users-us-api06-009-c-api06-09-c-api06-10">6.8 Slice E4 - Schedule a report for named users (US-API06-009; C-API06-09, C-API06-10)</h3>
+<p><span class="blue">Scheduled delivery is to be confirmed with ABC (Appendix B 4). Built last; may be postponed alone.</span> Only users of the same tenant may receive a report, and the mail carries a link, not the file.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/reports/models/report_schedule_model.py</code></td>
+<td><code>ReportScheduleModel</code>; <code>ReportScheduleRecipientModel</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/repositories/report_schedule/contract.py</code></td>
+<td><code>ReportScheduleRepository</code>: <code>add</code>, <code>delete</code>, <code>list_due</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/repositories/report_schedule/database.py</code></td>
+<td><code>DatabaseReportScheduleRepository</code>: <code>add</code>, <code>delete</code>, <code>list_due</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/repositories/report_schedule/__init__.py</code></td>
+<td>exports the contract and the database version</td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/ports/tenant_users_port.py</code></td>
+<td><code>TenantUsersPort</code>: <code>emails_of</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09</td>
+<td>ST-API06-009-BE-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/report_schedule_service.py</code></td>
+<td><code>ReportScheduleService</code>: <code>create</code>, <code>delete</code>, <code>validate_recipients</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/report_mail_service.py</code></td>
+<td><code>ReportMailService</code>: <code>send_link</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09</td>
+<td>ST-API06-009-BE-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/schemas/reports/report_schedule_schema.py</code></td>
+<td><code>ReportScheduleSchema</code>: <code>check_recipients</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09</td>
+<td>ST-API06-009-BE-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/admin_api/routers/monitoring/report_schedules_router.py</code></td>
+<td><code>ReportSchedulesRouter</code>: <code>create_schedule</code>, <code>delete_schedule</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/apps/scheduler/tasks/scheduled_report_task.py</code></td>
+<td><code>ScheduledReportTask</code>: <code>run</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09</td>
+<td>ST-API06-009-BE-10</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/migrations/versions/&lt;revision&gt;_report_schedules.py</code></td>
+<td><code>ReportSchedulesMigration</code>: <code>upgrade</code>, <code>downgrade</code></td>
+<td>US-API06-009</td>
+<td>C-API06-09, C-API06-10</td>
+<td>ST-API06-009-BE-11</td>
+<td>new (revision id set when the file is created)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReportScheduleService.create</code></td>
+<td>1. Same role guard as slice E1 (<code>RolePermissionPolicy.allows</code>, <code>reports.manage</code>).<br>2. <code>validate_recipients</code>: <span class="blue">Control (A02, A01, AC-SEC-API-06-16): every recipient must be a user of the caller's tenant (<code>TenantUsersPort.emails_of</code>) and, to match the download rule, a Tenant Admin (Appendix B 10); an outside address is refused with 400 naming the field.</span><br>3. In one transaction save the schedule and recipients and <code>AuditService.record</code>. <span class="blue">Cadence is daily, weekly or monthly at 07:00 IST (suggested; Appendix B 4 gives none).</span></td>
+<td><code>TenantUsersPort.emails_of</code>, <code>ReportScheduleRepository.add</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td><code>ReportScheduleService.delete</code></td>
+<td>1. Load with the tenant filter (<code>NOT_FOUND</code> for another tenant's schedule); delete or set inactive; write the audit entry. Further sends stop at once (AC-API-06-15).</td>
+<td><code>ReportScheduleRepository.delete</code>, <code>AuditService.record</code></td>
+</tr>
+<tr>
+<td><code>ScheduledReportTask.run</code></td>
+<td>1. Every 15 minutes list due schedules (<code>list_due</code>).<br>2. For each, call <code>ReportRequestService.request</code> (the same path as a manual request, with a stored requester) and set <code>next_run_at</code>.<br>3. When the job is <code>done</code>, <code>ReportMailService.send_link</code> for each recipient.</td>
+<td><code>ReportScheduleRepository.list_due</code>, <code>ReportRequestService.request</code>, <code>ReportMailService.send_link</code></td>
+</tr>
+<tr>
+<td><code>ReportMailService.send_link</code></td>
+<td>1. Control (A10, AC-SEC-API-06-17): build the mail with a <span class="blue">link to the console report page (the recipient must sign in; the signed storage link is never mailed)</span> and send through <code>EmailSenderPort.send</code> (the shared adapter over <code>OutsideCallService</code>: timeout, growing retry, breaker).<br>2. On failure record the failure with the schedule and request id; return no internal detail.</td>
+<td><code>EmailSenderPort.send</code>, <code>OutsideCallService.call</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="69-slice-f-monitoring-hook-up-us-api06-010">6.9 Slice F - Monitoring hook-up (US-API06-010)</h3>
+<p>Integration story: a probe and a scrape work against the real routes, and the alert owner is named. No production class.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/Dockerfile</code></td>
+<td>container file: adds a HEALTHCHECK on <code>/health/live</code></td>
+<td>US-API06-010</td>
+<td>C-API06-01, C-API06-02</td>
+<td>ST-API06-010-IN-01</td>
+<td>extend (exists; no HEALTHCHECK yet)</td>
+</tr>
+<tr>
+<td><code>docs/ops/MONITORING-HOOKUP-v0.1.md</code></td>
+<td>document: probe paths, scrape interval, alert owner</td>
+<td>US-API06-010</td>
+<td>C-API06-01 to C-API06-03</td>
+<td>ST-API06-010-IN-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_monitoring_hookup.py</code></td>
+<td>test file</td>
+<td>US-API06-010</td>
+<td>C-API06-01 to C-API06-03</td>
+<td>ST-API06-010-IN-03</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of the non-trivial methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps (control steps are marked)</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_monitoring_hookup</code></td>
+<td>1. Start the container cold: <code>/health/live</code> is 200 at once; <code>/health/ready</code> is 503 until warm-up ends, then 200 (AC-API-06-03).<br>2. Run a scrape of <code>/metrics</code> from the allowed network; check the text format and that a probe from outside is refused.<br>3. Record the alert owner in the runbook (Requires Customer Input).</td>
+<td><code>HealthService.readiness</code>, <code>MetricsAccessPolicy.allows</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="610-slice-g-test-pack-us-api06-011">6.10 Slice G - Test pack (US-API06-011)</h3>
+<p>Integration story. Each story's own J, P, C and S cases are written into these files by the TDD sub-tasks of slices A to E4; this slice reserves the files.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/test_health_routes.py</code></td>
+<td>test file</td>
+<td>US-API06-011</td>
+<td>C-API06-01 to C-API06-03</td>
+<td>ST-API06-011-IN-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_request_headers.py</code></td>
+<td>test file</td>
+<td>US-API06-011</td>
+<td>C-API06-04, C-API06-05</td>
+<td>ST-API06-011-IN-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_reports_api.py</code></td>
+<td>test file</td>
+<td>US-API06-011</td>
+<td>C-API06-06 to C-API06-10</td>
+<td>ST-API06-011-IN-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_ops_security.py</code></td>
+<td>test file (S tests of the operations criteria)</td>
+<td>US-API06-011</td>
+<td>C-API06-01 to C-API06-04</td>
+<td>ST-API06-011-IN-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_reports_tenant_boundary.py</code></td>
+<td>test file (S tests of the report criteria)</td>
+<td>US-API06-011</td>
+<td>C-API06-06 to C-API06-10</td>
+<td>ST-API06-011-IN-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/services/test_health_service.py</code></td>
+<td>test file</td>
+<td>US-API06-011</td>
+<td>C-API06-02</td>
+<td>ST-API06-011-IN-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/policies/test_csv_cell_policy.py</code></td>
+<td>test file</td>
+<td>US-API06-011</td>
+<td>C-API06-08</td>
+<td>ST-API06-011-IN-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td><code>backend/libs/reports/services/test_report_services.py</code></td>
+<td>test file</td>
+<td>US-API06-011</td>
+<td>C-API06-06, C-API06-07</td>
+<td>ST-API06-011-IN-08</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>The contract tables are not repeated (see <code>stories.json</code> and Annex D.1, D.3, D.4). All ten contracts have an owner story here; none is reference only. Route overlap from <code>contract-overlaps.md</code>: <code>GET /health/live</code>, <code>/health/ready</code> and <code>/metrics</code> are owned here (EPIC-API-08 refers to them).</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Call</th>
+<th>Owner story</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API06-01</td>
+<td><code>GET /health/live</code></td>
+<td>US-API06-001</td>
+<td>slice A; public route</td>
+</tr>
+<tr>
+<td>C-API06-02</td>
+<td><code>GET /health/ready</code></td>
+<td>US-API06-002</td>
+<td>slice A; public route</td>
+</tr>
+<tr>
+<td>C-API06-03</td>
+<td><code>GET /metrics</code></td>
+<td>US-API06-003</td>
+<td>slice B; <span class="blue">restricted access</span></td>
+</tr>
+<tr>
+<td>C-API06-04</td>
+<td>reply headers on every call</td>
+<td>US-API06-004</td>
+<td>slice C</td>
+</tr>
+<tr>
+<td>C-API06-05</td>
+<td>stage timings in recognition replies</td>
+<td>US-API06-005</td>
+<td>slice D; the reply shapes of verify and identify are owned by EPIC-API-02 and EPIC-API-05</td>
+</tr>
+<tr>
+<td>C-API06-06</td>
+<td><code>POST /admin/v1/reports</code></td>
+<td>US-API06-006</td>
+<td><span class="blue">slice E1; Phase 2 question</span></td>
+</tr>
+<tr>
+<td>C-API06-07</td>
+<td><code>GET /admin/v1/reports/{id}</code></td>
+<td>US-API06-007</td>
+<td><span class="blue">slice E2</span></td>
+</tr>
+<tr>
+<td>C-API06-08</td>
+<td><code>GET /admin/v1/reports/{id}/download</code></td>
+<td>US-API06-008</td>
+<td><span class="blue">slice E3</span></td>
+</tr>
+<tr>
+<td>C-API06-09</td>
+<td><code>POST /admin/v1/reports/schedules</code> (path suggested)</td>
+<td>US-API06-009</td>
+<td><span class="blue">slice E4</span></td>
+</tr>
+<tr>
+<td>C-API06-10</td>
+<td><code>DELETE /admin/v1/reports/schedules/{id}</code> (path suggested)</td>
+<td>US-API06-009</td>
+<td><span class="blue">slice E4</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline of the project. Controls reuse the platform classes of EPIC-SEC-01 (names from its section 9c; method names are to be aligned when its LLD is published). The code letters are an internal tag.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The health routes are on the written public list; the body holds only a status</td>
+<td>US-API06-001 / C-API06-01</td>
+<td>PublicRoutePolicy.is_public</td>
+<td>ST-API06-001-BE-01</td>
+<td>AC-SEC-API-06-01</td>
+<td>Reuse PublicRoutePolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue"><code>/metrics</code> is refused unless the call comes from the monitoring network or carries the monitoring credential</span></td>
+<td>US-API06-003 / C-API06-03</td>
+<td>MetricsAccessPolicy.allows</td>
+<td>ST-API06-003-BE-03</td>
+<td>AC-SEC-API-06-02</td>
+<td><span class="blue">New: metrics access rule</span></td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A device-scope key, a Platform user or any caller that is not a Tenant Admin gets 403 on a report route</td>
+<td>US-API06-006 / C-API06-06</td>
+<td>RolePermissionPolicy.allows</td>
+<td>ST-API06-006-BE-11</td>
+<td>AC-SEC-API-06-08</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01); one permission row added</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">A Viewer is refused on the report routes, whatever the console shows</span></td>
+<td>US-API06-006 / C-API06-06</td>
+<td>RolePermissionPolicy.allows</td>
+<td>ST-API06-006-BE-11</td>
+<td>AC-SEC-API-06-09</td>
+<td><span class="blue">Reuse RolePermissionPolicy (EPIC-SEC-01)</span></td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A report id of another tenant gives NOT_FOUND on status and download</td>
+<td>US-API06-007 / C-API06-07</td>
+<td>ReportStatusService.get</td>
+<td>ST-API06-007-BE-01</td>
+<td>AC-SEC-API-06-10</td>
+<td>New: report lookup with the tenant filter of TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">A schedule may name only users of the same tenant; an outside address is refused</span></td>
+<td>US-API06-009 / C-API06-09</td>
+<td>ReportScheduleService.validate_recipients</td>
+<td>ST-API06-009-BE-06</td>
+<td>AC-SEC-API-06-16</td>
+<td><span class="blue">New: recipient rule</span></td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No image, template, key, token, employee name or id appears in metrics, headers or logs</td>
+<td>US-API06-003 / C-API06-03</td>
+<td>MetricsService.render</td>
+<td>ST-API06-003-BE-02</td>
+<td>AC-SEC-API-06-04</td>
+<td>New: fixed label list on top of the log and label masking (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>A download link is short-lived, tenant-scoped and marked not to be stored</td>
+<td>US-API06-008 / C-API06-08</td>
+<td>ReportDownloadService.link_for</td>
+<td>ST-API06-008-BE-04</td>
+<td>AC-SEC-API-06-14</td>
+<td>New: signed link rule; reuses SecurityHeadersMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A caller-supplied X-Request-Id with line breaks, over the length or unsafe is replaced by a generated id</td>
+<td>US-API06-004 / C-API06-04</td>
+<td>TracingService.accept_or_create</td>
+<td>ST-API06-004-BE-01</td>
+<td>AC-SEC-API-06-03</td>
+<td>New: reuses SafeHeaderService (EPIC-API-05)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Report type, period, format, sort name and free text are checked against lists and ranges; 400 names the field</td>
+<td>US-API06-006 / C-API06-06</td>
+<td>ReportRequestSchema.check_lists</td>
+<td>ST-API06-006-BE-12</td>
+<td>AC-SEC-API-06-11</td>
+<td>New: schema rule on top of the shared validator (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td><span class="blue">A report cell that starts with =, +, - or @ is written as plain text</span></td>
+<td>US-API06-008 / C-API06-08</td>
+<td>CsvCellPolicy.neutralise</td>
+<td>ST-API06-008-BE-01</td>
+<td>AC-SEC-API-06-12</td>
+<td><span class="blue">New: formula neutralising</span></td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">Many calls to the public health routes from one source are limited with 429</span></td>
+<td>US-API06-001 / C-API06-01</td>
+<td>PublicRouteLimitDependency.<strong>call</strong></td>
+<td>ST-API06-001-BE-02</td>
+<td>AC-SEC-API-06-06</td>
+<td><span class="blue">New: uses RateLimitService (EPIC-SEC-01)</span></td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failure inside the readiness check answers not ready (503), never ready by default</td>
+<td>US-API06-002 / C-API06-02</td>
+<td>HealthService.readiness</td>
+<td>ST-API06-002-BE-03</td>
+<td>AC-SEC-API-06-07</td>
+<td>New: fail-closed readiness</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The same report request sent twice creates one job</td>
+<td>US-API06-006 / C-API06-06</td>
+<td>ReportRequestService.request</td>
+<td>ST-API06-006-BE-10</td>
+<td>AC-SEC-API-06-13</td>
+<td>New: uses the repeat-protection helper (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>The health routes answer with a status only (no version, host name, address or error text); no debug route or default credential in production</td>
+<td>US-API06-001 / C-API06-01</td>
+<td>PublicRoutePolicy.assert_inventory</td>
+<td>ST-API06-001-BE-01</td>
+<td>AC-SEC-API-06-05</td>
+<td>Reuse PublicRoutePolicy (EPIC-SEC-01), route inventory test</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No new library beyond the platform's in this design; the object-storage client of slice E enters the platform lock-file audit (AC-SEC-PLT-31, 32) when it is added</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>This epic has no sign-in, session or password of its own: reports use the console session guard of EPIC-SEC-01, health routes are public by list, and the metrics credential is an access rule listed under A01</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A report job message in the queue is plain data with a schema and carries no code or object type</td>
+<td>US-API06-007 / C-API06-07</td>
+<td>ReportJobMessage.from_json</td>
+<td>ST-API06-007-BE-03</td>
+<td>AC-SEC-API-06-15</td>
+<td>New: reuses the queue job contract (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Metrics, headers and logs carry no secret, and every log row carries the request id</td>
+<td>US-API06-004 / C-API06-04</td>
+<td>LogMaskingService.filter</td>
+<td>ST-API06-004-BE-01</td>
+<td>AC-SEC-API-06-04</td>
+<td>Reuse LogMaskingService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A report request, download, schedule change or failure leaves an audit entry (who, what, when, result; no report content)</td>
+<td>US-API06-006 / C-API06-06</td>
+<td>AuditService.record</td>
+<td>ST-API06-006-BE-10</td>
+<td>AC-SEC-API-06-18</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>A scheduled-report mail times out, retries with growing wait, records the failure and returns no internal detail</td>
+<td>US-API06-009 / C-API06-09</td>
+<td>ReportMailService.send_link</td>
+<td>ST-API06-009-BE-07</td>
+<td>AC-SEC-API-06-17</td>
+<td>New: reuses OutsideCallService and EmailSenderPort (EPIC-SEC-01, EPIC-TEN-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Criteria: all 18 <code>AC-SEC-API-06-01</code> to <code>-18</code> are in the table. <span class="blue">Rows for -02, -06, -09, -12 and -16 are suggestions from the epic.</span> Controls built ahead of a change request keep the CR-baseline mark of the epic. Pseudo-code tags <code>@owasp</code> follow in pass 2.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guards, route registry, validator, repeat protection, audit, log masking, queue schema, no-store header, outside-call client</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED (epic exists)</td>
+<td>all slices</td>
+<td>platform classes of its section 9c</td>
+<td>fakes in <code>tests/api/support</code></td>
+</tr>
+<tr>
+<td>TBD-Future: EPIC-API-02 pipeline written; Appendix B 7; stage timing in the check pipeline</td>
+<td>EPIC-API-02</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slice D</td>
+<td><code>StageTimerService.time</code> is called by the pipeline</td>
+<td>a fake pipeline that times two dummy stages</td>
+</tr>
+<tr>
+<td>TBD-Future: EPIC-TEN-07 and EPIC-TEN-08 delivered; check logs and usage counts of the caller's tenant</td>
+<td>EPIC-TEN-07, EPIC-TEN-08, EPIC-PLT-03</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slice E2</td>
+<td><code>ReportDataPort</code></td>
+<td><code>EmptyReportDataService</code>; unit tests use an in-memory data set</td>
+</tr>
+<tr>
+<td>TBD-Future: EPIC-TEN-09 delivered; users of the tenant with e-mail</td>
+<td>EPIC-TEN-09</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slice E4</td>
+<td><code>TenantUsersPort.emails_of</code></td>
+<td>a fixed list in tests; in the build the schedule route refuses until the port is bound</td>
+</tr>
+<tr>
+<td>E-mail service (INT-04), used only if scheduled delivery is confirmed</td>
+<td>EPIC-LGN-01, EPIC-TEN-09 (<code>EmailSenderPort</code>)</td>
+<td>EXTERNAL-CONFIRMED (provider by host)</td>
+<td>slice E4</td>
+<td><code>EmailSenderPort.send</code></td>
+<td>recording fake</td>
+</tr>
+<tr>
+<td>Object storage for report files (HLD 19.4)</td>
+<td>platform</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>slices E2, E3</td>
+<td><code>ReportStoragePort</code></td>
+<td>a local folder adapter for tests</td>
+</tr>
+<tr>
+<td>Monitoring tool and load balancer; alert owner</td>
+<td>platform operations</td>
+<td>INTERNAL-CONFIRMED; owner open</td>
+<td>slices A, B, F</td>
+<td>Prometheus scrape; probes</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>Header safety helper</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future</td>
+<td>slice C</td>
+<td><code>SafeHeaderService.clean_request_id</code></td>
+<td>a private pattern check in <code>TracingService</code> until it exists</td>
+</tr>
+<tr>
+<td>Phase decision for reports (Appendix B 1)</td>
+<td>ABC and Deepmindz</td>
+<td>open</td>
+<td>slice E</td>
+<td>-</td>
+<td>slice E is designed as a block; FR-025 does not depend on it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Provided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-SEC-01</td>
+<td>route inventory including the three public paths</td>
+<td><code>HealthRouter</code>; the route list of the app</td>
+</tr>
+<tr>
+<td>EPIC-API-01 to -05, -07</td>
+<td>request id and process time on every reply; stage timings in replies</td>
+<td><code>RequestIdMiddleware</code>, <code>StageTimerService</code>, <code>StageTimingsSchema</code></td>
+</tr>
+<tr>
+<td>EPIC-API-02</td>
+<td>stage timer for the pipeline</td>
+<td><code>StageTimerService.time</code></td>
+</tr>
+<tr>
+<td>EPIC-API-08 deployment</td>
+<td>probe paths for the container and the load balancer</td>
+<td><code>/health/live</code>, <code>/health/ready</code>; <code>HEALTHCHECK</code> in the Dockerfile</td>
+</tr>
+<tr>
+<td>EPIC-API-09 acceptance</td>
+<td>p95 timings per stage, metrics for the acceptance run</td>
+<td><code>/metrics</code>; <code>fdapi_stage_seconds</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-07, EPIC-TEN-08, EPIC-TEN-10</td>
+<td>the same request id for support search; <code>format=csv</code> stays on telemetry calls</td>
+<td>request id on log rows</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reports built in Phase 1 although the FRD says Phase 2</td>
+<td>slice E is separate and blue; FR-025 is built first (build order)</td>
+</tr>
+<tr>
+<td><code>/metrics</code> open to the internet</td>
+<td><span class="blue">network and credential rule (<code>MetricsAccessPolicy</code>); no personal labels</span></td>
+</tr>
+<tr>
+<td>False ready while models are cold</td>
+<td>readiness needs loaded models; fail closed</td>
+</tr>
+<tr>
+<td>A report with personal data sent by e-mail</td>
+<td><span class="blue">mail carries a link to a page that needs sign-in; recipients limited to tenant admins</span></td>
+</tr>
+<tr>
+<td>Report job on a huge period</td>
+<td><code>ReportPeriodPolicy.clamp</code> and a row cap</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning. FR-025 first; FR-026 only after the phase decision.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Why first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ObservabilitySettings</code>, <code>TracingService</code>, <code>RequestIdMiddleware</code> extension</td>
+<td>004</td>
+<td>every other slice logs with the request id</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>HealthStatus</code>, <code>ReadinessProbePort</code>, <code>HealthService</code>, probes, <code>HealthRouter</code> (live, ready)</td>
+<td>001, 002</td>
+<td>small and needed by the container</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>MetricsService</code>, <code>MetricsAccessPolicy</code>, <code>MetricsAccessDependency</code>, metrics route</td>
+<td>003</td>
+<td>needs the settings of step 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>StageName</code>, <code>StageTimerService</code>, <code>StageTimingsSchema</code></td>
+<td>005</td>
+<td>needs the metrics service; pipeline wiring waits for EPIC-API-02</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Dockerfile HEALTHCHECK, runbook, hook-up test</td>
+<td>010</td>
+<td>after steps 2 and 3</td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="blue"><code>reports</code> library: enums, job model, repository, period policy, request service, permission row, schema, router, migration</span></td>
+<td>006</td>
+<td>Phase 2 decision needed</td>
+</tr>
+<tr>
+<td>7</td>
+<td><span class="blue">Port stand-ins, builder, worker task, status service, storage port, queue name</span></td>
+<td>007</td>
+<td>needs step 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td><span class="blue">CSV writer and cell policy, storage adapter, download service, retention task</span></td>
+<td>008</td>
+<td>needs step 7</td>
+</tr>
+<tr>
+<td>9</td>
+<td><span class="blue">Schedule tables, service, mail service, scheduler task, routes</span></td>
+<td>009</td>
+<td>needs steps 6 to 8 and EPIC-TEN-09 or the stand-in</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Test pack completion</td>
+<td>011</td>
+<td>run as each piece exists; completed last</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Tools: pytest for J and P (back end), Playwright for E and C (contract checks run through the API client), pytest in <code>tests/security</code> for S. Results go to <code>docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/&lt;tool&gt;/</code> as the stories state. There is no screen, so UX cases are 0.</p>
+<p>Counts are taken from the test plans of the eleven stories (<code>STORIES-API-06-operations-and-reports.html</code>, section 16 of each story).</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J unit (pytest)</th>
+<th>P API (pytest)</th>
+<th>E end-to-end</th>
+<th>C contract</th>
+<th>S security</th>
+<th>UX</th>
+<th>All</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API06-001</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API06-002</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API06-003</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API06-004</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-API06-005</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API06-006</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+<td>0</td>
+<td>10</td>
+</tr>
+<tr>
+<td>US-API06-007</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API06-008</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API06-009</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API06-010</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API06-011</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>7</td>
+<td>2</td>
+<td>0</td>
+<td>15</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>15</td>
+<td>20</td>
+<td>5</td>
+<td>20</td>
+<td>21</td>
+<td>0</td>
+<td>81</td>
+</tr>
+</tbody>
+</table>
+<p>Total 81 cases: J 15, P 20, E 5, C 20, S 21. The 18 security criteria of section 7a each have at least one S case (21 S cases in all, because some criteria have several cases). Cases for slice E are blue until the phase is decided. The dedicated OWASP, negative-case and performance suites (letters O, N, F) are named here once their skills exist.</p>
+<table>
+<thead>
+<tr>
+<th>Journey</th>
+<th>Covered by</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operations workflow</td>
+<td>none: no workflow is drawn for FR-025 or FR-026 (Appendix B 14)</td>
+<td>the E cases of US-API06-010 and -011 cover cold start, probe and scrape</td>
+</tr>
+<tr>
+<td>WF- and IT- journeys</td>
+<td>none assigned in the stories</td>
+<td>the request-id and timing tests run through the check journeys of EPIC-API-01 to -03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-open-points">11. Open points</h2>
+<p>Each has a suggested answer (blue) until confirmed. Points 1 to 15 repeat Appendix B of the epic (same numbers); points 16 to 24 are design questions met while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Suggested answer</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Phase of reports: FRD says Phase 2; Annex D and HLD list the calls</td>
+<td><span class="blue">Decide before slice E is planned: Phase 1 API only, or Phase 2. Until then slice E stays blue.</span></td>
+<td>Appendix B 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Report request fields, statuses, limits</td>
+<td><span class="blue"><code>type</code> (checks, refusals_by_reason, usage), <code>from</code>, <code>to</code>, <code>format</code> (csv), optional <code>group_id</code>; maximum period and row count; statuses queued, running, done, failed, expired. Fix in the OpenAPI file.</span></td>
+<td>Appendix B 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Format: CSV or PDF</td>
+<td><span class="blue">CSV only in Phase 1; PDF later.</span></td>
+<td>Appendix B 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Scheduled delivery with ABC</td>
+<td><span class="blue">Ask ABC; if kept: schedule calls, tenant-admin recipients, mail with a link, cadence daily, weekly or monthly.</span></td>
+<td>Appendix B 4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Who may read <code>/metrics</code></td>
+<td><span class="blue">Monitoring network or a monitoring credential; add <code>/metrics</code> to the baseline with this rule.</span></td>
+<td>Appendix B 5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>What readiness checks</td>
+<td><span class="blue">Models loaded and database reachable; Redis and the queue shown on an internal route only.</span></td>
+<td>Appendix B 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Metric names, label rules, stage names; timings for identify and liveness</td>
+<td><span class="blue">Labels: route template, status class, stage; stages decode, gate, liveness, embed, match, decide; add the block to identify and liveness in Annex D.3; names fixed in the OpenAPI file.</span></td>
+<td>Appendix B 7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Probes on <code>admin_api</code> as well</td>
+<td><span class="blue">Same three routes on both apps (rows in slice A are blue).</span></td>
+<td>Appendix B 8</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>X-Process-Time-Ms</code> unit; request id rule</td>
+<td><span class="blue">Milliseconds, whole server time, one decimal; request id up to 64 safe characters.</span></td>
+<td>Appendix B 9</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Viewer and Platform Support on reports</td>
+<td><span class="blue">Tenant Admin only; confirm with the console epics.</span></td>
+<td>Appendix B 10</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Report content and retention (3 months of logs; usage retention not stated)</td>
+<td><span class="blue">Reports limited to retained data and say so; link, not file, by e-mail.</span></td>
+<td>Appendix B 11</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Counting of checks and test-key traffic</td>
+<td><span class="blue">Follow the answer to Q-014; leave test calls out of usage reports.</span></td>
+<td>Appendix B 12</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>format=csv</code> on telemetry calls against report jobs</td>
+<td><span class="blue">Keep csv for dashboard tables, jobs for reports; confirm with EPIC-TEN-10.</span></td>
+<td>Appendix B 13</td>
+</tr>
+<tr>
+<td>14</td>
+<td>No workflow for FR-025 or FR-026</td>
+<td><span class="blue">Add an operations workflow if ABC wants one.</span></td>
+<td>Appendix B 14</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Independent security testing not included</td>
+<td><span class="blue">Keep as written (CR-baseline).</span></td>
+<td>Appendix B 15</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>libs/reports</code> layer and name</td>
+<td><span class="blue">Core layer, beside <code>pipeline</code>; it uses ports for the real reads.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Download: redirect or stream, and the mailed link</td>
+<td><span class="blue">307 redirect to a 5-minute signed link; the mailed link goes to a console page that needs sign-in.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Object-storage client library (S3)</td>
+<td><span class="blue">Add to the lock file and the dependency audit when slice E is built; the port keeps it out of the rest.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Removal after 30 days: task or storage rule</td>
+<td><span class="blue">Both: <code>ReportRetentionTask</code> and a 30-day lifecycle rule.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Rate limit of the public health routes</td>
+<td><span class="blue">60 per source per minute; ABC or operations to confirm.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Where the request-id rule lives</td>
+<td><span class="blue"><code>SafeHeaderService</code> of EPIC-API-05 is the one owner; <code>TracingService</code> calls it.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Metric names and the histogram buckets</td>
+<td><span class="blue">Names <code>fdapi_requests_total</code>, <code>fdapi_errors_total</code>, <code>fdapi_spoof_total</code>, <code>fdapi_stage_seconds</code>; buckets chosen at the first load test (EPIC-API-09).</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Plain value objects (<code>HealthStatus</code>, <code>ReportJobMessage</code>) in <code>libs/*/models/</code></td>
+<td><span class="blue">Allow them (no database import) or move to a <code>values/</code> folder; confirm with the structure checker.</span></td>
+<td>design question</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Method names of the platform classes (<code>is_public</code>, <code>assert_inventory</code>, <code>allows</code>, <code>record</code>, <code>mask</code>, <code>hit</code>)</td>
+<td><span class="blue">Align this LLD with the LLD of EPIC-SEC-01 when it is published.</span></td>
+<td>design question</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft (pass 1): sections 1 to 12, 7a control table</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,2402 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-02 Recognition API (verify, identify, decision)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-02 Recognition API (verify, identify, decision)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-and-status'>1. Purpose, scope and status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-diagram'>4.1 Back-end diagram</a></li><li><a href='#42-lifecycles'>4.2 Lifecycles</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li><li><a href='#44-back-end-folders-touched'>4.4 Back-end folders touched</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-thin'>6.0 Foundation (thin)</a></li><li><a href='#61-verify-one-named-employee'>6.1 Verify one named employee</a></li><li><a href='#62-identify-in-one-group-and-the-vector-search'>6.2 Identify in one group and the vector search</a></li><li><a href='#63-the-shared-check-path-presence-live-person-threshold-challenge'>6.3 The shared check path: presence, live person, threshold, challenge</a></li><li><a href='#64-reply-headers-reason-for-every-refusal-log-row-and-usage-count'>6.4 Reply headers, reason for every refusal, log row and usage count</a></li><li><a href='#65-access-validation-limits-safe-replies-and-start-up'>6.5 Access, validation, limits, safe replies and start-up</a></li><li><a href='#66-tests-terminal-journey-tenant-and-search-boundary-accuracy-and-load'>6.6 Tests: terminal journey, tenant and search boundary, accuracy and load</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-tbd-future-references-of-the-stories'>8.2 TBD-Future references of the stories</a></li><li><a href='#83-what-other-epics-need-from-this-one'>8.3 What other epics need from this one</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-02-recognition-api-verify-identify-decision">LLD EPIC-API-02 Recognition API (verify, identify, decision)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026 - Deepmindz</p>
+<p>Colours: black is stated or agreed. <span class="blue">Blue is Suggested - to confirm.</span> Back end only: this epic has no screen.</p>
+<h2 id="1-purpose-scope-and-status">1. Purpose, scope and status</h2>
+<p>This LLD designs EPIC-API-02 Recognition API: <code>POST /v1/faces/verify</code> (1:1, is this person the named employee) and <code>POST /v1/faces/identify</code> (1:N, who is this person in one group), with the decision in the same reply (FR-014, FR-015, FR-016; workflows W6 and W7; module M004). Both calls run presence and live-person checks before any comparison, search or compare in the database filtered by tenant and group, decide with the site threshold, and write one log row and one usage count. Back end only (<code>recognition_api</code>, <code>libs/recognition</code>, <code>libs/pipeline</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-02 epic v0.1 (<code>epic.json</code>), 5 Dec 2026</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>stories v0.1 (<code>stories.json</code>), 17 stories, 2 contract(s) owned</td>
+</tr>
+<tr>
+<td>HLD</td>
+<td>FDAPI HLD v0.9 and Annexes C (data model), D (API), G (security)</td>
+</tr>
+<tr>
+<td>Security baseline</td>
+<td>secure coding baseline v0.1 (<code>source-code/docs/foundation/SECURITY-BASELINE-v0.1.md</code>); EPIC-SEC-01 LLD not yet written (platform classes are cited by the names in its epic section 9c)</td>
+</tr>
+<tr>
+<td>Project structure</td>
+<td>FDAPI Project Structure v0.2 (rules B1 to B18) and the skeleton under <code>source-code/backend</code></td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>create-epic-lld v1.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Counts.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>17 (14 back end, 3 integration or test)</td>
+</tr>
+<tr>
+<td>Contracts owned here</td>
+<td>2 (C-API02-01, C-API02-02)</td>
+</tr>
+<tr>
+<td>Contracts reference-only (owned elsewhere)</td>
+<td>1 used, not owned: C-API03-02 <code>POST /v1/sessions/challenge</code> (owned by EPIC-API-03; this epic only consumes the <code>challenge_id</code> it issues)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>6 (6.0 foundation excluded)</td>
+</tr>
+<tr>
+<td>File-table rows</td>
+<td>48 (38 new, 10 extend, 0 keep; 18 of them are test files)</td>
+</tr>
+<tr>
+<td>Classes and modules named (non-test)</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Platform classes reused (wiring rows)</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>69</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>20 functional and 20 security (AC-SEC)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In scope.</strong> Both routes with schemas and presenters; the shared check path (<code>CheckPipelineService</code>); verify and identify services; the vector-search repository and the search-mode choice; the decision and threshold rule; the reply headers; the log and count wiring; the wiring of the platform guards; tests including accuracy, recall and load.</p>
+<p><strong>Out of scope.</strong> The presence gate and the live-person engines (EPIC-API-04, EPIC-API-03); the policy screen and the policy service (EPIC-TEN-06); the log viewer and usage counters (EPIC-TEN-07, EPIC-TEN-08); the rejection-code list and the terminal link or webhook (EPIC-API-05); enrolment (EPIC-API-01); right to delete (EPIC-API-07); attendance, shifts and late marks (ABC's system, FR-034).</p>
+<p><strong>Status.</strong> Draft v0.1 for review. Pass 1 only (this document); the pseudo-code files follow when the LLD is accepted.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every file named below was looked up with <code>ls</code> in <code>source-code/backend</code>. The skeleton holds empty stubs only: routers with a prefix, empty library doors (<code>__init__.py</code> with an empty <code>__all__</code>), and empty folders with <code>.gitkeep</code>. No class has a body yet, so most rows are "new" or "extend".</li>
+<li><strong>Thin routers.</strong> A router checks the guard, validates the schema and makes one service call. No repository and no database tool is imported (rule B4).</li>
+<li><strong>Small classes.</strong> A service that would pass 250 lines, or a method that would pass 30 lines, is split here at design time. The slice tables name the split.</li>
+<li><strong>One owner per contract.</strong> Each contract of this epic has one owner story (section 7). A contract owned by another epic is reference-only here: "owned by EPIC-X C-...; stand-in until it exists".</li>
+<li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in (section 8). Each port is a <code>typing.Protocol</code>; the real class of the other epic satisfies it without an adapter file.</li>
+<li><strong>Security controls are named, not redesigned.</strong> The shared controls (key guard, tenant filter, validation base, rate limit, audit writer, error body) belong to EPIC-SEC-01. This LLD names the platform class and wires it. EPIC-SEC-01's LLD is written in parallel; a method name used here for a platform class is a suggestion until that LLD fixes it.</li>
+<li><strong>Test type letters.</strong> J = back-end unit test (pytest; the stories keep the letter J from the skill), P = API test (pytest with httpx), E = end-to-end journey, C = contract test, S = security test. A module of functions (for example <code>api_key_dependency</code>) is written <code>module.function</code> in the Class.method columns.</li>
+</ul>
+<p><strong>Design in one paragraph.</strong> The two routers are thin. Both call <code>CheckPipelineService</code> (libs/pipeline), which consumes the challenge once, reads the tenant policy, runs the shared <code>CaptureStageService</code> of EPIC-API-01 (gate and live person) with the check profile, embeds the best photo, and calls <code>VerifyService</code> or <code>IdentifyService</code> in <code>libs/recognition</code>. <code>DecisionService</code> applies the threshold. <code>libs/recognition</code> never imports <code>libs/employees</code> (rule B3): it reads the templates through its own read-only mapping <code>TemplateIndexRow</code>, so the repository stays inside the library that needs it. The search runs in the database and returns ids and scores, never vectors.</p>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Platform means the item serves every epic and is built or owned by EPIC-SEC-01 or another shared epic. Domain means it belongs to this epic. Action: keep, extend, replace, new, reuse, stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Exists today (seen with ls)</th>
+<th>Action</th>
+<th>Where and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>routers/recognition/verify_router.py, identify_router.py</td>
+<td>Domain</td>
+<td>Yes: stubs with prefixes /verify and /identify</td>
+<td>extend</td>
+<td>Prefix becomes /faces and the routes /verify and /identify, so the full paths are <code>/v1/faces/verify</code> and <code>/v1/faces/identify</code> (contracts C-API02-01 and C-API02-02).</td>
+</tr>
+<tr>
+<td>apps/recognition_api/main.py, dependencies/pipeline_dependency.py</td>
+<td>Platform (shared)</td>
+<td>main.py yes (stub); pipeline_dependency no</td>
+<td>extend (file created by EPIC-API-01)</td>
+<td>Adds the two routers and <code>get_check_pipeline</code>.</td>
+</tr>
+<tr>
+<td>libs/recognition</td>
+<td>Domain</td>
+<td>Yes: <code>__init__.py</code> with empty <code>__all__</code></td>
+<td>extend (door) and new files</td>
+<td>Services, repository, policy, model, error.</td>
+</tr>
+<tr>
+<td>libs/pipeline (CheckPipelineService)</td>
+<td>Domain (application core)</td>
+<td>Yes: empty door</td>
+<td>new file</td>
+<td>Joins gate, live person, embed, recognition, policy, log.</td>
+</tr>
+<tr>
+<td>CaptureStageService, ports and stand-ins, PhotoInput, CallRecordService, RejectionCode and reply policy</td>
+<td>Platform (shared)</td>
+<td>No</td>
+<td>reuse</td>
+<td>Built by EPIC-API-01; not rebuilt here.</td>
+</tr>
+<tr>
+<td>Key, tenant and rate guards; body-size and request-ID middleware; base exception; image check; audit; settings</td>
+<td>Platform</td>
+<td>No</td>
+<td>reuse</td>
+<td>EPIC-SEC-01; wired in section 6.5.</td>
+</tr>
+<tr>
+<td>PolicyService (threshold, limits, switches)</td>
+<td>Domain of EPIC-TEN-06</td>
+<td>No</td>
+<td>stand-in</td>
+<td><code>DefaultPolicyReader</code> (EPIC-API-01): threshold 0.42, checks on.</td>
+</tr>
+<tr>
+<td>Presence gate and live-person engines</td>
+<td>Domain of EPIC-API-04 and EPIC-API-03</td>
+<td>No</td>
+<td>stand-in</td>
+<td><code>FakePresenceGate</code>, <code>FakeLivePerson</code> (EPIC-API-01).</td>
+</tr>
+<tr>
+<td>tables employees and face_templates, migration 0004</td>
+<td>Domain of EPIC-API-01</td>
+<td>No (migrations folder holds <code>.gitkeep</code>)</td>
+<td>reuse</td>
+<td>This epic adds no table and no migration.</td>
+</tr>
+<tr>
+<td>config/recognition.py</td>
+<td>Domain</td>
+<td>Folder with <code>.gitkeep</code> only</td>
+<td>new</td>
+<td>Rule B12.</td>
+</tr>
+<tr>
+<td>tests/api, e2e, security, accuracy, load, data</td>
+<td>Domain</td>
+<td>Yes: folders with <code>.gitkeep</code> only; datasets.json exists</td>
+<td>new files; extend (datasets.json)</td>
+<td>See section 6.6.</td>
+</tr>
+<tr>
+<td>structure.config.json</td>
+<td>Platform</td>
+<td>Yes</td>
+<td>keep</td>
+<td><code>recognition</code> and <code>pipeline</code> are already in layers 3 and 4.</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Register change (suggested):</span> the repository <code>vector_search</code> stays in <code>libs/recognition</code> as the epic says, but the table <code>face_templates</code> belongs to <code>libs/employees</code> (rule B6). Rule B3 forbids one domain library from importing another, so <code>libs/recognition</code> has a read-only mapping <code>TemplateIndexRow</code> of the same table, with no migration. The alternative is a <code>nearest</code> method in the <code>employees</code> repository behind a port filled by <code>libs/pipeline</code> (DQ-01).</p>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-diagram">4.1 Back-end diagram</h3>
+<p><strong>Back end of verify and identify</strong></p>
+<pre class="mermaid">flowchart LR
+    T[Terminal or integrator app] --&gt;|HTTPS, X-API-Key| VR[verify_router.verify]
+    T --&gt; IR[identify_router.identify]
+    VR --&gt; G[Guards: key, tenant, limit, size]
+    IR --&gt; G
+    VR --&gt; P[CheckPipelineService]
+    IR --&gt; P
+    P --&gt; CH[LivePersonPort.consume_challenge]
+    P --&gt; K[CaptureStageService from EPIC-API-01]
+    K --&gt; PG[PresenceGatePort]
+    K --&gt; LP[LivePersonPort]
+    P --&gt; EMB[FaceEmbedderPort]
+    P --&gt; VS[VerifyService]
+    P --&gt; IS[IdentifyService]
+    VS --&gt; VEC[VectorSearchRepository]
+    IS --&gt; VEC
+    VEC --&gt; DB[(PostgreSQL 16, pgvector HNSW)]
+    VS --&gt; DEC[DecisionService]
+    IS --&gt; DEC
+    DEC --&gt; POL[PolicyReaderPort]
+    P --&gt; CR[CallRecordService]
+    CR --&gt; LOG[CheckLogPort and UsageCounterPort]
+</pre>
+<h3 id="42-lifecycles">4.2 Lifecycles</h3>
+<p><strong>Check outcome (US-API02-001, 003, 007)</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Received
+    Received --&gt; Answered_matched: 200 matched
+    Received --&gt; Answered_not_matched: 200 not matched
+    Received --&gt; Answered_refused: 422 with reason code
+    Received --&gt; Answered_denied: 401, 403, 429
+    Received --&gt; Answered_failed: 503
+    Answered_matched --&gt; [*]
+    Answered_not_matched --&gt; [*]
+    Answered_refused --&gt; [*]
+    Answered_denied --&gt; [*]
+    Answered_failed --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>None. This is an API-only epic: no page, component or feature folder under <code>frontend/src</code> is added or changed. The console features that read the data written here (employee list, audit log, usage) belong to EPIC-TEN-02, EPIC-TEN-07 and EPIC-TEN-08.</p>
+<h3 id="44-back-end-folders-touched">4.4 Back-end folders touched</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Layer (rule B3)</th>
+<th>What goes in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/apps/recognition_api/{routers/recognition,schemas/recognition,presenters,dependencies,middleware}</td>
+<td>apps</td>
+<td>Two routes, shapes, replies, timing middleware</td>
+</tr>
+<tr>
+<td>backend/libs/pipeline</td>
+<td>application core (layer 4)</td>
+<td>CheckPipelineService</td>
+</tr>
+<tr>
+<td>backend/libs/recognition</td>
+<td>domain (layer 3)</td>
+<td>Verify, identify, decision, vector search, search mode, error, read-only model</td>
+</tr>
+<tr>
+<td>backend/config</td>
+<td>-</td>
+<td>recognition.py</td>
+</tr>
+<tr>
+<td>backend/tests/{api,e2e,security,accuracy,load,data}</td>
+<td>-</td>
+<td>Tests</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-data">5. Data</h2>
+<p>The schema is in Annex C (C.2, C.3, C.4) and is not repeated. This epic adds no table. It reads <code>face_templates</code> (HNSW cosine index, <code>is_current</code>) joined to <code>employees</code> (status) through the read-only mapping, and writes the check log and usage rows through the ports of EPIC-API-01.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API02-001</td>
+<td>employees, face_templates (one current row)</td>
+<td>none</td>
+<td>Similarity is computed in the database</td>
+</tr>
+<tr>
+<td>US-API02-002</td>
+<td>tenant policy</td>
+<td>none</td>
+<td>A refusal writes only the log row</td>
+</tr>
+<tr>
+<td>US-API02-003</td>
+<td>face_templates through the vector index, employees</td>
+<td>none</td>
+<td>Top k ids and scores only</td>
+</tr>
+<tr>
+<td>US-API02-004</td>
+<td>face_templates (index)</td>
+<td>none</td>
+<td>Tenant filter plus row-level security</td>
+</tr>
+<tr>
+<td>US-API02-005</td>
+<td>employees.status</td>
+<td>none</td>
+<td>Active only</td>
+</tr>
+<tr>
+<td>US-API02-006</td>
+<td>tenant policy (threshold, minimum)</td>
+<td>none</td>
+<td>No table of this epic</td>
+</tr>
+<tr>
+<td>US-API02-007</td>
+<td>none</td>
+<td>none</td>
+<td>Headers and reasons</td>
+</tr>
+<tr>
+<td>US-API02-008</td>
+<td>none</td>
+<td>check log row, usage count (one transaction)</td>
+<td>Through the ports; Q-014 says every processed check counts once</td>
+</tr>
+<tr>
+<td>US-API02-009</td>
+<td>api_keys (hash), tenants (status)</td>
+<td>security log</td>
+<td>Platform guards</td>
+</tr>
+<tr>
+<td>US-API02-010 to US-API02-014</td>
+<td>counters in Redis; model checksum record</td>
+<td>none</td>
+<td>No table</td>
+</tr>
+<tr>
+<td>US-API02-015 to US-API02-017</td>
+<td>test tenants and labelled sets</td>
+<td>test data</td>
+<td>Tests only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>Slice 6.0 is the thin foundation. Slices 6.1 to 6.6 are vertical. Every story is in at least one slice. Sub-task ids are <code>ST-API02-&lt;story no&gt;-&lt;BE|IN&gt;-&lt;nn&gt;</code>; there is no front-end sub-task in this epic.</p>
+<h3 id="60-foundation-thin">6.0 Foundation (thin)</h3>
+<p>Stories: US-API02-001, US-API02-004, US-API02-006. What EPIC-API-02 adds before the slices: the recognition library door, its error, its read-only table mapping and its settings. The pipeline ports, stand-ins, <code>PhotoInput</code>, <code>CaptureStageService</code>, <code>CallRecordService</code>, <code>RejectionCode</code> and the decoder and embedder ports are built by EPIC-API-01 and only reused here.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/recognition/__init__.py</code></td>
+<td>extend (empty door today)</td>
+<td><strong>all</strong> = VerifyService, IdentifyService, DecisionService, VectorSearchRepository</td>
+<td>US-API02-001</td>
+<td>-</td>
+<td><code>ST-API02-001-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/errors/user_not_enrolled_exception.py</code></td>
+<td>new</td>
+<td>UserNotEnrolledException.<strong>init</strong></td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/models/template_index_model.py</code></td>
+<td>new</td>
+<td>TemplateIndexRow (read-only mapping of face_templates joined to employees; no migration)</td>
+<td>US-API02-004</td>
+<td>-</td>
+<td><code>ST-API02-004-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/config/recognition.py</code></td>
+<td>new</td>
+<td>RecognitionSettings (default threshold 0.42, platform minimum, top_k default and limit, ef_search 40, exact-scan limit 5,000)</td>
+<td>US-API02-006</td>
+<td>-</td>
+<td><code>ST-API02-006-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/__init__.py</code></td>
+<td>extend (empty door today; EPIC-API-01 also extends it)</td>
+<td><strong>all</strong> add CheckPipelineService</td>
+<td>US-API02-001</td>
+<td>-</td>
+<td><code>ST-API02-001-BE-03</code></td>
+</tr>
+</tbody>
+</table>
+<p>Reused from EPIC-API-01 (its LLD, slice 6.0): <code>PresenceGatePort</code>, <code>LivePersonPort</code>, <code>PolicyReaderPort</code> and their stand-ins, <code>CheckLogPort</code>, <code>UsageCounterPort</code>, <code>FaceEmbedderPort</code>, <code>ImageDecoderPort</code>, <code>MlFactory</code>, <code>RejectionCode</code>, <code>RejectionReplyPolicy</code>. If EPIC-API-02 is built first, it creates the file named there and EPIC-API-01 extends it.</p>
+<h3 id="61-verify-one-named-employee">6.1 Verify one named employee</h3>
+<p>Stories: US-API02-001. <code>POST /v1/faces/verify</code> (contract C-API02-01): is this person the named employee? Only that employee's current template is compared. The comparison runs in the database, so a vector never travels.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/recognition/verify_router.py</code></td>
+<td>extend (stub with prefix /verify today)</td>
+<td>verify_router.verify</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/recognition/verify_response_schema.py</code></td>
+<td>new</td>
+<td>VerifyResponse.from_result; VerifyData</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/verify_response_presenter.py</code></td>
+<td>new</td>
+<td>VerifyResponsePresenter.present; VerifyResponsePresenter._clamp</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/verify_service.py</code></td>
+<td>new</td>
+<td>VerifyService.verify; VerifyService._compare</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/pipeline_dependency.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>pipeline_dependency.get_check_pipeline</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/test_verify_service.py</code></td>
+<td>new</td>
+<td>TestVerifyService.test_only_named_employee_compared; TestVerifyService.test_not_enrolled_same_for_other_tenant; TestVerifyService.test_non_match_is_normal; TestVerifyService.test_no_vector_in_result</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_verify_identify_contract.py</code></td>
+<td>new</td>
+<td>TestRecognitionContract.test_reply_matches_openapi (one case per story, both routes)</td>
+<td>US-API02-001</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-001-BE-10</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: VerifyService.verify (US-API02-001)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Take the tenant from the key (never the body) and the checked request: group_id, external_user_id, the best photo's vector.</td>
+<td>CheckPipelineService.verify</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ask the repository for the similarity between the vector and the one current, active template of that employee in that group.</td>
+<td>VectorSearchRepository.similarity_to_employee</td>
+</tr>
+<tr>
+<td>3</td>
+<td>If there is no such active employee in this tenant, raise USER_NOT_ENROLLED. The reply is identical for an ID that exists only in another tenant (AC-SEC-API-02-16).</td>
+<td>UserNotEnrolledException</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Hand the score to the decision step with the threshold.</td>
+<td>DecisionService.decide</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Return matched or not matched with the score. A non-match is an ordinary result, HTTP 200.</td>
+<td>VerifyResult</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verify call, key flow</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Terminal
+    participant R as verify_router.verify
+    participant G as Guards (EPIC-SEC-01)
+    participant P as CheckPipelineService
+    participant K as CaptureStageService
+    participant V as VerifyService
+    participant D as VectorSearchRepository
+    participant X as DecisionService
+    participant L as CallRecordService
+    C-&gt;&gt;R: POST /v1/faces/verify
+    R-&gt;&gt;G: key, tenant, limit, size
+    R-&gt;&gt;P: verify(command)
+    P-&gt;&gt;K: run(photos, check profile)
+    K--&gt;&gt;P: best photo, gate, live verdict
+    P-&gt;&gt;V: verify(vector, employee)
+    V-&gt;&gt;D: similarity_to_employee
+    D--&gt;&gt;V: score or none
+    V-&gt;&gt;X: decide(score, threshold)
+    X--&gt;&gt;V: matched or not
+    P-&gt;&gt;L: record(outcome, count)
+    P--&gt;&gt;R: VerifyResult
+    R--&gt;&gt;C: 200 with decision, or 422 with reason code
+</pre>
+<h3 id="62-identify-in-one-group-and-the-vector-search">6.2 Identify in one group and the vector search</h3>
+<p>Stories: US-API02-003, US-API02-004, US-API02-005. <code>POST /v1/faces/identify</code> (contract C-API02-02): who is this person, searching one group of the tenant? The nearest-neighbour search is filtered by tenant, group and active status; row-level security is the second lock.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/recognition/identify_router.py</code></td>
+<td>extend (stub with prefix /identify today)</td>
+<td>identify_router.identify</td>
+<td>US-API02-003</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-003-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/recognition/identify_response_schema.py</code></td>
+<td>new</td>
+<td>IdentifyResponse.from_result; Candidate</td>
+<td>US-API02-003</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-003-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/identify_response_presenter.py</code></td>
+<td>new</td>
+<td>IdentifyResponsePresenter.present; IdentifyResponsePresenter.visible_candidates</td>
+<td>US-API02-003</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-003-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/identify_service.py</code></td>
+<td>new</td>
+<td>IdentifyService.identify; IdentifyService._best</td>
+<td>US-API02-003</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-003-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/repositories/vector_search/contract.py</code></td>
+<td>new</td>
+<td>VectorSearchRepository.nearest; VectorSearchRepository.similarity_to_employee</td>
+<td>US-API02-004</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-004-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/repositories/vector_search/database.py</code></td>
+<td>new</td>
+<td>DatabaseVectorSearchRepository.nearest; DatabaseVectorSearchRepository.similarity_to_employee; DatabaseVectorSearchRepository._set_search_options</td>
+<td>US-API02-004</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-004-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/repositories/vector_search/__init__.py</code></td>
+<td>new</td>
+<td>door of the vector-search repository</td>
+<td>US-API02-004</td>
+<td>-</td>
+<td><code>ST-API02-004-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/group_size_service.py</code></td>
+<td>new</td>
+<td>GroupSizeService.count (cached)</td>
+<td>US-API02-004</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-004-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/policies/search_mode_policy.py</code></td>
+<td>new</td>
+<td>SearchModePolicy.choose (exact scan below the limit, index above)</td>
+<td>US-API02-004</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-004-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/repositories/vector_search/database.py</code></td>
+<td>new (same file as the row above; active-only filter)</td>
+<td>DatabaseVectorSearchRepository.nearest (employees.status = active)</td>
+<td>US-API02-005</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-005-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/test_identify_service.py</code></td>
+<td>new</td>
+<td>TestIdentifyService.test_matched_above_threshold; TestIdentifyService.test_not_matched_best_score; TestIdentifyService.test_top_k_range; TestIdentifyService.test_other_group_never_returned</td>
+<td>US-API02-003</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-003-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/repositories/vector_search/test_vector_search_repository.py</code></td>
+<td>new</td>
+<td>TestVectorSearch.test_filter_tenant_group; TestVectorSearch.test_recall_vs_exact_scan</td>
+<td>US-API02-004</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-004-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/test_active_only.py</code></td>
+<td>new</td>
+<td>TestActiveOnly.test_deactivated_never_recognised</td>
+<td>US-API02-005</td>
+<td>-</td>
+<td><code>ST-API02-005-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: IdentifyService.identify and the search (US-API02-003 and 004)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Receive the vector, the tenant (from the key), the group and top_k (1 to 10; suggested default 3).</td>
+<td>CheckPipelineService.identify</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Count the faces of the group; the count is cached for a short time.</td>
+<td>GroupSizeService.count</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Choose exact scan for groups below about 5,000 faces, the HNSW index above.</td>
+<td>SearchModePolicy.choose</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Set the search options inside the transaction: <code>hnsw.ef_search = 40</code>, <code>hnsw.iterative_scan = relaxed_order</code>.</td>
+<td>DatabaseVectorSearchRepository._set_search_options</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Run the query filtered by tenant, group, <code>is_current</code> and active status, ordered by cosine distance, limit top_k. Return ids and scores only, never vectors.</td>
+<td>DatabaseVectorSearchRepository.nearest</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Take the best candidate and let the decision step compare it with the threshold. Name the matched employee only when it reaches the threshold.</td>
+<td>DecisionService.decide</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Shape the reply: candidates by key scope, similarity clamped to 0.0 to 1.0, background faces ignored, timings.</td>
+<td>IdentifyResponsePresenter.present</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Identify call, key flow</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Terminal
+    participant R as identify_router.identify
+    participant P as CheckPipelineService
+    participant K as CaptureStageService
+    participant I as IdentifyService
+    participant S as GroupSizeService
+    participant D as VectorSearchRepository
+    participant X as DecisionService
+    C-&gt;&gt;R: POST /v1/faces/identify
+    R-&gt;&gt;P: identify(command)
+    P-&gt;&gt;K: run(photos, check profile)
+    K--&gt;&gt;P: best photo, gate, live verdict
+    P-&gt;&gt;I: identify(vector, group, top_k)
+    I-&gt;&gt;S: count(group)
+    I-&gt;&gt;D: nearest(tenant, group, vector, k)
+    D--&gt;&gt;I: ids and scores
+    I-&gt;&gt;X: decide(best score)
+    X--&gt;&gt;I: matched or not
+    I--&gt;&gt;P: IdentifyResult
+    P--&gt;&gt;R: IdentifyResult
+    R--&gt;&gt;C: 200 with decision and candidates
+</pre>
+<h3 id="63-the-shared-check-path-presence-live-person-threshold-challenge">6.3 The shared check path: presence, live person, threshold, challenge</h3>
+<p>Stories: US-API02-002, US-API02-006, US-API02-013. One tested path for both routes: challenge, capture stage (gate and live person), embed, then verify or identify, then the decision. A refusal before the live-person decision ends the check. The threshold is read from the tenant policy and a caller can only make matching stricter.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/pipeline/services/check_pipeline_service.py</code></td>
+<td>new</td>
+<td>CheckPipelineService.verify; CheckPipelineService.identify; CheckPipelineService._capture; CheckPipelineService.skipped_checks</td>
+<td>US-API02-002</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-002-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/check_pipeline_service.py</code></td>
+<td>new (same file; challenge step)</td>
+<td>CheckPipelineService.consume_challenge</td>
+<td>US-API02-013</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-013-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/policies/gate_profile_policy.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>GateProfilePolicy.check_profile (face height 18 percent, sharpness 30; same other limits)</td>
+<td>US-API02-002</td>
+<td>-</td>
+<td><code>ST-API02-002-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/decision_service.py</code></td>
+<td>new</td>
+<td>DecisionService.decide; DecisionService.effective_threshold; Decision</td>
+<td>US-API02-006</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-006-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/test_check_pipeline_service.py</code></td>
+<td>new</td>
+<td>TestCheckPipeline.test_gate_then_live_then_compare; TestCheckPipeline.test_refusal_stops_before_compare; TestCheckPipeline.test_check_off_is_marked_not_run</td>
+<td>US-API02-002</td>
+<td>-</td>
+<td><code>ST-API02-002-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/recognition/services/test_decision_service.py</code></td>
+<td>new</td>
+<td>TestDecision.test_default_threshold_042; TestDecision.test_request_threshold_clamped; TestDecision.test_reply_names_threshold</td>
+<td>US-API02-006</td>
+<td>-</td>
+<td><code>ST-API02-006-BE-03</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CaptureStageService.run</td>
+<td>backend/libs/pipeline/services/capture_stage_service.py (EPIC-API-01)</td>
+<td>CheckPipelineService._capture (profile check)</td>
+<td>US-API02-002</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-002-BE-04</code></td>
+</tr>
+<tr>
+<td>PolicyReaderPort.read</td>
+<td>backend/libs/pipeline/ports/policy_reader_port.py (EPIC-API-01; real PolicyService by EPIC-TEN-06)</td>
+<td>CheckPipelineService.skipped_checks; DecisionService.effective_threshold</td>
+<td>US-API02-006</td>
+<td>-</td>
+<td><code>ST-API02-006-BE-04</code></td>
+</tr>
+<tr>
+<td>LivePersonPort.consume_challenge</td>
+<td>backend/libs/pipeline/ports/live_person_port.py (EPIC-API-01 port; ChallengeService by EPIC-API-03)</td>
+<td>CheckPipelineService.consume_challenge</td>
+<td>US-API02-013</td>
+<td>-</td>
+<td><code>ST-API02-013-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: CheckPipelineService.verify and identify (US-API02-002, 006, 013)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>If challenge_id was sent, consume it once. Unknown, expired, used or another tenant's challenge is INVALID_OR_REPLAYED_CHALLENGE; no decision is returned.</td>
+<td>CheckPipelineService.consume_challenge</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read the tenant policy: presence check on or off, live-person check on or off, threshold and platform minimum.</td>
+<td>PolicyReaderPort.read</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Run the capture stage with the check profile; stop with the code on a refusal.</td>
+<td>CaptureStageService.run</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Embed the best photo.</td>
+<td>FaceEmbedderPort.embed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Verify or identify; the decision step applies the threshold.</td>
+<td>VerifyService.verify; IdentifyService.identify</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Record the call once (also a refusal) with one usage count, in one unit of work.</td>
+<td>CallRecordService.record</td>
+</tr>
+<tr>
+<td>7</td>
+<td>List the checks that were off so the reply and the log row say 'not run' for each.</td>
+<td>CheckPipelineService.skipped_checks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: DecisionService.effective_threshold (US-API02-006; AC-SEC-API-02-14, blue)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the site threshold (default 0.42) and the lowest value the platform allows for the tenant.</td>
+<td>PolicyReaderPort.read</td>
+</tr>
+<tr>
+<td>2</td>
+<td>If the request carries a threshold below the platform minimum, raise it to the minimum (or refuse; open point 2) and note that it was changed.</td>
+<td>DecisionService.effective_threshold</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A threshold above the site value is allowed: a caller can only make matching stricter.</td>
+<td>DecisionService.effective_threshold</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The reply names the threshold used; the log row notes the use of a request threshold.</td>
+<td>DecisionService.decide</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lifecycle of one check</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Received
+    Received --&gt; Refused_access: 401, 403, 413, 429
+    Received --&gt; ChallengeChecked
+    ChallengeChecked --&gt; Refused_challenge: INVALID_OR_REPLAYED_CHALLENGE
+    ChallengeChecked --&gt; Captured: gate and live person pass
+    ChallengeChecked --&gt; Refused_capture: presence or spoof code
+    Captured --&gt; Decided: compare and threshold
+    Decided --&gt; Answered_matched
+    Decided --&gt; Answered_not_matched
+    Answered_matched --&gt; Recorded
+    Answered_not_matched --&gt; Recorded
+    Refused_capture --&gt; Recorded
+    Refused_challenge --&gt; Recorded
+    Recorded --&gt; [*]
+</pre>
+<h3 id="64-reply-headers-reason-for-every-refusal-log-row-and-usage-count">6.4 Reply headers, reason for every refusal, log row and usage count</h3>
+<p>Stories: US-API02-007, US-API02-008. Every reply carries the request ID, the processing time and the rate-limit headers. Every refusal has a reason code and a message. Every check leaves one log row and one usage count in one transaction.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/processing_time_middleware.py</code></td>
+<td>new</td>
+<td>ProcessingTimeMiddleware.dispatch (sets X-Processing-Ms and request.state.processing_ms)</td>
+<td>US-API02-007</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-007-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/test_processing_time_middleware.py</code></td>
+<td>new</td>
+<td>TestProcessingTime.test_header_and_field_present; TestProcessingTime.test_request_id_kept</td>
+<td>US-API02-007</td>
+<td>-</td>
+<td><code>ST-API02-007-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/check_log_port.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>CallRow (add matched, threshold_used, checks_skipped, candidate_count)</td>
+<td>US-API02-008</td>
+<td>-</td>
+<td><code>ST-API02-008-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/ports/check_log_fakes.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>LoggingUsageCounter.count (stand-in: counts one per check in a structured line)</td>
+<td>US-API02-008</td>
+<td>-</td>
+<td><code>ST-API02-008-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/test_check_record_rows.py</code></td>
+<td>new</td>
+<td>TestCheckRecordRows.test_one_row_and_one_count_per_outcome</td>
+<td>US-API02-008</td>
+<td>-</td>
+<td><code>ST-API02-008-BE-03</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RequestIdMiddleware.dispatch</td>
+<td>backend/apps/recognition_api/middleware/request_id_middleware.py (EPIC-SEC-01)</td>
+<td>main.create_app (X-Request-Id and X-RateLimit headers)</td>
+<td>US-API02-007</td>
+<td>-</td>
+<td><code>ST-API02-007-BE-03</code></td>
+</tr>
+<tr>
+<td>RejectionReplyPolicy.reply_for</td>
+<td>backend/libs/common/policies/rejection_reply_policy.py (EPIC-API-01 stand-in; list owned by EPIC-API-05)</td>
+<td>CheckPipelineService (every refusal maps to code, message, hint)</td>
+<td>US-API02-007</td>
+<td>-</td>
+<td><code>ST-API02-007-BE-04</code></td>
+</tr>
+<tr>
+<td>CallRecordService.record</td>
+<td>backend/libs/pipeline/services/call_record_service.py (EPIC-API-01; writes through CheckLogService of EPIC-TEN-07)</td>
+<td>CheckPipelineService.verify and .identify, with count on</td>
+<td>US-API02-008</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-008-BE-04</code></td>
+</tr>
+<tr>
+<td>UnitOfWork.run</td>
+<td>backend/libs/database/services/ (EPIC-SEC-01, unit-of-work helper; name suggested)</td>
+<td>CallRecordService.record (log row and usage count commit together, Annex C C.6)</td>
+<td>US-API02-008</td>
+<td>-</td>
+<td><code>ST-API02-008-BE-05</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-access-validation-limits-safe-replies-and-start-up">6.5 Access, validation, limits, safe replies and start-up</h3>
+<p>Stories: US-API02-009, US-API02-010, US-API02-011, US-API02-012, US-API02-014. The key, scope, tenant, size, rate and error rules of the platform wired on both routes, plus the request schemas that stop bad input at the door.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/recognition/verify_request_schema.py</code></td>
+<td>new</td>
+<td>VerifyRequest.check_fields; VerifyRequest.to_command</td>
+<td>US-API02-010</td>
+<td>C-API02-01</td>
+<td><code>ST-API02-010-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/recognition/identify_request_schema.py</code></td>
+<td>new</td>
+<td>IdentifyRequest.check_fields; IdentifyRequest.to_command</td>
+<td>US-API02-010</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-010-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td>extend (also touched by EPIC-API-01)</td>
+<td>main.create_app (include verify and identify routers; start-up integrity check)</td>
+<td>US-API02-014</td>
+<td>-</td>
+<td><code>ST-API02-014-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/recognition/test_recognition_request_schemas.py</code></td>
+<td>new</td>
+<td>TestRecognitionRequests.test_top_k_1_to_10; TestRecognitionRequests.test_threshold_range; TestRecognitionRequests.test_unknown_field_refused</td>
+<td>US-API02-010</td>
+<td>-</td>
+<td><code>ST-API02-010-BE-03</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>backend/libs/access/services/api_key_authentication_service.py (EPIC-SEC-01)</td>
+<td>api_key_dependency.require_api_key on both routers</td>
+<td>US-API02-009</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-009-BE-01</code></td>
+</tr>
+<tr>
+<td>RolePermissionPolicy.allow_key_scope</td>
+<td>backend/libs/access/policies/ (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key(scope=verify or identify)</td>
+<td>US-API02-009</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-009-BE-02</code></td>
+</tr>
+<tr>
+<td>TenantScopeService.scope_for_key</td>
+<td>backend/libs/access/services/tenant_scope_service.py (EPIC-SEC-01)</td>
+<td>tenant_dependency.require_tenant</td>
+<td>US-API02-009</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-009-BE-03</code></td>
+</tr>
+<tr>
+<td>RateLimitService.check_failed_auth</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key</td>
+<td>US-API02-009</td>
+<td>-</td>
+<td><code>ST-API02-009-BE-04</code></td>
+</tr>
+<tr>
+<td>AuditService.record_security_event</td>
+<td>backend/libs/audit/services/audit_service.py (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key</td>
+<td>US-API02-009</td>
+<td>-</td>
+<td><code>ST-API02-009-BE-05</code></td>
+</tr>
+<tr>
+<td>ImageCheckService.check_image</td>
+<td>backend/libs/ml_runtime/ (EPIC-SEC-01, Image check)</td>
+<td>OpenCvImageDecoderService.decode (EPIC-API-01)</td>
+<td>US-API02-010</td>
+<td>-</td>
+<td><code>ST-API02-010-BE-04</code></td>
+</tr>
+<tr>
+<td>PhotoInput.check_photos</td>
+<td>backend/apps/recognition_api/schemas/common/photo_input_schema.py (EPIC-API-01)</td>
+<td>VerifyRequest and IdentifyRequest extend PhotoInput</td>
+<td>US-API02-010</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-010-BE-05</code></td>
+</tr>
+<tr>
+<td>BodySizeMiddleware.dispatch</td>
+<td>backend/apps/recognition_api/middleware/body_size_middleware.py (EPIC-SEC-01)</td>
+<td>main.create_app</td>
+<td>US-API02-010</td>
+<td>-</td>
+<td><code>ST-API02-010-BE-06</code></td>
+</tr>
+<tr>
+<td>RateLimitService.check_rate</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01)</td>
+<td>rate_limit_dependency.require_rate_limit on both routers</td>
+<td>US-API02-011</td>
+<td>-</td>
+<td><code>ST-API02-011-BE-01</code></td>
+</tr>
+<tr>
+<td>BaseApiException.to_failure_body</td>
+<td>backend/libs/common/errors/base_exception.py (EPIC-SEC-01)</td>
+<td>main.create_app handler</td>
+<td>US-API02-012</td>
+<td>-</td>
+<td><code>ST-API02-012-BE-01</code></td>
+</tr>
+<tr>
+<td>AppSettings.require_secure_transport</td>
+<td>backend/config/ (EPIC-SEC-01, Settings)</td>
+<td>main.create_app</td>
+<td>US-API02-012</td>
+<td>-</td>
+<td><code>ST-API02-012-BE-02</code></td>
+</tr>
+<tr>
+<td>api_key_dependency.require_api_key</td>
+<td>backend/apps/recognition_api/dependencies/ (EPIC-SEC-01)</td>
+<td>both routers (an error inside a security check refuses; it never allows)</td>
+<td>US-API02-012</td>
+<td>-</td>
+<td><code>ST-API02-012-BE-03</code></td>
+</tr>
+<tr>
+<td>ModelIntegrityService.verify_all</td>
+<td>backend/libs/ml_runtime/ (EPIC-SEC-01; name suggested)</td>
+<td>main.create_app start-up and readiness</td>
+<td>US-API02-014</td>
+<td>-</td>
+<td><code>ST-API02-014-BE-02</code></td>
+</tr>
+<tr>
+<td>PipelineGates.dependency_audit</td>
+<td>build pipeline gate of <code>make check</code> (EPIC-SEC-01; name suggested)</td>
+<td>the build</td>
+<td>US-API02-014</td>
+<td>-</td>
+<td><code>ST-API02-014-BE-03</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-tests-terminal-journey-tenant-and-search-boundary-accuracy-and-load">6.6 Tests: terminal journey, tenant and search boundary, accuracy and load</h3>
+<p>Stories: US-API02-015, US-API02-016, US-API02-017. The end-to-end journey with a stand-in attendance system, the key and tenant tests, and the speed, search-time, recall and accuracy runs.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/test_verify_identify.py</code></td>
+<td>new</td>
+<td>TestVerifyIdentifyApi (both routes, tiers, refusals, same-call decision)</td>
+<td>US-API02-015</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-015-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/attendance_fakes.py</code></td>
+<td>new</td>
+<td>FakeAttendanceSystem.record (stand-in for ABC's system; TBD-API02-06)</td>
+<td>US-API02-015</td>
+<td>-</td>
+<td><code>ST-API02-015-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_terminal_result_journey.py</code></td>
+<td>new</td>
+<td>TestTerminalJourney.test_result_in_same_call_no_later_message</td>
+<td>US-API02-015</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-015-IN-03</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_boundary_recognition.py</code></td>
+<td>new</td>
+<td>TestTenantBoundaryRecognition (two tenants, identical embedding, RLS check, ID probing)</td>
+<td>US-API02-016</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-016-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/accuracy/test_far_frr_apcer_bpcer.py</code></td>
+<td>new</td>
+<td>TestFarFrrApcerBpcer.test_curves_on_labelled_set</td>
+<td>US-API02-017</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-017-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_search_recall.py</code></td>
+<td>new</td>
+<td>TestSearchRecall.test_recall_99_and_under_5ms_at_100k</td>
+<td>US-API02-017</td>
+<td>C-API02-02</td>
+<td><code>ST-API02-017-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/load/locustfile.py</code></td>
+<td>new</td>
+<td>VerifyIdentifyUser (15 to 25 checks per second plan)</td>
+<td>US-API02-017</td>
+<td>C-API02-01; C-API02-02</td>
+<td><code>ST-API02-017-IN-03</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/data/datasets.json</code></td>
+<td>extend (exists; also extended by EPIC-API-01)</td>
+<td>add set recognition-accuracy (labelled genuine, impostor and spoof pictures; made-up people)</td>
+<td>US-API02-017</td>
+<td>-</td>
+<td><code>ST-API02-017-IN-04</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>tests/load/locustfile.py</code> needs a load tool in the dev group of <code>pyproject.toml</code>; EPIC-API-01 adds it (one edit, one owner).</p>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>One owner per contract. The request and reply tables are not repeated: they are in <code>stories.json</code> and in the epic (API contract pages).</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route</th>
+<th>Owner story</th>
+<th>Stories that use it</th>
+<th>Owner epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API02-01</td>
+<td>POST /v1/faces/verify</td>
+<td>US-API02-001</td>
+<td>US-API02-002, US-API02-005, US-API02-006, US-API02-007, US-API02-008, US-API02-009, US-API02-010, US-API02-011, US-API02-012, US-API02-013, US-API02-015, US-API02-016, US-API02-017</td>
+<td>Owner: EPIC-API-02</td>
+</tr>
+<tr>
+<td>C-API02-02</td>
+<td>POST /v1/faces/identify</td>
+<td>US-API02-003</td>
+<td>US-API02-004, US-API02-005, US-API02-006, US-API02-007, US-API02-008, US-API02-009, US-API02-010, US-API02-011, US-API02-012, US-API02-013, US-API02-015, US-API02-016, US-API02-017</td>
+<td>Owner: EPIC-API-02</td>
+</tr>
+<tr>
+<td>C-API03-02</td>
+<td>POST /v1/sessions/challenge</td>
+<td>US-API03-006</td>
+<td>US-API02-013 (consumes the challenge_id)</td>
+<td>Owned by EPIC-API-03; stand-in until it exists</td>
+</tr>
+</tbody>
+</table>
+<p>Used but not owned: C-API03-02 (challenge, owned by EPIC-API-03 US-API03-006). Stand-in until it exists: <code>FakeLivePerson.consume_challenge</code> of EPIC-API-01.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline names the controls; the code letters A01 to A10 are an internal tag. One row per control. A row marked Reuse names the platform class of EPIC-SEC-01 (or the class of the epic that built it) and the sub-task here that wires and proves it. A class marked suggested has a method name that EPIC-SEC-01's LLD may change. <span class="blue">CR-baseline</span> marks are kept from the epic.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>No key, unknown key, revoked key or a console cookie is refused 401 with the same body; no image is processed and no search is made</td>
+<td>US-API02-009; both contracts</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API02-009-BE-01</td>
+<td>AC-SEC-API-02-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A key whose scope does not allow the route is refused 403 on the route itself</td>
+<td>US-API02-009; both contracts</td>
+<td>RolePermissionPolicy.allow_key_scope</td>
+<td>ST-API02-009-BE-02</td>
+<td>AC-SEC-API-02-02</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The tenant comes from the key only; a tenant name or a foreign group in the body finds nothing</td>
+<td>US-API02-009; both contracts</td>
+<td>TenantScopeService.scope_for_key</td>
+<td>ST-API02-009-BE-03</td>
+<td>AC-SEC-API-02-03</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An ID that exists only in another tenant gets the same reply as an ID that exists nowhere (USER_NOT_ENROLLED)</td>
+<td>US-API02-001; C-API02-01</td>
+<td>VerifyService.verify</td>
+<td>ST-API02-001-BE-07</td>
+<td>AC-SEC-API-02-16</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The reply names only employees of the caller's tenant and group; no template or vector; similarity clamped 0.0 to 1.0</td>
+<td>US-API02-003; C-API02-02</td>
+<td>IdentifyResponsePresenter.present</td>
+<td>ST-API02-003-BE-03</td>
+<td>AC-SEC-API-02-15</td>
+<td>New (follows Presenters of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">Names of ranked candidates go only to administrator-scope keys; a device key sees the best score and the decision</span></td>
+<td>US-API02-003; C-API02-02</td>
+<td>IdentifyResponsePresenter.visible_candidates</td>
+<td>ST-API02-003-BE-03</td>
+<td>AC-SEC-API-02-18</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The search is filtered by tenant, group and active status, and row-level security returns only that tenant's faces even if the filter is forgotten</td>
+<td>US-API02-004; C-API02-02</td>
+<td>DatabaseVectorSearchRepository.nearest</td>
+<td>ST-API02-004-BE-03</td>
+<td>AC-SEC-API-02-20</td>
+<td>New (follows Repositories of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td><span class="blue">A request threshold below the platform minimum is raised or refused; a caller cannot loosen matching</span></td>
+<td>US-API02-006; both contracts</td>
+<td>DecisionService.effective_threshold</td>
+<td>ST-API02-006-BE-02</td>
+<td>AC-SEC-API-02-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No template, vector, photo, key secret or token in a reply, error or log line; the presenter builds the reply from named fields only</td>
+<td>US-API02-012; both contracts</td>
+<td>VerifyResponsePresenter.present</td>
+<td>ST-API02-001-BE-06</td>
+<td>AC-SEC-API-02-08</td>
+<td>New (follows Presenters of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Plain HTTP is refused or redirected before any image is read; database, cache and outside links use secure transport</td>
+<td>US-API02-012; both contracts</td>
+<td>AppSettings.require_secure_transport</td>
+<td>ST-API02-012-BE-02</td>
+<td>AC-SEC-API-02-09</td>
+<td>Reuse AppSettings (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Similarity is clamped and no vector leaves the database or the server</td>
+<td>US-API02-003; C-API02-02</td>
+<td>IdentifyResponsePresenter.present</td>
+<td>ST-API02-003-BE-03</td>
+<td>AC-SEC-API-02-15</td>
+<td>New (follows Presenters of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td><span class="blue">The names of lookalike staff are not shown to a device key on a non-match</span></td>
+<td>US-API02-003; C-API02-02</td>
+<td>IdentifyResponsePresenter.visible_candidates</td>
+<td>ST-API02-003-BE-03</td>
+<td>AC-SEC-API-02-18</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Every field has type, length, format and range (top_k 1 to 10, threshold range); hostile text stays plain text; unknown fields are refused</td>
+<td>US-API02-010; both contracts</td>
+<td>VerifyRequest.check_fields</td>
+<td>ST-API02-010-BE-01</td>
+<td>AC-SEC-API-02-04</td>
+<td>New (builds on Request schemas of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>An image is accepted only by content (JPEG, PNG, WebP), within 12 MB and undamaged; INVALID_IMAGE otherwise</td>
+<td>US-API02-010; both contracts</td>
+<td>ImageCheckService.check_image</td>
+<td>ST-API02-010-BE-04</td>
+<td>AC-SEC-API-02-05</td>
+<td>Reuse ImageCheckService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A request over 50 MB compressed is refused 413 before the body is read</td>
+<td>US-API02-010; both contracts</td>
+<td>BodySizeMiddleware.dispatch</td>
+<td>ST-API02-010-BE-06</td>
+<td>AC-SEC-API-02-05</td>
+<td>Reuse BodySizeMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>600 requests a minute per key by default (429 with Retry-After); used-up allowance gives ALLOWANCE_EXCEEDED; no image work is done</td>
+<td>US-API02-011; both contracts</td>
+<td>RateLimitService.check_rate</td>
+<td>ST-API02-011-BE-01</td>
+<td>AC-SEC-API-02-07</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Log row and usage count commit together; a failed multi-step write is undone completely</td>
+<td>US-API02-012; both contracts</td>
+<td>UnitOfWork.run</td>
+<td>ST-API02-008-BE-05</td>
+<td>AC-SEC-API-02-11</td>
+<td>Reuse UnitOfWork (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A captured request replayed with a used or expired challenge is refused INVALID_OR_REPLAYED_CHALLENGE; no decision is returned</td>
+<td>US-API02-013; both contracts</td>
+<td>CheckPipelineService.consume_challenge</td>
+<td>ST-API02-013-BE-01</td>
+<td>AC-SEC-API-02-19</td>
+<td>New (uses the challenge service of EPIC-API-03)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">No request field can switch a check off or loosen it; unknown fields are refused</span></td>
+<td>US-API02-002; both contracts</td>
+<td>IdentifyRequest.check_fields</td>
+<td>ST-API02-010-BE-02</td>
+<td>AC-SEC-API-02-17</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>One standard failure body; no stack, query, path or library name</td>
+<td>US-API02-012; both contracts</td>
+<td>BaseApiException.to_failure_body</td>
+<td>ST-API02-012-BE-01</td>
+<td>AC-SEC-API-02-08</td>
+<td>Reuse BaseApiException (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>An error inside the key, scope or cache check refuses or answers 503; it never allows the check</td>
+<td>US-API02-012; both contracts</td>
+<td>api_key_dependency.require_api_key</td>
+<td>ST-API02-012-BE-03</td>
+<td>AC-SEC-API-02-11</td>
+<td>Reuse api_key_dependency (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>The build stops on a critical or high dependency finding that has a fix</td>
+<td>US-API02-014</td>
+<td>PipelineGates.dependency_audit</td>
+<td>ST-API02-014-BE-03</td>
+<td>AC-SEC-API-02-13</td>
+<td>Reuse Pipeline gates (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Repeated wrong keys are limited and alerted; the reply never says whether the key id exists; revoked key refused within 60 seconds</td>
+<td>US-API02-009; both contracts</td>
+<td>RateLimitService.check_failed_auth</td>
+<td>ST-API02-009-BE-04</td>
+<td>AC-SEC-API-02-12</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Key lookup compares a hash in constant time; unknown, revoked and malformed keys get one identical reply</td>
+<td>US-API02-009; both contracts</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API02-009-BE-01</td>
+<td>AC-SEC-API-02-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Model files are checked against their recorded checksum at start-up; a mismatch keeps the service not ready</td>
+<td>US-API02-014</td>
+<td>ModelIntegrityService.verify_all</td>
+<td>ST-API02-014-BE-02</td>
+<td>AC-SEC-API-02-13</td>
+<td>Reuse ModelIntegrityService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>One unchangeable log row per check, accepted, refused or failed, with no image or template</td>
+<td>US-API02-008; both contracts</td>
+<td>CallRecordService.record</td>
+<td>ST-API02-008-BE-04</td>
+<td>AC-SEC-API-02-10</td>
+<td>Reuse CallRecordService (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Refused keys and scopes go to the security log and to the alert counter</td>
+<td>US-API02-009; both contracts</td>
+<td>AuditService.record_security_event</td>
+<td>ST-API02-009-BE-05</td>
+<td>AC-SEC-API-02-12</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td><span class="blue">Every reply and log row made while a presence or live-person check is off says the check was not run; the policy change itself is an audited action of EPIC-TEN-06</span></td>
+<td>US-API02-002; both contracts</td>
+<td>CheckPipelineService.skipped_checks</td>
+<td>ST-API02-002-BE-01</td>
+<td>AC-SEC-API-02-17</td>
+<td>New (policy audit: AuditService, EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>A web address where an image is expected is refused INVALID_IMAGE; the server never fetches an image address</td>
+<td>US-API02-010; both contracts</td>
+<td>PhotoInput.check_photos</td>
+<td>ST-API02-010-BE-05</td>
+<td>AC-SEC-API-02-06</td>
+<td>Reuse PhotoInput (EPIC-API-01)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>From (epic)</th>
+<th>Status</th>
+<th>Used where</th>
+<th>How reached (port)</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key, tenant, scope, rate and size guards; base exception; audit; settings; image check; model integrity</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>both routers, main</td>
+<td>platform classes</td>
+<td>Test doubles in <code>backend/tests/api/conftest.py</code> (created by EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Capture stage, ports and stand-ins, PhotoInput, CallRecordService, rejection codes, decoder and embedder</td>
+<td>EPIC-API-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>CheckPipelineService</td>
+<td>files named in 6.0 note</td>
+<td>none needed if built in order</td>
+</tr>
+<tr>
+<td>Presence gate</td>
+<td>EPIC-API-04</td>
+<td>INTERNAL-TBD-Future (TBD-API02-01)</td>
+<td>CaptureStageService</td>
+<td><code>PresenceGatePort.assess</code></td>
+<td><code>FakePresenceGate</code></td>
+</tr>
+<tr>
+<td>Live-person check and challenge</td>
+<td>EPIC-API-03</td>
+<td>INTERNAL-TBD-Future (TBD-API02-01)</td>
+<td>CaptureStageService, CheckPipelineService.consume_challenge</td>
+<td><code>LivePersonPort</code></td>
+<td><code>FakeLivePerson</code></td>
+</tr>
+<tr>
+<td>Match strictness and policy</td>
+<td>EPIC-TEN-06</td>
+<td>INTERNAL-TBD-Future (TBD-API02-02)</td>
+<td>DecisionService, CheckPipelineService</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code> (0.42; checks on)</td>
+</tr>
+<tr>
+<td>Check log and usage counter; what counts as a check (Q-014)</td>
+<td>EPIC-TEN-07, EPIC-TEN-08</td>
+<td>INTERNAL-TBD-Future (TBD-API02-03)</td>
+<td>CallRecordService</td>
+<td><code>CheckLogPort.write</code>, <code>UsageCounterPort.count</code></td>
+<td><code>LoggingCheckLog</code>, <code>LoggingUsageCounter</code></td>
+</tr>
+<tr>
+<td>Deactivated employee (FR-013.3 is blue)</td>
+<td>EPIC-TEN-02</td>
+<td>INTERNAL-TBD-Future (TBD-API02-04)</td>
+<td>DatabaseVectorSearchRepository</td>
+<td>column <code>employees.status</code></td>
+<td>Filter <code>status = active</code>; every employee is active until deactivation exists</td>
+</tr>
+<tr>
+<td>Rejection-code list and REST conventions</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future (TBD-API02-05)</td>
+<td>RejectionReplyPolicy</td>
+<td><code>RejectionCode</code></td>
+<td>Annex D D.5 list (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Terminal link to ABC's attendance system (Q-009)</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future (TBD-API02-06)</td>
+<td>tests only</td>
+<td>none: FDAPI returns the result only</td>
+<td><code>FakeAttendanceSystem</code> in tests</td>
+</tr>
+<tr>
+<td>Employees enrolled; keys; tenant limits</td>
+<td>EPIC-API-01 or TEN-03; TEN-05; PLT-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>search and guards</td>
+<td>tables of those epics</td>
+<td>Seed data</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 with pgvector HNSW; Redis</td>
+<td>Platform</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>repository, limits, challenge</td>
+<td>SQLAlchemy 2 async; Redis client</td>
+<td>docker-compose</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-tbd-future-references-of-the-stories">8.2 TBD-Future references of the stories</h3>
+<table>
+<thead>
+<tr>
+<th>TBD id</th>
+<th>What is waiting</th>
+<th>Port (named interface)</th>
+<th>Stand-in</th>
+<th>Resolution trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-API02-01</td>
+<td>Presence gate (EPIC-API-04) and live-person check (EPIC-API-03)</td>
+<td><code>PresenceGatePort</code>, <code>LivePersonPort</code></td>
+<td><code>FakePresenceGate</code>, <code>FakeLivePerson</code></td>
+<td>Their LLD or build</td>
+</tr>
+<tr>
+<td>TBD-API02-02</td>
+<td>Match strictness and policy (EPIC-TEN-06)</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code></td>
+<td>EPIC-TEN-06 built</td>
+</tr>
+<tr>
+<td>TBD-API02-03</td>
+<td>Check log and usage (EPIC-TEN-07, EPIC-TEN-08); Q-014</td>
+<td><code>CheckLogPort</code>, <code>UsageCounterPort</code></td>
+<td><code>LoggingCheckLog</code>, <code>LoggingUsageCounter</code></td>
+<td>Q-014 answered</td>
+</tr>
+<tr>
+<td>TBD-API02-04</td>
+<td>Deactivation of an employee (FR-013.3, blue)</td>
+<td>column <code>employees.status</code> read by the repository</td>
+<td>Filter on active; all employees active</td>
+<td>FR-013.3 confirmed</td>
+</tr>
+<tr>
+<td>TBD-API02-05</td>
+<td>Rejection-code list (EPIC-API-05)</td>
+<td><code>RejectionCode</code>, <code>RejectionReplyPolicy.reply_for</code></td>
+<td>List of Annex D D.5 written by EPIC-API-01</td>
+<td>EPIC-API-05 LLD</td>
+</tr>
+<tr>
+<td>TBD-API02-06</td>
+<td>Terminal link and webhook (EPIC-API-05; Q-009)</td>
+<td>none: no webhook is sent</td>
+<td><code>FakeAttendanceSystem</code> in tests</td>
+<td>Q-009 answered</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Given by (class or file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-TEN-07</td>
+<td>Log rows of every check</td>
+<td><code>CallRecordService.record</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-08</td>
+<td>One usage count per check</td>
+<td><code>UsageCounterPort.count</code> called by <code>CallRecordService</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-10</td>
+<td>Stage timings, outcomes and scores for the accuracy and speed dashboard</td>
+<td>log row fields (<code>CallRow</code>)</td>
+</tr>
+<tr>
+<td>EPIC-API-09</td>
+<td>Accuracy, recall and load runs</td>
+<td>tests/accuracy, tests/load, test_search_recall.py</td>
+</tr>
+<tr>
+<td>EPIC-API-07</td>
+<td>Deletion must remove a template from the search</td>
+<td><code>TemplateIndexRow</code> is a view of the same table: no copy to clean</td>
+</tr>
+<tr>
+<td>EPIC-API-03, EPIC-API-04</td>
+<td><code>CheckPipelineService</code> calls their ports in the same order as the enrol path</td>
+<td><code>CaptureStageService</code> (EPIC-API-01)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Effect</th>
+<th>Mitigation in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Search over 100,000 faces is slower than 5 ms or recall is below 99 percent</td>
+<td>Missed matches or slow gates</td>
+<td>HNSW with iterative scan, exact scan for small groups, recall and timing test (US-API02-017)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The read-only mapping drifts from the owner table</td>
+<td>Search breaks</td>
+<td>Mapping lists columns used; a test compares it with the <code>employees</code> and <code>face_templates</code> models of EPIC-API-01</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Decision threshold is a POC value</td>
+<td>Wrong accuracy</td>
+<td>Calibrate on ABC pictures (Annex E); threshold is a setting</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Stand-in gate or live check reaches production</td>
+<td>Spoofs accepted</td>
+<td>Stand-in flag refused by the production profile (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Terminal mode and device unknown (Q-008, Q-002, OI-002)</td>
+<td>Tier and timing assumptions change</td>
+<td>Both routes and all three tiers are built; single-photo tier marked weaker</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Depends on</th>
+<th>Why here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>EPIC-SEC-01 platform classes</td>
+<td>-</td>
+<td>-</td>
+<td>Guards and base classes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>EPIC-API-01 foundation, tables and capture stage</td>
+<td>-</td>
+<td>1</td>
+<td>This epic reuses them</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Recognition foundation: door, error, read-only model, settings</td>
+<td>001, 004, 006</td>
+<td>2</td>
+<td>Needed by the repository and services</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Vector-search repository, search mode, group size</td>
+<td>004, 005</td>
+<td>3</td>
+<td>Core of identify; testable with a database</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Decision service and threshold rule</td>
+<td>006</td>
+<td>3</td>
+<td>Used by both services</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Verify and identify services</td>
+<td>001, 003</td>
+<td>4, 5</td>
+<td>Business rules without HTTP</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Check pipeline, challenge step, policy read</td>
+<td>002, 013</td>
+<td>6</td>
+<td>Joins the stages</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Routers, schemas, presenters, timing middleware</td>
+<td>001, 003, 007, 010</td>
+<td>7</td>
+<td>Thin layer</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Log and count wiring, platform guard wiring, start-up check</td>
+<td>008, 009, 011, 012, 014</td>
+<td>8</td>
+<td>Wraps the routes</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Tests: contract, journey, tenant boundary, recall, accuracy, load</td>
+<td>015, 016, 017</td>
+<td>9</td>
+<td>Proves the rest</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Replace stand-ins as API-03, API-04, TEN-06, TEN-07, TEN-08 land</td>
+<td>-</td>
+<td>other epics</td>
+<td>Only the binding in <code>pipeline_dependency</code> changes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counts are taken from the test plan of each story in <code>STORIES-EPIC-API-02-Recognition-API-v0.1.html</code>. The S cases also prove the rows of section 7a. Back-end tests are pytest (letter J kept for unit tests); there is no screen, so there are no UX cases and no Vitest or Playwright browser cases.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Kind</th>
+<th>Cases (from stories)</th>
+<th>Where it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>Unit (pytest, beside the code)</td>
+<td>19</td>
+<td><code>backend/libs/**/test_*.py</code>, <code>backend/apps/**/test_*.py</code></td>
+</tr>
+<tr>
+<td>P</td>
+<td>API (pytest and httpx against the app)</td>
+<td>23</td>
+<td><code>backend/tests/api/</code></td>
+</tr>
+<tr>
+<td>E</td>
+<td>End-to-end journey (see open point on Playwright)</td>
+<td>4</td>
+<td><code>backend/tests/e2e/</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Contract (reply against the OpenAPI file)</td>
+<td>28</td>
+<td><code>backend/tests/api/</code> (contract module)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Security (OWASP tags in 7a, tenant and key boundary)</td>
+<td>26</td>
+<td><code>backend/tests/security/</code></td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>100</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cases per story.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API02-001</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>US-API02-002</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-API02-003</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>11</td>
+</tr>
+<tr>
+<td>US-API02-004</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API02-005</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API02-006</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-API02-007</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API02-008</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API02-009</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API02-010</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API02-011</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API02-012</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API02-013</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API02-014</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>US-API02-015</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API02-016</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>6</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-API02-017</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>S cases come from the story test plans and cover the codes of section 7a. Journeys: workflows W6 (identify at the gate) and W7 (verify against an employee ID). There are no WF- or IT- ids in the stories of this epic. The accuracy, recall and load runs of US-API02-017 are the first uses of the performance letter F.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p>Each point has a suggested answer in blue. The first group is Appendix B of the epic (numbers kept). The second group (DQ) are design questions found while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point (epic Appendix B)</th>
+<th>Suggested answer</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Group on identify. FR-015.1 says search across the tenant or the named group; FR-015.4 says only the group named; Annex D lists group_id as the search scope.</td>
+<td><span class="blue">Decide: group_id required (suggested), or whole-tenant search allowed for some keys.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Threshold in the request. Annex D lets the caller send threshold; FR-009.1 says strictness is adjusted only within limits set by the platform administrator. A caller could loosen matching.</td>
+<td><span class="blue">Ignore the field, or accept it only inside the platform limits and log it (AC-SEC-API-02-14, blue).</span></td>
+<td>Product owner, security lead</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Reply fields. FR-014.2 wants the threshold used in the reply; Annex D verify reply does not list it. FR-016.3 wants the processing time; Annex D D.1 names X-Request-Id only. The outcome value for a completed non-match is not named (D.2 names matched, rejected, error).</td>
+<td><span class="blue">Add the threshold, the processing time and an outcome value (suggested not_matched) to Annex D.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Unknown employee. Annex D D.2 says 404 when the employee is not found; D.5 lists USER_NOT_ENROLLED as a code and D.2 says 422 for a refused check.</td>
+<td><span class="blue">Pick one status for USER_NOT_ENROLLED (suggested 422 with the code).</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Code names. FR-003.2 says RATE_LIMIT_EXCEEDED; Annex D D.5 says RATE_LIMITED. HLD 13.4 uses LIVENESS_FAILED, not in D.5. FR-031.3 names 413; D.2 has no 413.</td>
+<td><span class="blue">One code list in the OpenAPI file; align FRD, HLD and Annex D.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Names of candidates. On a non-match the identify reply returns ranked candidates; this shows the terminal who looks like the person.</td>
+<td><span class="blue">Show the best score only to a device key; show candidates to an administrator-scope key and in the console log (blue criterion).</span></td>
+<td>Product owner, ABC</td>
+</tr>
+<tr>
+<td>7</td>
+<td>top_k and candidates. Default top_k and whether candidates below the threshold are returned are not stated.</td>
+<td><span class="blue">Suggested default 3; return candidates below the threshold only to administrator-scope keys.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Deactivated employees. FR-013.3 (blue) says a deactivated employee is not recognised; the search rule is not written in FR-015.</td>
+<td><span class="blue">Exclude them in the search filter (blue criterion).</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Both frames and image sent. Precedence not stated (FR-031.2 says frames activates burst, image single).</td>
+<td><span class="blue">Suggested: frames wins; refuse a mismatch with 400.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Switching checks off. FR-014.4 allows the tenant policy to switch presence and live-person checks off; who may do it, and whether the reply says so, is not stated. Switching off weakens attendance fraud protection.</td>
+<td><span class="blue">Platform administrator only, audited, shown in the reply (blue criterion).</span></td>
+<td>Product owner, ABC</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Timing figures. FR-016.2 says 145 to 180 ms CPU; FR-043.5 and HLD say 104 ms (1:N) and 61 ms (1:1) measured in the POC; p95 under 250 ms. Q-007 end-to-end under 1 second is an assumption. All are targets (OI-005).</td>
+<td><span class="blue">State which figure is the acceptance figure in the FRD; validate on ABC's site (Annex E).</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Webhook. Annex D D.6 and HLD INT-02 describe a signed webhook; the secure coding baseline (section 3 and SC-A08-07) says no callbacks or webhooks, and the Q-009 suggestion is that the terminal passes the result on.</td>
+<td><span class="blue">Settle with Q-009; if no webhook, remove D.6; if yes, baseline control SC-A08-07 changes.</span></td>
+<td>ABC (Q-009), project owner</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Counting. Q-014 is open on whether refused checks count; W6 and W7 write a count on every outcome.</td>
+<td><span class="blue">Follow the Q-014 suggestion (every processed check counts once, including refused ones).</span></td>
+<td>ABC (Q-014)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Mode and device. Q-008 (identify or verify), Q-002 and OI-002 (device, photos per check, dwell rule) block the choice of tier and the integration guide.</td>
+<td><span class="blue">Answer before LLD.</span></td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Roles. No console role calls these routes. Role rules for Platform Support and Viewer do not apply to /v1; only log rows are visible (EPIC-TEN-07).</td>
+<td><span class="blue">State that /v1 accepts keys only.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Similarity range. FR-014.2 says 0.0 to 1.0; cosine similarity can be negative.</td>
+<td><span class="blue">Clamp to 0.0 to 1.0 in the reply.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Security gaps from the baseline. G-1 (effort), G-2 and Q-018 (no penetration test), G-5 (plain vector); TLS version differs (FR-044.2 says 1.3, HLD says 1.2 or higher).</td>
+<td><span class="blue">As suggested in the baseline section 8; decide the TLS minimum.</span></td>
+<td>Project owner, ABC</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design questions (DQ)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Design question</th>
+<th>Suggested answer</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DQ-01</td>
+<td><code>vector_search</code> sits in <code>libs/recognition</code> but reads a table owned by <code>libs/employees</code> (rules B3 and B6).</td>
+<td><span class="blue">Read-only mapping <code>TemplateIndexRow</code> in <code>libs/recognition</code>, tested against the owner models. Alternative: query in <code>employees</code> behind a port filled by <code>libs/pipeline</code>.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-02</td>
+<td>Skeleton routers use prefixes /verify and /identify; the contract paths are /v1/faces/verify and /v1/faces/identify.</td>
+<td><span class="blue">Change the prefix to /faces and the routes to /verify and /identify. The OpenAPI file wins over Annex D.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-03</td>
+<td>Verify computes the similarity in SQL so the stored vector never leaves the database.</td>
+<td><span class="blue">Accept; the unit tests use a fake repository.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-04</td>
+<td>Exact scan for groups under about 5,000 faces: leave to the planner or force it.</td>
+<td><span class="blue">Force it with a session setting chosen by <code>SearchModePolicy</code>; cache the group size for 60 seconds.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-05</td>
+<td>The header name and the field for processing time are not in Annex D.</td>
+<td><span class="blue">Header <code>X-Processing-Ms</code> and field <code>processing_ms</code>.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-06</td>
+<td>The log row of EPIC-TEN-07 may need more fields than <code>CallRow</code> (matched, threshold, checks skipped).</td>
+<td><span class="blue">Add the fields to <code>CallRow</code>; EPIC-TEN-07 reads the same row.</span></td>
+<td>Tech lead</td>
+</tr>
+<tr>
+<td>DQ-07</td>
+<td>Device keys and administrator-scope keys decide who sees candidate names.</td>
+<td><span class="blue">Scope names <code>device</code> and <code>admin</code>; one table of scope by route in Annex D.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>DQ-08</td>
+<td>When Redis is down the rate limit falls back to the in-process counter (DR-15), a burst whose challenge cannot be checked is refused, and key lookups go to the database (HLD 13.4).</td>
+<td><span class="blue">Platform behaviour of EPIC-SEC-01; this epic adds a test that no check is allowed without the challenge and limit checks.</span></td>
+<td>Solution architect</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>Deepmindz</td>
+<td>First draft of the LLD (pass 1: document, no pseudo-code files yet).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

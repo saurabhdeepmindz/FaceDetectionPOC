@@ -1,0 +1,1968 @@
+{
+  "meta": {
+    "title": "EPIC-TEN-07 user stories",
+    "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories",
+    "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+    "epic_id": "EPIC-TEN-07",
+    "module": "TEN - M007 Audit, Monitoring and Reporting (Tenant Admin console)",
+    "file_stem": "EPIC-TEN-07-audit-log-stories"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance",
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 25.0,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance in the workbook (this epic)",
+        "23.0",
+        "25.0",
+        "48.0 h"
+      ]
+    ],
+    "observation": "The workbook allowance is 48.0 h for one screen (front end 23.0 h, back end 25.0 h). The 14 build stories carry 26 points (front end 10, back end 14, integration 2), so one point is about 1.8 h: a Medium story gets about 3.7 h and a High story about 5.5 h for build, unit tests, API tests, Playwright and the security test together. Sharing by points would give the front end about 18.5 h against 23.0 h, and the back end and integration about 29.5 h against 25.0 h. The total looks too small for the detail (a Medium story gets under 4 h for build and all test layers): one screen carries two read routes, a detail call, a CSV export with a size limit, a daily retention job, tamper detection and 17 security criteria, the most of the three epics. The share by points gives the front end less than the workbook (five screen states, shared FilterBar and step bar) and the back end more, which fits the server-heavy detail. Suggested: review the total after the decisions on the console and key-based paths, the CSV limits and the tamper rule (Appendix B points 1, 6, 9)."
+  },
+  "contract_note": "Paths follow Annex D.3 (`GET /v1/telemetry/logs`) and D.4 (`GET /admin/v1/logs`). The detail and CSV paths are suggested (blue); Annex D is silent on them. C-TEN07-05 and C-TEN07-06 are internal. Fields and codes in blue need ABC's confirmation.",
+  "screens": {
+    "TEN-14": {
+      "image": "images/TEN-14-audit-log-viewer_main.png",
+      "name": "TEN-14 Audit Log Viewer, main view",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html"
+    },
+    "TEN-14-none": {
+      "image": "images/TEN-14-audit-log-viewer_no-results.png",
+      "name": "TEN-14 no results",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html"
+    },
+    "TEN-14-detail": {
+      "image": "images/TEN-14-audit-log-viewer_detail-panel-for-one-check.png",
+      "name": "TEN-14 detail panel for one check",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN07-01",
+      "method": "GET",
+      "path": "/admin/v1/logs",
+      "purpose": "List and filter the tenant's check log (FR-023.1, FR-023.2).",
+      "owner": "US-TEN07-002",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; the tenant and role come from the session, never from the request."
+        ],
+        [
+          "from",
+          "datetime, UTC ISO 8601",
+          "no",
+          "Start of the period; not after `to`; not older than the retention period."
+        ],
+        [
+          "to",
+          "datetime, UTC ISO 8601",
+          "no",
+          "End of the period."
+        ],
+        [
+          "employee_id",
+          "string",
+          "no",
+          "Up to 64 characters of letters, digits, dash, underscore and dot; matched as plain text."
+        ],
+        [
+          "group_id",
+          "string",
+          "no",
+          "A group of the tenant (EPIC-TEN-04)."
+        ],
+        [
+          "outcome",
+          "string",
+          "no",
+          "One of `verified`, `refused`, `spoof_blocked` (HF list). {blue}`not_matched` is added if Appendix B point 3 decides so."
+        ],
+        [
+          "reason_code",
+          "string",
+          "no",
+          "Capital letters, digits and underscore, up to 64 characters (for example HEAD_TURNED_AWAY)."
+        ],
+        [
+          "limit",
+          "integer",
+          "no",
+          "Default 50, maximum 200 (Annex D.1); above 200 is refused."
+        ],
+        [
+          "cursor",
+          "string",
+          "no",
+          "Opaque cursor from the previous page."
+        ]
+      ],
+      "response": "`data.rows[]`: `check_id`, `time` (UTC), `key_prefix`, `employee_id` (null when the check was refused before an employee was identified), `group` (id and name), `outcome`, `reason_code` (or null), `score` (or null), `duration_ms`; `data.next_cursor`; {blue}`data.meta`: `retention_months` (3), `deployment` (`cloud` or `on_premise`), `oldest_available` (UTC), so the page can state the retention (suggested; Annex D is silent). No photo, face template, password, key secret or token anywhere.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session or key, or the session has ended (HTTP 401)."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): a platform user on a tenant log (Appendix B point 5), a device-scope key on the key-based call."
+        ],
+        [
+          "VALIDATION_ERROR",
+          "A filter value is not valid, end before start, an unknown filter or sort name, limit above 200 (HTTP 400); names the field."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the allowed requests per minute (HTTP 429, `Retry-After`)."
+        ],
+        [
+          "SERVICE_UNAVAILABLE",
+          "A dependency is down (HTTP 503)."
+        ]
+      ],
+      "notes": "Annex D.4 (`GET /admin/v1/logs`). Tenant Admin and Viewer may read; no write route exists. A period older than the retention period returns no rows."
+    },
+    {
+      "id": "C-TEN07-02",
+      "method": "GET",
+      "path": "/admin/v1/logs/{check_id}",
+      "purpose": "{blue}Detail of one check. Path suggested: Annex D.4 lists only `GET /admin/v1/logs`.",
+      "owner": "US-TEN07-003",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; the tenant and role come from the session, never from the request."
+        ],
+        [
+          "check_id (path)",
+          "string",
+          "yes",
+          "The `check_id` of a row of the signed-in tenant, as returned by C-TEN07-01. Anything else, or another tenant's id, gives NOT_FOUND."
+        ]
+      ],
+      "response": "`data`: `outcome`, `key_prefix`, `employee_id`, `group`, `photos_count` (counted as one check), `match_score` with `strictness`, `liveness_score` with `pass_mark`, `steps` (decode, detect, live-person check, embed, search, record, in ms), `total_ms`. No photo and no face data.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session or key, or the session has ended (HTTP 401)."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): a platform user on a tenant log (Appendix B point 5), a device-scope key on the key-based call."
+        ],
+        [
+          "NOT_FOUND",
+          "No such check in this tenant (HTTP 404); the same answer for an unknown id and another tenant's check."
+        ]
+      ],
+      "notes": "Epic 9c names one console route with list, detail and CSV; the detail path is suggested."
+    },
+    {
+      "id": "C-TEN07-03",
+      "method": "GET",
+      "path": "/admin/v1/logs?format=csv",
+      "purpose": "{blue}Export the filtered rows as CSV. Path suggested: Annex D.3 gives `format=csv` to other telemetry calls, not to logs (Appendix B point 6).",
+      "owner": "US-TEN07-004",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; the tenant and role come from the session, never from the request."
+        ],
+        [
+          "from",
+          "datetime, UTC ISO 8601",
+          "no",
+          "Start of the period; not after `to`; not older than the retention period."
+        ],
+        [
+          "to",
+          "datetime, UTC ISO 8601",
+          "no",
+          "End of the period."
+        ],
+        [
+          "employee_id",
+          "string",
+          "no",
+          "Up to 64 characters of letters, digits, dash, underscore and dot; matched as plain text."
+        ],
+        [
+          "group_id",
+          "string",
+          "no",
+          "A group of the tenant (EPIC-TEN-04)."
+        ],
+        [
+          "outcome",
+          "string",
+          "no",
+          "One of `verified`, `refused`, `spoof_blocked` (HF list). {blue}`not_matched` is added if Appendix B point 3 decides so."
+        ],
+        [
+          "reason_code",
+          "string",
+          "no",
+          "Capital letters, digits and underscore, up to 64 characters (for example HEAD_TURNED_AWAY)."
+        ],
+        [
+          "format",
+          "string",
+          "yes",
+          "`csv`."
+        ]
+      ],
+      "response": "A CSV file of the same rows as C-TEN07-01 for the same filters, columns as the table. Headers: `Content-Type: text/csv`, `Cache-Control: no-store`, `Content-Disposition: attachment`. Cells that start with `=`, `+`, `-` or `@` are neutralised.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session or key, or the session has ended (HTTP 401)."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): a platform user on a tenant log (Appendix B point 5), a device-scope key on the key-based call."
+        ],
+        [
+          "VALIDATION_ERROR",
+          "As C-TEN07-01."
+        ],
+        [
+          "{blue}EXPORT_TOO_LARGE",
+          "{blue}The period or number of rows is above the export limit (HTTP 400, suggested); narrow the filters, or a queued export job is used (Appendix B)."
+        ]
+      ],
+      "notes": "Limit size and period are open (Appendix B point 6). Export is audited."
+    },
+    {
+      "id": "C-TEN07-04",
+      "method": "GET",
+      "path": "/v1/telemetry/logs",
+      "purpose": "Read the tenant's check log with an administrator-scope key (FR-023.2).",
+      "owner": "US-TEN07-005",
+      "request": [
+        [
+          "X-API-Key",
+          "header",
+          "yes",
+          "Administrator-scope key (suggested, Appendix B point 1); header only, never in the address."
+        ],
+        [
+          "from",
+          "datetime, UTC ISO 8601",
+          "no",
+          "Start of the period; not after `to`; not older than the retention period."
+        ],
+        [
+          "to",
+          "datetime, UTC ISO 8601",
+          "no",
+          "End of the period."
+        ],
+        [
+          "employee_id",
+          "string",
+          "no",
+          "Up to 64 characters of letters, digits, dash, underscore and dot; matched as plain text."
+        ],
+        [
+          "group_id",
+          "string",
+          "no",
+          "A group of the tenant (EPIC-TEN-04)."
+        ],
+        [
+          "outcome",
+          "string",
+          "no",
+          "One of `verified`, `refused`, `spoof_blocked` (HF list). {blue}`not_matched` is added if Appendix B point 3 decides so."
+        ],
+        [
+          "reason_code",
+          "string",
+          "no",
+          "Capital letters, digits and underscore, up to 64 characters (for example HEAD_TURNED_AWAY)."
+        ],
+        [
+          "limit",
+          "integer",
+          "no",
+          "Default 50, maximum 200 (Annex D.1); above 200 is refused."
+        ],
+        [
+          "cursor",
+          "string",
+          "no",
+          "Opaque cursor from the previous page."
+        ]
+      ],
+      "response": "The device-API envelope (`request_id`, `outcome`, `data`, `error`); `data.rows[]` and `data.next_cursor` as C-TEN07-01. No images.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session or key, or the session has ended (HTTP 401)."
+        ],
+        [
+          "FORBIDDEN",
+          "Role or scope not allowed (HTTP 403): a platform user on a tenant log (Appendix B point 5), a device-scope key on the key-based call."
+        ],
+        [
+          "VALIDATION_ERROR",
+          "As C-TEN07-01."
+        ],
+        [
+          "RATE_LIMITED",
+          "Over the key's limit per minute (HTTP 429, `Retry-After`)."
+        ]
+      ],
+      "notes": "Annex D.3. The tenant is the tenant of the key."
+    },
+    {
+      "id": "C-TEN07-05",
+      "method": "INTERNAL",
+      "path": "check_log_service.write(check)",
+      "purpose": "Write one log row for every check (FR-023.1). Called by the check pipeline of EPIC-API-02.",
+      "owner": "US-TEN07-001",
+      "request": [
+        [
+          "tenant_id, key_prefix",
+          "ids",
+          "yes",
+          "From the credential."
+        ],
+        [
+          "time",
+          "UTC time",
+          "yes",
+          "Shared clock."
+        ],
+        [
+          "employee_id",
+          "string or null",
+          "no",
+          "By value, not by link, so it survives deletion (Annex C.1)."
+        ],
+        [
+          "group, outcome, reason_code",
+          "id, enum, string",
+          "yes",
+          "As the check decided."
+        ],
+        [
+          "scores, strictness, pass mark, photos_count, step times",
+          "numbers",
+          "yes",
+          "As the check measured."
+        ]
+      ],
+      "response": "One row in `verification_logs` (partitioned by month), written in the same transaction as the usage count (HLD 5.6). No update or delete method exists.",
+      "errors": [
+        [
+          "LOG_WRITE_FAILED",
+          "The row cannot be written: the check transaction fails as the pipeline decides."
+        ]
+      ],
+      "internal": true,
+      "notes": "Never receives a photo, face template or secret."
+    },
+    {
+      "id": "C-TEN07-06",
+      "method": "JOB",
+      "path": "log_retention_task (daily)",
+      "purpose": "Remove entries older than the retention period (FR-023.3, FR-023.4).",
+      "owner": "US-TEN07-006",
+      "request": [
+        [
+          "retention_months",
+          "integer",
+          "yes",
+          "3 for the cloud-hosted service; {blue}3 on premise until ABC says otherwise, set by ABC's administrator (Q-003)."
+        ]
+      ],
+      "response": "Whole monthly partitions older than the period are dropped; the number removed is recorded.",
+      "errors": [
+        [
+          "JOB_FAILED",
+          "The job fails: an alert goes to the named owner and the job runs again the next day."
+        ]
+      ],
+      "internal": true,
+      "notes": "Scheduler `apps/scheduler`. Only this job removes log entries."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN07-001",
+      "name": "Record one row per check in a log nobody can change",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.1"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 (the record read in steps 2 and 3)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the platform, keep an unalterable and safe record of every check so a dispute can be settled from it.",
+      "actor": "Tenant Admin (reads later); the check pipeline writes",
+      "trigger": "A check is completed (any outcome).",
+      "flow": [
+        "The check pipeline calls `check_log_service.write` with the facts of the check.",
+        "The service stores one row in the monthly partition, in the same transaction as the usage count.",
+        "The service offers no update or delete; the repository filters every read by tenant, with row-level security as a second lock.",
+        "Tamper detection compares the stored chain with the expected one (suggested, Appendix B point 9)."
+      ],
+      "alt": [
+        "A check refused before an employee was identified: the employee is empty and shows as a dash.",
+        "The write fails: the pipeline decides the check outcome; no partial row remains.",
+        "An employee is deleted later: the rows keep the employee ID by value and nothing else (T-D6).",
+        "Someone changes a row behind the application: the change is detected."
+      ],
+      "states": "Row written once; never changes; removed only by the retention job.",
+      "entities": [
+        "`verification_logs` (insert only, monthly partitions): tenant, time, key prefix, employee id, group, outcome, reason code, scores, step times"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; this is an internal write.",
+        "The row holds numbers, codes, the key prefix and the employee ID; never a photo, template, password, key secret or token.",
+        "The write and the usage count are one transaction, so a rollback test is an acceptance criterion (given the usage write fails, then no log row remains).",
+        "{blue}The same append-only and tamper rule as `admin_audit_log` is applied to `verification_logs` (Appendix B point 9).",
+        "Times are UTC; the console shows IST."
+      ],
+      "integ": [
+        "Called by the check pipeline of EPIC-API-02 (INTERNAL-CONFIRMED).",
+        "Rows of a deleted employee are kept by value (EPIC-API-07, FR-027; INTERNAL-CONFIRMED).",
+        "Uses the shared tenant filter (`AC-SEC-PLT-02`) and masked logs (`AC-SEC-PLT-05, 06`)."
+      ],
+      "ac": [
+        [
+          "TEN07-001-AC01",
+          "AC-TEN-14-01",
+          "Given a check has been made, when the log is written, then it holds one row with time, key (prefix), employee, group, outcome, reason code, score and time taken."
+        ],
+        [
+          "TEN07-001-AC02",
+          "AC-TEN-14-03",
+          "Given any row, reply or export of this epic, when it is read, then no photo and no face data is in it."
+        ],
+        [
+          "TEN07-001-AC03",
+          "AC-TEN-14-04",
+          "Given the log, when anyone looks for a way to edit or delete an entry, then the service has no update or delete method and the API has no route for it."
+        ],
+        [
+          "TEN07-001-AC04",
+          "AC-TEN-14-14",
+          "{blue}Given an employee whose data was deleted, when earlier rows are read, then they remain for the retention period, hold the employee ID only and no face data (T-D6)."
+        ],
+        [
+          "TEN07-001-AC05",
+          "AC-SEC-TEN-14-12",
+          "Given any reply, row, detail panel, log line or export, when it is read, then it holds no photo, no face template, no password, no key secret and no token; the key shows its prefix only."
+        ],
+        [
+          "TEN07-001-AC06",
+          "AC-SEC-TEN-14-14",
+          "Given an existing entry, when anyone tries to change or remove it through the application, then the attempt is refused and any change made behind the application is detected; only the retention job removes entries."
+        ]
+      ],
+      "cls": "`check_log_service`, `check_log` repository, `check_log_model`.",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: tamper rule for verification_logs and erasure on request (Appendix B points 4 and 9)"
+      ],
+      "owns": [
+        "C-TEN07-05"
+      ],
+      "algo": [
+        "Receive the facts of the check from the pipeline.",
+        "Check that no image, template or secret field is present; refuse the write if one is.",
+        "Insert the row in the tenant's monthly partition within the check transaction.",
+        "Extend the tamper-detection chain."
+      ],
+      "errors": [
+        [
+          "LOG_WRITE_FAILED",
+          "Row cannot be written",
+          "Pipeline decides; no partial row"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-12": [
+          "A02"
+        ],
+        "AC-SEC-TEN-14-14": [
+          "A08"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-002",
+      "name": "Read and filter the tenant's log (console route)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.2",
+        "FR-023.3",
+        "FR-023.1"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 step 2",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, return only the signed-in tenant's rows that match the filters, a page at a time, and refuse anything odd.",
+      "actor": "Tenant Admin or Viewer (through the console)",
+      "trigger": "The Audit Log Viewer opens or a filter changes.",
+      "flow": [
+        "The console sends `GET /admin/v1/logs` with the filters and a page size.",
+        "The server takes the tenant from the session, checks the role and validates every filter name and value against the allowed list.",
+        "It runs one query limited to the tenant and the retention period, newest first, and returns the page and the next cursor.",
+        "A write or delete method on the route is refused."
+      ],
+      "alt": [
+        "An invalid filter (employee ID over 64 characters, reason code with spaces or symbols, outcome not on the list, end before start, unknown sort or filter name): VALIDATION_ERROR naming the field; no query changes.",
+        "A page size above 200 or too many requests per minute: refused or limited with the standard error (429 with the wait time).",
+        "A period older than the retention period: no rows; `meta` says what is available.",
+        "Hostile text in Employee ID or Reason code: treated as plain text, no extra rows.",
+        "A check identifier or tenant identifier of tenant B is sent: nothing returned, standard error, attempt recorded."
+      ],
+      "states": "Request > validated > query > reply. No state change.",
+      "entities": [
+        "`verification_logs` (read)",
+        "`admin_audit_log` (insert on a refusal)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None on the list; filters in the query string are values, never executable text, and the tenant comes from the session.",
+        "A Viewer may read; no write route exists and PUT, PATCH, DELETE answer FORBIDDEN or not allowed.",
+        "Platform users are refused until a decision gives them a right (Appendix B point 5).",
+        "Employee ID is matched as plain text with parameters, never joined into a query.",
+        "Dates: the shared day helper turns the period into UTC; a clock test covers the edges of the 3-month limit.",
+        "Failure replies use the standard body, with no stack, query or path."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Validation, rate limit and paging helpers of the platform (`AC-SEC-PLT-12, 16, 21`).",
+        "Reads the rows written by US-TEN07-001."
+      ],
+      "ac": [
+        [
+          "TEN07-002-AC01",
+          "AC-TEN-14-05",
+          "Given the filters, when a time range, an employee ID, a group, an outcome or a reason code are sent (alone or together), then only the rows that match all chosen filters are returned."
+        ],
+        [
+          "TEN07-002-AC02",
+          "AC-TEN-14-06",
+          "Given a signed-in user of tenant A, when they read the log through the console, then only tenant A's rows are returned."
+        ],
+        [
+          "TEN07-002-AC03",
+          "AC-TEN-14-08",
+          "Given more rows than one page, when the list is returned, then it is paged (50 by default, at most 200) with a cursor."
+        ],
+        [
+          "TEN07-002-AC04",
+          "AC-TEN-14-11",
+          "Given the cloud-hosted service, when a period older than 3 months is asked for, then no entry is returned and the reply carries the retention so the page can say so."
+        ],
+        [
+          "TEN07-002-AC05",
+          "AC-SEC-TEN-14-01",
+          "Given a signed-in user of tenant A, when they change a check identifier, filter value or tenant identifier in a request to the log or detail call, then nothing of tenant B is returned, the standard error is returned and the attempt is recorded."
+        ],
+        [
+          "TEN07-002-AC06",
+          "AC-SEC-TEN-14-02",
+          "Given a Viewer, when they call any write or delete on the log, then the server refuses it; reading and exporting are allowed."
+        ],
+        [
+          "TEN07-002-AC07",
+          "AC-SEC-TEN-14-03",
+          "Given a Platform Super Admin or Platform Support user, when they call the tenant log, then the server refuses it until a decision gives them a right (Appendix B)."
+        ],
+        [
+          "TEN07-002-AC08",
+          "AC-SEC-TEN-14-05",
+          "Given a direct call that asks for entries older than the retention period, when it reaches the server, then nothing older is returned."
+        ],
+        [
+          "TEN07-002-AC09",
+          "AC-SEC-TEN-14-06",
+          "Given a filter value that is not valid (an employee ID over 64 characters, a reason code with spaces or symbols, an outcome not on the list, an end before the start, or a sort or filter name not on the allowed list), when it is sent, then the server refuses it with the standard error naming the field and no query is changed."
+        ],
+        [
+          "TEN07-002-AC10",
+          "AC-SEC-TEN-14-07",
+          "Given hostile strings (quote, comment, statement separator) in the Employee ID or Reason code filter, when they are sent, then they are treated as plain text and return no extra rows."
+        ],
+        [
+          "TEN07-002-AC11",
+          "AC-SEC-TEN-14-10",
+          "Given a page size above 200 or more requests per minute than the key's limit, when it is sent, then it is refused or limited with the standard error (429 with the wait time for the rate)."
+        ],
+        [
+          "TEN07-002-AC12",
+          "AC-SEC-TEN-14-16",
+          "Given any failure of the log routes, when the server answers, then the body is the standard failure body without stack, query or path."
+        ]
+      ],
+      "cls": "`logs_router` (admin_api), `log_query_schema`, `check_log_service.read`, `check_log` repository.",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: platform and Viewer rules (Appendix B point 5); outcome list (point 3)"
+      ],
+      "owns": [
+        "C-TEN07-01"
+      ],
+      "vals": [
+        [
+          "employee_id",
+          "Up to 64 characters, allowed characters only",
+          "VALIDATION_ERROR, field named"
+        ],
+        [
+          "reason_code",
+          "Capitals, digits, underscore",
+          "VALIDATION_ERROR"
+        ],
+        [
+          "outcome",
+          "On the list",
+          "VALIDATION_ERROR"
+        ],
+        [
+          "from, to",
+          "Valid times; end not before start; not older than retention",
+          "VALIDATION_ERROR"
+        ],
+        [
+          "limit",
+          "1 to 200",
+          "VALIDATION_ERROR"
+        ]
+      ],
+      "algo": [
+        "Read tenant and role from the session; refuse other roles.",
+        "Validate filter names and values against the allowed list.",
+        "Clamp the period to the retention period.",
+        "Run the parameterised query with the tenant filter, newest first, with the cursor.",
+        "Build rows without any image or secret and return them with `meta`."
+      ],
+      "errors": [
+        [
+          "VALIDATION_ERROR",
+          "Filter not valid",
+          "HTTP 400, names the field"
+        ],
+        [
+          "FORBIDDEN",
+          "Platform user or write attempt",
+          "HTTP 403; attempt recorded"
+        ],
+        [
+          "RATE_LIMITED",
+          "Too many requests",
+          "HTTP 429 with the wait time"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-05": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-06": [
+          "A03"
+        ],
+        "AC-SEC-TEN-14-07": [
+          "A03"
+        ],
+        "AC-SEC-TEN-14-10": [
+          "A04"
+        ],
+        "AC-SEC-TEN-14-16": [
+          "A05"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-003",
+      "name": "Detail of one check: scores and time by step",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.1"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 steps 3, 4",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, give the full account of one check without any face data.",
+      "actor": "Tenant Admin or Viewer (through the console)",
+      "trigger": "The user opens a row.",
+      "flow": [
+        "The console sends `GET /admin/v1/logs/{check_id}`.",
+        "The server checks session and role, then reads the row only if it belongs to the tenant.",
+        "It returns the stored scores, thresholds and step times."
+      ],
+      "alt": [
+        "Unknown id or another tenant's check: NOT_FOUND, the same answer, attempt recorded.",
+        "The row is older than the retention period: NOT_FOUND."
+      ],
+      "states": "Request > read > reply. No state change.",
+      "entities": [
+        "`verification_logs` (read)"
+      ],
+      "rules": [
+        "Which identifier does the route take in the path? The `check_id` of a row of the tenant; anything else is NOT_FOUND.",
+        "The strictness and pass mark shown are those used at the time of the check (stored in the row), not today's policy.",
+        "The reply has no photo, template or secret."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Same read model as US-TEN07-002."
+      ],
+      "ac": [
+        [
+          "TEN07-003-AC01",
+          "AC-TEN-14-02",
+          "Given a row, when the detail is requested, then it holds outcome, key, employee, group, number of photos (counted as one check), match score with the strictness used, live-person score with the pass mark, and the time of each step (decode, detect, live-person check, embed, search, record)."
+        ],
+        [
+          "TEN07-003-AC02",
+          "AC-TEN-14-03",
+          "Given the detail reply, when it is read, then no photo and no face data is in it."
+        ],
+        [
+          "TEN07-003-AC03",
+          "AC-SEC-TEN-14-01",
+          "Given a signed-in user of tenant A, when they change the check identifier in the detail call to one of tenant B, then nothing of tenant B is returned, the standard error is returned and the attempt is recorded."
+        ],
+        [
+          "TEN07-003-AC04",
+          "AC-SEC-TEN-14-12",
+          "Given the detail reply, when it is read, then it holds no photo, no face template, no password, no key secret and no token; the key shows its prefix only."
+        ]
+      ],
+      "cls": "`logs_router` detail, `check_log_service.read_one`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: detail path (Appendix B point 1)"
+      ],
+      "owns": [
+        "C-TEN07-02"
+      ],
+      "algo": [
+        "Read tenant and role from the session.",
+        "Read the row by id with the tenant filter.",
+        "Build the reply from stored values only."
+      ],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Unknown id or another tenant's check",
+          "HTTP 404, same body"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-12": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-004",
+      "name": "Export the filtered log as CSV",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-023.2"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 (export, optional)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, hand over the filtered rows as a safe, size-limited CSV and record that it happened.",
+      "actor": "Tenant Admin or Viewer (through the console)",
+      "trigger": "The user presses Export CSV.",
+      "flow": [
+        "The console sends `GET /admin/v1/logs?format=csv` with the same filters.",
+        "The server validates the filters as for the list and checks the size of the period and rows.",
+        "It writes the CSV with neutralised cells and sets no-store and attachment headers.",
+        "It writes an administrator audit entry: who, what (period and filters), when and result."
+      ],
+      "alt": [
+        "The export is too large: refused with EXPORT_TOO_LARGE (or queued as a job; Appendix B), so other tenants' checks are not slowed.",
+        "A refused request (wrong role, invalid filter): audited as a refusal.",
+        "A cell begins with =, +, - or @: it is prefixed so a spreadsheet does not run it."
+      ],
+      "states": "Request > validated > file. No state change.",
+      "entities": [
+        "`verification_logs` (read)",
+        "`admin_audit_log` (insert)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; filters are query values.",
+        "The export has no secret and no face data.",
+        "{blue}Size limit and queued job are suggested; the numbers are open (Appendix B point 6).",
+        "Export uses the same tenant filter and retention limit as the list.",
+        "The audit entry and the file are produced in one request; an audit failure fails the export."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "CSV shaping by `log_csv_presenter`; audit through the shared audit service (`AC-SEC-PLT-47`); no-store headers (`AC-SEC-PLT-10`)."
+      ],
+      "ac": [
+        [
+          "TEN07-004-AC01",
+          "AC-TEN-14-09",
+          "Given the filters chosen, when an export is requested, then a CSV of the same filtered rows is returned (Annex G.8: a tenant administrator can read and export its own rows)."
+        ],
+        [
+          "TEN07-004-AC02",
+          "AC-SEC-TEN-14-09",
+          "Given an employee ID that begins with =, +, - or @, when the log is exported to CSV, then the cell is neutralised so a spreadsheet does not run it."
+        ],
+        [
+          "TEN07-004-AC03",
+          "AC-SEC-TEN-14-11",
+          "Given an export for a very large period, when it is requested, then the export is limited in size or run as a queued job, so one request cannot stop other tenants' checks."
+        ],
+        [
+          "TEN07-004-AC04",
+          "AC-SEC-TEN-14-13",
+          "Given a CSV download, when the reply headers are read, then it tells browsers and proxies not to store it."
+        ],
+        [
+          "TEN07-004-AC05",
+          "AC-SEC-TEN-14-15",
+          "Given a CSV export or a refused request on the log, when it happens, then an administrator audit entry records who, what (period and filters), when and result."
+        ],
+        [
+          "TEN07-004-AC06",
+          "AC-SEC-TEN-14-12",
+          "Given a CSV download, when it is read, then it holds no photo, face template, password, key secret or token; the key shows its prefix only."
+        ]
+      ],
+      "cls": "`logs_router` export, `log_csv_presenter`, `AuditService`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: CSV size limit and format parameter (Appendix B point 6)"
+      ],
+      "owns": [
+        "C-TEN07-03"
+      ],
+      "algo": [
+        "Validate filters and size.",
+        "Stream the rows through the CSV presenter.",
+        "Neutralise leading =, +, - and @.",
+        "Write the audit entry; return the file with no-store headers."
+      ],
+      "errors": [
+        [
+          "EXPORT_TOO_LARGE",
+          "Period or rows above the limit",
+          "HTTP 400, narrow the filters"
+        ],
+        [
+          "VALIDATION_ERROR",
+          "Filter not valid",
+          "HTTP 400, names the field"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-09": [
+          "A03"
+        ],
+        "AC-SEC-TEN-14-11": [
+          "A04"
+        ],
+        "AC-SEC-TEN-14-13": [
+          "A02"
+        ],
+        "AC-SEC-TEN-14-15": [
+          "A09"
+        ],
+        "AC-SEC-TEN-14-12": [
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-005",
+      "name": "Read the log with an administrator-scope key (GET /v1/telemetry/logs)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.2"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 step 2 (by API)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As an integrator, read my tenant's check log by API, with a key.",
+      "actor": "Integrator developer",
+      "trigger": "A script calls `GET /v1/telemetry/logs` with `X-API-Key`.",
+      "flow": [
+        "The route verifies the key (`KeyVerificationService`, EPIC-TEN-05) and requires administrator scope.",
+        "The tenant is the tenant of the key.",
+        "The same filter validation and query as the console route run; the reply uses the device-API envelope."
+      ],
+      "alt": [
+        "Missing, wrong, revoked or device-scope key: refused (401 or 403).",
+        "Over the key's limit: RATE_LIMITED with `Retry-After`.",
+        "Filter invalid: VALIDATION_ERROR."
+      ],
+      "states": "Request > key check > query > reply. No state change.",
+      "entities": [
+        "`verification_logs` (read)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "The tenant never comes from the request.",
+        "The same read model, validation and retention limit as the console route.",
+        "{blue}Administrator scope is required (Appendix B point 1); a device-scope key is refused."
+      ],
+      "integ": [
+        "Uses `api_key_authentication_service` and `rate_limit_service` (`AC-SEC-PLT-21, 23`); key rules from EPIC-TEN-05.",
+        "REST envelope of EPIC-API-05 (INTERNAL-CONFIRMED)."
+      ],
+      "ac": [
+        [
+          "TEN07-005-AC01",
+          "AC-TEN-14-06",
+          "Given a call with the key of tenant A, when it reads the log through `GET /v1/telemetry/logs`, then only tenant A's rows are returned."
+        ],
+        [
+          "TEN07-005-AC02",
+          "AC-SEC-TEN-14-04",
+          "Given the key-based call GET /v1/telemetry/logs, when it is called with a missing, wrong, revoked or device-scope key, then it is refused (401 or 403) and the tenant is always the tenant of the key."
+        ],
+        [
+          "TEN07-005-AC03",
+          "AC-SEC-TEN-14-10",
+          "Given a page size above 200 or more requests per minute than the key's limit, when it is sent, then it is refused or limited with the standard error (429 with the wait time)."
+        ]
+      ],
+      "cls": "`logs_router` (recognition_api/telemetry), `log_query_schema`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: which scope may call it (Appendix B point 1)"
+      ],
+      "owns": [
+        "C-TEN07-04"
+      ],
+      "algo": [
+        "Verify key and scope; take the tenant from the key.",
+        "Validate filters as in the console route.",
+        "Query and return the page in the envelope."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "Key missing, wrong or revoked",
+          "HTTP 401"
+        ],
+        [
+          "FORBIDDEN",
+          "Device-scope key",
+          "HTTP 403"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-04": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-10": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-006",
+      "name": "Remove entries older than the retention period",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.3",
+        "FR-023.4"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 (alternative path: period older than retention)",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the platform, keep the log for the agreed period and no longer, and let nobody else delete.",
+      "actor": "Platform Super Admin (owns the schedule); no user action",
+      "trigger": "The scheduler starts the daily job.",
+      "flow": [
+        "The job reads the retention period (3 months; on premise the configured period).",
+        "It drops the monthly partitions that are entirely older than the period.",
+        "It records how many were removed; on failure it alerts the named owner."
+      ],
+      "alt": [
+        "The job fails: alert; it runs again next day.",
+        "The on-premise period is changed: the new period applies from the next run; a longer period never recovers dropped data.",
+        "Erasure of rows on request (Annex C.5, G.6) is not decided (Appendix B point 4)."
+      ],
+      "states": "Partition present > dropped.",
+      "entities": [
+        "`verification_logs` (drop partitions)",
+        "`admin_audit_log` (insert, job result)"
+      ],
+      "rules": [
+        "Only this job removes entries; the application has no delete method.",
+        "Which identifiers does the route take in the path? None; it is a job.",
+        "Age is computed with the shared day helper in UTC; a clock test covers the month edge.",
+        "{blue}The on-premise period is a setting of the delivery; the 3-month start value is from T-D4."
+      ],
+      "integ": [
+        "Scheduler `apps/scheduler` (INTERNAL-CONFIRMED).",
+        "The Audit Log Viewer reads `meta.retention_months` set here (US-TEN07-002)."
+      ],
+      "ac": [
+        [
+          "TEN07-006-AC01",
+          "AC-TEN-14-12",
+          "Given an entry older than 3 months, when the daily retention job runs, then the entry is removed."
+        ],
+        [
+          "TEN07-006-AC02",
+          "AC-TEN-14-13",
+          "{blue}Given an on-premise delivery, when the retention is read, then it is 3 months until ABC says otherwise (T-D4), and the period can be changed by ABC's administrator (Q-003 suggestion)."
+        ],
+        [
+          "TEN07-006-AC03",
+          "AC-SEC-TEN-14-14",
+          "Given an entry, when anyone tries to remove it through the application, then it is refused; only the retention job removes entries."
+        ]
+      ],
+      "cls": "`log_retention_task`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: on-premise retention (Q-003, Appendix B point 2); retention of administrator audit (point 7)"
+      ],
+      "owns": [
+        "C-TEN07-06"
+      ],
+      "algo": [
+        "Read the retention period.",
+        "Find partitions older than the period.",
+        "Drop them.",
+        "Record the result."
+      ],
+      "errors": [
+        [
+          "JOB_FAILED",
+          "Job cannot finish",
+          "Alert; next run retries"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-14": [
+          "A08"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-007",
+      "name": "Audit Log Viewer: log table and paging",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.1",
+        "FR-023.2"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 step 2",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14"
+      ],
+      "goal": "As a Tenant Admin I read what happened at each gate, one row per check, newest first.",
+      "actor": "Tenant Admin",
+      "trigger": "The administrator opens Monitoring > Audit Log Viewer.",
+      "flow": [
+        "The page calls C-TEN07-01 with the day's filters (US-TEN07-008).",
+        "It draws one row per check; the time is a link that opens the detail panel (US-TEN07-010).",
+        "A 'more' control reads the next page with the cursor.",
+        "Times are shown in IST."
+      ],
+      "alt": [
+        "The call fails: the page shows the error and a Retry; no stale rows.",
+        "The session has ended: the console goes to sign-in.",
+        "A very long employee ID is cut with a tooltip.",
+        "HF coverage: the table and its columns covered here; the filters moved to US-TEN07-008; No results moved to US-TEN07-009; the detail panel moved to US-TEN07-010; Export CSV moved to US-TEN07-011; the retention note moved to US-TEN07-012; the Read only banner moved to US-TEN07-013; the time zone is not labelled on the HF page (Appendix B point 8): suggested label 'IST' (blue)."
+      ],
+      "states": "Loading > rows | no results | error. HF state: main.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the screen put in the address? None; the route is `(tenant)/monitoring/auditlogs`.",
+        "Every cell is shown as plain text.",
+        "Times go through the shared day helper (UTC stored, IST shown); a clock test covers midnight.",
+        "A call after the user ended the session is not sent.",
+        "No form on this page carries a credential or personal data other than the filters (sent as GET values)."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-007-AC01",
+          "AC-TEN-14-01",
+          "Given checks have been made, when the administrator opens the Audit Log Viewer ('What happened at each gate: one row per check.'), then each check is one row with Time, Key, Employee, Group, Outcome, Reason code, Score and Time taken, for example 05-Dec 09:41:07, fdk_8f2a, E-1001, Pune Plant - Gate 1, Verified, -, 0.91, 186 ms."
+        ],
+        [
+          "TEN07-007-AC02",
+          "AC-TEN-14-08",
+          "Given more rows than one page, when the list is shown, then it is paged (50 by default, at most 200) and the next page is read with the cursor."
+        ],
+        [
+          "TEN07-007-AC03",
+          "AC-TEN-14-14",
+          "{blue}Given an employee whose data was deleted, when the rows are read, then the Employee cell shows the employee ID only, with 'deleted employee, ID only (T-D6)', and a check refused before an employee was identified shows a dash."
+        ],
+        [
+          "TEN07-007-AC04",
+          "AC-SEC-TEN-14-08",
+          "Given a row whose employee ID or reason text holds markup or script, when it is shown in the table, then it appears as text and does not run."
+        ]
+      ],
+      "cls": "`AuditLogsPage`, `LogTable`, `audit-logs` service and hooks",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: time-zone label and outcome list (Appendix B points 3 and 8)"
+      ],
+      "uses": [
+        "C-TEN07-01"
+      ],
+      "fields": [
+        [
+          "Time",
+          "date and time, IST",
+          "C-TEN07-01 `time`"
+        ],
+        [
+          "Key",
+          "text",
+          "`key_prefix`"
+        ],
+        [
+          "Employee",
+          "text or dash",
+          "`employee_id`"
+        ],
+        [
+          "Group",
+          "text",
+          "`group.name`"
+        ],
+        [
+          "Outcome",
+          "text",
+          "`outcome`"
+        ],
+        [
+          "Reason code",
+          "text or dash",
+          "`reason_code`"
+        ],
+        [
+          "Score",
+          "number or dash",
+          "`score`"
+        ],
+        [
+          "Time taken",
+          "ms",
+          "`duration_ms`"
+        ]
+      ],
+      "errors": [
+        [
+          "SERVICE_UNAVAILABLE",
+          "List call fails",
+          "Message and Retry"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-08": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-008",
+      "name": "Filters: time, employee, group, outcome, reason code",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.2"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 step 2",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14"
+      ],
+      "goal": "As a Tenant Admin I narrow the log to one employee, gate and time so a dispute can be settled in a minute.",
+      "actor": "Tenant Admin",
+      "trigger": "The administrator changes a filter.",
+      "flow": [
+        "The bar opens with From 00:00 and To 23:59 of today.",
+        "The administrator changes one or more filters; the page sends C-TEN07-01 with them.",
+        "The table shows the matching rows; the Group list comes from the tenant's groups (EPIC-TEN-04).",
+        "An error from the server is shown beside the field."
+      ],
+      "alt": [
+        "End before start: the page says so before sending (comfort); the server refuses anyway.",
+        "Employee ID over 64 characters or a reason code with spaces: refused beside the field.",
+        "The Group list cannot be read: the filter shows All groups only and says so.",
+        "HF coverage: the placeholder texts 'Employee ID' and 'Reason code', the group and outcome lists are covered here."
+      ],
+      "states": "Filters default (today) > changed > loading > rows. HF state: main.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Filter values are sent as GET query values; none is a credential.",
+        "Which identifiers does the screen put in the address? None for the page; filter values are not shown in the address.",
+        "Date and time are entered in IST and sent as UTC through the shared day helper; a clock test covers the day edge.",
+        "The page offers only the filter names the contract allows.",
+        "{blue}The outcome list follows Appendix B point 3 (Not matched may be added)."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-008-AC01",
+          "AC-TEN-14-05",
+          "Given the filter bar, when the administrator sets From and To, an Employee ID, a Group (All groups, Pune Plant - Gate 1 and so on), an Outcome (All outcomes, Verified, Refused, Spoof blocked) or a Reason code, alone or together, then only the rows that match all chosen filters are listed."
+        ],
+        [
+          "TEN07-008-AC02",
+          "AC-TEN-14-10",
+          "{blue}Given the page opens without a choice, when it loads, then it shows the current day (00:00 to 23:59), as the page does."
+        ],
+        [
+          "TEN07-008-AC03",
+          "AC-SEC-TEN-14-06",
+          "Given the server refuses a filter value (an employee ID over 64 characters, a reason code with spaces or symbols, an outcome not on the list, an end before the start), when the reply comes, then the page names the field and shows no rows from that request."
+        ]
+      ],
+      "cls": "`LogFilterBar` (shared `FilterBar`), `audit-logs` schemas",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: outcome list (Appendix B point 3)"
+      ],
+      "uses": [
+        "C-TEN07-01"
+      ],
+      "fields": [
+        [
+          "From, To",
+          "date and time",
+          "Admin; sent as `from`, `to`"
+        ],
+        [
+          "Employee ID",
+          "text",
+          "Admin; `employee_id`"
+        ],
+        [
+          "Group",
+          "dropdown",
+          "Admin; `group_id`"
+        ],
+        [
+          "Outcome",
+          "dropdown",
+          "Admin; `outcome`"
+        ],
+        [
+          "Reason code",
+          "text",
+          "Admin; `reason_code`"
+        ]
+      ],
+      "vals": [
+        [
+          "Employee ID",
+          "Up to 64 characters",
+          "Message beside the field"
+        ],
+        [
+          "Reason code",
+          "Capitals, digits, underscore",
+          "Message beside the field"
+        ],
+        [
+          "From, To",
+          "End not before start",
+          "Message beside the field"
+        ]
+      ],
+      "errors": [
+        [
+          "VALIDATION_ERROR",
+          "Server refuses a filter",
+          "Message beside the field"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-06": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-009",
+      "name": "No results and Clear filters",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-023.2",
+        "FR-023.3"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 step 2 (alternative: no row matches)",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14-none"
+      ],
+      "goal": "As a Tenant Admin I know why the list is empty and how to get rows back.",
+      "actor": "Tenant Admin",
+      "trigger": "The server returns no rows.",
+      "flow": [
+        "The table is replaced by the No results message.",
+        "Clear filters sets the filters back to the default day and reads again.",
+        "For a period older than the retention the message adds the retention sentence."
+      ],
+      "alt": [
+        "The call failed (not an empty result): the error state is shown instead.",
+        "HF coverage: the No results text and Clear filters covered here."
+      ],
+      "states": "Rows > no results > rows. HF state: no-results.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "An empty list and a failed call are shown differently.",
+        "Which identifiers does the screen put in the address? None."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-009-AC01",
+          "AC-TEN-14-07",
+          "Given no row matches, when the filters are applied, then the page shows 'No results - No check matches these filters. Widen the time range or clear a filter.' and a Clear filters button that restores the unfiltered list."
+        ],
+        [
+          "TEN07-009-AC02",
+          "AC-TEN-14-11",
+          "Given a period older than 3 months is asked for, when the server returns no entry, then the page states that cloud-hosted logs are kept for 3 months."
+        ]
+      ],
+      "cls": "`AuditLogsPage` (empty state)",
+      "size": "Low",
+      "uses": [
+        "C-TEN07-01"
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "no-results"
+          ]
+        }
+      ],
+      "sec_none": "display of a message and a filter reset only; no input beyond the filters of US-TEN07-008 and no restricted action"
+    },
+    {
+      "id": "US-TEN07-010",
+      "name": "Detail panel for one check",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.1"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 steps 3, 4",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14-detail"
+      ],
+      "goal": "As a Tenant Admin I see exactly why a check ended as it did and how long each step took.",
+      "actor": "Tenant Admin",
+      "trigger": "The administrator opens a row.",
+      "flow": [
+        "The panel opens and calls C-TEN07-02 for the row.",
+        "It shows the facts and the step times with a bar per step (the step bar is shared with the accuracy dashboard).",
+        "Close returns to the table with the same filters."
+      ],
+      "alt": [
+        "NOT_FOUND (older than retention or another tenant's id): the panel says the entry is no longer available.",
+        "The call fails: error with Retry.",
+        "HF coverage: all panel fields covered; the line 'Total 186 ms on average.' is wrong for one check and suggested as 'Total 186 ms' (Appendix B point 8, blue); no photo is shown."
+      ],
+      "states": "Closed > loading > open | error. HF state: detail-panel-for-one-check.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifier does the screen use? The `check_id` of the row from the list; it is not shown in the address.",
+        "Every value is shown as plain text.",
+        "Strictness and pass mark shown are those stored with the check."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-010-AC01",
+          "AC-TEN-14-02",
+          "Given a row, when the administrator opens its time, then the panel 'Check at 05-Dec-2026 09:41:07' shows Outcome, Key, Employee, Group, Photos in the check (3, counted as one check), Match score with the strictness used (0.91, strictness 0.42), Live-person score with the pass mark (0.97, pass mark 0.85), and Time taken by step (Decode, Detect, Live-person check, Embed, Search, Record, Total)."
+        ],
+        [
+          "TEN07-010-AC02",
+          "AC-TEN-14-03",
+          "Given the panel, when it is read, then it says 'No photo and no face data is shown or kept (FR-012.4).' and shows none."
+        ],
+        [
+          "TEN07-010-AC03",
+          "AC-SEC-TEN-14-08",
+          "Given a detail whose employee ID or reason text holds markup or script, when it is shown in the panel, then it appears as text and does not run."
+        ]
+      ],
+      "cls": "`CheckDetailDrawer`, step bar (shared)",
+      "size": "Medium",
+      "uses": [
+        "C-TEN07-02"
+      ],
+      "fields": [
+        [
+          "Outcome, Key, Employee, Group",
+          "text",
+          "C-TEN07-02"
+        ],
+        [
+          "Photos in the check",
+          "number with note",
+          "`photos_count`"
+        ],
+        [
+          "Match score",
+          "number with strictness",
+          "`match_score`, `strictness`"
+        ],
+        [
+          "Live-person score",
+          "number with pass mark",
+          "`liveness_score`, `pass_mark`"
+        ],
+        [
+          "Time taken by step",
+          "ms per step",
+          "`steps`, `total_ms`"
+        ]
+      ],
+      "errors": [
+        [
+          "NOT_FOUND",
+          "Entry no longer available",
+          "Panel says so"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "detail-panel-for-one-check"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-08": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-011",
+      "name": "Export CSV button",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-023.2"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 (export, optional)",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14"
+      ],
+      "goal": "As a Tenant Admin or Viewer I take the filtered rows away as a file.",
+      "actor": "Tenant Admin",
+      "trigger": "The user presses Export CSV.",
+      "flow": [
+        "The page sends C-TEN07-03 with the current filters.",
+        "The browser downloads the file; the toast shows.",
+        "The button is disabled while the file is made."
+      ],
+      "alt": [
+        "EXPORT_TOO_LARGE: message to narrow the filters; nothing downloaded.",
+        "FORBIDDEN or UNAUTHORIZED: refusal text or sign-in.",
+        "HF coverage: Export CSV button and toast covered here."
+      ],
+      "states": "Idle > exporting > done | refused. HF state: main (button), toast.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "The filters are sent as query values, never in a form that shows personal data in the address.",
+        "The file is not kept by the page; the server tells the browser not to store it.",
+        "One press makes one export."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-011-AC01",
+          "AC-TEN-14-09",
+          "Given the filters chosen, when the administrator presses Export CSV, then a CSV of the same filtered rows is downloaded and the page says 'CSV exported - The log for the chosen filters is downloaded as CSV (P-D9).'"
+        ],
+        [
+          "TEN07-011-AC02",
+          "AC-SEC-TEN-14-11",
+          "{blue}Given an export for a very large period, when the server refuses it as too large, then the page asks the administrator to narrow the period or filters and downloads nothing."
+        ]
+      ],
+      "cls": "`LogFilterBar` (Export CSV), audit-logs service",
+      "size": "Low",
+      "tbd": [
+        "TBD-Future: export size limit (Appendix B point 6)"
+      ],
+      "uses": [
+        "C-TEN07-03"
+      ],
+      "errors": [
+        [
+          "EXPORT_TOO_LARGE",
+          "Too large",
+          "Message to narrow the filters"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-11": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-012",
+      "name": "Retention note",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.3",
+        "FR-023.4",
+        "FR-023.1"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14"
+      ],
+      "goal": "As a Tenant Admin I know how long the log is kept and what happens to a deleted employee's rows.",
+      "actor": "Tenant Admin",
+      "trigger": "The page is shown.",
+      "flow": [
+        "The foot shows the three sentences of the HF page.",
+        "The period shown comes from the reply (`meta.retention_months`) when present."
+      ],
+      "alt": [
+        "`meta` missing: the page shows the 3-month text of the HF page.",
+        "HF coverage: the retention note covered here."
+      ],
+      "states": "Static text with one dynamic value. HF state: main (foot).",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the screen put in the address? None.",
+        "The text is plain; no markup from the server is run."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-012-AC01",
+          "AC-TEN-14-11",
+          "Given the cloud-hosted service, when the page is shown, then the foot says 'Cloud-hosted logs are kept for 3 months.'"
+        ],
+        [
+          "TEN07-012-AC02",
+          "AC-TEN-14-13",
+          "{blue}Given an on-premise delivery, when the note is shown, then it says 'On-premise delivery keeps the same 3 months until ABC says otherwise (T-D4).' and shows the configured period when ABC has changed it."
+        ],
+        [
+          "TEN07-012-AC03",
+          "AC-TEN-14-14",
+          "{blue}Given an employee whose face data was deleted, when the note is read, then it says 'After an employee's face data is deleted, earlier records stay for this period and show the employee ID only (T-D6).'"
+        ]
+      ],
+      "cls": "`AuditLogsPage` (retention note)",
+      "size": "Low",
+      "tbd": [
+        "TBD-Future: on-premise retention (Q-003, Appendix B point 2)"
+      ],
+      "uses": [
+        "C-TEN07-01"
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "sec_none": "static note and one number from the server; no input and no restricted action"
+    },
+    {
+      "id": "US-TEN07-013",
+      "name": "Viewer: read, filter and export; nothing to change",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.2",
+        "FR-023.1"
+      ],
+      "workflow": "W10",
+      "wf_steps": "none",
+      "screens": [
+        "TEN-14 Audit Log Viewer (WF-14), HF-TEN-14-audit-log-viewer.html"
+      ],
+      "pictures": [
+        "TEN-14"
+      ],
+      "goal": "As a Viewer (auditor) I can read and export the log but never change it.",
+      "actor": "Viewer",
+      "trigger": "A Viewer opens the Audit Log Viewer.",
+      "flow": [
+        "The page loads as for a Tenant Admin.",
+        "The Read only banner is shown; there is no edit or delete control for any role.",
+        "Export CSV works."
+      ],
+      "alt": [
+        "The server refuses a change attempt: the page shows the refusal.",
+        "HF coverage: the banner covered here."
+      ],
+      "states": "Read only. HF state: viewer banner.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "There is no control that changes data for any role (the log cannot be changed).",
+        "A hidden control is never the only protection: the server refuses (US-TEN07-002).",
+        "Which identifiers does the screen put in the address? None."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks input for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN07-013-AC01",
+          "AC-TEN-14-15",
+          "{blue}Given a Viewer, when they open the page, then they can read, filter and export, 'Read only - You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).' is shown, and nothing on the page changes data."
+        ],
+        [
+          "TEN07-013-AC02",
+          "AC-TEN-14-04",
+          "Given the page, when the administrator looks for a control to edit or delete an entry, then none exists."
+        ],
+        [
+          "TEN07-013-AC03",
+          "AC-SEC-TEN-14-02",
+          "{blue}Given a Viewer, when a write or delete on the log is sent anyway, then the page shows the server's refusal and nothing changes; reading and exporting still work."
+        ]
+      ],
+      "cls": "`AuditLogsPage` (viewer banner)",
+      "size": "Low",
+      "tbd": [
+        "TBD-Future: Viewer rule in the HLD role table (Appendix B point 5)"
+      ],
+      "uses": [
+        "C-TEN07-01"
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "A change attempt",
+          "Refusal text, nothing changes"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-14-audit-log-viewer.html",
+          "states": [
+            "viewer"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-02": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN07-014",
+      "name": "From a check to the log to both read routes",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.1",
+        "FR-023.2"
+      ],
+      "workflow": "W10",
+      "wf_steps": "W10 steps 2, 3",
+      "screens": [],
+      "pictures": [],
+      "goal": "As an Integrator developer I can trust that every check shows up in the log and that both ways of reading give the same answer.",
+      "actor": "Integrator developer",
+      "trigger": "A check is made and then read.",
+      "flow": [
+        "Make a verified check, a refused check and a spoof-blocked check.",
+        "Read the log through the console route and through the key-based call.",
+        "Delete the employee; read the rows again.",
+        "Compare rows between the two routes."
+      ],
+      "alt": [
+        "The pipeline writes no row: the test fails and the pipeline owner (EPIC-API-02) is the first to look.",
+        "The two routes differ: the owner of the route is a defect until proven otherwise."
+      ],
+      "states": "Test run; no state of its own.",
+      "entities": [
+        "`verification_logs`"
+      ],
+      "rules": [
+        "Both routes read one store through one service.",
+        "Which identifiers does the route take in the path? None on the lists.",
+        "The test uses two tenants to confirm isolation."
+      ],
+      "integ": [
+        "Check pipeline (EPIC-API-02, INTERNAL-CONFIRMED); employee deletion (EPIC-API-07, INTERNAL-CONFIRMED); EPIC-API-05 envelope."
+      ],
+      "ac": [
+        [
+          "TEN07-014-AC01",
+          "AC-TEN-14-01",
+          "Given a check is made through the recognition API, when the administrator opens the Audit Log Viewer, then the check is one row with the facts of the check."
+        ],
+        [
+          "TEN07-014-AC02",
+          "AC-TEN-14-06",
+          "Given a tenant's checks, when the log is read through the console and through `GET /v1/telemetry/logs`, then both return the same rows and only that tenant's."
+        ],
+        [
+          "TEN07-014-AC03",
+          "AC-TEN-14-14",
+          "{blue}Given an employee is deleted (EPIC-API-07), when earlier rows are read, then they remain, hold the employee ID only and no face data."
+        ]
+      ],
+      "cls": "Test pack over the log service and both routers.",
+      "size": "Medium",
+      "uses": [
+        "C-TEN07-04"
+      ],
+      "algo": [
+        "Run the checks.",
+        "Read through both routes.",
+        "Compare rows and counts.",
+        "Delete the employee and read again."
+      ],
+      "join_note": "pytest calls both routes; Playwright reads the rows on the page.",
+      "sec_none": "end-to-end read comparison; the security rules are tested in the stories of each route and in the security pack"
+    },
+    {
+      "id": "US-TEN07-015",
+      "name": "Security test pack for the audit log",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-023.1",
+        "FR-023.2",
+        "FR-023.3"
+      ],
+      "workflow": "W10",
+      "wf_steps": "none",
+      "screens": [],
+      "pictures": [],
+      "goal": "As a Security reviewer I run one pack that proves the log rules against the whole path.",
+      "actor": "Security reviewer",
+      "trigger": "Before a sprint release of the log screen and calls.",
+      "flow": [
+        "Run cross-tenant list, detail and export attempts.",
+        "Run platform-user attempts.",
+        "Send hostile strings in the filters.",
+        "Try to change or remove an entry through the application and behind it.",
+        "Run the dependency audit on the build."
+      ],
+      "alt": [
+        "A cross-tenant row is returned: release blocked."
+      ],
+      "states": "Test pack; no state.",
+      "entities": [
+        "`verification_logs`",
+        "`admin_audit_log`"
+      ],
+      "rules": [
+        "Run in the security suite; results saved under `test-results/security/`.",
+        "Which identifiers does the route take in the path? Check ids of both tenants."
+      ],
+      "integ": [
+        "Two test tenants; dependency audit of the build pipeline."
+      ],
+      "ac": [
+        [
+          "TEN07-015-AC01",
+          "AC-SEC-TEN-14-01",
+          "Given a signed-in user of tenant A, when they change a check identifier, filter value or tenant identifier in a request to the log or detail call, then nothing of tenant B is returned, the standard error is returned and the attempt is recorded."
+        ],
+        [
+          "TEN07-015-AC02",
+          "AC-SEC-TEN-14-03",
+          "Given a Platform Super Admin or Platform Support user, when they call the tenant log, then the server refuses it until a decision gives them a right (Appendix B)."
+        ],
+        [
+          "TEN07-015-AC03",
+          "AC-SEC-TEN-14-07",
+          "Given hostile strings (quote, comment, statement separator) in the Employee ID or Reason code filter, when they are sent, then they are treated as plain text and return no extra rows."
+        ],
+        [
+          "TEN07-015-AC04",
+          "AC-SEC-TEN-14-14",
+          "Given an existing entry, when anyone tries to change or remove it through the application, then the attempt is refused and any change made behind the application is detected; only the retention job removes entries."
+        ],
+        [
+          "TEN07-015-AC05",
+          "AC-SEC-TEN-14-17",
+          "Given the build of this epic, when the dependency audit runs, then critical and high findings with a fix stop the build; no new library is added for the table or the export."
+        ]
+      ],
+      "cls": "Test pack only.",
+      "algo": [
+        "Prepare two tenants and all role users.",
+        "Run the checks.",
+        "Save the results."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-14-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-14-07": [
+          "A03"
+        ],
+        "AC-SEC-TEN-14-14": [
+          "A08"
+        ],
+        "AC-SEC-TEN-14-17": [
+          "A06"
+        ]
+      },
+      "test_pack": true
+    }
+  ]
+}

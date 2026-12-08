@@ -1,0 +1,2552 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-03 Live-Person Check</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-03 Live-Person Check</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-and-status'>1. Purpose, scope and status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-diagram'>4.1 Back-end diagram</a></li><li><a href='#42-lifecycles'>4.2 Lifecycles</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li><li><a href='#44-back-end-folders-touched'>4.4 Back-end folders touched</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-thin'>6.0 Foundation (thin)</a></li><li><a href='#61-standalone-live-person-call'>6.1 Standalone live-person call</a></li><li><a href='#62-burst-check-and-the-decision-rules'>6.2 Burst check and the decision rules</a></li><li><a href='#63-single-photo-fallback-and-infrared-hook'>6.3 Single-photo fallback and infrared hook</a></li><li><a href='#64-single-use-challenge-and-fail-closed-rules'>6.4 Single-use challenge and fail-closed rules</a></li><li><a href='#65-log-of-every-live-person-call-and-repeated-spoof-attempts'>6.5 Log of every live-person call and repeated spoof attempts</a></li><li><a href='#66-access-validation-limits-safe-replies-and-start-up'>6.6 Access, validation, limits, safe replies and start-up</a></li><li><a href='#67-tests-live-person-inside-the-three-calls-accuracy-replay-and-boundary'>6.7 Tests: live person inside the three calls, accuracy, replay and boundary</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-tbd-future-references-of-the-stories'>8.2 TBD-Future references of the stories</a></li><li><a href='#83-what-other-epics-need-from-this-one'>8.3 What other epics need from this one</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-03-live-person-check">LLD EPIC-API-03 Live-Person Check</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026 - Deepmindz</p>
+<p>Colours: black is stated or agreed. <span class="blue">Blue is Suggested - to confirm.</span> Back end only: this epic has no screen.</p>
+<h2 id="1-purpose-scope-and-status">1. Purpose, scope and status</h2>
+<p>This LLD designs EPIC-API-03 Live-Person Check: the burst check with two models and five ordered decision rules, the single-photo fallback, the infrared hook, the standalone call <code>POST /v1/faces/liveness</code> and the single-use challenge <code>POST /v1/sessions/challenge</code> (FR-017 to FR-020; workflows W6, W7, W8; module M005). The check runs inside enrol, verify and identify as well as alone. A spoof returns one reason code; no template is computed for a spoof. Back end only (<code>recognition_api</code>, <code>libs/liveness</code>, <code>libs/ml_runtime</code>, <code>libs/pipeline</code>, <code>libs/cache</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-API-03 epic v0.1 (<code>epic.json</code>), 5 Dec 2026</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>stories v0.1 (<code>stories.json</code>), 16 stories, 2 contract(s) owned</td>
+</tr>
+<tr>
+<td>HLD</td>
+<td>FDAPI HLD v0.9 and Annexes C (data model), D (API), G (security)</td>
+</tr>
+<tr>
+<td>Security baseline</td>
+<td>secure coding baseline v0.1 (<code>source-code/docs/foundation/SECURITY-BASELINE-v0.1.md</code>); EPIC-SEC-01 LLD not yet written (platform classes are cited by the names in its epic section 9c)</td>
+</tr>
+<tr>
+<td>Project structure</td>
+<td>FDAPI Project Structure v0.2 (rules B1 to B18) and the skeleton under <code>source-code/backend</code></td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>create-epic-lld v1.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Counts.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>16 (13 back end, 3 integration or test)</td>
+</tr>
+<tr>
+<td>Contracts owned here</td>
+<td>2 (C-API03-01, C-API03-02)</td>
+</tr>
+<tr>
+<td>Contracts reference-only (owned elsewhere)</td>
+<td>0 (both contracts of this epic are owned here)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>7 (6.0 foundation excluded)</td>
+</tr>
+<tr>
+<td>File-table rows</td>
+<td>50 (43 new, 7 extend, 0 keep; 16 of them are test files)</td>
+</tr>
+<tr>
+<td>Classes and modules named (non-test)</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Platform classes reused (wiring rows)</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>72</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>20 functional and 19 security (AC-SEC)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In scope.</strong> Burst check, decision rules and settings; single-photo tier; infrared hook; the standalone route; the challenge route and store; the fail-closed rule; the model and signal ports with back-ends; the adapter that satisfies <code>LivePersonPort</code>; the log and alert wiring; the platform guard wiring; tests including APCER and BPCER.</p>
+<p><strong>Out of scope.</strong> The presence gate and detector (EPIC-API-04); enrol, verify and identify (EPIC-API-01, EPIC-API-02); the tenant switches (EPIC-PLT-02) and the policy screen (EPIC-TEN-06); the log viewer and counters (EPIC-TEN-07, EPIC-TEN-08); the rejection-code list (EPIC-API-05); 3D mask defence unless ABC asks (HLD 12.2, Q-SEC-01).</p>
+<p><strong>Status.</strong> Draft v0.1 for review. Pass 1 only (this document); the pseudo-code files follow when the LLD is accepted.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every file named below was looked up with <code>ls</code> in <code>source-code/backend</code>. The skeleton holds empty stubs only: routers with a prefix, empty library doors (<code>__init__.py</code> with an empty <code>__all__</code>), and empty folders with <code>.gitkeep</code>. No class has a body yet, so most rows are "new" or "extend".</li>
+<li><strong>Thin routers.</strong> A router checks the guard, validates the schema and makes one service call. No repository and no database tool is imported (rule B4).</li>
+<li><strong>Small classes.</strong> A service that would pass 250 lines, or a method that would pass 30 lines, is split here at design time. The slice tables name the split.</li>
+<li><strong>One owner per contract.</strong> Each contract of this epic has one owner story (section 7). A contract owned by another epic is reference-only here: "owned by EPIC-X C-...; stand-in until it exists".</li>
+<li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in (section 8). Each port is a <code>typing.Protocol</code>; the real class of the other epic satisfies it without an adapter file.</li>
+<li><strong>Security controls are named, not redesigned.</strong> The shared controls (key guard, tenant filter, validation base, rate limit, audit writer, error body) belong to EPIC-SEC-01. This LLD names the platform class and wires it. EPIC-SEC-01's LLD is written in parallel; a method name used here for a platform class is a suggestion until that LLD fixes it.</li>
+<li><strong>Test type letters.</strong> J = back-end unit test (pytest; the stories keep the letter J from the skill), P = API test (pytest with httpx), E = end-to-end journey, C = contract test, S = security test. A module of functions (for example <code>api_key_dependency</code>) is written <code>module.function</code> in the Class.method columns.</li>
+</ul>
+<p><strong>Design in one paragraph.</strong> <code>libs/liveness</code> holds decision logic only: <code>LivenessCheckService</code> chooses the tier, <code>BurstLivenessService</code> and <code>SinglePhotoLivenessService</code> produce a verdict, <code>BurstDecisionPolicy</code> applies the five rules, <code>InfraredHookService</code> can only make a pass fail, <code>ChallengeService</code> issues and consumes the challenge. Everything that needs <code>onnxruntime</code> or <code>cv2</code> is behind three ports in <code>libs/ml_runtime</code>. <code>LivePersonStageService</code> (libs/pipeline) makes the liveness library satisfy the <code>LivePersonPort</code> that EPIC-API-01 defined, so enrol, verify and identify call the same code as the standalone route. All thresholds are settings in <code>config/liveness.py</code>; no request field can change one.</p>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Platform means the item serves every epic and is built or owned by EPIC-SEC-01 or another shared epic. Domain means it belongs to this epic. Action: keep, extend, replace, new, reuse, stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Exists today (seen with ls)</th>
+<th>Action</th>
+<th>Where and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>routers/liveness/liveness_router.py</td>
+<td>Domain</td>
+<td>Yes: stub with prefix /liveness</td>
+<td>extend</td>
+<td>Prefix becomes /faces and the route /liveness, giving <code>/v1/faces/liveness</code> (C-API03-01).</td>
+</tr>
+<tr>
+<td>routers/liveness/challenge_router.py</td>
+<td>Domain</td>
+<td>No (folder exists)</td>
+<td>new</td>
+<td>Prefix /sessions, route /challenge, giving <code>/v1/sessions/challenge</code> (C-API03-02).</td>
+</tr>
+<tr>
+<td>apps/recognition_api/main.py, dependencies/pipeline_dependency.py</td>
+<td>Platform (shared)</td>
+<td>main.py yes (stub); pipeline_dependency no</td>
+<td>extend (file created by EPIC-API-01)</td>
+<td>Adds the two routers and <code>get_liveness_pipeline</code>.</td>
+</tr>
+<tr>
+<td>libs/liveness</td>
+<td>Domain</td>
+<td>Yes: <code>__init__.py</code> with empty <code>__all__</code></td>
+<td>extend (door) and new files</td>
+<td>Services, policies, ports, enums, errors.</td>
+</tr>
+<tr>
+<td>libs/ml_runtime: live-person model, burst signals and infrared ports and back-ends</td>
+<td>Platform (shared)</td>
+<td>Yes: <code>__init__.py</code> only</td>
+<td>new files; extend (factory, fakes created by EPIC-API-01)</td>
+<td>B16 and B18.</td>
+</tr>
+<tr>
+<td>libs/cache: challenge store</td>
+<td>Platform (shared lib)</td>
+<td>Yes: <code>__init__.py</code> only</td>
+<td>new file (epic-specific class in a shared library)</td>
+<td>Layer 2 is below liveness (layer 3): allowed.</td>
+</tr>
+<tr>
+<td>libs/pipeline: LivePersonStageService, LivenessOnlyPipelineService</td>
+<td>Domain (application core)</td>
+<td>Yes: empty door</td>
+<td>new files</td>
+<td>Adapter and the standalone pipeline.</td>
+</tr>
+<tr>
+<td>Pipeline ports and stand-ins, CaptureStageService, PhotoInput, CallRecordService, RejectionCode</td>
+<td>Platform (shared)</td>
+<td>No</td>
+<td>reuse</td>
+<td>Built by EPIC-API-01.</td>
+</tr>
+<tr>
+<td>Key, tenant and rate guards; body-size middleware; base exception; image check; audit; metrics and alerts; settings; unit of work</td>
+<td>Platform</td>
+<td>No</td>
+<td>reuse</td>
+<td>EPIC-SEC-01; wired in 6.6.</td>
+</tr>
+<tr>
+<td>Presence gate</td>
+<td>Domain of EPIC-API-04</td>
+<td>No</td>
+<td>stand-in</td>
+<td><code>FakePresenceGate</code> (EPIC-API-01).</td>
+</tr>
+<tr>
+<td>Tenant switches and weaker-tier flag</td>
+<td>Domain of EPIC-PLT-02 and EPIC-TEN-06</td>
+<td>No</td>
+<td>stand-in</td>
+<td><code>DefaultPolicyReader</code> (standalone on, infrared off, weaker tier allowed).</td>
+</tr>
+<tr>
+<td>config/liveness.py</td>
+<td>Domain</td>
+<td>Folder with <code>.gitkeep</code> only</td>
+<td>new</td>
+<td>Rule B12.</td>
+</tr>
+<tr>
+<td>tests/api, e2e, security, accuracy, data</td>
+<td>Domain</td>
+<td>Yes: folders with <code>.gitkeep</code> only; datasets.json exists</td>
+<td>new files; extend (datasets.json)</td>
+<td>See section 6.7.</td>
+</tr>
+<tr>
+<td>structure.config.json</td>
+<td>Platform</td>
+<td>Yes</td>
+<td>keep</td>
+<td><code>liveness</code>, <code>cache</code>, <code>ml_runtime</code>, <code>pipeline</code> already in layers.</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">Register change (suggested):</span> the epic section 9c lists a <code>challenge service</code> in <code>libs/liveness/services</code> and <code>libs/cache</code>. This LLD names the two parts: <code>ChallengeService</code> (rules, in <code>libs/liveness</code>) and <code>RedisChallengeStoreService</code> (the one atomic read-and-delete, in <code>libs/cache</code>), joined by <code>ChallengeStorePort</code>. The three model ports are new names (the epic lists only 'models behind a port').</p>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-diagram">4.1 Back-end diagram</h3>
+<p><strong>Back end of the live-person check</strong></p>
+<pre class="mermaid">flowchart LR
+    T[Terminal or integrator app] --&gt;|HTTPS, X-API-Key| LR[liveness_router.check]
+    T --&gt; CR[challenge_router.issue]
+    LR --&gt; G[Guards: key, tenant, limit, size]
+    CR --&gt; G
+    LR --&gt; LO[LivenessOnlyPipelineService]
+    LO --&gt; K[CaptureStageService from EPIC-API-01]
+    K --&gt; PG[PresenceGatePort]
+    K --&gt; LP[LivePersonPort]
+    LP --&gt; ST[LivePersonStageService]
+    ST --&gt; CH[ChallengeService]
+    CH --&gt; CS[ChallengeStorePort]
+    CS --&gt; RD[(Redis)]
+    ST --&gt; LC[LivenessCheckService]
+    LC --&gt; BL[BurstLivenessService]
+    LC --&gt; SP[SinglePhotoLivenessService]
+    LC --&gt; IR[InfraredHookService]
+    BL --&gt; BD[BurstDecisionPolicy]
+    BL --&gt; MP[LivePersonModelPort and BurstSignalsPort]
+    SP --&gt; MP
+    IR --&gt; IP[InfraredStatsPort]
+    LO --&gt; REC[CallRecordService]
+    ST --&gt; SA[SpoofAttemptService]
+    CR --&gt; CH
+</pre>
+<h3 id="42-lifecycles">4.2 Lifecycles</h3>
+<p><strong>Request states of the standalone call (US-API03-001)</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Received
+    Received --&gt; Denied: 401, 403, 413, 429
+    Received --&gt; Checked: guards and schema pass
+    Checked --&gt; Answered_live: live verdict, 200
+    Checked --&gt; Answered_not_live: spoof reason, 200 or 422
+    Checked --&gt; Answered_failed: 503, never allowed
+    Answered_live --&gt; [*]
+    Answered_not_live --&gt; [*]
+    Denied --&gt; [*]
+    Answered_failed --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>None. This is an API-only epic: no page, component or feature folder under <code>frontend/src</code> is added or changed. The console features that read the data written here (employee list, audit log, usage) belong to EPIC-TEN-02, EPIC-TEN-07 and EPIC-TEN-08.</p>
+<h3 id="44-back-end-folders-touched">4.4 Back-end folders touched</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Layer (rule B3)</th>
+<th>What goes in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/apps/recognition_api/{routers/liveness,schemas/liveness,presenters,dependencies}</td>
+<td>apps</td>
+<td>Two routes, shapes, presenter</td>
+</tr>
+<tr>
+<td>backend/libs/pipeline</td>
+<td>application core (layer 4)</td>
+<td>LivePersonStageService, LivenessOnlyPipelineService</td>
+</tr>
+<tr>
+<td>backend/libs/liveness</td>
+<td>domain (layer 3)</td>
+<td>Tier services, decision policy, challenge, ports, enums, errors</td>
+</tr>
+<tr>
+<td>backend/libs/ml_runtime</td>
+<td>technical (layer 2)</td>
+<td>Model, burst-signal and infrared back-ends behind ports</td>
+</tr>
+<tr>
+<td>backend/libs/cache</td>
+<td>technical (layer 2)</td>
+<td>Challenge store back-end</td>
+</tr>
+<tr>
+<td>backend/config</td>
+<td>-</td>
+<td>liveness.py</td>
+</tr>
+<tr>
+<td>backend/tests/{api,e2e,security,accuracy,data}</td>
+<td>-</td>
+<td>Tests</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-data">5. Data</h2>
+<p>This epic adds no table and no migration. The challenge lives in Redis for 45 seconds. The only write is the log row of EPIC-TEN-07, made through the port of EPIC-API-01.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API03-001</td>
+<td>tenant switch (policy)</td>
+<td>log row</td>
+<td>No employee data is read or written</td>
+</tr>
+<tr>
+<td>US-API03-002</td>
+<td>none</td>
+<td>none</td>
+<td>Photos stay in memory</td>
+</tr>
+<tr>
+<td>US-API03-003</td>
+<td>settings</td>
+<td>none</td>
+<td>Thresholds are settings</td>
+</tr>
+<tr>
+<td>US-API03-004</td>
+<td>none</td>
+<td>none</td>
+<td>Tier 1</td>
+</tr>
+<tr>
+<td>US-API03-005</td>
+<td>tenant switch (policy)</td>
+<td>none</td>
+<td>Tier 3</td>
+</tr>
+<tr>
+<td>US-API03-006</td>
+<td>Redis challenge</td>
+<td>Redis challenge (put, read and delete)</td>
+<td>45 seconds, bound to tenant</td>
+</tr>
+<tr>
+<td>US-API03-007</td>
+<td>Redis availability</td>
+<td>log row (downgrade mark)</td>
+<td>Fail closed</td>
+</tr>
+<tr>
+<td>US-API03-008</td>
+<td>Redis counter</td>
+<td>log row; Redis counter; alert</td>
+<td>No image in any row</td>
+</tr>
+<tr>
+<td>US-API03-009 to US-API03-013</td>
+<td>api_keys (hash), tenants (status), counters, model checksums</td>
+<td>security log</td>
+<td>Platform guards</td>
+</tr>
+<tr>
+<td>US-API03-014 to US-API03-016</td>
+<td>test tenants and labelled sets</td>
+<td>test data</td>
+<td>Tests only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>Slice 6.0 is the thin foundation. Slices 6.1 to 6.7 are vertical. Every story is in at least one slice. Sub-task ids are <code>ST-API03-&lt;story no&gt;-&lt;BE|IN&gt;-&lt;nn&gt;</code>; there is no front-end sub-task in this epic.</p>
+<h3 id="60-foundation-thin">6.0 Foundation (thin)</h3>
+<p>Stories: US-API03-001, US-API03-002, US-API03-003, US-API03-006. What EPIC-API-03 adds before the slices: the liveness door and its contract (<code>LivePersonCheckPort</code>), the pass codes, the two exceptions, the settings of every threshold, and the model ports. The pipeline ports, stand-ins, <code>PhotoInput</code>, <code>CaptureStageService</code>, <code>CallRecordService</code> and <code>RejectionCode</code> come from EPIC-API-01.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/liveness/__init__.py</code></td>
+<td>extend (empty door today)</td>
+<td><strong>all</strong> = LivenessCheckService, ChallengeService, LivePersonCheckPort, LivenessVerdict</td>
+<td>US-API03-001</td>
+<td>-</td>
+<td><code>ST-API03-001-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/ports/live_person_check_port.py</code></td>
+<td>new</td>
+<td>LivePersonCheckPort.check; LivenessInput; LivenessVerdict</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/enums/live_pass_code_enum.py</code></td>
+<td>new</td>
+<td>LivePassCode (LIVE_MULTI_FRAME_VERIFIED, LIVE_CHALLENGE_FLOW_VERIFIED, LIVE_PASSIVE_VERIFIED)</td>
+<td>US-API03-003</td>
+<td>-</td>
+<td><code>ST-API03-003-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/errors/spoof_rejected_exception.py</code></td>
+<td>new</td>
+<td>SpoofRejectedException.<strong>init</strong></td>
+<td>US-API03-003</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-003-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/errors/invalid_challenge_exception.py</code></td>
+<td>new</td>
+<td>InvalidChallengeException.<strong>init</strong></td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/config/liveness.py</code></td>
+<td>new</td>
+<td>LivenessSettings (rule thresholds, challenge life 45 s, infrared contrast 14 and brightness 20 to 245, frames 2 to 5)</td>
+<td>US-API03-003</td>
+<td>-</td>
+<td><code>ST-API03-003-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/live_person_model_port.py</code></td>
+<td>new</td>
+<td>LivePersonModelPort.score</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/burst_signals_port.py</code></td>
+<td>new</td>
+<td>BurstSignalsPort.burst_signals; BurstSignals</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/infrared_stats_port.py</code></td>
+<td>new</td>
+<td>InfraredStatsPort.infrared_stats; InfraredStats</td>
+<td>US-API03-005</td>
+<td>-</td>
+<td><code>ST-API03-005-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/factory.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>MlFactory.live_person_model; MlFactory.burst_signals; MlFactory.infrared_stats</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/ports/ml_fakes.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>FakeLivePersonModel.score; FakeBurstSignals.burst_signals; FakeInfraredStats.infrared_stats</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-04</code></td>
+</tr>
+</tbody>
+</table>
+<p>B16 and B18: <code>onnxruntime</code> and <code>cv2</code> are imported only in <code>libs/ml_runtime</code>. The two live-person models and the optical-flow analysis therefore sit behind the three ports above; <code>libs/liveness</code> holds only decision logic and never names a back-end.</p>
+<h3 id="61-standalone-live-person-call">6.1 Standalone live-person call</h3>
+<p>Stories: US-API03-001. <code>POST /v1/faces/liveness</code> (contract C-API03-01): the live-person check alone. No search, no match, no template, no enrolled employee needed. The reply states the tier that ran. A tenant switch can turn the call off.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/liveness/liveness_router.py</code></td>
+<td>extend (stub with prefix /liveness today)</td>
+<td>liveness_router.check</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/liveness/liveness_response_schema.py</code></td>
+<td>new</td>
+<td>LivenessResponse.from_verdict; LivenessData</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/presenters/liveness_response_presenter.py</code></td>
+<td>new</td>
+<td>LivenessResponsePresenter.present; LivenessResponsePresenter.visible_signals</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/liveness_only_pipeline_service.py</code></td>
+<td>new</td>
+<td>LivenessOnlyPipelineService.run</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/dependencies/pipeline_dependency.py</code></td>
+<td>extend (created by EPIC-API-01)</td>
+<td>pipeline_dependency.get_liveness_pipeline</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/test_liveness_only_pipeline_service.py</code></td>
+<td>new</td>
+<td>TestLivenessOnly.test_switch_off_is_forbidden; TestLivenessOnly.test_no_employee_fields_in_reply; TestLivenessOnly.test_stops_after_live_step; TestLivenessOnly.test_tier_always_stated</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_liveness_contract.py</code></td>
+<td>new</td>
+<td>TestLivenessContract.test_reply_matches_openapi (one case per story, both routes)</td>
+<td>US-API03-001</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-001-BE-09</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CaptureStageService.run</td>
+<td>backend/libs/pipeline/services/capture_stage_service.py (EPIC-API-01)</td>
+<td>LivenessOnlyPipelineService.run (decode, gate, live person; no embed)</td>
+<td>US-API03-001</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-001-BE-10</code></td>
+</tr>
+<tr>
+<td>PolicyReaderPort.read</td>
+<td>backend/libs/pipeline/ports/policy_reader_port.py (EPIC-API-01; PolicyService by EPIC-TEN-06; switch from EPIC-PLT-02)</td>
+<td>LivenessOnlyPipelineService.run (standalone switch)</td>
+<td>US-API03-001</td>
+<td>-</td>
+<td><code>ST-API03-001-BE-11</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: LivenessOnlyPipelineService.run (US-API03-001)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the tenant switch for the standalone call; when it is off refuse with FORBIDDEN and run nothing (blue; stand-in: on).</td>
+<td>PolicyReaderPort.read</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Consume the challenge if one was sent.</td>
+<td>LivePersonPort.consume_challenge</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Decode the photos and run the presence gate with the check profile. Open point 5 of the epic asks whether the gate applies; HLD 12.4 says it does.</td>
+<td>CaptureStageService.run</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Run the live-person service for the tier chosen by the input (burst, single photo, infrared added). The call ends here: no embedding, no search, no storage.</td>
+<td>LivenessCheckService.check</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Record the call once, including a refusal.</td>
+<td>CallRecordService.record</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Build the reply: verdict, tier, score band, reason code. Full signals only for administrator-scope keys and the log.</td>
+<td>LivenessResponsePresenter.present</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Standalone call, key flow</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Caller
+    participant R as liveness_router.check
+    participant G as Guards (EPIC-SEC-01)
+    participant P as LivenessOnlyPipelineService
+    participant K as CaptureStageService
+    participant S as LivenessCheckService
+    participant L as CallRecordService
+    C-&gt;&gt;R: POST /v1/faces/liveness
+    R-&gt;&gt;G: key, tenant, limit, size
+    R-&gt;&gt;P: run(command)
+    P-&gt;&gt;K: run(photos, check profile)
+    K-&gt;&gt;S: check(input)
+    S--&gt;&gt;K: LivenessVerdict
+    K--&gt;&gt;P: verdict
+    P-&gt;&gt;L: record(outcome)
+    P--&gt;&gt;R: LivenessVerdict
+    R--&gt;&gt;C: 200 with is_live, tier, score band, reason
+</pre>
+<h3 id="62-burst-check-and-the-decision-rules">6.2 Burst check and the decision rules</h3>
+<p>Stories: US-API03-002, US-API03-003. Tier 2: two models score each photo, the burst is analysed for frozen frames, rigid flat motion, small movement and glare, and the first rule that fires decides. Each outcome has one reason code. This is the real work behind the <code>LivePersonPort</code> of EPIC-API-01.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/liveness/services/burst_liveness_service.py</code></td>
+<td>new</td>
+<td>BurstLivenessService.check; BurstLivenessService._score_frames; BurstLivenessService._majority</td>
+<td>US-API03-002</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-002-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/policies/burst_decision_policy.py</code></td>
+<td>new</td>
+<td>BurstDecisionPolicy.decide; BurstDecisionPolicy._rule_frozen; BurstDecisionPolicy._rule_appearance; BurstDecisionPolicy._rule_planar; BurstDecisionPolicy._rule_borderline; BurstDecisionPolicy._rule_glare</td>
+<td>US-API03-003</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-003-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/liveness_check_service.py</code></td>
+<td>new</td>
+<td>LivenessCheckService.check; LivenessCheckService._choose_tier; LivenessCheckService._combine</td>
+<td>US-API03-002</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-002-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/pipeline/services/live_person_stage_service.py</code></td>
+<td>new</td>
+<td>LivePersonStageService.consume_challenge; LivePersonStageService.check</td>
+<td>US-API03-002</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-002-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/minifasnet_live_person_service.py</code></td>
+<td>new</td>
+<td>MiniFasNetLivePersonService.score; MiniFasNetLivePersonService._load_pair</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-08</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/opencv_burst_signals_service.py</code></td>
+<td>new</td>
+<td>OpenCvBurstSignalsService.burst_signals; OpenCvBurstSignalsService._face_change; OpenCvBurstSignalsService._flow; OpenCvBurstSignalsService._landmark_motion; OpenCvBurstSignalsService._glare</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-09</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/test_burst_liveness_service.py</code></td>
+<td>new</td>
+<td>TestBurstLiveness.test_two_to_five_frames; TestBurstLiveness.test_majority_of_photos; TestBurstLiveness.test_burst_is_default; TestBurstLiveness.test_tier_and_score_in_verdict</td>
+<td>US-API03-002</td>
+<td>-</td>
+<td><code>ST-API03-002-BE-10</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/policies/test_burst_decision_policy.py</code></td>
+<td>new</td>
+<td>TestBurstDecision.test_rules_in_order; TestBurstDecision.test_first_rule_wins; TestBurstDecision.test_pass_codes</td>
+<td>US-API03-003</td>
+<td>-</td>
+<td><code>ST-API03-003-BE-05</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RejectionReplyPolicy.reply_for</td>
+<td>backend/libs/common/policies/rejection_reply_policy.py (EPIC-API-01 stand-in; list owned by EPIC-API-05)</td>
+<td>SpoofRejectedException (code, message and hint; no threshold or model name)</td>
+<td>US-API03-003</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-003-BE-06</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: BurstLivenessService.check (US-API03-002)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Check the frame count against 2 to 5; otherwise 400 naming frames (the schema stops it first; this is the second lock).</td>
+<td>LivenessSettings</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Score each photo with both models through the port; take the mean, the lowest and the share labelled real (majority).</td>
+<td>LivePersonModelPort.score; BurstLivenessService._majority</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ask the signal port for the largest pixel change inside the face, the rigidity and speed of the face flow against its surround, the landmark movement and the glare.</td>
+<td>BurstSignalsPort.burst_signals</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Pass scores and signals to the decision rules.</td>
+<td>BurstDecisionPolicy.decide</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Return tier 2, score and reason; keep the signals for the log only. Pass code is LIVE_CHALLENGE_FLOW_VERIFIED when a valid challenge was used, otherwise LIVE_MULTI_FRAME_VERIFIED.</td>
+<td>LivenessVerdict</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: BurstDecisionPolicy.decide: rules in order, first that fires decides (US-API03-003)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Rule 1, frozen or duplicated frames: largest pixel change inside the face below 0.45.</td>
+<td>BurstDecisionPolicy._rule_frozen (STATIC_REPLAY_DETECTED)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Rule 2, appearance: mean real score below 0.58, or any photo below 0.42, or fewer than half the photos real.</td>
+<td>BurstDecisionPolicy._rule_appearance (SPOOF_DETECTED_MULTI_FRAME_PAD)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rule 3, flat rigid motion: rigidity at or above 0.88, face flow speed at or above 1.2 and mean score below 0.85.</td>
+<td>BurstDecisionPolicy._rule_planar (PLANAR_MOTION_SPOOF_DETECTED)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rule 4, borderline: score 0.58 to 0.78, landmark movement below 0.0022 and glare above 0.08.</td>
+<td>BurstDecisionPolicy._rule_borderline (BORDERLINE_LOW_MOTION_SPOOF)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Rule 5, screen glare: mean score below 0.72 and glare above 0.14.</td>
+<td>BurstDecisionPolicy._rule_glare (SCREEN_GLARE_SPOOF_SUSPECTED)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>None fired: live, with the pass code. Every value above is a setting read from <code>LivenessSettings</code> (POC default, calibrated on ABC pictures); a caller can never change one.</td>
+<td>LivePassCode</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision rules of the burst</strong></p>
+<pre class="mermaid">flowchart TD
+    S[Scores and signals] --&gt; R1{Rule 1 frozen frames}
+    R1 --&gt;|yes| X1[STATIC_REPLAY_DETECTED]
+    R1 --&gt;|no| R2{Rule 2 appearance}
+    R2 --&gt;|yes| X2[SPOOF_DETECTED_MULTI_FRAME_PAD]
+    R2 --&gt;|no| R3{Rule 3 flat rigid motion}
+    R3 --&gt;|yes| X3[PLANAR_MOTION_SPOOF_DETECTED]
+    R3 --&gt;|no| R4{Rule 4 borderline and still}
+    R4 --&gt;|yes| X4[BORDERLINE_LOW_MOTION_SPOOF]
+    R4 --&gt;|no| R5{Rule 5 screen glare}
+    R5 --&gt;|yes| X5[SCREEN_GLARE_SPOOF_SUSPECTED]
+    R5 --&gt;|no| OK[LIVE_MULTI_FRAME_VERIFIED or LIVE_CHALLENGE_FLOW_VERIFIED]
+</pre>
+<p><code>LivePersonStageService</code> is the adapter that makes <code>LivenessCheckService</code> satisfy the <code>LivePersonPort</code> of EPIC-API-01 (consume challenge, then check). It replaces <code>FakeLivePerson</code> in <code>pipeline_dependency</code>. It also holds the fail-closed rule of slice 6.4.</p>
+<h3 id="63-single-photo-fallback-and-infrared-hook">6.3 Single-photo fallback and infrared hook</h3>
+<p>Stories: US-API03-004, US-API03-005. Tier 1 for terminals that cannot send a burst (weaker, marked in the reply) and tier 3, the optional infrared image, switched on per tenant. A failed infrared check overrides a pass.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/liveness/services/single_photo_liveness_service.py</code></td>
+<td>new</td>
+<td>SinglePhotoLivenessService.check</td>
+<td>US-API03-004</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-004-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/infrared_hook_service.py</code></td>
+<td>new</td>
+<td>InfraredHookService.check; InfraredHookService.combine</td>
+<td>US-API03-005</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-005-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/opencv_infrared_stats_service.py</code></td>
+<td>new</td>
+<td>OpenCvInfraredStatsService.infrared_stats</td>
+<td>US-API03-005</td>
+<td>-</td>
+<td><code>ST-API03-005-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/test_single_photo_liveness_service.py</code></td>
+<td>new</td>
+<td>TestSinglePhoto.test_passes_at_058; TestSinglePhoto.test_print_or_screen_refused; TestSinglePhoto.test_marked_weaker_tier</td>
+<td>US-API03-004</td>
+<td>-</td>
+<td><code>ST-API03-004-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/test_infrared_hook_service.py</code></td>
+<td>new</td>
+<td>TestInfraredHook.test_flat_surface_refused; TestInfraredHook.test_fail_overrides_pass; TestInfraredHook.test_switch_off_ignored_and_said</td>
+<td>US-API03-005</td>
+<td>-</td>
+<td><code>ST-API03-005-BE-04</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PolicyReaderPort.read</td>
+<td>backend/libs/pipeline/ports/policy_reader_port.py (EPIC-API-01; switch from EPIC-PLT-02, FR-003.3 blue)</td>
+<td>LivenessCheckService._choose_tier (infrared switch comes in the input)</td>
+<td>US-API03-005</td>
+<td>-</td>
+<td><code>ST-API03-005-BE-05</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: SinglePhotoLivenessService.check (US-API03-004)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Decode is done by the capture stage; take the one image.</td>
+<td>LivenessInput</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Score it with both models.</td>
+<td>LivePersonModelPort.score</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Compare the real score with 0.58 (a setting). At or above: LIVE_PASSIVE_VERIFIED. Below: SPOOF_DETECTED_PASSIVE_PAD.</td>
+<td>LivenessSettings</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Return tier 1 and the reason; the presenter marks tier 1 as the weaker check.</td>
+<td>LivenessVerdict</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: InfraredHookService (US-API03-005)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read the tenant switch for infrared (it arrives in the input; blue; stand-in: off). If off, ignore the image and note it in the reply.</td>
+<td>LivenessInput</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Measure contrast and mean brightness.</td>
+<td>InfraredStatsPort.infrared_stats</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Contrast below 14 or brightness outside 20 to 245: IR_FLAT_SURFACE_SPOOF; no live face: IR_NO_LIVE_FACE.</td>
+<td>InfraredHookService.check</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Combine with the other tiers: a failed infrared check overrides a pass of the burst or single photo.</td>
+<td>InfraredHookService.combine</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-single-use-challenge-and-fail-closed-rules">6.4 Single-use challenge and fail-closed rules</h3>
+<p>Stories: US-API03-006, US-API03-007. <code>POST /v1/sessions/challenge</code> (contract C-API03-02) gives a challenge that lives 45 seconds and works once, bound to the tenant. When the cache is down a burst whose challenge cannot be checked is refused and never let through; the rate limit falls back to the in-process counter (DR-15) and limits the burst, it does not refuse it by itself.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/routers/liveness/challenge_router.py</code></td>
+<td>new (folder routers/liveness exists)</td>
+<td>challenge_router.issue</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-02</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/liveness/challenge_response_schema.py</code></td>
+<td>new</td>
+<td>ChallengeResponse.from_challenge</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-03</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/challenge_service.py</code></td>
+<td>new</td>
+<td>ChallengeService.issue; ChallengeService.consume; ChallengeService._flash_sequence</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-04</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/ports/challenge_store_port.py</code></td>
+<td>new</td>
+<td>ChallengeStorePort.put; ChallengeStorePort.take</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-05</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/redis_challenge_store_service.py</code></td>
+<td>new (libs/cache holds only its door today)</td>
+<td>RedisChallengeStoreService.put; RedisChallengeStoreService.take (read and delete in one step, 45 s expiry)</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-06</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/main.py</code></td>
+<td>extend (also touched by EPIC-API-01 and EPIC-API-02)</td>
+<td>main.create_app (include the liveness and challenge routers; start-up integrity)</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-07</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/policies/weaker_tier_policy.py</code></td>
+<td>new</td>
+<td>WeakerTierPolicy.allow</td>
+<td>US-API03-007</td>
+<td>-</td>
+<td><code>ST-API03-007-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/policies/test_weaker_tier_policy.py</code></td>
+<td>new</td>
+<td>TestWeakerTier.test_cache_down_burst_refused; TestWeakerTier.test_single_photo_only_if_policy_allows</td>
+<td>US-API03-007</td>
+<td>-</td>
+<td><code>ST-API03-007-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RateLimitService.check_rate</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01)</td>
+<td>rate_limit_dependency.require_rate_limit on challenge_router.issue (a flood is counted and refused 429)</td>
+<td>US-API03-006</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-006-BE-08</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: ChallengeService (US-API03-006)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Issue: the guards have set the tenant from the key. Make a random <code>challenge_id</code> from the secure random source (helper of EPIC-SEC-01).</td>
+<td>ChallengeService.issue</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Store it with the tenant and a 45-second expiry; the store removes it by itself after 45 seconds, so it cannot grow without limit.</td>
+<td>RedisChallengeStoreService.put</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Return <code>challenge_id</code>, <code>expires_at</code> and, when used, a <code>flash_sequence</code> (a list of colours; measured and returned but not part of the decision, HLD 12.2).</td>
+<td>ChallengeService._flash_sequence</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Consume: read and delete in one atomic step; compare the stored tenant with the caller's tenant.</td>
+<td>RedisChallengeStoreService.take</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Unknown, expired, already used or another tenant's challenge: InvalidChallengeException (INVALID_OR_REPLAYED_CHALLENGE). Two calls at the same moment: only one gets the value.</td>
+<td>ChallengeService.consume</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: WeakerTierPolicy.allow and the fail-closed path (US-API03-007)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Try to read the challenge. The rate counter is read from the cache, or from the in-process counter when the cache is down (DR-15). When the cache answers, nothing changes.</td>
+<td>LivePersonStageService.consume_challenge</td>
+</tr>
+<tr>
+<td>2</td>
+<td>When the cache is down and the call is a burst and its challenge cannot be checked: refuse with SERVICE_UNAVAILABLE. It is never allowed through. The rate limit is not a reason to refuse: it falls back to the in-process counter.</td>
+<td>LivePersonStageService.check</td>
+</tr>
+<tr>
+<td>3</td>
+<td>When the cache is down and the call is a single photo: allow it only if the tenant policy allows the weaker tier; the caller does not choose.</td>
+<td>WeakerTierPolicy.allow</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mark the downgrade in the log row.</td>
+<td>CallRecordService.record</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lifecycle of a challenge</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Issued: POST /v1/sessions/challenge
+    Issued --&gt; Consumed: first use by the same tenant
+    Issued --&gt; Expired: 45 seconds pass
+    Issued --&gt; Refused: used again, or another tenant
+    Consumed --&gt; [*]
+    Expired --&gt; [*]
+    Refused --&gt; [*]
+</pre>
+<h3 id="65-log-of-every-live-person-call-and-repeated-spoof-attempts">6.5 Log of every live-person call and repeated spoof attempts</h3>
+<p>Stories: US-API03-008. Every live-person or challenge call leaves one log row without image. Repeated spoof refusals from one key raise an alert and are visible to the tenant; the key is not blocked by this alone.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/liveness/services/spoof_attempt_service.py</code></td>
+<td>new</td>
+<td>SpoofAttemptService.record_refusal; SpoofAttemptService._count_in_minute</td>
+<td>US-API03-008</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-008-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/libs/liveness/services/test_spoof_attempt_service.py</code></td>
+<td>new</td>
+<td>TestSpoofAttempts.test_alert_at_five_in_a_minute</td>
+<td>US-API03-008</td>
+<td>-</td>
+<td><code>ST-API03-008-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CallRecordService.record</td>
+<td>backend/libs/pipeline/services/call_record_service.py (EPIC-API-01; writes through CheckLogService of EPIC-TEN-07)</td>
+<td>LivenessOnlyPipelineService.run and the challenge route (outcome, tier, score, reason, no image)</td>
+<td>US-API03-008</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-008-BE-03</code></td>
+</tr>
+<tr>
+<td>MetricsService.raise_alert</td>
+<td>backend/libs/observability/services/metrics_service.py (EPIC-SEC-01; method suggested)</td>
+<td>SpoofAttemptService.record_refusal (alert to the named owner)</td>
+<td>US-API03-008</td>
+<td>-</td>
+<td><code>ST-API03-008-BE-04</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps: SpoofAttemptService.record_refusal (US-API03-008; AC-SEC-API-03-18, blue)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Calls (Class.method)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A spoof refusal is raised by the check; the pipeline calls this method with the tenant and key prefix.</td>
+<td>LivenessOnlyPipelineService.run</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Count refusals of this key in the current minute (counter in the cache).</td>
+<td>SpoofAttemptService._count_in_minute</td>
+</tr>
+<tr>
+<td>3</td>
+<td>At 5 in a minute (suggested threshold, a setting) raise an alert to the owner. The refusals are already in the tenant's log; the key is not blocked.</td>
+<td>MetricsService.raise_alert</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A cache failure here never changes the refusal: the call stays refused.</td>
+<td>SpoofAttemptService.record_refusal</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-access-validation-limits-safe-replies-and-start-up">6.6 Access, validation, limits, safe replies and start-up</h3>
+<p>Stories: US-API03-009, US-API03-010, US-API03-011, US-API03-012, US-API03-013. The key, scope, tenant, size, rate and error rules of the platform wired on both routes, plus the request schema that stops bad input at the door.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/liveness/liveness_request_schema.py</code></td>
+<td>new</td>
+<td>LivenessRequest.check_fields; LivenessRequest.to_command</td>
+<td>US-API03-010</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-010-BE-01</code></td>
+</tr>
+<tr>
+<td><code>backend/apps/recognition_api/schemas/liveness/test_liveness_request_schema.py</code></td>
+<td>new</td>
+<td>TestLivenessRequest.test_frames_2_to_5; TestLivenessRequest.test_url_is_invalid_image; TestLivenessRequest.test_unknown_field_refused</td>
+<td>US-API03-010</td>
+<td>-</td>
+<td><code>ST-API03-010-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Platform classes reused here</strong> (built by another epic, not rebuilt; the sub-task here is the wiring and the test that proves the control).</p>
+<table>
+<thead>
+<tr>
+<th>Class and method</th>
+<th>Built by (epic and file)</th>
+<th>Wired in</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>backend/libs/access/services/api_key_authentication_service.py (EPIC-SEC-01)</td>
+<td>api_key_dependency.require_api_key on both routers</td>
+<td>US-API03-009</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-009-BE-01</code></td>
+</tr>
+<tr>
+<td>RolePermissionPolicy.allow_key_scope</td>
+<td>backend/libs/access/policies/ (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key(scope=liveness or challenge)</td>
+<td>US-API03-009</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-009-BE-02</code></td>
+</tr>
+<tr>
+<td>TenantScopeService.scope_for_key</td>
+<td>backend/libs/access/services/tenant_scope_service.py (EPIC-SEC-01)</td>
+<td>tenant_dependency.require_tenant</td>
+<td>US-API03-009</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-009-BE-03</code></td>
+</tr>
+<tr>
+<td>RateLimitService.check_failed_auth</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key</td>
+<td>US-API03-009</td>
+<td>-</td>
+<td><code>ST-API03-009-BE-04</code></td>
+</tr>
+<tr>
+<td>AuditService.record_security_event</td>
+<td>backend/libs/audit/services/audit_service.py (EPIC-SEC-01; method suggested)</td>
+<td>api_key_dependency.require_api_key</td>
+<td>US-API03-009</td>
+<td>-</td>
+<td><code>ST-API03-009-BE-05</code></td>
+</tr>
+<tr>
+<td>ImageCheckService.check_image</td>
+<td>backend/libs/ml_runtime/ (EPIC-SEC-01, Image check)</td>
+<td>OpenCvImageDecoderService.decode (EPIC-API-01)</td>
+<td>US-API03-010</td>
+<td>-</td>
+<td><code>ST-API03-010-BE-03</code></td>
+</tr>
+<tr>
+<td>PhotoInput.check_photos</td>
+<td>backend/apps/recognition_api/schemas/common/photo_input_schema.py (EPIC-API-01)</td>
+<td>LivenessRequest extends PhotoInput</td>
+<td>US-API03-010</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-010-BE-04</code></td>
+</tr>
+<tr>
+<td>BodySizeMiddleware.dispatch</td>
+<td>backend/apps/recognition_api/middleware/body_size_middleware.py (EPIC-SEC-01)</td>
+<td>main.create_app</td>
+<td>US-API03-010</td>
+<td>-</td>
+<td><code>ST-API03-010-BE-05</code></td>
+</tr>
+<tr>
+<td>RateLimitService.check_rate</td>
+<td>backend/libs/cache/services/rate_limit_service.py (EPIC-SEC-01)</td>
+<td>rate_limit_dependency.require_rate_limit on /faces/liveness (per-minute limit and monthly allowance)</td>
+<td>US-API03-011</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-011-BE-01</code></td>
+</tr>
+<tr>
+<td>BaseApiException.to_failure_body</td>
+<td>backend/libs/common/errors/base_exception.py (EPIC-SEC-01)</td>
+<td>main.create_app handler</td>
+<td>US-API03-012</td>
+<td>-</td>
+<td><code>ST-API03-012-BE-01</code></td>
+</tr>
+<tr>
+<td>AppSettings.require_secure_transport</td>
+<td>backend/config/ (EPIC-SEC-01, Settings)</td>
+<td>main.create_app</td>
+<td>US-API03-012</td>
+<td>-</td>
+<td><code>ST-API03-012-BE-02</code></td>
+</tr>
+<tr>
+<td>api_key_dependency.require_api_key</td>
+<td>backend/apps/recognition_api/dependencies/ (EPIC-SEC-01)</td>
+<td>both routers (an error inside a security check refuses; it never allows)</td>
+<td>US-API03-012</td>
+<td>-</td>
+<td><code>ST-API03-012-BE-03</code></td>
+</tr>
+<tr>
+<td>UnitOfWork.run</td>
+<td>backend/libs/database/services/ (EPIC-SEC-01; name suggested)</td>
+<td>CallRecordService.record (the log row is the only write; undone completely on failure)</td>
+<td>US-API03-012</td>
+<td>-</td>
+<td><code>ST-API03-012-BE-04</code></td>
+</tr>
+<tr>
+<td>ModelIntegrityService.verify_all</td>
+<td>backend/libs/ml_runtime/ (EPIC-SEC-01; name suggested)</td>
+<td>main.create_app start-up and readiness; covers the two live-person model files</td>
+<td>US-API03-013</td>
+<td>-</td>
+<td><code>ST-API03-013-BE-01</code></td>
+</tr>
+<tr>
+<td>PipelineGates.dependency_audit</td>
+<td>build pipeline gate of <code>make check</code> (EPIC-SEC-01; name suggested)</td>
+<td>the build</td>
+<td>US-API03-013</td>
+<td>-</td>
+<td><code>ST-API03-013-BE-02</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="67-tests-live-person-inside-the-three-calls-accuracy-replay-and-boundary">6.7 Tests: live person inside the three calls, accuracy, replay and boundary</h3>
+<p>Stories: US-API03-014, US-API03-015, US-API03-016. The journey through verify, identify and enrol, the APCER and BPCER runs and single-photo timing, the replay and challenge tests, and the key, tenant and probing tests.</p>
+<p><strong>File table.</strong> Action: keep = exists and is not changed; extend = exists (checked with <code>ls</code>) and gets new content; new = does not exist yet.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Reserved sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/api/test_liveness.py</code></td>
+<td>new</td>
+<td>TestLivenessApi (genuine and spoof bursts to the three calls; tiers; infrared; switch)</td>
+<td>US-API03-014</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-014-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_liveness_in_calls_journey.py</code></td>
+<td>new</td>
+<td>TestLivenessJourney.test_burst_runs_in_verify_identify_enrol</td>
+<td>US-API03-014</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-014-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_challenge_replay.py</code></td>
+<td>new</td>
+<td>TestChallengeReplay.test_second_use_refused; TestChallengeReplay.test_two_calls_one_wins; TestChallengeReplay.test_other_tenant_refused; TestChallengeReplay.test_expired_refused</td>
+<td>US-API03-015</td>
+<td>C-API03-02</td>
+<td><code>ST-API03-015-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/accuracy/test_apcer_bpcer.py</code></td>
+<td>new</td>
+<td>TestApcerBpcer.test_burst_single_infrared_reported_separately</td>
+<td>US-API03-015</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-015-IN-02</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_liveness_single_photo_time.py</code></td>
+<td>new</td>
+<td>TestSinglePhotoTime.test_about_32_ms_on_reference_cpu</td>
+<td>US-API03-015</td>
+<td>C-API03-01</td>
+<td><code>ST-API03-015-IN-03</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_boundary_liveness.py</code></td>
+<td>new</td>
+<td>TestTenantBoundaryLiveness (two tenants, probing, same reply for unknown and enrolled person)</td>
+<td>US-API03-016</td>
+<td>C-API03-01; C-API03-02</td>
+<td><code>ST-API03-016-IN-01</code></td>
+</tr>
+<tr>
+<td><code>backend/tests/data/datasets.json</code></td>
+<td>extend (exists; also extended by EPIC-API-01 and EPIC-API-02)</td>
+<td>add set liveness-attacks (printed photo, phone screen, frozen frame, genuine; made-up people)</td>
+<td>US-API03-015</td>
+<td>-</td>
+<td><code>ST-API03-015-IN-04</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>One owner per contract. The request and reply tables are not repeated: they are in <code>stories.json</code> and in the epic (API contract pages).</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route</th>
+<th>Owner story</th>
+<th>Stories that use it</th>
+<th>Owner epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API03-01</td>
+<td>POST /v1/faces/liveness</td>
+<td>US-API03-001</td>
+<td>US-API03-002, US-API03-003, US-API03-004, US-API03-005, US-API03-007, US-API03-008, US-API03-009, US-API03-010, US-API03-011, US-API03-012, US-API03-014, US-API03-015, US-API03-016</td>
+<td>Owner: EPIC-API-03</td>
+</tr>
+<tr>
+<td>C-API03-02</td>
+<td>POST /v1/sessions/challenge</td>
+<td>US-API03-006</td>
+<td>US-API03-009, US-API03-011, US-API03-012, US-API03-014, US-API03-015, US-API03-016</td>
+<td>Owner: EPIC-API-03</td>
+</tr>
+</tbody>
+</table>
+<p>Both contracts of this epic are owned here. Used by others: C-API03-02 is consumed by EPIC-API-01 (enrol, US-API01-003) and EPIC-API-02 (verify and identify, US-API02-013) through <code>LivePersonPort.consume_challenge</code>; C-API03-01 is not called by them (they call the library through the port).</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>The secure coding baseline names the controls; the code letters A01 to A10 are an internal tag. One row per control. A row marked Reuse names the platform class of EPIC-SEC-01 (or the class of the epic that built it) and the sub-task here that wires and proves it. A class marked suggested has a method name that EPIC-SEC-01's LLD may change. <span class="blue">CR-baseline</span> marks are kept from the epic.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>No key, unknown key, revoked key or a console cookie is refused 401 with the same body</td>
+<td>US-API03-009; both contracts</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API03-009-BE-01</td>
+<td>AC-SEC-API-03-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A key whose scope does not allow the route is refused 403 on the route itself</td>
+<td>US-API03-009; both contracts</td>
+<td>RolePermissionPolicy.allow_key_scope</td>
+<td>ST-API03-009-BE-02</td>
+<td>AC-SEC-API-03-02</td>
+<td>Reuse RolePermissionPolicy (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The tenant comes from the key only</td>
+<td>US-API03-009; both contracts</td>
+<td>TenantScopeService.scope_for_key</td>
+<td>ST-API03-009-BE-03</td>
+<td>AC-SEC-API-03-03</td>
+<td>Reuse TenantScopeService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The standalone call never reads or compares any employee: its pipeline has no path to the recognition or employee libraries, so it cannot be used to probe who is enrolled</td>
+<td>US-API03-001; C-API03-01</td>
+<td>LivenessOnlyPipelineService.run</td>
+<td>ST-API03-001-BE-06</td>
+<td>AC-SEC-API-03-16</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A challenge works only for the tenant that asked for it</td>
+<td>US-API03-006; C-API03-02</td>
+<td>ChallengeService.consume</td>
+<td>ST-API03-006-BE-04</td>
+<td>AC-SEC-API-03-14</td>
+<td>New (uses the single-use rule of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The reply holds no employee ID, similarity or candidate; device keys get verdict, tier, score band and reason only</td>
+<td>US-API03-001; C-API03-01</td>
+<td>LivenessResponsePresenter.present</td>
+<td>ST-API03-001-BE-05</td>
+<td>AC-SEC-API-03-16</td>
+<td>New (follows Presenters of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td><span class="blue">The refusal message and hint carry no threshold, model name or internal limit; detailed signals go to the log and to administrator-scope keys</span></td>
+<td>US-API03-003; C-API03-01</td>
+<td>BurstDecisionPolicy.decide</td>
+<td>ST-API03-003-BE-04</td>
+<td>AC-SEC-API-03-17</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Plain HTTP is refused or redirected before any image is read; the cache and database links use secure transport</td>
+<td>US-API03-012; both contracts</td>
+<td>AppSettings.require_secure_transport</td>
+<td>ST-API03-012-BE-02</td>
+<td>AC-SEC-API-03-09</td>
+<td>Reuse AppSettings (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No photo, key secret or token in a reply, error or log line</td>
+<td>US-API03-012; both contracts</td>
+<td>LivenessResponsePresenter.present</td>
+<td>ST-API03-001-BE-05</td>
+<td>AC-SEC-API-03-08</td>
+<td>New (follows Presenters of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Every field has type, length, format and range; frames 2 to 5; hostile text stays plain text; unknown fields are refused</td>
+<td>US-API03-010; C-API03-01</td>
+<td>LivenessRequest.check_fields</td>
+<td>ST-API03-010-BE-01</td>
+<td>AC-SEC-API-03-04</td>
+<td>New (builds on Request schemas of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>An image is accepted only by content (JPEG, PNG, WebP), within 12 MB and undamaged; INVALID_IMAGE otherwise</td>
+<td>US-API03-010; C-API03-01</td>
+<td>ImageCheckService.check_image</td>
+<td>ST-API03-010-BE-03</td>
+<td>AC-SEC-API-03-05</td>
+<td>Reuse ImageCheckService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A request over 50 MB compressed is refused 413 before the body is read</td>
+<td>US-API03-010; both contracts</td>
+<td>BodySizeMiddleware.dispatch</td>
+<td>ST-API03-010-BE-05</td>
+<td>AC-SEC-API-03-05</td>
+<td>Reuse BodySizeMiddleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>600 requests a minute per key by default (429 with Retry-After); used-up allowance gives ALLOWANCE_EXCEEDED</td>
+<td>US-API03-011; C-API03-01</td>
+<td>RateLimitService.check_rate</td>
+<td>ST-API03-011-BE-01</td>
+<td>AC-SEC-API-03-07</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A recorded burst replayed, or two calls using one challenge at once, gives one winner; the challenge is read and deleted in one atomic step and expires after 45 seconds</td>
+<td>US-API03-006; C-API03-02</td>
+<td>RedisChallengeStoreService.take</td>
+<td>ST-API03-006-BE-06</td>
+<td>AC-SEC-API-03-14</td>
+<td>New (uses the single-use rule of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">Challenge requests count against the same per-minute limit; a flood is refused 429 and stored challenges expire</span></td>
+<td>US-API03-006; C-API03-02</td>
+<td>RateLimitService.check_rate</td>
+<td>ST-API03-006-BE-08</td>
+<td>AC-SEC-API-03-19</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">When the cache is down a burst whose challenge cannot be checked is refused and never allowed (the rate limit falls back to the in-process counter, DR-15); the single-photo tier is offered only if the tenant policy allows it</span></td>
+<td>US-API03-007; C-API03-01</td>
+<td>WeakerTierPolicy.allow</td>
+<td>ST-API03-007-BE-01</td>
+<td>AC-SEC-API-03-15</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The log row is the only write; a failed write is undone completely</td>
+<td>US-API03-012; both contracts</td>
+<td>UnitOfWork.run</td>
+<td>ST-API03-012-BE-04</td>
+<td>AC-SEC-API-03-11</td>
+<td>Reuse UnitOfWork (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>One standard failure body; no stack, query, path or library name</td>
+<td>US-API03-012; both contracts</td>
+<td>BaseApiException.to_failure_body</td>
+<td>ST-API03-012-BE-01</td>
+<td>AC-SEC-API-03-08</td>
+<td>Reuse BaseApiException (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>An error inside the key, scope or cache check refuses or answers 503; it never allows the call</td>
+<td>US-API03-012; both contracts</td>
+<td>api_key_dependency.require_api_key</td>
+<td>ST-API03-012-BE-03</td>
+<td>AC-SEC-API-03-11</td>
+<td>Reuse api_key_dependency (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td><span class="blue">The spoof reply is built from the code, a short message and a hint only, through the one reply policy</span></td>
+<td>US-API03-003; C-API03-01</td>
+<td>RejectionReplyPolicy.reply_for</td>
+<td>ST-API03-003-BE-06</td>
+<td>AC-SEC-API-03-17</td>
+<td>Reuse RejectionReplyPolicy (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>The build stops on a critical or high dependency finding that has a fix</td>
+<td>US-API03-013</td>
+<td>PipelineGates.dependency_audit</td>
+<td>ST-API03-013-BE-02</td>
+<td>AC-SEC-API-03-13</td>
+<td>Reuse Pipeline gates (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Repeated wrong keys are limited and alerted; the reply never says whether the key id exists; revoked key refused within 60 seconds</td>
+<td>US-API03-009; both contracts</td>
+<td>RateLimitService.check_failed_auth</td>
+<td>ST-API03-009-BE-04</td>
+<td>AC-SEC-API-03-12</td>
+<td>Reuse RateLimitService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Key lookup compares a hash in constant time; unknown, revoked and malformed keys get one identical reply</td>
+<td>US-API03-009; both contracts</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API03-009-BE-01</td>
+<td>AC-SEC-API-03-01</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>The two live-person model files are checked against their recorded checksum at start-up; a mismatch keeps the service not ready</td>
+<td>US-API03-013</td>
+<td>ModelIntegrityService.verify_all</td>
+<td>ST-API03-013-BE-01</td>
+<td>AC-SEC-API-03-13</td>
+<td>Reuse ModelIntegrityService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>One unchangeable log row per live-person or challenge call with outcome, tier, score band and reason code; no image</td>
+<td>US-API03-008; both contracts</td>
+<td>CallRecordService.record</td>
+<td>ST-API03-008-BE-03</td>
+<td>AC-SEC-API-03-10</td>
+<td>Reuse CallRecordService (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td><span class="blue">Repeated spoof refusals from one key (5 in a minute) raise an alert to the owner and show in the tenant log; the key is not blocked by this alone</span></td>
+<td>US-API03-008; C-API03-01</td>
+<td>SpoofAttemptService.record_refusal</td>
+<td>ST-API03-008-BE-01</td>
+<td>AC-SEC-API-03-18</td>
+<td>New (alerts through MetricsService of EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Refused keys and scopes go to the security log and to the alert counter</td>
+<td>US-API03-009; both contracts</td>
+<td>AuditService.record_security_event</td>
+<td>ST-API03-009-BE-05</td>
+<td>AC-SEC-API-03-12</td>
+<td>Reuse AuditService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>A web address where an image is expected is refused INVALID_IMAGE; the server never fetches an image address</td>
+<td>US-API03-010; C-API03-01</td>
+<td>PhotoInput.check_photos</td>
+<td>ST-API03-010-BE-04</td>
+<td>AC-SEC-API-03-06</td>
+<td>Reuse PhotoInput (EPIC-API-01)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>From (epic)</th>
+<th>Status</th>
+<th>Used where</th>
+<th>How reached (port)</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key, tenant, scope, rate and size guards; base exception; audit; metrics and alerts; settings; image check; model integrity; unit of work</td>
+<td>EPIC-SEC-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>both routers, main</td>
+<td>platform classes</td>
+<td>Test doubles in <code>backend/tests/api/conftest.py</code> (created by EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Capture stage, ports and stand-ins, PhotoInput, CallRecordService, rejection codes</td>
+<td>EPIC-API-01</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>standalone pipeline, stage adapter</td>
+<td>files named in section 6</td>
+<td>none needed if built in order</td>
+</tr>
+<tr>
+<td>Presence gate for the standalone call</td>
+<td>EPIC-API-04</td>
+<td>INTERNAL-TBD-Future (TBD-API03-01)</td>
+<td>CaptureStageService (EPIC-API-01)</td>
+<td><code>PresenceGatePort.assess</code></td>
+<td><code>FakePresenceGate</code></td>
+</tr>
+<tr>
+<td>Tenant switches for standalone call and infrared (FR-003.3, blue)</td>
+<td>EPIC-PLT-02</td>
+<td>INTERNAL-TBD-Future (TBD-API03-02)</td>
+<td>LivenessOnlyPipelineService, LivenessCheckService</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code> (standalone on, infrared off)</td>
+</tr>
+<tr>
+<td>What counts as a check (Q-014); usage of live-person calls</td>
+<td>EPIC-TEN-08</td>
+<td>INTERNAL-TBD-Future (TBD-API03-03)</td>
+<td>CallRecordService</td>
+<td><code>UsageCounterPort.count</code></td>
+<td><code>LoggingUsageCounter</code> (EPIC-API-02) or <code>NullUsageCounter</code> (EPIC-API-01)</td>
+</tr>
+<tr>
+<td>Reason-code list including the pass codes</td>
+<td>EPIC-API-05</td>
+<td>INTERNAL-TBD-Future (TBD-API03-04)</td>
+<td>RejectionReplyPolicy, LivePassCode</td>
+<td><code>RejectionCode</code></td>
+<td>Annex D D.5 list plus the three pass codes of HLD 12.2</td>
+</tr>
+<tr>
+<td>Policy flag that allows the weaker tier when the cache is down</td>
+<td>EPIC-TEN-06</td>
+<td>INTERNAL-TBD-Future (TBD-API03-05)</td>
+<td>WeakerTierPolicy</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code> (allowed)</td>
+</tr>
+<tr>
+<td>Optional infrared camera on ABC's terminal (INT-L)</td>
+<td>ABC</td>
+<td>INTERNAL-CONFIRMED hook; device not confirmed (Q-002)</td>
+<td>InfraredHookService</td>
+<td><code>ir_image</code> field</td>
+<td>Sample infrared data in tests</td>
+</tr>
+<tr>
+<td>Redis (challenge and counters); live-person models</td>
+<td>Platform</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>ChallengeStorePort; LivePersonModelPort</td>
+<td>Redis client; ONNX Runtime</td>
+<td>docker-compose; <code>FakeLivePersonModel</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-tbd-future-references-of-the-stories">8.2 TBD-Future references of the stories</h3>
+<table>
+<thead>
+<tr>
+<th>TBD id</th>
+<th>What is waiting</th>
+<th>Port (named interface)</th>
+<th>Stand-in</th>
+<th>Resolution trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-API03-01</td>
+<td>Presence gate (EPIC-API-04) for the standalone call</td>
+<td><code>PresenceGatePort</code></td>
+<td><code>FakePresenceGate</code></td>
+<td>EPIC-API-04 LLD or build</td>
+</tr>
+<tr>
+<td>TBD-API03-02</td>
+<td>Tenant switches (EPIC-PLT-02; FR-003.3 is blue)</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code></td>
+<td>FR-003.3 confirmed</td>
+</tr>
+<tr>
+<td>TBD-API03-03</td>
+<td>What counts as a check (Q-014)</td>
+<td><code>UsageCounterPort.count</code></td>
+<td><code>NullUsageCounter</code>; the call is logged</td>
+<td>Q-014 answered</td>
+</tr>
+<tr>
+<td>TBD-API03-04</td>
+<td>Reason-code list and pass codes (EPIC-API-05)</td>
+<td><code>RejectionCode</code>, <code>RejectionReplyPolicy.reply_for</code>, <code>LivePassCode</code></td>
+<td>Annex D D.5 list plus pass codes, written by EPIC-API-01 and here</td>
+<td>EPIC-API-05 LLD</td>
+</tr>
+<tr>
+<td>TBD-API03-05</td>
+<td>Policy flag for the weaker tier (EPIC-TEN-06)</td>
+<td><code>PolicyReaderPort.read</code></td>
+<td><code>DefaultPolicyReader</code></td>
+<td>EPIC-TEN-06 built</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>Given by (class or file)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-01, EPIC-API-02</td>
+<td>The real live-person engine and the challenge, behind the <code>LivePersonPort</code> they already call</td>
+<td><code>LivePersonStageService</code>, <code>ChallengeService</code></td>
+</tr>
+<tr>
+<td>EPIC-API-01, EPIC-API-02</td>
+<td>Challenge issue contract C-API03-02</td>
+<td><code>challenge_router.issue</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-07</td>
+<td>Log rows of every live-person and challenge call, with tier, score band and reason</td>
+<td><code>CallRecordService.record</code></td>
+</tr>
+<tr>
+<td>EPIC-TEN-10</td>
+<td>APCER and BPCER and spoof counts by reason</td>
+<td>log row fields and <code>tests/accuracy/test_apcer_bpcer.py</code></td>
+</tr>
+<tr>
+<td>EPIC-PLT-02, EPIC-TEN-06</td>
+<td>Names of the switches they must provide</td>
+<td><code>TenantCheckPolicy</code> fields: standalone_liveness_on, infrared_on, weaker_tier_allowed (EPIC-API-01 port)</td>
+</tr>
+<tr>
+<td>EPIC-API-09</td>
+<td>Accuracy and timing runs</td>
+<td>tests/accuracy, <code>test_liveness_single_photo_time.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Effect</th>
+<th>Mitigation in this design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Live-person model licences may limit commercial or on-premise use (HLD risk 2)</td>
+<td>Model cannot ship</td>
+<td>Models sit behind <code>LivePersonModelPort</code>; a stronger or licensed model replaces the back-end only</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Thresholds are POC values</td>
+<td>Wrong APCER or BPCER</td>
+<td>All values are settings; calibrate on ABC pictures; APCER and BPCER runs by tier</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A reply that shows rule values lets an attacker tune a spoof</td>
+<td>Spoofs pass</td>
+<td>Device keys see reason and score band only (AC-SEC-API-03-17)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Forced downgrade by taking Redis down</td>
+<td>Weaker tier used</td>
+<td>Fail closed for burst; single photo only by tenant policy and logged</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Optical-flow work is heavy and blocks other calls</td>
+<td>Slow checks</td>
+<td>Runs in the one bounded pool of <code>ml_runtime</code>; timing test per tier</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ABC may have no infrared device (Q-002)</td>
+<td>Tier 3 cannot be tested on ABC hardware</td>
+<td>Test with sample infrared data; switch off by default</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Depends on</th>
+<th>Why here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>EPIC-SEC-01 platform classes</td>
+<td>-</td>
+<td>-</td>
+<td>Guards, settings, base exception</td>
+</tr>
+<tr>
+<td>2</td>
+<td>EPIC-API-01 foundation (ports, CaptureStageService, stand-ins)</td>
+<td>-</td>
+<td>1</td>
+<td>This epic fills the <code>LivePersonPort</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Foundation 6.0: door, port, enums, errors, settings, model ports, factory and fakes</td>
+<td>001, 002, 003, 005, 006</td>
+<td>2</td>
+<td>Contracts first; fakes make every later step testable</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Model back-ends and burst signals; decision policy; burst service</td>
+<td>002, 003</td>
+<td>3</td>
+<td>Core of the epic</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Single photo and infrared services</td>
+<td>004, 005</td>
+<td>3</td>
+<td>Small, independent of the burst</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Challenge store, challenge service, weaker-tier policy, challenge route</td>
+<td>006, 007</td>
+<td>3</td>
+<td>Needed for replay protection and by EPIC-API-01 and EPIC-API-02</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Liveness facade, stage adapter, standalone pipeline, route, presenter</td>
+<td>001, 002</td>
+<td>4, 5, 6</td>
+<td>Joins the pieces; replaces <code>FakeLivePerson</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Log and spoof-attempt wiring; platform guard wiring; start-up checks</td>
+<td>008, 009, 010, 011, 012, 013</td>
+<td>7</td>
+<td>Wraps the routes</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Tests: journey, replay, accuracy, timing, tenant boundary</td>
+<td>014, 015, 016</td>
+<td>8</td>
+<td>Proves the rest</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counts are taken from the test plan of each story in <code>STORIES-EPIC-API-03-Live-Person-Check-v0.1.html</code>. The S cases also prove the rows of section 7a. Back-end tests are pytest (letter J kept for unit tests); there is no screen, so there are no UX cases and no Vitest or Playwright browser cases.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Kind</th>
+<th>Cases (from stories)</th>
+<th>Where it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>Unit (pytest, beside the code)</td>
+<td>20</td>
+<td><code>backend/libs/**/test_*.py</code>, <code>backend/apps/**/test_*.py</code></td>
+</tr>
+<tr>
+<td>P</td>
+<td>API (pytest and httpx against the app)</td>
+<td>26</td>
+<td><code>backend/tests/api/</code></td>
+</tr>
+<tr>
+<td>E</td>
+<td>End-to-end journey (see open point on Playwright)</td>
+<td>6</td>
+<td><code>backend/tests/e2e/</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Contract (reply against the OpenAPI file)</td>
+<td>21</td>
+<td><code>backend/tests/api/</code> (contract module)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Security (OWASP tags in 7a, tenant and key boundary)</td>
+<td>25</td>
+<td><code>backend/tests/security/</code></td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>98</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cases per story.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API03-001</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>US-API03-002</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-API03-003</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-API03-004</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API03-005</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>US-API03-006</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API03-007</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API03-008</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API03-009</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API03-010</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API03-011</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API03-012</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API03-013</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>US-API03-014</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>US-API03-015</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>9</td>
+</tr>
+<tr>
+<td>US-API03-016</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>5</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p>S cases come from the story test plans and cover the codes of section 7a. Journeys: workflows W6, W7 and W8 (the live-person check inside the gate flows). There are no WF- or IT- ids in the stories of this epic. The APCER and BPCER runs and the single-photo timing run are the first uses of the performance letter F for this epic.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p>Each point has a suggested answer in blue. The first group is Appendix B of the epic (numbers kept). The second group (DQ) are design questions found while writing this LLD.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point (epic Appendix B)</th>
+<th>Suggested answer</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reason codes. FR-017.4 names 3 burst spoof codes; HLD 12.2 and Annex D D.5 add PLANAR_MOTION_SPOOF_DETECTED and BORDERLINE_LOW_MOTION_SPOOF. The pass codes (LIVE_MULTI_FRAME_VERIFIED, LIVE_CHALLENGE_FLOW_VERIFIED, LIVE_PASSIVE_VERIFIED) are in the HLD but not in D.5. HLD 13.4 uses LIVENESS_FAILED, which D.5 does not have. FR-003.2 and D.5 differ on the rate-limit code.</td>
+<td><span class="blue">Add the two codes to FR-017.4 and FR-031.3; list the pass codes in D.5; drop LIVENESS_FAILED from HLD 13.4.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Challenge. POST /v1/sessions/challenge (Annex D, HLD 5.5, 12.2) is not in the FR-031.1 endpoint list and no requirement covers it. Whether the challenge is required for the burst tier, or optional, is not stated.</td>
+<td><span class="blue">Add a requirement; suggested: required for the burst tier, optional for single photo.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Standalone path. HLD 5.5 says /v1/liveness; Annex D and FR-020.1 say /v1/faces/liveness.</td>
+<td><span class="blue">Use /v1/faces/liveness; correct HLD 5.5.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Frames and image together. Precedence is not stated (FR-031.2).</td>
+<td><span class="blue">Suggested: frames wins; refuse a request with exactly one frame.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Presence gate on the standalone call. FR-020 is silent; HLD 12.4 says the live-person-only call stops after step 11 (so the gate at step 6 runs); Annex D lists no gate figures in the reply.</td>
+<td><span class="blue">Decide whether the gate applies to the standalone call.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Counting and switching. FR-003.3 (blue) switches infrared and the standalone call per tenant; whether a standalone call counts against the allowance is open (Q-014); behaviour when the capability is off is not stated.</td>
+<td><span class="blue">Suggested: refuse with FORBIDDEN when off; count one standalone call as a check (Q-014).</span></td>
+<td>ABC (Q-014), product owner</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Infrared. FR-019.3 (blue) depends on ABC's device (Q-002); ABC is assumed to have none, so the tier cannot be tested on ABC's hardware. An ir_image sent while the feature is off: ignore or refuse.</td>
+<td><span class="blue">Test with sample infrared data; suggested: ignore and say so.</span></td>
+<td>ABC (Q-002)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Signals in the reply. Annex D lists signals in the liveness reply to a device key; this tells an attacker which rule fired and by how much.</td>
+<td><span class="blue">Return verdict, tier, score band and reason code to device keys; full signals to administrator-scope keys and the log.</span></td>
+<td>Product owner, security lead</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Burst spacing. FR-017.1 says photos about 300 ms apart; the request has no per-photo time stamps in Annex D, so the server cannot check the spacing.</td>
+<td><span class="blue">Check frame count and frame difference only, or add a capture time per frame.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Downgrade. When Redis is down the burst tier fails closed and the single-photo tier is offered (HLD 13.4); an attacker could try to force a downgrade.</td>
+<td><span class="blue">Allow the downgrade only where the tenant policy says so, and log it (blue criterion).</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Thresholds. All decision values are POC defaults (0.58, 0.42, 0.45 and so on); they must be calibrated on ABC pictures (OI-005; Annex E). The screen-colour flash is returned but not in the decision. A 3D mask is in scope only if asked (Q-SEC-01 in HLD Appendix C, a different id from Q-018; baseline G-4).</td>
+<td><span class="blue">Calibrate before go-live; ask ABC the attack level.</span></td>
+<td>ABC, Deepmindz</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Digital HR photos. The single-photo passive check may refuse genuine digital photos submitted for enrolment (see EPIC-API-01, Appendix B item 11).</td>
+<td><span class="blue">Decide how HR photos are handled.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Model licences (HLD risk 2, G.5-10) for the live-person models may limit commercial or on-premise use.</td>
+<td><span class="blue">Complete the legal review before build.</span></td>
+<td>Deepmindz legal</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Roles. No console role calls these routes. Role rules for Platform Support and Viewer do not apply to /v1.</td>
+<td><span class="blue">State that /v1 accepts keys only.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Security gaps from the baseline. G-1 (effort), G-2 and Q-018 (no penetration test; Proposal wording), G-5 (plain vector, not used here). Device trust and the injection of images without a camera remain a customer-side risk (Annex G T2).</td>
+<td><span class="blue">As suggested in the baseline section 8.</span></td>
+<td>Project owner, ABC</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Blocking queries. Q-001 and Q-002 (photos per check, device, infrared), Q-008 (mode), Q-014 (counting).</td>
+<td><span class="blue">Answer before the LLD of the burst settings.</span></td>
+<td>ABC</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design questions (DQ)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Design question</th>
+<th>Suggested answer</th>
+<th>Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DQ-01</td>
+<td>For the standalone call a non-live result can be HTTP 200 (a completed check) or 422 (a refused check). The epic leaves it open.</td>
+<td><span class="blue">200 with <code>is_live: false</code> and the reason for the standalone call (the check completed); 422 inside enrol, verify and identify, where the whole call is refused.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-02</td>
+<td>Is the challenge required for a burst? The epic allows a call without one, but its open point 2 suggests required.</td>
+<td><span class="blue">Setting <code>challenge_required_for_burst</code>, default off in this draft; switch on after ABC confirms the terminal can ask for a challenge.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>DQ-03</td>
+<td>Optical flow and glare need <code>cv2</code>, which only <code>ml_runtime</code> may import (B16).</td>
+<td><span class="blue">Two ports (<code>BurstSignalsPort</code>, <code>InfraredStatsPort</code>) with OpenCV back-ends in <code>ml_runtime</code>; <code>libs/liveness</code> stays pure logic.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-04</td>
+<td>Skeleton route prefix is /liveness; the contract path is /v1/faces/liveness (HLD 5.5 says /v1/liveness).</td>
+<td><span class="blue">Prefix /faces and route /liveness; correct HLD 5.5.</span></td>
+<td>Solution architect</td>
+</tr>
+<tr>
+<td>DQ-05</td>
+<td>Who sees the full signals of a verdict.</td>
+<td><span class="blue">Device keys: verdict, tier, score band, reason. Administrator-scope keys and the log: full signals. Scope names as in EPIC-API-02 DQ-07.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>DQ-06</td>
+<td>An epic-specific class (<code>RedisChallengeStoreService</code>) goes into the shared library <code>libs/cache</code>.</td>
+<td><span class="blue">Accept; it follows the same rules as the other cache services and is owned by this epic.</span></td>
+<td>Tech lead</td>
+</tr>
+<tr>
+<td>DQ-07</td>
+<td>Defaults of the stand-in policy for the new switches.</td>
+<td><span class="blue">Standalone on, infrared off, weaker tier allowed, in development and test only.</span></td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>DQ-08</td>
+<td>The screen-colour flash is measured and returned but not part of the decision (HLD 12.2).</td>
+<td><span class="blue">Keep <code>flash_sequence</code> in the reply as the HLD says; decide use after the attack tests (HLD 15.3).</span></td>
+<td>ABC and Deepmindz</td>
+</tr>
+<tr>
+<td>DQ-09</td>
+<td><code>LivePersonStageService</code> belongs to this epic but replaces a stand-in in a file of EPIC-API-01 (<code>pipeline_dependency</code>).</td>
+<td><span class="blue">One line changes in <code>pipeline_dependency</code>; EPIC-API-03 makes it when it is built.</span></td>
+<td>Tech lead</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>Deepmindz</td>
+<td>First draft of the LLD (pass 1: document, no pseudo-code files yet).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

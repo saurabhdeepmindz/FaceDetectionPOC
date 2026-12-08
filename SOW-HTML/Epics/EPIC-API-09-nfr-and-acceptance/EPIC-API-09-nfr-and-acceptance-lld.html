@@ -1,0 +1,2748 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-API-09 Non-functional requirements and acceptance</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-API-09 Non-functional requirements and acceptance</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a></li><li><a href='#4-architecture'>4. Architecture</a></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-shared-thin'>6.0 Foundation (shared, thin)</a></li><li><a href='#61-request-size-and-rate-limits-on-every-call'>6.1 Request size and rate limits on every call</a></li><li><a href='#62-heavy-image-work-does-not-block-other-requests'>6.2 Heavy image work does not block other requests</a></li><li><a href='#63-no-session-state-on-a-server-instances-can-be-added'>6.3 No session state on a server; instances can be added</a></li><li><a href='#64-search-stays-fast-as-employees-grow-and-never-crosses-tenants'>6.4 Search stays fast as employees grow and never crosses tenants</a></li><li><a href='#65-monthly-allowance-and-suspended-tenants-are-refused-cleanly'>6.5 Monthly allowance and suspended tenants are refused cleanly</a></li><li><a href='#66-revoked-keys-stop-at-once-keys-are-stored-as-hashes'>6.6 Revoked keys stop at once; keys are stored as hashes</a></li><li><a href='#67-key-scope-and-test-keys-are-enforced'>6.7 Key scope and test keys are enforced</a></li><li><a href='#68-alert-on-repeated-refusals'>6.8 Alert on repeated refusals</a></li><li><a href='#69-every-query-is-limited-to-the-keys-tenant-one-negative-test-per-resource'>6.9 Every query is limited to the key&#x27;s tenant: one negative test per resource</a></li><li><a href='#610-encryption-memory-only-photos-and-clean-logs-are-proved'>6.10 Encryption, memory-only photos and clean logs are proved</a></li><li><a href='#611-administrator-second-factor-and-sign-in-limits'>6.11 Administrator second factor and sign-in limits</a></li><li><a href='#612-release-security-gates'>6.12 Release security gates</a></li><li><a href='#613-environments-start-from-one-release-and-hold-no-live-data'>6.13 Environments start from one release and hold no live data</a></li><li><a href='#614-automated-functional-test-run'>6.14 Automated functional test run</a></li><li><a href='#615-recognition-and-spoof-evaluation-on-abcs-pictures'>6.15 Recognition and spoof evaluation on ABC&#x27;s pictures</a></li><li><a href='#616-load-test-and-spike'>6.16 Load test and spike</a></li><li><a href='#617-throughput-on-one-8-core-server-and-one-t4-gpu-server'>6.17 Throughput on one 8-core server and one T4 GPU server</a></li><li><a href='#618-security-test-run-and-route-inventory'>6.18 Security test run and route inventory</a></li><li><a href='#619-keep-acceptance-reports-and-answer-the-compliance-question'>6.19 Keep acceptance reports and answer the compliance question</a></li><li><a href='#6z-story-to-slice-map'>6.Z Story to slice map</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-tbd-references-ports-and-stand-ins'>8.3 TBD references, ports and stand-ins</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points-with-a-suggested-answer'>11. Open points with a suggested answer</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-api-09-non-functional-requirements-and-acceptance-v01">LLD EPIC-API-09 Non-functional requirements and acceptance (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Colour: black is stated or agreed; <span class="blue">blue</span> is Suggested, to confirm.</p>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This LLD designs the part of FDAPI that makes the promise 'how well it works and how ABC will accept it' (module M012; FR-042, FR-044, FR-045): size and rate limits on every call, the bounded image pool, the safety checks around keys and tenants, and the acceptance runs (functional, recognition and spoof evaluation, load and spike, security, environments). The controls themselves are built once in EPIC-SEC-01; this epic adds the few classes only it needs and, above all, the test and report code that proves them. API-only: no screen, no front-end file. FR-043 (accuracy and speed dashboard) is EPIC-TEN-10. The security run is Deepmindz's own test, not an independent penetration test and not a certification (Q-018).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Count or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>19 (BE, INT; ids in section 6.Z)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>1 (1 owned here, 0 reference-only, owned by another epic)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>0 (API-only epic; no front-end slice, no HF page)</td>
+</tr>
+<tr>
+<td>Slices</td>
+<td>19 (plus the foundation list 6.0)</td>
+</tr>
+<tr>
+<td>Files in the slice tables</td>
+<td>85</td>
+</tr>
+<tr>
+<td>Classes (distinct names)</td>
+<td>79</td>
+</tr>
+<tr>
+<td>Reserved sub-tasks</td>
+<td>85</td>
+</tr>
+<tr>
+<td>Security criteria (AC-SEC)</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>v0.1 (5 Dec 2026)</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>v0.1 (5 Dec 2026)</td>
+</tr>
+<tr>
+<td>HLD</td>
+<td>v0.9 and annexes C, D, F, G</td>
+</tr>
+<tr>
+<td>Secure coding baseline</td>
+<td>v0.1 (<code>source-code/docs/foundation/SECURITY-BASELINE-v0.1.md</code>)</td>
+</tr>
+<tr>
+<td>Project Structure</td>
+<td>v0.2</td>
+</tr>
+<tr>
+<td>Platform security LLD</td>
+<td>EPIC-SEC-01 (written in parallel; platform classes are cited by the names of its section 9c)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review, pass 1 (no pseudo-code yet)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope.</strong> In: slices 6.1 to 6.19. Out: building the shared security controls (EPIC-SEC-01), administrator sign-in (EPIC-LGN-01), the accuracy dashboard (EPIC-TEN-10), hosting set-up (EPIC-API-08), an independent penetration test and any certification.</p>
+<p><strong>Conventions used in this document.</strong> A router or guard is a module of functions, not a class; this LLD writes it as a class name (for example <code>FacesRouter</code>) and its route function as the method, because the security table needs <code>Class.method</code>. Test classes follow the pytest style (<code>TestX.test_y</code>). <code>J</code> is the letter of a back-end unit test (pytest); a <code>Jest unit</code> of the story test plans is read as pytest unit. Platform method names (for example <code>RolePermissionPolicy.is_allowed</code>) are suggestions until the EPIC-SEC-01 LLD fixes them.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The skeleton has empty <code>tests/{api,e2e,security,load,accuracy}</code> folders (each with <code>.gitkeep</code>), <code>tests/data/seed_test_data.py</code> with its test-or-staging guard, and <code>libs/*/__init__.py</code> doors only. Rate limiting, body-size middleware, key verification, the tenant filter, the log filter and the scan gates are EPIC-SEC-01 classes, reused by name.</li>
+<li><strong>Few product classes, many proofs.</strong> Only four product classes are new here (<code>InferencePoolService</code>, <code>UploadSizeGuard</code>, <code>ImageDownscaleService</code>, <code>AllowanceUnitPolicy</code>) plus three small policies and a payload exception. The rest of the epic is test, report and pipeline code.</li>
+<li><strong>One owner per contract.</strong> C-API09-01 (the limits on every call) is owned here; it is a behaviour, not a route.</li>
+<li><strong>Targets are targets until measured.</strong> Reports state the figure, the conditions and 'target' or 'measured'. A GPU figure not measured says 'not measured'.</li>
+<li><strong>Same tests, any environment.</strong> The same suites run on local, staging, production cloud and on-premise; only data and figures differ (TBD-API09-B15 is open for on-premise acceptance).</li>
+<li><strong>Assume, never block.</strong> The load tool, who supplies pictures, the spike value and the pass rule each get a stand-in and a named place to change (section 8.3).</li>
+<li><strong>Small classes.</strong> No class passes 250 lines or 30 lines per method.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<p>Action: keep, extend, replace, new. A file is called existing only when it was seen in the skeleton on 5 Dec 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Action</th>
+<th>Where (real path)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tests/{api,e2e,security,load,accuracy}</td>
+<td>Tests</td>
+<td>keep (folders), new files</td>
+<td>backend/tests/</td>
+<td>Each folder holds <code>.gitkeep</code> only</td>
+</tr>
+<tr>
+<td>tests/data/seed_test_data.py, datasets.json</td>
+<td>Tests</td>
+<td>keep</td>
+<td>backend/tests/data/</td>
+<td>Guard allows <code>test</code> and <code>staging</code> only; used by the environment tests</td>
+</tr>
+<tr>
+<td>BodySizeMiddleware</td>
+<td>Platform (EPIC-SEC-01)</td>
+<td>extend</td>
+<td>backend/apps/recognition_api/middleware/body_size_middleware.py</td>
+<td>Decompressed cap and 413 only</td>
+</tr>
+<tr>
+<td>RateLimitService, KeyCacheService, KeyVerificationService, ApiKeyAuthenticationService, TenantScopeService, LogMaskingService, AccountLockPolicy, SignInService, MfaService, Pipeline gates</td>
+<td>Platform (EPIC-SEC-01, EPIC-TEN-05, EPIC-LGN-01)</td>
+<td>reuse, unchanged</td>
+<td>see 6.0</td>
+<td>Proved here, not rebuilt</td>
+</tr>
+<tr>
+<td>InferencePoolService, ServiceBusyException</td>
+<td>Technical</td>
+<td>new</td>
+<td>backend/libs/ml_runtime/{services,errors}/</td>
+<td>The epic says 'existing (POC)'; not in this skeleton</td>
+</tr>
+<tr>
+<td>UploadSizeGuard, ImageDownscaleService, PayloadTooLargeException</td>
+<td>Technical / base</td>
+<td>new</td>
+<td>backend/libs/ml_runtime/services/, backend/libs/common/errors/</td>
+<td>Epic-specific</td>
+</tr>
+<tr>
+<td>MetricsService (label <code>instance</code>)</td>
+<td>Technical</td>
+<td>extend (file created by EPIC-API-06)</td>
+<td>backend/libs/observability/services/</td>
+<td>One label</td>
+</tr>
+<tr>
+<td>RefusalAlertPolicy</td>
+<td>Technical</td>
+<td>new</td>
+<td>backend/libs/observability/policies/</td>
+<td>Epic-specific</td>
+</tr>
+<tr>
+<td>AllowanceUnitPolicy</td>
+<td>Domain</td>
+<td>new</td>
+<td>backend/libs/usage/policies/</td>
+<td><span class="blue">Suggested</span> switch for TBD-API09-B01</td>
+</tr>
+<tr>
+<td>ReleaseGatePolicy, EnvironmentPolicy</td>
+<td>Technical (<code>libs/deployment</code>, created by EPIC-API-08)</td>
+<td>new</td>
+<td>backend/libs/deployment/policies/</td>
+<td>Epic-specific</td>
+</tr>
+<tr>
+<td>ReleaseGateCommand</td>
+<td>Apps</td>
+<td>new</td>
+<td>backend/apps/control_panel/commands/</td>
+<td>Folder holds <code>.gitkeep</code> only</td>
+</tr>
+<tr>
+<td>vector search repository, usage counter, limits service</td>
+<td>Domain (EPIC-API-02, PLT-02)</td>
+<td>reuse</td>
+<td>see 6.0</td>
+<td>Measured and proved only</td>
+</tr>
+<tr>
+<td>Load scripts (Locust), index growth run, throughput run</td>
+<td>Tests</td>
+<td>new</td>
+<td>backend/tests/load/</td>
+<td>Tool named: Locust (suggested)</td>
+</tr>
+<tr>
+<td>Evaluation runner</td>
+<td>Tests</td>
+<td>new</td>
+<td>backend/tests/accuracy/</td>
+<td>Existing accuracy files of EPIC-API-02 are separate</td>
+</tr>
+<tr>
+<td>Security helpers (resource catalogue, route inventory, log scanner) and report writer</td>
+<td>Tests</td>
+<td>new</td>
+<td>backend/tests/security/, backend/tests/support/</td>
+<td>New <code>support</code> folder</td>
+</tr>
+<tr>
+<td>environments.yml, alert rules, compliance answer</td>
+<td>Delivery / documents</td>
+<td>new</td>
+<td>deploy/environments/, deploy/monitoring/, docs/acceptance/</td>
+<td>Top-level folders (see EPIC-API-08 design question Q1)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<p>Product classes sit in the request path (limits, pool, search). Everything else sits around it: test runners, reports, and the release gate.</p>
+<p><strong>Request path and what this epic adds</strong></p>
+<pre class="mermaid">flowchart LR
+    C[Caller] --&gt; M[BodySizeMiddleware 413 and gzip cap]
+    M --&gt; R[RateLimitService 429, EPIC-SEC-01]
+    R --&gt; A[Key and tenant guards, EPIC-SEC-01]
+    A --&gt; L[LimitsService allowance, EPIC-PLT-02]
+    L --&gt; G[UploadSizeGuard and ImageDownscaleService]
+    G --&gt; P[InferencePoolService bounded pool]
+    P --&gt; V[Vector search, EPIC-API-02]
+    V --&gt; DB[(PostgreSQL + pgvector)]
+    P --&gt; OUT[Reply or 429 / 503 in standard body]
+</pre>
+<p><strong>Acceptance runs and stored reports</strong></p>
+<pre class="mermaid">flowchart TB
+    RC[Release candidate] --&gt; GATE[ReleaseGateCommand: scans, checklist, boundary test]
+    GATE --&gt; FUN[TestFunctionalApiGroups]
+    GATE --&gt; EVA[EvaluationRunner on ABC pictures]
+    GATE --&gt; LOAD[Locust: ramp, 30 min hold, spike]
+    GATE --&gt; SEC[Security run and RouteInventory]
+    FUN --&gt; W[AcceptanceReportWriter]
+    EVA --&gt; W
+    LOAD --&gt; W
+    SEC --&gt; W
+    W --&gt; ST[(docs/releases/R/acceptance)]
+    EVA -. shown by .-&gt; TEN10[EPIC-TEN-10 dashboard]
+</pre>
+<p><strong>Front-end folders.</strong> None. No file is added under <code>frontend/src</code>; the evaluation results are displayed by EPIC-TEN-10.</p>
+<h2 id="5-data">5. Data</h2>
+<p>No new table. Usage counters, <code>api_keys</code>, tenant tables and the vector index are read through other epics' repositories; evaluation tables (<code>evaluation_runs</code>, <code>evaluation_results</code>, <code>evaluation_points</code>, migration 0007) belong to EPIC-TEN-10. The acceptance report store is a folder of files, not a table.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Entities (from the story)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API09-001</td>
+<td>Redis counters per key and minute</td>
+<td>Redis counters (EPIC-SEC-01 service)</td>
+<td>Redis counters per key and minute</td>
+</tr>
+<tr>
+<td>US-API09-002</td>
+<td>-</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-003</td>
+<td>metrics</td>
+<td>metrics</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-004</td>
+<td>vector index (test copies)</td>
+<td>synthetic templates in the test database</td>
+<td>Vector index</td>
+</tr>
+<tr>
+<td>US-API09-005</td>
+<td>usage counters, tenant status</td>
+<td>-</td>
+<td>Usage counters</td>
+</tr>
+<tr>
+<td>US-API09-006</td>
+<td><code>api_keys</code> (hash), key cache</td>
+<td>-</td>
+<td><code>api_keys</code> (hash); Key cache</td>
+</tr>
+<tr>
+<td>US-API09-007</td>
+<td><code>api_keys</code> (scope, test or live)</td>
+<td>-</td>
+<td><code>api_keys</code> (scope, test or live)</td>
+</tr>
+<tr>
+<td>US-API09-008</td>
+<td>refusal counters</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-009</td>
+<td>every tenant table (tests)</td>
+<td>-</td>
+<td>Every tenant table</td>
+</tr>
+<tr>
+<td>US-API09-010</td>
+<td>logs of a run</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-011</td>
+<td>sign-in routes</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-012</td>
+<td>scan and test reports</td>
+<td>release report</td>
+<td>Release reports</td>
+</tr>
+<tr>
+<td>US-API09-013</td>
+<td>environment data</td>
+<td>-</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-014</td>
+<td>all API groups</td>
+<td>pass report</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-015</td>
+<td>ABC pictures (deleted after the run)</td>
+<td>evaluation report</td>
+<td>None (pictures deleted)</td>
+</tr>
+<tr>
+<td>US-API09-016</td>
+<td>-</td>
+<td>load report</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-017</td>
+<td>-</td>
+<td>throughput report</td>
+<td>None</td>
+</tr>
+<tr>
+<td>US-API09-018</td>
+<td>OpenAPI route list</td>
+<td>security report</td>
+<td>None of its own; it reads or writes through the shared repositories.</td>
+</tr>
+<tr>
+<td>US-API09-019</td>
+<td>reports</td>
+<td>acceptance report store</td>
+<td>Acceptance report store</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<h3 id="60-foundation-shared-thin">6.0 Foundation (shared, thin)</h3>
+<p>Platform items used by many slices. They are built by EPIC-SEC-01 or the epic named; this epic reuses them by the names of the EPIC-SEC-01 section 9c until its LLD is published. No sub-task is reserved here for them.</p>
+<table>
+<thead>
+<tr>
+<th>Shared item</th>
+<th>Comes from</th>
+<th>Used by slices</th>
+<th>Action here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RateLimitService</code>, <code>KeyCacheService</code></td>
+<td>EPIC-SEC-01, EPIC-TEN-05</td>
+<td>6.1, 6.6</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>KeyVerificationService</code>, <code>ApiKeyAuthenticationService</code>, <code>KeyService</code></td>
+<td>EPIC-SEC-01, EPIC-TEN-05</td>
+<td>6.6, 6.7</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>TenantScopeService</code>, row-level security</td>
+<td>EPIC-SEC-01</td>
+<td>6.4, 6.9</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>LogMaskingService</code>, <code>ErrorPresenter</code></td>
+<td>EPIC-SEC-01</td>
+<td>6.1, 6.10</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>SignInService</code>, <code>MfaService</code>, <code>AccountLockPolicy</code></td>
+<td>EPIC-SEC-01, EPIC-LGN-01</td>
+<td>6.11</td>
+<td>Reuse (checked from outside)</td>
+</tr>
+<tr>
+<td>Pipeline gates and <code>Jenkinsfile</code></td>
+<td>EPIC-SEC-01</td>
+<td>6.12</td>
+<td>Reuse; stage added in 6.12</td>
+</tr>
+<tr>
+<td><code>LimitsService</code>, <code>UsageCounterService</code></td>
+<td>EPIC-PLT-02</td>
+<td>6.5</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>DatabaseVectorSearchRepository</code> (vector search repository)</td>
+<td>EPIC-API-02</td>
+<td>6.4</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>HealthService</code>, <code>MetricsService</code></td>
+<td>EPIC-API-06</td>
+<td>6.2, 6.3</td>
+<td>Reuse; one label added</td>
+</tr>
+<tr>
+<td><code>LimitSettings</code>, settings loader, environments, on-premise package</td>
+<td>EPIC-API-08</td>
+<td>6.1, 6.2, 6.13, 6.17</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td><code>ImageDecoderService</code>, <code>PhotoBufferService</code></td>
+<td>EPIC-API-07</td>
+<td>6.1, 6.2</td>
+<td>Reuse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-request-size-and-rate-limits-on-every-call">6.1 Request size and rate limits on every call</h3>
+<p>Contract C-API09-01 is a behaviour of every <code>/v1/**</code> and <code>/admin/v1/**</code> call, not a route: size caps, 413, downscale, rate limit with its headers and 429. The rate limiter and the body-size middleware are platform classes of EPIC-SEC-01 and are reused; this epic adds the decompressed-size cap, the 413 reason, the downscale and the per-key proof. The 413 reason code and whether 12 MB is per image or per request are open (TBD-API09-B05).</p>
+<p><strong>Layer:</strong> Back end: <code>recognition_api</code> middleware, <code>libs/ml_runtime</code>, <code>libs/common</code>. <strong>Stories:</strong> US-API09-001.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/apps/recognition_api/middleware/body_size_middleware.py</code></td>
+<td>extend (file is created by EPIC-SEC-01 US-SEC01-011; this epic adds the decompressed cap and the 413 mapping)</td>
+<td><code>BodySizeMiddleware</code>: <code>dispatch</code>, <code>_read_with_cap</code>. Stops reading a gzip body at the decompressed limit (<span class="blue">suggested</span>, AC-SEC-API-09-09); body over 50 MB compressed gives 413 with nothing processed</td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/common/errors/payload_too_large_exception.py</code></td>
+<td>new</td>
+<td><code>PayloadTooLargeException</code>. HTTP 413; reason code name is <span class="blue">suggested</span> <code>PAYLOAD_TOO_LARGE</code> (Annex D.5 lists none: TBD-API09-B05)</td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/upload_size_guard_service.py</code></td>
+<td>new (skeleton: <code>libs/ml_runtime/__init__.py</code> only)</td>
+<td><code>UploadSizeGuard</code>: <code>check_image</code>. Image over 12 MB gives <code>PayloadTooLargeException</code>; then calls the downscale</td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/image_downscale_service.py</code></td>
+<td>new</td>
+<td><code>ImageDownscaleService</code>: <code>downscale</code>. Longest side over 1280 px is reduced to 1280 before use; runs in the bounded pool</td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/cache/services/rate_limit_service.py</code></td>
+<td>reuse (file is created by EPIC-SEC-01; counter key per key id and minute; not changed here, only proved)</td>
+<td><code>RateLimitService</code>: <code>check</code>. Reuse; headers <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>Retry-After</code></td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/test_upload_size_guard_service.py</code></td>
+<td>new</td>
+<td><code>TestUploadSizeGuard</code>: <code>test_over_12mb_refused</code>, <code>test_1280_downscale</code>, <code>test_small_image_untouched</code></td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_limits_headers.py</code></td>
+<td>new</td>
+<td><code>TestLimitsHeaders</code>: <code>test_413_nothing_processed</code>, <code>test_downscaled_result_normal</code>, <code>test_429_with_retry_after_and_headers</code>; <code>TestContractEveryCall</code>: <code>test_c_api09_01_limits_on_every_route</code></td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-07</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_size_and_rate_limits.py</code></td>
+<td>new</td>
+<td><code>TestSizeAndRateLimits</code>: <code>test_gzip_bomb_stops_at_decompressed_limit</code>, <code>test_one_key_flood_does_not_slow_other_key</code>, <code>test_refusals_use_standard_body</code></td>
+<td>US-API09-001</td>
+<td>C-API09-01</td>
+<td>ST-API09-001-BE-08</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>BodySizeMiddleware.dispatch</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read <code>Content-Length</code>; over the 50 MB limit gives 413 at once (control A04).</td>
+<td>LimitSettings (EPIC-API-08)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>_read_with_cap</code>: stream the body; for a gzip body count decompressed bytes and stop at the decompressed limit (control A04, blue).</td>
+<td>gzip stream</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Hand the body to the route; images pass <code>UploadSizeGuard.check_image</code> later in the pipeline.</td>
+<td>UploadSizeGuard.check_image</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Every refusal is the standard failure body without stack, path or library name (control A05).</td>
+<td>ErrorPresenter.present (EPIC-SEC-01)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>UploadSizeGuard.check_image</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Refuse an image over 12 MB (per image; TBD-API09-B05) with <code>PayloadTooLargeException</code>.</td>
+<td>LimitSettings</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Downscale when the longest side is over 1280 px.</td>
+<td>ImageDownscaleService.downscale</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Return the image to the decoder; no copy is written (EPIC-API-07).</td>
+<td>ImageDecoderService.decode_in_memory</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sequence: one call through the limits</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Caller with key
+    participant M as BodySizeMiddleware
+    participant R as RateLimitService (EPIC-SEC-01)
+    participant G as UploadSizeGuard
+    participant P as InferencePoolService
+    C-&gt;&gt;M: POST with image
+    M-&gt;&gt;M: body within 50 MB, decompressed within cap
+    M-&gt;&gt;R: count for this key and minute
+    R--&gt;&gt;M: allowed (headers) or 429 with Retry-After
+    M-&gt;&gt;G: check_image
+    G-&gt;&gt;G: 12 MB check, downscale to 1280 px
+    G-&gt;&gt;P: submit heavy work
+    P--&gt;&gt;C: result, or 429 or 503 when the pool is full
+</pre>
+<h3 id="62-heavy-image-work-does-not-block-other-requests">6.2 Heavy image work does not block other requests</h3>
+<p>One bounded pool owns all heavy image work (rule B16). When the pool and its small waiting line are full the call is refused with 429 or 503 in the standard body; the health calls never go through the pool, so they still answer.</p>
+<p><strong>Layer:</strong> Back end, <code>libs/ml_runtime</code> (technical). <strong>Stories:</strong> US-API09-002.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/ml_runtime/services/inference_pool_service.py</code></td>
+<td>new (the epic says 'existing (POC)'; the skeleton has the library door only)</td>
+<td><code>InferencePoolService</code>: <code>submit</code>, <code>queue_depth</code>, <code>_reject_when_full</code>. Fixed worker count from <code>LimitSettings</code> (default: cores minus one) and a bounded waiting line</td>
+<td>US-API09-002</td>
+<td>-</td>
+<td>ST-API09-002-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/errors/service_busy_exception.py</code></td>
+<td>new</td>
+<td><code>ServiceBusyException</code>. Answer 429 <code>RATE_LIMITED</code> when one key fills the line, 503 <code>SERVICE_UNAVAILABLE</code> when the service as a whole is full</td>
+<td>US-API09-002</td>
+<td>-</td>
+<td>ST-API09-002-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/ml_runtime/services/test_inference_pool_service.py</code></td>
+<td>new</td>
+<td><code>TestInferencePoolService</code>: <code>test_excess_refused_not_queued_forever</code></td>
+<td>US-API09-002</td>
+<td>-</td>
+<td>ST-API09-002-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_pool_non_blocking.py</code></td>
+<td>new</td>
+<td><code>TestPoolNonBlocking</code>: <code>test_light_request_answers_during_heavy_load</code></td>
+<td>US-API09-002</td>
+<td>-</td>
+<td>ST-API09-002-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_pool_exhaustion.py</code></td>
+<td>new</td>
+<td><code>TestPoolExhaustion</code>: <code>test_many_large_requests_refused_service_stays_up_health_answers</code></td>
+<td>US-API09-002</td>
+<td>-</td>
+<td>ST-API09-002-BE-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>InferencePoolService.submit</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>If running plus waiting is at the limit, <code>_reject_when_full</code> raises <code>ServiceBusyException</code> (control A04).</td>
+<td>LimitSettings</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Otherwise put the job in the waiting line and return a future.</td>
+<td>thread pool owned by <code>ml_runtime</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The caller awaits with a time-out; on time-out the job is dropped and its buffers cleared (EPIC-API-07).</td>
+<td>PhotoBufferService.hold</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-no-session-state-on-a-server-instances-can-be-added">6.3 No session state on a server; instances can be added</h3>
+<p>Scale-out is proved, not built here: the instance label on the stage timings lets the report show which instance served a call, and two tests prove that stopping one instance changes nothing for the caller.</p>
+<p><strong>Layer:</strong> Back end <code>libs/observability</code> and tests. <strong>Stories:</strong> US-API09-003.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/observability/services/metrics_service.py</code></td>
+<td>extend (file is created by EPIC-API-06 US-API06-003; this epic adds the label <code>instance</code>)</td>
+<td><code>MetricsService</code>: <code>observe_stage</code>. Latency per stage, errors, queue length, spoof counters, labelled by instance</td>
+<td>US-API09-003</td>
+<td>-</td>
+<td>ST-API09-003-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/services/test_metrics_instance_label.py</code></td>
+<td>new</td>
+<td><code>TestMetricsInstanceLabel</code>: <code>test_stage_timing_carries_instance</code>, <code>test_no_user_label</code></td>
+<td>US-API09-003</td>
+<td>-</td>
+<td>ST-API09-003-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_instance_stop_between_requests.py</code></td>
+<td>new</td>
+<td><code>TestInstanceStopBetweenRequests</code>: <code>test_next_request_succeeds_on_other_instance</code></td>
+<td>US-API09-003</td>
+<td>-</td>
+<td>ST-API09-003-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_scale_out_report.py</code></td>
+<td>new</td>
+<td><code>TestScaleOutReport</code>: <code>test_throughput_rises_latency_falls_when_instances_added</code>. Uses the scaling set-up of EPIC-API-08 (slice 6.6) and the load profile of slice 6.16</td>
+<td>US-API09-003</td>
+<td>-</td>
+<td>ST-API09-003-IN-01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-search-stays-fast-as-employees-grow-and-never-crosses-tenants">6.4 Search stays fast as employees grow and never crosses tenants</h3>
+<p>The vector search repository and the choice of index or exact scan belong to EPIC-API-02 (story 004). This epic measures it at 10,000, 100,000 and 1,000,000 templates and proves that no candidate of another tenant ever returns.</p>
+<p><strong>Layer:</strong> Tests and one helper over <code>libs/recognition</code>. <strong>Stories:</strong> US-API09-004.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/load/index_growth_run.py</code></td>
+<td>new (folder holds <code>.gitkeep</code> only)</td>
+<td><code>IndexGrowthRun</code>: <code>execute</code>, <code>recall_against_exact_scan</code>. Loads synthetic templates, runs 1:N searches with tenant and group filters, writes figures</td>
+<td>US-API09-004</td>
+<td>-</td>
+<td>ST-API09-004-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/load/test_index_growth_run.py</code></td>
+<td>new</td>
+<td><code>TestIndexGrowthRun</code>: <code>test_recall_calculation</code></td>
+<td>US-API09-004</td>
+<td>-</td>
+<td>ST-API09-004-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_search_small_group.py</code></td>
+<td>new</td>
+<td><code>TestSearchSmallGroup</code>: <code>test_small_group_keeps_recall</code></td>
+<td>US-API09-004</td>
+<td>-</td>
+<td>ST-API09-004-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_search_tenant_boundary.py</code></td>
+<td>new</td>
+<td><code>TestSearchTenantBoundary</code>: <code>test_no_candidate_of_other_tenant_with_small_or_no_group_filter</code></td>
+<td>US-API09-004</td>
+<td>-</td>
+<td>ST-API09-004-BE-04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-monthly-allowance-and-suspended-tenants-are-refused-cleanly">6.5 Monthly allowance and suspended tenants are refused cleanly</h3>
+<p>Allowance counting and the refusals (<code>ALLOWANCE_EXCEEDED</code>, <code>TENANT_SUSPENDED</code>) are built by EPIC-PLT-02 (US-PLT02-006) and EPIC-API-02. This epic adds one switch for the open unit of the 300,000 (checks or photos; TBD-API09-B01) and proves the clean refusal.</p>
+<p><strong>Layer:</strong> Back end <code>libs/usage</code> policy and tests. <strong>Stories:</strong> US-API09-005.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/usage/policies/allowance_unit_policy.py</code></td>
+<td>new</td>
+<td><code>AllowanceUnitPolicy</code>: <code>count_for_check</code>. Returns 1 when the unit is checks, the photo count when it is photos; setting <code>ALLOWANCE_UNIT</code> (stand-in default <code>checks</code>)</td>
+<td>US-API09-005</td>
+<td>-</td>
+<td>ST-API09-005-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/usage/policies/test_allowance_unit_policy.py</code></td>
+<td>new</td>
+<td><code>TestAllowanceUnitPolicy</code>: <code>test_checks_unit</code>, <code>test_photos_unit</code></td>
+<td>US-API09-005</td>
+<td>-</td>
+<td>ST-API09-005-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_allowance_refusal.py</code></td>
+<td>new</td>
+<td><code>TestAllowanceRefusal</code>: <code>test_no_refusal_before_allowance_reached_for_10000_a_day</code></td>
+<td>US-API09-005</td>
+<td>-</td>
+<td>ST-API09-005-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_allowance_and_suspension.py</code></td>
+<td>new</td>
+<td><code>TestAllowanceAndSuspension</code>: <code>test_over_allowance_or_suspended_refused_with_standard_body_and_no_partial_result</code>. Calls <code>LimitsService.check_allowance</code> through the public routes</td>
+<td>US-API09-005</td>
+<td>-</td>
+<td>ST-API09-005-BE-04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-revoked-keys-stop-at-once-keys-are-stored-as-hashes">6.6 Revoked keys stop at once; keys are stored as hashes</h3>
+<p><code>KeyService</code> and <code>KeyVerificationService</code> are built by EPIC-SEC-01 and EPIC-TEN-05. This epic proves that revocation drops the cache entry at once and that no entry lives past 60 seconds.</p>
+<p><strong>Layer:</strong> Tests over platform classes. <strong>Stories:</strong> US-API09-006.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/cache/services/test_key_cache_life.py</code></td>
+<td>new</td>
+<td><code>TestKeyCacheLife</code>: <code>test_entry_never_lives_beyond_60_seconds</code></td>
+<td>US-API09-006</td>
+<td>-</td>
+<td>ST-API09-006-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_revoked_key.py</code></td>
+<td>new</td>
+<td><code>TestRevokedKey</code>: <code>test_revoked_key_unauthorized_at_once</code></td>
+<td>US-API09-006</td>
+<td>-</td>
+<td>ST-API09-006-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_key_revocation_and_hash.py</code></td>
+<td>new</td>
+<td><code>TestKeyRevocationAndHash</code>: <code>test_secret_absent_from_database_and_replies_after_create</code></td>
+<td>US-API09-006</td>
+<td>-</td>
+<td>ST-API09-006-BE-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="67-key-scope-and-test-keys-are-enforced">6.7 Key scope and test keys are enforced</h3>
+<p>A device-scope key cannot call an administrator-scope route; a sandbox key (<code>sk_test_...</code>) never reaches live data and a live key (<code>sk_live_...</code>) does not work in the sandbox. The checks are in <code>KeyVerificationService</code> and <code>ApiKeyAuthenticationService</code>; no class is added here.</p>
+<p><strong>Layer:</strong> Tests over platform classes. <strong>Stories:</strong> US-API09-007.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/api_keys/services/test_key_scope_check.py</code></td>
+<td>new</td>
+<td><code>TestKeyScopeCheck</code>: <code>test_device_scope_refused_on_admin_route</code></td>
+<td>US-API09-007</td>
+<td>-</td>
+<td>ST-API09-007-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_key_scope_and_sandbox.py</code></td>
+<td>new</td>
+<td><code>TestKeyScopeAndSandbox</code>: <code>test_scope_and_sandbox_over_routes</code></td>
+<td>US-API09-007</td>
+<td>-</td>
+<td>ST-API09-007-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_key_scope_and_sandbox_security.py</code></td>
+<td>new</td>
+<td><code>TestKeyScopeAndSandboxSecurity</code>: <code>test_device_key_on_key_management_forbidden_and_logged</code>, <code>test_test_key_never_reaches_live_data</code></td>
+<td>US-API09-007</td>
+<td>-</td>
+<td>ST-API09-007-BE-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="68-alert-on-repeated-refusals">6.8 Alert on repeated refusals</h3>
+<p>A rule decides when repeated refusals are an alert and a monitoring rule file tells the named owner. The counters come from the guards of EPIC-SEC-01.</p>
+<p><strong>Layer:</strong> Back end <code>libs/observability</code> policy and monitoring rule. <strong>Stories:</strong> US-API09-008.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/observability/policies/refusal_alert_policy.py</code></td>
+<td>new</td>
+<td><code>RefusalAlertPolicy</code>: <code>should_alert</code>. <code>should_alert(count, window_seconds, threshold)</code>; threshold and owner from settings (stated threshold is open: section 11)</td>
+<td>US-API09-008</td>
+<td>-</td>
+<td>ST-API09-008-BE-01</td>
+</tr>
+<tr>
+<td><code>deploy/monitoring/alert_rules.yml</code></td>
+<td>new</td>
+<td>Prometheus rule: refusals above the threshold in the window notify the named owner</td>
+<td>US-API09-008</td>
+<td>-</td>
+<td>ST-API09-008-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/libs/observability/policies/test_refusal_alert_policy.py</code></td>
+<td>new</td>
+<td><code>TestRefusalAlertPolicy</code>: <code>test_above_threshold_alerts</code>, <code>test_below_does_not</code></td>
+<td>US-API09-008</td>
+<td>-</td>
+<td>ST-API09-008-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_refusal_alert.py</code></td>
+<td>new</td>
+<td><code>TestRefusalAlert</code>: <code>test_repeated_failed_key_use_sends_alert_to_owner</code></td>
+<td>US-API09-008</td>
+<td>-</td>
+<td>ST-API09-008-BE-04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="69-every-query-is-limited-to-the-keys-tenant-one-negative-test-per-resource">6.9 Every query is limited to the key's tenant: one negative test per resource</h3>
+<p>The tenant filter is <code>TenantScopeService</code> of EPIC-SEC-01. This epic builds the list of resources and the loop that tries to read, change and delete another tenant's item by changing an id, so a new resource without a negative test fails the build.</p>
+<p><strong>Layer:</strong> Tests and a resource catalogue. <strong>Stories:</strong> US-API09-009.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/security/resource_catalog_util.py</code></td>
+<td>new</td>
+<td><code>ResourceCatalog</code>: <code>resources</code>, <code>uncovered</code>. Builds the list from the generated OpenAPI file and <code>resources.json</code>; <code>uncovered</code> lists a resource with no negative test</td>
+<td>US-API09-009</td>
+<td>-</td>
+<td>ST-API09-009-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/resources.json</code></td>
+<td>new</td>
+<td>Resource names (employees, keys, logs, figures, sites, groups, policy, users, reports) with their read, change and delete routes</td>
+<td>US-API09-009</td>
+<td>-</td>
+<td>ST-API09-009-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_tenant_boundary_all_resources.py</code></td>
+<td>new</td>
+<td><code>TestTenantBoundary</code>: <code>test_each_resource_read_change_delete_refused_across_tenants</code>, <code>test_every_resource_has_a_negative_test</code></td>
+<td>US-API09-009</td>
+<td>-</td>
+<td>ST-API09-009-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_resource_catalog_util.py</code></td>
+<td>new</td>
+<td><code>TestResourceCatalog</code>: <code>test_uncovered_resource_reported</code></td>
+<td>US-API09-009</td>
+<td>-</td>
+<td>ST-API09-009-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_tenant_from_key_only.py</code></td>
+<td>new</td>
+<td><code>TestTenantFromKeyOnly</code>: <code>test_tenant_never_read_from_request</code></td>
+<td>US-API09-009</td>
+<td>-</td>
+<td>ST-API09-009-BE-05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="610-encryption-memory-only-photos-and-clean-logs-are-proved">6.10 Encryption, memory-only photos and clean logs are proved</h3>
+<p>The privacy rules are built in EPIC-API-07 and the settings in EPIC-API-08. This slice runs their proof tests as one acceptance set and scans the logs of a full test run (TBD-API09-B04: minimum TLS version, same point as EPIC-API-07 B-02).</p>
+<p><strong>Layer:</strong> Tests. <strong>Stories:</strong> US-API09-010.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/security/log_scan_util.py</code></td>
+<td>new</td>
+<td><code>LogScanner</code>: <code>scan</code>. Finds key, secret, image or template patterns in the logs of a run</td>
+<td>US-API09-010</td>
+<td>-</td>
+<td>ST-API09-010-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_log_scan_util.py</code></td>
+<td>new</td>
+<td><code>TestLogScanner</code>: <code>test_detects_key_pattern</code>, <code>test_ignores_clean_line</code></td>
+<td>US-API09-010</td>
+<td>-</td>
+<td>ST-API09-010-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_acceptance_log_scan.py</code></td>
+<td>new</td>
+<td><code>TestAcceptanceLogScan</code>: <code>test_logs_of_full_run_hold_no_key_image_template_secret</code>. Calls <code>LogMaskingService.filter</code> (EPIC-SEC-01) in a negative test</td>
+<td>US-API09-010</td>
+<td>-</td>
+<td>ST-API09-010-BE-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_acceptance_privacy_proofs.py</code></td>
+<td>new</td>
+<td><code>TestAcceptancePrivacyProofs</code>: <code>test_tls_and_storage_settings_match_decision</code>, <code>test_memory_only_proofs_of_api07_pass</code></td>
+<td>US-API09-010</td>
+<td>-</td>
+<td>ST-API09-010-BE-04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="611-administrator-second-factor-and-sign-in-limits">6.11 Administrator second factor and sign-in limits</h3>
+<p>FR-044.4 is built in EPIC-LGN-01 and EPIC-SEC-01 (<code>SignInService</code>, <code>MfaService</code>, <code>AccountLockPolicy</code>). This slice only checks it from outside. The wording about recovery codes is open (TBD-API09-B14: the HLD says backup codes, the decision says none in Phase 1).</p>
+<p><strong>Layer:</strong> Integration tests over EPIC-LGN-01. <strong>Stories:</strong> US-API09-011.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/security/test_admin_signin_limits.py</code></td>
+<td>new</td>
+<td><code>TestAdminSignInLimits</code>: <code>test_five_wrong_signins_lock_and_message_does_not_reveal_account</code></td>
+<td>US-API09-011</td>
+<td>-</td>
+<td>ST-API09-011-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_admin_second_factor.py</code></td>
+<td>new</td>
+<td><code>TestAdminSecondFactor</code>: <code>test_right_password_without_valid_code_creates_no_session</code></td>
+<td>US-API09-011</td>
+<td>-</td>
+<td>ST-API09-011-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_signin_rate_limit.py</code></td>
+<td>new</td>
+<td><code>TestSigninRateLimit</code>: <code>test_repeated_signin_calls_limited</code></td>
+<td>US-API09-011</td>
+<td>-</td>
+<td>ST-API09-011-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="612-release-security-gates">6.12 Release security gates</h3>
+<p>The scans and the bill of materials are gates of EPIC-SEC-01. This epic adds the rule that stops a release (critical or high finding with a fix), the stored report, and the mapping of the OWASP API checklist to the baseline controls (TBD-API09-B07). <code>libs/deployment</code> is created by EPIC-API-08 (US-API08-008); if this slice is built first, only <code>__init__.py</code> is created and EPIC-API-08 takes it over.</p>
+<p><strong>Layer:</strong> Delivery and <code>libs/deployment</code> policy. <strong>Stories:</strong> US-API09-012.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/libs/deployment/policies/release_gate_policy.py</code></td>
+<td>new</td>
+<td><code>ReleaseGatePolicy</code>: <code>decide</code>. <code>decide(findings)</code> returns stop or pass; critical or high with a fix stops; a missing report stops</td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/apps/control_panel/commands/release_gate_command.py</code></td>
+<td>new</td>
+<td><code>ReleaseGateCommand</code>: <code>run</code>. Reads the container scan, dependency audit, API checklist and boundary-test reports; stores the summary (slice 6.19)</td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/api_checklist_map.json</code></td>
+<td>new</td>
+<td>Maps each item of the API checklist to a control of the secure coding baseline; no compliance claim</td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-03</td>
+</tr>
+<tr>
+<td><code>Jenkinsfile</code></td>
+<td>extend (file is created by EPIC-SEC-01 'Pipeline gates'; this epic adds the stage <code>release-gate</code>)</td>
+<td>Stand-in until the file exists: the stage is a script step that calls <code>ReleaseGateCommand</code></td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-04</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/policies/test_release_gate_policy.py</code></td>
+<td>new</td>
+<td><code>TestReleaseGatePolicy</code>: <code>test_critical_with_fix_stops</code>, <code>test_missing_report_stops</code>, <code>test_clean_passes</code></td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-05</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_release_gate_reports.py</code></td>
+<td>new</td>
+<td><code>TestReleaseGateReports</code>: <code>test_all_four_reports_stored</code></td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-06</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_release_gate_stops.py</code></td>
+<td>new</td>
+<td><code>TestReleaseGateStops</code>: <code>test_build_with_critical_finding_with_fix_is_stopped</code>, <code>test_bill_of_materials_exists_per_release</code></td>
+<td>US-API09-012</td>
+<td>-</td>
+<td>ST-API09-012-BE-07</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>ReleaseGatePolicy.decide</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Check that the four reports exist: container scan, dependency audit, API checklist, key and tenant boundary test (control A06).</td>
+<td>ReleaseGateCommand.run</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Stop when any finding is critical or high and has a fix.</td>
+<td>scan report format</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stop when the bill of materials of the release is missing.</td>
+<td>Pipeline gates (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Return <code>pass</code> with the list of accepted gaps; the command writes the summary.</td>
+<td>AcceptanceReportWriter.write</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status: one release candidate</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Candidate
+    Candidate --&gt; Gated: build, scans, bill of materials
+    Gated --&gt; Stopped: critical or high finding with a fix, or a report missing
+    Gated --&gt; Testing: gate passed
+    Testing --&gt; Accepted: functional, evaluation, load, security reports meet targets
+    Testing --&gt; GapAccepted: a target missed and the gap accepted in writing
+    Testing --&gt; Stopped: a target missed and not accepted
+    Accepted --&gt; Promoted
+    GapAccepted --&gt; Promoted
+    Stopped --&gt; [*]
+    Promoted --&gt; [*]
+</pre>
+<h3 id="613-environments-start-from-one-release-and-hold-no-live-data">6.13 Environments start from one release and hold no live data</h3>
+<p>The four environments of FR-045.1 are listed in one file mapped to the HLD 7.7 names (TBD-API09-B03). A policy keeps live keys and live tenants out of the test environments.</p>
+<p><strong>Layer:</strong> Delivery file, policy and tests. <strong>Stories:</strong> US-API09-013.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy/environments/environments.yml</code></td>
+<td>new</td>
+<td><code>local</code>, <code>staging</code> (HLD Test/UAT; preview on Railway for demos), <code>production-cloud</code> (CPU or GPU), <code>onprem</code>; each with its data rule</td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-BE-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/policies/environment_policy.py</code></td>
+<td>new</td>
+<td><code>EnvironmentPolicy</code>: <code>assert_no_live_data</code>. Reads <code>environments.yml</code>; refuses a live key or a live tenant in <code>local</code> and <code>staging</code>; the guard of <code>tests/data/seed_test_data.py</code> (test or staging only) is kept</td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-BE-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/data/seed_test_data.py</code></td>
+<td>keep (exists; its guard <code>guard()</code> already allows <code>test</code> and <code>staging</code> only)</td>
+<td>Not changed; the new test calls it</td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/libs/deployment/policies/test_environment_policy.py</code></td>
+<td>new</td>
+<td><code>TestEnvironmentPolicy</code>: <code>test_live_key_refused_in_staging</code>, <code>test_synthetic_data_allowed</code></td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_environment_ready.py</code></td>
+<td>new</td>
+<td><code>TestEnvironmentReady</code>: <code>test_each_environment_answers_ready_from_same_release</code></td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-IN-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_environment_start.py</code></td>
+<td>new</td>
+<td><code>TestEnvironmentStart</code>: <code>test_four_environments_start_from_one_release</code></td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-IN-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_no_live_data_in_test_env.py</code></td>
+<td>new</td>
+<td><code>TestNoLiveDataInTestEnv</code>: <code>test_no_live_keys_or_tenants</code></td>
+<td>US-API09-013</td>
+<td>-</td>
+<td>ST-API09-013-IN-05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="614-automated-functional-test-run">6.14 Automated functional test run</h3>
+<p>One run exercises every API group (faces, liveness, keys, telemetry, health, console calls) and stores the pass report through <code>AcceptanceReportWriter</code> (slice 6.19).</p>
+<p><strong>Layer:</strong> Test pack. <strong>Stories:</strong> US-API09-014.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/e2e/test_functional_api_groups.py</code></td>
+<td>new</td>
+<td><code>TestFunctionalApiGroups</code>: <code>test_every_api_group_exercised</code>, <code>test_pass_report_stored</code></td>
+<td>US-API09-014</td>
+<td>-</td>
+<td>ST-API09-014-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_functional_run_report.py</code></td>
+<td>new</td>
+<td><code>TestFunctionalRunReport</code>: <code>test_report_lists_groups_and_counts</code></td>
+<td>US-API09-014</td>
+<td>-</td>
+<td>ST-API09-014-IN-02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="615-recognition-and-spoof-evaluation-on-abcs-pictures">6.15 Recognition and spoof evaluation on ABC's pictures</h3>
+<p>The runner takes ABC's labelled pictures under a signed test agreement, computes FAR, FRR, APCER, BPCER, the curves and every miss, writes the report and deletes the pictures. EPIC-TEN-10 displays the result. Who supplies the pictures and how often is open (TBD-API09-B10).</p>
+<p><strong>Layer:</strong> Accuracy scripts (tests). <strong>Stories:</strong> US-API09-015.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/accuracy/run_evaluation.py</code></td>
+<td>new (folder holds <code>.gitkeep</code> only; <code>test_far_frr_apcer_bpcer.py</code> of EPIC-API-02 is a different file)</td>
+<td><code>EvaluationRunner</code>: <code>run</code>, <code>purge_pictures</code>, <code>_write_report</code>. Report holds data set, picture counts, model versions, threshold, the four figures, curves, misses, against the FR-043 targets; pictures appear in no log or report</td>
+<td>US-API09-015</td>
+<td>-</td>
+<td>ST-API09-015-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/accuracy/test_evaluation_run.py</code></td>
+<td>new</td>
+<td><code>TestEvaluationRun</code>: <code>test_report_has_all_required_fields</code></td>
+<td>US-API09-015</td>
+<td>-</td>
+<td>ST-API09-015-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_evaluation_pictures_deleted.py</code></td>
+<td>new</td>
+<td><code>TestEvaluationPicturesDeleted</code>: <code>test_pictures_deleted_after_report_and_absent_from_logs</code></td>
+<td>US-API09-015</td>
+<td>-</td>
+<td>ST-API09-015-IN-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_evaluation_on_sample_set.py</code></td>
+<td>new</td>
+<td><code>TestEvaluationOnSampleSet</code>: <code>test_run_on_synthetic_set_end_to_end</code></td>
+<td>US-API09-015</td>
+<td>-</td>
+<td>ST-API09-015-IN-04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps of <code>EvaluationRunner.run</code></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Check the minimum counts: 200 people with 5 or more photos, 300 or more attacks per type, 500 or more live trials (HLD 15.3).</td>
+<td>dataset manifest</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Run genuine and impostor trials and attack trials through the public calls.</td>
+<td>EPIC-API-02, EPIC-API-03</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Compute FAR, FRR, APCER, BPCER, curves and the list of misses; compare with the FR-043 targets.</td>
+<td>EPIC-TEN-10 target list</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>_write_report</code>, then <code>purge_pictures</code> (control A02); the pictures never reach a log.</td>
+<td>AcceptanceReportWriter.write</td>
+</tr>
+</tbody>
+</table>
+<h3 id="616-load-test-and-spike">6.16 Load test and spike</h3>
+<p>Locust is named as the load tool (<span class="blue">suggested</span>; it is the file <code>locustfile.py</code> the Project Structure already lists). The profile ramps to 15 checks a second, holds 30 minutes, then jumps to the spike value (50 a second in the FRD, about 90 in the HLD: TBD-API09-B02).</p>
+<p><strong>Layer:</strong> Load scripts (tests). <strong>Stories:</strong> US-API09-016.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/load/locustfile.py</code></td>
+<td>new (listed in Project Structure 4.2; folder holds <code>.gitkeep</code> only)</td>
+<td><code>FdapiUser</code>: <code>verify_task</code>, <code>identify_task</code>, <code>enrol_task</code>. Three weighted tasks over the public calls with synthetic photos</td>
+<td>US-API09-016</td>
+<td>-</td>
+<td>ST-API09-016-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/load/load_profile.py</code></td>
+<td>new</td>
+<td><code>LoadProfile</code>: <code>ramp</code>, <code>hold</code>, <code>spike</code>. Stages and values from settings of the run; spike value and pass rule are open</td>
+<td>US-API09-016</td>
+<td>-</td>
+<td>ST-API09-016-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/load/load_report_util.py</code></td>
+<td>new</td>
+<td><code>LoadReport</code>: <code>add_stage_timings</code>, <code>summarise</code>. p95, errors, 429 and 503 counts, instances, per-stage timings from <code>MetricsService</code></td>
+<td>US-API09-016</td>
+<td>-</td>
+<td>ST-API09-016-IN-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_load_report.py</code></td>
+<td>new</td>
+<td><code>TestLoadReport</code>: <code>test_report_fields</code>, <code>test_refusals_counted_not_lost</code></td>
+<td>US-API09-016</td>
+<td>-</td>
+<td>ST-API09-016-IN-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_load_run.py</code></td>
+<td>new</td>
+<td><code>TestLoadRun</code>: <code>test_15_a_second_for_30_minutes_no_server_errors_p95_under_250ms</code>; <code>TestSpikeRun</code>: <code>test_spike_records_instances_added_no_silent_loss</code></td>
+<td>US-API09-016</td>
+<td>-</td>
+<td>ST-API09-016-IN-05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="617-throughput-on-one-8-core-server-and-one-t4-gpu-server">6.17 Throughput on one 8-core server and one T4 GPU server</h3>
+<p>Reports the measured checks a second against the targets 15 to 25 (8-core) and 40 to 60 (T4). With no GPU claim the report says 'not measured'. The pass rule is open (TBD-API09-B12; suggested: the lower end on the 8-core server).</p>
+<p><strong>Layer:</strong> Load scripts (tests). <strong>Stories:</strong> US-API09-017.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/load/throughput_run.py</code></td>
+<td>new</td>
+<td><code>ThroughputRun</code>: <code>execute</code>, <code>verdict</code>. <code>verdict</code> states the figure with its conditions and 'target until measured'</td>
+<td>US-API09-017</td>
+<td>-</td>
+<td>ST-API09-017-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_throughput_report.py</code></td>
+<td>new</td>
+<td><code>TestThroughputReport</code>: <code>test_not_measured_when_no_gpu_claim</code></td>
+<td>US-API09-017</td>
+<td>-</td>
+<td>ST-API09-017-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_throughput_runs.py</code></td>
+<td>new</td>
+<td><code>TestThroughputRuns</code>: <code>test_8_core_run</code>, <code>test_t4_run_when_claimed</code></td>
+<td>US-API09-017</td>
+<td>-</td>
+<td>ST-API09-017-IN-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="618-security-test-run-and-route-inventory">6.18 Security test run and route inventory</h3>
+<p>The inventory compares the generated route list with a written list of public routes and requires a guard and a refusal test for every other route. The report says it is Deepmindz's own test and not an independent penetration test or a certification (Q-018). Contract C-API09-01 is used here as the list of rules to prove.</p>
+<p><strong>Layer:</strong> Tests. <strong>Stories:</strong> US-API09-018.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/security/route_inventory_util.py</code></td>
+<td>new</td>
+<td><code>RouteInventory</code>: <code>collect</code>, <code>unguarded</code>, <code>without_refusal_test</code>. Reads the OpenAPI file of both apps</td>
+<td>US-API09-018</td>
+<td>C-API09-01</td>
+<td>ST-API09-018-IN-01</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/public_routes.json</code></td>
+<td>new</td>
+<td>The written public list (health probes and what the baseline names)</td>
+<td>US-API09-018</td>
+<td>-</td>
+<td>ST-API09-018-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_route_inventory.py</code></td>
+<td>new</td>
+<td><code>TestRouteInventory</code>: <code>test_every_non_public_route_has_a_guard_and_a_refusal_test</code></td>
+<td>US-API09-018</td>
+<td>C-API09-01</td>
+<td>ST-API09-018-IN-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_security_run_contract.py</code></td>
+<td>new</td>
+<td><code>TestSecurityRunContract</code>: <code>test_size_rate_error_body_rules_hold</code></td>
+<td>US-API09-018</td>
+<td>C-API09-01</td>
+<td>ST-API09-018-IN-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_security_run_report.py</code></td>
+<td>new</td>
+<td><code>TestSecurityRunReport</code>: <code>test_report_states_own_test_not_independent_pentest</code></td>
+<td>US-API09-018</td>
+<td>-</td>
+<td>ST-API09-018-IN-05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="619-keep-acceptance-reports-and-answer-the-compliance-question">6.19 Keep acceptance reports and answer the compliance question</h3>
+<p>Every acceptance run ends in one stored report (date, release, environment, who ran it). The compliance answer lists what Phase 1 covers (FR-030.1) and the later-phase list (FR-030.2); it repeats the privacy pack of EPIC-API-07 and makes no claim of compliance. Whether GDPR applies is open (TBD-API09-B09).</p>
+<p><strong>Layer:</strong> Test support and documents. <strong>Stories:</strong> US-API09-019.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Action</th>
+<th>Class and methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend/tests/support/acceptance_report_util.py</code></td>
+<td>new (no <code>support</code> folder yet under <code>tests/</code>)</td>
+<td><code>AcceptanceReportWriter</code>: <code>write</code>, <code>_validate_fields</code>. Writes <code>docs/releases/R&lt;n&gt;/acceptance/&lt;date&gt;-&lt;kind&gt;/index.json</code> plus the attached files</td>
+<td>US-API09-019</td>
+<td>-</td>
+<td>ST-API09-019-IN-01</td>
+</tr>
+<tr>
+<td><code>docs/acceptance/compliance-answer.md</code></td>
+<td>new</td>
+<td>Document: Phase 1 list (deletion, memory-only, template-only) and later list (consent, retention, certificate, export, data events); points to Q-015</td>
+<td>US-API09-019</td>
+<td>-</td>
+<td>ST-API09-019-IN-02</td>
+</tr>
+<tr>
+<td><code>backend/tests/security/test_report_fields.py</code></td>
+<td>new</td>
+<td><code>TestReportFields</code>: <code>test_report_has_date_release_environment_and_runner</code></td>
+<td>US-API09-019</td>
+<td>-</td>
+<td>ST-API09-019-IN-03</td>
+</tr>
+<tr>
+<td><code>backend/tests/api/test_compliance_answer_matches_fr030.py</code></td>
+<td>new</td>
+<td><code>TestComplianceAnswerMatchesFr030</code>: <code>test_answer_lists_fr030_1_and_fr030_2</code></td>
+<td>US-API09-019</td>
+<td>-</td>
+<td>ST-API09-019-IN-04</td>
+</tr>
+<tr>
+<td><code>backend/tests/e2e/test_acceptance_reports_kept.py</code></td>
+<td>new</td>
+<td><code>TestAcceptanceReportsKept</code>: <code>test_report_stored_after_each_kind_of_run</code>, <code>test_hld_section_15_carries_targets</code></td>
+<td>US-API09-019</td>
+<td>-</td>
+<td>ST-API09-019-IN-05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="6z-story-to-slice-map">6.Z Story to slice map</h3>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Name</th>
+<th>Slice</th>
+<th>Sub-tasks</th>
+<th>Story criteria served</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API09-001</td>
+<td>Request size and rate limits on every call</td>
+<td>6.1</td>
+<td>ST-API09-001-BE-01, ST-API09-001-BE-02, ST-API09-001-BE-03, ST-API09-001-BE-04, ST-API09-001-BE-05, ST-API09-001-BE-06, ST-API09-001-BE-07, ST-API09-001-BE-08</td>
+<td>AC-API09-001-01, AC-API09-001-02, AC-API09-001-03, AC-API09-001-04, AC-API09-001-05, AC-API09-001-06</td>
+</tr>
+<tr>
+<td>US-API09-002</td>
+<td>Heavy image work does not block other requests</td>
+<td>6.2</td>
+<td>ST-API09-002-BE-01, ST-API09-002-BE-02, ST-API09-002-BE-03, ST-API09-002-BE-04, ST-API09-002-BE-05</td>
+<td>AC-API09-002-01, AC-API09-002-02</td>
+</tr>
+<tr>
+<td>US-API09-003</td>
+<td>No session state on a server; instances can be added</td>
+<td>6.3</td>
+<td>ST-API09-003-BE-01, ST-API09-003-BE-02, ST-API09-003-BE-03, ST-API09-003-IN-01</td>
+<td>AC-API09-003-01, AC-API09-003-02</td>
+</tr>
+<tr>
+<td>US-API09-004</td>
+<td>Search stays fast as employees grow and never crosses tenants</td>
+<td>6.4</td>
+<td>ST-API09-004-BE-01, ST-API09-004-BE-02, ST-API09-004-BE-03, ST-API09-004-BE-04</td>
+<td>AC-API09-004-01, AC-API09-004-02</td>
+</tr>
+<tr>
+<td>US-API09-005</td>
+<td>Monthly allowance and suspended tenants are refused cleanly</td>
+<td>6.5</td>
+<td>ST-API09-005-BE-01, ST-API09-005-BE-02, ST-API09-005-BE-03, ST-API09-005-BE-04</td>
+<td>AC-API09-005-01, AC-API09-005-02</td>
+</tr>
+<tr>
+<td>US-API09-006</td>
+<td>Revoked keys stop at once and keys are stored as hashes</td>
+<td>6.6</td>
+<td>ST-API09-006-BE-01, ST-API09-006-BE-02, ST-API09-006-BE-03</td>
+<td>AC-API09-006-01, AC-API09-006-02</td>
+</tr>
+<tr>
+<td>US-API09-007</td>
+<td>Key scope and test keys are enforced</td>
+<td>6.7</td>
+<td>ST-API09-007-BE-01, ST-API09-007-BE-02, ST-API09-007-BE-03</td>
+<td>AC-API09-007-01, AC-API09-007-02</td>
+</tr>
+<tr>
+<td>US-API09-008</td>
+<td>Alert on repeated refusals</td>
+<td>6.8</td>
+<td>ST-API09-008-BE-01, ST-API09-008-BE-02, ST-API09-008-BE-03, ST-API09-008-BE-04</td>
+<td>AC-API09-008-01</td>
+</tr>
+<tr>
+<td>US-API09-009</td>
+<td>Every query is limited to the key's tenant, with one negative test per resource</td>
+<td>6.9</td>
+<td>ST-API09-009-BE-01, ST-API09-009-BE-02, ST-API09-009-BE-03, ST-API09-009-BE-04, ST-API09-009-BE-05</td>
+<td>AC-API09-009-01, AC-API09-009-02</td>
+</tr>
+<tr>
+<td>US-API09-010</td>
+<td>Encryption, memory-only photos and clean logs are proved</td>
+<td>6.10</td>
+<td>ST-API09-010-BE-01, ST-API09-010-BE-02, ST-API09-010-BE-03, ST-API09-010-BE-04</td>
+<td>AC-API09-010-01, AC-API09-010-02, AC-API09-010-03</td>
+</tr>
+<tr>
+<td>US-API09-011</td>
+<td>Check administrator second factor and sign-in limits</td>
+<td>6.11</td>
+<td>ST-API09-011-IN-01, ST-API09-011-IN-02, ST-API09-011-IN-03</td>
+<td>AC-API09-011-01, AC-API09-011-02</td>
+</tr>
+<tr>
+<td>US-API09-012</td>
+<td>Release security gates</td>
+<td>6.12</td>
+<td>ST-API09-012-BE-01, ST-API09-012-BE-02, ST-API09-012-BE-03, ST-API09-012-BE-04, ST-API09-012-BE-05, ST-API09-012-BE-06, ST-API09-012-BE-07</td>
+<td>AC-API09-012-01, AC-API09-012-02</td>
+</tr>
+<tr>
+<td>US-API09-013</td>
+<td>Environments start from one release and hold no live data</td>
+<td>6.13</td>
+<td>ST-API09-013-BE-01, ST-API09-013-BE-02, ST-API09-013-IN-01, ST-API09-013-IN-02, ST-API09-013-IN-03, ST-API09-013-IN-04, ST-API09-013-IN-05</td>
+<td>AC-API09-013-01, AC-API09-013-02</td>
+</tr>
+<tr>
+<td>US-API09-014</td>
+<td>Automated functional test run</td>
+<td>6.14</td>
+<td>ST-API09-014-IN-01, ST-API09-014-IN-02</td>
+<td>AC-API09-014-01</td>
+</tr>
+<tr>
+<td>US-API09-015</td>
+<td>Recognition and spoof evaluation on ABC's pictures</td>
+<td>6.15</td>
+<td>ST-API09-015-IN-01, ST-API09-015-IN-02, ST-API09-015-IN-03, ST-API09-015-IN-04</td>
+<td>AC-API09-015-01, AC-API09-015-02</td>
+</tr>
+<tr>
+<td>US-API09-016</td>
+<td>Load test and spike</td>
+<td>6.16</td>
+<td>ST-API09-016-IN-01, ST-API09-016-IN-02, ST-API09-016-IN-03, ST-API09-016-IN-04, ST-API09-016-IN-05</td>
+<td>AC-API09-016-01, AC-API09-016-02, AC-API09-016-03</td>
+</tr>
+<tr>
+<td>US-API09-017</td>
+<td>Throughput on one 8-core server and one T4 GPU server</td>
+<td>6.17</td>
+<td>ST-API09-017-IN-01, ST-API09-017-IN-02, ST-API09-017-IN-03</td>
+<td>AC-API09-017-01, AC-API09-017-02</td>
+</tr>
+<tr>
+<td>US-API09-018</td>
+<td>Security test run and route inventory</td>
+<td>6.18</td>
+<td>ST-API09-018-IN-01, ST-API09-018-IN-02, ST-API09-018-IN-03, ST-API09-018-IN-04, ST-API09-018-IN-05</td>
+<td>AC-API09-018-01, AC-API09-018-02</td>
+</tr>
+<tr>
+<td>US-API09-019</td>
+<td>Keep acceptance reports and answer the compliance question</td>
+<td>6.19</td>
+<td>ST-API09-019-IN-01, ST-API09-019-IN-02, ST-API09-019-IN-03, ST-API09-019-IN-04, ST-API09-019-IN-05</td>
+<td>AC-API09-019-01, AC-API09-019-02, AC-API09-019-03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>Contract tables are not repeated; they are in <code>stories.json</code> and the stories document. One owner per contract.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Route or call</th>
+<th>Owner</th>
+<th>Slice</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-API09-01</td>
+<td>ANY /v1/** and /admin/v1/** (every call)</td>
+<td>This epic (US-API09-001)</td>
+<td>6.1</td>
+<td>ST-API09-001-BE-01</td>
+</tr>
+</tbody>
+</table>
+<p>C-API09-01 has no route: it is the set of rules every call follows (size, rate, 413, headers). Its tests are the C cases of stories 001 and 018.</p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped by code. Codes are an internal tag of the secure coding baseline; this is not a statement of compliance or certification. <code>Reuse</code> rows name the platform class and its epic (EPIC-SEC-01 unless stated); the sub-task is the row of this LLD that wires or proves the control.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Vector search by tenant A never returns a candidate of tenant B, with a small or absent group filter</td>
+<td>US-API09-004</td>
+<td>DatabaseVectorSearchRepository.search</td>
+<td>ST-API09-004-BE-04</td>
+<td>AC-SEC-API-09-03</td>
+<td>Reuse DatabaseVectorSearchRepository (EPIC-API-02); proved here</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>One negative cross-tenant test exists for every resource (read, change, delete)</td>
+<td>US-API09-009</td>
+<td>ResourceCatalog.uncovered</td>
+<td>ST-API09-009-BE-01</td>
+<td>AC-SEC-API-09-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A device-scope key is refused on an administrator-scope route and the refusal is logged</td>
+<td>US-API09-007</td>
+<td>KeyVerificationService.verify</td>
+<td>ST-API09-007-BE-03</td>
+<td>AC-SEC-API-09-05</td>
+<td>Reuse KeyVerificationService (EPIC-SEC-01, EPIC-TEN-05)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A sandbox key never reaches live data; a live key does not work in the sandbox</td>
+<td>US-API09-007</td>
+<td>ApiKeyAuthenticationService.authenticate</td>
+<td>ST-API09-007-BE-03</td>
+<td>AC-SEC-API-09-06</td>
+<td>Reuse ApiKeyAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Every route other than the written public list has a guard and a refusal test</td>
+<td>US-API09-018 / C-API09-01</td>
+<td>RouteInventory.unguarded</td>
+<td>ST-API09-018-IN-01</td>
+<td>AC-SEC-API-09-18</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The key secret is not in the database or any later reply; only the SHA-256 hash is stored</td>
+<td>US-API09-006</td>
+<td>KeyService.create</td>
+<td>ST-API09-006-BE-03</td>
+<td>AC-SEC-API-09-07</td>
+<td>Reuse KeyService (EPIC-SEC-01, EPIC-TEN-05)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>ABC's evaluation pictures are deleted after the report and appear in no log or report</td>
+<td>US-API09-015</td>
+<td>EvaluationRunner.purge_pictures</td>
+<td>ST-API09-015-IN-01</td>
+<td>AC-SEC-API-09-15</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No key, secret, image or template in the logs of a full test run</td>
+<td>US-API09-010</td>
+<td>LogScanner.scan</td>
+<td>ST-API09-010-BE-01</td>
+<td>AC-SEC-API-09-14</td>
+<td>New (test helper); filter reused from EPIC-SEC-01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Bounded work under attack: excess refused with 429 or 503, service stays up, health answers</td>
+<td>US-API09-002</td>
+<td>InferencePoolService.submit</td>
+<td>ST-API09-002-BE-01</td>
+<td>AC-SEC-API-09-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Over-allowance or suspended tenant is refused with a controlled code and no partial result</td>
+<td>US-API09-005</td>
+<td>LimitsService.check_allowance</td>
+<td>ST-API09-005-BE-04</td>
+<td>AC-SEC-API-09-02</td>
+<td>Reuse LimitsService (EPIC-PLT-02); proved here</td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">A gzip body within 50 MB compressed cannot expand past the decompressed limit</span></td>
+<td>US-API09-001 / C-API09-01</td>
+<td>BodySizeMiddleware._read_with_cap</td>
+<td>ST-API09-001-BE-01</td>
+<td>AC-SEC-API-09-09</td>
+<td><span class="blue">New (extends BodySizeMiddleware of EPIC-SEC-01)</span></td>
+</tr>
+<tr>
+<td>A04</td>
+<td><span class="blue">One key's flood does not slow another tenant's key</span></td>
+<td>US-API09-001 / C-API09-01</td>
+<td>RateLimitService.check</td>
+<td>ST-API09-001-BE-08</td>
+<td>AC-SEC-API-09-10</td>
+<td><span class="blue">Reuse RateLimitService (EPIC-SEC-01); proved here</span></td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Every 401, 403, 413 and 429 uses the standard failure body without stack, path, query or library name</td>
+<td>US-API09-001 / C-API09-01</td>
+<td>ErrorPresenter.present</td>
+<td>ST-API09-001-BE-08</td>
+<td>AC-SEC-API-09-11</td>
+<td>Reuse ErrorPresenter (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Test and preview environments hold only synthetic or agreed test data; no live key or tenant</td>
+<td>US-API09-013</td>
+<td>EnvironmentPolicy.assert_no_live_data</td>
+<td>ST-API09-013-BE-02</td>
+<td>AC-SEC-API-09-16</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>A critical or high finding with a fix stops the release; a bill of materials exists per release</td>
+<td>US-API09-012</td>
+<td>ReleaseGatePolicy.decide</td>
+<td>ST-API09-012-BE-01</td>
+<td>AC-SEC-API-09-13</td>
+<td>New (scan and bill of materials gates reused from EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Five wrong sign-ins lock the account and the answer does not say whether the account exists</td>
+<td>US-API09-011</td>
+<td>SignInService.sign_in</td>
+<td>ST-API09-011-IN-01</td>
+<td>AC-SEC-API-09-08</td>
+<td>Reuse SignInService and AccountLockPolicy (EPIC-SEC-01, EPIC-LGN-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Repeated refusals above the stated threshold alert the named owner</td>
+<td>US-API09-008</td>
+<td>RefusalAlertPolicy.should_alert</td>
+<td>ST-API09-008-BE-01</td>
+<td>AC-SEC-API-09-12</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Logs of a full test run hold no key, secret, image or template (scan)</td>
+<td>US-API09-010</td>
+<td>TestAcceptanceLogScan.test_logs_of_full_run_hold_no_key_image_template_secret</td>
+<td>ST-API09-010-BE-03</td>
+<td>AC-SEC-API-09-14</td>
+<td>New (test)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td><span class="blue">Each acceptance run stores a report with date, release, environment and who ran it</span></td>
+<td>US-API09-019</td>
+<td>AcceptanceReportWriter.write</td>
+<td>ST-API09-019-IN-01</td>
+<td>AC-SEC-API-09-17</td>
+<td><span class="blue">New</span></td>
+</tr>
+<tr>
+<td>A03</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No screen, form or new request field here; input rules are EPIC-SEC-01 (AC-SEC-PLT-12, 13) and size and type limits are under A04</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>No file, update or data in transit between parts is added; signed bundles and model hashes are EPIC-API-08</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>N/A</td>
+<td>-</td>
+<td>N/A</td>
+<td>-</td>
+<td>-</td>
+<td>Only the test tools call the service; the service calls no outside system for these rules</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Needs</th>
+<th>From (epic)</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rate limit, body-size middleware, key services, tenant filter, log filter, sign-in classes, scan gates</td>
+<td>EPIC-SEC-01 (and EPIC-TEN-05, EPIC-LGN-01)</td>
+<td>INTERNAL-CONFIRMED (LLD in parallel)</td>
+<td>6.1, 6.6, 6.7, 6.9, 6.11, 6.12</td>
+<td>Public doors of <code>libs.cache</code>, <code>libs.api_keys</code>, <code>libs.access</code>, <code>libs.accounts</code></td>
+<td>Tests skip with a clear message until built; fakes for unit cases</td>
+</tr>
+<tr>
+<td>Allowance and suspension refusals</td>
+<td>EPIC-PLT-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.5</td>
+<td><code>LimitsService</code></td>
+<td>Test uses the refusal reason codes of Annex D.5</td>
+</tr>
+<tr>
+<td>Vector search and index choice</td>
+<td>EPIC-API-02</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.4</td>
+<td>Public verify and identify calls</td>
+<td>Index growth run builds its own synthetic data</td>
+</tr>
+<tr>
+<td>Health and metrics, stage timings</td>
+<td>EPIC-API-06</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.3, 6.16</td>
+<td><code>/metrics</code>, reply stage timings</td>
+<td>Run reads the reply timings only</td>
+</tr>
+<tr>
+<td>Environments, scaling, on-premise package, settings loader</td>
+<td>EPIC-API-08</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.1, 6.13, 6.17</td>
+<td><code>LimitSettings</code>, <code>compose.onprem.yml</code></td>
+<td>Defaults in test settings</td>
+</tr>
+<tr>
+<td>Privacy proofs</td>
+<td>EPIC-API-07</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.10</td>
+<td>Marked proof tests</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Accuracy targets and dashboard</td>
+<td>EPIC-TEN-10</td>
+<td>INTERNAL-CONFIRMED</td>
+<td>6.15</td>
+<td>Report file read by that epic</td>
+<td>JSON report</td>
+</tr>
+<tr>
+<td>ABC's labelled test pictures (CQ-07)</td>
+<td>ABC (EXTERNAL-CONFIRMED)</td>
+<td>Open: who and how often (B-10)</td>
+<td>6.15</td>
+<td>Signed test agreement; dataset folder</td>
+<td>Synthetic set of the sample test</td>
+</tr>
+<tr>
+<td>Load and benchmark tools; GPU burst runs (Modal)</td>
+<td>HLD 7.6.3 (EXTERNAL-CONFIRMED)</td>
+<td>Tool not named in the HLD</td>
+<td>6.16, 6.17</td>
+<td>Locust; Modal for burst runs only</td>
+<td>Locust on the test environment</td>
+</tr>
+<tr>
+<td>ABC's terminal sandbox</td>
+<td>EPIC-API-05, ABC (Q-002)</td>
+<td>INTERNAL-TBD-Future</td>
+<td>-</td>
+<td>REST contract with sandbox keys</td>
+<td>Sandbox keys and synthetic terminal client</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Needs</th>
+<th>What this epic gives</th>
+<th>Slice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-API-07</td>
+<td>Acceptance proof of memory-only, encryption and key storage</td>
+<td><code>TestAcceptancePrivacyProofs</code>, <code>LogScanner</code></td>
+<td>6.10</td>
+</tr>
+<tr>
+<td>EPIC-API-08</td>
+<td>Scaling, load, install and security tests that prove it</td>
+<td><code>LoadProfile</code>, <code>ThroughputRun</code>, <code>TestScaleOutReport</code></td>
+<td>6.3, 6.16, 6.17</td>
+</tr>
+<tr>
+<td>EPIC-TEN-10</td>
+<td>Evaluation run and report to display</td>
+<td><code>EvaluationRunner</code> report</td>
+<td>6.15</td>
+</tr>
+<tr>
+<td>EPIC-SEC-01</td>
+<td>Route inventory and tenant-boundary loop as the security test run</td>
+<td><code>RouteInventory</code>, <code>ResourceCatalog</code></td>
+<td>6.9, 6.18</td>
+</tr>
+<tr>
+<td>All API epics</td>
+<td>Limits on every call and the bounded pool</td>
+<td><code>BodySizeMiddleware</code> extension, <code>UploadSizeGuard</code>, <code>InferencePoolService</code></td>
+<td>6.1, 6.2</td>
+</tr>
+<tr>
+<td>EPIC-PLT-02</td>
+<td>Allowance unit switch</td>
+<td><code>AllowanceUnitPolicy</code></td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>Release management</td>
+<td>Release gate and stored reports</td>
+<td><code>ReleaseGatePolicy</code>, <code>AcceptanceReportWriter</code></td>
+<td>6.12, 6.19</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-tbd-references-ports-and-stand-ins">8.3 TBD references, ports and stand-ins</h3>
+<p>Every TBD of the stories and every TBD-Future of the epic is listed. A port is a named interface; the stand-in lets work go on. Nothing here blocks the build.</p>
+<table>
+<thead>
+<tr>
+<th>TBD</th>
+<th>What is open</th>
+<th>Port or setting (named interface)</th>
+<th>Stand-in</th>
+<th>Resolved when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-API09-B05</td>
+<td>413 reason code and size per image or per request (B-05)</td>
+<td><code>PayloadTooLargeException</code>; <code>LimitSettings</code> values</td>
+<td><span class="blue">Per image: 12 MB; 50 MB compressed per request; reason <code>PAYLOAD_TOO_LARGE</code></span></td>
+<td>Annex D updated</td>
+</tr>
+<tr>
+<td>TBD-API09-B01</td>
+<td>Unit of the 300,000 (B-01, Q-001)</td>
+<td><code>AllowanceUnitPolicy</code>, setting <code>ALLOWANCE_UNIT</code></td>
+<td><code>checks</code>; sizing holds for both readings</td>
+<td>ABC answers Q-001</td>
+</tr>
+<tr>
+<td>TBD-API09-B14</td>
+<td>Recovery codes wording (B-14)</td>
+<td>None (document wording)</td>
+<td>Phase 1 has no recovery codes; the HLD sentence is corrected</td>
+<td>HLD corrected</td>
+</tr>
+<tr>
+<td>TBD-API09-B04</td>
+<td>Minimum TLS version (B-04)</td>
+<td><code>TransportSettings.min_tls_version</code> (EPIC-API-07)</td>
+<td><span class="blue">1.2 or higher until decided</span></td>
+<td>ABC checks the terminal (OI-002)</td>
+</tr>
+<tr>
+<td>TBD-API09-B07</td>
+<td>Mapping of the OWASP API checklist (B-07)</td>
+<td><code>api_checklist_map.json</code></td>
+<td>Map to the 59 baseline controls; wording 'secure coding baseline'</td>
+<td>Mapping reviewed</td>
+</tr>
+<tr>
+<td>TBD-API09-B03</td>
+<td>Environment names (B-03)</td>
+<td><code>environments.yml</code></td>
+<td>local, staging (HLD Test/UAT), production-cloud, onprem</td>
+<td>One list in FRD and HLD</td>
+</tr>
+<tr>
+<td>TBD-API09-B10</td>
+<td>Who supplies pictures and counts (B-10, CQ-07)</td>
+<td>Dataset folder and manifest read by <code>EvaluationRunner</code></td>
+<td>Synthetic set; minimum counts of HLD 15.3</td>
+<td>ABC answers CQ-07</td>
+</tr>
+<tr>
+<td>TBD-API09-B09</td>
+<td>GDPR applicability (B-09)</td>
+<td>None (document)</td>
+<td>Compliance answer cites DPDP only and says 'GDPR: asked in Q-015'</td>
+<td>ABC answers Q-015</td>
+</tr>
+<tr>
+<td>TBD-API09-B02</td>
+<td>Spike value and pass rule (B-02)</td>
+<td><code>LoadProfile.spike</code> value and rule in settings of the run</td>
+<td><span class="blue">One spike value on a stated number of instances; pass when no check is lost silently and refusals are 429 or 503 only above capacity</span></td>
+<td>ABC and Deepmindz choose</td>
+</tr>
+<tr>
+<td>TBD-API09-B12</td>
+<td>Pass rule for throughput (B-12)</td>
+<td><code>ThroughputRun.verdict</code></td>
+<td><span class="blue">Acceptance at the lower end (15 a second on 8-core), with conditions</span></td>
+<td>ABC accepts</td>
+</tr>
+<tr>
+<td>TBD-Future (ABC terminal sandbox)</td>
+<td>Sandbox with ABC's terminal (Q-002, OI-002)</td>
+<td>REST contract with sandbox keys (EPIC-API-05)</td>
+<td>Synthetic client with sandbox keys</td>
+<td>ABC names the device</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Handling in the design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The 300,000 may be photos or checks (Q-001)</td>
+<td>Meter and sizing off by three times</td>
+<td><code>AllowanceUnitPolicy</code> switch; load profile holds for both readings</td>
+</tr>
+<tr>
+<td>Figures come from the proof of concept (OI-005)</td>
+<td>Targets may not hold on ABC's pictures</td>
+<td>Report says 'target until measured'; validate early on ABC's pictures</td>
+</tr>
+<tr>
+<td><span class="blue">ABC's pictures arrive late or too few</span></td>
+<td><span class="blue">Evaluation cannot run</span></td>
+<td><span class="blue">Minimum counts checked first by <code>EvaluationRunner.run</code>; synthetic sample run keeps the code tested</span></td>
+</tr>
+<tr>
+<td><span class="blue">A 50 a second spike exceeds one server</span></td>
+<td><span class="blue">Spike test fails on one instance</span></td>
+<td><span class="blue">Spike stated per instance count; pass rule allows 429 or 503 above capacity</span></td>
+</tr>
+<tr>
+<td>Security run read as an independent penetration test</td>
+<td>Scope dispute</td>
+<td>Report text states it is Deepmindz's own test (<code>TestSecurityRunReport</code>)</td>
+</tr>
+<tr>
+<td><code>libs/deployment</code> is created by EPIC-API-08; two epics add policies to it</td>
+<td>Merge clash on <code>__init__.py</code></td>
+<td>EPIC-API-08 owns <code>__init__.py</code>; this epic adds only files under <code>policies/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number. Sprint allocation comes at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Build</th>
+<th>Stories</th>
+<th>Needs first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>PayloadTooLargeException</code>, <code>ImageDownscaleService</code>, <code>UploadSizeGuard</code>, <code>BodySizeMiddleware</code> extension</td>
+<td>US-API09-001</td>
+<td>Settings loader (EPIC-API-08); middleware (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>InferencePoolService</code>, <code>ServiceBusyException</code></td>
+<td>US-API09-002</td>
+<td>-</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>AllowanceUnitPolicy</code>, <code>RefusalAlertPolicy</code>, metrics label</td>
+<td>US-API09-005, 008, 003</td>
+<td><code>MetricsService</code> (EPIC-API-06)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ReleaseGatePolicy</code>, <code>EnvironmentPolicy</code>, <code>ReleaseGateCommand</code></td>
+<td>US-API09-012, 013</td>
+<td><code>libs/deployment</code> door (EPIC-API-08)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Test support: <code>AcceptanceReportWriter</code>, <code>LogScanner</code>, <code>ResourceCatalog</code>, <code>RouteInventory</code></td>
+<td>US-API09-019, 010, 009, 018</td>
+<td>-</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Security and API proof tests (keys, tenant, limits, sign-in)</td>
+<td>US-API09-006, 007, 009, 010, 011, 018</td>
+<td>Steps 1 to 5; EPIC-SEC-01 classes</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Load scripts: <code>LoadProfile</code>, <code>LoadReport</code>, Locust file, index growth, throughput</td>
+<td>US-API09-016, 017, 004, 003</td>
+<td>Steps 1 to 3; environments (EPIC-API-08)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Evaluation runner and functional run</td>
+<td>US-API09-015, 014</td>
+<td>Step 5; EPIC-API-01 to 04 built</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Compliance answer and report storage run</td>
+<td>US-API09-019</td>
+<td>All runs above</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counts are taken from the test plans of the 19 stories (<code>TC-API09-nnn-&lt;letter&gt;nn</code>). Each AC-SEC criterion of section 7a has an S case. Most cases of this epic are themselves acceptance tests; their result folders are listed in the stories.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Letter</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Source of the count</th>
+<th>Result folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (back end)</td>
+<td>J</td>
+<td>pytest</td>
+<td>13</td>
+<td>Stories' test plans (the stories say Jest unit; read as pytest unit)</td>
+<td>docs/releases/R<n>/sprints/S<nn>/test-results/unit-backend/</td>
+</tr>
+<tr>
+<td>API</td>
+<td>P</td>
+<td>pytest + httpx</td>
+<td>25</td>
+<td>Stories' test plans</td>
+<td>.../test-results/api-pytest/</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>E</td>
+<td>pytest e2e; Playwright for console journeys</td>
+<td>12</td>
+<td>Stories' test plans</td>
+<td>.../test-results/e2e/</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>C</td>
+<td>pytest contract tests</td>
+<td>2</td>
+<td>Stories' test plans</td>
+<td>.../test-results/api-pytest/</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>S</td>
+<td>pytest (tests/security)</td>
+<td>18</td>
+<td>Stories' test plans; each AC-SEC criterion of section 7a has one S case</td>
+<td>.../test-results/security/</td>
+</tr>
+<tr>
+<td>UX per screen state</td>
+<td>UX</td>
+<td>Playwright</td>
+<td>0</td>
+<td>No screen in this epic</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>Total cases in the stories' test plans: <strong>70</strong>. The dedicated OWASP, negative-case and performance suites (letters O, N, F) are listed by name once their skills exist; until then the S cases of section 7a stand in.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>J</th>
+<th>P</th>
+<th>E</th>
+<th>C</th>
+<th>S</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API09-001</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>US-API09-002</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-003</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API09-004</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-005</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-006</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-007</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API09-008</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>US-API09-009</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-010</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>US-API09-011</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-012</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-013</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-014</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>US-API09-015</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>US-API09-016</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>US-API09-017</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API09-018</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>US-API09-019</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Journeys.</strong> No <code>WF-</code> journey (no screen). <code>IT</code> journeys: the acceptance sequence of section 4 (gate, functional, evaluation, load, security, report) is crossed by slices 6.12 to 6.19; the cross-epic load journey is <code>TestLoadRun</code>; the environment journey is <code>TestEnvironmentStart</code>.</p>
+<p><strong>Where each type lives.</strong> J beside the code (<code>libs/*/services/test_*.py</code>, <code>libs/*/policies/test_*.py</code>), P in <code>backend/tests/api</code>, E in <code>backend/tests/e2e</code> and <code>backend/tests/load</code>, C as <code>TestContractEveryCall</code> and <code>TestSecurityRunContract</code>, S in <code>backend/tests/security</code>. No UX case. The S cases of this epic are the nearest thing to the OWASP suite until that suite exists.</p>
+<h2 id="11-open-points-with-a-suggested-answer">11. Open points with a suggested answer</h2>
+<p>From Appendix B of the epic and the design questions met while writing this LLD. The answer is Suggested; the owner decides.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-01</td>
+<td>Whether the 300,000 counts checks or photos (Q-001).</td>
+<td><span class="blue">Wait for Q-001; keep <code>ALLOWANCE_UNIT = checks</code> and the sizing for both readings.</span></td>
+</tr>
+<tr>
+<td>B-02</td>
+<td>Spike value (50 a second FRD, about 90 HLD) and pass rule.</td>
+<td><span class="blue">One value on a stated number of instances; pass when no check is lost silently and refusals are 429 or 503 only above capacity.</span></td>
+</tr>
+<tr>
+<td>B-03</td>
+<td>Environments list (FRD against HLD 7.7).</td>
+<td><span class="blue">One list; staging means Test/UAT.</span></td>
+</tr>
+<tr>
+<td>B-04</td>
+<td>TLS 1.3 against 1.2 or higher.</td>
+<td><span class="blue">Decide with EPIC-API-07 B-02 after checking the terminal.</span></td>
+</tr>
+<tr>
+<td>B-05</td>
+<td>413 code and size per image or per request.</td>
+<td><span class="blue">Add 413 and the three values to Annex D; 12 MB per image.</span></td>
+</tr>
+<tr>
+<td>B-06</td>
+<td>'At once' revocation against 60 seconds.</td>
+<td><span class="blue">Accept 'at once by cache delete, never later than 60 seconds' as the test rule.</span></td>
+</tr>
+<tr>
+<td>B-07</td>
+<td>OWASP API checklist mapping.</td>
+<td><span class="blue">Map to baseline controls; keep the wording 'secure coding baseline'.</span></td>
+</tr>
+<tr>
+<td>B-08</td>
+<td>Security test against the penetration test of the proposal.</td>
+<td><span class="blue">Record Q-018's answer; criteria are marked CR-baseline.</span></td>
+</tr>
+<tr>
+<td>B-09 to B-15</td>
+<td>GDPR, pictures, availability, throughput pass rule, rate default and load tool, recovery codes, on-premise acceptance.</td>
+<td><span class="blue">Ask in Q-015 and CQ-07; wait for Q-017; lower-end rule; confirm 600 a minute and Locust; correct the HLD sentence; add an on-premise acceptance run on the reference server.</span></td>
+</tr>
+<tr>
+<td>Q1 (design)</td>
+<td>The alert threshold and owner for repeated refusals are not stated.</td>
+<td><span class="blue">Suggest 20 refusals from one key in 5 minutes to the named platform owner; settings, not code.</span></td>
+</tr>
+<tr>
+<td>Q2 (design)</td>
+<td><code>InferencePoolService</code> is 'existing (POC)' in the epic but absent in this skeleton.</td>
+<td><span class="blue">Treat as new.</span></td>
+</tr>
+<tr>
+<td>Q3 (design)</td>
+<td><code>libs/deployment</code> is created by EPIC-API-08; this epic adds two policy files.</td>
+<td><span class="blue">EPIC-API-08 owns the door; this epic adds files under <code>policies/</code> only.</span></td>
+</tr>
+<tr>
+<td>Q4 (design)</td>
+<td>A new <code>tests/support/</code> folder holds the report writer.</td>
+<td><span class="blue">Accept; the folder is not checked by the structure checker.</span></td>
+</tr>
+<tr>
+<td>Q5 (design)</td>
+<td>Acceptance on the on-premise server is not described (B-15).</td>
+<td><span class="blue">Same suites, run by the customer with Deepmindz; figures reported for that hardware.</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First draft of the epic LLD (pass 1, no pseudo-code).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision register (5 Dec 2026).</strong> The cross-epic decisions DR-01 to DR-22 in <code>source-code/docs/foundation/DECISIONS-LLD-v0.1.md</code> bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,1814 @@
+{
+  "meta": {
+    "file_stem": "STORIES-EPIC-API-02-Recognition-API-v0.1",
+    "title": "User Stories · EPIC-API-02 Recognition API (verify, identify, decision)",
+    "subtitle": "FaceDetectAPI (FDAPI) · Phase 1 · API-only epic (no screens) · M004 Recognition · Draft v0.1 · 5 Dec 2026 · HTML first",
+    "colour_note": "Colours: black text is stated in the FRD, the HLD or a workflow, or agreed by ABC. Blue text is Suggested by Deepmindz - ABC to confirm.",
+    "epic_id": "EPIC-API-02",
+    "module": "M004 Recognition"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance (API-only epic: no front-end hours)",
+    "screens": 1,
+    "fe_hours_per_screen": 0.0,
+    "be_hours_per_screen": 128.0,
+    "reference": [
+      [
+        "Workbook allowance (current estimate)",
+        "0",
+        "128",
+        "128.0 h"
+      ]
+    ],
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "observation": "The workbook gives this API-only epic 128 h (back end only) for 17 stories, 28 points (4.6 h per point). The two routes are the core of the product: the presence and live-person hand-off, a filtered vector search that must stay under 5 ms at 100,000 faces with tested recall, the threshold rules, the log and usage count, and 20 security criteria. The shared guards, limits and log writer are built once in EPIC-SEC-01, so the wiring stories are small; the gate and live-person work sits in EPIC-API-04 and EPIC-API-03. The allowance looks adequate only if EPIC-SEC-01 is delivered first; the index tuning and the recall and timing runs (US-API02-004, US-API02-017) may need more. The epic itself says the estimate prices 72 build hours and 52 test hours for all baseline controls and may be exceeded (gap G-1). Please review with the estimation workbook before the sprint plan."
+  },
+  "contract_note": "Paths and replies follow Annex D (D.1 to D.5, `/v1` device API). Where Annex D and the generated OpenAPI file differ, the OpenAPI file wins. The reply shape is the generic one of Annex D D.2. The threshold used, the processing time and the outcome value of a completed non-match are not in Annex D; they are in blue (Appendix B item 3 of the epic).",
+  "screens": {},
+  "contracts": [
+    {
+      "id": "C-API02-01",
+      "method": "POST",
+      "path": "/v1/faces/verify",
+      "purpose": "1:1 check of a named employee: is this person the named employee?",
+      "owner": "US-API02-001",
+      "request": [
+        [
+          "external_user_id",
+          "text",
+          "yes",
+          "The employee to compare with; a plain-text ID of the tenant"
+        ],
+        [
+          "group_id",
+          "text",
+          "yes",
+          "Group of the employee"
+        ],
+        [
+          "X-API-Key",
+          "header, `key_id.secret`",
+          "yes",
+          "Tenant and scope come from the key only, never from the body or path"
+        ],
+        [
+          "X-Request-Id",
+          "header, text",
+          "no",
+          "Echoed in the reply; made by the server when missing"
+        ],
+        [
+          "Content-Encoding",
+          "header, `gzip`",
+          "no",
+          "Request up to 50 MB compressed"
+        ],
+        [
+          "frames",
+          "list of base64 images",
+          "frames or image",
+          "2 to 5 photos about 300 ms apart (3 recommended, Tier 2); JPEG, PNG or WebP; 12 MB each; fewer than 2 or more than 5: 400 naming the field"
+        ],
+        [
+          "image",
+          "base64 image",
+          "frames or image",
+          "Single photo (Tier 1, weaker). Suggested: Both sent: frames wins; a mismatch is refused with 400 (suggested, Appendix B item 9)"
+        ],
+        [
+          "ir_image",
+          "base64 image",
+          "no",
+          "Adds the infrared tier (Tier 3)"
+        ],
+        [
+          "challenge_id",
+          "text",
+          "no",
+          "Single use, lives 45 seconds; rules in EPIC-API-03"
+        ],
+        [
+          "threshold",
+          "number 0.0 to 1.0",
+          "no",
+          "{blue}Accepted only inside the platform limits of the tenant and logged; the site value (default 0.42) applies when absent (Appendix B item 2)"
+        ]
+      ],
+      "response": "200 `{request_id, outcome, data:{matched, similarity (0.0 to 1.0), threshold_used, liveness:{tier, is_live, reason}, gate:{...figures}, timings:{decode, detect_gate, liveness, embed, search}, processing_ms}, error:null}`. A completed non-match is HTTP 200 with matched no. Suggested: `threshold_used`, `processing_ms` and the outcome value `not_matched` are not in Annex D (Appendix B item 3). Headers X-Request-Id, X-RateLimit-Limit, X-RateLimit-Remaining.",
+      "errors": [
+        [
+          "400 BAD_REQUEST",
+          "A field is missing or wrong in type, length or range; the field is named"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Key missing, unknown or revoked, or only a console cookie is sent"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The key's scope does not allow this call"
+        ],
+        [
+          "404 / 422 USER_NOT_ENROLLED",
+          "The ID is not enrolled in the tenant, or only in another tenant (the same reply in both cases). Suggested: One status (suggested 422) is open: Appendix B item 4"
+        ],
+        [
+          "403 TENANT_SUSPENDED",
+          "{blue}The tenant is suspended (status 403 suggested; Annex D D.5 names the code only)"
+        ],
+        [
+          "413 PAYLOAD_TOO_LARGE",
+          "An image is over 12 MB or the request over 50 MB compressed (not in the Annex D status list: Appendix B item 5)"
+        ],
+        [
+          "422 rejected, presence gate",
+          "NO_FACE, MULTIPLE_FOREGROUND_FACES, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL"
+        ],
+        [
+          "422 rejected, picture quality",
+          "INVALID_IMAGE, TOO_BLURRY, TOO_DARK, TOO_BRIGHT"
+        ],
+        [
+          "422 rejected, live person",
+          "STATIC_REPLAY_DETECTED, SPOOF_DETECTED_PASSIVE_PAD, SPOOF_DETECTED_MULTI_FRAME_PAD, PLANAR_MOTION_SPOOF_DETECTED, BORDERLINE_LOW_MOTION_SPOOF, SCREEN_GLARE_SPOOF_SUSPECTED, IR_NO_LIVE_FACE, IR_FLAT_SURFACE_SPOOF"
+        ],
+        [
+          "422 rejected, challenge",
+          "INVALID_OR_REPLAYED_CHALLENGE"
+        ],
+        [
+          "429 RATE_LIMITED / ALLOWANCE_EXCEEDED",
+          "Over 600 requests a minute (default) with Retry-After, or the monthly allowance is used up"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "A dependency is down"
+        ]
+      ],
+      "notes": "Order of work (HLD 12.4): key, tenant, limit, challenge; decode; detect; presence gate; best photo; live-person; embed; compare with the one employee; decide with the threshold; log, usage and metrics; reply."
+    },
+    {
+      "id": "C-API02-02",
+      "method": "POST",
+      "path": "/v1/faces/identify",
+      "purpose": "1:N search of one group of the tenant: who is this person?",
+      "owner": "US-API02-003",
+      "request": [
+        [
+          "group_id",
+          "text",
+          "yes",
+          "The only group searched. Suggested: Required (suggested; Appendix B item 1)"
+        ],
+        [
+          "X-API-Key",
+          "header, `key_id.secret`",
+          "yes",
+          "Tenant and scope come from the key only, never from the body or path"
+        ],
+        [
+          "X-Request-Id",
+          "header, text",
+          "no",
+          "Echoed in the reply; made by the server when missing"
+        ],
+        [
+          "Content-Encoding",
+          "header, `gzip`",
+          "no",
+          "Request up to 50 MB compressed"
+        ],
+        [
+          "frames",
+          "list of base64 images",
+          "frames or image",
+          "2 to 5 photos about 300 ms apart (3 recommended, Tier 2); JPEG, PNG or WebP; 12 MB each; fewer than 2 or more than 5: 400 naming the field"
+        ],
+        [
+          "image",
+          "base64 image",
+          "frames or image",
+          "Single photo (Tier 1, weaker). Suggested: Both sent: frames wins; a mismatch is refused with 400 (suggested, Appendix B item 9)"
+        ],
+        [
+          "ir_image",
+          "base64 image",
+          "no",
+          "Adds the infrared tier (Tier 3)"
+        ],
+        [
+          "challenge_id",
+          "text",
+          "no",
+          "Single use, lives 45 seconds; rules in EPIC-API-03"
+        ],
+        [
+          "threshold",
+          "number 0.0 to 1.0",
+          "no",
+          "{blue}As for verify: only inside the platform limits, logged"
+        ],
+        [
+          "top_k",
+          "integer 1 to 10",
+          "no",
+          "Number of ranked candidates. Suggested: Default 3 (suggested; Appendix B item 7)"
+        ]
+      ],
+      "response": "200 `{request_id, outcome, data:{matched, best_match:{external_user_id, similarity}, candidates:[{external_user_id, similarity}], threshold_used, liveness, presence:{background_faces_ignored, ...}, timings, processing_ms}, error:null}`. A non-match is HTTP 200 with matched no and the best score. Suggested: Candidate names are shown to administrator-scope keys only (Appendix B item 6). No template or vector is ever in the reply.",
+      "errors": [
+        [
+          "400 BAD_REQUEST",
+          "A field is missing or wrong in type, length or range; the field is named"
+        ],
+        [
+          "401 UNAUTHORIZED",
+          "Key missing, unknown or revoked, or only a console cookie is sent"
+        ],
+        [
+          "403 FORBIDDEN",
+          "The key's scope does not allow this call"
+        ],
+        [
+          "403 TENANT_SUSPENDED",
+          "{blue}The tenant is suspended (status 403 suggested; Annex D D.5 names the code only)"
+        ],
+        [
+          "413 PAYLOAD_TOO_LARGE",
+          "An image is over 12 MB or the request over 50 MB compressed (not in the Annex D status list: Appendix B item 5)"
+        ],
+        [
+          "422 rejected, presence gate",
+          "NO_FACE, MULTIPLE_FOREGROUND_FACES, ROAMING_TOO_FAR, FACE_OFF_CENTER, HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL"
+        ],
+        [
+          "422 rejected, picture quality",
+          "INVALID_IMAGE, TOO_BLURRY, TOO_DARK, TOO_BRIGHT"
+        ],
+        [
+          "422 rejected, live person",
+          "STATIC_REPLAY_DETECTED, SPOOF_DETECTED_PASSIVE_PAD, SPOOF_DETECTED_MULTI_FRAME_PAD, PLANAR_MOTION_SPOOF_DETECTED, BORDERLINE_LOW_MOTION_SPOOF, SCREEN_GLARE_SPOOF_SUSPECTED, IR_NO_LIVE_FACE, IR_FLAT_SURFACE_SPOOF"
+        ],
+        [
+          "422 rejected, challenge",
+          "INVALID_OR_REPLAYED_CHALLENGE"
+        ],
+        [
+          "429 RATE_LIMITED / ALLOWANCE_EXCEEDED",
+          "Over 600 requests a minute (default) with Retry-After, or the monthly allowance is used up"
+        ],
+        [
+          "503 SERVICE_UNAVAILABLE",
+          "A dependency is down"
+        ]
+      ],
+      "notes": "The search uses the HNSW cosine index filtered by tenant and group (Annex C C.4); groups below about 5,000 faces use an exact scan."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-API02-001",
+      "name": "Integrator developer verifies a person against one named employee",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)",
+        "TBD-API02-02 (EPIC-TEN-06 match strictness and policy)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-014.1",
+        "FR-014.2"
+      ],
+      "workflow": "W7",
+      "wf_steps": "W7 steps 2, 5, 6, 7, 9",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-API02-01"
+      ],
+      "uses": [],
+      "goal": "As an integrator developer, I want to send live photos and an employee ID to POST /v1/faces/verify and get a clear yes or no, so that a gate that first reads a card or number can confirm the person.",
+      "actor": "Integrator developer",
+      "trigger": "A person taps a card or enters an employee number at the terminal and the terminal sends the verify call (W7).",
+      "flow": [
+        "The caller sends the key, the employee ID, the group and the photos.",
+        "The route checks the request and hands it to the check pipeline (US-API02-002 runs the presence and live-person checks first).",
+        "The verify service reads the one stored template of that employee and compares it with the live capture by cosine similarity.",
+        "The decision service compares the score with the threshold (US-API02-006).",
+        "The reply is HTTP 200 with a clear yes or no, the closeness score from 0.0 to 1.0, the threshold used, the live-person result and the stage timings."
+      ],
+      "alt": [
+        "The employee is not enrolled in the tenant, or only in another tenant: USER_NOT_ENROLLED and no comparison; the reply is the same as for an ID that exists nowhere.",
+        "The person is not close enough: HTTP 200 with matched no and the score; a non-match is a normal result, not an error.",
+        "A refusal before the comparison (presence, live person, challenge) ends the call with its reason code (US-API02-002, US-API02-007).",
+        "{blue}The HTTP status of USER_NOT_ENROLLED (404 or 422) is an open decision (Appendix B item 4)."
+      ],
+      "states": "Check: Received -> Refused (reason code) or Compared -> Decided (matched or not matched) -> Answered.",
+      "fields": [
+        [
+          "external_user_id, group_id",
+          "text",
+          "Request"
+        ],
+        [
+          "frames / image / ir_image",
+          "base64 images",
+          "Request"
+        ],
+        [
+          "matched, similarity, threshold_used",
+          "yes/no, number, number",
+          "Decision (US-API02-006)"
+        ],
+        [
+          "liveness, gate, timings",
+          "reply data",
+          "Pipeline"
+        ]
+      ],
+      "entities": [
+        "employee - read",
+        "face_template (current) - read",
+        "check_log - write (US-API02-008)"
+      ],
+      "rules": [
+        "The call is a POST; the key travels in the X-API-Key header and never in the address; photos are in the body and are not logged. The route takes no identifier in the path; the employee ID is a body field of plain text.",
+        "Only the named employee's stored face is compared; nothing else is searched.",
+        "Cosine similarity of length-1 vectors; the reply score is clamped to 0.0 to 1.0 (Appendix B item 16).",
+        "An ID of tenant B asked by tenant A gives the same reply as an ID that exists nowhere, so a key cannot probe other tenants' staff lists.",
+        "{blue}The reply names the threshold used and the processing time (Appendix B item 3)."
+      ],
+      "vals": [
+        [
+          "external_user_id",
+          "required, plain text",
+          "400 naming the field"
+        ],
+        [
+          "group_id",
+          "required, a group of the tenant",
+          "400 naming the field"
+        ],
+        [
+          "frames / image",
+          "2 to 5 photos, or one; JPEG, PNG or WebP; 12 MB each",
+          "400, INVALID_IMAGE or 413"
+        ],
+        [
+          "threshold",
+          "number 0.0 to 1.0",
+          "400 naming the field"
+        ]
+      ],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Presence gate and live-person check (EPIC-API-04, EPIC-API-03) [INTERNAL-TBD-Future TBD-API02-01]: assumed ports returning a verdict, a reason code and signals; resolve when those epics reach their LLD",
+        "PostgreSQL 16 with pgvector [INTERNAL-CONFIRMED]: current template of the employee (Annex C C.2, C.4)",
+        "Request validation: uses `verify_request_schema` and AC-SEC-PLT-12 (EPIC-SEC-01)"
+      ],
+      "algo": [
+        "Validate the request and take the tenant from the key.",
+        "Look up the employee by (tenant, group_id, external_user_id); refuse USER_NOT_ENROLLED when missing.",
+        "Run the presence and live-person checks (US-API02-002); stop on a refusal.",
+        "Embed the best photo and compare it with the employee's current template.",
+        "Decide with the threshold and build the reply with the presenter (score clamped, no template)."
+      ],
+      "errors": [
+        [
+          "UserNotEnrolledException",
+          "No such employee in the tenant",
+          "USER_NOT_ENROLLED, no comparison, identical for tenant B IDs"
+        ],
+        [
+          "CheckRefusedException",
+          "Presence, live person or challenge refuses",
+          "422 with the reason code"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API02-001-01",
+          "AC-API-02-01",
+          "Given a valid key, an enrolled external_user_id, a group_id and live photos, when the caller posts to /v1/faces/verify, then the reply is HTTP 200 and decides matched or not matched for that one employee only; only that employee's stored face is compared."
+        ],
+        [
+          "AC-US-API02-001-02",
+          "AC-API-02-02",
+          "Given an external_user_id that is not enrolled in the tenant (or is enrolled only in another tenant), when it is verified, then the reply is a refusal with USER_NOT_ENROLLED and no comparison is made. The HTTP status (404 or 422) is an open point."
+        ],
+        [
+          "AC-US-API02-001-03",
+          "AC-API-02-03",
+          "Given a completed verification, when the reply is read, then it holds a clear yes or no (matched), the closeness score from 0.0 to 1.0, the threshold used, the live-person result and the stage timings."
+        ],
+        [
+          "AC-US-API02-001-04",
+          "AC-API-02-07",
+          "Given a person whose face is not close enough to the named employee, when the check completes, then the reply is HTTP 200 with matched no and the score; a non-match is a normal result, not an error."
+        ],
+        [
+          "AC-US-API02-001-05",
+          "AC-SEC-API-02-16",
+          "Given an ID that exists only in tenant B, when tenant A verifies it, then the reply is identical to the reply for an ID that exists nowhere (USER_NOT_ENROLLED), so a key cannot probe other tenants' staff lists."
+        ]
+      ],
+      "cls": "`verify_router.py`, verify request and reply schemas, `verify_service.py`, `check_pipeline_service.py` (apps/recognition_api, libs/recognition, libs/pipeline)",
+      "size": "High",
+      "owasp": {
+        "AC-SEC-API-02-16": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-API02-002",
+      "name": "Integrator developer gets presence and live-person checks before any comparison",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)",
+        "TBD-API02-02 (EPIC-TEN-06 match strictness and policy)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-014.3",
+        "FR-014.4"
+      ],
+      "workflow": "W7",
+      "wf_steps": "W7 steps 3, 4, 8",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01"
+      ],
+      "goal": "As an integrator developer, I want verify to accept a burst, one photo, or one photo plus an infrared image in the same call, and to run the presence and live-person checks before any comparison, so that a photo held up to the camera is never compared.",
+      "actor": "Integrator developer",
+      "trigger": "A verify call carries frames, one image, or an image plus ir_image.",
+      "flow": [
+        "The pipeline reads which photos arrived and chooses the tier: burst, single photo (weaker) or infrared added.",
+        "It applies the presence checks (FR-021) and the live-person checks (M005) when the tenant policy has them on.",
+        "If either refuses, the reply is rejected with its reason code and the employee's face is not compared.",
+        "The reply states which live-person tier ran."
+      ],
+      "alt": [
+        "{blue}The tenant policy has switched the presence or live-person check off: the reply states that the check was not run.",
+        "{blue}A key cannot switch a check off by itself; only the tenant policy can, as an audited administrator action.",
+        "The terminal cannot send 3 photos: the single-photo tier runs and is marked weaker (OI-002).",
+        "Frames with fewer than 2 or more than 5 photos: 400."
+      ],
+      "states": "Check: Photos received -> Presence checked -> Live person checked -> Compare, or Refused at the first failing step.",
+      "fields": [],
+      "entities": [
+        "No table is written when a check refuses; check_log is written by US-API02-008"
+      ],
+      "rules": [
+        "Default tier for verify and identify is the burst check (FR-017.2); frames activate it, image alone is the single-photo tier.",
+        "Presence and live-person checks run before any comparison unless the tenant policy switches them off.",
+        "{blue}When a check is off, every reply made while it is off says the check was not run.",
+        "{blue}A change of the policy value is an audited administrator action (who, when, old and new value)."
+      ],
+      "vals": [],
+      "integ": [
+        "Presence gate and live-person check (EPIC-API-04, EPIC-API-03) [INTERNAL-TBD-Future TBD-API02-01]: assumed ports returning a verdict, a reason code and signals; resolve when those epics reach their LLD",
+        "Match strictness and policy (EPIC-TEN-06) [INTERNAL-TBD-Future TBD-API02-02]: assumed `policy_service` returning the threshold and the platform limits per tenant and group",
+        "Audit of policy changes: uses AC-SEC-PLT-47 (EPIC-SEC-01) [INTERNAL-CONFIRMED]; the policy screen is EPIC-TEN-06"
+      ],
+      "algo": [
+        "Read the tier from the photos present.",
+        "Read the tenant policy for the presence and live-person checks.",
+        "Run the presence gate; stop with its code on a refusal.",
+        "Run the live-person check; stop with its code on a refusal.",
+        "When a check is off, mark it as not run in the reply data."
+      ],
+      "errors": [
+        [
+          "CheckRefusedException",
+          "Presence gate or live-person check refuses",
+          "422 rejected with the code, message and hint; no comparison"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API02-002-01",
+          "AC-API-02-04",
+          "Given a burst of photos, one photo, or one photo plus an infrared image, when it is sent, then the same call handles all three and the reply states which live-person tier ran."
+        ],
+        [
+          "AC-US-API02-002-02",
+          "AC-API-02-05",
+          "Given the tenant policy has the presence checks (FR-021) and live-person checks (M005) on, when a verification is sent, then both run before any comparison; if either refuses, the reply is rejected with its reason code and the employee's face is not compared."
+        ],
+        [
+          "{blue}AC-US-API02-002-03",
+          "AC-API-02-06",
+          "{blue}Given the tenant policy switches the presence check or the live-person check off, when a verification is sent, then the reply states that the check was not run."
+        ],
+        [
+          "{blue}AC-US-API02-002-04",
+          "AC-SEC-API-02-17",
+          "{blue}Given the tenant policy turns the presence or live-person check off, when the policy value is changed, then the change is an audited administrator action (who, when, old and new value) and every reply made while it is off states the check was not run; a key cannot switch a check off by itself."
+        ]
+      ],
+      "cls": "`check_pipeline_service.py` (libs/pipeline); ports to `libs/presence_gate` and `libs/liveness`; `policy_service.py` (libs/policy)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-17": [
+          "A09",
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-003",
+      "name": "Integrator developer identifies a person in one group",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)",
+        "TBD-API02-02 (EPIC-TEN-06 match strictness and policy)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-015.1",
+        "FR-015.3",
+        "FR-015.4"
+      ],
+      "workflow": "W6",
+      "wf_steps": "W6 steps 3, 4, 7, 8, 9, 12",
+      "screens": [],
+      "pictures": [],
+      "owns": [
+        "C-API02-02"
+      ],
+      "uses": [],
+      "goal": "As an integrator developer, I want to send live photos and a group to POST /v1/faces/identify and get the matched employee and the ranked closest candidates, so that a person who just walks up is recognised.",
+      "actor": "Integrator developer",
+      "trigger": "A person stands at the terminal and the terminal sends the identify call (W6).",
+      "flow": [
+        "The caller sends the key, the group and the photos, with an optional top_k (1 to 10).",
+        "The pipeline runs the presence and live-person checks (US-API02-002).",
+        "The identify service searches only the faces of the tenant behind the key and only the group named in the request (US-API02-004).",
+        "The decision service compares the best score with the threshold (US-API02-006).",
+        "The reply holds the matched employee (when the best score reaches the threshold), the ranked candidates with their similarity, the live-person and presence results with the number of background faces ignored, and the stage timings."
+      ],
+      "alt": [
+        "No stored face reaches the threshold: HTTP 200 matched no with the best score.",
+        "Employees of other groups or other tenants with a better score are never returned.",
+        "Two people equally close to the camera: MULTIPLE_FOREGROUND_FACES from the presence gate (EPIC-API-04).",
+        "{blue}A non-match shows the best score but does not name the closest other person to a device key; candidate names go to administrator-scope keys and the console log (Appendix B item 6).",
+        "{blue}Group is required (suggested); a whole-tenant search is an open decision (Appendix B item 1)."
+      ],
+      "states": "Check: Received -> Refused (reason code) or Searched -> Decided (matched or not matched) -> Answered.",
+      "fields": [
+        [
+          "group_id",
+          "text",
+          "Request"
+        ],
+        [
+          "top_k",
+          "integer",
+          "Request"
+        ],
+        [
+          "matched, best match, candidates",
+          "reply data",
+          "Search and decision"
+        ],
+        [
+          "liveness, presence, timings",
+          "reply data",
+          "Pipeline"
+        ]
+      ],
+      "entities": [
+        "face_template (current) - read through the vector index",
+        "employee - read",
+        "check_log - write (US-API02-008)"
+      ],
+      "rules": [
+        "The call is a POST; the key travels in the X-API-Key header and never in the address; photos are in the body and are not logged. The route takes no identifier in the path; the group is a body field.",
+        "Only the tenant behind the key and only the group in the request are searched.",
+        "The reply names only employees of the caller's tenant and group, holds no template and no vector, and clamps the similarity to 0.0 to 1.0.",
+        "{blue}Default top_k is 3; candidates below the threshold are returned only to administrator-scope keys (Appendix B items 6 and 7).",
+        "{blue}A candidate list on a non-match is limited by key scope."
+      ],
+      "vals": [
+        [
+          "group_id",
+          "required, a group of the tenant",
+          "400 naming the field"
+        ],
+        [
+          "top_k",
+          "integer 1 to 10",
+          "400 naming top_k"
+        ],
+        [
+          "frames / image",
+          "2 to 5 photos, or one; JPEG, PNG or WebP; 12 MB each",
+          "400, INVALID_IMAGE or 413"
+        ],
+        [
+          "threshold",
+          "number 0.0 to 1.0",
+          "400 naming the field"
+        ]
+      ],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Presence gate and live-person check (EPIC-API-04, EPIC-API-03) [INTERNAL-TBD-Future TBD-API02-01]: assumed ports returning a verdict, a reason code and signals; resolve when those epics reach their LLD",
+        "Vector search repository (US-API02-004) [INTERNAL-CONFIRMED]",
+        "Reply presenters: uses AC-SEC-PLT-09 (EPIC-SEC-01)"
+      ],
+      "algo": [
+        "Validate the request and take the tenant from the key.",
+        "Run the presence and live-person checks; stop on a refusal.",
+        "Embed the best photo and search the group by cosine similarity for the top_k closest faces.",
+        "Decide with the threshold; if the best score reaches it, name the matched employee.",
+        "Shape the reply: candidates by key scope, similarity clamped, background faces ignored, timings."
+      ],
+      "errors": [
+        [
+          "CheckRefusedException",
+          "Presence, live person or challenge refuses",
+          "422 with the reason code"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API02-003-01",
+          "AC-API-02-08",
+          "Given a valid key, a group_id and live photos, when the caller posts to /v1/faces/identify, then the reply holds the matched user (when the best score reaches the threshold) and the ranked top candidates, each with its similarity; top_k is 1 to 10."
+        ],
+        [
+          "AC-US-API02-003-02",
+          "AC-API-02-09",
+          "Given employees enrolled in other groups or other tenants, when an identification is made, then only the faces of the tenant behind the key and only the group named in the request are searched; a better score elsewhere is never returned."
+        ],
+        [
+          "AC-US-API02-003-03",
+          "AC-API-02-11",
+          "Given an identification, when the reply is read, then it includes the live-person result, the presence results (including how many background faces were ignored) and the stage timings."
+        ],
+        [
+          "AC-US-API02-003-04",
+          "AC-API-02-12",
+          "Given no stored face reaches the threshold, when the check completes, then the reply is HTTP 200 not matched with the best score, and the presence or live-person refusal paths are unchanged."
+        ],
+        [
+          "AC-US-API02-003-05",
+          "AC-SEC-API-02-15",
+          "Given the reply of any identify or verify call, when it is read, then it names only employees of the caller's tenant and group, holds no face template and no vector, and the similarity is clamped to 0.0 to 1.0."
+        ],
+        [
+          "{blue}AC-US-API02-003-06",
+          "AC-SEC-API-02-18",
+          "{blue}Given a not-matched result, when the reply is read, then it shows the best score but does not name the closest other person to the terminal; the names of the ranked candidates are shown to a key only where the tenant policy allows (suggested: administrator-scope keys and the console log)."
+        ]
+      ],
+      "cls": "`identify_router.py`, identify request and reply schemas, `identify_service.py`, `check_pipeline_service.py`",
+      "size": "High",
+      "owasp": {
+        "AC-SEC-API-02-15": [
+          "A01",
+          "A02"
+        ],
+        "AC-SEC-API-02-18": [
+          "A01",
+          "A02"
+        ]
+      }
+    },
+    {
+      "id": "US-API02-004",
+      "name": "Integrator developer gets a fast search that stays inside the tenant and group",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-015.2",
+        "FR-015.4"
+      ],
+      "workflow": "W6",
+      "wf_steps": "W6 step 7",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want the search to use a vector index filtered by tenant and group, so that matching stays fast with 100,000 or more faces and one company can never be matched against another's staff.",
+      "actor": "Integrator developer",
+      "trigger": "An identify call reaches the search step.",
+      "flow": [
+        "The search repository builds the query with the tenant and the group as filters.",
+        "For a group of about 5,000 faces or more it uses the HNSW cosine index (m 16, ef_construction 64, ef_search 40, iterative scan).",
+        "For a smaller group it uses an exact scan.",
+        "It returns the closest faces with their scores."
+      ],
+      "alt": [
+        "A defect that leaves out the tenant filter is stopped by row-level security: only that tenant's faces are returned (tested with two tenants and an identical embedding in each).",
+        "The index loses recall on small filtered groups: the iterative scan and the exact scan for small groups protect it."
+      ],
+      "states": "Search: Query built (tenant, group) -> Index or exact scan -> Top faces returned.",
+      "fields": [],
+      "entities": [
+        "face_template (vector index) - read"
+      ],
+      "rules": [
+        "Target: search stage under 5 ms at 100,000 or more faces and recall at or above 99 percent against an exact scan (to be validated, Annex E).",
+        "The filter applies to the HNSW query itself, not after it.",
+        "Row-level security is the second lock behind the tenant filter (Annex C C.3)."
+      ],
+      "vals": [],
+      "integ": [
+        "PostgreSQL 16 with pgvector and HNSW [INTERNAL-CONFIRMED]: Annex C C.4",
+        "Tenant filter and row-level security: uses AC-SEC-PLT-02 (EPIC-SEC-01)"
+      ],
+      "algo": [
+        "Receive the vector, the tenant and the group.",
+        "Count the group's faces (cached) and choose index or exact scan.",
+        "Run the filtered nearest-neighbour query with the iterative scan.",
+        "Return the ids and scores; never the vectors."
+      ],
+      "errors": [
+        [
+          "SearchUnavailableException",
+          "The database is down",
+          "503 SERVICE_UNAVAILABLE"
+        ]
+      ],
+      "ac": [
+        [
+          "AC-US-API02-004-01",
+          "AC-API-02-10",
+          "Given a tenant with 100,000 or more faces, when identifications are timed on the reference server, then the vector-index search stage is under 5 ms and recall is at or above 99 percent compared with an exact scan (target, to be validated on the Annex E runs)."
+        ],
+        [
+          "AC-US-API02-004-02",
+          "AC-SEC-API-02-20",
+          "Given the search is run for a tenant, when a defect leaves out the tenant filter, then the row-level security of the database still returns only that tenant's faces (tested with two tenants and with an identical embedding in each)."
+        ]
+      ],
+      "cls": "`vector_search` repository (libs/recognition/repositories/vector_search)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-20": [
+          "A01"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-005",
+      "name": "Integrator developer is sure a deactivated employee is never recognised",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-04 (FR-013.3 deactivation is a suggestion; EPIC-TEN-02)"
+      ],
+      "basis": "Suggested",
+      "frd": [
+        "FR-015.1"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 step 7; W7 step 5",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want a deactivated employee to be left out of every verification and identification, so that someone who has left cannot be marked present.",
+      "actor": "Integrator developer",
+      "trigger": "An employee has been deactivated in the employee list (EPIC-TEN-02) and a check arrives.",
+      "flow": [
+        "The search filter and the verify lookup exclude employees that are not active.",
+        "A deactivated employee is not matched in identify and verify gives USER_NOT_ENROLLED for the ID."
+      ],
+      "alt": [
+        "The employee is activated again: recognised again."
+      ],
+      "states": "Employee: Active -> Deactivated (not recognised) -> Active.",
+      "fields": [],
+      "entities": [
+        "employee (status) - read"
+      ],
+      "rules": [
+        "{blue}FR-013.3 (deactivation) is a suggestion in the FRD, so this rule is a suggestion for ABC to confirm.",
+        "The rule is applied in the search filter, not in the reply."
+      ],
+      "vals": [],
+      "integ": [
+        "Employee list (EPIC-TEN-02) [INTERNAL-TBD-Future TBD-API02-04]: deactivation is FR-013.3 (blue); assumed field `status` on the employee"
+      ],
+      "algo": [
+        "Read the status with the employee.",
+        "Add the active filter to the search and the verify lookup.",
+        "Return as for an unknown ID in verify."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "{blue}AC-US-API02-005-01",
+          "AC-API-02-13",
+          "{blue}Given a deactivated employee (FR-013.3), when an identification or verification is made, then that employee is not recognised."
+        ]
+      ],
+      "cls": "`identify_service.py`, `verify_service.py`, `vector_search` repository",
+      "size": "Low",
+      "platform": true,
+      "sec_none": "no new input or restricted action; the tenant boundary of the search is covered by US-API02-004 and the test pack US-API02-016",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-006",
+      "name": "Integrator developer gets the decision in the same call, with the threshold named",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-02 (EPIC-TEN-06 match strictness and policy)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-016.1",
+        "FR-016.2",
+        "FR-014.2"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 8, 9, 12, 17; W7 steps 6, 7, 9, 13",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want the decision (matched, not matched, or refused with a reason code) in the same reply and made with the site's threshold, so that the terminal does not wait for a later message and a caller cannot loosen matching.",
+      "actor": "Integrator developer",
+      "trigger": "A check completes the comparison or the search.",
+      "flow": [
+        "The decision service takes the best score and the threshold.",
+        "With no threshold in the request it uses the site's match threshold (default 0.42, cosine similarity, higher is stricter).",
+        "A threshold sent by the caller is used only inside the limits the platform allows for the tenant; otherwise it is refused or raised to the limit and the use is logged.",
+        "The reply names the threshold used and carries the decision in that same reply."
+      ],
+      "alt": [
+        "{blue}A request threshold below the lowest value the platform allows for the tenant: refused or raised to the limit, the reply names the threshold used.",
+        "A score close to the threshold: the score is shown, no name is given on a non-match.",
+        "A full check of 3 photos takes about 145 to 180 ms on CPU and 20 to 30 ms on a GPU, p95 under 250 ms (targets, validated on ABC's site)."
+      ],
+      "states": "Decision: Score known -> Matched (score >= threshold) or Not matched -> Returned in the same call.",
+      "fields": [],
+      "entities": [
+        "No table; threshold read from policy"
+      ],
+      "rules": [
+        "The decision is returned in the same call; there is no later message and no polling.",
+        "Higher threshold refuses more wrong people but also more right ones.",
+        "{blue}A caller can only make matching stricter than the tenant policy, never looser (FR-009.1).",
+        "The speed figures are targets (OI-005), not promises, until validated on ABC's site (Annex E)."
+      ],
+      "vals": [],
+      "integ": [
+        "Match strictness and policy (EPIC-TEN-06) [INTERNAL-TBD-Future TBD-API02-02]: assumed `policy_service` returning the threshold and the platform limits per tenant and group",
+        "Decision timing figures: reported to EPIC-TEN-10 and EPIC-API-09 [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Read the site threshold and the platform's lowest allowed value for the tenant.",
+        "If the request has a threshold, clamp it to the allowed range and record the use.",
+        "Compare the best score with the threshold.",
+        "Return matched or not matched with the score and the threshold used."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-006-01",
+          "AC-API-02-14",
+          "Given a check that completes, when the reply is sent, then the decision (matched, not matched, or refused with a reason code) is in that same reply; the terminal does not wait for a later message or poll."
+        ],
+        [
+          "AC-US-API02-006-02",
+          "AC-API-02-15",
+          "Given a full check of 3 photos on the reference server, when it is timed, then the server time is about 145 to 180 ms on CPU and 20 to 30 ms on a GPU, and p95 is under 250 ms (targets, to be validated on ABC's site; the wait shown to the person is Q-007)."
+        ],
+        [
+          "AC-US-API02-006-03",
+          "AC-API-02-19",
+          "Given no threshold in the request, when a decision is made, then the site's match threshold applies (default 0.42, cosine similarity, higher is stricter) and the reply names the threshold used."
+        ],
+        [
+          "{blue}AC-US-API02-006-04",
+          "AC-SEC-API-02-14",
+          "{blue}Given a request that carries its own threshold, when the value is below the lowest the platform allows for the tenant (FR-009.1), then it is refused or raised to the limit, the reply names the threshold used, and the use is logged; a caller cannot make matching looser than the tenant policy."
+        ]
+      ],
+      "cls": "`decision_service.py` (libs/recognition/services), `policy_service.py` (libs/policy)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-14": [
+          "A04",
+          "A01"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-007",
+      "name": "Integrator developer gets a request ID, timing, rate-limit headers and a reason for every refusal",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-05 (EPIC-API-05 owns the rejection-code list)"
+      ],
+      "basis": "Stated",
+      "frd": [
+        "FR-016.3",
+        "FR-016.4"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 10, 11, 12; W7 step 8",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want every reply to carry a request ID, the processing time and the rate-limit headers, and every refusal a reason code from the list, so that a slow or odd result can be traced and the terminal can tell the person what to do.",
+      "actor": "Integrator developer",
+      "trigger": "Any reply of verify or identify is made.",
+      "flow": [
+        "The request-ID middleware keeps the caller's X-Request-Id or makes one, and puts it in the header and in request_id.",
+        "The reply carries the processing time and the headers X-RateLimit-Limit and X-RateLimit-Remaining.",
+        "A refused check (presence, live person, challenge, key or limit) carries a code from the rejection-code list (FR-031) and a message.",
+        "A refusal is never silent and never a bare 500."
+      ],
+      "alt": [
+        "An unexpected error is turned into SERVICE_UNAVAILABLE with the standard body.",
+        "{blue}Code names differ between the FRD, the HLD and Annex D (for example RATE_LIMIT_EXCEEDED and RATE_LIMITED); the build follows Annex D D.5 until one list is fixed (Appendix B item 5)."
+      ],
+      "states": "Reply: Built -> Stamped with request ID, time and headers -> Sent.",
+      "fields": [],
+      "entities": [
+        "No table"
+      ],
+      "rules": [
+        "Codes are stable once released; new codes are added, existing ones are not renamed.",
+        "The rejection-code list itself is owned by EPIC-API-05; this story uses it."
+      ],
+      "vals": [],
+      "integ": [
+        "`request_id_middleware` and error presenters (EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Rejection-code list and REST conventions (EPIC-API-05) [INTERNAL-TBD-Future TBD-API02-05]: assumed list of Annex D D.5"
+      ],
+      "algo": [
+        "Read or make the request ID.",
+        "Time the call from the first byte to the reply.",
+        "Map every refusal to its code, message and hint.",
+        "Add the headers to every reply."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-007-01",
+          "AC-API-02-16",
+          "Given any reply, when it is received, then it carries the request ID (header X-Request-Id and field request_id; the caller's own ID is kept if sent), the processing time and the rate-limit headers X-RateLimit-Limit and X-RateLimit-Remaining."
+        ],
+        [
+          "AC-US-API02-007-02",
+          "AC-API-02-17",
+          "Given a refused check (presence, live-person, challenge, key or limit), when the reply is made, then it carries a reason code from the rejection-code list (FR-031) and a message; there is no silent failure and no bare 500."
+        ]
+      ],
+      "cls": "`request_id_middleware.py`, reply presenters (apps/recognition_api)",
+      "size": "Medium",
+      "platform": true,
+      "sec_none": "reply shape only; the secrecy of replies and logs is covered by US-API02-012",
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-008",
+      "name": "Tenant Admin sees every check in the log and the count, whatever the result",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-03 (EPIC-TEN-07 and EPIC-TEN-08 log and usage; Q-014)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-016.1",
+        "FR-016.4"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 9 to 12, 14, 16, 18; W7 steps 7 to 10, 12, 14",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As a Tenant Admin, I want one unchangeable log entry and one usage count for every verify or identify call, so that I can trace each check and my usage is correct.",
+      "actor": "Tenant Admin",
+      "trigger": "A verify or identify call ends (matched, not matched, refused or failed).",
+      "flow": [
+        "When the call ends the log writer records time, tenant, key prefix, group, outcome, reason code, request ID and stage timings.",
+        "The usage service counts one check.",
+        "No image and no template is in the entry; the entry cannot be changed afterwards.",
+        "The status code is 200 for a completed check, 400, 401 or 403, 422 for a refused check, 429 or 503."
+      ],
+      "alt": [
+        "A refusal is logged as well as a success.",
+        "{blue}A refused check counts once like any processed check (Q-014 suggestion)."
+      ],
+      "states": "Log entry: Written once -> never changed.",
+      "fields": [],
+      "entities": [
+        "check_log - write, append only",
+        "usage count - write (one per check)"
+      ],
+      "rules": [
+        "Every processed check counts once, including refused ones (suggestion to follow Q-014).",
+        "Time in UTC; the console shows IST.",
+        "Photos are recorded as a count only."
+      ],
+      "vals": [],
+      "integ": [
+        "Check log and usage: uses `check_log_service` (libs/audit, AC-SEC-PLT-45, 47; EPIC-TEN-07) and `usage_counter_service` (EPIC-TEN-08) [INTERNAL-TBD-Future TBD-API02-03]: what counts as a check is Q-014",
+        "Audit log viewer and tenant usage (EPIC-TEN-07, EPIC-TEN-08) [INTERNAL-TBD-Future TBD-API02-03]"
+      ],
+      "algo": [
+        "Collect the outcome and stage timings while the call runs.",
+        "At the end build the log row without image or template.",
+        "Write the row and the usage count together.",
+        "Return."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-008-01",
+          "AC-API-02-18",
+          "Given each result (matched, not matched, refused), when the call ends, then one check-log row and one usage count are written; the status codes are 200 for a completed check, 400 bad request, 401 or 403 credentials or scope, 422 refused check, 429 rate limit, 503 dependency down."
+        ],
+        [
+          "AC-US-API02-008-02",
+          "AC-SEC-API-02-10",
+          "Given each verify or identify call is made, when it ends (accepted, refused or failed), then one log entry with time, tenant, key prefix, group, outcome, reason code, request ID and stage timings is written, without any image or template, and it cannot be changed afterwards; a refusal is logged as well as a success."
+        ]
+      ],
+      "cls": "`check_log_service.py`, `usage_counter_service.py`",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-10": [
+          "A09"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-009",
+      "name": "Integrator developer is refused unless the key, scope and tenant are right",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-014.1",
+        "FR-015.1",
+        "FR-015.4"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 step 4; W7 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want the verify and identify routes to accept only a valid device key of an active tenant and to use only that tenant's data, so that no one can check against another company's staff.",
+      "actor": "Integrator developer",
+      "trigger": "Any call reaches POST /v1/faces/verify or POST /v1/faces/identify.",
+      "flow": [
+        "The guard finds the key by its hash and refuses a missing, unknown or revoked key with 401 and a security-log entry.",
+        "A console session cookie alone is refused.",
+        "A wrong scope is refused with 403 on the route itself.",
+        "The tenant is taken from the key; a tenant name, group or ID of another tenant in the body is ignored.",
+        "Repeated wrong keys are limited and alerted."
+      ],
+      "alt": [
+        "A key revoked just now is refused within 60 seconds and at once when the revoke call returns.",
+        "The reply never says whether a key ID exists.",
+        "A suspended tenant is refused with TENANT_SUSPENDED."
+      ],
+      "states": "Call: Received -> Authenticated -> Authorised -> Tenant fixed, or Refused.",
+      "fields": [],
+      "entities": [
+        "api_key (hash only) - read",
+        "tenant (status) - read",
+        "security log - write"
+      ],
+      "rules": [
+        "Tenant from the key only.",
+        "Keys are held as hashes; secrets are never logged or returned.",
+        "Only keys are accepted on /v1 (Appendix B item 15)."
+      ],
+      "vals": [],
+      "integ": [
+        "Key, tenant and request limit: uses `api_key_dependency`, `tenant_dependency`, `rate_limit_dependency` (EPIC-SEC-01, AC-SEC-PLT-01, 02, 21) [INTERNAL-CONFIRMED]",
+        "Security log and alerts: uses AC-SEC-PLT-39, 47, 49 (EPIC-SEC-01)",
+        "API keys (EPIC-TEN-05) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Read the key.",
+        "Refuse unknown or revoked keys with the same 401 body.",
+        "Compare scope; refuse with 403.",
+        "Set the tenant of the request from the key.",
+        "Count failures and raise the alert at the threshold."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-009-01",
+          "AC-SEC-API-02-01",
+          "Given a call to POST /v1/faces/verify or /v1/faces/identify with no key, an unknown key, a revoked key or only a console session cookie, when it is sent, then the server answers 401 UNAUTHORIZED with the standard failure body, no image is processed and no search is made, and writes a security-log entry; a key that is revoked is refused within 60 seconds and at once when the revoke call returns."
+        ],
+        [
+          "AC-US-API02-009-02",
+          "AC-SEC-API-02-02",
+          "Given a key whose scope does not allow this call (for example a key of another scope), when the call is made, then the server answers 403 FORBIDDEN, no image is processed and no search is made and the refusal is logged; the check is done on the route itself, not only by the caller's software."
+        ],
+        [
+          "AC-US-API02-009-03",
+          "AC-SEC-API-02-03",
+          "Given two tenants, when a key of tenant A sends POST /v1/faces/verify or /v1/faces/identify (including a tenant name, a group of tenant B or an ID that exists only in tenant B in the body), then the tenant is taken from the key only, only that tenant's faces are searched or compared, and nothing of tenant B is read, changed or described in the reply."
+        ],
+        [
+          "AC-US-API02-009-04",
+          "AC-SEC-API-02-12",
+          "Given repeated calls with wrong keys or a sudden jump in refusals from one key, when the stated threshold is passed, then the calls are limited, the reply does not say whether the key ID exists, and an alert goes to the operations list."
+        ]
+      ],
+      "cls": "`api_key_dependency.py`, `tenant_dependency.py` (shared)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-01": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-API-02-02": [
+          "A01"
+        ],
+        "AC-SEC-API-02-03": [
+          "A01"
+        ],
+        "AC-SEC-API-02-12": [
+          "A07",
+          "A09"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-010",
+      "name": "Integrator developer gets clean validation of every field and image",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-014.1",
+        "FR-015.1"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 step 3; W7 step 2",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want wrong fields and hostile or oversized images to be refused with a clear error, so that nothing unsafe is searched or processed.",
+      "actor": "Integrator developer",
+      "trigger": "A request has a wrong field, a damaged or oversized image, or a web address instead of an image.",
+      "flow": [
+        "The request schema checks type, length, format and range of every field, including top_k 1 to 10.",
+        "A wrong field gives 400 naming the field; no search is made.",
+        "The image check refuses a file that is not JPEG, PNG or WebP by its content, a damaged file or one over 12 MB; a request over 50 MB compressed gets 413.",
+        "A web address where an image is expected is refused as INVALID_IMAGE and no outside call is made."
+      ],
+      "alt": [
+        "Hostile text (quotes, comment marks, line breaks, script) in a text field is kept as plain text and changes no query and no log line.",
+        "gzip bodies are accepted up to 50 MB."
+      ],
+      "states": "Request: Received -> Valid, or Refused (400, INVALID_IMAGE, 413).",
+      "fields": [],
+      "entities": [
+        "No table"
+      ],
+      "rules": [
+        "Images are inline base64, never a link the system would fetch.",
+        "Path and parameters: the routes take no identifier in the path; every ID is a plain-text body field."
+      ],
+      "vals": [],
+      "integ": [
+        "Request validation and image check: uses AC-SEC-PLT-12, 13, 15, 17, 21 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Check each field against the schema.",
+        "Check each image by content and size.",
+        "Refuse web addresses.",
+        "Return 400 with the field, INVALID_IMAGE or 413."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-010-01",
+          "AC-SEC-API-02-04",
+          "Given a request with a field of the wrong type, length, format or range (external_user_id, group_id, frames, threshold, top_k outside 1 to 10, challenge_id), when it is sent, then the server answers 400 naming the field and no search is made; hostile text (quotes, comment marks, line breaks, script) in any text field is kept as plain text, changes no query and no log line."
+        ],
+        [
+          "AC-US-API02-010-02",
+          "AC-SEC-API-02-05",
+          "Given an image that is not JPEG, PNG or WebP by its content, is damaged, is larger than 12 MB, or a request larger than 50 MB compressed, when it is sent, then damaged or wrong-type images are refused with INVALID_IMAGE, oversized ones with 413, nothing is processed and no file is written."
+        ],
+        [
+          "AC-US-API02-010-03",
+          "AC-SEC-API-02-06",
+          "Given a request that carries a web address where an image is expected, when it is sent, then it is refused with INVALID_IMAGE and the server makes no outside call to that address."
+        ]
+      ],
+      "cls": "Verify and identify request schemas (apps/recognition_api/schemas/recognition)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-04": [
+          "A03"
+        ],
+        "AC-SEC-API-02-05": [
+          "A03",
+          "A04"
+        ],
+        "AC-SEC-API-02-06": [
+          "A10"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-011",
+      "name": "Integrator developer is limited by a per-minute rate and a monthly allowance",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-016.3"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 step 4; W7 step 3",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want a key over its limit to get 429 and a used-up allowance to get ALLOWANCE_EXCEEDED, so that one caller cannot slow the service for others.",
+      "actor": "Integrator developer",
+      "trigger": "A key has used its requests for the minute or the tenant its monthly allowance.",
+      "flow": [
+        "The rate-limit check adds one per key per minute (default 600).",
+        "Over the limit the call is refused with 429, Retry-After and the rate-limit headers, and no image work is done.",
+        "The count restarts with the next minute.",
+        "A used-up monthly allowance is refused with ALLOWANCE_EXCEEDED."
+      ],
+      "alt": [
+        "Redis is down: the rate limit falls back to the in-process counter (DR-15); a burst whose challenge cannot be checked is refused (HLD 13.4)."
+      ],
+      "states": "Counter: Counting -> Over the limit -> Counting (next minute).",
+      "fields": [],
+      "entities": [
+        "No table; counters in the cache"
+      ],
+      "rules": [
+        "The month of the allowance is worked out by the shared day helper in UTC (clock test)."
+      ],
+      "vals": [],
+      "integ": [
+        "Rate limit: uses `rate_limit_dependency` (AC-SEC-PLT-21, EPIC-SEC-01) [INTERNAL-CONFIRMED]",
+        "Limits per tenant (EPIC-PLT-02) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Read the key limit and allowance.",
+        "Increment the minute counter.",
+        "Refuse over the limit.",
+        "Add the headers."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-011-01",
+          "AC-SEC-API-02-07",
+          "Given a key that has used its requests per minute (default 600), when another call arrives in the same minute, then the server answers 429 with Retry-After and the rate-limit headers, does no image work, and the count restarts with the next minute; a monthly allowance that is used up refuses with ALLOWANCE_EXCEEDED."
+        ]
+      ],
+      "cls": "`rate_limit_dependency.py` (shared)",
+      "size": "Low",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-07": [
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-012",
+      "name": "Integrator developer gets safe replies, secure transport and failures that never allow a check",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Mixed",
+      "frd": [
+        "FR-014.2",
+        "FR-016.3"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 3 to 13; W7 steps 2 to 10",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want replies, logs and errors free of secrets and any failure to end in a refusal or 503, so that nothing leaks and nothing is allowed by mistake.",
+      "actor": "Integrator developer",
+      "trigger": "A dependency fails, or any reply, log line or trace of the two calls is read.",
+      "flow": [
+        "An error inside a security check or in the service ends in a refusal or a 503 with the standard failure body and is never allowed.",
+        "Replies, errors, logs and traces hold no photo, template, key secret, token, stack, query, path or library name.",
+        "A plain-HTTP request is refused or redirected and no image is read.",
+        "Database, cache and outside connections use secure transport; a multi-step write is undone completely."
+      ],
+      "alt": [
+        "Redis down: key lookups go to the database; limits and challenges fail closed for the burst tier.",
+        "{blue}The minimum TLS version is open (Appendix B item 17)."
+      ],
+      "states": "Call: Running -> Failed safely (503 or refusal), never Allowed by an error.",
+      "fields": [],
+      "entities": [
+        "No table"
+      ],
+      "rules": [
+        "Fail closed.",
+        "Log scan finds no photo, template or secret."
+      ],
+      "vals": [],
+      "integ": [
+        "Error and response presenters: uses AC-SEC-PLT-09, 23, 24, 28, 48 (EPIC-SEC-01)",
+        "Secure transport: AC-SEC-PLT-05"
+      ],
+      "algo": [
+        "Wrap the routes in the standard error handler.",
+        "Map security-check errors to refuse or 503.",
+        "Redact logs and traces.",
+        "Refuse plain HTTP."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-012-01",
+          "AC-SEC-API-02-08",
+          "Given any reply, error body, log line or trace of POST /v1/faces/verify or /v1/faces/identify, when it is read, then it holds no photo, no face template, no key secret, no token and no stack, query, path or library name; the log scan of the pipeline finds none."
+        ],
+        [
+          "AC-US-API02-012-02",
+          "AC-SEC-API-02-09",
+          "Given a request made over plain HTTP, when it reaches the entry point, then it is refused or redirected and no image is read; the database, cache and outside connections use secure transport."
+        ],
+        [
+          "AC-US-API02-012-03",
+          "AC-SEC-API-02-11",
+          "Given an error inside a security check (key lookup, scope check, cache) or in the service, when the request is handled, then it is refused or answered 503 with the standard failure body and is never allowed; a multi-step write is undone completely."
+        ]
+      ],
+      "cls": "Error handler and presenters (apps/recognition_api; shared)",
+      "size": "Medium",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-08": [
+          "A02",
+          "A05"
+        ],
+        "AC-SEC-API-02-09": [
+          "A02"
+        ],
+        "AC-SEC-API-02-11": [
+          "A04",
+          "A05"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-013",
+      "name": "Integrator developer cannot replay a captured request",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-01 (EPIC-API-03 live-person and EPIC-API-04 presence gate ports)"
+      ],
+      "basis": "Stated",
+      "frd": [
+        "FR-014.4"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 step 6; W7 step 4",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As an integrator developer, I want a request that carries a used or expired challenge to be refused, so that a recorded request cannot be sent again.",
+      "actor": "Integrator developer",
+      "trigger": "A captured valid request is sent again with the same challenge.",
+      "flow": [
+        "The pipeline passes the challenge_id to the challenge service of EPIC-API-03.",
+        "A used or expired challenge is refused with INVALID_OR_REPLAYED_CHALLENGE.",
+        "No decision is returned."
+      ],
+      "alt": [
+        "The challenge rules (45 seconds, single use) belong to EPIC-API-03."
+      ],
+      "states": "Challenge: Issued -> Used or Expired -> refused.",
+      "fields": [],
+      "entities": [
+        "No table; challenge in the cache"
+      ],
+      "rules": [
+        "Single use; the check is done before any image work."
+      ],
+      "vals": [],
+      "integ": [
+        "Challenge service (EPIC-API-03) [INTERNAL-TBD-Future TBD-API02-01]: assumed `consume(challenge_id)`",
+        "Replay rule: uses AC-SEC-PLT-20, 23 (EPIC-SEC-01)"
+      ],
+      "algo": [
+        "Read challenge_id.",
+        "Consume it once.",
+        "On failure return INVALID_OR_REPLAYED_CHALLENGE."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-013-01",
+          "AC-SEC-API-02-19",
+          "Given a captured valid request is sent again, when it carries a challenge that was already used or has expired, then it is refused with INVALID_OR_REPLAYED_CHALLENGE and no decision is returned (rules in EPIC-API-03)."
+        ]
+      ],
+      "cls": "`check_pipeline_service.py` challenge step",
+      "size": "Low",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-19": [
+          "A04"
+        ]
+      },
+      "join_note": "Owns no contract of its own: the rules of this story apply to the calls C-API02-01 (verify, owner US-API02-001) and C-API02-02 (identify, owner US-API02-003) and are checked by their contract tests."
+    },
+    {
+      "id": "US-API02-014",
+      "name": "Security reviewer sees the service refuse to start with a tampered model or a risky dependency",
+      "type": "BE",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-015.2"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "none (platform control)",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [],
+      "goal": "As a security reviewer, I want the service to stay not-ready when a model file differs from its checksum and the build to stop for a known critical or high finding, so that checks never run on altered parts.",
+      "actor": "Security reviewer",
+      "trigger": "The service starts or a build is made.",
+      "flow": [
+        "At start the service compares each model file with its recorded checksum.",
+        "A difference keeps the readiness probe failing.",
+        "The build runs the dependency audit and stops on a critical or high finding that has a fix."
+      ],
+      "alt": [
+        "A missing model file keeps the service not ready."
+      ],
+      "states": "Service: Starting -> Ready or Not ready.",
+      "fields": [],
+      "entities": [
+        "No table; model checksum record"
+      ],
+      "rules": [
+        "The controls belong to EPIC-SEC-01; this story checks the wiring of the recognition service."
+      ],
+      "vals": [],
+      "integ": [
+        "Model checksum: uses AC-SEC-PLT-44; dependency audit: AC-SEC-PLT-31 (EPIC-SEC-01) [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Compute checksums at start.",
+        "Compare.",
+        "Set readiness.",
+        "Stop the build on findings."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-014-01",
+          "AC-SEC-API-02-13",
+          "Given the service starts or a build is made, when a model file differs from its recorded checksum, or a dependency has a known critical or high finding with a fix, then the service does not become ready, or the build stops."
+        ]
+      ],
+      "cls": "Readiness check and model loader (`libs/ml_runtime`; shared)",
+      "size": "Low",
+      "platform": true,
+      "owasp": {
+        "AC-SEC-API-02-13": [
+          "A06",
+          "A08"
+        ]
+      },
+      "join_note": "Owns no contract: a start-up and build control of the service that serves C-API02-01 and C-API02-02."
+    },
+    {
+      "id": "US-API02-015",
+      "name": "Terminal operator gets the result at the gate and ABC's attendance stays in ABC's system",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "tbd": [
+        "TBD-API02-06 (EPIC-API-05 terminal link and webhook; Q-009)"
+      ],
+      "basis": "Mixed",
+      "frd": [
+        "FR-016.1"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 2, 3, 9, 13; W7 steps 2, 7, 10",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As a terminal operator at ABC, I want the terminal to receive the decision in the same call and pass the employee number and time to ABC's attendance system, so that the gate gives an answer while the person is still standing there and attendance rules stay in ABC's system.",
+      "actor": "Terminal operator",
+      "trigger": "A person stands at the terminal, or taps a card or number, and the terminal sends the call.",
+      "flow": [
+        "The terminal waits in position and sends the photos with the key (W6) or the employee ID and photos (W7).",
+        "FDAPI returns the decision in the same reply; the terminal does not wait for a later message or poll.",
+        "The terminal shows the result and passes the employee number and time to ABC's attendance system itself.",
+        "FDAPI returns only the recognition result; attendance, shifts and late marks stay in ABC's system."
+      ],
+      "alt": [
+        "The terminal cannot send 3 photos: the single-photo tier runs and is marked weaker (OI-002).",
+        "No webhook is sent by FDAPI (Q-009 suggestion); a webhook would change the secure coding baseline.",
+        "{blue}FDAPI unreachable: the gate falls back to manual entry (assumed, Q-017)."
+      ],
+      "states": "Gate: Waiting -> Sent -> Result shown -> Passed to attendance.",
+      "fields": [],
+      "entities": [
+        "No table of this epic"
+      ],
+      "rules": [
+        "Integration check only; it adds no rule of its own.",
+        "ABC's terminal make, model and photos per check are open (OI-002, Q-002, Q-008)."
+      ],
+      "vals": [],
+      "integ": [
+        "ABC biometric terminal to FDAPI (INT-01) [EXTERNAL-CONFIRMED]: REST contract confirmed; device open (OI-002)",
+        "Result to ABC's attendance system (INT-02) [INTERNAL-TBD-Future TBD-API02-06]: assumed that the terminal passes the result on and FDAPI sends no webhook; resolves with Q-009 (EPIC-API-05, FR-034)"
+      ],
+      "algo": [
+        "Run a test client as the terminal.",
+        "Send identify and verify calls and read the same-call reply.",
+        "Check that no later message arrives.",
+        "Pass the result to a stand-in attendance system and record it."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-015-01",
+          "AC-API-02-14",
+          "Given a completed check, when the reply is sent, then the decision is in that same reply and the terminal receives no later message and has to poll nothing."
+        ],
+        [
+          "AC-US-API02-015-02",
+          "AC-API-02-20",
+          "Given the terminal receives the result, when attendance is recorded, then FDAPI returns only the recognition result and attendance, shifts and late marks stay in ABC's system."
+        ]
+      ],
+      "cls": "End-to-end test client and `test_verify_identify.py` (tests/api)",
+      "size": "Medium",
+      "sec_none": "integration check only; the security criteria are tested in US-API02-016"
+    },
+    {
+      "id": "US-API02-016",
+      "name": "Security reviewer runs the key, tenant and search-boundary tests on verify and identify",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-014.1",
+        "FR-015.1",
+        "FR-015.4"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 4, 7; W7 steps 3, 5",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As a security reviewer, I want a fixed test pack for the two recognition routes, so that the key, tenant and search-boundary controls are proved before release.",
+      "actor": "Security reviewer",
+      "trigger": "Before each release of the recognition API.",
+      "flow": [
+        "Run the key tests: no key, unknown, revoked, console cookie, wrong scope.",
+        "Run the two-tenant tests with an ID, group or name of tenant B in the body.",
+        "Run the search test with an identical embedding in two tenants and a query that forgets the tenant.",
+        "Run the reply test: no template, no vector, similarity within 0.0 to 1.0, names only of the caller's tenant and group.",
+        "Save the results to the security test-results folder."
+      ],
+      "alt": [
+        "A failing test blocks the release."
+      ],
+      "states": "Test pack: Planned -> Run -> Passed or Failed.",
+      "fields": [],
+      "entities": [
+        "Test tenant data only"
+      ],
+      "rules": [
+        "Test pack only: no build hours (Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "Tests use the shared tenant-boundary test kit of EPIC-SEC-01 [INTERNAL-CONFIRMED]"
+      ],
+      "algo": [
+        "Prepare two tenants.",
+        "Run each group against both routes.",
+        "Collect the results.",
+        "Report failures to the owner story."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-016-01",
+          "AC-SEC-API-02-01",
+          "Given no key, an unknown key, a revoked key or only a console cookie, when verify or identify is called, then 401 is returned, no image is processed and no search is made."
+        ],
+        [
+          "AC-US-API02-016-02",
+          "AC-SEC-API-02-02",
+          "Given a key of another scope, when either route is called, then 403 is returned and no image is processed."
+        ],
+        [
+          "AC-US-API02-016-03",
+          "AC-SEC-API-02-03",
+          "Given two tenants, when tenant A names a group or an ID of tenant B in the body, then only tenant A's faces are searched or compared and nothing of tenant B is described."
+        ],
+        [
+          "AC-US-API02-016-04",
+          "AC-SEC-API-02-15",
+          "Given any reply of verify or identify, when it is read, then it names only employees of the caller's tenant and group, holds no template and no vector, and the similarity is within 0.0 to 1.0."
+        ],
+        [
+          "AC-US-API02-016-05",
+          "AC-SEC-API-02-16",
+          "Given an ID that exists only in tenant B, when tenant A verifies it, then the reply is identical to the reply for an ID that exists nowhere."
+        ],
+        [
+          "AC-US-API02-016-06",
+          "AC-SEC-API-02-20",
+          "Given a search with the tenant filter left out by a defect, when run with two tenants and an identical embedding in each, then row-level security still returns only that tenant's faces."
+        ]
+      ],
+      "cls": "`test_tenant_boundary_recognition.py` (tests/security)",
+      "test_pack": true,
+      "owasp": {
+        "AC-SEC-API-02-01": [
+          "A01",
+          "A07"
+        ],
+        "AC-SEC-API-02-02": [
+          "A01"
+        ],
+        "AC-SEC-API-02-03": [
+          "A01"
+        ],
+        "AC-SEC-API-02-15": [
+          "A01",
+          "A02"
+        ],
+        "AC-SEC-API-02-16": [
+          "A01"
+        ],
+        "AC-SEC-API-02-20": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-API02-017",
+      "name": "Test engineer measures speed, search time and accuracy of the two routes",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "tbd": [],
+      "basis": "Stated",
+      "frd": [
+        "FR-015.2",
+        "FR-016.2"
+      ],
+      "workflow": "W6, W7",
+      "wf_steps": "W6 steps 7, 8; W7 steps 5, 6",
+      "screens": [],
+      "pictures": [],
+      "owns": [],
+      "uses": [
+        "C-API02-01",
+        "C-API02-02"
+      ],
+      "goal": "As a test engineer, I want a timing, search and accuracy run on the reference server, so that the speed and accuracy targets are measured before they become a promise.",
+      "actor": "Test engineer",
+      "trigger": "Before go-live and after any change of model or threshold.",
+      "flow": [
+        "Load a tenant with 100,000 or more faces on the reference server.",
+        "Time identifications and report the search stage and the recall against an exact scan.",
+        "Time full checks of 3 photos on CPU and, if available, GPU; report p95.",
+        "Run the accuracy set (FAR, FRR) and the load run (locust).",
+        "Hand the figures to EPIC-API-09."
+      ],
+      "alt": [
+        "The figures are targets (OI-005) until validated on ABC's site; end-to-end wait at the gate is a query (Q-007)."
+      ],
+      "states": "Run: Planned -> Executed -> Reported.",
+      "fields": [],
+      "entities": [
+        "Test data only"
+      ],
+      "rules": [
+        "Test pack only: no build hours (Testing line)."
+      ],
+      "vals": [],
+      "integ": [
+        "Acceptance of speed, accuracy and capacity: EPIC-API-09 [INTERNAL-CONFIRMED]; Annex E runs"
+      ],
+      "algo": [
+        "Load the data set.",
+        "Run timing and recall.",
+        "Run accuracy and load.",
+        "Write the report."
+      ],
+      "errors": [],
+      "ac": [
+        [
+          "AC-US-API02-017-01",
+          "AC-API-02-10",
+          "Given a tenant with 100,000 or more faces, when identifications are timed, then the search stage is under 5 ms and recall is at or above 99 percent compared with an exact scan."
+        ],
+        [
+          "AC-US-API02-017-02",
+          "AC-API-02-15",
+          "Given a full check of 3 photos on the reference server, when it is timed, then the server time is about 145 to 180 ms on CPU and 20 to 30 ms on a GPU and p95 is under 250 ms."
+        ]
+      ],
+      "cls": "`test_far_frr_apcer_bpcer.py` (tests/accuracy), `locustfile.py` (tests/load)",
+      "test_pack": true
+    }
+  ]
+}

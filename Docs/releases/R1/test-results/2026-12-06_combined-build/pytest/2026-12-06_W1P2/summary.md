@@ -1,0 +1,1 @@
+W1P2 unit and supporting tests: 63 passed, 0 failed (+7 in test_key_status_policy.py pass only with a stand-in ConflictException; the real class is not yet built by its card). TC covered: TC-SEC01-006-S01, TC-SEC01-006-S03, TC-SEC01-013-S02, TC-SEC01-017-S01.

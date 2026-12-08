@@ -1,0 +1,1 @@
+W2P2: 104 passed, 2 xfailed (S02 and AuditService-based S01 pending ST-SEC01-018-BE-03); TC ids: TC-SEC01-015-S01, TC-SEC01-017-S01, TC-SEC01-017-S02, TC-SEC01-018-S01 (passing), TC-SEC01-018-S02 (pending AuditService).

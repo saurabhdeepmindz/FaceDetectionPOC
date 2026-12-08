@@ -1,0 +1,1432 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-API-09-nfr-and-acceptance",
+  "title": "EPIC-API-09 Non-functional requirements and acceptance - User stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-API-09",
+  "module": "API - M012 Non-Functional Requirements (FR-042, FR-044, FR-045; FR-043 is in EPIC-TEN-10)"
+ },
+ "sizing": {
+  "baseline": "allowance of the estimation workbook (docs/Epics/_work/allowance.json)",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 12.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance in use (API-only epic, no front end)",
+    0.0,
+    12.0,
+    12.0
+   ]
+  ],
+  "observation": "The allowance is 12 h for 19 stories, which is far too small. Fourteen of the stories carry build work (limits, bounded pool, vector search, key rules, release gates), and five are acceptance runs (functional suite, recognition and spoof evaluation, load and spike, throughput, security test) that carry no hours here and sit in the Testing line. Even the build part alone is several times 12 h, and the load rig, the evaluation scripts and the security test set are new work (Appendix B B-02, B-13). Suggested: treat 12 h as the cost of the proof scripts only and ask for the build of stories 001 to 010 and 012 to be counted in the epics that own the calls (EPIC-SEC-01, EPIC-TEN-05, EPIC-API-01 to 05), or raise this allowance."
+ },
+ "contract_note": "This epic builds no endpoint of its own. C-API09-01 is the one rule that every call of the device and console APIs follows (rate limit and size limit with their reply codes, Annex D.1 and D.2). Most stories here are platform rules or acceptance runs. {blue}The name of the reason code for 413 is not in Annex D.5 and is listed in the report.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-API09-01",
+   "method": "ANY",
+   "path": "/v1/** and /admin/v1/** (every call)",
+   "purpose": "Request limits every call follows: size of image and body, longest-side cap, rate per key per minute",
+   "owner": "US-API09-001",
+   "request": [
+    [
+     "X-API-Key or session",
+     "header or cookie",
+     "yes",
+     "Key or session of the caller; the limit is counted per key"
+    ],
+    [
+     "Image",
+     "base64 in JSON",
+     "per call",
+     "Over 12 MB: refused with 413; longest side over 1280 px: downscaled before use"
+    ],
+    [
+     "Body",
+     "JSON, gzip allowed",
+     "per call",
+     "Compressed body over 50 MB: refused with 413; {blue}decompressed size also capped"
+    ]
+   ],
+   "response": "Replies carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`; over the limit gives HTTP 429 `RATE_LIMITED` with `Retry-After`.",
+   "errors": [
+    [
+     "RATE_LIMITED (429)",
+     "More than the key's limit in a minute (default 600)"
+    ],
+    [
+     "{blue}Payload too large (413)",
+     "Image over 12 MB or compressed body over 50 MB; reason code name not in Annex D.5 (Appendix B B-05)"
+    ],
+    [
+     "UNAUTHORIZED / FORBIDDEN (401 / 403)",
+     "Key missing, wrong, revoked or out of scope"
+    ],
+    [
+     "SERVICE_UNAVAILABLE (503)",
+     "Work pool full or dependency down"
+    ]
+   ],
+   "notes": "Every refusal uses the standard failure body (AC-SEC-PLT-28)."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-API09-001",
+   "name": "Request size and rate limits on every call",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B05: 413 code and per-image or per-request size (Appendix B B-05)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-044.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API09-01"
+   ],
+   "uses": [],
+   "goal": "As an integrator developer I want clear limits on image size, body size and request rate so that one caller cannot overload the service and I know the answer when I pass a limit.",
+   "actor": "Integrator developer (tenant API key)",
+   "trigger": "Any call arrives that is large or frequent",
+   "flow": [
+    "The edge and the body guard measure the compressed and decompressed size.",
+    "An image over 12 MB or a body over 50 MB compressed is refused with 413 and nothing is processed.",
+    "An image over 1280 px on its longest side, within the size limit, is downscaled and processed as normal.",
+    "The rate limiter counts the key's calls in the minute.",
+    "Over the limit the answer is 429 `RATE_LIMITED` with `Retry-After`; every reply carries the two limit headers."
+   ],
+   "alt": [
+    "A gzip body within 50 MB that expands far beyond a safe size: reading stops at the decompressed limit and the request is refused ({blue}suggested).",
+    "One key floods the service: another tenant's key is not slowed.",
+    "Whether 12 MB is per image or per request is open (Appendix B B-05)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Redis counters per key and minute"
+   ],
+   "rules": [
+    "(1) No identifiers in the path are added by this story. (2) The key travels in the header only. (3) Not a write story. (4) The minute window uses the shared clock. (5) A call after the key is revoked is refused (story 006).",
+    "Default 600 a minute per key is confirmed in Annex D.1 (Appendix B B-13); limits are settings (EPIC-API-08).",
+    "Refusals use the standard failure body without stack, path, query or library name."
+   ],
+   "vals": [
+    [
+     "Image",
+     "At most 12 MB; longest side downscaled to 1280 px",
+     "413 or downscaled"
+    ],
+    [
+     "Body",
+     "At most 50 MB compressed",
+     "413"
+    ]
+   ],
+   "integ": [
+    "Uses `RateLimiter`, `UploadSizeGuard` and the standard error handler of EPIC-SEC-01 (AC-SEC-PLT-15, 21, 28); tests only the behaviour.",
+    "Per-tenant allowances are stored data (EPIC-PLT-02)."
+   ],
+   "algo": [
+    "Measure size while reading, compressed and decompressed.",
+    "Refuse over the limit with 413.",
+    "Downscale to 1280 px.",
+    "Count per key in Redis; refuse with 429 and `Retry-After`.",
+    "Add the limit headers to every reply."
+   ],
+   "errors": [
+    [
+     "RATE_LIMITED",
+     "Over the key's limit",
+     "429, `Retry-After`"
+    ],
+    [
+     "Payload too large",
+     "Image or body over the limit",
+     "413, nothing processed"
+    ]
+   ],
+   "ac": [
+    [
+     "AC-API09-001-01",
+     "AC-API-09-13",
+     "Oversized image refused. Given an image over 12 MB or a compressed body over 50 MB, when it is sent, then the answer is HTTP 413 and nothing is processed."
+    ],
+    [
+     "AC-API09-001-02",
+     "AC-API-09-14",
+     "Large image downscaled. Given an image with a longest side over 1280 pixels and within the size limit, when it is processed, then it is downscaled to 1280 pixels before use and the result is returned as normal."
+    ],
+    [
+     "AC-API09-001-03",
+     "AC-API-09-15",
+     "Rate limit per key. Given a key sends more than its limit in a minute (default 600), when the next call arrives, then the answer is 429 `RATE_LIMITED` with `Retry-After`; every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`."
+    ],
+    [
+     "AC-API09-001-04",
+     "AC-SEC-API-09-09",
+     "{blue}Compressed body cannot hide size. Given a gzip body within 50 MB compressed that expands far beyond a safe size, when it is read, then reading stops at the decompressed limit and the request is refused."
+    ],
+    [
+     "AC-API09-001-05",
+     "AC-SEC-API-09-10",
+     "{blue}Limits are per key. Given one key floods the service, when another tenant's key calls, then the other key is not slowed by the first key's limit."
+    ],
+    [
+     "AC-API09-001-06",
+     "AC-SEC-API-09-11",
+     "Standard error for every refusal. Given a 401, 403, 413 or 429 answer, when the body is read, then it is the standard failure body with no stack, path, query or library name."
+    ]
+   ],
+   "cls": "RateLimiter, UploadSizeGuard (9c)",
+   "owasp": {
+    "AC-SEC-API-09-09": [
+     "A04"
+    ],
+    "AC-SEC-API-09-10": [
+     "A04"
+    ],
+    "AC-SEC-API-09-11": [
+     "A05"
+    ]
+   }
+  },
+  {
+   "id": "US-API09-002",
+   "name": "Heavy image work does not block other requests",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-042.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an integrator developer I want light calls such as health and key list to answer while heavy image work runs, and a flood of large requests to be refused cleanly, so that the service stays up.",
+   "actor": "Integrator developer (tenant API key)",
+   "trigger": "Several heavy image requests run at once",
+   "flow": [
+    "Heavy image work runs in one bounded pool.",
+    "A light request arrives and is answered without waiting.",
+    "When the pool is full, excess requests are refused with 429 or 503 in the standard body.",
+    "Health calls still answer."
+   ],
+   "alt": [
+    "A spike beyond one server's capacity is absorbed by added instances or answered 429 or 503, never with a crash (Appendix B B-02)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The pool size is a setting. (1) to (5) not applicable: no new endpoint."
+   ],
+   "vals": [],
+   "integ": [
+    "Bounded pool of `ml_runtime` (rule B16); metrics of `libs/observability`."
+   ],
+   "algo": [
+    "Queue heavy work in the pool.",
+    "Refuse beyond the pool limit.",
+    "Report light-call latency under load."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-002-01",
+     "AC-API-09-07",
+     "Heavy work does not block. Given several heavy image requests are running, when a light request (health, key list) arrives, then it is answered without waiting for the image work; the figures are reported."
+    ],
+    [
+     "AC-API09-002-02",
+     "AC-SEC-API-09-01",
+     "Bounded work under attack. Given many concurrent large requests, when they exceed the work pool, then the excess is refused with 429 or 503 in the standard body, the service stays up and health calls still answer."
+    ]
+   ],
+   "cls": "Bounded image work pool (9c)",
+   "owasp": {
+    "AC-SEC-API-09-01": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule; the calls belong to the API epics."
+  },
+  {
+   "id": "US-API09-003",
+   "name": "No session state on a server; instances can be added",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-042.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As Deepmindz operations I want servers to hold no per-user state so that one can stop and another carries on, and adding instances raises throughput.",
+   "actor": "Deepmindz operations",
+   "trigger": "One instance stops, or instances are added",
+   "flow": [
+    "Send a request; stop the instance that answered.",
+    "Send the next request of the same caller.",
+    "It succeeds on the other instance without a new sign-in or lost state.",
+    "Add instances under rising load: throughput rises, latency falls, callers change nothing."
+   ],
+   "alt": [
+    "Cache and database are shared; nothing is kept in instance memory between requests."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "(1) to (5) not applicable."
+   ],
+   "vals": [],
+   "integ": [
+    "Container platform (EPIC-API-08)."
+   ],
+   "algo": [
+    "Run two instances.",
+    "Stop one between two requests.",
+    "Compare the results."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-003-01",
+     "AC-API-09-05",
+     "No session state on a server. Given two instances, when one is stopped between two requests of the same caller, then the next request succeeds on the other without a new sign-in or a lost state."
+    ],
+    [
+     "AC-API09-003-02",
+     "AC-API-09-06",
+     "Scale out. Given the service runs on 2 instances under rising load, when instances are added, then throughput rises and latency falls, with no change to any caller."
+    ]
+   ],
+   "cls": "Metrics and stage timings (9c)",
+   "sec_none": "Capacity behaviour only; no input and no restricted action.",
+   "platform": true,
+   "join_note": "Platform rule; no endpoint."
+  },
+  {
+   "id": "US-API09-004",
+   "name": "Search stays fast as employees grow and never crosses tenants",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-042.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want the 1:N search to stay fast with many employees and to return only my tenant's candidates so that large tenants are not slow and no other tenant appears.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "A 1:N search runs",
+   "flow": [
+    "Searches run on 10,000, 100,000 and 1,000,000 templates.",
+    "Search time and recall are reported.",
+    "A very small group with a tenant filter still has good recall (iterative scan, exact scan for small groups).",
+    "No candidate of another tenant is returned when the group filter is small or absent."
+   ],
+   "alt": [
+    "Recall loss in a very small filtered group is a known risk (HLD 15.2 risk 4)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Vector index"
+   ],
+   "rules": [
+    "The tenant filter is always applied, before any group filter."
+   ],
+   "vals": [],
+   "integ": [
+    "Vector index (HNSW) of `libs/recognition`; uses the tenant filter (AC-SEC-PLT-02)."
+   ],
+   "algo": [
+    "Build the index at each size.",
+    "Run searches.",
+    "Report time and recall.",
+    "Run a cross-tenant search with a small and with no group filter."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-004-01",
+     "AC-API-09-08",
+     "Search stays fast as employees grow. Given 10,000, 100,000 and 1,000,000 enrolled templates, when 1:N searches run, then search time grows slowly and recall holds, including for a very small group with a tenant filter; the figures are reported."
+    ],
+    [
+     "AC-API09-004-02",
+     "AC-SEC-API-09-03",
+     "Search never crosses tenants. Given a vector search by tenant A, when the group filter is small or absent, then no candidate of tenant B is ever returned."
+    ]
+   ],
+   "cls": "Vector search service (9c)",
+   "owasp": {
+    "AC-SEC-API-09-03": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule; the search call is EPIC-API-02."
+  },
+  {
+   "id": "US-API09-005",
+   "name": "Monthly allowance and suspended tenants are refused cleanly",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B01: unit of the 300,000 (Appendix B B-01, Q-001)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-042.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want checks to be accepted until my monthly allowance is reached, and refused with a clear code when it is exceeded or the tenant is suspended, so that nothing is lost half-way.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "A check arrives for a tenant near or over its allowance",
+   "flow": [
+    "Count checks for the month.",
+    "Accept checks until the allowance is reached.",
+    "Over the allowance or suspended: refuse with `ALLOWANCE_EXCEEDED` or `TENANT_SUSPENDED` in the standard body.",
+    "No partial result is written for a refused check."
+   ],
+   "alt": [
+    "Whether 300,000 counts checks or photos is open (Appendix B B-01); the unit follows Q-001."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Usage counters"
+   ],
+   "rules": [
+    "(4) The month and the day of the allowance use the shared day helper; a clock test covers month change and time zone (UTC stored, IST shown).",
+    "Per-tenant allowance values are set in EPIC-PLT-02."
+   ],
+   "vals": [],
+   "integ": [
+    "Tenant allowance (EPIC-PLT-02); tenant suspension (EPIC-PLT-01)."
+   ],
+   "algo": [
+    "Read the tenant's allowance and count.",
+    "Refuse or accept.",
+    "Write nothing for a refused check."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-005-01",
+     "AC-API-09-01",
+     "Monthly volume. Given a tenant with a monthly allowance of 300,000 and a day of 10,000 checks, when the month runs, then no check is refused for allowance before the allowance is reached; the unit (checks or photos) follows the answer to Q-001."
+    ],
+    [
+     "AC-API09-005-02",
+     "AC-SEC-API-09-02",
+     "Allowance refusal is controlled. Given a tenant over its allowance or suspended, when a check is sent, then it is refused with `ALLOWANCE_EXCEEDED` or `TENANT_SUSPENDED` in the standard body and writes no partial result."
+    ]
+   ],
+   "cls": "Metrics and stage timings, tenant limit check (9c)",
+   "owasp": {
+    "AC-SEC-API-09-02": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule; the device calls that apply it belong to the API epics."
+  },
+  {
+   "id": "US-API09-006",
+   "name": "Revoked keys stop at once and keys are stored as hashes",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an integrator developer I want a revoked key to be refused at once and a created key to be shown once and stored only as a hash so that a lost or leaked key does no harm.",
+   "actor": "Integrator developer (tenant API key)",
+   "trigger": "A key is revoked, or a key is created",
+   "flow": [
+    "Revoke a key: the key cache entry is deleted.",
+    "The next call with that key is refused with `UNAUTHORIZED` (never later than 60 seconds).",
+    "At creation the secret is shown once and only the SHA-256 hash is stored.",
+    "The database and every later reply are read: no secret."
+   ],
+   "alt": [
+    "A key is revoked while requests are in flight: later requests are refused."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`api_keys` (hash)",
+    "Key cache"
+   ],
+   "rules": [
+    "'At once by cache delete, never later than 60 seconds' is the test rule (Appendix B B-06).",
+    "(5) A call that arrives after revoke or after the key's owner chose to end it is refused."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `ApiKeyVerifier`, `KeyService` and the key cache of EPIC-SEC-01 and EPIC-TEN-05 (AC-SEC-PLT-07); tests only the behaviour."
+   ],
+   "algo": [
+    "Delete the key cache entry on revoke.",
+    "Verify with hash lookup and constant-time compare.",
+    "Check the stored row and the replies."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-006-01",
+     "AC-API-09-09",
+     "Revocation at once. Given a key was revoked, when it is used again, then the call is refused with `UNAUTHORIZED` at once (and never later than 60 seconds, the cache life)."
+    ],
+    [
+     "AC-API09-006-02",
+     "AC-SEC-API-09-07",
+     "Key shown once, stored as hash. Given a key was created, when the database and every later reply are read, then the secret is not present; only the SHA-256 hash is stored."
+    ]
+   ],
+   "cls": "ApiKeyVerifier (9c)",
+   "owasp": {
+    "AC-SEC-API-09-07": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule; key calls belong to EPIC-TEN-05."
+  },
+  {
+   "id": "US-API09-007",
+   "name": "Key scope and test keys are enforced",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-044.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an integrator developer I want a device-scope key to be refused on administrator routes and a test key never to reach live data so that each key can do only what it was made for.",
+   "actor": "Integrator developer (tenant API key)",
+   "trigger": "A key is used against a route or a data set",
+   "flow": [
+    "A device-scope key calls an administrator route (key management): refused with `FORBIDDEN` and logged.",
+    "A sandbox key (`sk_test_...`) is used against live data: refused.",
+    "A live key (`sk_live_...`) is used in the sandbox: refused."
+   ],
+   "alt": [
+    "Sandbox checks are not counted against the allowance (Annex D.7)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "`api_keys` (scope, test or live)"
+   ],
+   "rules": [
+    "(1) to (5) not applicable beyond the guard."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the key guard and role policy of EPIC-SEC-01 (AC-SEC-PLT-01, 03)."
+   ],
+   "algo": [
+    "Read key scope and prefix.",
+    "Compare with the route's required scope and data set.",
+    "Refuse and log."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-007-01",
+     "AC-SEC-API-09-05",
+     "Key scope is enforced. Given a device-scope key, when it calls an administrator-scope route (key management), then the server refuses with `FORBIDDEN` and logs it."
+    ],
+    [
+     "AC-API09-007-02",
+     "AC-SEC-API-09-06",
+     "Test keys never reach live data. Given a sandbox key (`sk_test_...`), when it is used against live data, then it is refused; a live key (`sk_live_...`) does not work in the sandbox."
+    ]
+   ],
+   "cls": "ApiKeyVerifier (9c)",
+   "owasp": {
+    "AC-SEC-API-09-05": [
+     "A01"
+    ],
+    "AC-SEC-API-09-06": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule."
+  },
+  {
+   "id": "US-API09-008",
+   "name": "Alert on repeated refusals",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-044.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want an alert when failed key use or refusals pass the stated threshold so that the named owner can act.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "Repeated failures pass the threshold",
+   "flow": [
+    "The monitoring rule counts failed key use and refusals.",
+    "The threshold is passed.",
+    "An alert goes to the named owner."
+   ],
+   "alt": [
+    "{blue}Threshold and owner are to be confirmed."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "(4) The window uses the shared clock."
+   ],
+   "vals": [],
+   "integ": [
+    "Alert rules of `libs/observability` (AC-SEC-PLT-49); operations list e-mail."
+   ],
+   "algo": [
+    "Count refusals per window.",
+    "Compare with the threshold.",
+    "Send the alert."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-008-01",
+     "AC-SEC-API-09-12",
+     "Alerts on repeated refusals. Given repeated failed key use or refusals above the stated threshold, when it happens, then an alert goes to the named owner."
+    ]
+   ],
+   "cls": "Metrics and stage timings (9c)",
+   "owasp": {
+    "AC-SEC-API-09-12": [
+     "A09"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule; no endpoint."
+  },
+  {
+   "id": "US-API09-009",
+   "name": "Every query is limited to the key's tenant, with one negative test per resource",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-044.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Tenant Admin I want every read and write to touch only my tenant's rows and the tenant never to be read from the request so that nothing of another tenant can be reached by changing an id.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "Any call reads or writes data",
+   "flow": [
+    "The tenant is taken from the verified key or session.",
+    "Each query is limited by it.",
+    "A test with keys of tenants A and B changes ids in every resource (employees, keys, logs, figures).",
+    "Nothing of B is returned or changed; one negative test exists per resource."
+   ],
+   "alt": [
+    "Tenant id sent in path, query or body is ignored or refused."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Every tenant table"
+   ],
+   "rules": [
+    "(1) The tenant is never in the path or body."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `TenantScopeService` and row-level security (AC-SEC-PLT-02); tests only the behaviour."
+   ],
+   "algo": [
+    "Resolve tenant.",
+    "Apply filter.",
+    "Run the negative tests per resource."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-009-01",
+     "AC-API-09-10",
+     "Every query is limited to the key's tenant. Given a verified key of tenant A, when any call reads or writes data, then only rows of tenant A are touched and the tenant is never read from the request."
+    ],
+    [
+     "AC-API09-009-02",
+     "AC-SEC-API-09-04",
+     "Cross-tenant test per resource. Given keys of tenant A and tenant B, when A reads, changes or deletes B's employees, keys, logs or figures by changing any id in a call, then nothing of B is returned or changed; one negative test exists for every resource."
+    ]
+   ],
+   "cls": "Tenant filter and row-level security (9c)",
+   "owasp": {
+    "AC-SEC-API-09-04": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "join_note": "Platform rule; the resources belong to their epics."
+  },
+  {
+   "id": "US-API09-010",
+   "name": "Encryption, memory-only photos and clean logs are proved",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B04: TLS minimum version (Appendix B B-04)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-044.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a security reviewer I want proof that connections and stored data are encrypted, photos stay in memory and logs hold no key, image, secret or template so that FR-044.2 is demonstrated.",
+   "actor": "Security reviewer (ABC)",
+   "trigger": "A release candidate is checked",
+   "flow": [
+    "Check the TLS version fixed in Appendix B and AES-256 at rest and in backups.",
+    "Point to the memory-only proofs of EPIC-API-07 (AC-API-07-07 to 09).",
+    "Scan the logs of a test run: no key, secret, image or template."
+   ],
+   "alt": [
+    "The TLS minimum is open (Appendix B B-04)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Built in EPIC-API-07 and EPIC-API-08; proved here."
+   ],
+   "vals": [],
+   "integ": [
+    "Log scan of EPIC-SEC-01 (AC-SEC-PLT-48)."
+   ],
+   "algo": [
+    "Check entry point and storage settings.",
+    "Collect the memory-only proofs.",
+    "Run the log scan."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-010-01",
+     "AC-API-09-11",
+     "Encrypted connection and storage. Given the entry point and the storage settings, when they are checked, then connections use the TLS version fixed in Appendix B (FR-044.2 says 1.3) and stored data and backups are encrypted with AES-256."
+    ],
+    [
+     "AC-API09-010-02",
+     "AC-API-09-12",
+     "Live photos in memory only. Given photos sent to any call, when the call ends, then no image is on disk (proved by AC-API-07-07 to 09)."
+    ],
+    [
+     "AC-API09-010-03",
+     "AC-SEC-API-09-14",
+     "Keys and images never logged. Given the logs of a test run, when they are scanned, then no key, secret, image or template is present."
+    ]
+   ],
+   "cls": "Log filter, Security test set (9c)",
+   "owasp": {
+    "AC-SEC-API-09-14": [
+     "A09",
+     "A02"
+    ]
+   },
+   "platform": true,
+   "join_note": "Proof story; the controls are built elsewhere."
+  },
+  {
+   "id": "US-API09-011",
+   "name": "Check administrator second factor and sign-in limits",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B14: recovery codes wording (Appendix B B-14)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-044.4"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a Platform Super Admin I want the administrator sign-in to need a second code and to lock after 5 wrong tries without revealing whether an account exists, checked as part of acceptance.",
+   "actor": "Platform Super Admin",
+   "trigger": "A release candidate is checked",
+   "flow": [
+    "Sign in with the right password and no valid second code: no session is created.",
+    "Make 5 wrong sign-ins and then another: the account is locked.",
+    "Read the answers: they do not say whether the account exists."
+   ],
+   "alt": [
+    "The build is in EPIC-LGN-01; a failure is a defect there.",
+    "The HLD sentence about recovery codes conflicts with decision L-D4 (Appendix B B-14)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Built in EPIC-LGN-01; only checked here."
+   ],
+   "vals": [],
+   "integ": [
+    "Sign-in epic EPIC-LGN-01 (INTERNAL-CONFIRMED); uses AC-SEC-PLT-36, 39, 42."
+   ],
+   "algo": [
+    "Run the sign-in tests.",
+    "Record the results."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-011-01",
+     "AC-API-09-16",
+     "Administrator second factor. Given an administrator with the right password, when no valid second code is given, then no session is created (built and tested in EPIC-LGN-01)."
+    ],
+    [
+     "AC-API09-011-02",
+     "AC-SEC-API-09-08",
+     "Sign-in limits. Given 5 wrong sign-ins or repeated sign-in calls, when another is tried, then the account is locked and the answer does not say whether the account exists."
+    ]
+   ],
+   "cls": "Security test set (9c)",
+   "owasp": {
+    "AC-SEC-API-09-08": [
+     "A07"
+    ]
+   }
+  },
+  {
+   "id": "US-API09-012",
+   "name": "Release security gates",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B07: API checklist mapping (Appendix B B-07)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.5"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a QA lead I want the release gate to run container scan, dependency audit, the API checklist and the key and tenant boundary test, store the reports and stop the release on a critical or high finding with a fix, so that no release goes out unchecked.",
+   "actor": "QA lead",
+   "trigger": "A release candidate is built",
+   "flow": [
+    "The pipeline runs the container scan, dependency audit, secrets scan and bill of materials.",
+    "The security test set runs the API checklist and the key and tenant boundary test.",
+    "Reports are stored.",
+    "A critical or high finding with a fix stops the release."
+   ],
+   "alt": [
+    "The API Top 10 checklist is mapped to the baseline controls (Appendix B B-07)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Release reports"
+   ],
+   "rules": [
+    "The security test is Deepmindz's own; it is not an independent penetration test (Appendix B B-08)."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the pipeline gates of EPIC-SEC-01 (AC-SEC-PLT-31 to 35)."
+   ],
+   "algo": [
+    "Run the gates.",
+    "Collect reports.",
+    "Stop or pass."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-012-01",
+     "AC-API-09-17",
+     "Release security checks. Given a release candidate, when the release gate runs, then container scan, dependency audit, the API checklist and the key and tenant boundary test have all run and their reports are stored; a critical or high finding with a fix stops the release."
+    ],
+    [
+     "AC-API09-012-02",
+     "AC-SEC-API-09-13",
+     "Scans stop the release. Given a build with a critical or high finding that has a fix, when the pipeline runs, then the release is stopped; a bill of materials exists for each release."
+    ]
+   ],
+   "cls": "Pipeline gates (9c)",
+   "owasp": {
+    "AC-SEC-API-09-13": [
+     "A06"
+    ]
+   },
+   "platform": true,
+   "join_note": "Pipeline story; no endpoint."
+  },
+  {
+   "id": "US-API09-013",
+   "name": "Environments start from one release and hold no live data",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B03: environment names (Appendix B B-03)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-045.1"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a QA lead I want the four environments to start from the same release and the test environments to hold no live data so that acceptance runs on safe data.",
+   "actor": "QA lead",
+   "trigger": "A release is deployed to each environment",
+   "flow": [
+    "Deploy the release to local, staging, production cloud and on-premise.",
+    "Each answers its ready probe.",
+    "Check that preview and test data is synthetic or the agreed set; live keys and live tenants are absent."
+   ],
+   "alt": [
+    "Names differ from HLD 7.7 (Appendix B B-03)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Environment list is one list in FRD and HLD (Appendix B B-03)."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-API-08 environments."
+   ],
+   "algo": [
+    "Deploy.",
+    "Call `/health/ready`.",
+    "Inspect data."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-013-01",
+     "AC-API-09-18",
+     "Environments exist. Given the four environments of FR-045.1 (local proof of concept, staging, production cloud on CPU or GPU, customer on-premise), when each is deployed from the same release, then each starts and answers its ready probe; their naming against HLD 7.7 is fixed in Appendix B."
+    ],
+    [
+     "AC-API09-013-02",
+     "AC-SEC-API-09-16",
+     "No live data in test environments. Given the preview and test environments, when their data is checked, then it is synthetic or the agreed customer test set; live keys and live tenants are absent."
+    ]
+   ],
+   "cls": "Install and deployment tests (EPIC-API-08, 9c)",
+   "owasp": {
+    "AC-SEC-API-09-16": [
+     "A05"
+    ]
+   }
+  },
+  {
+   "id": "US-API09-014",
+   "name": "Automated functional test run",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": null,
+   "frd": [
+    "FR-045.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a QA engineer I want an automated suite that exercises every API group so that the pass report is stored for acceptance.",
+   "actor": "QA engineer",
+   "trigger": "A release candidate is ready",
+   "flow": [
+    "Run the suite over faces, liveness, keys, telemetry, health and console calls.",
+    "Store the pass report."
+   ],
+   "alt": [
+    "A failing test stops acceptance."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "Reports carry date, release and environment."
+   ],
+   "vals": [],
+   "integ": [
+    "Test folders `api` and `e2e` (rule B13)."
+   ],
+   "algo": [
+    "Run.",
+    "Store."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-014-01",
+     "AC-API-09-19",
+     "Automated functional tests. Given a release candidate, when the automated suite runs, then every API group (faces, liveness, keys, telemetry, health, console calls) is exercised and the pass report is stored."
+    ]
+   ],
+   "cls": "Security test set (9c)",
+   "sec_none": "Acceptance run; the security criteria of what it tests are covered in the stories that build them.",
+   "test_pack": true
+  },
+  {
+   "id": "US-API09-015",
+   "name": "Recognition and spoof evaluation on ABC's pictures",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B10: who supplies pictures and counts (Appendix B B-10)"
+   ],
+   "basis": "Mixed",
+   "size": null,
+   "frd": [
+    "FR-045.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC acceptance tester I want an evaluation on ABC's labelled pictures so that I see FAR, FRR, APCER and BPCER against the targets and every miss, and the pictures are deleted afterwards.",
+   "actor": "ABC acceptance tester",
+   "trigger": "ABC supplies the labelled pictures",
+   "flow": [
+    "Receive the pictures under the signed test agreement.",
+    "Run the evaluation.",
+    "Write the report: data set, counts, model versions, threshold, FAR, FRR, APCER, BPCER, curves and every miss.",
+    "Delete the pictures; EPIC-TEN-10 shows the result."
+   ],
+   "alt": [
+    "Pictures arrive late or too few (CQ-07; minimum counts in HLD 15.3)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None (pictures deleted)"
+   ],
+   "rules": [
+    "Pictures appear in no log or report."
+   ],
+   "vals": [],
+   "integ": [
+    "ABC's labelled pictures (EXTERNAL-CONFIRMED, CQ-07); display in EPIC-TEN-10."
+   ],
+   "algo": [
+    "Load the set.",
+    "Run trials.",
+    "Report.",
+    "Delete."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-015-01",
+     "AC-API-09-20",
+     "Recognition and spoof evaluation on ABC's data. Given ABC's labelled pictures, when the evaluation runs, then a report states data set, picture counts, model versions, threshold, FAR, FRR, APCER, BPCER, curves and every miss, against the FR-043 targets (display in EPIC-TEN-10)."
+    ],
+    [
+     "AC-API09-015-02",
+     "AC-SEC-API-09-15",
+     "Test pictures are protected. Given pictures supplied by ABC for evaluation, when the report is finished, then the pictures are deleted, were used only under a signed test agreement, and appear in no log or report."
+    ]
+   ],
+   "cls": "Accuracy and spoof evaluation scripts (9c)",
+   "owasp": {
+    "AC-SEC-API-09-15": [
+     "A02"
+    ]
+   },
+   "test_pack": true
+  },
+  {
+   "id": "US-API09-016",
+   "name": "Load test and spike",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B02: spike value and pass rule (Appendix B B-02)"
+   ],
+   "basis": "Mixed",
+   "size": null,
+   "frd": [
+    "FR-042.1",
+    "FR-045.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As a QA engineer I want a ramp, a 30-minute hold at 15 checks a second and a spike so that there are no server errors, p95 stays under 250 ms and the spike behaviour is recorded.",
+   "actor": "QA engineer",
+   "trigger": "The test environment is ready",
+   "flow": [
+    "Ramp to 15 checks a second with 100,000 templates.",
+    "Hold 30 minutes: no server errors, p95 under 250 ms.",
+    "Jump to the spike value: instances are added, no check is lost silently, refusals carry 429 or 503.",
+    "Write the report with stage timings."
+   ],
+   "alt": [
+    "Spike value (50 a second against 6 times) and its pass rule are open (Appendix B B-02)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "The load tool is named in the LLD (Appendix B B-13)."
+   ],
+   "vals": [],
+   "integ": [
+    "Load tool; Modal for burst benchmarks only (EXTERNAL-CONFIRMED)."
+   ],
+   "algo": [
+    "Ramp.",
+    "Hold.",
+    "Spike.",
+    "Report."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-016-01",
+     "AC-API-09-02",
+     "Peak rate. Given a load of 10 to 15 checks a second held for 30 minutes with 100,000 templates, when the load test runs, then there are no server errors and p95 stays under 250 ms (the p95 target belongs to FR-043)."
+    ],
+    [
+     "AC-API09-016-02",
+     "AC-API-09-21",
+     "Load test. Given the test environment, when 15 checks a second are held for 30 minutes, then there are no server errors and p95 is under 250 ms."
+    ],
+    [
+     "AC-API09-016-03",
+     "AC-API-09-22",
+     "Spike. Given the same environment, when the load jumps to 50 checks a second, then the behaviour is recorded: instances are added, no check is lost silently, and refusals carry 429 or 503; the pass rule is set in Appendix B."
+    ]
+   ],
+   "cls": "Load test scripts (9c)",
+   "sec_none": "Acceptance run; the security criteria of what it tests are covered in the stories that build them.",
+   "test_pack": true
+  },
+  {
+   "id": "US-API09-017",
+   "name": "Throughput on one 8-core server and one T4 GPU server",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B12: pass rule (Appendix B B-12)"
+   ],
+   "basis": "Mixed",
+   "size": null,
+   "frd": [
+    "FR-042.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC acceptance tester I want the sustained checks a second reported for one 8-core server and, if a GPU claim is made, one T4 server so that the figures are known against the targets of 15 to 25 and 40 to 60.",
+   "actor": "ABC acceptance tester",
+   "trigger": "The reference servers are available",
+   "flow": [
+    "Ramp the load on the 8-core server; report the sustained figure against 15 to 25.",
+    "If a GPU claim is offered, run the same load on one T4 server and report against 40 to 60; otherwise report 'not measured'."
+   ],
+   "alt": [
+    "There is no pass rule yet (Appendix B B-12)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None"
+   ],
+   "rules": [
+    "{blue}Suggested: accept when the measured figure meets the lower end (Appendix B B-12)."
+   ],
+   "vals": [],
+   "integ": [
+    "Load test scripts."
+   ],
+   "algo": [
+    "Ramp.",
+    "Record.",
+    "Report."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-017-01",
+     "AC-API-09-03",
+     "One 8-core server. Given one 8-core server, when load is ramped, then the sustained checks a second are measured and reported against the target of 15 to 25; it is a target until measured on ABC's pictures."
+    ],
+    [
+     "AC-API09-017-02",
+     "AC-API-09-04",
+     "One T4 GPU server. Given a GPU claim is offered, when the same load is run on one T4 server, then the sustained checks a second are reported against the target of 40 to 60; if no GPU claim is made, the report says 'not measured'."
+    ]
+   ],
+   "cls": "Load test scripts (9c)",
+   "sec_none": "Acceptance run; the security criteria of what it tests are covered in the stories that build them.",
+   "test_pack": true
+  },
+  {
+   "id": "US-API09-018",
+   "name": "Security test run and route inventory",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Mixed",
+   "size": null,
+   "frd": [
+    "FR-044.5",
+    "FR-045.2"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API09-01"
+   ],
+   "goal": "As a QA lead I want a security test of tenant boundaries, key scope, size and rate limits, error bodies and the route inventory so that every route other than the public list has a guard and a refusal test.",
+   "actor": "QA lead",
+   "trigger": "A release candidate is ready",
+   "flow": [
+    "Compare the route list with the written public list.",
+    "Run the tenant boundary, key scope, size, rate and error body tests.",
+    "Write the report stating it is Deepmindz's own test and not an independent penetration test or a certification."
+   ],
+   "alt": [
+    "A route without a guard fails the inventory."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "None of its own; it reads or writes through the shared repositories."
+   ],
+   "rules": [
+    "The wording 'secure coding baseline' is used; no compliance claim."
+   ],
+   "vals": [],
+   "integ": [
+    "Security test set; uses C-API09-01."
+   ],
+   "algo": [
+    "List routes.",
+    "Run tests.",
+    "Report."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-018-01",
+     "AC-API-09-23",
+     "Security test. Given the release candidate, when the security test runs, then it covers tenant boundaries, key scope, size and rate limits, error bodies and the route inventory; the report states it is Deepmindz's own test and not an independent penetration test or a certification."
+    ],
+    [
+     "AC-API09-018-02",
+     "AC-SEC-API-09-18",
+     "Route inventory proves guards. Given the security test, when the list of routes is compared with the written public list, then every route other than the public list has a guard and a refusal test."
+    ]
+   ],
+   "cls": "Security test set (9c)",
+   "owasp": {
+    "AC-SEC-API-09-18": [
+     "A01"
+    ]
+   },
+   "test_pack": true
+  },
+  {
+   "id": "US-API09-019",
+   "name": "Keep acceptance reports and answer the compliance question",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-API09-B09: GDPR applicability (Appendix B B-09)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-045.2",
+    "FR-045.3"
+   ],
+   "workflow": "none (no IA workflow drawn for this module)",
+   "wf_steps": "none",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [],
+   "goal": "As an ABC acceptance tester I want every acceptance run stored with date, release, environment and who ran it, and a clear answer on what Phase 1 covers for data protection, reused in the HLD, so that acceptance is a record and not a promise.",
+   "actor": "ABC acceptance tester",
+   "trigger": "An acceptance run ends, or ABC asks about compliance",
+   "flow": [
+    "Store the report with date, release, environment and runner.",
+    "Answer the DPDP and GDPR question with the Phase 1 list (deletion, memory-only, template-only) and the later-phase list.",
+    "Check that HLD section 15 and its test table carry the targets and proof methods."
+   ],
+   "alt": [
+    "Whether GDPR applies is asked in Q-015 (Appendix B B-09)."
+   ],
+   "states": "Not applicable: no screen. The item either exists or it does not; there is no status change here.",
+   "fields": [],
+   "entities": [
+    "Acceptance report store"
+   ],
+   "rules": [
+    "{blue}Test results are kept (suggested)."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-API-07 Phase 1 list (FR-030); HLD section 15."
+   ],
+   "algo": [
+    "Store report.",
+    "Prepare the answer.",
+    "Compare HLD text."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "AC-API09-019-01",
+     "AC-API-09-24",
+     "Compliance as in FR-030. Given the compliance questions of the Digital Personal Data Protection Act, 2023 and GDPR, when ABC asks what Phase 1 covers, then the answer is the list of FR-030.1 (deletion, memory-only, template-only) and the later-phase list of FR-030.2."
+    ],
+    [
+     "AC-API09-019-02",
+     "AC-API-09-25",
+     "Reused in the HLD. Given the High-Level Design, when section 15 and its test table are read, then they carry the targets and the proof methods of this epic."
+    ],
+    [
+     "AC-API09-019-03",
+     "AC-SEC-API-09-17",
+     "{blue}Test results are kept. Given an acceptance run, when it ends, then the report is stored with date, release, environment and who ran it."
+    ]
+   ],
+   "cls": "Security test set (9c)",
+   "owasp": {
+    "AC-SEC-API-09-17": [
+     "A09"
+    ]
+   }
+  }
+ ]
+}

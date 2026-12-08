@@ -1,0 +1,1524 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-TEN-04-sites-and-groups",
+  "title": "User Stories - EPIC-TEN-04 Sites and groups",
+  "subtitle": "FaceDetectAPI (FDAPI) Phase 1 - Tenant Admin (IA 02) - Draft v0.1 - 5 Dec 2026 - HTML first",
+  "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-TEN-04",
+  "module": "TEN - M002 Tenant Workspace Administration"
+ },
+ "sizing": {
+  "baseline": "allowance.json of 5 Dec 2026 (estimation workbook allowance for this epic)",
+  "screens": 1,
+  "fe_hours_per_screen": 23.0,
+  "be_hours_per_screen": 32.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance used (allowance.json)",
+    "23.0",
+    "32.0",
+    "55.0 h"
+   ],
+   [
+    "{blue}Medium and High scenario figures",
+    "{blue}not supplied for this epic",
+    "{blue}not supplied for this epic",
+    "{blue}ask the estimator"
+   ]
+  ],
+  "observation": "Allowance: 1 screen x (23 h front end + 32 h back end) = 55 h for 12 stories (11 build stories and 1 test pack), about 5 h per build story. The epic has 23 criteria (12 functional, 11 security), four console calls, an internal group-state check used by recognition, audit and rollback rules and several open model points (flat or two-level, group status). The allowance looks small, most of all the front end, which has four small dialogs and a table in 23 h but also needs the unresolved Activate action. Please review against the estimation workbook before the sprint plan."
+ },
+ "contract_note": "Paths follow Annex D.4 (`/admin/v1/sites`); the model is flat (FR-007.3), so a site and a group are one entry. The `state` field, the duplicate and limit codes, field names and the internal group-state port are suggested (blue) and are fixed in the LLD. The tenant always comes from the session or the device key, never from the request. The list contract C-TEN04-01 is also used for the group choices in Employee List and Employee Photo Upload (EPIC-TEN-02, EPIC-TEN-03).",
+ "screens": {
+  "TEN-11": {
+   "name": "Sites and Groups - main",
+   "image": "images/TEN-11-sites-and-groups_main.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-11-sites-and-groups.html"
+  },
+  "TEN-11-empty": {
+   "name": "Sites and Groups - empty list",
+   "image": "images/TEN-11-sites-and-groups_empty-list.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-11-sites-and-groups.html"
+  },
+  "TEN-11-add": {
+   "name": "Sites and Groups - Add a site or group",
+   "image": "images/TEN-11-sites-and-groups_add-group.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-11-sites-and-groups.html"
+  },
+  "TEN-11-deactivate": {
+   "name": "Sites and Groups - Deactivate group confirmation",
+   "image": "images/TEN-11-sites-and-groups_deactivate-confirmation.png",
+   "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-11-sites-and-groups.html"
+  }
+ },
+ "contracts": [
+  {
+   "id": "C-TEN04-01",
+   "method": "GET",
+   "path": "/admin/v1/sites",
+   "purpose": "List the tenant's sites and groups (one flat list) with employee count and state",
+   "owner": "US-TEN04-001",
+   "request": [
+    [
+     "state",
+     "enum active|deactivated|all",
+     "no",
+     "Default all; active only for group choices in forms"
+    ]
+   ],
+   "response": "200 `{data:{items:[{site_id, name, employee_count, state}]}}`; no-store headers.",
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "No valid sign-in or the session has ended (401)."
+    ],
+    [
+     "FORBIDDEN",
+     "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+    ],
+    [
+     "RATE_LIMITED",
+     "Over the limit per key per minute (429, Retry-After)."
+    ]
+   ],
+   "notes": "Path from Annex D.4. {blue}The flat model is assumed (FR-007.3); Annex D.4 also lists `/sites/{id}/groups` (two levels), which is not used until B-01 is decided. Field names suggested."
+  },
+  {
+   "id": "C-TEN04-02",
+   "method": "POST",
+   "path": "/admin/v1/sites",
+   "purpose": "Add a site or group to the tenant",
+   "owner": "US-TEN04-002",
+   "request": [
+    [
+     "name",
+     "string 3 to 60, plain text",
+     "yes",
+     "{blue}Rules suggested (B-08); not a duplicate of a name of the tenant (case and spaces ignored)"
+    ],
+    [
+     "Idempotency-Key (header)",
+     "string",
+     "yes",
+     "The same key returns the first result"
+    ]
+   ],
+   "response": "201 `{data:{site_id, name, employee_count: 0, state: active}}`.",
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "No valid sign-in or the session has ended (401)."
+    ],
+    [
+     "FORBIDDEN",
+     "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+    ],
+    [
+     "{blue}VALIDATION_FAILED",
+     "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+    ],
+    [
+     "RATE_LIMITED",
+     "Over the limit per key per minute (429, Retry-After)."
+    ],
+    [
+     "TENANT_SUSPENDED",
+     "The tenant is suspended; writes are refused, reads stay (P-D4)."
+    ],
+    [
+     "{blue}DUPLICATE_NAME",
+     "{blue}The name exists in the tenant (409), code suggested."
+    ],
+    [
+     "{blue}LIMIT_REACHED",
+     "{blue}The tenant holds the maximum number (suggested 100)."
+    ]
+   ],
+   "notes": "Path from Annex D.4. {blue}Field names and codes suggested."
+  },
+  {
+   "id": "C-TEN04-03",
+   "method": "PATCH",
+   "path": "/admin/v1/sites/{site_id}",
+   "purpose": "Rename a site or group (identifier unchanged)",
+   "owner": "US-TEN04-003",
+   "request": [
+    [
+     "site_id (path)",
+     "opaque string given by the server",
+     "yes",
+     "Must belong to the signed-in tenant"
+    ],
+    [
+     "name",
+     "string 3 to 60, plain text",
+     "yes",
+     "{blue}Rules suggested (B-08)"
+    ]
+   ],
+   "response": "200 `{data:{site_id, name, employee_count, state}}`; `site_id` is the same as before.",
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "No valid sign-in or the session has ended (401)."
+    ],
+    [
+     "FORBIDDEN",
+     "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+    ],
+    [
+     "NOT_FOUND",
+     "The employee is not found in this tenant (404)."
+    ],
+    [
+     "{blue}VALIDATION_FAILED",
+     "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+    ],
+    [
+     "TENANT_SUSPENDED",
+     "The tenant is suspended; writes are refused, reads stay (P-D4)."
+    ],
+    [
+     "{blue}DUPLICATE_NAME",
+     "{blue}The name exists in the tenant (409)."
+    ]
+   ],
+   "notes": "Path from Annex D.4. {blue}Field names suggested."
+  },
+  {
+   "id": "C-TEN04-04",
+   "method": "PATCH",
+   "path": "/admin/v1/sites/{site_id}",
+   "purpose": "Deactivate or activate a site or group (state field)",
+   "owner": "US-TEN04-004",
+   "request": [
+    [
+     "site_id (path)",
+     "opaque string given by the server",
+     "yes",
+     "Must belong to the signed-in tenant"
+    ],
+    [
+     "{blue}state",
+     "{blue}enum active|deactivated",
+     "{blue}yes",
+     "{blue}Suggested way to express it; Annex D.4 offers DELETE and no state call (B-02)"
+    ]
+   ],
+   "response": "200 `{data:{site_id, state, employee_count}}`; the cached state is cleared so checks stop or resume at once.",
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "No valid sign-in or the session has ended (401)."
+    ],
+    [
+     "FORBIDDEN",
+     "The role may not do this, or the identifier belongs to another tenant (403, the standard refusal)."
+    ],
+    [
+     "NOT_FOUND",
+     "The employee is not found in this tenant (404)."
+    ],
+    [
+     "{blue}VALIDATION_FAILED",
+     "{blue}A value has the wrong type, length or format (400); the body names every field. Code name suggested, Annex D.2 gives only the status."
+    ],
+    [
+     "TENANT_SUSPENDED",
+     "The tenant is suspended; writes are refused, reads stay (P-D4)."
+    ],
+    [
+     "{blue}INVALID_TRANSITION",
+     "{blue}Deactivate on a deactivated group, or Activate on an active one (409)."
+    ]
+   ],
+   "notes": "Same path as rename; the body tells them apart. {blue}Suggested. DELETE of a site is not used: deleting is not in FR-007.1 (B-02)."
+  },
+  {
+   "id": "C-TEN04-05",
+   "method": "PORT",
+   "path": "libs/sites: get_group_state(tenant_id, group_id)",
+   "purpose": "Internal check used by the recognition service: is this group active and of this tenant",
+   "owner": "US-TEN04-005",
+   "request": [
+    [
+     "tenant_id",
+     "from the device key",
+     "yes",
+     "Never from the request body"
+    ],
+    [
+     "group_id",
+     "string",
+     "yes",
+     "The group named in the check"
+    ]
+   ],
+   "response": "`active`, `deactivated` or `unknown` (unknown also when the group belongs to another tenant or the state cannot be read); the caller treats everything but `active` as refuse.",
+   "errors": [
+    [
+     "GROUP_INACTIVE (suggested)",
+     "Returned to the terminal when the state is not active (B-04)."
+    ]
+   ],
+   "notes": "Internal port, not an HTTP call; the terminal-facing check path is owned by EPIC-API-02.",
+   "internal": true
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-TEN04-001",
+   "name": "Tenant Admin or Viewer reads the sites and groups of the tenant (server)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1",
+    "FR-007.3",
+    "FR-007.2"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4 (read)",
+   "screens": [],
+   "goal": "As a Tenant Admin or Viewer, I want the server to list my tenant's sites and groups with their employee counts and states, so that I can see how my gates are organised.",
+   "actor": "Tenant Admin (20001) or Viewer (20002)",
+   "trigger": "The Sites and Groups page, or a form that needs the group choices, asks for the list.",
+   "flow": [
+    "Take the tenant from the session; check sign-in and role.",
+    "Validate the optional `state` filter.",
+    "Read the sites and groups of the tenant (tenant filter) with the count of employees of each.",
+    "Return the rows with no-store headers."
+   ],
+   "alt": [
+    "No sign-in: UNAUTHORIZED.",
+    "Platform user: FORBIDDEN (suggested, B-07).",
+    "A tenant with no site or group: an empty list, not an error.",
+    "`state` value other than active, deactivated or all: VALIDATION_FAILED."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "sites or groups (read): id, name, state.",
+    "employees (read): count per group."
+   ],
+   "rules": [
+    "The model is flat: a site and a group are one kind of entry inside the tenant; no parent or owner field exists (FR-007.3).",
+    "The tenant comes from the session, never from the request.",
+    "The employee count is read at the time of the call and never changes when a group is deactivated (employees are kept).",
+    "{blue}The group identifier that terminals send is returned read-only and never changes on rename (B-06).",
+    "The call is a read: no multi-row write, no rollback case. No date is compared in this story."
+   ],
+   "integ": [
+    "Uses the shared role guard, tenant filter, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-47`); tests only the behaviour here."
+   ],
+   "ac": [
+    [
+     "TEN04-001-A1",
+     "AC-TEN-11-01",
+     "Given a Tenant Admin or Viewer opens Sites and Groups, when the list is asked, then the reply holds the sites and groups of that tenant with name, number of employees and state."
+    ],
+    [
+     "TEN04-001-A2",
+     "AC-TEN-11-08",
+     "{blue}Given an employee is enrolled or edited, when the form asks for the group choices, then the list can be asked for active groups only, and only active groups of the tenant are offered."
+    ],
+    [
+     "TEN04-001-A3",
+     "AC-TEN-11-09",
+     "Given two tenants, when each administrator lists sites and groups, then each sees only its own entries, and no tenant can own, list or change another tenant."
+    ],
+    [
+     "TEN04-001-A4",
+     "AC-SEC-TEN-11-04",
+     "Given a call with no valid sign-in, when it lists sites and groups, then it is refused with the standard error and returns nothing."
+    ],
+    [
+     "TEN04-001-A5",
+     "AC-SEC-TEN-11-10",
+     "{blue}Given a platform user (Platform Super Admin 10001 or Platform Support 10002), when they call sites and groups of a tenant through the tenant routes, then it is refused."
+    ]
+   ],
+   "cls": "sites_router (list), site_schema, SiteService, SiteRepository (tenant filter)",
+   "size": "Medium",
+   "tbd": [
+    "TBD-Future: B-01 and B-02 of EPIC-TEN-04 Appendix B (flat model, group status)"
+   ],
+   "owns": [
+    "C-TEN04-01"
+   ],
+   "vals": [
+    [
+     "state",
+     "active, deactivated or all",
+     "Other value refused"
+    ]
+   ],
+   "algo": [
+    "Check sign-in, role and tenant.",
+    "Validate the state filter.",
+    "Read the tenant's entries with employee counts.",
+    "Return with no-store headers."
+   ],
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "No sign-in",
+     "Standard error"
+    ],
+    [
+     "FORBIDDEN",
+     "Platform user",
+     "Security-log entry"
+    ]
+   ],
+   "owasp": {
+    "AC-SEC-TEN-11-04": [
+     "A01",
+     "A07"
+    ],
+    "AC-SEC-TEN-11-10": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-002",
+   "name": "Tenant Admin adds a site or group (server)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1",
+    "FR-007.3"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4",
+   "screens": [],
+   "goal": "As a Tenant Admin, I want to add a site or group with a name, so that my gates and locations exist in the system for employees and checks.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The admin confirms the Add a site or group dialog.",
+   "flow": [
+    "Check session, role, tenant and idempotency key.",
+    "Validate the name (length, characters, not blank).",
+    "Refuse a name that matches an existing one of the tenant (case and spaces ignored).",
+    "Refuse if the tenant is at the maximum number.",
+    "In one transaction create the entry as active and write the audit entry; return it."
+   ],
+   "alt": [
+    "Empty or blank name: VALIDATION_FAILED naming `name`.",
+    "Duplicate name: refused with a message that says why.",
+    "Same Idempotency-Key repeated: the first result is returned.",
+    "Tenant suspended: TENANT_SUSPENDED, nothing created."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "sites or groups (insert).",
+    "audit_log (insert)."
+   ],
+   "rules": [
+    "{blue}Name rules suggested (B-08): 3 to 60 characters, plain text; two names that differ only by case or spaces count as the same; at most 100 sites and groups per tenant.",
+    "Entries are created active; the identifier is made by the server and never changes.",
+    "Rollback: the entry and the audit entry commit together; a forced failure of the audit write leaves no entry (a rollback test is part of the acceptance criteria).",
+    "Names are stored as text and shown as text; markup is never run.",
+    "The call needs an Idempotency-Key header.",
+    "No date is compared in this story."
+   ],
+   "integ": [
+    "Uses the shared role guard, tenant filter, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-47`); tests only the behaviour here."
+   ],
+   "ac": [
+    [
+     "TEN04-002-A1",
+     "AC-TEN-11-02",
+     "Given a valid new name, when the Tenant Admin adds it, then a site or group with that name is created active inside the tenant, shown in the list and ready for employees; no parent or owner has to be chosen. The entry and its audit entry are written together; if one cannot be written, neither is."
+    ],
+    [
+     "TEN04-002-A2",
+     "AC-TEN-11-03",
+     "Given a name that is empty or already used by another site or group of the tenant, when the admin confirms, then the server refuses it, says why, and nothing is created."
+    ],
+    [
+     "TEN04-002-A3",
+     "AC-SEC-TEN-11-01",
+     "Given a Viewer (20002), when they call add directly on the API (the buttons are hidden), then the server refuses with the standard error, nothing changes and a security-log entry is written."
+    ],
+    [
+     "TEN04-002-A4",
+     "AC-SEC-TEN-11-05",
+     "Given a name that is too long, too short, holds markup, quotes or statement separators, or only spaces, when it is added, then the server refuses the wrong values naming the field, treats the rest as plain text, and the name is later shown as text and never runs."
+    ],
+    [
+     "TEN04-002-A5",
+     "AC-SEC-TEN-11-07",
+     "Given Add group is sent twice (double click or retry), when the second arrives, then it has no second effect: one group only."
+    ],
+    [
+     "TEN04-002-A6",
+     "AC-SEC-TEN-11-08",
+     "Given an add, when it happens (also when refused), then an entry with who, what and when is written to the audit log."
+    ],
+    [
+     "TEN04-002-A7",
+     "AC-SEC-TEN-11-11",
+     "{blue}Given a tenant that already holds the stated maximum number of sites and groups, when another is added, then it is refused with the standard error. (The maximum is not stated; 100 is suggested.)"
+    ]
+   ],
+   "cls": "sites_router (POST), site_schema, SiteService.create, AuditService",
+   "size": "Medium",
+   "tbd": [
+    "TBD-Future: B-08 of EPIC-TEN-04 Appendix B (limits and name rules)"
+   ],
+   "owns": [
+    "C-TEN04-02"
+   ],
+   "vals": [
+    [
+     "name",
+     "Required, 3 to 60 characters, not blank, no markup (suggested)",
+     "VALIDATION_FAILED naming `name`"
+    ]
+   ],
+   "algo": [
+    "Check session, role, tenant state and key.",
+    "Validate and normalise the name.",
+    "Check duplicates and the maximum.",
+    "Transaction: insert and audit; commit.",
+    "Return the new entry."
+   ],
+   "errors": [
+    [
+     "DUPLICATE_NAME",
+     "Name exists in the tenant",
+     "Message, nothing created"
+    ],
+    [
+     "VALIDATION_FAILED",
+     "Name wrong",
+     "Names the field"
+    ],
+    [
+     "FORBIDDEN",
+     "Viewer or platform user",
+     "Security-log entry"
+    ]
+   ],
+   "owasp": {
+    "AC-SEC-TEN-11-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-05": [
+     "A03"
+    ],
+    "AC-SEC-TEN-11-07": [
+     "A04"
+    ],
+    "AC-SEC-TEN-11-08": [
+     "A09"
+    ],
+    "AC-SEC-TEN-11-11": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-003",
+   "name": "Tenant Admin renames a site or group (server)",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4 (rename)",
+   "screens": [],
+   "goal": "As a Tenant Admin, I want to rename a group when a site is renamed, so that the list is right without breaking terminals.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The admin confirms the Rename group dialog.",
+   "flow": [
+    "Check session, role and tenant.",
+    "Validate the identifier in the path and the new name.",
+    "Refuse a duplicate name.",
+    "In one transaction change the name and write the audit entry (old and new name).",
+    "Return the entry."
+   ],
+   "alt": [
+    "Entry not in the tenant: the standard refusal.",
+    "Two administrators rename the same entry at once: the later save wins only if the name is still unique; otherwise it is refused as a duplicate.",
+    "A terminal still sends the old group identifier: it works, because the identifier did not change."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "sites or groups (update name).",
+    "audit_log (insert)."
+   ],
+   "rules": [
+    "The site or group is named in the path by its identifier `site_id`, an opaque id given by the server; any other form gets VALIDATION_FAILED before a lookup, and it must belong to the signed-in tenant.",
+    "{blue}Name rules suggested (B-08): 3 to 60 characters, plain text; two names that differ only by case or spaces count as the same; at most 100 sites and groups per tenant.",
+    "The identifier, the employees and the records never change on rename.",
+    "Rollback: the rename and the audit entry commit together (a rollback test is part of the acceptance criteria).",
+    "No date is compared in this story."
+   ],
+   "integ": [
+    "Uses the shared role guard, tenant filter, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-47`); tests only the behaviour here."
+   ],
+   "ac": [
+    [
+     "TEN04-003-A1",
+     "AC-TEN-11-04",
+     "Given a group, when the admin renames it with a valid new name, then only the name changes: the employees, the records and the group identifier that terminals send stay the same. The change and its audit entry are written together or not at all."
+    ],
+    [
+     "TEN04-003-A2",
+     "AC-SEC-TEN-11-01",
+     "Given a Viewer (20002), when they call rename directly on the API, then the server refuses with the standard error, nothing changes and a security-log entry is written."
+    ],
+    [
+     "TEN04-003-A3",
+     "AC-SEC-TEN-11-02",
+     "Given a signed-in user of tenant A, when they send the identifier of a site or group of tenant B in a rename call, then nothing of tenant B changes or is returned, and the answer is the standard refusal."
+    ],
+    [
+     "TEN04-003-A4",
+     "AC-SEC-TEN-11-05",
+     "Given a name that is too long, too short, holds markup, quotes or statement separators, or only spaces, when it is renamed, then the server refuses the wrong values naming the field, treats the rest as plain text, and the name is later shown as text and never runs."
+    ],
+    [
+     "TEN04-003-A5",
+     "AC-SEC-TEN-11-08",
+     "Given a rename, when it happens (also when refused), then an entry with who, what (old and new name) and when is written to the audit log."
+    ]
+   ],
+   "cls": "sites_router (PATCH name), site_schema, SiteService.rename, AuditService",
+   "size": "Low",
+   "owns": [
+    "C-TEN04-03"
+   ],
+   "vals": [
+    [
+     "name",
+     "Required, 3 to 60 characters, not blank, no markup (suggested)",
+     "VALIDATION_FAILED naming `name`"
+    ]
+   ],
+   "algo": [
+    "Check session, role, tenant.",
+    "Validate id and name.",
+    "Check duplicates.",
+    "Transaction: update and audit.",
+    "Return the entry."
+   ],
+   "errors": [
+    [
+     "DUPLICATE_NAME",
+     "Name exists",
+     "Message"
+    ],
+    [
+     "FORBIDDEN",
+     "Viewer or platform user",
+     "Security-log entry"
+    ]
+   ],
+   "owasp": {
+    "AC-SEC-TEN-11-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-05": [
+     "A03"
+    ],
+    "AC-SEC-TEN-11-08": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-004",
+   "name": "Tenant Admin deactivates or activates a group (server)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-007.4",
+    "FR-007.1"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 (stop checks for a site)",
+   "screens": [],
+   "goal": "As a Tenant Admin, I want to stop checks for a site without losing its employees, and to switch it on again, so that a closed gate is safe and a reopened gate works.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The admin confirms Deactivate group, or chooses Activate.",
+   "flow": [
+    "Check session, role and tenant.",
+    "Validate the identifier and the wanted state.",
+    "Refuse a transition that is not allowed (active to active, deactivated to deactivated).",
+    "In one transaction set the state and write the audit entry.",
+    "Clear the cached state of the group so the device API sees the change at once.",
+    "Return the entry."
+   ],
+   "alt": [
+    "Entry not in the tenant: the standard refusal.",
+    "Deactivating the last active group of the tenant: allowed, the page warns (suggested).",
+    "A bulk upload is running into the group: the job continues for rows already queued; new rows for a deactivated group are refused (suggested, B-08).",
+    "Group with 212 employees: only the state changes; employees and face data are untouched."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "sites or groups (update state).",
+    "audit_log (insert)."
+   ],
+   "rules": [
+    "The site or group is named in the path by its identifier `site_id`, an opaque id given by the server; any other form gets VALIDATION_FAILED before a lookup, and it must belong to the signed-in tenant.",
+    "Employees and face data are never deleted by a change of state.",
+    "Allowed transitions: active to deactivated and back; every other request is refused.",
+    "{blue}Activate is expressed as a PATCH with a `state` field and is added to FR-007.4 (B-03).",
+    "{blue}The cached state is cleared on change so deactivation takes effect at once (B-09).",
+    "Rollback: state and audit entry commit together (a rollback test is part of the acceptance criteria).",
+    "No date is compared in this story."
+   ],
+   "integ": [
+    "Uses the shared role guard, tenant filter, idempotency, standard error body and audit service of EPIC-SEC-01 (`AC-SEC-PLT-01..03`, `AC-SEC-PLT-20`, `AC-SEC-PLT-47`); tests only the behaviour here."
+   ],
+   "ac": [
+    [
+     "TEN04-004-A1",
+     "AC-TEN-11-12",
+     "{blue}Given a deactivated group, when the admin sends Activate, then it comes back active with its employees."
+    ],
+    [
+     "TEN04-004-A2",
+     "AC-TEN-11-05",
+     "{blue}Given an active group, when the admin sends Deactivate, then the group becomes deactivated at once, checks against it stop and its employees are kept. The state change and its audit entry are written together or not at all."
+    ],
+    [
+     "TEN04-004-A3",
+     "AC-SEC-TEN-11-01",
+     "Given a Viewer (20002), when they call deactivate directly on the API, then the server refuses with the standard error, nothing changes and a security-log entry is written."
+    ],
+    [
+     "TEN04-004-A4",
+     "AC-SEC-TEN-11-02",
+     "Given a signed-in user of tenant A, when they send the identifier of a site or group of tenant B in a deactivate call, then nothing of tenant B changes or is returned, and the answer is the standard refusal."
+    ],
+    [
+     "TEN04-004-A5",
+     "AC-SEC-TEN-11-06",
+     "Given a group in any state, when a change that is not an allowed transition is requested (deactivate an already deactivated group), then it is refused and the state is unchanged."
+    ],
+    [
+     "TEN04-004-A6",
+     "AC-SEC-TEN-11-08",
+     "Given a deactivation or activation, when it happens (also when refused), then an entry with who, what and when is written to the audit log."
+    ]
+   ],
+   "cls": "sites_router (PATCH state), SiteService.set_state, AuditService",
+   "size": "Medium",
+   "tbd": [
+    "TBD-Future: B-02, B-03 and B-09 of EPIC-TEN-04 Appendix B (group status, Activate, cache)"
+   ],
+   "owns": [
+    "C-TEN04-04"
+   ],
+   "algo": [
+    "Check session, role, tenant.",
+    "Validate id and target state.",
+    "Check the transition is allowed.",
+    "Transaction: update and audit.",
+    "Clear the group state cache.",
+    "Return the entry."
+   ],
+   "errors": [
+    [
+     "INVALID_TRANSITION",
+     "State change not allowed",
+     "Refused, state unchanged"
+    ],
+    [
+     "FORBIDDEN",
+     "Viewer or platform user",
+     "Security-log entry"
+    ]
+   ],
+   "owasp": {
+    "AC-SEC-TEN-11-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-06": [
+     "A04"
+    ],
+    "AC-SEC-TEN-11-08": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-005",
+   "name": "A check names only an active group of the caller's tenant (server)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.2",
+    "FR-007.4"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 5 (terminals use the group)",
+   "screens": [],
+   "goal": "As an Integrator developer, I want the recognition service to ask one place whether a group is active and belongs to the key's tenant, so that a closed or foreign group is never searched.",
+   "actor": "Integrator developer",
+   "trigger": "A terminal sends a verify or identify check naming a group.",
+   "flow": [
+    "The recognition service takes the tenant from the device key.",
+    "It asks the `sites` library for the state of the named group in that tenant.",
+    "If the group is active, the search runs in that group only.",
+    "If the group is deactivated, unknown or of another tenant, the check is refused with a reason code.",
+    "If the state cannot be read, the check is refused (fail closed)."
+   ],
+   "alt": [
+    "Group not found or of another tenant: refused the same way (no hint that it exists).",
+    "State cache older than a change: the cache is cleared on every change so this cannot happen for longer than the clearing takes.",
+    "Check with no group: refused as a bad request (identify needs a group, Annex D.3)."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "sites or groups (read state)."
+   ],
+   "rules": [
+    "One port: group state for (tenant, group id), answers active, deactivated or unknown; it never raises into an allow.",
+    "{blue}The reason code returned to the terminal for a deactivated group is not in Annex D.5; GROUP_INACTIVE is suggested (B-04).",
+    "The 1:N search runs inside one group only (FR-007.2; HLD 19.2 group partition).",
+    "No date is compared in this story."
+   ],
+   "integ": [
+    "Uses the shared fail-closed rule of EPIC-SEC-01 (`AC-SEC-PLT-23`); tests only the behaviour here.",
+    "Recognition (EPIC-API-02) [INTERNAL-TBD-Future]: assumed interface, group id and state read through the `sites` library."
+   ],
+   "ac": [
+    [
+     "TEN04-005-A1",
+     "AC-TEN-11-06",
+     "{blue}Given a deactivated group, when a terminal sends a check naming that group, then the check is refused and no employee of the group is matched; the employees and their face data are not deleted and the employee count in the table does not change."
+    ],
+    [
+     "TEN04-005-A2",
+     "AC-TEN-11-07",
+     "Given an employee belongs to group A, when a 1:N identification names group B, then the employee is not found; only the group named in the request is searched."
+    ],
+    [
+     "TEN04-005-A3",
+     "AC-SEC-TEN-11-03",
+     "Given a terminal key of tenant A, when it names a group of tenant B in a check, then the check is refused and nothing of tenant B is searched."
+    ],
+    [
+     "TEN04-005-A4",
+     "AC-SEC-TEN-11-09",
+     "{blue}Given the check that reads the state of a group fails or cannot be read, when a check names that group, then the check is refused with the standard error and is never allowed."
+    ]
+   ],
+   "cls": "Group state check port in libs/sites (used by recognition_api and the pipeline)",
+   "size": "Medium",
+   "tbd": [
+    "TBD-Future: EPIC-API-02 LLD (recognition calls the port; resolution trigger: EPIC-API-02 LLD; does not block this epic); B-04 of EPIC-TEN-04 Appendix B"
+   ],
+   "owns": [
+    "C-TEN04-05"
+   ],
+   "algo": [
+    "Take the tenant from the device key.",
+    "Read the group state (cache first, cleared on change).",
+    "Return active only when the group belongs to the tenant and is active.",
+    "On any error return unknown, which the caller treats as refuse."
+   ],
+   "errors": [
+    [
+     "GROUP_INACTIVE (suggested)",
+     "Group deactivated, unknown or of another tenant",
+     "Check refused"
+    ]
+   ],
+   "owasp": {
+    "AC-SEC-TEN-11-03": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-09": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-006",
+   "name": "Tenant Admin or Viewer reads the table of sites and groups",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1",
+    "FR-007.3"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4 (read)",
+   "screens": [
+    "TEN-11 Sites and Groups (WF-11)"
+   ],
+   "goal": "As a Tenant Admin or Viewer, I want to see my sites and groups with the number of employees and their state, so that I know how the gates are organised.",
+   "actor": "Tenant Admin (20001) or Viewer (20002)",
+   "trigger": "The user opens Sites and Keys > Sites and Groups.",
+   "flow": [
+    "The page asks for the list (C-TEN04-01).",
+    "It shows the table with Name, Employees, State and the row actions Rename and Deactivate (Activate for a deactivated row) for a Tenant Admin.",
+    "'Add group' opens the Add dialog (US-TEN04-007).",
+    "An empty tenant shows the empty state."
+   ],
+   "alt": [
+    "The call fails: an error message with Retry.",
+    "Session ended (401): sign-in.",
+    "A deactivated group stays in the table with state Deactivated and the same employee count."
+   ],
+   "states": "Page: loading, list, empty, error.",
+   "entities": [
+    "No direct database access."
+   ],
+   "rules": [
+    "The page header reads 'Organise gates and locations. A search for \"who is this?\" only looks inside the group named in the request.'",
+    "State is shown in words, not colour alone.",
+    "Names are shown as plain text.",
+    "{blue}The group identifier that terminals send is not on the page; it is suggested to show it read-only (B-06).",
+    "The screen checks nothing; the server decides."
+   ],
+   "integ": [
+    "C-TEN04-01 [CONFIRMED-PARTIAL] list."
+   ],
+   "ac": [
+    [
+     "TEN04-006-A1",
+     "AC-TEN-11-01",
+     "Given a Tenant Admin or Viewer opens Sites and Groups, when the page loads, then a table lists the sites and groups of that tenant with Name, Employees and State."
+    ],
+    [
+     "TEN04-006-A2",
+     "AC-TEN-11-10",
+     "Given the tenant has no site or group, when the page opens, then it shows 'No sites or groups yet' and 'Create a group for each site or gate you want to search separately.' with a button Add group."
+    ],
+    [
+     "TEN04-006-A3",
+     "AC-SEC-TEN-11-04",
+     "Given a call with no valid sign-in, when the page asks for the list and the server refuses, then the page shows nothing and takes the user to sign-in."
+    ]
+   ],
+   "cls": "SitesAndGroupsPage, GroupTable, EmptyState, useGroups, sites.service.ts",
+   "size": "Medium",
+   "pictures": [
+    "TEN-11",
+    "TEN-11-empty"
+   ],
+   "uses": [
+    "C-TEN04-01"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-11-sites-and-groups.html",
+     "states": [
+      "main",
+      "empty-list"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Name",
+     "text",
+     "C-TEN04-01 name"
+    ],
+    [
+     "Employees",
+     "number",
+     "C-TEN04-01 employee_count"
+    ],
+    [
+     "State",
+     "Active or Deactivated",
+     "C-TEN04-01 state"
+    ]
+   ],
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "Session ended",
+     "Sign-in"
+    ],
+    [
+     "Network or 5xx",
+     "Server not reachable",
+     "Error message and Retry"
+    ]
+   ],
+   "join_note": "HF coverage: heading, subtitle, the table columns Name, Employees, State, Actions, the empty state and the Add group button are covered here. The Add, Rename and Deactivate dialogs are moved to US-TEN04-007, 008 and 009; the Viewer banner is moved to US-TEN04-010. Nothing is out of scope.",
+   "owasp": {
+    "AC-SEC-TEN-11-04": [
+     "A01",
+     "A07"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-007",
+   "name": "Tenant Admin adds a site or group",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1",
+    "FR-007.3"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4",
+   "screens": [
+    "TEN-11 Sites and Groups (WF-11), Add a site or group dialog"
+   ],
+   "goal": "As a Tenant Admin, I want to add a site or group in one small dialog, so that I can set up my gates quickly.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The admin chooses Add group.",
+   "flow": [
+    "The dialog opens with the field Name* and the line 'The model is flat: a site and a group are the same kind of entry.'",
+    "The admin types a name and confirms.",
+    "The page sends C-TEN04-02.",
+    "The dialog closes and the new entry shows in the table."
+   ],
+   "alt": [
+    "Duplicate or blank name: the message is shown and the dialog stays open.",
+    "Maximum number reached: the server's message is shown.",
+    "Session ended (401): sign-in."
+   ],
+   "states": "Dialog: closed, open, saving, error.",
+   "entities": [
+    "No direct database access."
+   ],
+   "rules": [
+    "The button is disabled while the call runs; one idempotency key per attempt.",
+    "The name is shown as plain text.",
+    "The screen checks length and blank for comfort only; the server decides."
+   ],
+   "integ": [
+    "C-TEN04-02 [CONFIRMED] add."
+   ],
+   "ac": [
+    [
+     "TEN04-007-A1",
+     "AC-TEN-11-02",
+     "Given a valid new name, when the admin chooses Add group in the dialog 'Add a site or group' and confirms, then the new entry shows in the table as Active; no parent or owner is asked for."
+    ],
+    [
+     "TEN04-007-A2",
+     "AC-TEN-11-03",
+     "Given a name that is empty or already used by another site or group of the tenant, when the admin confirms, then the dialog refuses it, says why, and nothing is created."
+    ],
+    [
+     "TEN04-007-A3",
+     "AC-SEC-TEN-11-05",
+     "Given a name that is too long, too short, holds markup, quotes or statement separators, or only spaces, when the admin confirms, then the dialog shows the server's message naming the field, and the saved name is shown as text and never runs."
+    ],
+    [
+     "TEN04-007-A4",
+     "AC-SEC-TEN-11-07",
+     "Given Add group is chosen twice quickly, when the second click arrives, then the page sends one call with one idempotency key, so one group is created."
+    ]
+   ],
+   "cls": "AddGroupDialog, siteSchema.ts, useGroups, sites.service.ts",
+   "size": "Medium",
+   "pictures": [
+    "TEN-11-add"
+   ],
+   "uses": [
+    "C-TEN04-02"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-11-sites-and-groups.html",
+     "states": [
+      "main (Add a site or group dialog open)"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Name",
+     "text, required",
+     "C-TEN04-02 name"
+    ]
+   ],
+   "vals": [
+    [
+     "Name",
+     "Required, 3 to 60 characters (suggested)",
+     "Message under the field"
+    ]
+   ],
+   "errors": [
+    [
+     "DUPLICATE_NAME",
+     "Name exists",
+     "Message"
+    ],
+    [
+     "VALIDATION_FAILED",
+     "Name wrong",
+     "Message under the field"
+    ]
+   ],
+   "join_note": "HF coverage: dialog title, Name*, the flat-model line, Cancel and Add group are covered here. Nothing is out of scope.",
+   "owasp": {
+    "AC-SEC-TEN-11-05": [
+     "A03"
+    ],
+    "AC-SEC-TEN-11-07": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-008",
+   "name": "Tenant Admin renames a site or group",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4 (rename)",
+   "screens": [
+    "TEN-11 Sites and Groups (WF-11), Rename group dialog (no picture supplied)"
+   ],
+   "goal": "As a Tenant Admin, I want to rename a group, so that the list matches the real site name.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The admin chooses Rename on a row.",
+   "flow": [
+    "The dialog opens with the current name in 'New name*'.",
+    "The admin types the new name and chooses Rename.",
+    "The page sends C-TEN04-03.",
+    "The table shows the new name."
+   ],
+   "alt": [
+    "Duplicate or blank name: the message is shown and the dialog stays open.",
+    "Session ended (401): sign-in."
+   ],
+   "states": "Dialog: closed, open, saving, error.",
+   "entities": [
+    "No direct database access."
+   ],
+   "rules": [
+    "The employee count and state do not change on screen.",
+    "The button is disabled while the call runs.",
+    "The screen checks for comfort only; the server decides."
+   ],
+   "integ": [
+    "C-TEN04-03 [CONFIRMED] rename."
+   ],
+   "ac": [
+    [
+     "TEN04-008-A1",
+     "AC-TEN-11-04",
+     "Given a group, when the admin chooses Rename and gives a valid new name in the dialog 'Rename group' ('Changes the name only. Employees and records stay.'), then only the name changes in the table; employees and records stay."
+    ]
+   ],
+   "cls": "RenameGroupDialog, siteSchema.ts, useGroups",
+   "size": "Low",
+   "uses": [
+    "C-TEN04-03"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-11-sites-and-groups.html",
+     "states": [
+      "main (Rename group dialog open)"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "New name",
+     "text, required",
+     "C-TEN04-03 name"
+    ]
+   ],
+   "vals": [
+    [
+     "New name",
+     "Required, 3 to 60 characters (suggested)",
+     "Message under the field"
+    ]
+   ],
+   "errors": [
+    [
+     "DUPLICATE_NAME",
+     "Name exists",
+     "Message"
+    ]
+   ],
+   "join_note": "HF coverage: dialog title, 'New name*', the note, Cancel and Rename are covered here. The Rename picture was not supplied for the epic, so this story shows no picture. Nothing is out of scope.",
+   "sec_none": "Same name rules and refusals as the Add dialog (US-TEN04-007); the server checks every value."
+  },
+  {
+   "id": "US-TEN04-009",
+   "name": "Tenant Admin deactivates and activates a group",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "frd": [
+    "FR-007.4"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 (stop checks for a site)",
+   "screens": [
+    "TEN-11 Sites and Groups (WF-11), Deactivate group confirmation"
+   ],
+   "goal": "As a Tenant Admin, I want to stop checks for a closed gate without losing its people, and bring it back later, so that nothing is lost.",
+   "actor": "Tenant Admin (20001)",
+   "trigger": "The admin chooses Deactivate or Activate on a row.",
+   "flow": [
+    "The admin chooses Deactivate; the confirmation opens with the number of employees.",
+    "On Deactivate group the page sends C-TEN04-04 with state deactivated.",
+    "The row shows Deactivated and the action becomes Activate.",
+    "Activate sends state active; the row shows Active."
+   ],
+   "alt": [
+    "Cancel: nothing is sent.",
+    "The server refuses the transition: a message is shown and the state shown is unchanged.",
+    "Session ended (401): sign-in."
+   ],
+   "states": "Row: Active, Deactivated; dialog closed, open, saving.",
+   "entities": [
+    "No direct database access."
+   ],
+   "rules": [
+    "The employee count does not change on screen after deactivation.",
+    "The button is disabled while the call runs.",
+    "{blue}Activate is not drawn on the page (B-03); it is built as a suggested row action."
+   ],
+   "integ": [
+    "C-TEN04-04 [CONFIRMED-PARTIAL] state change."
+   ],
+   "ac": [
+    [
+     "TEN04-009-A1",
+     "AC-TEN-11-05",
+     "{blue}Given an active group, when the admin chooses Deactivate, then the dialog 'Deactivate <name>?' says 'Checks against this group stop. Its <n> employees are kept, and you can activate the group again.'; Cancel leaves it active; Deactivate group makes it Deactivated."
+    ],
+    [
+     "TEN04-009-A2",
+     "AC-TEN-11-12",
+     "{blue}Given a deactivated group, when the admin wants to use it again, then an Activate action brings it back with its employees."
+    ],
+    [
+     "TEN04-009-A3",
+     "AC-SEC-TEN-11-06",
+     "Given a group in any state, when the page offers an action, then only the allowed one is offered (Deactivate for Active, Activate for Deactivated), and a refused change leaves the state shown unchanged."
+    ]
+   ],
+   "cls": "DeactivateGroupDialog, GroupTable row actions, useGroups",
+   "size": "Medium",
+   "tbd": [
+    "TBD-Future: B-03 of EPIC-TEN-04 Appendix B (Activate not drawn)"
+   ],
+   "pictures": [
+    "TEN-11-deactivate"
+   ],
+   "uses": [
+    "C-TEN04-04"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-11-sites-and-groups.html",
+     "states": [
+      "main (Deactivate group dialog open)"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "State",
+     "badge",
+     "C-TEN04-04 state"
+    ]
+   ],
+   "errors": [
+    [
+     "INVALID_TRANSITION",
+     "State change not allowed",
+     "Message, state unchanged"
+    ]
+   ],
+   "join_note": "HF coverage: dialog title, text, Cancel and Deactivate group are covered here. Activate is not on the page and is added as a blue suggestion (B-03).",
+   "owasp": {
+    "AC-SEC-TEN-11-06": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-010",
+   "name": "Viewer reads sites and groups without any change action",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1",
+    "FR-007.4"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 step 4 (read only)",
+   "screens": [
+    "TEN-11 Sites and Groups (WF-11), Viewer"
+   ],
+   "goal": "As a Viewer, I want to read the groups and be told I cannot change them, so that I do not look for actions that are not mine.",
+   "actor": "Viewer (20002)",
+   "trigger": "A Viewer opens Sites and Keys > Sites and Groups.",
+   "flow": [
+    "The page loads the table as in US-TEN04-006.",
+    "The 'Read only' badge and the banner are shown.",
+    "No Add group button and no row action is drawn."
+   ],
+   "alt": [
+    "The empty list for a Viewer shows 'No sites or groups yet' without the Add group button.",
+    "A refused change call: the refusal message is shown."
+   ],
+   "states": "Page: Tenant Admin view, Viewer view.",
+   "entities": [
+    "No direct database access."
+   ],
+   "rules": [
+    "Hiding is for comfort; the server refuses every change from a Viewer (`AC-SEC-TEN-11-01`).",
+    "The role comes from the session."
+   ],
+   "integ": [
+    "C-TEN04-01 [CONFIRMED-PARTIAL] list (read)."
+   ],
+   "ac": [
+    [
+     "TEN04-010-A1",
+     "AC-TEN-11-11",
+     "Given a user with the Viewer role, when they open Sites and Groups, then they see the table and the note 'You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).', and Add group, Rename and Deactivate are not offered."
+    ],
+    [
+     "TEN04-010-A2",
+     "AC-SEC-TEN-11-01",
+     "Given a Viewer (20002), when a change is tried directly on the API (the buttons are hidden), then the page shows the server's refusal and nothing changes."
+    ]
+   ],
+   "cls": "SitesAndGroupsPage (role-aware), GroupTable",
+   "size": "Low",
+   "pictures": [
+    "TEN-11"
+   ],
+   "uses": [
+    "C-TEN04-01"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-11-sites-and-groups.html",
+     "states": [
+      "main (Viewer: 'Read only' badge and banner)"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Banner",
+     "text",
+     "role from the session"
+    ]
+   ],
+   "join_note": "HF coverage: the 'Read only' badge and the banner are covered here. The banner says the Viewer can 'export it', but the page has no export button and the epic has no export requirement: export is out of scope for this epic and is listed for the owner.",
+   "owasp": {
+    "AC-SEC-TEN-11-01": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-011",
+   "name": "Recognition searches only the named active group; forms offer only active groups",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.2",
+    "FR-007.4"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 steps 5, 6",
+   "screens": [],
+   "goal": "As an Integrator developer, I want proof end to end that a closed or foreign group is never searched, so that a deactivated site is safe.",
+   "actor": "Integrator developer",
+   "trigger": "A test run with a terminal key, two tenants and two groups.",
+   "flow": [
+    "Create groups A and B in tenant 1 and a group in tenant 2; enrol an employee in A.",
+    "Identify with group A: found. Identify with group B: not found.",
+    "Deactivate group A: the same check is refused and the employee count stays.",
+    "Name tenant 2's group with tenant 1's key: refused.",
+    "Open the enrolment form and the Edit dialog and check the group choices."
+   ],
+   "alt": [
+    "Recognition does not yet use the port: the test fails and names the missing hand-off."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "sites or groups, employees (read)."
+   ],
+   "rules": [
+    "The deactivation takes effect at once (cache cleared on change, B-09 suggested).",
+    "The reason code for a deactivated group is GROUP_INACTIVE (suggested, B-04)."
+   ],
+   "integ": [
+    "Recognition (EPIC-API-02) [INTERNAL-TBD-Future]; employees and enrolment (EPIC-TEN-02, EPIC-TEN-03, EPIC-API-01) [INTERNAL-CONFIRMED]."
+   ],
+   "ac": [
+    [
+     "TEN04-011-A1",
+     "AC-TEN-11-06",
+     "{blue}Given a deactivated group, when a terminal sends a check naming that group, then the check is refused and no employee of the group is matched; employees and face data are not deleted and the employee count does not change."
+    ],
+    [
+     "TEN04-011-A2",
+     "AC-TEN-11-07",
+     "Given an employee belongs to group A, when a 1:N identification names group B, then the employee is not found; only the group named in the request is searched."
+    ],
+    [
+     "TEN04-011-A3",
+     "AC-TEN-11-08",
+     "{blue}Given an employee, when the admin enrols (EPIC-TEN-03) or edits (EPIC-TEN-02) the employee, then the group choice offers only active groups of the tenant."
+    ],
+    [
+     "TEN04-011-A4",
+     "AC-SEC-TEN-11-03",
+     "Given a terminal key of tenant A, when it names a group of tenant B in a check, then the check is refused and nothing of tenant B is searched."
+    ],
+    [
+     "TEN04-011-A5",
+     "AC-SEC-TEN-11-09",
+     "{blue}Given the group state cannot be read, when a check names that group, then the check is refused and never allowed."
+    ]
+   ],
+   "cls": "Integration test across sites, recognition_api and the employee forms",
+   "size": "Medium",
+   "tbd": [
+    "TBD-Future: EPIC-API-02 LLD (recognition calls the group state port; resolution trigger: EPIC-API-02 LLD; does not block this epic)"
+   ],
+   "algo": [
+    "Prepare tenants, groups, a device key and an enrolled employee.",
+    "Run identify and verify against each group and state.",
+    "Assert found, not found and refused as listed.",
+    "Check the group choices of the two forms."
+   ],
+   "owasp": {
+    "AC-SEC-TEN-11-03": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-09": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-TEN04-012",
+   "name": "Test pack: role rules and tenant separation of sites and groups",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-007.1",
+    "FR-007.3",
+    "FR-007.4"
+   ],
+   "workflow": "W3",
+   "wf_steps": "W3 (access checks)",
+   "screens": [],
+   "goal": "As a Security reviewer, I want one test pack that tries every role and tenant combination on the site and group calls, so that access rules are proved together.",
+   "actor": "Security reviewer",
+   "trigger": "The pack runs in the security suite before release.",
+   "flow": [
+    "Prepare tenants A and B, a Tenant Admin, a Viewer and a platform user.",
+    "Call each contract as each role with own and foreign identifiers.",
+    "Compare with the expected refusals.",
+    "Check the security log."
+   ],
+   "alt": [
+    "A role missing in the test data: the pack fails and says which."
+   ],
+   "states": "Request: received, checked, done or refused.",
+   "entities": [
+    "No database access of its own."
+   ],
+   "rules": [
+    "No build hours; the effort sits in the Testing line."
+   ],
+   "integ": [
+    "Contracts C-TEN04-01 to C-TEN04-04 [CONFIRMED-PARTIAL]; role guard of EPIC-SEC-01."
+   ],
+   "ac": [
+    [
+     "TEN04-012-A1",
+     "AC-TEN-11-09",
+     "Given two tenants, when each lists sites and groups, then each sees only its own entries."
+    ],
+    [
+     "TEN04-012-A2",
+     "AC-TEN-11-11",
+     "Given a Viewer, when add, rename and deactivate are called directly, then each is refused."
+    ],
+    [
+     "TEN04-012-A3",
+     "AC-SEC-TEN-11-01",
+     "Given a Viewer, when add, rename and deactivate are called directly, then each is refused with a security-log entry."
+    ],
+    [
+     "TEN04-012-A4",
+     "AC-SEC-TEN-11-02",
+     "Given a user of tenant A, when identifiers of tenant B are sent in rename and deactivate, then nothing of tenant B changes or is returned."
+    ],
+    [
+     "TEN04-012-A5",
+     "AC-SEC-TEN-11-04",
+     "Given a call with no valid sign-in, when it lists or changes sites and groups, then it is refused and returns nothing."
+    ],
+    [
+     "TEN04-012-A6",
+     "AC-SEC-TEN-11-10",
+     "{blue}Given a platform user, when they call the tenant's sites and groups, then it is refused."
+    ]
+   ],
+   "cls": "Test pack (pytest API and Playwright)",
+   "algo": [
+    "Build the role and tenant matrix.",
+    "Run every contract for every row.",
+    "Assert the refusal and the security-log entry."
+   ],
+   "test_pack": true,
+   "owasp": {
+    "AC-SEC-TEN-11-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN-11-04": [
+     "A01",
+     "A07"
+    ],
+    "AC-SEC-TEN-11-10": [
+     "A01"
+    ]
+   }
+  }
+ ]
+}

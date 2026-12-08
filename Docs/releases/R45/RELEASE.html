@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R45 - Admin application, part 17 (EPIC-TEN-09, EPIC-PLT-04): Invite an account, change a role</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R45 - Admin application, part 17 (EPIC-TEN-09, EPIC-PLT-04): Invite an account, change a role</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R45 as you recommend". The user lists could unlock, disable and enable; this release adds inviting a new account and changing a role.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN09-002</td>
+<td>Tenant Administrator invites a colleague (a Tenant Viewer)</td>
+<td>S89, S90</td>
+</tr>
+<tr>
+<td>US-PLT04-002</td>
+<td>Super Administrator adds a platform administrator and the invitation is sent</td>
+<td>S89, S90</td>
+</tr>
+<tr>
+<td>US-PLT04-005</td>
+<td>Super Administrator changes the role of a colleague (also tenant roles, inside the same side)</td>
+<td>S89, S90</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S89</td>
+<td>Strict bodies, invite service, role service, audit events, two routes, kit, whole-stack journey</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3113, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S90</td>
+<td>Service, hook, invite form, role select, route, browser and look-and-layout tests, gates</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 674, Playwright 136)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Invite.</strong> An invite form sits above the table on both lists. A tenant Administrator invites a Tenant Viewer into their own tenant; a Super Administrator invites Platform Support or a Super Administrator. The account starts as Invited with a password nobody knows; the person gets the one-time link by e-mail, sets a password and registers the app like every invited person.</li>
+<li><strong>All or nothing.</strong> If the e-mail does not go, no account and no link are kept and the screen says so. An address that already has an account is refused (the screen does not say whose it is).</li>
+<li><strong>Role change.</strong> Each row has a role select with the roles of the person's own side (tenant: Viewer or Administrator; platform: Support or Super Administrator). The change follows the same rule as Unlock and Disable, ends the person's sessions and is audited with the old and the new role. A tenant account never becomes a platform account.</li>
+<li>Every refusal (a role the caller may not invite or set, an account they may not manage) is 403 and audited.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>An older <code>UserService.change_role</code> from the security baseline is wired to no route and follows a different rule; the new service follows rule L-D3. It is listed for the clean-up.</li>
+<li>The PostgreSQL journey proves the invite, the mail, the duplicate refusal, that a failed mail keeps nothing, the role change and the cross-side refusal.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> steps 8 to 11: as the tenant's Administrator invite a viewer (with the mail settings set, the viewer receives the link); as Super Administrator invite a Platform Support person and change their role to Super Administrator and back; check the audit entries.</p>
+<h2>Open points</h2>
+<ul>
+<li>Mail provider settings (<code>SMTP_*</code>, <code>CONSOLE_BASE_URL</code>): Deepmindz IT will supply them; until set, every invite and every approval answers 503.</li>
+<li>Send an invitation again, cancel an invitation, second-factor re-registration approval, removal of an account (the rest of EPIC-TEN-09 and EPIC-PLT-04): proposed as the next release.</li>
+<li>Inviting a further tenant Administrator (from the platform side) is not in this release.</li>
+<li>The tenant state is read from the database on every request of a tenant person; a short cache is possible if load shows the need.</li>
+<li>The limits are stored; reading them into the limiter and the monthly counter is the platform settings release.</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code> and the unused <code>UserService.change_role</code>.</li>
+<li>The cache is in memory in one API process; a Redis-backed store is for the deployment release.</li>
+<li>Two error shapes; audit entries written after the commit.</li>
+<li>Wording <code>[S]</code> of the new form and notes still goes to ABC for confirmation.</li>
+<li>The remaining work across the admin application and the device API is listed in <code>Docs/releases/planned/REMAINING-WORK-2026-12-08.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3113 passed, 0 skipped, 3 xfailed; Vitest 674)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 136 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; invite and role change cut by rule L-D3, roles never cross sides, refusals audited, no link in the audit, mail failure keeps nothing, strict bodies)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes invite, mail, duplicate, failed mail, role change)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

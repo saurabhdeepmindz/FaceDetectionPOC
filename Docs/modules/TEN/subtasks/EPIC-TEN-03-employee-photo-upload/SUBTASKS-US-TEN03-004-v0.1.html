@@ -1,0 +1,846 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-TEN03-004 The bulk job runs photo by photo and the result report is served (server)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-TEN03-004 The bulk job runs photo by photo and the result report is served (server)</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-ten03-004-be-01-bulkenroltask-run-bounded-pool-one-row-at-a-time-per-slot'>ST-TEN03-004-BE-01 BulkEnrolTask: run (bounded pool, one row at a time per slot)</a></li><li><a href='#st-ten03-004-be-02-worker-main-register-bulkenroltask-for-job-name-bulk_enrol'>ST-TEN03-004-BE-02 worker main: register BulkEnrolTask for job name bulk_enrol</a></li><li><a href='#st-ten03-004-be-03-bulkrowservice-process_row-gate-one-transaction-per-row-drop-the-photo'>ST-TEN03-004-BE-03 BulkRowService: process_row (gate, one transaction per row, drop the photo)</a></li><li><a href='#st-ten03-004-be-04-bulkreportservice-get_report-progress-counts-and-rows-for-the-same-tenant'>ST-TEN03-004-BE-04 BulkReportService: get_report (progress counts and rows for the same tenant)</a></li><li><a href='#st-ten03-004-be-05-jobs_router-get_job-get-adminv1jobsjob_id'>ST-TEN03-004-BE-05 jobs_router: get_job (GET /admin/v1/jobs/{job_id})</a></li><li><a href='#st-ten03-004-be-06-jobreportresponse-job_id-state-counts-rows-jobrowitem-id-name-result-re'>ST-TEN03-004-BE-06 JobReportResponse: job_id, state, counts, rows; JobRowItem: id, name, result, re</a></li><li><a href='#st-ten03-004-be-07-jobreportpresenter-present'>ST-TEN03-004-BE-07 JobReportPresenter: present</a></li><li><a href='#st-ten03-004-be-08-jobnotfoundexception-404-same-body-for-another-tenants-job'>ST-TEN03-004-BE-08 JobNotFoundException (404, same body for another tenant&#x27;s job)</a></li><li><a href='#st-ten03-004-be-09-bulkrowservicetests-one-failing-row-does-not-stop-the-job-no-half-record-j'>ST-TEN03-004-BE-09 BulkRowServiceTests: one failing row does not stop the job; no half record (J)</a></li></ul></li><li><a href='#6-trace-of-the-sub-tasks'>6. Trace of the sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-ten03-004-the-bulk-job-runs-photo-by-photo-and-the-result-report-is-served-server-v01">Sub-tasks US-TEN03-004 The bulk job runs photo by photo and the result report is served (server) (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1 - draft v0.1 - 5 December 2026 - Author: Deepmindz</p>
+<p>Colours: text in <span class="blue">blue</span> is Suggested - to confirm; text in black is stated in the story, the LLD or the decision register. Paths are relative to <code>source-code/</code>. Sizes are relative; hours are shared out at sprint planning.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>A sub-task is the smallest piece a developer picks up. This document gives the cards of one story: the file, the class and method, what to do, what it needs, the test written first and when it is done. The LLD reserved the IDs; none is changed here.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-TEN03-004 The bulk job runs photo by photo and the result report is served (server) (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-TEN-03</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD-EPIC-TEN-03-employee-photo-upload-v0.1.md (slices 6.4); stories.json v0.1; decision register DR-01 to DR-22 (<code>docs/foundation/DECISIONS-LLD-v0.1.md</code>)</td>
+</tr>
+<tr>
+<td>Sub-tasks (cards)</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Criteria</td>
+<td>10 (4 functional, 6 security)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Each card points to the LLD steps; the pseudo-code is copied from the LLD when pass 2 exists</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1 draft, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test-letter note.</strong> J is a unit test (pytest for the back end, Vitest for the front end), P a pytest API test, E a Playwright journey, S a security test, UX a screen-state check. A full test id is <code>TC-TEN03-004-&lt;letter&gt;&lt;nn&gt;</code>.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>One row per criterion. A functional criterion has the pair J (unit) and P (API); a security criterion has one security test S. The functional numbers count in order; security criteria are counted separately.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test cases</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN03-004-A1</td>
+<td>AC-TEN-10-07</td>
+<td><span class="blue">Given a bulk upload, when each photo is processed, then it passes the same quality and live-person gate as one made through the API (FR-011), and a refusal of one photo does not stop the others.</span></td>
+<td>TC-TEN03-004-J01, TC-TEN03-004-P01</td>
+<td>ST-TEN03-004-BE-03, ST-TEN03-004-BE-01</td>
+</tr>
+<tr>
+<td>TEN03-004-A2</td>
+<td>AC-TEN-10-08</td>
+<td><span class="blue">Given a bulk upload is running, when the progress is asked, then the reply gives how many photos are processed, accepted and refused, and the report is still there when the admin returns.</span></td>
+<td>TC-TEN03-004-J02, TC-TEN03-004-P02</td>
+<td>ST-TEN03-004-BE-03, ST-TEN03-004-BE-01</td>
+</tr>
+<tr>
+<td>TEN03-004-A3</td>
+<td>AC-TEN-10-09</td>
+<td><span class="blue">Given a finished bulk upload, when the report is read, then it lists every employee as Accepted or Refused, with the reason code and hint for each refusal, and the counts agree with the rows.</span></td>
+<td>TC-TEN03-004-J03, TC-TEN03-004-P03</td>
+<td>ST-TEN03-004-BE-03, ST-TEN03-004-BE-01</td>
+</tr>
+<tr>
+<td>TEN03-004-A4</td>
+<td>AC-TEN-10-10</td>
+<td>Given any bulk photo, when the face record has been made or the photo refused, then the photo is not kept anywhere; only the face template and quality figures are kept.</td>
+<td>TC-TEN03-004-J04, TC-TEN03-004-P04</td>
+<td>ST-TEN03-004-BE-03, ST-TEN03-004-BE-01</td>
+</tr>
+<tr>
+<td>TEN03-004-A5</td>
+<td>AC-SEC-TEN-10-02</td>
+<td>Given a signed-in user of tenant A, when they send an upload job identifier of tenant B, then nothing of tenant B is returned.</td>
+<td>TC-TEN03-004-S01</td>
+<td>ST-TEN03-004-BE-03</td>
+</tr>
+<tr>
+<td>TEN03-004-A6</td>
+<td>AC-SEC-TEN-10-03</td>
+<td>Given a call with no valid sign-in or an expired session, when it reads an upload report, then it is refused.</td>
+<td>TC-TEN03-004-S02</td>
+<td>ST-TEN03-004-BE-05</td>
+</tr>
+<tr>
+<td>TEN03-004-A7</td>
+<td>AC-SEC-TEN-10-08</td>
+<td><span class="blue">Given one photo of a bulk upload fails inside processing, when the job continues, then that employee is refused with a reason and no half-made record remains (no employee without a face record, no face record without employee); the other employees are not affected.</span></td>
+<td>TC-TEN03-004-S03</td>
+<td>ST-TEN03-004-BE-03</td>
+</tr>
+<tr>
+<td>TEN03-004-A8</td>
+<td>AC-SEC-TEN-10-09</td>
+<td>Given the logs, error replies, job results and storage after an upload, when they are scanned, then no photo, face template or vector is found, and error messages do not echo the photo.</td>
+<td>TC-TEN03-004-S04</td>
+<td>ST-TEN03-004-BE-03</td>
+</tr>
+<tr>
+<td>TEN03-004-A9</td>
+<td>AC-SEC-TEN-10-10</td>
+<td>Given a result report that lists employee IDs and names, when it is returned, then it holds only ID, name, result and reason, and tells browsers and proxies not to store it.</td>
+<td>TC-TEN03-004-S05</td>
+<td>ST-TEN03-004-BE-07</td>
+</tr>
+<tr>
+<td>TEN03-004-A10</td>
+<td>AC-SEC-TEN-10-11</td>
+<td>Given a bulk upload, when it ends, then an entry with who, what, when, the counts and the result is written to the audit log without the pictures.</td>
+<td>TC-TEN03-004-S06</td>
+<td>ST-TEN03-004-BE-03</td>
+</tr>
+</tbody>
+</table>
+<p>Test files. J: ST-TEN03-004-BE-09 (file named on the card).
+P: <span class="blue"><code>backend/tests/api/test_us_ten03_004.py</code></span>. S: <span class="blue"><code>backend/tests/security/test_us_ten03_004.py</code></span>, saved under <code>.../test-results/security/</code>. File names are suggested; the LLD names only the J file.</p>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>From</th>
+<th>Why</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reuse Session and role guards of the console API; SessionAuthenticationService.authenticate</td>
+<td>EPIC-SEC-01</td>
+<td>All routes (A01, A07); call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse AuditService.record</td>
+<td>EPIC-SEC-01</td>
+<td>Single, replace, bulk start and end; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Reuse NoStoreMiddleware, LogMaskingFilter, base exception handler, request schema rules, presenter rule</td>
+<td>EPIC-SEC-01</td>
+<td>All replies; call it, do not rebuild it</td>
+<td>Fake in the unit tests</td>
+</tr>
+<tr>
+<td>Quality and live-person gate, template</td>
+<td>EPIC-API-01, EPIC-API-03</td>
+<td>INTERNAL-CONFIRMED (shared interface TBD-Future); used in 6.1, 6.2, 6.4; reached by QualityGatePort.assess; adapter wraps EnrollmentPipelineService</td>
+<td>FakeQualityGate (tests) with fixed outcomes by file name</td>
+</tr>
+<tr>
+<td>Job queue and worker</td>
+<td>EPIC-SEC-01 (queue contracts), EPIC-API-06 (worker and job operations)</td>
+<td>INTERNAL-CONFIRMED (operations TBD-Future); used in 6.3, 6.4; reached by JobQueuePort.enqueue; worker main</td>
+<td>In-process queue in tests; worker started by the test</td>
+</tr>
+<tr>
+<td>Allowance counting (does enrolment count?)</td>
+<td>EPIC-TEN-08, EPIC-PLT-02 (Q-014)</td>
+<td>INTERNAL-TBD-Future; used in 6.1 to 6.4; reached by Not counted (assumed)</td>
+<td>No call; nothing to stand in for</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-TEN03-004-BE-09</td>
+<td>all: J01, P01, J02, P02, J03, P03, J04, P04, S01, S02, S03, S04, S05, S06</td>
+<td>Test pack: write every test of the story from the criteria, as failing placeholders</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-TEN03-004-BE-08</td>
+<td>none of its own</td>
+<td>JobNotFoundException (404, same body for another tenant's job)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-TEN03-004-BE-06</td>
+<td>none of its own</td>
+<td>JobReportResponse: job_id, state, counts, rows; JobRowItem: id, name, result, reason_code, hint (no photo)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-TEN03-004-BE-03</td>
+<td>J01, P01, J02, P02, J03, P03, J04, P04, S01, S03, S04, S06</td>
+<td>BulkRowService: process_row (gate, one transaction per row, drop the photo)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-TEN03-004-BE-04</td>
+<td>none of its own</td>
+<td>BulkReportService: get_report (progress counts and rows for the same tenant)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-TEN03-004-BE-07</td>
+<td>S05</td>
+<td>JobReportPresenter: present</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-TEN03-004-BE-05</td>
+<td>S02</td>
+<td>jobs_router: get_job (GET /admin/v1/jobs/{job_id})</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-TEN03-004-BE-01</td>
+<td>J01, P01, J02, P02, J03, P03, J04, P04</td>
+<td>BulkEnrolTask: run (bounded pool, one row at a time per slot)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-TEN03-004-BE-02</td>
+<td>none of its own</td>
+<td>worker main: register BulkEnrolTask for job name bulk_enrol</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-ten03-004-be-01-bulkenroltask-run-bounded-pool-one-row-at-a-time-per-slot">ST-TEN03-004-BE-01 BulkEnrolTask: run (bounded pool, one row at a time per slot)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/worker/tasks/bulk_enrol_task.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkEnrolTask: run (bounded pool, one row at a time per slot)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the worker task: BulkEnrolTask: run (bounded pool, one row at a time per slot).<br>Steps, in order:<br>1. Take the job; build the tenant scope from the job record (the worker has no session; the id was set by an authenticated request); set the job running (BulkEnrolTask.run; BulkJobService.mark_running).<br>2. Loop over pending rows with a bounded pool (UploadLimits.worker_pool_size) (BulkEnrolTask.run).<br>3. Take the photo from the staging slot (it is deleted on take) (PhotoStagingPort.take).<br>4. Run the gate in memory; on refusal store reason code and hint for the row (QualityGatePort.assess; BulkJobService.add_result).<br>5. On pass: one unit of work for the row: insert employee, insert face record, store the row result; commit. On any error roll back that row only and store 'refused: internal reason' (UnitOfWork.begin; EmployeeRepository.insert_employee; FaceTemplateRepository.add_current; BulkRowService.process_row).<br>6. Update the counts after each row (EnrolmentJobRepository.update_counts).<br>7. When the last row is done: write the audit entry with the counts and mark the job done (BulkJobService.finish; AuditService.record).<br>8. Any photo still in the staging slot after the job ends is deleted (and the TTL removes the rest) (PhotoStagingPort.delete).<br>9. Guard: session valid (after sign-out the call returns UNAUTHORIZED and nothing); job id is an opaque id of the server's form, anything else is VALIDATION_FAILED (SessionAuthenticationService.authenticate; jobs_router.get_job).<br>10. Read the job and rows inside the tenant scope; a job of another tenant gives the same NOT_FOUND (EnrolmentJobRepository.get; BulkReportService.get_report).<br>11. Shape state, total, processed, accepted, refused and rows (id, name, result, reason code, hint) (JobReportPresenter.present).<br>12. Reply with no-store headers (NoStoreMiddleware.dispatch).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first); ST-TEN03-004-BE-03; ST-TEN03-004-BE-04; Reuse SessionAuthenticationService (EPIC-SEC-01); Reuse UnitOfWork (EPIC-SEC-01); Reuse AuditService (EPIC-SEC-01); Reuse NoStoreMiddleware (EPIC-SEC-01); Port PhotoStagingPort (declared in this epic); Port QualityGatePort (EPIC-API-01, EPIC-API-03); stand-in: FakeQualityGate (tests) with fixed outcomes by file name</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-004-J01, TC-TEN03-004-P01, TC-TEN03-004-J02, TC-TEN03-004-P02, TC-TEN03-004-J03, TC-TEN03-004-P03, TC-TEN03-004-J04, TC-TEN03-004-P04. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J02, P02, J03, P03, J04, P04 pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-02-worker-main-register-bulkenroltask-for-job-name-bulk_enrol">ST-TEN03-004-BE-02 worker main: register BulkEnrolTask for job name bulk_enrol</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/worker/main.py</code> (Extend)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>worker main: register BulkEnrolTask for job name bulk_enrol</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Register the task in the worker entry: worker main: register BulkEnrolTask for job name bulk_enrol.<br>Behaviour: as the LLD 6.4 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first); ST-TEN03-004-BE-01</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-03-bulkrowservice-process_row-gate-one-transaction-per-row-drop-the-photo">ST-TEN03-004-BE-03 BulkRowService: process_row (gate, one transaction per row, drop the photo)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/bulk_row_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkRowService: process_row (gate, one transaction per row, drop the photo)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: BulkRowService: process_row (gate, one transaction per row, drop the photo). Keep each method under 30 lines and the class under 250.<br>Steps, in order:<br>1. Take the job; build the tenant scope from the job record (the worker has no session; the id was set by an authenticated request); set the job running (BulkEnrolTask.run; BulkJobService.mark_running).<br>2. Loop over pending rows with a bounded pool (UploadLimits.worker_pool_size) (BulkEnrolTask.run).<br>3. Take the photo from the staging slot (it is deleted on take) (PhotoStagingPort.take).<br>4. Run the gate in memory; on refusal store reason code and hint for the row (QualityGatePort.assess; BulkJobService.add_result).<br>5. On pass: one unit of work for the row: insert employee, insert face record, store the row result; commit. On any error roll back that row only and store 'refused: internal reason' (UnitOfWork.begin; EmployeeRepository.insert_employee; FaceTemplateRepository.add_current; BulkRowService.process_row).<br>6. Update the counts after each row (EnrolmentJobRepository.update_counts).<br>7. When the last row is done: write the audit entry with the counts and mark the job done (BulkJobService.finish; AuditService.record).<br>8. Any photo still in the staging slot after the job ends is deleted (and the TTL removes the rest) (PhotoStagingPort.delete).<br>9. Guard: session valid (after sign-out the call returns UNAUTHORIZED and nothing); job id is an opaque id of the server's form, anything else is VALIDATION_FAILED (SessionAuthenticationService.authenticate; jobs_router.get_job).<br>10. Read the job and rows inside the tenant scope; a job of another tenant gives the same NOT_FOUND (EnrolmentJobRepository.get; BulkReportService.get_report).<br>11. Shape state, total, processed, accepted, refused and rows (id, name, result, reason code, hint) (JobReportPresenter.present).<br>12. Reply with no-store headers (NoStoreMiddleware.dispatch).<br>Call the platform class; do not rebuild it: Reuse UnitOfWork (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first); ST-TEN03-004-BE-08; Reuse SessionAuthenticationService (EPIC-SEC-01); Reuse UnitOfWork (EPIC-SEC-01); Reuse AuditService (EPIC-SEC-01); Reuse NoStoreMiddleware (EPIC-SEC-01); Port PhotoStagingPort (declared in this epic); Port QualityGatePort (EPIC-API-01, EPIC-API-03); stand-in: FakeQualityGate (tests) with fixed outcomes by file name</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-004-J01, TC-TEN03-004-P01, TC-TEN03-004-J02, TC-TEN03-004-P02, TC-TEN03-004-J03, TC-TEN03-004-P03, TC-TEN03-004-J04, TC-TEN03-004-P04, TC-TEN03-004-S01, TC-TEN03-004-S03, TC-TEN03-004-S04, TC-TEN03-004-S06. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-TEN-10-09 · Each row of a bulk job drops its photo as soon as the row is processed<br>A04 · AC-SEC-TEN-10-08 · One failing photo of a bulk job is refused with a reason; no half-made record remains; others are not affected<br>A01 · AC-SEC-TEN-10-02 · Given a signed-in user of tenant A, when they send an upload job identifier of tenant B, then nothing of tenant B is returned. The control class is built in ST-TEN03-001-BE-18, ST-TEN03-003-BE-11; this card keeps it true on this story's route or screen.<br>A09 · AC-SEC-TEN-10-11 · Given a bulk upload, when it ends, then an entry with who, what, when, the counts and the result is written to the audit log without the pictures. The control class is built in ST-TEN03-001-BE-18, ST-TEN03-003-BE-08; this card keeps it true on this story's route or screen.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>tests J01, P01, J02, P02, J03, P03, J04, P04 pass; the security test S01, S03, S04, S06 of AC-SEC-TEN-10-02, AC-SEC-TEN-10-08, AC-SEC-TEN-10-09, AC-SEC-TEN-10-11 passes, and <code>@owasp A01 AC-SEC-TEN-10-02</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: force the second write to fail and show the first is undone (tests S03)<br>Not applicable: branch table, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-04-bulkreportservice-get_report-progress-counts-and-rows-for-the-same-tenant">ST-TEN03-004-BE-04 BulkReportService: get_report (progress counts and rows for the same tenant)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/bulk_report_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkReportService: get_report (progress counts and rows for the same tenant)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the service: BulkReportService: get_report (progress counts and rows for the same tenant). Keep each method under 30 lines and the class under 250.<br>DR-14: Report state values are queued, running, done, failed.<br>Steps, in order:<br>1. Read the job and rows inside the tenant scope; a job of another tenant gives the same NOT_FOUND (EnrolmentJobRepository.get; BulkReportService.get_report).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first); ST-TEN03-004-BE-08</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 steps table</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-05-jobs_router-get_job-get-adminv1jobsjob_id">ST-TEN03-004-BE-05 jobs_router: get_job (GET /admin/v1/jobs/{job_id})</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/routers/employees/jobs_router.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>jobs_router: get_job (GET /admin/v1/jobs/{job_id})</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Add the route handler in the router file. Keep it thin: guard, schema, one service call, presenter. No business rule here. Handler: jobs_router: get_job (GET /admin/v1/jobs/{job_id}).<br>Steps, in order:<br>1. Guard: session valid (after sign-out the call returns UNAUTHORIZED and nothing); job id is an opaque id of the server's form, anything else is VALIDATION_FAILED (SessionAuthenticationService.authenticate; jobs_router.get_job).<br>Call the platform class; do not rebuild it: Reuse SessionAuthenticationService (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first); ST-TEN03-004-BE-06; ST-TEN03-004-BE-07; ST-TEN03-004-BE-03; ST-TEN03-004-BE-04; Reuse SessionAuthenticationService (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-004-S02. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A07 · AC-SEC-TEN-10-03 · An expired session is refused on every route; the page goes to sign-in and the photo is not sent again</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test S02 of AC-SEC-TEN-10-03 passes, and <code>@owasp A07 AC-SEC-TEN-10-03</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 401: S02; 404: S01; 422: J03; 500 and network: no internal text in the body; shared handler tests of EPIC-SEC-01 (no 500 branch is added here); Identifiers in the path: <code>job_id</code> has one stated format and the shared pipe refuses anything else before a lookup; the route is added to the hostile-input sweep and the company-scope manifest<br>Not applicable: rollback test, date rule, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-06-jobreportresponse-job_id-state-counts-rows-jobrowitem-id-name-result-re">ST-TEN03-004-BE-06 JobReportResponse: job_id, state, counts, rows; JobRowItem: id, name, result, re</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/schemas/employees/job_report_schema.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>JobReportResponse: job_id, state, counts, rows; JobRowItem: id, name, result, reason_code, hint (no photo)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the request or response model: JobReportResponse: job_id, state, counts, rows; JobRowItem: id, name, result, reason_code, hint (no photo). Refuse unknown fields; validate before any work; a reply never holds a photo, a template or a secret.<br>DR-14: <code>state</code> says <code>done</code> (the contract text and LLD say finished).<br>Behaviour: as the LLD 6.4 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-07-jobreportpresenter-present">ST-TEN03-004-BE-07 JobReportPresenter: present</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/presenters/job_report_presenter.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>JobReportPresenter: present</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the presenter: JobReportPresenter: present. It shapes the reply and drops everything not listed.<br>Steps, in order:<br>1. Shape state, total, processed, accepted, refused and rows (id, name, result, reason code, hint) (JobReportPresenter.present).<br>Call the platform class; do not rebuild it: Reuse NoStoreMiddleware and Presenters rule (EPIC-SEC-01).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first); ST-TEN03-004-BE-06; Reuse NoStoreMiddleware and Presenters rule (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>TC-TEN03-004-S05. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4 steps table</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-TEN-10-10 · The report holds only id, name, result and reason and carries no-store headers</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; the security test S05 of AC-SEC-TEN-10-10 passes, and <code>@owasp A02 AC-SEC-TEN-10-10</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-08-jobnotfoundexception-404-same-body-for-another-tenants-job">ST-TEN03-004-BE-08 JobNotFoundException (404, same body for another tenant's job)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/errors/job_not_found_exception.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>JobNotFoundException (404, same body for another tenant's job)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the exception class(es): JobNotFoundException (404, same body for another tenant's job). The body carries a code and a hint only, never user data.<br>Behaviour: as the LLD 6.4 class row says.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-TEN03-004-BE-09 (tests first)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test id of its own. Written first in ST-TEN03-004-BE-09.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests that touch this file pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-ten03-004-be-09-bulkrowservicetests-one-failing-row-does-not-stop-the-job-no-half-record-j">ST-TEN03-004-BE-09 BulkRowServiceTests: one failing row does not stop the job; no half record (J)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/employees/services/test_bulk_row_service.py</code> (New)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>BulkRowServiceTests: one failing row does not stop the job; no half record (J)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>Write the tests of the story from the criteria in section 2: BulkRowServiceTests: one failing row does not stop the job; no half record (J). Each test starts as a failing placeholder and becomes real as the cards are built.<br>Also create the P file <code>backend/tests/api/test_us_ten03_004.py</code> and the S file <code>backend/tests/security/test_us_ten03_004.py</code> (suggested names) for the P and S cases of section 2.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>Nothing in this story</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card is the test pack. Tests: J01, P01, J02, P02, J03, P03, J04, P04, S01, S02, S03, S04, S05, S06.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.4</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test of the story exists, failed for the right reason before the code, and passes at the end; S tests are saved under <code>.../test-results/security/</code>; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: branch table, rollback test, date rule, identifiers in the path, credential question, late call.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-sub-tasks">6. Trace of the sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN03-004-BE-01</td>
+<td>TEN03-004-A1, TEN03-004-A2, TEN03-004-A3, TEN03-004-A4</td>
+<td>J01, P01, J02, P02, J03, P03, J04, P04</td>
+<td>backend/apps/worker/tasks/bulk_enrol_task.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-02</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/worker/main.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-03</td>
+<td>TEN03-004-A1, TEN03-004-A10, TEN03-004-A2, TEN03-004-A3, TEN03-004-A4, TEN03-004-A5, TEN03-004-A7, TEN03-004-A8</td>
+<td>J01, P01, J02, P02, J03, P03, J04, P04, S01, S03, S04, S06</td>
+<td>backend/libs/employees/services/bulk_row_service.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-04</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/services/bulk_report_service.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-05</td>
+<td>TEN03-004-A6</td>
+<td>S02</td>
+<td>backend/apps/admin_api/routers/employees/jobs_router.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-06</td>
+<td>-</td>
+<td>-</td>
+<td>backend/apps/admin_api/schemas/employees/job_report_schema.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-07</td>
+<td>TEN03-004-A9</td>
+<td>S05</td>
+<td>backend/apps/admin_api/presenters/job_report_presenter.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-08</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/errors/job_not_found_exception.py</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>ST-TEN03-004-BE-09</td>
+<td>-</td>
+<td>-</td>
+<td>backend/libs/employees/services/test_bulk_row_service.py</td>
+<td>6.4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD when pass 2 exists; until then build from the LLD steps named on the card.</li>
+<li>Test first: write the tests of the test-pack card from the criteria, watch them fail, then write the code.</li>
+<li>Update the LLD in the same change when the code differs from it. Where the decision register and the LLD differ, the register wins.</li>
+<li>Status values in the class block: pseudo, then elaborated, then built. A control class is built only when its S test passes.</li>
+<li>No secret, photo, template or personal value in a log line, an error body or a test output.</li>
+<li>Reuse the platform classes of EPIC-SEC-01 by name; do not copy them. Their method names are placeholders until its LLD is accepted.</li>
+<li>Keep to the limits: no class over 250 lines, no method over 30.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-05</td>
+<td>Is the report kept, for how long, downloadable?</td>
+<td><span class="blue">Keep 3 months; offer a CSV download later</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>B-10</td>
+<td>Where the report (personal data) is stored</td>
+<td><span class="blue">Table enrolment_job_rows, encrypted at rest, deleted with the tenant and after 3 months</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+<tr>
+<td>D-03</td>
+<td>The stories say upload_jobs; HLD has enrolment_jobs with result_ref in object storage</td>
+<td><span class="blue">Use enrolment_jobs and a table enrolment_job_rows; no object storage in Phase 1</span></td>
+<td>Decided by the register: DR-14</td>
+</tr>
+<tr>
+<td>T-01</td>
+<td>The LLD names the J test file only; the P, E, S and UX test files of this story are not in its tables</td>
+<td><span class="blue">Use the suggested names in section 2 and add them to the LLD v0.2</span></td>
+<td>Not yet; the owner decides</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>Deepmindz</td>
+<td>First sub-task document, written from LLD v0.1 pass 1 (no pseudo-code files yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,1 @@
+W1P3: 147 passed, 1 xfailed (S03 walk-through not yet held, owner action); 55 security tests passed. TC ids: TC-SEC01-019-S01, 019-S03 (plan part; walk-through xfail), 021-S01, 021-S02, 022-S02, 023-S01, 023-S03. Cards ST-SEC01-019-BE-01/02/04/06, 020-BE-01/03, 021-BE-01/02, 022-BE-02, 023-BE-01/03.

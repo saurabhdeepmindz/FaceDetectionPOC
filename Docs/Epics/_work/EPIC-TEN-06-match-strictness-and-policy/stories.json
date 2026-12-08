@@ -1,0 +1,1619 @@
+{
+  "meta": {
+    "title": "EPIC-TEN-06 user stories",
+    "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories",
+    "colour_note": "Text in blue is a suggestion by Deepmindz for ABC to confirm; text in black is stated in the FRD, the HLD or a workflow, or agreed.",
+    "epic_id": "EPIC-TEN-06",
+    "module": "TEN - M002 Tenant Workspace Administration",
+    "file_stem": "EPIC-TEN-06-match-strictness-and-policy-stories"
+  },
+  "sizing": {
+    "baseline": "estimation workbook allowance",
+    "screens": 1,
+    "fe_hours_per_screen": 23.0,
+    "be_hours_per_screen": 32.0,
+    "points": {
+      "Low": 1,
+      "Medium": 2,
+      "High": 3
+    },
+    "reference": [
+      [
+        "Allowance in the workbook (this epic)",
+        "23.0",
+        "32.0",
+        "55.0 h"
+      ]
+    ],
+    "observation": "The workbook allowance is 55.0 h for one screen. The 13 build stories carry 23 points (front end 12, back end 9, integration 2), so one point is about 2.4 h: a Medium story gets about 4.8 h and a High story about 7.2 h for build, unit tests, API tests, Playwright and the security test together. Sharing by points would give the front end about 28.7 h against the workbook's 23.0 h, and the back end and integration about 26.3 h against 32.0 h. The front end gets more than the workbook gives it, the back end less: the server work (range check against another epic's limits, idempotent save, audit with rollback, 11 security criteria) is the heavier part for a screen with four numbers. Suggested: move some of the front-end hours to the back end when the sprint plan is made, and review the total after the decisions on the range source, the face-size unit and a per-group value (Appendix B points 1, 3, 8)."
+  },
+  "contract_note": "Paths are suggested (blue): Annex D.4 gives `GET/PUT /admin/v1/sites/{id}/policy` per site, while the screen holds one value for the whole tenant (Appendix B point 2). Contracts C-TEN06-03, 04 and 05 are internal interfaces. Fields and codes in blue need ABC's confirmation.",
+  "screens": {
+    "TEN-13": {
+      "image": "images/TEN-13-match-strictness-and-policy_main.png",
+      "name": "TEN-13 Match Strictness and Policy, main view",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html"
+    },
+    "TEN-13-saved": {
+      "image": "images/TEN-13-match-strictness-and-policy_saved.png",
+      "name": "TEN-13 saved, change recorded",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html"
+    },
+    "TEN-13-range": {
+      "image": "images/TEN-13-match-strictness-and-policy_value-outside-allowed-range.png",
+      "name": "TEN-13 value outside the allowed range",
+      "link": "https://fdapi-abc-sow.vercel.app/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html"
+    }
+  },
+  "contracts": [
+    {
+      "id": "C-TEN06-01",
+      "method": "GET",
+      "path": "/admin/v1/policy",
+      "purpose": "{blue}Read the tenant's match strictness, presence limits and live-person pass mark, with defaults and allowed ranges. Path suggested: Annex D.4 has `GET /admin/v1/sites/{id}/policy` (per site); the screen holds one value for the tenant (Appendix B point 2).",
+      "owner": "US-TEN06-001",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; tenant and role come from the session. No tenant or site identifier is accepted in the path, query or body."
+        ]
+      ],
+      "response": "`data.policy`: `match_threshold` (number), `min_face_px` (integer), `max_head_angle_deg` (integer), `liveness_threshold` (number); `data.scope`: `tenant`; `data.defaults` (match strictness 0.42, HLD 12.3); `data.ranges`: for each of the four values its `min` and `max` as set by the platform administrator for this tenant (from EPIC-PLT-02); {blue}`data.last_change`: who, when, field, old and new of the latest change, or null. {blue}Field names suggested; the unit of face size and the head-angle fields follow Appendix B point 3.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session, or the session has ended (HTTP 401)."
+        ],
+        [
+          "FORBIDDEN",
+          "Role not allowed (HTTP 403): a Viewer on save, a platform user on any tenant policy call (Appendix B points 4 and 5)."
+        ],
+        [
+          "SERVICE_UNAVAILABLE",
+          "A dependency is down (HTTP 503)."
+        ]
+      ],
+      "notes": "Tenant Admin reads. A Viewer reading is not agreed (Appendix B point 4); a platform user is refused (Appendix B point 5)."
+    },
+    {
+      "id": "C-TEN06-02",
+      "method": "PUT",
+      "path": "/admin/v1/policy",
+      "purpose": "{blue}Save the four values for the whole tenant, inside the allowed ranges. Path suggested (see C-TEN06-01).",
+      "owner": "US-TEN06-002",
+      "request": [
+        [
+          "Cookie session",
+          "HTTP-only cookies",
+          "yes",
+          "Console sign-in; tenant and role come from the session. No tenant or site identifier is accepted in the path, query or body."
+        ],
+        [
+          "Idempotency-Key",
+          "header, string",
+          "yes",
+          "{blue}Suggested: one value per Save changes press, so a double click or replay saves and records once (AC-SEC-TEN-13-07)."
+        ],
+        [
+          "match_threshold",
+          "number",
+          "yes",
+          "Finite number inside the tenant's current range (0.30 to 0.60 on the page)."
+        ],
+        [
+          "min_face_px",
+          "integer",
+          "yes",
+          "{blue}Whole number inside its range; unit and range are open (Appendix B point 3)."
+        ],
+        [
+          "max_head_angle_deg",
+          "integer",
+          "yes",
+          "{blue}Whole number inside its range; one angle on the page, three in the HLD (Appendix B point 3)."
+        ],
+        [
+          "liveness_threshold",
+          "number",
+          "yes",
+          "{blue}Finite number inside its range (0.50 to 0.99 on the page; HLD default 0.58, Appendix B point 3)."
+        ]
+      ],
+      "response": "HTTP 200. `data.policy` as C-TEN06-01; `data.changed` (true or false); `data.changes[]`: `field`, `old`, `new`; `data.changed_by` (display name), `data.changed_at` (UTC, ISO 8601). When nothing differs: `changed` = false, no `changes`, no record written.",
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session, or the session has ended (HTTP 401)."
+        ],
+        [
+          "FORBIDDEN",
+          "Role not allowed (HTTP 403): a Viewer on save, a platform user on any tenant policy call (Appendix B points 4 and 5)."
+        ],
+        [
+          "VALIDATION_ERROR",
+          "A value is missing, not a number, negative, not finite, over-long or has markup characters (HTTP 400); names the field; nothing saved."
+        ],
+        [
+          "VALUE_OUT_OF_RANGE",
+          "A value is outside the range current at the moment of saving (HTTP 400); the reply names the field and carries `min`, `max` and the value sent; nothing saved; the saved value stays."
+        ]
+      ],
+      "notes": "The range check always uses the range read by the server, never one sent by the browser."
+    },
+    {
+      "id": "C-TEN06-03",
+      "method": "INTERNAL",
+      "path": "audit_service.record(policy_change)",
+      "purpose": "{blue}Payload of the change record written through the shared audit service (FR-009.4).",
+      "owner": "US-TEN06-004",
+      "request": [
+        [
+          "who",
+          "user id and display name",
+          "yes",
+          "From the session."
+        ],
+        [
+          "when",
+          "UTC time",
+          "yes",
+          "Shared clock."
+        ],
+        [
+          "source_address",
+          "string",
+          "yes",
+          "Address of the request."
+        ],
+        [
+          "field, old, new",
+          "text, number, number",
+          "yes",
+          "One record per changed value."
+        ],
+        [
+          "tenant",
+          "tenant id",
+          "yes",
+          "From the session."
+        ],
+        [
+          "result",
+          "saved or refused",
+          "yes",
+          "A refused change is recorded too."
+        ]
+      ],
+      "response": "The entry is stored in `admin_audit_log`; no entry can be edited or removed by a tenant user or by the application.",
+      "errors": [
+        [
+          "AUDIT_UNAVAILABLE",
+          "The audit write fails: the policy save is rolled back."
+        ]
+      ],
+      "internal": true,
+      "notes": "Uses the shared platform class `audit_service` (`AC-SEC-PLT-45, 47`); this contract only fixes the payload of this epic."
+    },
+    {
+      "id": "C-TEN06-04",
+      "method": "INTERNAL",
+      "path": "limits_service.get_ranges(tenant_id) -> ranges",
+      "purpose": "{blue}Assumed interface to EPIC-PLT-02: the lowest and highest allowed value of each of the four settings for a tenant (resolution trigger: PLT-06 gets the range fields, Appendix B point 1).",
+      "owner": "US-TEN06-003",
+      "request": [
+        [
+          "tenant_id",
+          "tenant id",
+          "yes",
+          "From the session."
+        ]
+      ],
+      "response": "For each setting `min` and `max`; until EPIC-PLT-02 provides them, fixed platform-wide ranges (suggested).",
+      "errors": [
+        [
+          "RANGE_UNKNOWN",
+          "No range for the tenant: the save is refused and the platform default range is used for reading."
+        ]
+      ],
+      "internal": true,
+      "notes": "Does not block this epic (INTERNAL-TBD-Future)."
+    },
+    {
+      "id": "C-TEN06-05",
+      "method": "INTERNAL",
+      "path": "policy_port.read(tenant_id) -> policy values",
+      "purpose": "Read of the saved values by the check pipeline on every check (EPIC-API-02, EPIC-API-03, EPIC-API-04).",
+      "owner": "US-TEN06-013",
+      "request": [
+        [
+          "tenant_id",
+          "tenant id",
+          "yes",
+          "From the credential of the check."
+        ]
+      ],
+      "response": "The four saved values (`match_threshold` (number), `min_face_px` (integer), `max_head_angle_deg` (integer), `liveness_threshold` (number)) or the platform defaults. {blue}A short cache is allowed; its length is open (Appendix B point 9).",
+      "errors": [
+        [
+          "POLICY_UNAVAILABLE",
+          "The store cannot be read: the check uses the last known values or fails safe as the check epics decide."
+        ]
+      ],
+      "internal": true,
+      "notes": "Same table as HLD 12.3 (`site_policies`)."
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-TEN06-001",
+      "name": "Read the tenant's policy values and allowed ranges (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.2",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 step 2",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, return the tenant's own values and the ranges they must stay inside, and nobody else's.",
+      "actor": "Tenant Administrator (through the console)",
+      "trigger": "The Match Strictness and Policy page loads.",
+      "flow": [
+        "The console sends `GET /admin/v1/policy` with its session cookies.",
+        "The server takes the tenant from the session and checks the role.",
+        "It reads the saved values (or the platform defaults) and the allowed ranges from the limits service.",
+        "It returns values, defaults, ranges and the latest change."
+      ],
+      "alt": [
+        "No session or after 15 minutes idle: UNAUTHORIZED, nothing returned.",
+        "A platform user: FORBIDDEN until a decision gives a right (Appendix B point 5).",
+        "A tenant or site identifier in the request: refused, the attempt recorded, nothing of tenant B returned.",
+        "The range service has no range for the tenant: platform default ranges are returned and flagged (suggested)."
+      ],
+      "states": "Request > role and tenant guard > read > reply. No state change.",
+      "entities": [
+        "`site_policies` (read): match_threshold, liveness_threshold, min_face_ratio and pose limits; tenant-level row suggested (Appendix B point 2)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the tenant comes from the session only (Annex D.4 shows a site id; Appendix B point 2).",
+        "Until the tenant saves, the default 0.42 is returned for match strictness (HLD 12.3).",
+        "No form carries a credential or personal data.",
+        "The reply holds numbers and the name of the user who made the last change; no face data."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Ranges from EPIC-PLT-02 through `limits_service` (C-TEN06-04, INTERNAL-TBD-Future, does not block).",
+        "Standard failure body without stack, query or library names (`AC-SEC-PLT-25`)."
+      ],
+      "ac": [
+        [
+          "TEN06-001-AC01",
+          "AC-TEN-13-01",
+          "Given a Tenant Administrator, when the policy is read, then the reply holds the tenant's current match strictness (the platform default 0.42 until changed), the allowed range, the presence limits and the live-person pass mark."
+        ],
+        [
+          "TEN06-001-AC02",
+          "AC-TEN-13-08",
+          "{blue}Given that ABC has not asked for per-group values, when the policy is read, then the scope is the whole tenant only; a group or site identifier in the request is not accepted (decision T-D5)."
+        ],
+        [
+          "TEN06-001-AC03",
+          "AC-TEN-13-12",
+          "{blue}Given a Viewer who reaches the page, when the policy is read, then the values are returned for reading (suggested; Appendix B point 4 may withdraw it)."
+        ],
+        [
+          "TEN06-001-AC04",
+          "AC-SEC-TEN-13-01",
+          "Given a signed-in administrator of tenant A, when they read the policy and put another tenant's identifier or site in the request, then the server returns nothing of tenant B, refuses with the standard error and records the attempt; the tenant is always taken from the session."
+        ],
+        [
+          "TEN06-001-AC05",
+          "AC-SEC-TEN-13-03",
+          "Given a Platform Super Admin or Platform Support user, when they call the tenant policy read or save, then the server refuses it with the standard error until a decision gives them a right (Appendix B point 5)."
+        ],
+        [
+          "TEN06-001-AC06",
+          "AC-SEC-TEN-13-04",
+          "Given a request without a valid session or after the 15-minute idle limit, when it calls the policy routes, then it is refused and nothing is returned or saved."
+        ],
+        [
+          "TEN06-001-AC07",
+          "AC-SEC-TEN-13-10",
+          "Given any failure of the policy routes, when the server answers, then the body is the standard failure body without stack, query or library names."
+        ]
+      ],
+      "cls": "`policy_router` GET, `policy_schema`, `policy_service.read`, policy repository (tenant filter).",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-PLT-02 range fields (Appendix B point 1); Viewer reading (point 4); platform user rule (point 5); path and scope model (point 2)"
+      ],
+      "owns": [
+        "C-TEN06-01"
+      ],
+      "uses": [
+        "C-TEN06-04"
+      ],
+      "algo": [
+        "Read the tenant and role from the session.",
+        "Read the saved values or the platform defaults.",
+        "Read the allowed ranges through the limits service.",
+        "Build the reply; add the latest change from the audit log if present."
+      ],
+      "errors": [
+        [
+          "UNAUTHORIZED",
+          "No valid session",
+          "Standard error, nothing returned"
+        ],
+        [
+          "FORBIDDEN",
+          "Platform user or other role",
+          "Standard error; refusal recorded"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-04": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-10": [
+          "A05"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-002",
+      "name": "Save the tenant's policy values (server)",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 3, 4",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the server, store the four values for the tenant exactly once per save, after checking them.",
+      "actor": "Tenant Administrator (through the console)",
+      "trigger": "The administrator presses Save changes.",
+      "flow": [
+        "The console sends `PUT /admin/v1/policy` with the four values and an idempotency key.",
+        "The server checks session, role and the shape of every value (type, finite, sign, length).",
+        "It applies the range check (US-TEN06-003); on success it stores the values and the change record in one transaction (US-TEN06-004).",
+        "It returns the saved values and the change."
+      ],
+      "alt": [
+        "A value is missing, not a number or has quote or markup characters: VALIDATION_ERROR naming the field; nothing saved.",
+        "The same idempotency key arrives again: the first result is returned; no second change and no second record.",
+        "Two administrators save at nearly the same time: the later save wins and both changes are recorded with their old and new values (suggested).",
+        "A Viewer or platform user calls it directly: FORBIDDEN, stored values unchanged, refusal recorded."
+      ],
+      "states": "Stored values: A > B on a successful save; unchanged on any refusal.",
+      "entities": [
+        "`site_policies` (update)",
+        "`admin_audit_log` (insert, through the shared audit service)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None; the tenant comes from the session.",
+        "Values travel in the PUT body, never in the address; none is a credential.",
+        "The save writes the policy row and the audit row, so a rollback test is an acceptance criterion (see US-TEN06-004).",
+        "Every field is checked on the server for type, length and range, whatever the browser did.",
+        "Save pressed twice or replayed: one change, one record.",
+        "{blue}The face-size unit and the angle fields follow Appendix B point 3."
+      ],
+      "integ": [
+        "Uses the shared access guard, tenant filter and standard error body (`AC-SEC-PLT-01..03`).",
+        "Range check through `platform_limits_policy` (US-TEN06-003); change record through the shared audit service (US-TEN06-004).",
+        "Read by EPIC-API-02, EPIC-API-03, EPIC-API-04 through C-TEN06-05 (US-TEN06-013)."
+      ],
+      "ac": [
+        [
+          "TEN06-002-AC01",
+          "AC-TEN-13-02",
+          "Given a value inside the allowed range, when the administrator saves, then it is saved for the tenant and the reply confirms it; the next check of the tenant reads the new value (see US-TEN06-013)."
+        ],
+        [
+          "TEN06-002-AC02",
+          "AC-TEN-13-05",
+          "Given the presence limits (minimum face size, largest head angle), when valid values are saved, then both are saved for the tenant and the presence gate reads them from the same store."
+        ],
+        [
+          "TEN06-002-AC03",
+          "AC-TEN-13-06",
+          "{blue}Given a live-person pass mark inside its allowed range, when it is saved, then it is stored for the tenant and the live-person check reads it."
+        ],
+        [
+          "TEN06-002-AC04",
+          "AC-SEC-TEN-13-02",
+          "Given a Viewer, when they call the save of the policy directly on the API (with the button hidden or not), then the server refuses it, the stored values are unchanged and the refusal is recorded."
+        ],
+        [
+          "TEN06-002-AC05",
+          "AC-SEC-TEN-13-01",
+          "Given a signed-in administrator of tenant A, when they save the policy and put another tenant's identifier or site in the request, then nothing of tenant B changes, the standard error is returned and the attempt is recorded; the tenant is taken from the session."
+        ],
+        [
+          "TEN06-002-AC06",
+          "AC-SEC-TEN-13-05",
+          "Given a request whose strictness, face size, angle or pass mark is missing, not a number, negative, not finite, out of range or over-long, when it reaches the server (the browser check bypassed), then it is refused with the standard error naming the field and nothing is saved."
+        ],
+        [
+          "TEN06-002-AC07",
+          "AC-SEC-TEN-13-06",
+          "Given text with quote, comment or markup characters in any field of the request, when it is sent, then it is refused by the type check and never changes a query or is shown as markup."
+        ],
+        [
+          "TEN06-002-AC08",
+          "AC-SEC-TEN-13-07",
+          "Given Save changes pressed twice or the same request replayed, when the second arrives, then no second change record and no second change of value results."
+        ],
+        [
+          "TEN06-002-AC09",
+          "AC-SEC-TEN-13-10",
+          "Given any failure of the policy routes, when the server answers, then the body is the standard failure body without stack, query or library names."
+        ]
+      ],
+      "cls": "`policy_router` PUT, `policy_schema`, `policy_service.save`, policy repository.",
+      "size": "High",
+      "tbd": [
+        "TBD-Future: units and ranges of face size, head angle and pass mark (Appendix B points 1 and 3)"
+      ],
+      "owns": [
+        "C-TEN06-02"
+      ],
+      "uses": [
+        "C-TEN06-03",
+        "C-TEN06-04"
+      ],
+      "vals": [
+        [
+          "match_threshold",
+          "Finite number inside the current range",
+          "VALUE_OUT_OF_RANGE, field named"
+        ],
+        [
+          "min_face_px",
+          "{blue}Whole number inside its range",
+          "VALUE_OUT_OF_RANGE or VALIDATION_ERROR, field named"
+        ],
+        [
+          "max_head_angle_deg",
+          "{blue}Whole number inside its range",
+          "As above"
+        ],
+        [
+          "liveness_threshold",
+          "{blue}Finite number inside its range",
+          "As above"
+        ]
+      ],
+      "algo": [
+        "Read tenant and role from the session; refuse a Viewer and platform users.",
+        "Look up the idempotency key; return the first result if seen.",
+        "Check the shape of every value; refuse with VALIDATION_ERROR naming the field.",
+        "Ask `platform_limits_policy` for the range now current and check every value.",
+        "Compare with the stored values; if nothing differs return `changed` = false and write nothing.",
+        "In one transaction store the values and the change record; roll both back on failure; return the reply."
+      ],
+      "errors": [
+        [
+          "VALIDATION_ERROR",
+          "A value is missing or not a valid number",
+          "HTTP 400, names the field"
+        ],
+        [
+          "VALUE_OUT_OF_RANGE",
+          "A value is outside the current range",
+          "HTTP 400, range in the reply"
+        ],
+        [
+          "FORBIDDEN",
+          "Viewer or platform user",
+          "HTTP 403; refusal recorded"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-02": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-05": [
+          "A03"
+        ],
+        "AC-SEC-TEN-13-06": [
+          "A03"
+        ],
+        "AC-SEC-TEN-13-07": [
+          "A04"
+        ],
+        "AC-SEC-TEN-13-10": [
+          "A05"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-003",
+      "name": "Check every value against the range the platform allows",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 3, 5",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the platform, make sure a tenant can never save a value outside the limits the platform administrator set.",
+      "actor": "Tenant Administrator (through the console)",
+      "trigger": "A save reaches the server.",
+      "flow": [
+        "The save asks `limits_service` for the tenant's ranges now.",
+        "Each value is compared with its range.",
+        "Inside: the save goes on. Outside: nothing is saved and the first or all offending values are reported with their range."
+      ],
+      "alt": [
+        "The platform administrator narrowed the range after the tenant saved a value outside it: the saved value stays in use; the next save must be inside the new range (not stated, Appendix B).",
+        "No range for the tenant: the save is refused with a clear error until the range exists (suggested).",
+        "A range sent by the browser is ignored."
+      ],
+      "states": "Decision rule only: inside or outside.",
+      "entities": [
+        "None (reads ranges through the limits service)"
+      ],
+      "rules": [
+        "The range is read at the moment of saving, never taken from the request.",
+        "Every violated value is reported, not only the first (suggested).",
+        "Which identifiers does the route take in the path? None.",
+        "The decision rule has no side effect and writes nothing."
+      ],
+      "integ": [
+        "Reads `limits_service` of EPIC-PLT-02 (INTERNAL-TBD-Future, does not block): range fields are not on the platform screen yet (Appendix B point 1).",
+        "Used by `policy_service.save`."
+      ],
+      "ac": [
+        [
+          "TEN06-003-AC01",
+          "AC-TEN-13-03",
+          "Given a match strictness outside the allowed range, when the administrator saves, then nothing is saved, the reply states the range, and the saved value stays as it was (W11 step 5)."
+        ],
+        [
+          "TEN06-003-AC02",
+          "AC-TEN-13-07",
+          "{blue}Given a presence limit or pass mark outside its allowed values, when the administrator saves, then nothing is saved and the reply names which value is not allowed and its range."
+        ],
+        [
+          "TEN06-003-AC03",
+          "AC-SEC-TEN-13-08",
+          "Given the range check, when a save is made, then the range that is current at the moment of saving is applied by the server, never a range sent by the browser."
+        ]
+      ],
+      "cls": "`platform_limits_policy`, `value_out_of_range_exception`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: EPIC-PLT-02 PLT-06 range fields (Appendix B point 1)"
+      ],
+      "owns": [
+        "C-TEN06-04"
+      ],
+      "algo": [
+        "Fetch ranges for the tenant.",
+        "For each value test min <= value <= max.",
+        "Collect violations with field, value, min and max.",
+        "Return inside or the violation list."
+      ],
+      "errors": [
+        [
+          "VALUE_OUT_OF_RANGE",
+          "Value outside its range",
+          "Reply with field, min, max and value"
+        ],
+        [
+          "RANGE_UNKNOWN",
+          "No range available",
+          "Save refused"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-08": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-004",
+      "name": "Record every policy change with who, when, old and new value",
+      "type": "BE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-009.4"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 5, 6",
+      "screens": [],
+      "pictures": [],
+      "goal": "As the platform, keep an unalterable record of every policy change so it can be explained later.",
+      "actor": "Tenant Administrator (through the console)",
+      "trigger": "A save changes at least one value.",
+      "flow": [
+        "For each changed value the service builds one record: who, when, source address, field, old, new.",
+        "It writes the records with the policy change in one transaction.",
+        "A refused change (wrong role, out of range, other tenant) is written as a refusal record.",
+        "The reply carries the same facts."
+      ],
+      "alt": [
+        "No value differs: no record.",
+        "The audit write fails: the whole save is rolled back; the old values stay (rollback test).",
+        "Replay of the same idempotency key: no second record.",
+        "Reading the records on a screen is not drawn (Appendix B point 6); out of this story."
+      ],
+      "states": "Record written once per changed value; never edited.",
+      "entities": [
+        "`admin_audit_log` (insert): who, when, source address, old, new, result"
+      ],
+      "rules": [
+        "Records are append-only for tenant users and for the application; only retention removes them (12 months suggested, Appendix B).",
+        "Which identifiers does the route take in the path? None; this is an internal call.",
+        "The save and its records are written together: a rollback test is an acceptance criterion (given the audit write fails, then the policy value is unchanged).",
+        "Time is taken from the shared clock in UTC; the console shows IST."
+      ],
+      "integ": [
+        "Uses the shared `audit_service` (`AC-SEC-PLT-45, 47`) with the payload of C-TEN06-03.",
+        "Reading the records: Audit Log Viewer shows check logs only (EPIC-TEN-07, INTERNAL-TBD-Future, Appendix B point 6)."
+      ],
+      "ac": [
+        [
+          "TEN06-004-AC01",
+          "AC-TEN-13-09",
+          "{blue}Given a saved change, when the save is answered, then the reply names the user, the date and time, the old value and the new value, and the same four facts are stored."
+        ],
+        [
+          "TEN06-004-AC02",
+          "AC-TEN-13-10",
+          "{blue}Given a save in which no value differs from the stored one, when it is made, then no change record is written."
+        ],
+        [
+          "TEN06-004-AC03",
+          "AC-SEC-TEN-13-09",
+          "Given a saved change, when the audit log is read, then it holds an entry with who, when, source address, old value and new value; and given a refused change, then the refusal is also logged; no entry can be edited or removed by a tenant user or by the application."
+        ],
+        [
+          "TEN06-004-AC04",
+          "AC-SEC-TEN-13-07",
+          "{blue}Given Save changes sent twice or the same request replayed, when the second arrives, then no second change record results."
+        ]
+      ],
+      "cls": "`audit_service` (shared) called from `policy_service.save`.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: retention and reading of change records (Appendix B point 6)"
+      ],
+      "owns": [
+        "C-TEN06-03"
+      ],
+      "algo": [
+        "Compare new values with the stored ones.",
+        "Build one record per changed field.",
+        "Write the records in the same transaction as the values.",
+        "On a refusal write a refusal record."
+      ],
+      "errors": [
+        [
+          "AUDIT_UNAVAILABLE",
+          "The audit write fails",
+          "The save is rolled back"
+        ]
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-09": [
+          "A09"
+        ],
+        "AC-SEC-TEN-13-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-005",
+      "name": "Match Strictness and Policy page: current values, range and scope",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.2",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 1, 2",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13"
+      ],
+      "goal": "As a Tenant Administrator I see how strict matching is now, the limits I may work in, and that the value applies to the whole tenant.",
+      "actor": "Tenant Administrator",
+      "trigger": "The administrator opens Policy > Match Strictness and Policy.",
+      "flow": [
+        "The page calls C-TEN06-01 and shows a loading state.",
+        "It fills Scope, Match strictness, Minimum face size, Largest head angle and Live-person pass mark from the reply.",
+        "It shows the allowed range under each control with the words of the HF page.",
+        "It shows the Change record note."
+      ],
+      "alt": [
+        "The call fails: the page shows the error and a Retry; the controls stay empty.",
+        "The session has ended: the console goes to sign-in.",
+        "No range returned: the page shows the platform default range and says so (suggested).",
+        "HF coverage: Change record note 'Who, when, old and new value are recorded for every change: for example Meera Nair, 05-Dec-2026 10:12, 0.40 to 0.42.' covered here; slider and number box behaviour moved to US-TEN06-006; Save changes and Cancel moved to US-TEN06-007 and US-TEN06-010; the saved and out-of-range states moved to US-TEN06-007 and US-TEN06-008; presence limits and pass mark moved to US-TEN06-009; the Read only banner moved to US-TEN06-011; Reset to default is not on the HF page and is out of scope (Appendix B point 7)."
+      ],
+      "states": "Loading > loaded | error. HF state: main.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the screen put in the address? None; the route is `(tenant)/policy/matchpolicy`.",
+        "No form on this page carries a credential or personal data.",
+        "The scope list holds one entry in Phase 1; a group list from EPIC-TEN-04 is added only if ABC asks (Q-004).",
+        "The page is shown only to roles the server allows; the server decides (US-TEN06-001)."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-005-AC01",
+          "AC-TEN-13-01",
+          "Given a Tenant Administrator, when they open Match Strictness and Policy, then the page shows 'Tune the checks within the limits the platform administrator set.', the current match strictness (0.42 until changed) with 'Allowed range 0.30 to 0.60, set by the platform administrator.', the presence limits and the live-person pass mark."
+        ],
+        [
+          "TEN06-005-AC02",
+          "AC-TEN-13-08",
+          "{blue}Given that ABC has not asked for per-group values, when the administrator opens the Scope dropdown, then only 'Whole tenant' is offered, with 'One value for the whole tenant. A per-group value is added only if ABC asks (T-D5).'"
+        ]
+      ],
+      "cls": "`MatchPolicyPage`, `usePolicy`, `policy.service.ts`",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: range source (Appendix B point 1); per-group scope (point 8)"
+      ],
+      "uses": [
+        "C-TEN06-01"
+      ],
+      "fields": [
+        [
+          "Scope",
+          "dropdown, one entry",
+          "C-TEN06-01 `data.scope`"
+        ],
+        [
+          "Match strictness",
+          "number 0.30 to 0.60",
+          "`match_threshold`, range from `data.ranges`"
+        ],
+        [
+          "Minimum face size (pixels)",
+          "whole number",
+          "`min_face_px`"
+        ],
+        [
+          "Largest head angle (degrees)",
+          "whole number",
+          "`max_head_angle_deg`"
+        ],
+        [
+          "Live-person pass mark",
+          "number 0.50 to 0.99",
+          "`liveness_threshold`"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "sec_none": "display of numbers and the name of the last user only; the restricted actions (save, read-only) are in their own stories"
+    },
+    {
+      "id": "US-TEN06-006",
+      "name": "Match strictness control: slider and number box in step",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-009.1"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 step 2",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13"
+      ],
+      "goal": "As a Tenant Administrator I set match strictness by dragging or typing and see both agree.",
+      "actor": "Tenant Administrator",
+      "trigger": "The administrator moves the slider or types in the number box.",
+      "flow": [
+        "The slider moves in steps of 0.01 between the lowest and highest allowed value.",
+        "The number box shows the same value and the reverse.",
+        "A text or empty entry is refused with a message beside the box and the slider keeps its last good value."
+      ],
+      "alt": [
+        "A typed number outside the range: it is accepted as typed and refused on Save (US-TEN06-008); the slider stays at its end.",
+        "Keyboard: arrow keys move the slider; the number box is reachable by Tab.",
+        "HF coverage: 'Higher is stricter.' hint covered here."
+      ],
+      "states": "Slider and box in step | box with message. HF state: main.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Slider and box always show one value.",
+        "The page checks the same range as a convenience; the server decides.",
+        "Which identifiers does the route take in the path? None.",
+        "Messages are text, not colour alone (accessibility)."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-006-AC01",
+          "AC-TEN-13-04",
+          "Given the slider and the number box, when the administrator moves one, then the other shows the same value; a value that is not a number is refused with a message beside the box."
+        ]
+      ],
+      "cls": "`StrictnessSlider`",
+      "size": "Low",
+      "uses": [
+        "C-TEN06-01"
+      ],
+      "fields": [
+        [
+          "Match strictness",
+          "range input and number box",
+          "Admin; sent as `match_threshold`"
+        ]
+      ],
+      "vals": [
+        [
+          "Match strictness",
+          "A number; text refused",
+          "Message beside the box"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "sec_none": "input control only; the server re-checks every value (US-TEN06-002)"
+    },
+    {
+      "id": "US-TEN06-007",
+      "name": "Save changes and the 'Saved, change recorded' confirmation",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.4"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 5, 6",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13-saved"
+      ],
+      "goal": "As a Tenant Administrator I save my changes and see at once who changed what from which value to which.",
+      "actor": "Tenant Administrator",
+      "trigger": "The administrator presses Save changes.",
+      "flow": [
+        "The page sends C-TEN06-02 with the four values and a new idempotency key and disables the button.",
+        "On `changed` = true it shows the 'Saved, change recorded' panel with the sentence built from `changes`, `changed_by` and `changed_at` (IST).",
+        "On `changed` = false it says nothing changed.",
+        "The controls show the saved values."
+      ],
+      "alt": [
+        "VALUE_OUT_OF_RANGE or VALIDATION_ERROR: handled by US-TEN06-008.",
+        "FORBIDDEN: the refusal is shown, nothing changes.",
+        "The session ended: the console goes to sign-in (US-TEN06-012).",
+        "More than one value changed: one sentence per value (suggested).",
+        "HF coverage: Save changes covered here; 'Saved, change recorded' panel and toast covered here."
+      ],
+      "states": "Editing > saving > saved | unchanged | error. HF state: saved.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "Values travel in the PUT body, never in the address.",
+        "The date and time are shown through the shared day helper in IST (UTC stored); a clock test checks the day edge.",
+        "One idempotency key per press; a retry after a network failure reuses it.",
+        "A call after the session ended is not retried."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-007-AC01",
+          "AC-TEN-13-02",
+          "Given a value inside the allowed range, when the administrator presses Save changes, then the page shows 'Saved, change recorded' and the toast 'Saved - The change is recorded.'; the next check uses the new value."
+        ],
+        [
+          "TEN06-007-AC02",
+          "AC-TEN-13-09",
+          "{blue}Given a saved change, when the page confirms it, then the confirmation names the user, the date and time, the old and the new value, for example 'Meera Nair changed match strictness from 0.40 to 0.42 on 05-Dec-2026 at 10:12.'"
+        ],
+        [
+          "TEN06-007-AC03",
+          "AC-TEN-13-10",
+          "{blue}Given a save in which no value differs from the stored one, when the administrator presses Save changes, then the page says nothing changed and shows no change record."
+        ],
+        [
+          "TEN06-007-AC04",
+          "AC-SEC-TEN-13-07",
+          "{blue}Given Save changes pressed twice, when the second press happens, then the button is already disabled and only one save is sent with one idempotency key."
+        ]
+      ],
+      "cls": "`MatchPolicyPage` (save), `usePolicy.save`, `policySchema.ts`",
+      "size": "Medium",
+      "uses": [
+        "C-TEN06-02"
+      ],
+      "fields": [
+        [
+          "Confirmation text",
+          "sentence",
+          "C-TEN06-02 `changes`, `changed_by`, `changed_at`"
+        ]
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Role not allowed",
+          "Refusal text, nothing changes"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "main",
+            "saved"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-07": [
+          "A04"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-008",
+      "name": "Value outside the allowed range: message and nothing saved",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 3, 7 (value outside the allowed range is refused)",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13-range"
+      ],
+      "goal": "As a Tenant Administrator I am told exactly which value is not allowed and what I may use instead.",
+      "actor": "Tenant Administrator",
+      "trigger": "The server answers a save with VALUE_OUT_OF_RANGE or VALIDATION_ERROR.",
+      "flow": [
+        "The page reads the field, the value and the range from the error.",
+        "It marks the field, shows the message under it and keeps the typed value so it can be corrected.",
+        "The saved value is not changed; the confirmation panel is not shown."
+      ],
+      "alt": [
+        "Several fields refused: one message per field.",
+        "The range returned differs from the one first shown (the platform changed it): the page updates the range text.",
+        "HF coverage: the red field border and message covered here; the HF page checks only match strictness in the browser, the other fields are checked by the server (covered)."
+      ],
+      "states": "Editing > refused with message > editing. HF state: value-outside-allowed-range.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "The range text comes from the server reply, not from the page.",
+        "Messages are text beside the field, not colour alone.",
+        "Hostile text typed in a field is shown back as plain text."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-008-AC01",
+          "AC-TEN-13-03",
+          "Given a match strictness outside the allowed range, when the administrator presses Save changes, then the page shows 'Value outside the allowed range', for example '0.72 is above the highest value allowed for this tenant (0.60). Choose a value from 0.30 to 0.60.', and the saved value stays as it was."
+        ],
+        [
+          "TEN06-008-AC02",
+          "AC-TEN-13-07",
+          "{blue}Given a presence limit or pass mark outside its allowed values, when the administrator saves, then nothing is saved and a message beside the field says which value is not allowed and its range."
+        ],
+        [
+          "TEN06-008-AC03",
+          "AC-SEC-TEN-13-05",
+          "Given the server refuses a missing, non-numeric, negative, not finite, out-of-range or over-long value, when the reply comes, then the page names the field and shows the range, and nothing is saved."
+        ]
+      ],
+      "cls": "`MatchPolicyPage` (field messages), `StrictnessSlider`, `PresenceLimitsForm`",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: ranges of face size, head angle and pass mark (Appendix B point 3)"
+      ],
+      "uses": [
+        "C-TEN06-02"
+      ],
+      "vals": [
+        [
+          "Match strictness",
+          "Inside the allowed range",
+          "'Value outside the allowed range' with the range"
+        ],
+        [
+          "Presence limits, pass mark",
+          "{blue}Inside their ranges",
+          "Message beside the field"
+        ]
+      ],
+      "errors": [
+        [
+          "VALUE_OUT_OF_RANGE",
+          "Value outside its range",
+          "Message with the range"
+        ],
+        [
+          "VALIDATION_ERROR",
+          "Value not valid",
+          "Message naming the field"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "value-outside-allowed-range"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-05": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-009",
+      "name": "Presence limits and live-person pass mark inputs",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 step 2",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13"
+      ],
+      "goal": "As a Tenant Administrator I set the smallest face and the largest head angle that count, and how sure the live-person check must be.",
+      "actor": "Tenant Administrator",
+      "trigger": "The administrator edits Minimum face size, Largest head angle or the pass mark.",
+      "flow": [
+        "The two limits are number inputs (pixels, degrees); the pass mark is a slider with a number box (0.50 to 0.99).",
+        "Edits are kept until Save changes or Cancel.",
+        "On Save the values go with the strictness in one call (C-TEN06-02)."
+      ],
+      "alt": [
+        "A non-number: refused beside the field.",
+        "Pass mark slider and box disagree: same rule as US-TEN06-006.",
+        "HF coverage: the labels, the default values (120, 20, 0.85) and the hint are covered; the unit and the single angle follow Appendix B point 3 and are not changed here."
+      ],
+      "states": "Editing | field message. HF state: main.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "Numbers only; markup characters are refused by type.",
+        "Units follow the decision of Appendix B point 3 (the HF page shows pixels and degrees).",
+        "The server checks again."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-009-AC01",
+          "AC-TEN-13-05",
+          "Given the presence limits (Minimum face size (pixels), Largest head angle (degrees)), when the administrator enters valid values and saves, then both are saved for the tenant."
+        ],
+        [
+          "TEN06-009-AC02",
+          "AC-TEN-13-06",
+          "{blue}Given a live-person pass mark inside its allowed range, when the administrator saves, then it is saved for the tenant; the page explains it with 'How sure the live-person check must be before a face counts.'"
+        ],
+        [
+          "TEN06-009-AC03",
+          "AC-SEC-TEN-13-06",
+          "Given text with quote, comment or markup characters typed in any field, when it is sent, then the number inputs refuse it and the server refuses it by the type check; it is never shown as markup."
+        ]
+      ],
+      "cls": "`PresenceLimitsForm`, `StrictnessSlider` (pass mark), `policySchema.ts`",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: units, ranges and the meaning of 0.85 against HLD default 0.58 (Appendix B point 3)"
+      ],
+      "uses": [
+        "C-TEN06-01",
+        "C-TEN06-02"
+      ],
+      "fields": [
+        [
+          "Minimum face size (pixels)",
+          "whole number",
+          "Admin; `min_face_px`"
+        ],
+        [
+          "Largest head angle (degrees)",
+          "whole number",
+          "Admin; `max_head_angle_deg`"
+        ],
+        [
+          "Live-person pass mark",
+          "number 0.50 to 0.99",
+          "Admin; `liveness_threshold`"
+        ]
+      ],
+      "vals": [
+        [
+          "Face size and angle",
+          "Whole numbers",
+          "Message beside the field"
+        ],
+        [
+          "Pass mark",
+          "Number",
+          "Message beside the field"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-06": [
+          "A03"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-010",
+      "name": "Cancel: show the saved values again",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-009.1"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 step 2",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13"
+      ],
+      "goal": "As a Tenant Administrator I undo my edits with one click.",
+      "actor": "Tenant Administrator",
+      "trigger": "The administrator presses Cancel.",
+      "flow": [
+        "The page discards the edits and any message.",
+        "It shows the last saved values from the server reply.",
+        "No call that changes data is sent."
+      ],
+      "alt": [
+        "No edits: Cancel changes nothing.",
+        "A save in progress: Cancel is disabled until it ends.",
+        "HF coverage: Cancel covered here."
+      ],
+      "states": "Editing > saved view. HF state: main.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Cancel sends nothing; it may re-read C-TEN06-01 to show the stored values.",
+        "Which identifiers does the route take in the path? None."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-010-AC01",
+          "AC-TEN-13-11",
+          "Given unsaved edits, when the administrator presses Cancel, then the saved values are shown again and nothing is stored."
+        ]
+      ],
+      "cls": "`MatchPolicyPage` (cancel)",
+      "size": "Low",
+      "uses": [
+        "C-TEN06-01"
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "sec_none": "local reset of the form; no data is sent or changed"
+    },
+    {
+      "id": "US-TEN06-011",
+      "name": "Viewer: read-only Match Strictness and Policy page",
+      "type": "FE",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Suggested",
+      "frd": [
+        "FR-009.1",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "none",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [
+        "TEN-13"
+      ],
+      "goal": "As a Viewer I can read the values without being able to change them.",
+      "actor": "Viewer",
+      "trigger": "A Viewer reaches the page (the menu hides it; Appendix B point 4).",
+      "flow": [
+        "The page loads the values (C-TEN06-01) if the server allows.",
+        "It makes all controls read-only and shows the Read only banner.",
+        "Save changes and Cancel are not shown."
+      ],
+      "alt": [
+        "The server refuses the read (if Appendix B point 4 is decided that way): the page shows the refusal.",
+        "HF coverage: the banner is covered here; its words 'and export it' do not fit this page (nothing to export): out of scope, wording suggested to be shortened (blue)."
+      ],
+      "states": "Read only. HF state: viewer banner.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "A hidden button is never the control: the server refuses the save (US-TEN06-002).",
+        "Which identifiers does the route take in the path? None.",
+        "The role comes from the session (EPIC-TEN-09)."
+      ],
+      "integ": [
+        "Relies on the server for every rule (`AC-SEC-PLT-01..03`); the screen checks the same limits for comfort only.",
+        "Runs inside the console shell: sign-in, menu and role of EPIC-LGN-01 and EPIC-TEN-09."
+      ],
+      "ac": [
+        [
+          "TEN06-011-AC01",
+          "AC-TEN-13-12",
+          "{blue}Given a Viewer who reaches the page, when it opens, then every field is read-only, Save changes and Cancel are not shown, and 'Read only - You are signed in as a Viewer. You can read this page and export it; you cannot change anything (T-D9).' is shown."
+        ],
+        [
+          "TEN06-011-AC02",
+          "AC-SEC-TEN-13-02",
+          "{blue}Given a Viewer, when a save is still sent, then the page shows the server's refusal and the stored values are unchanged."
+        ]
+      ],
+      "cls": "`MatchPolicyPage` (viewer mode)",
+      "size": "Low",
+      "tbd": [
+        "TBD-Future: whether a Viewer may open the page (Appendix B point 4)"
+      ],
+      "uses": [
+        "C-TEN06-01",
+        "C-TEN06-02"
+      ],
+      "errors": [
+        [
+          "FORBIDDEN",
+          "Save or read refused for a Viewer",
+          "Refusal text, nothing changes"
+        ]
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "viewer"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-02": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-012",
+      "name": "Session ended while editing: no save, back to sign-in",
+      "type": "FE",
+      "status": "CONFIRMED",
+      "basis": "Stated",
+      "frd": [
+        "FR-009.1"
+      ],
+      "workflow": "W11",
+      "wf_steps": "none",
+      "screens": [
+        "TEN-13 Match Strictness and Policy (WF-13), HF-TEN-13-match-strictness-and-policy.html"
+      ],
+      "pictures": [],
+      "goal": "As a Tenant Administrator, if I was away too long my edits are not saved silently by a stale session.",
+      "actor": "Tenant Administrator",
+      "trigger": "The session ends (15 minutes idle) while the page is open, or the administrator ends the session.",
+      "flow": [
+        "The next call (read or save) is answered UNAUTHORIZED.",
+        "The page stops, shows 'Your session has ended' (shell text) and goes to sign-in.",
+        "Unsaved edits are not sent and are lost."
+      ],
+      "alt": [
+        "A save is in flight at the moment the session ends: refused; the page does not retry.",
+        "After signing in again the page opens with the saved values."
+      ],
+      "states": "Open > session ended > sign-in.",
+      "entities": [
+        "None (the screen writes no table; it sends the contract call)"
+      ],
+      "rules": [
+        "Which identifiers does the route take in the path? None.",
+        "No call is made after the user chose to end the session.",
+        "The page keeps no copy of the values after sign-out."
+      ],
+      "integ": [
+        "Uses the shared session guard and 15-minute idle rule (`AC-SEC-PLT-36..42`, EPIC-LGN-01)."
+      ],
+      "ac": [
+        [
+          "TEN06-012-AC01",
+          "AC-SEC-TEN-13-04",
+          "Given a request without a valid session or after the 15-minute idle limit, when the page calls the policy routes, then the call is refused, nothing is returned or saved, and the console goes to sign-in."
+        ]
+      ],
+      "cls": "`MatchPolicyPage`, console session guard (shared)",
+      "size": "Low",
+      "uses": [
+        "C-TEN06-02"
+      ],
+      "hf": [
+        {
+          "file": "03-Tenant-Admin/HF-TEN-13-match-strictness-and-policy.html",
+          "states": [
+            "main"
+          ]
+        }
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-04": [
+          "A01"
+        ]
+      }
+    },
+    {
+      "id": "US-TEN06-013",
+      "name": "Checks read the saved values (recognition, presence gate, live-person)",
+      "type": "INT",
+      "status": "CONFIRMED-PARTIAL",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.3"
+      ],
+      "workflow": "W11",
+      "wf_steps": "W11 steps 4, 6",
+      "screens": [],
+      "pictures": [],
+      "goal": "As a Tenant Administrator I can see the effect of a saved value on the very next check, as the dashboard shows it (W11 step 6).",
+      "actor": "Tenant Administrator",
+      "trigger": "A value is saved and a check is made.",
+      "flow": [
+        "Save a new match strictness, presence limits and pass mark.",
+        "Make a check that sits between the old and new match strictness.",
+        "Read the outcome and the strictness shown in the check detail.",
+        "Repeat for the presence limits and the pass mark."
+      ],
+      "alt": [
+        "A short cache delays the new value: the test checks the stated maximum delay (Appendix B point 9, suggested: next check after a short cache time).",
+        "The store cannot be read: the check epics decide the safe behaviour."
+      ],
+      "states": "Test run; no state of its own.",
+      "entities": [
+        "`site_policies` (read)"
+      ],
+      "rules": [
+        "Checks read the values through one policy port (same table as HLD 12.3).",
+        "Which identifiers does the route take in the path? None.",
+        "The saved value reaches checks only after any cache time; the test measures it."
+      ],
+      "integ": [
+        "EPIC-API-02, EPIC-API-03, EPIC-API-04 read the values (INTERNAL-CONFIRMED).",
+        "EPIC-TEN-01 dashboard: navigation only (W11 step 6)."
+      ],
+      "ac": [
+        [
+          "TEN06-013-AC01",
+          "AC-TEN-13-02",
+          "Given a saved match strictness, when the next check of the tenant runs, then it uses the new value without any software change."
+        ],
+        [
+          "TEN06-013-AC02",
+          "AC-TEN-13-05",
+          "Given saved presence limits, when the next presence check runs, then it uses the new minimum face size and head angle."
+        ],
+        [
+          "TEN06-013-AC03",
+          "AC-TEN-13-06",
+          "{blue}Given a saved live-person pass mark, when the next live-person check runs, then it uses the new pass mark."
+        ]
+      ],
+      "cls": "Test pack over `policy_service`, the policy port and the check pipeline.",
+      "size": "Medium",
+      "tbd": [
+        "TBD-Future: maximum delay of the policy cache (Appendix B point 9)"
+      ],
+      "owns": [
+        "C-TEN06-05"
+      ],
+      "uses": [
+        "C-TEN06-02"
+      ],
+      "algo": [
+        "Save the values through the console call.",
+        "Run a check that depends on each value.",
+        "Compare the outcome with the expected one for the old and new value.",
+        "Measure the delay from save to use."
+      ],
+      "join_note": "pytest saves through C-TEN06-02 and runs checks; Playwright shows the saved state on the page.",
+      "sec_none": "end-to-end read of saved numbers by the checks; no input and no restricted action of its own (the access rules are tested in the other stories and the security pack)"
+    },
+    {
+      "id": "US-TEN06-014",
+      "name": "Security test pack for match strictness and policy",
+      "type": "INT",
+      "status": "CONFIRMED",
+      "basis": "Mixed",
+      "frd": [
+        "FR-009.1",
+        "FR-009.3",
+        "FR-009.4"
+      ],
+      "workflow": "W11",
+      "wf_steps": "none",
+      "screens": [],
+      "pictures": [],
+      "goal": "As a Security reviewer I run one pack that proves the policy rules against the whole path.",
+      "actor": "Security reviewer",
+      "trigger": "Before a sprint release of the policy screen and calls.",
+      "flow": [
+        "Run cross-tenant read and save attempts.",
+        "Run platform-user read and save attempts.",
+        "Try to edit or remove an audit entry as a tenant user and through the application.",
+        "Run the dependency audit on the build."
+      ],
+      "alt": [
+        "A cross-tenant change succeeds: release blocked."
+      ],
+      "states": "Test pack; no state.",
+      "entities": [
+        "`site_policies`",
+        "`admin_audit_log`"
+      ],
+      "rules": [
+        "Run in the security suite; results saved under `test-results/security/`.",
+        "Which identifiers does the route take in the path? None; the tests send foreign tenant and site identifiers in the body and query."
+      ],
+      "integ": [
+        "Two test tenants; dependency audit of the build pipeline."
+      ],
+      "ac": [
+        [
+          "TEN06-014-AC01",
+          "AC-SEC-TEN-13-01",
+          "Given a signed-in administrator of tenant A, when they read or save the policy and put another tenant's identifier or site in the request, then the server returns nothing of tenant B, changes nothing, refuses with the standard error and records the attempt; the tenant is always taken from the session."
+        ],
+        [
+          "TEN06-014-AC02",
+          "AC-SEC-TEN-13-03",
+          "Given a Platform Super Admin or Platform Support user, when they call the tenant policy read or save, then the server refuses it with the standard error until a decision gives them a right (Appendix B point 5)."
+        ],
+        [
+          "TEN06-014-AC03",
+          "AC-SEC-TEN-13-09",
+          "Given a saved change, when the audit log is read, then it holds an entry with who, when, source address, old value and new value; and given a refused change, then the refusal is also logged; no entry can be edited or removed by a tenant user or by the application."
+        ],
+        [
+          "TEN06-014-AC04",
+          "AC-SEC-TEN-13-11",
+          "Given the build of this epic, when the dependency audit runs, then no new library is added by this epic and critical findings with a fix stop the build."
+        ]
+      ],
+      "cls": "Test pack only.",
+      "algo": [
+        "Prepare two tenants and all role users.",
+        "Run the checks.",
+        "Save the results."
+      ],
+      "owasp": {
+        "AC-SEC-TEN-13-01": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-03": [
+          "A01"
+        ],
+        "AC-SEC-TEN-13-09": [
+          "A09"
+        ],
+        "AC-SEC-TEN-13-11": [
+          "A06"
+        ]
+      },
+      "test_pack": true
+    }
+  ]
+}

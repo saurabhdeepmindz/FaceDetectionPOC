@@ -1,0 +1,60 @@
+# @file     deploy/monitoring/security_alerts.rules.yml
+# @story    US-SEC01-019
+# @subtask  ST-SEC01-019-BE-04
+# @owasp    A09 AC-SEC-PLT-49
+# @status   built
+# @lld      EPIC-SEC-01 section 6.4 (Alert rules); register DR-18 (numbers are settings) and DR-21 (folder)
+# In plain words: three alerts. Repeated failed sign-ins, many rejected API keys, and a broken audit chain.
+# Every rule names an owner and the operations list in its labels. The numbers are the Suggested ones
+# (to confirm); change them here and in the matching settings together.
+# The counters come from MetricsService (libs/observability/services/metrics_service.py).
+groups:
+  - name: fdapi_security
+    rules:
+      - alert: FailedSignInsHigh
+        # threshold: more than 30 failed sign-ins in 5 minutes overall (10 for one role scope)
+        expr: sum(increase(fdapi_failed_sign_in_total[5m])) > 30
+        for: 0m
+        labels:
+          severity: critical
+          owner: devops-engineer
+          mail_to: operations-list
+        annotations:
+          summary: "More than 30 failed sign-ins in 5 minutes"
+          runbook: "docs/modules/SEC/INCIDENT-PLAN-v0.1.md"
+
+      - alert: FailedSignInsOneScope
+        # threshold: more than 10 failed sign-ins in 5 minutes for one role scope
+        expr: sum by (role_scope) (increase(fdapi_failed_sign_in_total[5m])) > 10
+        for: 0m
+        labels:
+          severity: warning
+          owner: devops-engineer
+          mail_to: operations-list
+        annotations:
+          summary: "More than 10 failed sign-ins in 5 minutes for one role scope"
+          runbook: "docs/modules/SEC/INCIDENT-PLAN-v0.1.md"
+
+      - alert: UnusualKeyUse
+        # threshold: more than 20 rejected API keys in 5 minutes (DR-18, a setting)
+        expr: sum by (reason) (increase(fdapi_key_rejected_total[5m])) > 20
+        for: 0m
+        labels:
+          severity: warning
+          owner: devops-engineer
+          mail_to: operations-list
+        annotations:
+          summary: "More than 20 rejected API keys in 5 minutes"
+          runbook: "docs/modules/SEC/INCIDENT-PLAN-v0.1.md"
+
+      - alert: AuditChainBroken
+        # threshold: any value above 0 (raised by the nightly AuditIntegrityTask)
+        expr: increase(fdapi_audit_chain_broken_total[1d]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          owner: deepmindz-team-lead
+          mail_to: operations-list
+        annotations:
+          summary: "The audit log chain does not verify"
+          runbook: "docs/modules/SEC/INCIDENT-PLAN-v0.1.md"

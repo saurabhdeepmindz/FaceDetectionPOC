@@ -1,0 +1,23 @@
+# @file     deploy/monitoring/failed_sign_in_alert.rules.yml
+# @story    US-LGN01-006
+# @subtask  ST-LGN01-006-BE-06
+# @owasp    A09 AC-SEC-LGN-01-17
+# @status   built
+# @lld      EPIC-LGN-01 (register DR-21: monitoring rules live in deploy/monitoring/, the LLD said infra/monitoring/)
+# In plain words: failed sign-ins of the two administrator kinds above a threshold in 5 minutes raise an alert to the operations owner.
+# The counter is fdapi_failed_sign_in_total{role_scope}, written by AuthAuditService. The overall rule FailedSignInsHigh stays in security_alerts.rules.yml.
+# The number is the Suggested one (to confirm); change it here and in the matching setting together.
+groups:
+  - name: fdapi_admin_sign_in
+    rules:
+      - alert: AdminSignInFailuresBurst
+        # threshold: more than 10 failed sign-ins in 5 minutes for the platform or the tenant administrators
+        expr: sum(increase(fdapi_failed_sign_in_total{role_scope=~"platform_super_admin|platform_support|tenant_admin|tenant_viewer"}[5m])) > 10
+        for: 0m
+        labels:
+          severity: critical
+          owner: devops-engineer
+          mail_to: operations-list
+        annotations:
+          summary: "More than 10 failed administrator sign-ins in 5 minutes"
+          runbook: "docs/modules/SEC/INCIDENT-PLAN-v0.1.md"

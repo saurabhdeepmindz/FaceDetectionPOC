@@ -1,0 +1,804 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-SEC01-013 Session and credentials: secrets stored as salted hashes and tokens from a secure random source</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-SEC01-013 Session and credentials: secrets stored as salted hashes and tokens from a secure random source</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='../index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-sec01-013-be-08-migration'>ST-SEC01-013-BE-08 - (migration)</a></li><li><a href='#st-sec01-013-be-01-securetokenservice'>ST-SEC01-013-BE-01 - SecureTokenService</a></li><li><a href='#st-sec01-013-be-02-apikeymodel-apikeyrepository'>ST-SEC01-013-BE-02 - ApiKeyModel, ApiKeyRepository</a></li><li><a href='#st-sec01-013-be-03-keyservice'>ST-SEC01-013-BE-03 - KeyService</a></li><li><a href='#st-sec01-013-be-04-keyverificationservice'>ST-SEC01-013-BE-04 - KeyVerificationService</a></li><li><a href='#st-sec01-013-be-05-doors'>ST-SEC01-013-BE-05 - (doors)</a></li><li><a href='#st-sec01-013-be-06-passwordhashservice'>ST-SEC01-013-BE-06 - PasswordHashService</a></li><li><a href='#st-sec01-013-be-07-testcredentialstorage-testtokenrandomness'>ST-SEC01-013-BE-07 - TestCredentialStorage, TestTokenRandomness</a></li><li><a href='#st-sec01-013-fe-01-secretshownonce'>ST-SEC01-013-FE-01 - SecretShownOnce</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-sec01-013-session-and-credentials-secrets-stored-as-salted-hashes-and-tokens-from-a-secure-random-source-v01">Sub-tasks US-SEC01-013 Session and credentials: secrets stored as salted hashes and tokens from a secure random source - v0.1</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1 - 5 December 2026. Author: Deepmindz. Status: draft for review. Colours: black is stated or agreed; <span class="blue">blue is Suggested - to confirm</span>.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>This document splits the story into the smallest pieces a developer picks up. Each card names the file, the class and method, what to do, what it needs, the test written first and when it is done. The ids come from the LLD and are not changed. Sizes are relative; hours are shared out at sprint planning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-SEC01-013 Session and credentials: secrets stored as salted hashes and tokens from a secure random source (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-SEC-01 Security baseline</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td><code>LLD-EPIC-SEC-01-security-baseline-v0.1.md</code> (reserved ids, file tables, steps, section 7a), <code>stories.json</code> (criteria), decision register <code>docs/foundation/DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22; the register wins)</td>
+</tr>
+<tr>
+<td>Sub-tasks</td>
+<td>9 (013-BE-08, 013-BE-01, 013-BE-02, 013-BE-03, 013-BE-04, 013-BE-05, 013-BE-06, 013-BE-07, 013-FE-01)</td>
+</tr>
+<tr>
+<td>Cards changed by the register</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2); each card points to the LLD steps table</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Story.</strong> As a security reviewer I want a saved password or API key to be a salted hash, never the original, and every token, link and one-time value to come from the secure random source, so that a database leak does not give away credentials.</p>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case ids: <code>TC-SEC01-013-&lt;letter&gt;&lt;nn&gt;</code>. S = security test (marker <code>security</code>, saved under <code>test-results/security/</code>). Security criteria are counted separately (S01, S02, ...); the J, P and E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>Meaning</th>
+<th>Test case ids</th>
+<th>Test file and methods</th>
+<th>Made to pass by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-SEC01-013-01</td>
+<td>AC-SEC-PLT-07 (security)</td>
+<td>Given the database after a password or API key is saved, when the stored value is read, then it is a salted hash, never the original.</td>
+<td>TC-SEC01-013-S01</td>
+<td><code>TC-SEC01-013-S01</code>: <code>backend/tests/security/test_credential_storage.py</code>, <code>backend/tests/security/test_token_randomness.py</code> (ST-SEC01-013-BE-07): <code>test_stored_password_and_key_are_hashes</code></td>
+<td>ST-SEC01-013-BE-06, ST-SEC01-013-BE-03, ST-SEC01-013-BE-07</td>
+</tr>
+<tr>
+<td>AC-SEC01-013-02</td>
+<td>AC-SEC-PLT-11 (security)</td>
+<td><span class="blue">Given a token, session value, reset link or one-time value, when it is created, then it comes from the platform's secure random source and is long enough to be guessed only by chance; a non-secure random call in security code is refused by the static rule.</span></td>
+<td>TC-SEC01-013-S02</td>
+<td><code>TC-SEC01-013-S02</code>: <code>backend/tests/security/test_credential_storage.py</code>, <code>backend/tests/security/test_token_randomness.py</code> (ST-SEC01-013-BE-07): <code>test_token_length_and_source</code></td>
+<td>ST-SEC01-013-BE-01, ST-SEC01-013-BE-07</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>No foundation sub-tasks (story number 000) are reserved in the LLD for this epic; section 6.0 of the LLD lists shared items only. What must exist before or beside this story:</p>
+<table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>Where it comes from</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-SEC01-010-BE-02</td>
+<td>US-SEC01-010 - IdempotencyKeyModel, IdempotencyKeyRepository</td>
+<td>ST-SEC01-013-BE-08</td>
+</tr>
+<tr>
+<td>ST-SEC01-002-BE-09</td>
+<td>US-SEC01-002 -</td>
+<td>ST-SEC01-013-BE-08</td>
+</tr>
+<tr>
+<td>ST-SEC01-009-BE-03</td>
+<td>US-SEC01-009 - KeyStatusPolicy</td>
+<td>ST-SEC01-013-BE-03, ST-SEC01-013-BE-05</td>
+</tr>
+<tr>
+<td>ST-SEC01-011-BE-05</td>
+<td>US-SEC01-011 - KeyCacheService</td>
+<td>ST-SEC01-013-BE-03</td>
+</tr>
+<tr>
+<td>ST-SEC01-018-BE-03</td>
+<td>US-SEC01-018 - AuditService</td>
+<td>ST-SEC01-013-BE-03</td>
+</tr>
+<tr>
+<td>ST-SEC01-001-BE-01</td>
+<td>US-SEC01-001 - Principal</td>
+<td>ST-SEC01-013-BE-04</td>
+</tr>
+<tr>
+<td>ST-SEC01-028-IN-01</td>
+<td>US-SEC01-028 - SecurityTestKit</td>
+<td>ST-SEC01-013-BE-07</td>
+</tr>
+</tbody>
+</table>
+<p>Stand-ins, ports and open items from the LLD (section 8) that touch this story are in section 8 of this document.</p>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>Step 1 is the test-pack card ST-SEC01-013-BE-07: it writes every test of the story as a placeholder. Every other card then starts by writing its own tests from it. The pack card closes last, when all cases pass.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Code to write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-SEC01-013-BE-07</td>
+<td>TC-SEC01-013-S01, TC-SEC01-013-S02 (all cases of the story, as placeholders)</td>
+<td><code>backend/tests/security/test_credential_storage.py</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-SEC01-013-BE-08</td>
+<td>supporting test only</td>
+<td>(migration)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-SEC01-013-BE-01</td>
+<td>TC-SEC01-013-S02; unit file <code>test_secure_token_service.py</code></td>
+<td>SecureTokenService</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-SEC01-013-BE-02</td>
+<td>supporting test only</td>
+<td>ApiKeyModel, ApiKeyRepository</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-SEC01-013-BE-03</td>
+<td>TC-SEC01-013-S01; unit file <code>test_key_service.py</code></td>
+<td>KeyService</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-SEC01-013-BE-04</td>
+<td>unit file <code>test_key_verification_service.py</code></td>
+<td>KeyVerificationService</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-SEC01-013-BE-05</td>
+<td>supporting test only</td>
+<td>(doors)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-SEC01-013-BE-06</td>
+<td>TC-SEC01-013-S01; unit file <code>test_password_hash_service.py</code></td>
+<td>PasswordHashService</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-SEC01-013-FE-01</td>
+<td>unit file <code>SecretShownOnce.test.tsx</code></td>
+<td>SecretShownOnce</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<h3 id="st-sec01-013-be-08-migration">ST-SEC01-013-BE-08 - (migration)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/migrations/versions/0002_idempotency_records.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>(migration): <code>upgrade()</code> <code>api_keys</code> (unique <code>key_id</code>, <code>key_hash</code>), <code>idempotency_keys</code> (unique tenant, key); <code>downgrade()</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/migrations/versions/0002_idempotency_records.py</code>. Write <code>upgrade()</code> as described in the row above and a matching <code>downgrade()</code>. Run upgrade, downgrade, upgrade on an empty PostgreSQL; call <code>RlsHelper.enable_for_table</code> for each tenant table where the LLD says so.<br>2. <strong>Register DR-11:</strong> File is <code>0002_idempotency_records.py</code> and holds only the idempotency table; <code>api_keys</code> is not here (migration 0009 of EPIC-TEN-05).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-010-BE-02 (IdempotencyKeyModel) - story 010<br>ST-SEC01-002-BE-09 (Alembic set-up) - story 002</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test case of its own. Supporting test (no TC id): <span class="blue">an upgrade, downgrade, upgrade check on an empty database</span> that carries US-SEC01-013; the story's cases are closed in ST-SEC01-013-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.1 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-01-securetokenservice">ST-SEC01-013-BE-01 - SecureTokenService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/common/services/secure_token_service.py</code> - New<br><code>backend/libs/common/services/test_secure_token_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>SecureTokenService</strong>: <code>new_token(nbytes=32)</code> over <code>secrets</code>; <code>new_digits(n)</code> for the second-factor challenge id; minimum length enforced</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/common/services/test_secure_token_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/common/services/secure_token_service.py</code>.<br>3. Build what the LLD names: SecureTokenService: <code>new_token(nbytes=32)</code> over <code>secrets</code>; <code>new_digits(n)</code> for the second-factor challenge id; minimum length enforced.<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/common/services/test_secure_token_service.py</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).<br><code>TC-SEC01-013-S02</code> (AC-SEC-PLT-11) in <code>backend/tests/security/test_credential_storage.py</code>, <code>backend/tests/security/test_token_randomness.py</code> (card ST-SEC01-013-BE-07)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td><span class="blue">A02 · AC-SEC-PLT-11 · Tokens and one-time values from the secure random source only (SecureTokenService.new_token)</span></td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S02</code> of <code>AC-SEC-PLT-11</code> passes, and <code>@owasp A02 AC-SEC-PLT-11</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Date rule: compare days and times through <code>ClockService</code> (the shared day helper); <span class="blue">a case with the clock at 23:00 local time</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-02-apikeymodel-apikeyrepository">ST-SEC01-013-BE-02 - ApiKeyModel, ApiKeyRepository</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/api_keys/models/api_key_model.py</code> - New (class owned by EPIC-TEN-05, DR-05)<br><code>backend/libs/api_keys/repositories/api_key/contract.py</code> - New (class owned by EPIC-TEN-05, DR-05)<br><code>backend/libs/api_keys/repositories/api_key/database.py</code> - New (class owned by EPIC-TEN-05, DR-05)<br><code>backend/libs/api_keys/repositories/api_key/__init__.py</code> - New (class owned by EPIC-TEN-05, DR-05)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>ApiKeyModel</strong>, <strong>ApiKeyRepository</strong>: table <code>api_keys</code> (Annex C); <code>get_by_key_id</code>, <code>insert</code>, <code>set_status</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/api_keys/models/api_key_model.py</code>; Create <code>backend/libs/api_keys/repositories/api_key/contract.py</code>; Create <code>backend/libs/api_keys/repositories/api_key/database.py</code>; Create <code>backend/libs/api_keys/repositories/api_key/__init__.py</code>.<br>2. Build what the LLD names: ApiKeyModel, ApiKeyRepository: table <code>api_keys</code> (Annex C); <code>get_by_key_id</code>, <code>insert</code>, <code>set_status</code>.<br>3. <strong>Register DR-05:</strong> Per DR-05 the class is owned by EPIC-TEN-05 (key classes). This card does not build a second copy (DR-01): it builds only the security behaviour and test named here, in the file EPIC-TEN-05 creates, and reuses the class when EPIC-TEN-05 has built it.<br>4. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test case of its own. Supporting test (no TC id): <span class="blue">a pytest unit test beside the class</span> that carries US-SEC01-013; the story's cases are closed in ST-SEC01-013-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-03-keyservice">ST-SEC01-013-BE-03 - KeyService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/api_keys/services/key_service.py</code> - New (class owned by EPIC-TEN-05, DR-05)<br><code>backend/libs/api_keys/services/test_key_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>KeyService</strong>: <code>create(scope, label, key_scope)</code> returns the secret once; <code>revoke(actor, key_id)</code> (status table, cache evict, audit)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/api_keys/services/test_key_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/api_keys/services/key_service.py</code>.<br>3. Build what the LLD names: KeyService: <code>create(scope, label, key_scope)</code> returns the secret once; <code>revoke(actor, key_id)</code> (status table, cache evict, audit).<br>4. Steps of <code>KeyService.create</code> (LLD 6.3): 1. Build <code>key_id</code> and a 32-byte secret 2. <strong>Store only the SHA-256 of the full key</strong>; the full key is returned once to the caller 3. Audit entry <code>KEY_CREATED</code> (no secret in it)<br>5. Steps of <code>KeyService.revoke</code> (LLD 6.3): 1. <strong>control:</strong> Check <code>active</code> to <code>revoked</code> in the status table 2. Save, then <strong>evict the cache entry at once</strong> (a revoked key is refused within 60 seconds at most, at once on this node) 3. Audit entry <code>KEY_REVOKED</code><br>6. <strong>Register DR-05:</strong> Per DR-05 the class is owned by EPIC-TEN-05 (key classes). This card does not build a second copy (DR-01): it builds only the security behaviour and test named here, in the file EPIC-TEN-05 creates, and reuses the class when EPIC-TEN-05 has built it.<br>7. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-009-BE-03 (KeyStatusPolicy) - story 009<br>ST-SEC01-011-BE-05 (KeyCacheService) - story 011<br>ST-SEC01-013-BE-01 (SecureTokenService)<br>ST-SEC01-013-BE-02 (ApiKeyRepository)<br>ST-SEC01-018-BE-03 (AuditService) - story 018</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/api_keys/services/test_key_service.py</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).<br><code>TC-SEC01-013-S01</code> (AC-SEC-PLT-07) in <code>backend/tests/security/test_credential_storage.py</code>, <code>backend/tests/security/test_token_randomness.py</code> (card ST-SEC01-013-BE-07)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table (<code>KeyService.create</code>, <code>KeyService.revoke</code>)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-PLT-07 · API keys stored as SHA-256 hashes, secret shown once (KeyService.create)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-07</code> passes, and <code>@owasp A02 AC-SEC-PLT-07</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: <span class="blue">a case that makes the second write fail and shows the first is undone</span> (supporting; runs in <code>TestRollback</code> where the story has one)<br>Identifiers in the path: format <code>^[A-Za-z0-9_-]{1,64}$</code> refused by <code>IdentifierPolicy</code> before the service; the route joins the hostile-input sweep and the company-scope manifest<br>Late call: a call still on its way when the session ends or the key is revoked is refused with the same standard body; <span class="blue">one supporting case</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-04-keyverificationservice">ST-SEC01-013-BE-04 - KeyVerificationService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/api_keys/services/key_verification_service.py</code> - New (class owned by EPIC-TEN-05, DR-05)<br><code>backend/libs/api_keys/services/test_key_verification_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>KeyVerificationService</strong>: <code>verify(raw_key)</code> looks up by <code>key_id</code>, compares the SHA-256 in constant time, returns a <code>Principal</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/api_keys/services/test_key_verification_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/api_keys/services/key_verification_service.py</code>.<br>3. Build what the LLD names: KeyVerificationService: <code>verify(raw_key)</code> looks up by <code>key_id</code>, compares the SHA-256 in constant time, returns a <code>Principal</code>.<br>4. <strong>Register DR-05:</strong> Per DR-05 the class is owned by EPIC-TEN-05 (key classes). This card does not build a second copy (DR-01): it builds only the security behaviour and test named here, in the file EPIC-TEN-05 creates, and reuses the class when EPIC-TEN-05 has built it.<br>5. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-001-BE-01 (Principal) - story 001</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/api_keys/services/test_key_verification_service.py</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-05-doors">ST-SEC01-013-BE-05 - (doors)</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/api_keys/__init__.py</code> - Extend (exists in skeleton)<br><code>backend/libs/tenants/__init__.py</code> - Extend (exists in skeleton)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>(doors): <code>__all__</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Open <code>backend/libs/api_keys/__init__.py</code>. Replace the empty <code>__all__</code> with the public names of the library: <code>KeyStatusPolicy</code>, <code>ApiKeyModel</code>, <code>ApiKeyRepository</code>, <code>KeyService</code>, <code>KeyVerificationService</code>.<br>2. <strong>Register DR-05:</strong> The door of <code>libs/api_keys</code> lists the classes EPIC-TEN-05 builds (DR-05); this card only adds <code>SecureTokenService</code> use and keeps the door in step.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-009-BE-03 (KeyStatusPolicy) - story 009<br>ST-SEC01-013-BE-02 (ApiKeyModel)<br>ST-SEC01-013-BE-03 (KeyService)<br>ST-SEC01-013-BE-04 (KeyVerificationService)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>No test case of its own. Supporting test (no TC id): <span class="blue">an import check that every name in <code>__all__</code> resolves</span> that carries US-SEC01-013; the story's cases are closed in ST-SEC01-013-BE-07.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-06-passwordhashservice">ST-SEC01-013-BE-06 - PasswordHashService</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/accounts/services/password_hash_service.py</code> - New<br><code>backend/libs/accounts/services/test_password_hash_service.py</code> - New (unit test beside the class)</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>PasswordHashService</strong>: <code>hash(password)</code> Argon2id with salt, <code>verify(password, stored)</code>, <code>needs_rehash(stored)</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>backend/libs/accounts/services/test_password_hash_service.py</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>backend/libs/accounts/services/password_hash_service.py</code>.<br>3. Build what the LLD names: PasswordHashService: <code>hash(password)</code> Argon2id with salt, <code>verify(password, stored)</code>, <code>needs_rehash(stored)</code>.<br>4. Steps of <code>PasswordHashService.hash</code> (LLD 6.3): 1. Argon2id with a random salt; parameters in settings; <code>needs_rehash</code> on sign-in<br>5. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>backend/libs/accounts/services/test_password_hash_service.py</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).<br><code>TC-SEC01-013-S01</code> (AC-SEC-PLT-07) in <code>backend/tests/security/test_credential_storage.py</code>, <code>backend/tests/security/test_token_randomness.py</code> (card ST-SEC01-013-BE-07)</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 steps table (<code>PasswordHashService.hash</code>)</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A02 · AC-SEC-PLT-07 · Passwords stored as Argon2id hashes (PasswordHashService.hash)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; the security test <code>S01</code> of <code>AC-SEC-PLT-07</code> passes, and <code>@owasp A02 AC-SEC-PLT-07</code> is in the class block of the pseudo-code; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; <code>/dev</code> does not mark the class <code>built</code> before the security test passes.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-be-07-testcredentialstorage-testtokenrandomness">ST-SEC01-013-BE-07 - TestCredentialStorage, TestTokenRandomness</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/security/test_credential_storage.py</code> - New<br><code>backend/tests/security/test_token_randomness.py</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>TestCredentialStorage</strong>, <strong>TestTokenRandomness</strong>: <code>test_stored_password_and_key_are_hashes</code>; <code>test_token_length_and_source</code></td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/security/test_credential_storage.py</code>, <code>backend/tests/security/test_token_randomness.py</code>. Write one test per name in the row above, each a placeholder named from the Given / When / Then of its criterion; it turns real as the control cards are built.<br>2. Mark the tests with the pytest marker <code>security</code> (frontend specs: Playwright). Results are saved under <code>test-results/security/</code>.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-SEC01-028-IN-01 (SecurityTestKit) - story 028</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card holds the tests; write them first.<br><code>TC-SEC01-013-S01</code> (AC-SEC-PLT-07): <code>test_stored_password_and_key_are_hashes</code><br><code>TC-SEC01-013-S02</code> (AC-SEC-PLT-11): <code>test_token_length_and_source</code><br>This is the test-pack card of the story: it closes the story's tests and lists every case (section 2). It is started first and closed when all of them pass.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.3 file table row (no steps table for this card)</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every test named in this card exists and runs in the suite <code>security</code>; all cases of the story pass: TC-SEC01-013-S01, TC-SEC01-013-S02; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-sec01-013-fe-01-secretshownonce">ST-SEC01-013-FE-01 - SecretShownOnce</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>frontend/src/components/console/SecretShownOnce/SecretShownOnce.tsx</code> - New<br><code>frontend/src/components/console/SecretShownOnce/index.ts</code> - New<br><code>frontend/src/components/console/SecretShownOnce/SecretShownOnce.test.tsx</code> - New (unit test beside the class)<br><code>frontend/stories/console/SecretShownOnce.stories.tsx</code> - New</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td><strong>SecretShownOnce</strong>: <code>onClose()</code>: shows the value once, copy button, clears it from memory on close</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Write the unit test file <code>frontend/src/components/console/SecretShownOnce/SecretShownOnce.test.tsx</code> first, one test per method named above; run it and see it fail.<br>2. Create <code>frontend/src/components/console/SecretShownOnce/SecretShownOnce.tsx</code>; Create <code>frontend/src/components/console/SecretShownOnce/index.ts</code>; Create <code>frontend/stories/console/SecretShownOnce.stories.tsx</code>.<br>3. Build what the LLD names: SecretShownOnce: <code>onClose()</code>: shows the value once, copy button, clears it from memory on close.<br>4. Steps of <code>SecretShownOnce.onClose</code> (LLD 6.8): 1. Show the secret once with a copy button; <strong>drop it from state when closed, never write it to storage</strong><br>5. Keep the class under 250 lines and each method under 30 lines (rule); no secret and no personal value in a log line.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>none inside this epic; skeleton files only</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Unit test beside the class: <code>frontend/src/components/console/SecretShownOnce/SecretShownOnce.test.tsx</code> (supporting, no TC id; carries US-SEC01-013 and the criterion).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD 6.8 steps table (<code>SecretShownOnce.onClose</code>)</td>
+</tr>
+<tr>
+<td>HF reference</td>
+<td><code>docs/HF-Mockups/HighFidelityMockups/03-Tenant-Admin/HF-TEN-12-api-keys.html</code>, state: secret-shown-once modal. Test ids: UX-TEN12-secret-shown-once. This epic has no screen and no UX case (LLD section 10); the screen epic that shows the piece owns the UX test.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the unit tests of the class pass; the class is within 250 lines and 30 lines a method; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; no UX state of its own; the screen epic proves the states.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: no guard or client, no multi-row write, no date comparison, no route identifier, no form, no sign-out in this card.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>Files (first)</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-SEC01-013-BE-08</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/migrations/versions/0002_api_keys_and_idempotency.py</code></td>
+<td>EPIC-SEC-01 LLD 6.1</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-01</td>
+<td>AC-SEC01-013-02</td>
+<td>TC-SEC01-013-S02</td>
+<td><code>backend/libs/common/services/secure_token_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-02</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/api_keys/models/api_key_model.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-03</td>
+<td>AC-SEC01-013-01</td>
+<td>TC-SEC01-013-S01</td>
+<td><code>backend/libs/api_keys/services/key_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-04</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/api_keys/services/key_verification_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-05</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/api_keys/__init__.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-06</td>
+<td>AC-SEC01-013-01</td>
+<td>TC-SEC01-013-S01</td>
+<td><code>backend/libs/accounts/services/password_hash_service.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-BE-07</td>
+<td>AC-SEC01-013-01, AC-SEC01-013-02</td>
+<td>TC-SEC01-013-S01, TC-SEC01-013-S02</td>
+<td><code>backend/tests/security/test_credential_storage.py</code></td>
+<td>EPIC-SEC-01 LLD 6.3</td>
+</tr>
+<tr>
+<td>ST-SEC01-013-FE-01</td>
+<td>-</td>
+<td>-</td>
+<td><code>frontend/src/components/console/SecretShownOnce/SecretShownOnce.tsx</code></td>
+<td>EPIC-SEC-01 LLD 6.8</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD (pass 2 adds it to each card). Until then use the LLD steps table named in the card.</li>
+<li>Write the test first. The test-pack card holds the cases; each other card starts by turning its own cases from placeholder to real.</li>
+<li>Reuse, do not rebuild: where a card says <code>Reuse &lt;class&gt; (EPIC-...)</code>, call the class and test only the behaviour (DR-01).</li>
+<li>Update the LLD with the code. Status values in the class block: <code>pseudo</code>, <code>elaborated</code>, <code>built</code>. A control class is not <code>built</code> before its security test passes and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in its block.</li>
+<li>No secret, key, token, image or template in a log line, a reply or a test report.</li>
+<li>Class under 250 lines, method under 30 lines. Where the decision register and the LLD differ, the register applies.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-SEC01-013-BE-08: register DR-11 applied. LLD says: file <code>0002_api_keys_and_idempotency.py</code> with <code>api_keys</code> and <code>idempotency_keys</code>.</td>
+<td><span class="blue">Written as the register says: File is <code>0002_idempotency_records.py</code> and holds only the idempotency table; <code>api_keys</code> is not here (migration 0009 of EPIC-TEN-05).</span></td>
+<td>Register DR-11 (decided)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-SEC01-013-BE-02: register DR-05 applied. LLD says: ApiKeyModel and ApiKeyRepository (table <code>api_keys</code> is migration 0009 of EPIC-TEN-05, DR-11) is built by EPIC-SEC-01.</td>
+<td><span class="blue">Written as the register says: Per DR-05 the class is owned by EPIC-TEN-05 (key classes). This card does not build a second copy (DR-01): it builds only the security behaviour and test named here, in the file EPIC-TEN-05 creates, and reuses the class when EPIC-TEN-05 has built it.</span></td>
+<td>Register DR-05 (decided)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-SEC01-013-BE-03: register DR-05 applied. LLD says: KeyService is built by EPIC-SEC-01.</td>
+<td><span class="blue">Written as the register says: Per DR-05 the class is owned by EPIC-TEN-05 (key classes). This card does not build a second copy (DR-01): it builds only the security behaviour and test named here, in the file EPIC-TEN-05 creates, and reuses the class when EPIC-TEN-05 has built it.</span></td>
+<td>Register DR-05 (decided)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-SEC01-013-BE-04: register DR-05 applied. LLD says: KeyVerificationService is built by EPIC-SEC-01.</td>
+<td><span class="blue">Written as the register says: Per DR-05 the class is owned by EPIC-TEN-05 (key classes). This card does not build a second copy (DR-01): it builds only the security behaviour and test named here, in the file EPIC-TEN-05 creates, and reuses the class when EPIC-TEN-05 has built it.</span></td>
+<td>Register DR-05 (decided)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-SEC01-013-BE-05: register DR-05 applied. LLD says: door of api_keys built here.</td>
+<td><span class="blue">Written as the register says: The door of <code>libs/api_keys</code> lists the classes EPIC-TEN-05 builds (DR-05); this card only adds <code>SecureTokenService</code> use and keeps the door in step.</span></td>
+<td>Register DR-05 (decided)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>LLD point 13: Owner of <code>admin_users</code>, <code>admin_sessions</code>, <code>mfa_factors</code>, <code>tenants</code> (minimal)</td>
+<td><span class="blue">This epic creates the security tables and a minimal <code>tenants</code>; EPIC-PLT-01, PLT-04, TEN-09 and LGN-01 add columns by their own migrations</span></td>
+<td>Open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 December 2026</td>
+<td>First draft from the LLD v0.1, stories v0.1 and the decision register (no pseudo-code yet)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

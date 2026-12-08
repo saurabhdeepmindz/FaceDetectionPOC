@@ -1,0 +1,80 @@
+"""
+@file     apps/recognition_api/documentation/openapi_enrichment.py
+@module   Device API: documentation
+@description
+  Adds to the generated OpenAPI document what the routes cannot say by themselves: the API-key header, the request and reply shapes, the refusal codes and a short text per call.
+  In plain words: makes the Swagger page usable; it changes no behaviour of any route.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-SEC-01
+@lld-file docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-security-baseline-v0.1.md
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-SEC01-026
+@subtask  SW-1
+"""
+from typing import Any
+
+from apps.recognition_api.schemas.enrollment.enroll_request_schema import EnrollRequest
+from apps.recognition_api.schemas.enrollment.enroll_response_schema import EnrollResponse
+from apps.recognition_api.schemas.liveness.challenge_response_schema import ChallengeResponse
+from apps.recognition_api.schemas.liveness.liveness_request_schema import LivenessRequest
+from apps.recognition_api.schemas.liveness.liveness_response_schema import LivenessResponse
+from apps.recognition_api.schemas.presence_gate.inspect_frame_request_schema import InspectFrameRequest
+from apps.recognition_api.schemas.presence_gate.inspect_frame_response_schema import InspectFrameResponse
+from apps.recognition_api.schemas.recognition.identify_request_schema import IdentifyRequest
+from apps.recognition_api.schemas.recognition.identify_response_schema import IdentifyResponse
+from apps.recognition_api.schemas.recognition.verify_request_schema import VerifyRequest
+from apps.recognition_api.schemas.recognition.verify_response_schema import VerifyResponse
+
+KEY_SCHEME = "ApiKeyAuth"
+REFUSALS = {
+    "400": "The body is not valid (an unknown field, a wrong value or a wrong number of photos). The reply names each field.",
+    "401": "No key, an unknown, revoked or malformed key. The reply is the same for every case.",
+    "403": "The key has no right for this call, or the tenant is suspended (TENANT_SUSPENDED).",
+    "413": "The body or a picture is too large.",
+    "422": "A photo was refused by the quality gate or the live-person check; the reply carries the reason code, a message and a hint.",
+    "429": "Too many calls or too many wrong keys; see the Retry-After and X-RateLimit headers.",
+    "503": "A service this call needs is not available; try again.",
+}
+CALLS = {
+    "/v1/faces/enroll": ("post", "Enrol a person", "Checks 2 to 5 photos, keeps one face for the person (a second enrolment replaces the first, version +1) and returns the quality figures.", EnrollRequest, EnrollResponse, True),
+    "/v1/faces/verify": ("post", "Verify one person", "One-to-one: is this the person with that outside ID in that group? A non-match is HTTP 200 with matched false.", VerifyRequest, VerifyResponse, True),
+    "/v1/faces/identify": ("post", "Identify a person in a group", "One-to-many: who in the group is this? Returns the best match and up to top_k candidates. A non-match is HTTP 200.", IdentifyRequest, IdentifyResponse, True),
+    "/v1/faces/liveness": ("post", "Live-person check only", "Runs the live-person check on 1 to 5 photos without any recognition.", LivenessRequest, LivenessResponse, True),
+    "/v1/faces/inspect-frame": ("post", "Inspect one frame", "Tells the terminal if a frame is good enough to send (face present, size, position, light).", InspectFrameRequest, InspectFrameResponse, True),
+    "/v1/sessions/challenge": ("post", "Get a one-time challenge", "A challenge id to send with the next check; it works once, for the tenant of the key.", None, ChallengeResponse, True),
+}
+
+
+def _schema(model: Any, components: dict) -> dict:
+    """The schema of a model, with its inner shapes moved to the shared components."""
+    produced = model.model_json_schema(ref_template="#/components/schemas/{model}")
+    components.update(produced.pop("$defs", {}))
+    components[model.__name__] = produced
+    return {"$ref": f"#/components/schemas/{model.__name__}"}
+
+
+def enrich(spec: dict[str, Any]) -> dict[str, Any]:
+    """Adds the key scheme, the call texts, the request and reply shapes and the refusal list to the document (in place) and returns it."""
+    components = spec.setdefault("components", {})
+    components.setdefault("securitySchemes", {})[KEY_SCHEME] = {
+        "type": "apiKey", "in": "header", "name": "X-API-Key",
+        "description": "The device or integration key. The tenant is taken from the key; a tenant in the body is refused. Demo keys are listed on the start page.",
+    }
+    shapes = components.setdefault("schemas", {})
+    for path, (method, summary, text, request, reply, needs_key) in CALLS.items():
+        operation = spec.get("paths", {}).get(path, {}).get(method)
+        if operation is None:
+            continue
+        operation.update(summary=summary, description=text)
+        if needs_key:
+            operation["security"] = [{KEY_SCHEME: []}]
+        if request is not None:
+            operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": _schema(request, shapes)}}}
+        responses = operation.setdefault("responses", {})
+        responses["200"] = {"description": "Done. The reply carries request_id, outcome and data.", "content": {"application/json": {"schema": _schema(reply, shapes)}}}
+        for code, meaning in REFUSALS.items():
+            responses.setdefault(code, {"description": meaning, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorBody"}}}})
+    return spec

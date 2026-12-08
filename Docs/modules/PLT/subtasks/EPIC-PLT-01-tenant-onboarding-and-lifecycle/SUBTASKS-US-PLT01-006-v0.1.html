@@ -1,0 +1,930 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sub-tasks US-PLT01-006 Every status change follows the allowed steps and is recorded once</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Sub-tasks US-PLT01-006 Every status change follows the allowed steps and is recorded once</h1><p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1</p><a class='btn' href='index.html'>Back</a></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-status'>1. Purpose and status</a></li><li><a href='#2-acceptance-criteria-and-tests'>2. Acceptance criteria and tests</a></li><li><a href='#3-what-must-exist-first'>3. What must exist first</a></li><li><a href='#4-work-order-test-first'>4. Work order (test first)</a></li><li><a href='#5-the-sub-tasks'>5. The sub-tasks</a><ul><li><a href='#st-plt01-006-be-01-tenantstatuspolicy-is_allowed-allowed_steps-writes_allowed'>ST-PLT01-006-BE-01 TenantStatusPolicy: is_allowed, allowed_steps, writes_allowed</a></li><li><a href='#st-plt01-006-be-02-lifecycleservice-apply_step-load_tenant-write_status_audit'>ST-PLT01-006-BE-02 LifecycleService: apply_step, load_tenant, write_status_audit</a></li><li><a href='#st-plt01-006-be-03-tenantstatusservice-status_of-require_serving-require_writable'>ST-PLT01-006-BE-03 TenantStatusService: status_of, require_serving, require_writable</a></li><li><a href='#st-plt01-006-be-04-tenantstatusport-status_of-require_serving'>ST-PLT01-006-BE-04 TenantStatusPort: status_of, require_serving</a></li><li><a href='#st-plt01-006-be-05-invalidstatuschangeexception'>ST-PLT01-006-BE-05 InvalidStatusChangeException</a></li><li><a href='#st-plt01-006-be-06-tenantnotfoundexception'>ST-PLT01-006-BE-06 TenantNotFoundException</a></li><li><a href='#st-plt01-006-be-07-tenantsuspendedexception'>ST-PLT01-006-BE-07 TenantSuspendedException</a></li><li><a href='#st-plt01-006-be-08-main-create_app'>ST-PLT01-006-BE-08 main: create_app</a></li><li><a href='#st-plt01-006-be-09-keycacheservice-invalidate_tenant'>ST-PLT01-006-BE-09 KeyCacheService: invalidate_tenant</a></li><li><a href='#st-plt01-006-be-10-auditservice-record_event'>ST-PLT01-006-BE-10 AuditService: record_event</a></li><li><a href='#st-plt01-006-be-11-test_lifecycle_rules_apipy'>ST-PLT01-006-BE-11 test_lifecycle_rules_api.py</a></li></ul></li><li><a href='#6-trace-of-the-storys-sub-tasks'>6. Trace of the story&#x27;s sub-tasks</a></li><li><a href='#7-rules-for-the-developer'>7. Rules for the developer</a></li><li><a href='#8-open-points'>8. Open points</a></li><li><a href='#9-version-history'>9. Version history</a></li></ul></nav><div class='wrap'><h1 id="sub-tasks-us-plt01-006-every-status-change-follows-the-allowed-steps-and-is-recorded-once-v01">Sub-tasks US-PLT01-006 Every status change follows the allowed steps and is recorded once (v0.1)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1, draft v0.1, 5 December 2026. Text in <span class="blue">blue</span> is Suggested - to confirm; black is stated or agreed. Sub-task IDs are fixed by the LLD; this document adds the detail and never changes an ID.</p>
+<h2 id="1-purpose-and-status">1. Purpose and status</h2>
+<p>A sub-task is the smallest piece a developer picks up. This document gives one card per sub-task id that the LLD reserved for story US-PLT01-006. Pseudo-code does not exist yet (pass 2 of the LLD): each card says where its method steps are and gains the pseudo-code path later.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Story</td>
+<td>US-PLT01-006 - Every status change follows the allowed steps and is recorded once (BE)</td>
+</tr>
+<tr>
+<td>Epic</td>
+<td>EPIC-PLT-01 Tenant onboarding and lifecycle</td>
+</tr>
+<tr>
+<td>Built from</td>
+<td>LLD <code>LLD-EPIC-PLT-01-tenant-onboarding-and-lifecycle-v0.1.md</code> (pass 1, 5 Dec 2026); <code>stories.json</code>; decision register <code>DECISIONS-LLD-v0.1.md</code> (DR-01 to DR-22, the register wins where the LLD differs); skill create-subtasks v1.3</td>
+</tr>
+<tr>
+<td>Sub-tasks (cards)</td>
+<td>11: 006-BE-01 to 006-BE-11</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>8 (7 security)</td>
+</tr>
+<tr>
+<td>Contracts used</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>v0.1, 5 December 2026 (draft)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-acceptance-criteria-and-tests">2. Acceptance criteria and tests</h2>
+<p>Test case ids have the form <code>TC-PLT01-006-&lt;letter&gt;&lt;nn&gt;</code>. J: unit test beside the code (pytest); P: pytest API or chain test in <code>backend/tests/api</code>; S: security test in <code>backend/tests/security</code> (back end) or the Playwright security case of the story (front end); results are saved under <code>test-results/security/</code>. Security criteria are counted separately; the J/P/E numbers count only the other criteria.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Epic criterion</th>
+<th>What it means</th>
+<th>Unit test (J)</th>
+<th>API test (P)</th>
+<th>Sub-task that makes it pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC-US-PLT01-006-01</td>
+<td>AC-PLT-04-12</td>
+<td>Given any status change, when it is saved, then the change is recorded with who made it, when, the reason and the old and new status.</td>
+<td>TC-PLT01-006-J01</td>
+<td>TC-PLT01-006-P01</td>
+<td>ST-PLT01-006-BE-02, ST-PLT01-006-BE-10; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-02</td>
+<td>AC-SEC-PLT-04-02</td>
+<td>Given a tenant in any status, when a change that is not an allowed step is requested (Active to Suspended, Suspended to Active, Active or Suspended to Offboarded are allowed), then it is refused and the status is unchanged; an Offboarded tenant cannot be changed.</td>
+<td>TC-PLT01-006-S01 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-01; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-03</td>
+<td>AC-SEC-PLT-04-03</td>
+<td>Given a suspend or offboard sent twice (double click, retry), when the second arrives, then it has no second effect: one status change, one record, one deletion run.</td>
+<td>TC-PLT01-006-S02 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-02; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-04</td>
+<td>AC-SEC-PLT-04-06</td>
+<td>Given a tenant that was suspended or offboarded, when a call arrives with any of its keys, including a key held in the cache, then it is refused with the suspended reply from the next request on, for every key of the tenant.</td>
+<td>TC-PLT01-006-S03 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-09; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-05</td>
+<td>AC-SEC-PLT-04-08</td>
+<td>Given a reason with markup, quote characters or a very long text, when it is sent, then over-long or empty values are refused with the standard error, and what is accepted is shown only as text wherever it appears.</td>
+<td>TC-PLT01-006-S04 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-02; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-06</td>
+<td>AC-SEC-PLT-04-10</td>
+<td>Given a status change, when it happens or is refused, then an entry with who, what, when, the tenant, the old and new status, the reason and the result is written; the entry cannot be changed unseen.</td>
+<td>TC-PLT01-006-S05 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-02; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-07</td>
+<td>AC-SEC-PLT-04-11</td>
+<td>Given a tenant identifier that does not exist, when an action is sent for it, then the reply is the standard not-found error and no status changes.</td>
+<td>TC-PLT01-006-S06 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-02; tests in ST-PLT01-006-BE-11</td>
+</tr>
+<tr>
+<td>AC-US-PLT01-006-08</td>
+<td>AC-SEC-PLT-04-12</td>
+<td>Given any failure of an action, when the server answers, then the body is the standard failure body without stack, query or path.</td>
+<td>TC-PLT01-006-S07 (security suite)</td>
+<td>-</td>
+<td>ST-PLT01-006-BE-08; tests in ST-PLT01-006-BE-11</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-must-exist-first">3. What must exist first</h2>
+<p>Foundation and stand-ins from LLD section 6.0 that this story's tests depend on. This epic reserves no foundation sub-task (no <code>ST-PLT01-000-..</code> ids); each item is built by the owner shown or replaced by the stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Foundation item</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session guard <code>session_dependency.py</code></td>
+<td>EPIC-LGN-01 over SessionAuthenticationService (EPIC-SEC-01)</td>
+<td>Test fixture signing a fake platform session</td>
+</tr>
+<tr>
+<td>Standard failure body, exception handler, AuditService, IdempotencyGuard, UnitOfWork, KeyCacheService, TenantScopeService</td>
+<td>EPIC-SEC-01</td>
+<td>In-memory fakes in <code>tests/</code> only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-work-order-test-first">4. Work order (test first)</h2>
+<p>The test-pack card goes first; every other card starts by turning its own cases from that card into real tests, then writes the code.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Sub-task</th>
+<th>Tests to write first</th>
+<th>Then the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ST-PLT01-006-BE-11</td>
+<td>all cases of the story (section 2), as failing placeholders</td>
+<td>the test files named in the card</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ST-PLT01-006-BE-05</td>
+<td>unit test beside the code</td>
+<td>InvalidStatusChangeException</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-PLT01-006-BE-06</td>
+<td>unit test beside the code</td>
+<td>TenantNotFoundException</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ST-PLT01-006-BE-07</td>
+<td>unit test beside the code</td>
+<td>TenantSuspendedException</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ST-PLT01-006-BE-01</td>
+<td>TC-PLT01-006-S01</td>
+<td>TenantStatusPolicy.is_allowed, TenantStatusPolicy.allowed_steps, TenantStatusPolicy.writes_allowed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ST-PLT01-006-BE-04</td>
+<td>unit test beside the code</td>
+<td>TenantStatusPort.status_of, TenantStatusPort.require_serving</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ST-PLT01-006-BE-02</td>
+<td>TC-PLT01-006-J01, TC-PLT01-006-P01, TC-PLT01-006-S02, TC-PLT01-006-S04, TC-PLT01-006-S05, TC-PLT01-006-S06</td>
+<td>LifecycleService.apply_step, LifecycleService.load_tenant, LifecycleService.write_status_audit</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ST-PLT01-006-BE-03</td>
+<td>unit test beside the code</td>
+<td>TenantStatusService.status_of, TenantStatusService.require_serving, TenantStatusService.require_writable</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ST-PLT01-006-BE-08</td>
+<td>TC-PLT01-006-S07</td>
+<td>main.create_app</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ST-PLT01-006-BE-09</td>
+<td>TC-PLT01-006-S03</td>
+<td>KeyCacheService.invalidate_tenant</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ST-PLT01-006-BE-10</td>
+<td>TC-PLT01-006-J01, TC-PLT01-006-P01</td>
+<td>AuditService.record_event</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-the-sub-tasks">5. The sub-tasks</h2>
+<p>Sizes are relative (Small, Medium, Large); hours are shared out at sprint planning, never here.</p>
+<h3 id="st-plt01-006-be-01-tenantstatuspolicy-is_allowed-allowed_steps-writes_allowed">ST-PLT01-006-BE-01 TenantStatusPolicy: is_allowed, allowed_steps, writes_allowed</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/policies/tenant_status_policy.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantStatusPolicy: is_allowed, allowed_steps, writes_allowed (three steps as data; follows Status tables and transition checks (EPIC-SEC-01))</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/policies/tenant_status_policy.py</code> with TenantStatusPolicy.is_allowed, TenantStatusPolicy.allowed_steps, TenantStatusPolicy.writes_allowed. The rule lives here as data or one small function, in one place.<br>2. LLD note: three steps as data; follows Status tables and transition checks (EPIC-SEC-01).<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 3: Check the step against the table; refuse every other step, an Offboarded tenant included, and write a refusal record (control step for AC-SEC-PLT-04-02).<br>- LLD S3, steps of TenantStatusService.require_serving, step 2: Read the status; Active is served; Suspended is read-only; Offboarded is refused.<br>- LLD S4, steps of OffboardService.offboard, step 3: The step must be allowed (Active or Suspended to Offboarded).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-006-S01. Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/policies/test_tenant_status_policy.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class); LLD S3, table 'Steps: TenantStatusService.require_serving (used by the key check and by write routes, TBD-PLT01-08, 09)' (steps that call this class); LLD S4, table 'Steps: OffboardService.offboard (US-PLT01-005)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A04 · AC-SEC-PLT-04-02 · Only the three allowed status steps are possible; an Offboarded tenant cannot be changed</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-006-S01</code> of <code>AC-SEC-PLT-04-02</code> passes, and <code>@owasp A04 AC-SEC-PLT-04-02</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-02-lifecycleservice-apply_step-load_tenant-write_status_audit">ST-PLT01-006-BE-02 LifecycleService: apply_step, load_tenant, write_status_audit</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/services/lifecycle_service.py</code> - New (named in structure) [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>LifecycleService: apply_step, load_tenant, write_status_audit</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/services/lifecycle_service.py</code> with LifecycleService.apply_step, LifecycleService.load_tenant, LifecycleService.write_status_audit. Keep the class under 250 lines and each method under 30; call the repositories, ports and platform classes named in the steps below.<br>2. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 1: Look up the Idempotency-Key; a seen key returns the first result (control step for AC-SEC-PLT-04-03).<br>- LLD S3, steps of LifecycleService.apply_step, step 2: Load the tenant; an unknown identifier is NotFound and no status changes (control step for AC-SEC-PLT-04-11).<br>- LLD S3, steps of LifecycleService.apply_step, step 3: Check the step against the table; refuse every other step, an Offboarded tenant included, and write a refusal record (control step for AC-SEC-PLT-04-02).<br>- LLD S3, steps of LifecycleService.apply_step, step 4: Validate the reason (5 to 500, plain text) before any change (control step for AC-SEC-PLT-04-08).<br>- LLD S3, steps of LifecycleService.apply_step, step 5: In one unit of work change the status and write the entry with who, what, when, tenant, old and new status, reason and result (control step for AC-SEC-PLT-04-10).<br>- LLD S3, steps of LifecycleService.apply_step, step 6: After the commit clear the key cache for every key of the tenant; calls with any key are refused from the next request (control step for AC-SEC-PLT-04-06).<br>- LLD S3, steps of LifecycleService.apply_step, step 7: Every failure becomes the standard failure body, never a stack, query or path (control step for AC-SEC-PLT-04-12).<br>- LLD S4, steps of OffboardService.offboard, step 4: In one unit of work: delete templates, delete keys, set status Offboarded with <code>offboarded_at</code>, set <code>usage_retain_until</code> (12 months, Suggested), write the audit entry; any failure undoes every earlier deletion (control step for AC-SEC-PLT-04-05).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-PLT01-002-BE-10 (Reuse IdempotencyGuard (EPIC-SEC-01)); ST-PLT01-006-BE-01 (TenantStatusPolicy); ST-PLT01-004-BE-02 (LifecycleReasonSchema); ST-PLT01-002-BE-11 (Reuse UnitOfWork (EPIC-SEC-01)); ST-PLT01-001-BE-07 (TenantRepository); ST-PLT01-001-BE-11 (KeyCacheAdapter); ST-PLT01-006-BE-09 (Reuse KeyCacheService (EPIC-SEC-01)); Reuse ExceptionHandler (EPIC-SEC-01)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-006-J01, TC-PLT01-006-P01, TC-PLT01-006-S02, TC-PLT01-006-S04, TC-PLT01-006-S05, TC-PLT01-006-S06. Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/services/test_lifecycle_service.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)'. When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-PLT-04-11 · An unknown tenant identifier gives the standard not-found and changes nothing<br>A09 · AC-SEC-PLT-04-10 · Every status change or refusal is recorded with who, what, when, tenant, old and new status, reason and result; the entry cannot be changed unseen<br>A04 · AC-SEC-PLT-04-03 · apply_step looks up the Idempotency-Key first, so a repeat is one change and one record<br>A03 · AC-SEC-PLT-04-08 · apply_step validates the reason before any change</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-006-S06</code> of <code>AC-SEC-PLT-04-11</code> passes, and <code>@owasp A01 AC-SEC-PLT-04-11</code> is in the class block of the pseudo-code; the security test <code>TC-PLT01-006-S05</code> of <code>AC-SEC-PLT-04-10</code> passes, and <code>@owasp A09 AC-SEC-PLT-04-10</code> is in the class block of the pseudo-code; the security test <code>TC-PLT01-006-S02</code> of <code>AC-SEC-PLT-04-03</code> passes, and <code>@owasp A04 AC-SEC-PLT-04-03</code> is in the class block of the pseudo-code; the security test <code>TC-PLT01-006-S04</code> of <code>AC-SEC-PLT-04-08</code> passes, and <code>@owasp A03 AC-SEC-PLT-04-08</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Rollback test: <span class="blue">Suggested</span> <code>test_status_rolled_back_when_audit_fails</code> makes the audit write fail and shows the status is unchanged (status and audit entry share one unit of work). Others: not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-03-tenantstatusservice-status_of-require_serving-require_writable">ST-PLT01-006-BE-03 TenantStatusService: status_of, require_serving, require_writable</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/services/tenant_status_service.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantStatusService: status_of, require_serving, require_writable (the one reader of status for the key check and the write routes)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/services/tenant_status_service.py</code> with TenantStatusService.status_of, TenantStatusService.require_serving, TenantStatusService.require_writable. Keep the class under 250 lines and each method under 30; call the repositories, ports and platform classes named in the steps below.<br>2. LLD note: the one reader of status for the key check and the write routes.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of TenantStatusService.require_serving, step 1: The key check (EPIC-SEC-01, API-05) or a tenant write route asks with the tenant from the credential.<br>- LLD S3, steps of TenantStatusService.require_serving, step 2: Read the status; Active is served; Suspended is read-only; Offboarded is refused.<br>- LLD S3, steps of TenantStatusService.require_serving, step 3: A refusal raises TenantSuspendedException (code TENANT_SUSPENDED).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>ST-PLT01-006-BE-01 (TenantStatusPolicy)</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: no TC id of its own (supporting card). Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/services/test_tenant_status_service.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: TenantStatusService.require_serving (used by the key check and by write routes, TBD-PLT01-08, 09)'. When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-04-tenantstatusport-status_of-require_serving">ST-PLT01-006-BE-04 TenantStatusPort: status_of, require_serving</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/ports/tenant_status_port.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantStatusPort: status_of, require_serving (Protocol for EPIC-SEC-01 and EPIC-API-05)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/ports/tenant_status_port.py</code> with TenantStatusPort.status_of, TenantStatusPort.require_serving as a Protocol. The library calls the port; the adapter in the app wires the other library (layer rule B3).<br>2. LLD note: Protocol for EPIC-SEC-01 and EPIC-API-05.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: no TC id of its own (supporting card). Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/ports/test_tenant_status_port.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-05-invalidstatuschangeexception">ST-PLT01-006-BE-05 InvalidStatusChangeException</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/errors/invalid_status_change_exception.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>InvalidStatusChangeException (409 INVALID_STATUS_CHANGE (suggested))</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/errors/invalid_status_change_exception.py</code> with InvalidStatusChangeException. It carries the code the standard failure body shows; no internal detail in the message.<br>2. LLD note: 409 INVALID_STATUS_CHANGE (suggested).<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 3: Check the step against the table; refuse every other step, an Offboarded tenant included, and write a refusal record (control step for AC-SEC-PLT-04-02).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: no TC id of its own (supporting card). Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/errors/test_invalid_status_change_exception.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-06-tenantnotfoundexception">ST-PLT01-006-BE-06 TenantNotFoundException</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/errors/tenant_not_found_exception.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantNotFoundException</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/errors/tenant_not_found_exception.py</code> with TenantNotFoundException. It carries the code the standard failure body shows; no internal detail in the message.<br>2. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 2: Load the tenant; an unknown identifier is NotFound and no status changes (control step for AC-SEC-PLT-04-11).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: no TC id of its own (supporting card). Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/errors/test_tenant_not_found_exception.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-07-tenantsuspendedexception">ST-PLT01-006-BE-07 TenantSuspendedException</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/tenants/errors/tenant_suspended_exception.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>TenantSuspendedException (code TENANT_SUSPENDED (Annex D.5))</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/libs/tenants/errors/tenant_suspended_exception.py</code> with TenantSuspendedException. It carries the code the standard failure body shows; no internal detail in the message.<br>2. LLD note: code TENANT_SUSPENDED (Annex D.5).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: no TC id of its own (supporting card). Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/libs/tenants/errors/test_tenant_suspended_exception.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-08-main-create_app">ST-PLT01-006-BE-08 main: create_app</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/apps/admin_api/main.py</code> - Extend (skeleton) [exists on disk]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>main: create_app (include tenants router, register standard exception handler) (reuses ExceptionHandler.handle (EPIC-SEC-01): no stack, query or path in a failure body)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Extend <code>backend/apps/admin_api/main.py</code> with main.create_app.<br>2. LLD note: include tenants router, register standard exception handler; reuses ExceptionHandler.handle (EPIC-SEC-01): no stack, query or path in a failure body.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 7: Every failure becomes the standard failure body, never a stack, query or path (control step for AC-SEC-PLT-04-12).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-006-S07. Closing card: ST-PLT01-006-BE-11. Own unit test beside the code: <code>backend/apps/admin_api/test_main.py</code> (no TC id of its own; it carries story US-PLT01-006 and the criteria above).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A05 · AC-SEC-PLT-04-12 · Every failure is the standard failure body without stack, query or path</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the code follows the steps and the file limits (250 lines a class, 30 a method); the unit test beside the code and the cases of Test first pass; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-006-S07</code> of <code>AC-SEC-PLT-04-12</code> passes, and <code>@owasp A05 AC-SEC-PLT-04-12</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Branch table: 400, 401, 403, 404, 409, 500 each become the one standard failure body with no stack, query or path (test TC-PLT01-006-S07 and <code>test_failure_body_has_no_stack</code>). Rollback, date rule, path identifier, credential, late call: not applicable.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-09-keycacheservice-invalidate_tenant">ST-PLT01-006-BE-09 KeyCacheService: invalidate_tenant</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/cache/services/key_cache_service.py</code> - Reuse (EPIC-SEC-01, EPIC-API-05) - call and test (per DR-05; LLD says Reuse (EPIC-SEC-01, EPIC-API-05))</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>KeyCacheService: invalidate_tenant (called through KeyCacheAdapter.clear_tenant)</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Do not rebuild KeyCacheService: it is made by EPIC-TEN-05 (DR-05). This card uses KeyCacheService.invalidate_tenant in LifecycleService.apply_step, OffboardService.offboard and tests only the behaviour this story needs (the call, its result, its failure).<br>2. If EPIC-TEN-05 (DR-05) has not built it yet, use the in-memory fake of <code>tests/</code> named in LLD section 6.0; no product stand-in.<br>3. LLD note: called through KeyCacheAdapter.clear_tenant.<br>4. Per DR-05: Reuse KeyCacheService (EPIC-TEN-05). Call invalidate_tenant only; never copy the class (DR-01).<br>5. Steps from the LLD for these methods (plain words):<br>- LLD S3, steps of LifecycleService.apply_step, step 6: After the commit clear the key cache for every key of the tenant; calls with any key are refused from the next request (control step for AC-SEC-PLT-04-06).<br>- LLD S4, steps of OffboardService.offboard, step 5: After the commit clear the key cache; templates and keys no longer exist for any role (control step for AC-SEC-PLT-04-07).</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-006-S03. Closing card: ST-PLT01-006-BE-11. Behaviour test of the call only (no TC id of its own).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3, table 'Steps: LifecycleService.apply_step (US-PLT01-004, 006)' (steps that call this class); LLD S4, table 'Steps: OffboardService.offboard (US-PLT01-005)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>OWASP</td>
+<td>A01 · AC-SEC-PLT-04-06 · the cache of every key of the tenant is cleared after the commit, so the next call is refused</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the behaviour test passes through the real class (or the named fake) and nothing is rebuilt here; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built; the security test <code>TC-PLT01-006-S03</code> of <code>AC-SEC-PLT-04-06</code> passes, and <code>@owasp A01 AC-SEC-PLT-04-06</code> is in the class block of the pseudo-code.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-10-auditservice-record_event">ST-PLT01-006-BE-10 AuditService: record_event</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/libs/audit/services/audit_service.py</code> - Reuse (EPIC-SEC-01) - call and test</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>AuditService: record_event</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Do not rebuild AuditService: it is made by EPIC-SEC-01. This card uses AuditService.record_event in OnboardingService.create_tenant and tests only the behaviour this story needs (the call, its result, its failure).<br>2. If EPIC-SEC-01 has not built it yet, use the in-memory fake of <code>tests/</code> named in LLD section 6.0; no product stand-in.<br>3. Steps from the LLD for these methods (plain words):<br>- LLD S2, steps of OnboardingService.create_tenant, step 7: Write the audit entry: who, when, tenant, delivery type, starting limits, invitation result (control step for AC-SEC-PLT-05-10). Answer 201 with the presenter shape.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>Write first, in the closing card's file: TC-PLT01-006-J01, TC-PLT01-006-P01. Closing card: ST-PLT01-006-BE-11. Behaviour test of the call only (no TC id of its own).</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S2, table 'Steps: OnboardingService.create_tenant (US-PLT01-002)' (steps that call this class). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>the behaviour test passes through the real class (or the named fake) and nothing is rebuilt here; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable (no shared client or guard, no multi-row write, no date rule, no path identifier, no form, no sign-out).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="st-plt01-006-be-11-test_lifecycle_rules_apipy">ST-PLT01-006-BE-11 test_lifecycle_rules_api.py</h3>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative size</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>backend/tests/api/test_lifecycle_rules_api.py</code> - New [not on disk yet]</td>
+</tr>
+<tr>
+<td>Classes and methods</td>
+<td>test_every_pair_of_steps, test_repeat_is_one_change, test_unknown_tenant_404, test_failure_body_has_no_stack, test_refusal_is_audited</td>
+</tr>
+<tr>
+<td>What to do</td>
+<td>1. Create <code>backend/tests/api/test_lifecycle_rules_api.py</code> with the tests: test_every_pair_of_steps, test_repeat_is_one_change, test_unknown_tenant_404, test_failure_body_has_no_stack, test_refusal_is_audited. Write them first from the Given / When / Then of the criteria named in 'Test first'; each starts as a failing placeholder and turns real as the code cards are built.</td>
+</tr>
+<tr>
+<td>Depends on</td>
+<td>No other sub-task of this story; foundation items of section 3 only.</td>
+</tr>
+<tr>
+<td>Test first</td>
+<td>This card closes the story's tests. It holds test_every_pair_of_steps, test_repeat_is_one_change, test_unknown_tenant_404, test_failure_body_has_no_stack, test_refusal_is_audited. Test cases of the story: TC-PLT01-006-S01, TC-PLT01-006-S02, TC-PLT01-006-S03, TC-PLT01-006-S04, TC-PLT01-006-S05, TC-PLT01-006-S06, TC-PLT01-006-S07, TC-PLT01-006-J01, TC-PLT01-006-P01. Each is written first as a placeholder from the Given / When / Then of section 2; the S cases run in the security suite and save under <code>test-results/security/</code>.</td>
+</tr>
+<tr>
+<td>Pseudo-code</td>
+<td>Not yet written (pass 2). Method steps: LLD S3 file table (no steps table for this method). When pass 2 exists this row gains the file path.</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>every case of the Test first row exists, fails for the right reason before the code and passes when the code cards are done; pseudo-code copied from the LLD and <code>@status</code> moves pseudo -&gt; elaborated -&gt; built.</td>
+</tr>
+<tr>
+<td>Prevention checks</td>
+<td>Not applicable: this card holds tests; the checks above are tested in the cards that build them.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-trace-of-the-storys-sub-tasks">6. Trace of the story's sub-tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>Criteria</th>
+<th>Test cases</th>
+<th>File</th>
+<th>LLD section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-006-BE-01</td>
+<td>AC-US-PLT01-006-02</td>
+<td>TC-PLT01-006-S01</td>
+<td><code>backend/libs/tenants/policies/tenant_status_policy.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-02</td>
+<td>AC-US-PLT01-006-01, AC-US-PLT01-006-03, AC-US-PLT01-006-05, AC-US-PLT01-006-06, AC-US-PLT01-006-07</td>
+<td>TC-PLT01-006-J01, TC-PLT01-006-P01, TC-PLT01-006-S02, TC-PLT01-006-S04, TC-PLT01-006-S05, TC-PLT01-006-S06</td>
+<td><code>backend/libs/tenants/services/lifecycle_service.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-03</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/tenants/services/tenant_status_service.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-04</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/tenants/ports/tenant_status_port.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-05</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/tenants/errors/invalid_status_change_exception.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-06</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/tenants/errors/tenant_not_found_exception.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-07</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/libs/tenants/errors/tenant_suspended_exception.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-08</td>
+<td>AC-US-PLT01-006-08</td>
+<td>TC-PLT01-006-S07</td>
+<td><code>backend/apps/admin_api/main.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-09</td>
+<td>AC-US-PLT01-006-04</td>
+<td>TC-PLT01-006-S03</td>
+<td><code>backend/libs/cache/services/key_cache_service.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-10</td>
+<td>AC-US-PLT01-006-01</td>
+<td>TC-PLT01-006-J01, TC-PLT01-006-P01</td>
+<td><code>backend/libs/audit/services/audit_service.py</code></td>
+<td>LLD S3</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-11</td>
+<td>-</td>
+<td>-</td>
+<td><code>backend/tests/api/test_lifecycle_rules_api.py</code></td>
+<td>LLD S3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-rules-for-the-developer">7. Rules for the developer</h2>
+<ul>
+<li>Start from the pseudo-code copied from the LLD; when pass 2 exists the card names the file. Until then the card's steps are the plan.</li>
+<li>Test first: write the cases of the card's Test first row before the code. The test-pack card closes the story's tests.</li>
+<li>Update the LLD with the code; <code>@status</code> moves pseudo -&gt; elaborated -&gt; built, and a class with an OWASP row is not marked built before its security test passes and <code>@owasp</code> is in the class block.</li>
+<li>Reuse the platform classes named on the cards (<code>Reuse &lt;class&gt; (EPIC-...)</code>); never build a copy (DR-01).</li>
+<li>Files stay under 250 lines a class and 30 lines a method. No secrets, passwords, links or e-mail addresses in logs.</li>
+<li>Wording: secure coding baseline; the OWASP codes are an internal tag, not a compliance claim.</li>
+</ul>
+<h2 id="8-open-points">8. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+<th>Decision made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>TBD-PLT01-08: 'At once' and the device reply</td>
+<td><span class="blue">Cache cleared on every change; TENANT_SUSPENDED through <code>TenantStatusPort</code></span></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>TBD-PLT01-12: Allowed status steps</td>
+<td><span class="blue">Three steps in <code>TenantStatusPolicy</code></span></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ST-PLT01-006-BE-09: register DR-05 differs from the LLD. LLD says Reuse (EPIC-SEC-01, EPIC-API-05)</td>
+<td>The register wins: Reuse KeyCacheService (EPIC-TEN-05). Call invalidate_tenant only; never copy the class (DR-01).</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-version-history">9. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>5 Dec 2026</td>
+<td>First draft of the sub-tasks, from LLD pass 1 (no pseudo-code yet)</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

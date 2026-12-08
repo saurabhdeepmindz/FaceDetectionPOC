@@ -1,0 +1,2339 @@
+{
+ "meta": {
+  "file_stem": "EPIC-SEC-01-security-baseline",
+  "title": "EPIC-SEC-01 Security baseline (platform epic)",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 epic",
+  "colour_note": "Blue text is a suggestion that ABC must confirm; black text is stated in the FRD, HLD, a workflow or the secure coding baseline."
+ },
+ "header": [
+  [
+   "Epic ID",
+   "EPIC-SEC-01"
+  ],
+  [
+   "Name",
+   "Security baseline (platform epic)"
+  ],
+  [
+   "Module",
+   "SEC (platform); serves M012 Security and Tenant Isolation"
+  ],
+  [
+   "IA / role",
+   "Platform (no IA of its own; all roles)"
+  ],
+  [
+   "Map no.",
+   "E25"
+  ],
+  [
+   "Version",
+   "v0.1"
+  ],
+  [
+   "Date",
+   "5 December 2026"
+  ],
+  [
+   "Status",
+   "Draft for review"
+  ],
+  [
+   "Author",
+   "Deepmindz"
+  ],
+  [
+   "FRD baseline",
+   "FRD v0.7, HLD v0.9, High-fidelity mock-ups of 5 Dec 2026"
+  ],
+  [
+   "Requirements",
+   "0 own (serves FR-044 and the security NFR rows)"
+  ],
+  [
+   "Screens",
+   "0 (no screens)"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h2",
+   "text": "FRD Feature IDs"
+  },
+  {
+   "t": "p",
+   "text": "This epic has no FRD requirement of its own. It builds the shared security controls that other epics reuse, and so it serves FR-044 (Security and Tenant Isolation) and the security NFR rows in section 13. Requirement count of its own: 0 black, 0 blue."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Text (short)",
+    "Status",
+    "How this epic serves it"
+   ],
+   "rows": [
+    [
+     "FR-044.1",
+     "Every query limited by the tenant from the verified API key; keys stored as hashes, compared in constant time; revocation at once",
+     "black",
+     "AC-SEC-PLT-01, 02, 07, 23"
+    ],
+    [
+     "FR-044.2",
+     "TLS 1.3 and AES-256 at rest; live photos processed in memory only",
+     "black",
+     "AC-SEC-PLT-05, 06, 09, 10, 48 (see Appendix B, TLS version)"
+    ],
+    [
+     "FR-044.3",
+     "Request rate limit per key; oversized uploads rejected with 413 (12 MB image, 1280 px, 50 MB compressed)",
+     "black",
+     "AC-SEC-PLT-15, 21"
+    ],
+    [
+     "FR-044.4",
+     "Administrator sign-in with username, password and a second factor",
+     "black",
+     "AC-SEC-PLT-36 to 42"
+    ],
+    [
+     "FR-044.5",
+     "Container scanning, dependency audit, OWASP API Top 10 checklist and a test of key and tenant boundaries before release",
+     "black",
+     "AC-SEC-PLT-08, 31 to 35 and the tests of every criterion"
+    ],
+    [
+     "FR-045.2",
+     "Acceptance testing includes a security test",
+     "black",
+     "The test column of section 12"
+    ],
+    [
+     "FR-005, FR-006, FR-023, FR-028, FR-031, FR-042",
+     "Sign-in and roles, audit, no image kept, error codes, throughput",
+     "black",
+     "Cited per criterion in section 12"
+    ]
+   ],
+   "widths": [
+    14,
+    46,
+    8,
+    32
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Counts: own requirements 0; requirements served 6 (FR-044.1 to .5, FR-045.2) plus the cited ones above. The assignment map keeps FR-044 inside EPIC-API-09 for the acceptance approach; this epic builds the controls that FR-044 asks for."
+  },
+  {
+   "t": "h2",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This is a platform epic: it has no screen and no screen picture. The controls act behind the screens of the other 15 screen epics (for example sign-in lock-out behind EPIC-LGN-01, role refusal behind EPIC-PLT-04 and EPIC-TEN-09) and on the two APIs. Where a screen shows the effect (an error message, a refusal), that screen's own epic carries the screen criterion."
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "EPIC-SEC-01 Security baseline (platform epic)"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "FaceDetectAPI (FDAPI) Phase 1. Map no. E25. Serves FR-044 and FR-045.2; built from the secure coding baseline v0.1 of 5 December 2026 (53 applicable controls out of 59 catalogue controls). Platform epic, written first and built in the first sprint."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "Builds, once, the shared security controls of FDAPI: who may call what (and which tenant's data), how requests are checked, how sign-in and sessions behave, what is written to the audit and security logs, how the service is configured and delivered, and how failures are answered. Every other epic reuses these controls and writes only its own security criteria. The 53 criteria below are the 53 applicable controls of the secure coding baseline, in the baseline's own numbering."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "ABC's biometric terminals and its administrators use one service shared by many tenants. FR-044 asks that one tenant never reaches another's data, that keys and passwords are protected, and that security checks are part of the release. The secure coding baseline turns this into testable behaviour. This epic has no screen; its effect is seen on every screen (for example LGN-01 Administrator sign-in, TEN-05 API keys, TEN-07 Audit log) and on the device API. The baseline is built into the application; it is not a compliance claim, a certification or a penetration test (decision of 5 December 2026, Q-018)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Actor",
+    "Role in this epic"
+   ],
+   "rows": [
+    [
+     "Platform Super Admin (10001)",
+     "All tenants; second-factor sign-in; tests prove the role may do only what its screens allow"
+    ],
+    [
+     "Platform Support (10002)",
+     "Read-only on tenants; tests prove every write is refused at the API"
+    ],
+    [
+     "Tenant Admin (20001)",
+     "One tenant; tests prove no other tenant's record can be reached"
+    ],
+    [
+     "Viewer (20002)",
+     "One tenant; no admin actions; tests prove direct calls are refused"
+    ],
+    [
+     "Terminal or integrator (API key)",
+     "One tenant, one scope; tenant comes from the key, never from the request body"
+    ],
+    [
+     "Developers, QA lead, team lead, DevOps engineer",
+     "Build the shared components, run the checks, keep the pipeline gates (baseline section 5)"
+    ],
+    [
+     "ABC security reviewer",
+     "Reviews open points G-5 and G-6 and confirms the Suggested values"
+    ]
+   ],
+   "widths": [
+    30,
+    70
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Request reaches the edge (TLS, size caps, firewall) - AC-SEC-PLT-05, 21, 25.",
+    "Middleware adds a request id, checks body size, sets headers and CORS - AC-SEC-PLT-21, 25, 26.",
+    "Guard checks key or session, role and tenant scope; any error in the check means refusal - AC-SEC-PLT-01 to 03, 23.",
+    "Request schema checks every field; lists accept only named sort and filter names - AC-SEC-PLT-12, 16.",
+    "Service runs the rule inside one unit of work, with status table and repeat protection - AC-SEC-PLT-19, 20, 24.",
+    "Audit entry and security-log entry are written, with sensitive fields masked - AC-SEC-PLT-09, 47, 48.",
+    "Presenter shapes the reply; failures use the one standard body - AC-SEC-PLT-28.",
+    "Outside calls (e-mail, key service, infrared hook) use the shared client with timeout, retry and breaker - AC-SEC-PLT-52, 53.",
+    "At build time the pipeline runs secrets scan, static rules, dependency audit and bill of materials - AC-SEC-PLT-08, 18, 31 to 35."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Secure coding baseline v0.1 (53 applicable controls), confirmed by the project owner (currently Draft for review).",
+    "Project structure v0.2 created: `libs/access`, `libs/accounts`, `libs/audit`, `libs/cache`, `libs/observability`, `libs/common`, `libs/queues`, `config/`.",
+    "Numbers of the baseline section 7 confirmed (lock after 5, 15-minute idle, 12-character password, 7-day link, 3-month log retention).",
+    "Jenkins pipeline, secret service and log store available for the first sprint (HLD sections 9 and 11)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "p",
+   "text": "Starts in sprint 1, before any module epic needs a guard, a schema or an audit entry. A module epic cannot pass its own security criteria until the matching control here exists (or it records INTERNAL-TBD-Future in its section 15)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a Module"
+  },
+  {
+   "t": "p",
+   "text": "Platform security (module code SEC): the shared libraries and settings under the backend, the console's shared pieces, the pipeline gates and the written security documents (threat notes, incident plan). No FRD module of its own; it supports M012 (FR-044, FR-045)."
+  },
+  {
+   "t": "h5",
+   "text": "9b Features"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Group",
+    "Controls (AC-SEC-PLT)",
+    "Count"
+   ],
+   "rows": [
+    [
+     "Access control",
+     "01, 02, 03, 04, 23",
+     "5"
+    ],
+    [
+     "Input handling",
+     "12 to 21, 24, 46",
+     "12"
+    ],
+    [
+     "Session and credentials",
+     "07, 11, 36 to 42",
+     "9"
+    ],
+    [
+     "Audit and logging",
+     "09, 45, 47 to 51",
+     "7"
+    ],
+    [
+     "Configuration and delivery",
+     "05, 06, 08, 10, 22, 25 to 27, 29 to 35, 43, 44",
+     "17"
+    ],
+    [
+     "Error handling",
+     "28, 52, 53",
+     "3"
+    ],
+    [
+     "Total",
+     "",
+     "53"
+    ]
+   ],
+   "widths": [
+    40,
+    48,
+    12
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9c Class and component inventory"
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the platform security LLD fixes them. All entries carry a security control (tag [security]); every other epic reuses these and must not create a second copy. State: new unless written otherwise. Locations are from the project structure v0.2; a name marked (suggested name) or (suggested location) is not yet in the structure."
+  },
+  {
+   "t": "h5",
+   "text": "Backend: access and accounts"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class / component",
+    "Purpose",
+    "Location",
+    "State",
+    "Controls"
+   ],
+   "rows": [
+    [
+     "[security] ApiKeyAuthenticationService",
+     "Checks a device key, finds its tenant and scope",
+     "`backend/libs/access/services/api_key_authentication_service.py`",
+     "New",
+     "AC-SEC-PLT-01, 02, 23"
+    ],
+    [
+     "[security] SessionAuthenticationService",
+     "Checks a console session or token",
+     "`backend/libs/access/services/session_authentication_service.py`",
+     "New",
+     "AC-SEC-PLT-01, 23, 38"
+    ],
+    [
+     "[security] TenantScopeService",
+     "One place that turns the credential into the tenant filter used by every repository",
+     "`backend/libs/access/services/tenant_scope_service.py`",
+     "New",
+     "AC-SEC-PLT-02"
+    ],
+    [
+     "[security] RolePermissionPolicy (suggested name)",
+     "Role and permission rules for 10001, 10002, 20001, 20002 called by the guards",
+     "`backend/libs/access/policies/`",
+     "New",
+     "AC-SEC-PLT-03, 04, 23"
+    ],
+    [
+     "[security] api_key_dependency, tenant_dependency, rate_limit_dependency",
+     "Thin route guards of the device API that call the rules above",
+     "`backend/apps/recognition_api/dependencies/`",
+     "New",
+     "AC-SEC-PLT-01, 03, 21"
+    ],
+    [
+     "[security] Session and role guards of the console API (suggested name)",
+     "Same for `admin_api`",
+     "`backend/apps/admin_api/dependencies/`",
+     "New",
+     "AC-SEC-PLT-01, 03"
+    ],
+    [
+     "[security] SignInService, MfaService, UserService",
+     "Sign-in, second factor, password and role changes",
+     "`backend/libs/accounts/services/{sign_in_service,mfa_service,user_service}.py`",
+     "New",
+     "AC-SEC-PLT-04, 07, 36 to 42"
+    ],
+    [
+     "[security] AccountLockPolicy",
+     "Lock after 5 wrong attempts, unlock by an administrator",
+     "`backend/libs/accounts/policies/account_lock_policy.py`",
+     "New",
+     "AC-SEC-PLT-36"
+    ],
+    [
+     "[security] Password policy and common-password check (suggested name)",
+     "12 characters, no reuse of last 5, common list refused",
+     "`backend/libs/accounts/policies/`",
+     "New",
+     "AC-SEC-PLT-37, 41"
+    ],
+    [
+     "[security] KeyService, KeyVerificationService",
+     "Create (shown once), hash, verify in constant time, revoke",
+     "`backend/libs/api_keys/services/{key_service,key_verification_service}.py`",
+     "New",
+     "AC-SEC-PLT-07, 19"
+    ],
+    [
+     "[security] Secure token helper (suggested name)",
+     "One helper over the secure random source for tokens and links",
+     "`backend/libs/common/services/`",
+     "New",
+     "AC-SEC-PLT-11, 37"
+    ]
+   ],
+   "widths": [
+    24,
+    28,
+    28,
+    6,
+    14
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Backend: input handling, audit, limits and errors"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class / component",
+    "Purpose",
+    "Location",
+    "State",
+    "Controls"
+   ],
+   "rows": [
+    [
+     "[security] Request schemas",
+     "Type, length, format and range of every field; allowed sort and filter names",
+     "`backend/apps/*/schemas/<area>/<thing>_schema.py`",
+     "New",
+     "AC-SEC-PLT-12, 16"
+    ],
+    [
+     "[security] Repositories (parameterised only)",
+     "The only code that touches the database; tenant filter applied",
+     "`backend/libs/<lib>/repositories/<entity>/`; row-level security in `backend/migrations/`",
+     "New",
+     "AC-SEC-PLT-02, 13"
+    ],
+    [
+     "[security] Presenters",
+     "Shape replies, leave out secrets and templates",
+     "`backend/apps/*/presenters/`",
+     "New",
+     "AC-SEC-PLT-09"
+    ],
+    [
+     "[security] Status tables and transition checks",
+     "Allowed status changes for tenants and keys",
+     "`backend/libs/tenants/`, `backend/libs/api_keys/`",
+     "New",
+     "AC-SEC-PLT-19"
+    ],
+    [
+     "[security] Repeat-protection and unit-of-work helpers (suggested name)",
+     "No second effect on repeat; undo on failure",
+     "`backend/libs/database/services/`, `backend/libs/common/services/`",
+     "New",
+     "AC-SEC-PLT-20, 24"
+    ],
+    [
+     "[security] AuditService and audit log model",
+     "Append-only, hash-chained record of sign-ins, refusals, admin actions and role changes",
+     "`backend/libs/audit/services/audit_service.py`, `repositories/audit_log/`, `models/audit_log_model.py`",
+     "New",
+     "AC-SEC-PLT-04, 45, 47"
+    ],
+    [
+     "[security] Logging filter, metrics and alerts",
+     "Masks sensitive fields; strips line breaks; request id; alert rules",
+     "`backend/libs/observability/services/{tracing_service,metrics_service}.py`",
+     "New",
+     "AC-SEC-PLT-09, 17, 48, 49, 50"
+    ],
+    [
+     "[security] RateLimitService, KeyCacheService",
+     "Per-key and sign-in rate limits",
+     "`backend/libs/cache/services/{rate_limit_service,key_cache_service}.py`",
+     "New",
+     "AC-SEC-PLT-21, 39"
+    ],
+    [
+     "[security] body_size_middleware, request_id_middleware",
+     "413 on oversize; request id on every call",
+     "`backend/apps/recognition_api/middleware/`",
+     "New",
+     "AC-SEC-PLT-15, 21"
+    ],
+    [
+     "[security] Header, CORS and no-store middleware (suggested name)",
+     "Header set, origin allow-list, no-store on sensitive routes, cookie attributes",
+     "`backend/apps/admin_api/middleware/`",
+     "New",
+     "AC-SEC-PLT-10, 25, 26, 40"
+    ],
+    [
+     "[security] Image check",
+     "Content, size and decode check; image not stored",
+     "`backend/libs/ml_runtime/`",
+     "Existing in the proof of concept, to be extended",
+     "AC-SEC-PLT-15"
+    ],
+    [
+     "[security] Base exception and exception handler",
+     "One failure body, no internal detail",
+     "`backend/libs/common/errors/base_exception.py`; one handler in each app `main.py`",
+     "New",
+     "AC-SEC-PLT-23, 28"
+    ],
+    [
+     "[security] Outside-call client (suggested name)",
+     "Timeout, growing retry, breaker, call cap",
+     "`backend/libs/common/services/`",
+     "New",
+     "AC-SEC-PLT-52, 53"
+    ],
+    [
+     "[security] Queue job contracts",
+     "Plain JSON with a schema, no pickle",
+     "`backend/libs/queues/ports/job_queue_port.py`, `services/job_names_service.py`",
+     "New",
+     "AC-SEC-PLT-46"
+    ],
+    [
+     "[security] Settings",
+     "Typed settings from the environment; production profile; CORS list; no default keys",
+     "`backend/config/` and `.env.example`",
+     "New",
+     "AC-SEC-PLT-05, 26, 27, 29"
+    ],
+    [
+     "[security] Model fetch and integrity check",
+     "Hash check after fetch and at start-up",
+     "`backend/scripts/` (model fetch), `backend/libs/ml_runtime/`",
+     "New",
+     "AC-SEC-PLT-34, 44"
+    ]
+   ],
+   "widths": [
+    24,
+    28,
+    28,
+    6,
+    14
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Front end, delivery and tests"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class / component",
+    "Purpose",
+    "Location",
+    "State",
+    "Controls"
+   ],
+   "rows": [
+    [
+     "[security] Console output rules and header config",
+     "Text shown as text, no raw HTML, content policy and headers",
+     "`frontend/src/` shared components; Next.js config (suggested location)",
+     "New",
+     "AC-SEC-PLT-14, 25"
+    ],
+    [
+     "[security] ConfirmWithReason, SecretShownOnce",
+     "Same confirm and copy-once behaviour everywhere",
+     "`frontend/src/components/console/`",
+     "New",
+     "AC-SEC-PLT-07, 20"
+    ],
+    [
+     "[security] Sign-in and second-factor pages",
+     "No token in script; the same message for unknown or wrong account",
+     "`frontend/src/features/auth/`, `app/(public)/login/page.tsx`",
+     "New",
+     "AC-SEC-PLT-39, 40, 42"
+    ],
+    [
+     "[security] Pipeline gates",
+     "Secrets scan, static rules, dependency audit, bill of materials, lock-file install, log scan, image scan",
+     "Jenkins pipeline; `backend/pyproject.toml`, `backend/uv.lock`, front-end lock file",
+     "New",
+     "AC-SEC-PLT-08, 18, 31 to 35, 43, 48"
+    ],
+    [
+     "[security] Container and infrastructure settings",
+     "Non-root user, least-privilege roles, encryption at rest, log store",
+     "`backend/Dockerfile`; infrastructure code (suggested location)",
+     "New",
+     "AC-SEC-PLT-06, 30, 50"
+    ],
+    [
+     "[security] Security tests",
+     "Route inventory, tenant-boundary, role, header, injection, session tests",
+     "`backend/tests/security/`, `backend/tests/api/`",
+     "New",
+     "All criteria"
+    ],
+    [
+     "[security] Threat notes and incident plan",
+     "Written documents kept with the LLD",
+     "Platform security LLD, section 7a (suggested location)",
+     "New",
+     "AC-SEC-PLT-22, 51"
+    ]
+   ],
+   "widths": [
+    24,
+    28,
+    28,
+    6,
+    14
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "9d Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A locked Super Admin: who unlocks the only administrator is not stated (Appendix B).",
+    "Public routes are only the five on the written list; a new route without a guard fails the route inventory test (AC-SEC-PLT-01).",
+    "Platform Super Admin acts across tenants: the tenant filter takes the tenant from the route and the audit entry names the tenant, never from the body (AC-SEC-PLT-02, 47).",
+    "A check that cannot decide (key service down, permission lookup error) refuses; it never allows (AC-SEC-PLT-23).",
+    "A dependency finding with no fix available does not stop the build but is logged with a reason (AC-SEC-PLT-31).",
+    "If ABC chooses single sign-on later, control SC-A07-05 becomes applicable (Appendix B, G-6)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "Backend packages: `libs/access`, `libs/accounts`, `libs/api_keys`, `libs/audit`, `libs/cache`, `libs/observability`, `libs/common`, `libs/queues`, `libs/database`, `libs/ml_runtime` (image check, model integrity), `config/`, `apps/*/middleware`, `apps/*/schemas`, `apps/*/presenters`. Front end: `src/components/console`, `src/features/auth`. Delivery: Jenkins pipeline, Dockerfile, infrastructure code."
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Note"
+   ],
+   "rows": [
+    [
+     "Every other epic reuses these controls",
+     "INTERNAL-CONFIRMED",
+     "The epic exists as part of this set; the 24 other epics cite it in their section 15"
+    ],
+    [
+     "Jenkins pipeline and secret service (gates of AC-SEC-PLT-08, 31 to 35, 43)",
+     "INTERNAL-CONFIRMED",
+     "Named in baseline sections 4 and 6"
+    ],
+    [
+     "Log store and alert e-mail to the operations list (AC-SEC-PLT-49, 50)",
+     "INTERNAL-TBD-Future",
+     "Needs EPIC-API-08 Deployment and tenancy; assumed interface: one log store per environment, write-only for services; resolved when the deployment design (Option A or B) is fixed"
+    ],
+    [
+     "E-mail service INT-04 (timeout, retry, breaker, AC-SEC-PLT-52, 53)",
+     "EXTERNAL-CONFIRMED",
+     "Listed as INT-04 in the HLD; the provider is chosen by the host"
+    ],
+    [
+     "Key service (secrets, encryption keys, AC-SEC-PLT-06)",
+     "EXTERNAL-CONFIRMED",
+     "KMS (Option A) or disk encryption (Option B), HLD section 11"
+    ],
+    [
+     "Infrared camera hook (AC-SEC-PLT-52, 53)",
+     "INTERNAL-TBD-Future",
+     "Needs EPIC-API-03 Live-person check; assumed interface: the shared outside-call client; resolved when the hook is built"
+    ],
+    [
+     "Single sign-on INT-03",
+     "INTERNAL-TBD-Future",
+     "Optional, not in Phase 1; needs a future identity epic; assumed interface: OIDC or SAML; resolved when Q-IAM-01 is answered (G-6)"
+    ]
+   ],
+   "widths": [
+    40,
+    18,
+    42
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "This epic has no screen. Its criteria are the 53 applicable controls of the secure coding baseline, each written as behaviour a test can check, in the baseline's numbering (AC-SEC-PLT-nn). A criterion whose ID is in blue is a suggestion ABC must confirm (it maps to no FRD requirement beyond FR-044.5 in general terms); black ones serve a stated FRD requirement or security NFR row. Every criterion carries an OWASP tag (internal tag only). Scope for all 53: In scope (see gap G-1 on effort)."
+  },
+  {
+   "t": "h5",
+   "text": "Access control (5 criteria)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID and OWASP",
+    "Given / When / Then",
+    "FRD or NFR row served",
+    "Test (baseline control)"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-01\nOWASP: A01",
+     "**Given** a caller without the permission, **when** they call any protected route, **then** the server refuses with the standard error and writes a security-log entry. No route is open unless it is on the written public list (health check, sign-in, set-password, forgot-password, second-factor).",
+     "FR-044.1; FR-005; FR-006",
+     "API: route inventory test, every route has a guard or is on the public list (SC-A01-01)"
+    ],
+    [
+     "AC-SEC-PLT-02\nOWASP: A01",
+     "**Given** a signed-in user, **when** they change an ID in the request to another user's or another tenant's record, **then** the record is not returned or changed.",
+     "FR-044.1",
+     "API: negative tests per resource (SC-A01-02)"
+    ],
+    [
+     "AC-SEC-PLT-03\nOWASP: A01",
+     "**Given** a button hidden for a role (Platform Support 10002 and Viewer 20002 have no admin actions), **when** the same action is called directly on the API as that role, **then** it is refused.",
+     "FR-005; FR-006",
+     "API: one direct-call test per restricted action (SC-A01-03)"
+    ],
+    [
+     "AC-SEC-PLT-04\nOWASP: A01, A09",
+     "**Given** a role or permission change, **when** the user makes their next request, **then** the new rights apply, and the change is in the audit log with who, what and when.",
+     "FR-006",
+     "API test plus audit-log check (SC-A01-05)"
+    ],
+    [
+     "AC-SEC-PLT-23\nOWASP: A04, A01",
+     "**Given** an error inside a security check (permission lookup, token check, key check), **when** the request is handled, **then** it is refused with the standard error, never allowed.",
+     "FR-044.1",
+     "API: make each check fail on purpose and expect refusal (SC-A04-05)"
+    ]
+   ],
+   "widths": [
+    16,
+    50,
+    14,
+    20
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Input handling (12 criteria)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID and OWASP",
+    "Given / When / Then",
+    "FRD or NFR row served",
+    "Test (baseline control)"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-12\nOWASP: A03",
+     "**Given** a request with a wrong type, length, format or range in any field, **when** it is sent, **then** the server refuses it with the standard error naming the field and nothing is saved.",
+     "FR-031",
+     "API: one negative test per contract and field rule (SC-A03-01)"
+    ],
+    [
+     "AC-SEC-PLT-13\nOWASP: A03",
+     "**Given** hostile strings (quote, comment, statement separator) in any field or search, **when** they are sent, **then** they are treated as plain text and no query is altered.",
+     "FR-044.5",
+     "API: injection-string dataset; static rule against built queries (SC-A03-02)"
+    ],
+    [
+     "AC-SEC-PLT-14\nOWASP: A03",
+     "**Given** text that contains markup or script, **when** it is shown on any screen, **then** it is shown as text and does not run.",
+     "FR-044.5",
+     "Browser: script-string dataset (SC-A03-03)"
+    ],
+    [
+     "AC-SEC-PLT-15\nOWASP: A03, A04, A08",
+     "**Given** an image with a wrong type (by content, not name), too large, an unsafe name or damaged, **when** it is uploaded, **then** it is refused (413 for oversize) and an accepted image is processed in memory and not stored.",
+     "FR-044.3; FR-028",
+     "API: upload test set (SC-A03-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-16\nOWASP: A03",
+     "**Given** a sort or filter name that is not on the list, **when** it is sent, **then** it is refused.",
+     "{blue}FR-044.5",
+     "API: negative tests per list contract (SC-A03-05)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-17\nOWASP: A03",
+     "**Given** a value with line-break characters in a field that is written to a response header, a log line or an e-mail header, **when** it is used, **then** the line breaks are removed or encoded and no extra header, log entry or e-mail recipient appears.",
+     "{blue}FR-044.5",
+     "API: injection dataset with line breaks; log and mail trap (SC-A03-06)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-18\nOWASP: A03",
+     "**Given** the code, **when** it is scanned, **then** no operating-system command is started from input and no shell is used; where a command is unavoidable, the arguments are fixed or whitelisted.",
+     "{blue}FR-044.5",
+     "Static rule in the pipeline (SC-A03-07)"
+    ],
+    [
+     "AC-SEC-PLT-19\nOWASP: A04",
+     "**Given** an item in any status (tenant: active, suspended, offboarded; API key: active, revoked), **when** a change that is not an allowed transition is requested, **then** it is refused and the status is unchanged.",
+     "FR-001; FR-002; FR-008",
+     "API: transition table test, every pair (SC-A04-01)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-20\nOWASP: A04",
+     "**Given** an action sent twice (double click, retry, replay) such as enrol, create tenant, create key or bulk upload, **when** the second arrives, **then** it has no second effect.",
+     "{blue}FR-044.5",
+     "API: idempotency tests (SC-A04-02)"
+    ],
+    [
+     "AC-SEC-PLT-21\nOWASP: A04",
+     "**Given** a request beyond the stated size, page size or rate, **when** it is sent, **then** it is refused or limited with the standard error.",
+     "FR-044.3; FR-042",
+     "API: limit tests from the NFR section (SC-A04-03)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-24\nOWASP: A04",
+     "**Given** an action with several writes (offboarding, bulk enrolment, deletion), **when** a step fails, **then** every earlier write of that action is undone and the caller gets the standard error.",
+     "{blue}FR-044.5",
+     "API: forced-failure test per multi-step action (SC-A04-06)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-46\nOWASP: A08",
+     "**Given** a background job read from the queue, **when** it is read, **then** only plain data with a schema is accepted and no code or object type comes from the input.",
+     "{blue}FR-044.5",
+     "Static rule; crafted-payload test (SC-A08-06)"
+    ]
+   ],
+   "widths": [
+    16,
+    50,
+    14,
+    20
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Session and credentials (9 criteria)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID and OWASP",
+    "Given / When / Then",
+    "FRD or NFR row served",
+    "Test (baseline control)"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-07\nOWASP: A02",
+     "**Given** the database after a password or API key is saved, **when** the stored value is read, **then** it is a salted hash, never the original.",
+     "FR-044.1; FR-044.4",
+     "API: data-store inspection test (SC-A02-03)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-11\nOWASP: A02",
+     "**Given** a token, session value, reset link or one-time value, **when** it is created, **then** it comes from the platform's secure random source and is long enough to be guessed only by chance; a non-secure random call in security code is refused by the static rule.",
+     "{blue}FR-044.1",
+     "Static rule plus unit test of token length (SC-A02-07)"
+    ],
+    [
+     "AC-SEC-PLT-36\nOWASP: A07",
+     "**Given** 5 wrong sign-ins in a row, **when** another is tried, **then** the account is locked until an administrator unlocks it (T-D2).",
+     "FR-006.1; FR-044.4",
+     "API: lock-out tests with the project's numbers (SC-A07-01)"
+    ],
+    [
+     "AC-SEC-PLT-37\nOWASP: A07",
+     "**Given** a new password that is shorter than 12 characters or repeats one of the last 5, **when** it is set, **then** it is refused; a reset or invitation link works once, expires after 7 days (T-D8), and a resend cancels the earlier link.",
+     "FR-006; FR-044.4",
+     "API: policy and reset tests (SC-A07-02)"
+    ],
+    [
+     "AC-SEC-PLT-38\nOWASP: A07",
+     "**Given** an idle session (15 minutes, T-D2) or an access token older than 15 minutes with no valid 8-hour refresh, **when** a request arrives, **then** it is refused; sign-out ends the session on the server; each refresh value is replaced by a new one.",
+     "FR-044.4",
+     "API: session tests with the project's times (SC-A07-03)"
+    ],
+    [
+     "AC-SEC-PLT-39\nOWASP: A07",
+     "**Given** repeated sign-in or reset requests, **when** the limit is passed, **then** they are limited; the answer is the same whether or not the account exists.",
+     "FR-005; FR-044.4",
+     "API: rate and message tests (SC-A07-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-40\nOWASP: A07",
+     "**Given** a cookie that holds a session value, **when** it is set, **then** it is not readable by page scripts, is sent only over secure transport and is not sent on cross-site requests; and **given** a successful sign-in, **then** a new session value is issued and the old one no longer works.",
+     "{blue}FR-044.4",
+     "API: cookie attribute test; session-fixation test (SC-A07-06)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-41\nOWASP: A07",
+     "**Given** a new password that is on the list of common or breached passwords, **when** it is set, **then** it is refused with the standard error and the rule is stated to the user (list source to be confirmed).",
+     "{blue}FR-044.4",
+     "API: policy test with a sample of listed passwords (SC-A07-07)"
+    ],
+    [
+     "AC-SEC-PLT-42\nOWASP: A07",
+     "**Given** a Platform Super Admin or Tenant Admin, **when** they sign in, **then** a second proof from the authenticator app is required at every sign-in (L-D4); no text message and no recovery codes in Phase 1.",
+     "FR-044.4; FR-005; FR-006",
+     "API: sign-in test for the named roles (SC-A07-08)"
+    ]
+   ],
+   "widths": [
+    16,
+    50,
+    14,
+    20
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Audit and logging (7 criteria)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID and OWASP",
+    "Given / When / Then",
+    "FRD or NFR row served",
+    "Test (baseline control)"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-09\nOWASP: A02",
+     "**Given** a response or a log line that carries a sensitive field (face template, API key secret, password hash, second-factor secret, tokens), **when** it is produced, **then** the field is masked or left out.",
+     "FR-028; FR-044.2",
+     "API: response and log tests per sensitive field (SC-A02-05)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-45\nOWASP: A08",
+     "**Given** the audit log, **when** a past entry is changed or removed, **then** the change is detected; only the retention job deletes.",
+     "{blue}FR-023",
+     "API: chain or append-only check (SC-A08-03)"
+    ],
+    [
+     "AC-SEC-PLT-47\nOWASP: A09",
+     "**Given** a sign-in (success or failure), a refusal, an administrator action or a privilege change, **when** it happens, **then** an entry with who, what, when and result is written.",
+     "FR-023; FR-044.5",
+     "API: audit-log tests per event type (SC-A09-01)"
+    ],
+    [
+     "AC-SEC-PLT-48\nOWASP: A09, A02",
+     "**Given** the logs of a test run, **when** they are scanned, **then** no secret, image, face template or unmasked sensitive value is present.",
+     "FR-028; FR-044.2",
+     "Static: log scan (SC-A09-02)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-49\nOWASP: A09",
+     "**Given** repeated failed sign-ins or unusual key use passing the stated threshold, **when** it happens, **then** an alert is raised to the named owner.",
+     "{blue}FR-044.5",
+     "Config: monitoring rules (SC-A09-03)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-50\nOWASP: A09",
+     "**Given** the logs of every service, **when** the settings are read, **then** they go to one store, cannot be changed by the services that write them, and are kept for 3 months (T-D4).",
+     "{blue}FR-044.5",
+     "Config: log store and retention settings (SC-A09-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-51\nOWASP: A09",
+     "**Given** a suspected security event, **when** the team needs to act, **then** a short written plan names the owner, steps, contacts and evidence to keep, and it was walked through once before go-live.",
+     "{blue}FR-044.5",
+     "Process: plan and walk-through record (SC-A09-05)"
+    ]
+   ],
+   "widths": [
+    16,
+    50,
+    14,
+    20
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Configuration and delivery (17 criteria)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID and OWASP",
+    "Given / When / Then",
+    "FRD or NFR row served",
+    "Test (baseline control)"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-05\nOWASP: A02",
+     "**Given** any request over plain HTTP, **when** it reaches the entry point, **then** it is redirected or refused; secure transport settings are on for the database, cache and outside calls.",
+     "FR-044.2",
+     "Config: environment inspection, entry-point scan (SC-A02-01)"
+    ],
+    [
+     "AC-SEC-PLT-06\nOWASP: A02",
+     "**Given** stored business data and backups, **when** the storage settings are read, **then** encryption at rest is on and keys are held in a key service.",
+     "FR-044.2",
+     "Config: infrastructure evidence (SC-A02-02)"
+    ],
+    [
+     "AC-SEC-PLT-08\nOWASP: A02",
+     "**Given** the repository, build images, test fixtures and logs, **when** they are scanned, **then** no secret, key, token or password is found.",
+     "FR-044.5",
+     "Static: secrets scan in the pipeline (SC-A02-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-10\nOWASP: A02",
+     "**Given** a response that carries sensitive data (sign-in, personal data, keys, exports), **when** it is returned, **then** it tells browsers and proxies not to store it.",
+     "{blue}FR-044.2",
+     "API: header test on the sensitive routes (SC-A02-06)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-22\nOWASP: A04",
+     "**Given** the sign-in, API key, tenant switch, deletion and terminal-link flows, **when** the design is reviewed, **then** a short threat note exists with the abuse cases and the controls that answer them.",
+     "{blue}FR-044.5",
+     "Process: threat note kept with the LLD (SC-A04-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-25\nOWASP: A05",
+     "**Given** any response, **when** its headers are read, **then** the project's header set is present (content policy, no content-type guessing, frame protection, referrer policy, transport policy).",
+     "{blue}FR-044.5",
+     "API: header test on a sample of routes; scan (SC-A05-01)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-26\nOWASP: A05",
+     "**Given** a request from an origin that is not on the allow-list, **when** it is made, **then** it is refused.",
+     "{blue}FR-044.5",
+     "API: cross-origin test (SC-A05-02)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-27\nOWASP: A05",
+     "**Given** the production configuration, **when** it is inspected, **then** there are no default credentials and no debug or documentation endpoints.",
+     "{blue}FR-044.5",
+     "Config check per environment (SC-A05-03)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-29\nOWASP: A05",
+     "**Given** the repository, **when** it is searched, **then** no production value is stored; each environment reads its own settings.",
+     "{blue}FR-044.5",
+     "Static: configuration review; secrets scan (SC-A05-05)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-30\nOWASP: A05",
+     "**Given** a running service or container, **when** its settings are read, **then** it does not run as the administrator user and holds only the cloud permissions it needs (no wildcard permissions).",
+     "{blue}FR-044.5",
+     "Config: image user and permission-policy review (SC-A05-06)"
+    ],
+    [
+     "AC-SEC-PLT-31\nOWASP: A06",
+     "**Given** a build, **when** the dependency audit runs, **then** known critical and high findings that have a fix stop the build; findings without a fix are logged with a reason.",
+     "FR-044.5",
+     "Static: audit report per build (SC-A06-01)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-32\nOWASP: A06",
+     "**Given** the dependency files, **when** they are read, **then** versions are locked and updates are done on a schedule.",
+     "{blue}FR-044.5",
+     "Static: lock files; update schedule (SC-A06-02)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-33\nOWASP: A06",
+     "**Given** a release, **when** asked, **then** the list of all components, direct and indirect, with versions is available for that exact release.",
+     "{blue}FR-044.5",
+     "Static: inventory file per release (SC-A06-03)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-34\nOWASP: A06, A08",
+     "**Given** a build, **when** dependencies are installed, **then** they come only from the approved registry, are installed from the lock file, and a package whose hash or signature does not match stops the build; model files are checked by hash after fetch.",
+     "{blue}FR-044.5",
+     "Static: lock file with integrity hashes; install step (SC-A06-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-35\nOWASP: A06, A08",
+     "**Given** the pipeline, **when** its settings are read, **then** the main line is protected, the person who writes a change is not the only one who can release it, build runners are isolated, and pipeline secrets are held in the secret service.",
+     "{blue}FR-044.5",
+     "Config: branch rules, runner settings, access list (SC-A06-05)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-43\nOWASP: A08",
+     "**Given** a change to the main line, **when** it is merged, **then** it was reviewed and the release image was built by the pipeline.",
+     "{blue}FR-044.5",
+     "Process: branch rules; pipeline settings (SC-A08-01)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-44\nOWASP: A08",
+     "**Given** a model file, **when** it is fetched and at start-up, **then** its checksum is checked and a changed file is refused.",
+     "{blue}FR-044.5",
+     "API: tamper test (SC-A08-02)"
+    ]
+   ],
+   "widths": [
+    16,
+    50,
+    14,
+    20
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Error handling (3 criteria)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID and OWASP",
+    "Given / When / Then",
+    "FRD or NFR row served",
+    "Test (baseline control)"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-28\nOWASP: A05",
+     "**Given** any failure, **when** the server answers, **then** the body is the standard failure body without stack, query, path or library names.",
+     "FR-031",
+     "API: forced-error tests (SC-A05-04)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-52\nOWASP: A10",
+     "**Given** a slow or failing outside system (e-mail service, key service, infrared hook), **when** the server calls it, **then** the call times out, the failure is handled and no internal detail is returned.",
+     "{blue}FR-044.5",
+     "API: stubbed slow and failing service (SC-A10-02)"
+    ],
+    [
+     "{blue}AC-SEC-PLT-53\nOWASP: A10",
+     "**Given** an outside system that fails or is slow and is called repeatedly, **when** retries happen, **then** each waits longer and they stop after a stated number, a breaker stops further calls for a stated time, and the number of calls at once is capped.",
+     "{blue}FR-044.5",
+     "API: stubbed failing service; limits in configuration (SC-A10-03)"
+    ]
+   ],
+   "widths": [
+    16,
+    50,
+    14,
+    20
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR / security row",
+    "Requirement",
+    "Source",
+    "Status"
+   ],
+   "rows": [
+    [
+     "S1 Access control",
+     "Server-enforced, role-based, tenant from the credential (AC-SEC-PLT-01 to 04, 23)",
+     "FR-044.1; baseline section 4",
+     "Stated"
+    ],
+    [
+     "S2 Authentication and session",
+     "Username, password and second factor; lock after 5; 15-minute idle; 8-hour rotating refresh (AC-SEC-PLT-36 to 42)",
+     "FR-044.4; baseline section 7; decisions T-D2, T-D8, L-D4",
+     "Stated; other numbers Suggested - to confirm"
+    ],
+    [
+     "S3 Input validation",
+     "Server-side validation, safe queries, safe display (AC-SEC-PLT-12 to 18)",
+     "FR-044.5; baseline section 4",
+     "Stated"
+    ],
+    [
+     "S4 Protection of sensitive data",
+     "TLS, encryption at rest, hashed secrets, masking, no image stored (AC-SEC-PLT-05 to 11)",
+     "FR-044.2; baseline section 4",
+     "Stated; TLS 1.3 against 1.2 or higher, see Appendix B"
+    ],
+    [
+     "S5 Audit logging",
+     "Who, what, when, result; tamper-evident; 3-month log retention (AC-SEC-PLT-45, 47 to 51)",
+     "FR-023; baseline; T-D4",
+     "Stated; audit retention to confirm (Appendix B)"
+    ],
+    [
+     "S6 Secure configuration and dependency checks",
+     "Headers, CORS, no defaults, scans, bill of materials (AC-SEC-PLT-25 to 35, 43, 44)",
+     "FR-044.5; baseline",
+     "Stated"
+    ],
+    [
+     "S7 Error handling",
+     "One failure body, no internal detail (AC-SEC-PLT-28, 52, 53)",
+     "FR-031; baseline",
+     "Stated"
+    ],
+    [
+     "Rate and size limits",
+     "12 MB image, 1280 px, 50 MB compressed, 413; per-key limit",
+     "FR-044.3; FR-042",
+     "Stated; numbers depend on Q-001 and Q-017 (open)"
+    ],
+    [
+     "Throughput and speed",
+     "15 to 25 checks a second per 8-core server; p95 under 250 ms; 99.5 percent availability",
+     "FR-042; HLD section 11",
+     "Requires Customer Input (Q-017 open)"
+    ],
+    [
+     "Independent penetration test, certification",
+     "Not included; Deepmindz runs its own OWASP-based tests",
+     "Baseline section 2; Q-018",
+     "{blue}CR-baseline: priced separately if ABC asks"
+    ],
+    [
+     "Effort for the 53 controls",
+     "72 hours of OWASP implementation and 52 hours of security testing in estimate v1",
+     "Baseline gap G-1",
+     "{blue}CR-baseline for any excess"
+    ]
+   ],
+   "widths": [
+    22,
+    40,
+    24,
+    14
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "p",
+   "text": "One tenant can never read another tenant's faces or logs; a stolen key or password has limited use; every administrator action is on record; and each module reuses the same checks instead of building its own, so the security criteria are built and tested once. It also gives ABC a written list of what was built for FR-044."
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "EPIC",
+    "Dependency"
+   ],
+   "rows": [
+    [
+     "EPIC-LGN-01 Administrator sign-in and recovery",
+     "Reuses sign-in, lock-out, session, second-factor and reset controls (AC-SEC-PLT-36 to 42)"
+    ],
+    [
+     "EPIC-PLT-01 Tenant onboarding and lifecycle",
+     "Reuses status tables, repeat protection, audit"
+    ],
+    [
+     "EPIC-PLT-02 Tenant limits and features",
+     "Reuses status checks, limits"
+    ],
+    [
+     "EPIC-PLT-03 Platform overview and usage",
+     "Reuses guards, list contracts"
+    ],
+    [
+     "EPIC-PLT-04 Platform administrators",
+     "Reuses role change, lock, password and second-factor controls"
+    ],
+    [
+     "EPIC-TEN-01 Tenant dashboard",
+     "Reuses guards, tenant filter, output rules"
+    ],
+    [
+     "EPIC-TEN-02 Employee list",
+     "Reuses tenant filter, list contracts, masking"
+    ],
+    [
+     "EPIC-TEN-03 Employee photo upload",
+     "Reuses image check, repeat protection, rollback"
+    ],
+    [
+     "EPIC-TEN-04 Sites and groups",
+     "Reuses tenant filter, status tables"
+    ],
+    [
+     "EPIC-TEN-05 API keys",
+     "Reuses key hashing, secure random, status table, no-store"
+    ],
+    [
+     "EPIC-TEN-06 Match strictness and policy",
+     "Reuses role guards, audit"
+    ],
+    [
+     "EPIC-TEN-07 Audit log",
+     "Reuses the audit writer and hash chain"
+    ],
+    [
+     "EPIC-TEN-08 Tenant usage",
+     "Reuses list contracts, no-store on exports"
+    ],
+    [
+     "EPIC-TEN-09 Tenant users and roles",
+     "Reuses role change, invitation and password controls"
+    ],
+    [
+     "EPIC-TEN-10 Accuracy and speed dashboard",
+     "Reuses guards, output rules"
+    ],
+    [
+     "EPIC-API-01 Enrolment API",
+     "Reuses key guard, image check, repeat protection, rate limit"
+    ],
+    [
+     "EPIC-API-02 Recognition API (verify, identify, decision)",
+     "Reuses key guard, limits, model integrity"
+    ],
+    [
+     "EPIC-API-03 Live-person check",
+     "Reuses key guard, limits, outside-call client for the infrared hook"
+    ],
+    [
+     "EPIC-API-04 Presence gate",
+     "Reuses key guard, limits"
+    ],
+    [
+     "EPIC-API-05 REST contract and terminal link",
+     "Reuses standard failure body, key guard, public route list"
+    ],
+    [
+     "EPIC-API-06 Operations and reports",
+     "Reuses list contracts, export no-store, alerts"
+    ],
+    [
+     "EPIC-API-07 Privacy and data protection",
+     "Reuses masking, audit, encryption, rollback"
+    ],
+    [
+     "EPIC-API-08 Deployment and tenancy",
+     "Reuses configuration, container, log store and pipeline controls; log store is INTERNAL-TBD-Future here"
+    ],
+    [
+     "EPIC-API-09 Non-functional requirements and acceptance",
+     "Takes the test results of this epic as the security test of FR-045.2"
+    ]
+   ],
+   "widths": [
+    40,
+    60
+   ]
+  },
+  {
+   "t": "p",
+   "text": "EPIC-SEC-01 is INTERNAL-CONFIRMED (this epic). It depends on no other epic to be built and never blocks another epic: until a control exists, a module records it as INTERNAL-TBD-Future with the assumed interface."
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Independent penetration test, certification, any claim of compliance (Q-018; baseline section 2).",
+    "Single sign-on (control SC-A07-05, N/A in Phase 1; Q-IAM-01).",
+    "Signed documents, webhooks and callbacks, fetching user-supplied addresses, script and style loaded from another origin (N/A, Appendix B).",
+    "Phase 2 requirements (FR-035 to FR-038).",
+    "Business rules of each module (they stay in the module epics)."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Risk",
+    "Effect",
+    "Suggested answer"
+   ],
+   "rows": [
+    [
+     "Effort of 53 controls may exceed the 124 hours in estimate v1",
+     "Overrun in sprint 1",
+     "Check when the LLD is written; raise a change request for the excess (G-1)"
+    ],
+    [
+     "Suggested numbers (lock, idle, retention) not confirmed",
+     "Tests change late",
+     "Confirm the baseline section 7 table before the LLD"
+    ],
+    [
+     "A module builds its own copy of a guard",
+     "Gaps and duplicated tests",
+     "Structure checker and route inventory test (AC-SEC-PLT-01)"
+    ],
+    [
+     "Proposal wording on penetration test still conflicts",
+     "Customer expectation",
+     "Correct wording (G-2)"
+    ],
+    [
+     "Template stored as a plain vector",
+     "ABC security review may ask for more",
+     "Review with ABC (G-5)"
+    ]
+   ],
+   "widths": [
+    40,
+    24,
+    36
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Appendix A - Traceability (RTM)"
+  },
+  {
+   "t": "p",
+   "text": "This epic has no FRD requirement of its own, so there is no row per requirement. Each row below is one acceptance criterion with its baseline control, OWASP tag and the epics that reuse it (taken from the security themes of the other epics). User story, LLD file, sub-task, test case and sprint stay empty until their step."
+  },
+  {
+   "t": "table",
+   "headers": [
+    "AC-SEC-PLT id",
+    "Baseline control",
+    "Group",
+    "OWASP",
+    "FRD / NFR row",
+    "Reused by epics",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "AC-SEC-PLT-01",
+     "SC-A01-01",
+     "Access control",
+     "A01",
+     "FR-044.1; FR-005; FR-006",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-02",
+     "SC-A01-02",
+     "Access control",
+     "A01",
+     "FR-044.1",
+     "All 24 epics except LGN-01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-03",
+     "SC-A01-03",
+     "Access control",
+     "A01",
+     "FR-005; FR-006",
+     "PLT-01..04, TEN-01..10, API-05, API-06, API-07",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-04",
+     "SC-A01-05",
+     "Access control",
+     "A01, A09",
+     "FR-006",
+     "LGN-01, PLT-04, TEN-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-05",
+     "SC-A02-01",
+     "Configuration and delivery",
+     "A02",
+     "FR-044.2",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-06",
+     "SC-A02-02",
+     "Configuration and delivery",
+     "A02",
+     "FR-044.2",
+     "PLT-01, TEN-03, API-01, API-07, API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-07",
+     "SC-A02-03",
+     "Session and credentials",
+     "A02",
+     "FR-044.1; FR-044.4",
+     "LGN-01, PLT-04, TEN-05, TEN-09, API-05",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-08",
+     "SC-A02-04",
+     "Configuration and delivery",
+     "A02",
+     "FR-044.5",
+     "All 24 epics (pipeline gate)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-09",
+     "SC-A02-05",
+     "Audit and logging",
+     "A02",
+     "FR-028; FR-044.2",
+     "LGN-01, PLT-04, TEN-02, TEN-03, TEN-05, TEN-07, API-01..04, API-07",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-10",
+     "SC-A02-06",
+     "Configuration and delivery",
+     "A02",
+     "{blue}FR-044.2",
+     "LGN-01, PLT-04, TEN-02, TEN-05, TEN-07, TEN-08, TEN-09, API-06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-11",
+     "SC-A02-07",
+     "Session and credentials",
+     "A02",
+     "{blue}FR-044.1",
+     "LGN-01, PLT-04, TEN-05, TEN-09, API-05",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-12",
+     "SC-A03-01",
+     "Input handling",
+     "A03",
+     "FR-031",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-13",
+     "SC-A03-02",
+     "Input handling",
+     "A03",
+     "FR-044.5",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-14",
+     "SC-A03-03",
+     "Input handling",
+     "A03",
+     "FR-044.5",
+     "All console epics (LGN-01, PLT-01..04, TEN-01..10)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-15",
+     "SC-A03-04",
+     "Input handling",
+     "A03, A04, A08",
+     "FR-044.3; FR-028",
+     "TEN-03, API-01, API-02, API-03, API-04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-16",
+     "SC-A03-05",
+     "Input handling",
+     "A03",
+     "{blue}FR-044.5",
+     "TEN-02, TEN-07, TEN-08, PLT-01, PLT-03, TEN-09, API-06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-17",
+     "SC-A03-06",
+     "Input handling",
+     "A03",
+     "{blue}FR-044.5",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-18",
+     "SC-A03-07",
+     "Input handling",
+     "A03",
+     "{blue}FR-044.5",
+     "All 24 epics (pipeline gate)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-19",
+     "SC-A04-01",
+     "Input handling",
+     "A04",
+     "FR-001; FR-002; FR-008",
+     "PLT-01, PLT-02, TEN-04, TEN-05, API-08",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-20",
+     "SC-A04-02",
+     "Input handling",
+     "A04",
+     "{blue}FR-044.5",
+     "PLT-01, TEN-03, TEN-05, API-01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-21",
+     "SC-A04-03",
+     "Input handling",
+     "A04",
+     "FR-044.3; FR-042",
+     "API-01..05, TEN-03, TEN-05, PLT-02, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-22",
+     "SC-A04-04",
+     "Configuration and delivery",
+     "A04",
+     "{blue}FR-044.5",
+     "LGN-01, PLT-01, TEN-05, API-05, API-07",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-23",
+     "SC-A04-05",
+     "Access control",
+     "A04, A01",
+     "FR-044.1",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-24",
+     "SC-A04-06",
+     "Input handling",
+     "A04",
+     "{blue}FR-044.5",
+     "PLT-01, TEN-03, API-01, API-07",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-25",
+     "SC-A05-01",
+     "Configuration and delivery",
+     "A05",
+     "{blue}FR-044.5",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-26",
+     "SC-A05-02",
+     "Configuration and delivery",
+     "A05",
+     "{blue}FR-044.5",
+     "All console epics (LGN-01, PLT-01..04, TEN-01..10)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-27",
+     "SC-A05-03",
+     "Configuration and delivery",
+     "A05",
+     "{blue}FR-044.5",
+     "LGN-01, API-05, API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-28",
+     "SC-A05-04",
+     "Error handling",
+     "A05",
+     "FR-031",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-29",
+     "SC-A05-05",
+     "Configuration and delivery",
+     "A05",
+     "{blue}FR-044.5",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-30",
+     "SC-A05-06",
+     "Configuration and delivery",
+     "A05",
+     "{blue}FR-044.5",
+     "API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-31",
+     "SC-A06-01",
+     "Configuration and delivery",
+     "A06",
+     "FR-044.5",
+     "All 24 epics (pipeline gate)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-32",
+     "SC-A06-02",
+     "Configuration and delivery",
+     "A06",
+     "{blue}FR-044.5",
+     "All 24 epics (pipeline gate)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-33",
+     "SC-A06-03",
+     "Configuration and delivery",
+     "A06",
+     "{blue}FR-044.5",
+     "API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-34",
+     "SC-A06-04",
+     "Configuration and delivery",
+     "A06, A08",
+     "{blue}FR-044.5",
+     "API-02, API-03, API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-35",
+     "SC-A06-05",
+     "Configuration and delivery",
+     "A06, A08",
+     "{blue}FR-044.5",
+     "API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-36",
+     "SC-A07-01",
+     "Session and credentials",
+     "A07",
+     "FR-006.1; FR-044.4",
+     "LGN-01, PLT-04, TEN-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-37",
+     "SC-A07-02",
+     "Session and credentials",
+     "A07",
+     "FR-006; FR-044.4",
+     "LGN-01, PLT-04, TEN-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-38",
+     "SC-A07-03",
+     "Session and credentials",
+     "A07",
+     "FR-044.4",
+     "All console epics (LGN-01, PLT-01..04, TEN-01..10)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-39",
+     "SC-A07-04",
+     "Session and credentials",
+     "A07",
+     "FR-005; FR-044.4",
+     "LGN-01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-40",
+     "SC-A07-06",
+     "Session and credentials",
+     "A07",
+     "{blue}FR-044.4",
+     "All console epics (LGN-01, PLT-01..04, TEN-01..10)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-41",
+     "SC-A07-07",
+     "Session and credentials",
+     "A07",
+     "{blue}FR-044.4",
+     "LGN-01, PLT-04, TEN-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-42",
+     "SC-A07-08",
+     "Session and credentials",
+     "A07",
+     "FR-044.4; FR-005; FR-006",
+     "LGN-01, PLT-04, TEN-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-43",
+     "SC-A08-01",
+     "Configuration and delivery",
+     "A08",
+     "{blue}FR-044.5",
+     "All 24 epics (pipeline gate)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-44",
+     "SC-A08-02",
+     "Configuration and delivery",
+     "A08",
+     "{blue}FR-044.5",
+     "API-02, API-03, API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-45",
+     "SC-A08-03",
+     "Audit and logging",
+     "A08",
+     "{blue}FR-023",
+     "TEN-07, API-06, API-07",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-46",
+     "SC-A08-06",
+     "Input handling",
+     "A08",
+     "{blue}FR-044.5",
+     "TEN-03, API-01, API-06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-47",
+     "SC-A09-01",
+     "Audit and logging",
+     "A09",
+     "FR-023; FR-044.5",
+     "All 24 epics",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-48",
+     "SC-A09-02",
+     "Audit and logging",
+     "A09, A02",
+     "FR-028; FR-044.2",
+     "All 24 epics (pipeline gate)",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-49",
+     "SC-A09-03",
+     "Audit and logging",
+     "A09",
+     "{blue}FR-044.5",
+     "LGN-01, TEN-05, API-06, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-50",
+     "SC-A09-04",
+     "Audit and logging",
+     "A09",
+     "{blue}FR-044.5",
+     "TEN-07, API-06, API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-51",
+     "SC-A09-05",
+     "Audit and logging",
+     "A09",
+     "{blue}FR-044.5",
+     "API-07, API-08, API-09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-52",
+     "SC-A10-02",
+     "Error handling",
+     "A10",
+     "{blue}FR-044.5",
+     "LGN-01, PLT-01, PLT-04, TEN-09, API-03, API-06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-53",
+     "SC-A10-03",
+     "Error handling",
+     "A10",
+     "{blue}FR-044.5",
+     "LGN-01, PLT-01, PLT-04, TEN-09, API-03, API-06",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "widths": [
+    9,
+    8,
+    10,
+    6,
+    9,
+    28,
+    6,
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Appendix B - Open Points"
+  },
+  {
+   "t": "h5",
+   "text": "Controls not applicable (6 of 59)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Baseline control",
+    "Reason (from the baseline)",
+    "Revisit when"
+   ],
+   "rows": [
+    [
+     "SC-A01-04",
+     "No item in FDAPI waits for a named holder; an invitation is held by its one-time link (see AC-SEC-PLT-37)",
+     "An approval or hand-over step is added"
+    ],
+    [
+     "SC-A07-05",
+     "Single sign-on is optional and not in Phase 1 (Q-IAM-01 open)",
+     "ABC chooses single sign-on (G-6)"
+    ],
+    [
+     "SC-A08-04",
+     "FDAPI signs no documents",
+     "A signed document is added"
+    ],
+    [
+     "SC-A08-05",
+     "The console loads no script or style from another origin; fonts and charts are self-hosted",
+     "An outside script is added"
+    ],
+    [
+     "SC-A08-07",
+     "FDAPI sends and receives no callbacks or webhooks; the terminal passes the answer on itself (INT-02)",
+     "A webhook is added (INT-02 option)"
+    ],
+    [
+     "SC-A10-01",
+     "No feature fetches an address given by a user; bulk upload takes files, not links",
+     "A feature takes a link"
+    ]
+   ],
+   "widths": [
+    16,
+    56,
+    28
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Gaps from the baseline (decision: open)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Gap",
+    "Suggested decision"
+   ],
+   "rows": [
+    [
+     "G-1",
+     "Estimate v1 prices 72 hours of OWASP implementation and 52 hours of security testing; 53 controls as platform libraries and tests may need more",
+     "Check effort when the LLD is written; raise a change request for any excess (scope then CR-baseline)"
+    ],
+    [
+     "G-2",
+     "Proposal section 6 item 4 mentions a penetration test; the 5 December decision is that it is not included",
+     "Correct the Proposal wording, or note that Q-018 decides it"
+    ],
+    [
+     "G-3",
+     "HLD v0.8 mentioned backup codes; decision L-D4 says no recovery codes in Phase 1",
+     "HLD v0.9 history says the MFA text now follows L-D4; confirm and close"
+    ],
+    [
+     "G-4",
+     "HLD v0.8 pointed the penetration-test question at Q-SEC-01; the query to ABC is Q-018",
+     "HLD v0.9 points at Q-018 but still names Q-SEC-01 beside it, and Annex G (open point 9 and the build-scope sentence) still says Q-SEC-01; align"
+    ],
+    [
+     "G-5",
+     "Face template stored as a plain vector so the index can search it (HLD decision G.1-03)",
+     "Keep; ABC security reviews it (Annex G open point 4)"
+    ],
+    [
+     "G-6",
+     "SC-A07-05 (single sign-on) becomes applicable if ABC chooses single sign-on (Q-IAM-01)",
+     "Revisit when Q-IAM-01 is answered"
+    ]
+   ],
+   "widths": [
+    6,
+    56,
+    38
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Other points found (for the owner to decide)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Point",
+    "Suggested decision"
+   ],
+   "rows": [
+    [
+     "B-7",
+     "FR-044.2 says TLS 1.3; the baseline, HLD section 11 and Annex G say TLS 1.2 or higher (AC-SEC-PLT-05)",
+     "Align the FRD wording with 1.2 or higher, or require 1.3 at the edge"
+    ],
+    [
+     "B-8",
+     "FR-044.5 names an OWASP API Top 10 checklist; the baseline uses the OWASP Top 10 2021 list with a test per control. The API list is not in the baseline",
+     "{blue}Add the API Top 10 crosswalk to the baseline, or reword FR-044.5"
+    ],
+    [
+     "B-9",
+     "FR-044.2 states AES-256; the baseline says encryption at rest is on without naming the algorithm (AC-SEC-PLT-06)",
+     "{blue}Name AES-256 in the test evidence"
+    ],
+    [
+     "B-10",
+     "Second proof at every sign-in is written for the two administrator roles (L-D4). Whether Platform Support (10002) and Viewer (20002) use a second factor is not stated",
+     "{blue}Decide: second factor for all four roles, or record why not"
+    ],
+    [
+     "B-11",
+     "Who unlocks a locked account when the locked user is the only Platform Super Admin is not stated (AC-SEC-PLT-36)",
+     "{blue}Decide: a second Super Admin, or a command-line recovery by the host"
+    ],
+    [
+     "B-12",
+     "Log retention is 3 months (T-D4) but the HLD lists administrator audit as 12 months, asked in Q-SEC-03. The audit log (AC-SEC-PLT-45) and the log store (AC-SEC-PLT-50) may differ",
+     "Decide audit-log retention separately from log-store retention"
+    ],
+    [
+     "B-13",
+     "Rate and size numbers (per-key requests, monthly allowance, planning volume) depend on Q-001 and Q-017, which are open (AC-SEC-PLT-21, 39)",
+     "Answer Q-001 and Q-017, or fix Suggested values"
+    ],
+    [
+     "B-14",
+     "The baseline refers to Q-IAM-01, Q-IAM-02 and Q-SEC-01 to 03; the FRD query pack holds Q-001 to Q-018 only",
+     "Map each to a Q-nnn or keep them as HLD-only points"
+    ],
+    [
+     "B-15",
+     "Source of the common-password list (AC-SEC-PLT-41) and the exact header set (AC-SEC-PLT-25) are Suggested",
+     "Confirm in the platform security LLD"
+    ],
+    [
+     "B-16",
+     "Role refusal rules (Platform Support read-only, Viewer no admin actions) are tested here per direct call, but each screen epic must list its own restricted actions",
+     "Each screen epic lists its restricted actions; this epic tests them (AC-SEC-PLT-03)"
+    ],
+    [
+     "B-17",
+     "No FRD requirement is assigned to this epic in the map; FR-044 sits in EPIC-API-09",
+     "Keep as is; record that this epic builds what FR-044 asks for"
+    ]
+   ],
+   "widths": [
+    6,
+    56,
+    38
+   ]
+  }
+ ]
+}

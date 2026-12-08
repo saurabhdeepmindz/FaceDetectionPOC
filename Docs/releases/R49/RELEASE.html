@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R49 - Admin application, part 21 (EPIC-TEN-02): Employee list</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R49 - Admin application, part 21 (EPIC-TEN-02): Employee list</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R49 as you recommend": the second step of the customer-visible flow (sites and groups, then employees, then photos). The employee tables already existed for the device API; the console had no way to see or manage the people.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN02-001, 005</td>
+<td>List, search, filter, sort and page the employees (Administrator or Viewer)</td>
+<td>S97, S98</td>
+</tr>
+<tr>
+<td>US-TEN02-002, 006</td>
+<td>Edit name, group and custom details</td>
+<td>S97, S98</td>
+</tr>
+<tr>
+<td>US-TEN02-003, 007</td>
+<td>Deactivate and reactivate</td>
+<td>S97, S98</td>
+</tr>
+<tr>
+<td>US-TEN02-009</td>
+<td>A viewer reads the list with no change action</td>
+<td>S98</td>
+</tr>
+<tr>
+<td>US-TEN02-012</td>
+<td>Test pack: roles and tenant separation</td>
+<td>covered by the route tests, the journey and the page tests</td>
+</tr>
+<tr>
+<td>US-TEN02-004, 008, 011</td>
+<td>Start the removal of face data</td>
+<td><strong>not in this release</strong> (EPIC-API-07)</td>
+</tr>
+<tr>
+<td>US-TEN02-010</td>
+<td>Recognition skips a deactivated person</td>
+<td>hand-off to EPIC-API-02: the state is written here</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S97</td>
+<td>Repository, console service, schemas, three routes, composition, journey</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3212, PostgreSQL 37)</td>
+</tr>
+<tr>
+<td>S98</td>
+<td>Readers, service, hook, page and route, page file, browser tests, gates</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 904, Playwright 161)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Employee List</strong> (menu: tenant administrator and viewer) shows employee ID, name, group, whether face data exists, and state. It never shows a face template, image or vector.</li>
+<li><strong>Search</strong> by employee ID, name or group name; filter by state or group; sort by ID or name; <strong>Show more</strong> for the next page (50 at a time).</li>
+<li>The administrator <strong>edits</strong> name, group and custom details in the row. The group must be an active group of the tenant (a person may keep the group they already have). Face data is not touched. If someone else changed the person since the list was read, the save is refused with a message to search again.</li>
+<li><strong>Deactivate</strong> and <strong>Activate</strong> change only the state; the face data and records are kept.</li>
+<li>A viewer sees the list with no Action column; a platform person is refused everywhere; another tenant's person gives the same answer as an unknown one.</li>
+<li>Every change is audited (who, which person, which fields; no name or detail is written to the audit).</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>The employee ID is unique only inside a group, so the page and the routes name a person by the internal id.</li>
+<li>A group from a terminal that has no entry in Sites and Groups shows as "Not in a listed group"; that person can still be edited and keeps the group. Adopting those ids is the open point carried from R48.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 15: search by part of a name and by a group, edit a person's name and group, deactivate and activate, then sign in as a viewer and check the list is read-only.</p>
+<h2>Open points</h2>
+<ul>
+<li>Removing a person's face data (US-TEN02-004, 008, 011) comes with the privacy release (EPIC-API-07): it needs the deletion record and the retention rule.</li>
+<li>Recognition reading the deactivated state (US-TEN02-010) and a check refused for a deactivated group (US-TEN04-005) come with the device API releases.</li>
+<li>Existing group ids from terminals have no entry in Sites and Groups (see R48).</li>
+<li>Mail provider settings (<code>SMTP_*</code>, <code>CONSOLE_BASE_URL</code>): Deepmindz IT will supply them; until set, every invite, send again and approval answers 503.</li>
+<li>Removal of an account that has signed in, and the action log of platform administrators.</li>
+<li>Inviting a further tenant Administrator from the platform side.</li>
+<li>The tenant state is read from the database on every request of a tenant person; a short cache is possible if load shows the need.</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>The limits are stored; reading them into the limiter and the monthly counter is the platform settings release.</li>
+<li>The cache is in memory in one API process; two error shapes; the audit is written on its own session (a failed audit write stops the change, tested; a failure after the audit write could leave an audit entry for a change that was not saved).</li>
+<li>Wording <code>[S]</code> of the new page, the limits (page size, 500 characters of details) still go to ABC for confirmation.</li>
+<li>Next in the suggested order: photo upload (EPIC-TEN-03). The remaining work is in <code>Docs/releases/planned/REMAINING-WORK-2026-12-08.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3212 passed, 0 skipped, 3 xfailed; Vitest 904)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 161 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; tenant from the session, viewer read only, platform refused, same 404 for another tenant's person, no face data in any reply, names as text, typed wildcards escaped, audit without personal data)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (37 passed, includes list, search, edit, stale save, deactivate, reactivate, audit)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

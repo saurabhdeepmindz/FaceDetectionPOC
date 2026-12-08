@@ -1,0 +1,1732 @@
+{
+ "meta": {
+  "file_stem": "STORIES-API-05-rest-contract-and-terminal-link",
+  "title": "EPIC-API-05 REST contract and terminal link - user stories",
+  "subtitle": "FaceDetectAPI (FDAPI) - Phase 1 user stories (v0.1, 5 December 2026)",
+  "colour_note": "Text in blue is a suggestion that ABC must confirm; everything in black is stated in the FRD, the HLD or a workflow, or agreed.",
+  "epic_id": "EPIC-API-05",
+  "module": "M009 Integration (REST API)"
+ },
+ "sizing": {
+  "baseline": "estimation workbook allowance, EPIC-API-05",
+  "screens": 1,
+  "fe_hours_per_screen": 0.0,
+  "be_hours_per_screen": 80.0,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Allowance of this epic (allowance.json)",
+    0.0,
+    80.0,
+    "80.0 h"
+   ]
+  ],
+  "observation": "The allowance (80 h for 1 'screen', all back end) is low against the detail: 15 stories, 42 epic criteria (18 security), 14 contracts and a webhook. At 26 points it gives about 3 h per point; the envelope, the webhook and the key and test-key work are each a sprint-sized piece. Several stories reuse platform controls (EPIC-SEC-01), which helps, but the allowance should be reviewed before the sprint plan."
+ },
+ "contract_note": "One contract per call. This epic owns the contract as a whole, so C-API05-01 to -06 describe rules that apply to every call (reply, key header, photos, body size, rate headers, idempotency and paging), while the behaviour behind each business call stays with EPIC-API-01 to -04 and -07. Suggested: Paths of the webhook settings and delivery log, `/openapi.json` and the test-key field are suggested; Annex D is silent.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "C-API05-01",
+   "method": "ANY",
+   "path": "/v1/* and /admin/v1/* (reply envelope and status)",
+   "purpose": "One reply shape, one failure body and one status list for every call",
+   "owner": "US-API05-001",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ],
+    [
+     "X-Request-Id (header)",
+     "string",
+     "No",
+     "Up to 64 safe characters, no line breaks; otherwise a new id is generated"
+    ]
+   ],
+   "response": "`request_id`, `outcome` (matched, not_matched, rejected, error, ok), `data`, `error` = `{code, message, hint}` or null. 200 completed check (matched or not), 400, 401/403, 404, 413, 422 refused check, 429, 503. Failure body has no stack, query, path or library names.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "employee, key or record not of the tenant (404)"
+    ],
+    [
+     "413",
+     "request too large"
+    ],
+    [
+     "422 + code",
+     "refused check (quality or live-person)"
+    ],
+    [
+     "UNAUTHORIZED",
+     "no, wrong or revoked key (401)"
+    ],
+    [
+     "FORBIDDEN",
+     "key scope or role not allowed (403)"
+    ],
+    [
+     "INVALID_IMAGE / 400",
+     "field type, length, format or range wrong"
+    ],
+    [
+     "RATE_LIMITED",
+     "over the key's limit (429)"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "a dependency is down (503)"
+    ]
+   ],
+   "notes": "Reason codes of Annex D.5 are the master list and are never renamed. 413 is added to Annex D.2 (Appendix B 3)."
+  },
+  {
+   "id": "C-API05-02",
+   "method": "ANY",
+   "path": "/v1/* (device key header)",
+   "purpose": "How a call is signed in: key header, tenant and scope from the key",
+   "owner": "US-API05-002",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ]
+   ],
+   "response": "No body of its own. The tenant and the scope (`device` or `admin`) come from the key. Public routes: health only (Appendix B 4).",
+   "errors": [
+    [
+     "UNAUTHORIZED",
+     "missing, wrong or revoked key: 401, no work done, security-log entry"
+    ],
+    [
+     "FORBIDDEN",
+     "scope not allowed for the route (403)"
+    ],
+    [
+     "SERVICE_UNAVAILABLE",
+     "key store unavailable: refused, never allowed by default"
+    ]
+   ],
+   "notes": "Revoked key refused at once on revoke and in any case within 60 seconds."
+  },
+  {
+   "id": "C-API05-03",
+   "method": "POST",
+   "path": "/v1/faces/{verify|identify|liveness|enroll} (photo inputs)",
+   "purpose": "The photo fields shared by all live-person options",
+   "owner": "US-API05-003",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ],
+    [
+     "frames",
+     "array of 2 to 5 base64 images, about 300 ms apart",
+     "One of frames or image",
+     "3 recommended; Tier 2 burst check"
+    ],
+    [
+     "image",
+     "base64 JPEG, PNG or WebP",
+     "One of frames or image",
+     "Single-photo fallback; Tier 1 (weaker)"
+    ],
+    [
+     "ir_image",
+     "base64 image",
+     "No",
+     "Adds the infrared check; Tier 3"
+    ],
+    [
+     "challenge_id",
+     "string",
+     "Per call",
+     "Single-use challenge, 45 s"
+    ]
+   ],
+   "response": "The reply states the tier that ran. When all three are sent, the strongest tier the input allows runs.",
+   "errors": [
+    [
+     "INVALID_IMAGE",
+     "unreadable image, image given as a link, wrong type by content, `frames` count 1 or 6 or more (400)"
+    ],
+    [
+     "INVALID_OR_REPLAYED_CHALLENGE",
+     "challenge unknown, expired or used"
+    ]
+   ],
+   "notes": "Behaviour of each call is owned by EPIC-API-01, -02 and -03; this contract fixes only the photo fields and tiers."
+  },
+  {
+   "id": "C-API05-04",
+   "method": "ANY",
+   "path": "/v1/* (body size, gzip, header safety)",
+   "purpose": "Body, compression and header rules for every request",
+   "owner": "US-API05-004",
+   "request": [
+    [
+     "Content-Encoding (header)",
+     "`gzip`",
+     "No",
+     "Request body up to 50 MB after decompression"
+    ],
+    [
+     "Accept-Encoding (header)",
+     "gzip",
+     "No",
+     "{blue}Reply compressed when asked (Appendix B 8)"
+    ],
+    [
+     "X-Request-Id, Idempotency-Key (headers)",
+     "string",
+     "No",
+     "Length limit; no line breaks or unsafe characters; unsafe values are refused or replaced"
+    ]
+   ],
+   "response": "Accepted request, or 413 / `INVALID_IMAGE` before the body is read into work memory.",
+   "errors": [
+    [
+     "413",
+     "body over 50 MB after decompression or image over the longest-side cap"
+    ],
+    [
+     "INVALID_IMAGE",
+     "image given as a link, unsafe content"
+    ]
+   ],
+   "notes": "Images are base64 inline in JSON; binary only if the OpenAPI file allows it."
+  },
+  {
+   "id": "C-API05-05",
+   "method": "ANY",
+   "path": "/v1/* (rate limit and transport)",
+   "purpose": "Per-key limit headers and HTTPS-only rule",
+   "owner": "US-API05-005",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ]
+   ],
+   "response": "Every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`; over the limit gives 429 `RATE_LIMITED` with `Retry-After`. Plain HTTP is refused or redirected; replies that carry a key secret are marked no-store.",
+   "errors": [
+    [
+     "RATE_LIMITED",
+     "key over its per-minute limit (default 600)"
+    ]
+   ],
+   "notes": "600 comes from the HLD, not the FRD; ABC to confirm (Appendix B 12)."
+  },
+  {
+   "id": "C-API05-06",
+   "method": "ANY",
+   "path": "/v1/faces (enrol), bulk calls and list calls (idempotency and paging)",
+   "purpose": "Idempotency-Key on enrolment and bulk calls; limit and cursor on list calls",
+   "owner": "US-API05-006",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string",
+     "No",
+     "Same key returns the first result, nothing new is created; enrolment and bulk calls only (checks: Appendix B 11)"
+    ],
+    [
+     "limit",
+     "integer",
+     "No",
+     "Default 50, maximum 200; above 200 refused or cut to 200"
+    ],
+    [
+     "cursor",
+     "opaque string",
+     "No",
+     "Never built by the caller"
+    ]
+   ],
+   "response": "First result again on a repeat; one page and the next cursor on a list.",
+   "errors": [
+    [
+     "400",
+     "limit not a whole number, or a cursor not issued by the server"
+    ]
+   ]
+  },
+  {
+   "id": "C-API05-07",
+   "method": "POST",
+   "path": "/v1/api-keys",
+   "purpose": "Reference only. Owned by EPIC-TEN-05 (C-TEN05-05): key creation is owned by the API keys epic; this epic adds only the suggested test-key field. Create a key (admin-scope key only); Suggested: a key can be marked as a test key",
+   "owner": "US-API05-007",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ],
+    [
+     "name",
+     "string",
+     "Yes",
+     "Length limited"
+    ],
+    [
+     "rate_limit_rpm",
+     "integer",
+     "No",
+     "Within the platform range"
+    ],
+    [
+     "{blue}key_type",
+     "`live` or `test`",
+     "No",
+     "Suggested field (Appendix B 7); test keys look like `sk_test_...`"
+    ]
+   ],
+   "response": "The key is shown once at creation; only a hash is stored. Test key works on sample data only.",
+   "errors": [
+    [
+     "FORBIDDEN",
+     "a device-scope key calls any `/v1/api-keys` route (403) and the attempt is logged"
+    ],
+    [
+     "UNAUTHORIZED",
+     "no or bad key"
+    ]
+   ],
+   "notes": "Route owned with EPIC-TEN-05; `GET /v1/api-keys` and `DELETE /v1/api-keys/{key_id}` follow the same scope rule. Path per Annex D.3; the test-key field is suggested.",
+   "internal": true,
+   "owned_by": "EPIC-TEN-05 C-TEN05-05"
+  },
+  {
+   "id": "C-API05-08",
+   "method": "GET",
+   "path": "/v1/telemetry/logs",
+   "purpose": "Reference only. Owned by EPIC-TEN-07 (C-TEN07-04): the log read is owned by the audit log epic; this epic adds only the suggested test marker. Log rows without images; Suggested: a test marker on each row and exclusion of test calls from usage",
+   "owner": "US-API05-008",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ],
+    [
+     "limit",
+     "integer",
+     "No",
+     "Paging rule C-API05-06"
+    ],
+    [
+     "{blue}is_test",
+     "boolean in each row",
+     "-",
+     "Suggested; marks calls made with a test key"
+    ]
+   ],
+   "response": "Log rows with request id, route, outcome and time; no images, templates or secrets.",
+   "errors": [
+    [
+     "FORBIDDEN",
+     "scope not allowed"
+    ]
+   ],
+   "notes": "Route owned by EPIC-TEN-07; this contract fixes only the test marker (FR-033.2).",
+   "internal": true,
+   "owned_by": "EPIC-TEN-07 C-TEN07-04"
+  },
+  {
+   "id": "C-API05-09",
+   "method": "GET",
+   "path": "/openapi.json (path suggested)",
+   "purpose": "The OpenAPI 3 description, generated from code and committed in `docs/openapi/`",
+   "owner": "US-API05-009",
+   "request": [],
+   "response": "OpenAPI 3 file that equals the committed file; a difference fails the build.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "documentation switched off in production (Appendix B 5)"
+    ]
+   ],
+   "notes": "{blue}Path suggested; the FRD names only the file and `/docs`."
+  },
+  {
+   "id": "C-API05-10",
+   "method": "GET",
+   "path": "/docs",
+   "purpose": "Interactive reference page",
+   "owner": "US-API05-010",
+   "request": [],
+   "response": "Interactive page listing every call, request, reply and code, with 'try it' using a test key. In production it follows the decision of Appendix B 5.",
+   "errors": [
+    [
+     "NOT_FOUND",
+     "page off in production"
+    ]
+   ]
+  },
+  {
+   "id": "C-API05-11",
+   "method": "POST",
+   "path": "/v1/faces/{verify|identify} (result block for the terminal)",
+   "purpose": "The recognition result and nothing about attendance",
+   "owner": "US-API05-012",
+   "request": [
+    [
+     "X-API-Key (header)",
+     "string",
+     "Yes",
+     "`<key_id>.<secret>`; never in the path, query or body"
+    ]
+   ],
+   "response": "`outcome`, `matched`, employee id, `similarity`, tier, stage timings; for no match the reason code and hint. No attendance, shift or late-mark field.",
+   "errors": [
+    [
+     "USER_NOT_ENROLLED",
+     "1:1 check with an unknown employee"
+    ],
+    [
+     "422 + code",
+     "refused check"
+    ]
+   ],
+   "notes": "Result fields the terminal needs are not yet named (Appendix B 10)."
+  },
+  {
+   "id": "C-API05-12",
+   "method": "POST",
+   "path": "<tenant's HTTPS webhook address> (sent by FDAPI)",
+   "purpose": "Signed `check.completed` message after a matched check (optional)",
+   "owner": "US-API05-013",
+   "request": [
+    [
+     "X-FDAPI-Signature (header)",
+     "HMAC-SHA256 hex",
+     "Yes",
+     "Computed over timestamp and body with the tenant's secret"
+    ],
+    [
+     "X-FDAPI-Timestamp (header)",
+     "UTC time",
+     "Yes",
+     "Receiver rejects old timestamps"
+    ],
+    [
+     "event, request_id, tenant, group_id, outcome, employee_id, similarity, occurred_at",
+     "JSON",
+     "Yes",
+     "No photo or template"
+    ]
+   ],
+   "response": "Receiver answers 2xx. Anything else is retried with growing wait for 24 hours, then marked failed in the delivery log.",
+   "errors": [
+    [
+     "(sender side)",
+     "timeout or non-2xx: retried, recorded; never blocks the check reply"
+    ]
+   ],
+   "notes": "{blue}Optional and open (Q-009, Appendix B 6). Field list per Annex D.6."
+  },
+  {
+   "id": "C-API05-13",
+   "method": "PUT",
+   "path": "/admin/v1/webhook (path suggested)",
+   "purpose": "Tenant Admin sets the HTTPS webhook address and secret",
+   "owner": "US-API05-013",
+   "request": [
+    [
+     "url",
+     "string",
+     "Yes",
+     "HTTPS only; not an internal address; set only by a Tenant Admin session, never by a device call"
+    ],
+    [
+     "secret",
+     "string",
+     "Created by the server",
+     "Shown once"
+    ]
+   ],
+   "response": "Saved settings without the secret.",
+   "errors": [
+    [
+     "400",
+     "not HTTPS or an internal address"
+    ],
+    [
+     "FORBIDDEN",
+     "not a Tenant Admin session"
+    ]
+   ],
+   "notes": "{blue}Path suggested; Annex D is silent."
+  },
+  {
+   "id": "C-API05-14",
+   "method": "GET",
+   "path": "/admin/v1/webhook-deliveries (path suggested)",
+   "purpose": "Delivery log the tenant can read",
+   "owner": "US-API05-013",
+   "request": [
+    [
+     "limit, cursor",
+     "as C-API05-06",
+     "No",
+     "Paging rule"
+    ]
+   ],
+   "response": "Delivery attempts: request id, time, result, attempts; no photo or template. Retention not stated (see NFR table of the epic).",
+   "errors": [
+    [
+     "FORBIDDEN",
+     "not a Tenant Admin session"
+    ]
+   ],
+   "notes": "{blue}Path suggested."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-API05-001",
+   "name": "Reply envelope, status codes and the fixed list of reason codes",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 1, 2, 3 (endpoint list, master code list, 413 in Annex D.2)"
+   ],
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-031.1",
+    "FR-031.3"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-01"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want one reply shape and one list of fixed codes for every call, so that the terminal can show the right message without guessing.",
+   "actor": "Integrator developer (code running on the terminal)",
+   "trigger": "Any call is answered.",
+   "flow": [
+    "The router returns data to the presenter.",
+    "The presenter builds `request_id`, `outcome`, `data`, `error`.",
+    "A refused check is 422 with a code from the list; a completed check that does not match is 200 with `matched` false.",
+    "A failure of any kind, including an unknown route, gets the standard failure body."
+   ],
+   "alt": [
+    "A code refused in one release keeps its text in the next; new codes are added, none renamed.",
+    "FRD list and Annex D.5 differ: Annex D.5 is the master list (Appendix B 2)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Every `/v1` call except the written public routes follows this shape.",
+    "No image, template, key secret, password or token in a reply or log line.",
+    "The failure body never holds stack, query, path or library names.",
+    "Prevention questions: (1) identifiers in the path: none in the envelope; (2) credentials and personal data: none; images and keys stay in body and header; (3) multi-row writes: none; writes no rows; (4) dates: none; (5) call after session end: none; device calls have no session."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the shared exception handler and standard error body (EPIC-SEC-01); tests only behaviour."
+   ],
+   "algo": [
+    "Router returns a typed result.",
+    "Presenter wraps it in the envelope.",
+    "Error handler maps every code to its HTTP status.",
+    "Presenter drops fields not on the allowed list."
+   ],
+   "errors": [
+    [
+     "any failure",
+     "unknown route, exception, dependency down",
+     "standard failure body, correct status"
+    ]
+   ],
+   "ac": [
+    [
+     "SC-API05-001-01",
+     "AC-API-05-01",
+     "Given the endpoint list of FR-031.1, when the OpenAPI description is read, then each listed method and path is present under `/v1` and answers with the standard reply shape."
+    ],
+    [
+     "SC-API05-001-02",
+     "AC-API-05-06",
+     "Given a refused check, when the reply is read, then `error.code` is one of the fixed codes of Annex D.5 (the FR-031.3 list plus the spoof codes of FR-017 to FR-019), with `message` and `hint`, and the code text is the same in every release."
+    ],
+    [
+     "SC-API05-001-03",
+     "AC-API-05-07",
+     "Given a completed check that does not match, when the reply is read, then it is HTTP 200 with `matched` false: a non-match is a normal result, not an error."
+    ],
+    [
+     "SC-API05-001-04",
+     "AC-API-05-08",
+     "Given a key that is wrong, a body over the size cap, or a key over its limit, when the call is made, then the reply is 401, 413 or 429 (with `Retry-After`) and a fixed code from the list."
+    ],
+    [
+     "SC-API05-001-05",
+     "AC-SEC-API-05-09",
+     "Given a failure of any kind, including an unknown route, when the reply is read, then the body is the standard failure body without stack, query, path or library names."
+    ],
+    [
+     "SC-API05-001-06",
+     "AC-SEC-API-05-11",
+     "Given any reply or log line of any call, when it is scanned, then no image, face template, key secret, password or token appears."
+    ]
+   ],
+   "cls": "Reply envelope and error handler, reason-code enum (`libs/common/errors/`, `libs/common/enums/`).",
+   "wf_steps": "W12 steps 2, 3",
+   "owasp": {
+    "AC-SEC-API-05-09": [
+     "A05"
+    ],
+    "AC-SEC-API-05-11": [
+     "A02",
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-002",
+   "name": "Key sign-in: tenant and scope from the key, revoke within 60 seconds",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-031.1",
+    "FR-031.3"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-02"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want every device call tied to my tenant by its key alone, so that a call can never reach another tenant's data.",
+   "actor": "Terminal or client application with a device key",
+   "trigger": "Any call to a `/v1` route.",
+   "flow": [
+    "The call arrives with `X-API-Key`.",
+    "The key guard finds the key, checks it is not revoked and gives tenant and scope.",
+    "The tenant filter limits every read and write to that tenant.",
+    "A foreign id in a body, path or query gives `NOT_FOUND`."
+   ],
+   "alt": [
+    "No, wrong or revoked key: 401, no work done, security-log entry.",
+    "Key cache or database check fails: the call is refused, never allowed by default.",
+    "Key just revoked: refused at once on revoke and in any case within 60 seconds."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "`api_keys` (read)",
+    "`verification_logs` / security log (write)"
+   ],
+   "rules": [
+    "The key secret is stored as a hash and shown once.",
+    "Tenant comes only from the key.",
+    "Every call, accepted or refused, writes a log entry with request id, tenant, key id (not the secret), route, outcome and time.",
+    "Prevention questions: (1) identifiers in the path: employee id and key id in a path are valid only inside the tenant, else `NOT_FOUND`; (2) credentials and personal data: the key travels in the header only; (3) multi-row writes: none; (4) dates: the 60-second revoke window is tested with the shared clock helper; (5) call after session end: none; device calls have no session."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `api_key_dependency`, `tenant_dependency` (EPIC-SEC-01) and the access guard; tests only behaviour."
+   ],
+   "algo": [
+    "Read the header.",
+    "Look up the key in cache, then in the database; fail closed if both fail.",
+    "Reject revoked or unknown keys with 401.",
+    "Set tenant and scope for the request.",
+    "Write the log entry."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-002-01",
+     "AC-API-05-02",
+     "Given a valid `X-API-Key: <key_id>.<secret>`, when a listed call is made, then the tenant and the scope (`device` or `admin`) come from the key and the call is processed for that tenant only."
+    ],
+    [
+     "SC-API05-002-02",
+     "AC-SEC-API-05-01",
+     "Given any listed route called with no key, a wrong key or a revoked key, when the call is made, then 401 with the standard error, no work done, a security-log entry written; only the written public routes (health) need no key."
+    ],
+    [
+     "SC-API05-002-03",
+     "AC-SEC-API-05-02",
+     "Given a body, path or query that names another tenant, or an employee id or key id of another tenant, when the call is made, then the tenant comes from the key only; the record is not found (`NOT_FOUND`) and nothing of the other tenant is shown or changed."
+    ],
+    [
+     "SC-API05-002-04",
+     "AC-SEC-API-05-04",
+     "Given a key just revoked, when it is used within 60 seconds and after, then it is refused at once on revoke (cache cleared) and in any case within 60 seconds; the stored value is a hash and the secret was shown once."
+    ],
+    [
+     "SC-API05-002-05",
+     "AC-SEC-API-05-12",
+     "Given any call (accepted or refused), when the logs are read, then an entry exists with request id, tenant, key id (not the secret), route, outcome and time; failed key checks are logged."
+    ],
+    [
+     "SC-API05-002-06",
+     "AC-SEC-API-05-13",
+     "Given the key cache or database check fails, when a call is made, then the call is refused (never allowed by default); limits and challenge values fail closed for the burst tier."
+    ]
+   ],
+   "cls": "`api_key_dependency.py`, `tenant_dependency.py` (existing platform classes).",
+   "wf_steps": "W12 step 2",
+   "owasp": {
+    "AC-SEC-API-05-01": [
+     "A01",
+     "A07"
+    ],
+    "AC-SEC-API-05-02": [
+     "A01"
+    ],
+    "AC-SEC-API-05-04": [
+     "A07",
+     "A02"
+    ],
+    "AC-SEC-API-05-12": [
+     "A09"
+    ],
+    "AC-SEC-API-05-13": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-003",
+   "name": "Photo inputs: frames, single image, infrared image and the tier that ran",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-031.2",
+    "FR-031.4",
+    "FR-034.2"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-03"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want one request shape for the burst, single-photo and infrared options, so that a terminal that sends one photo and one that sends three use the same call.",
+   "actor": "Terminal or client application (device key)",
+   "trigger": "A verify, identify, liveness or enrol call carries photos.",
+   "flow": [
+    "The request validator checks that `frames` has 2 to 5 images or that `image` is present.",
+    "The strongest tier the input allows is chosen: Tier 2 for `frames`, Tier 1 for `image`, Tier 3 added by `ir_image`.",
+    "The reply states the tier that ran."
+   ],
+   "alt": [
+    "`frames` of 1 or 6 images: refused with the standard error.",
+    "An image given as a link, including an internal address: refused with `INVALID_IMAGE`; no connection is opened.",
+    "All three sent: the strongest tier runs and the reply says which."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Images are inline base64 only.",
+    "Never fetch an address supplied by a caller.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: images are personal data and travel in the POST body, never in the address; (3) multi-row writes: none; (4) dates: challenge expiry (45 s) is tested with the shared clock helper by the owning epic; (5) call after session end: none."
+   ],
+   "vals": [
+    [
+     "frames",
+     "2 to 5 images",
+     "standard error naming the field"
+    ],
+    [
+     "image",
+     "JPEG, PNG or WebP by content, not a link",
+     "`INVALID_IMAGE`"
+    ]
+   ],
+   "integ": [
+    "Uses the shared request validator and outside-call rules (EPIC-SEC-01); behaviour of each call is in EPIC-API-01, -02 and -03."
+   ],
+   "algo": [
+    "Count and type the photo fields.",
+    "Reject links and bad counts.",
+    "Pick the tier and pass the images on.",
+    "Add the tier to the reply."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-003-01",
+     "AC-API-05-03",
+     "Given a request with `frames` (2 to 5 images), when it is sent to verify, identify, liveness or enrol, then the burst check runs and the reply states the tier that ran (Tier 2)."
+    ],
+    [
+     "SC-API05-003-02",
+     "AC-API-05-04",
+     "Given a request with `image` only, when it is sent, then the single-photo check runs and the reply states Tier 1 (weaker)."
+    ],
+    [
+     "SC-API05-003-03",
+     "AC-API-05-05",
+     "Given a request with `ir_image` as well, when it is sent, then the infrared check is added and the reply states Tier 3; the same call and the same reply shape serve all three."
+    ],
+    [
+     "SC-API05-003-04",
+     "AC-API-05-09",
+     "Given a request that holds an image inline (base64 in JSON; binary if the OpenAPI file allows it), when it is sent, then it is accepted; a request that holds a link instead of an image is refused with `INVALID_IMAGE` and nothing is fetched."
+    ],
+    [
+     "SC-API05-003-05",
+     "AC-API-05-21",
+     "Given a terminal that sends 2 to 5 frames, when the check runs, then all counts in that range are accepted; 3 is recommended; another count is refused with the standard error."
+    ],
+    [
+     "SC-API05-003-06",
+     "AC-SEC-API-05-08",
+     "Given an image given as a link, including an internal address, when the call is made, then it is refused and the server opens no connection to the address."
+    ]
+   ],
+   "cls": "Request schemas (`apps/recognition_api/schemas/`).",
+   "wf_steps": "W12 step 2",
+   "owasp": {
+    "AC-SEC-API-05-08": [
+     "A10",
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-004",
+   "name": "Body size, gzip and safe header values",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 8 (reply compression)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-031.3",
+    "FR-031.4"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-04"
+   ],
+   "uses": [],
+   "goal": "As a Platform operator I want large, compressed and hostile requests to be bounded before the body is read into memory, so that one call cannot exhaust the service.",
+   "actor": "Integrator developer (callers); Platform operations (limits)",
+   "trigger": "A request arrives with a large body, a gzip body or unusual header values.",
+   "flow": [
+    "The body-size middleware reads the declared and the decompressed size.",
+    "A body over 50 MB after decompression gives 413.",
+    "The input validator checks every field and image by content.",
+    "`X-Request-Id` and `Idempotency-Key` are length-limited and checked for line breaks."
+   ],
+   "alt": [
+    "Image over the longest-side cap: 413 or `INVALID_IMAGE`.",
+    "Unsafe `X-Request-Id`: replaced by a generated id; no extra header or log line appears.",
+    "Reply compression is added when the caller sends `Accept-Encoding`."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The service does not read the whole body into work memory first.",
+    "Wrong type, length, format or range gives 400 naming the field; nothing is saved.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none new; (3) multi-row writes: none; (4) dates: none; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `body_size_middleware`, `request_id_middleware` and the shared validator (EPIC-SEC-01)."
+   ],
+   "algo": [
+    "Check content length and decompressed size while streaming.",
+    "Validate fields.",
+    "Sanitise the two headers.",
+    "Pass on or refuse."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-004-01",
+     "AC-API-05-10",
+     "Given a request body compressed with gzip (`Content-Encoding: gzip`, up to 50 MB), when it is sent, then it is accepted; a reply is compressed when the caller asks for it (Appendix B 8)."
+    ],
+    [
+     "SC-API05-004-02",
+     "AC-SEC-API-05-06",
+     "Given a body over 50 MB after decompression or an image over the longest-side cap, when it is sent, then 413 or `INVALID_IMAGE`; the service does not read the whole body into work memory first."
+    ],
+    [
+     "SC-API05-004-03",
+     "AC-SEC-API-05-07",
+     "Given a wrong type, length, format or range in any field, an image of the wrong type by content, or an unknown field value, when the call is made, then 400 with the standard error naming the field; nothing is saved."
+    ],
+    [
+     "SC-API05-004-04",
+     "AC-SEC-API-05-18",
+     "Given a caller-supplied `X-Request-Id` or `Idempotency-Key` that has line breaks, is too long or has unsafe characters, when the call is made, then it is refused or replaced; no extra header or log line appears."
+    ]
+   ],
+   "cls": "`body_size_middleware.py`, request schemas.",
+   "wf_steps": "W12 step 2",
+   "owasp": {
+    "AC-SEC-API-05-06": [
+     "A04",
+     "A03"
+    ],
+    "AC-SEC-API-05-07": [
+     "A03"
+    ],
+    "AC-SEC-API-05-18": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-005",
+   "name": "Rate limit headers and HTTPS-only rule",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 12 (600 per key per minute to be confirmed)"
+   ],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-031.3",
+    "FR-031.1"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-05"
+   ],
+   "uses": [],
+   "goal": "As a Platform operator I want a per-key limit on every call and plain HTTP refused, so that one terminal cannot overload the service and secrets are not sent in clear.",
+   "actor": "Terminal or client application; Platform operations",
+   "trigger": "A key makes many calls, or a call arrives over plain HTTP.",
+   "flow": [
+    "Each call counts against the key's per-minute limit (default 600).",
+    "Every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`.",
+    "Above the limit the call gets 429 `RATE_LIMITED` with `Retry-After` and is not processed.",
+    "A plain-HTTP request is refused or redirected."
+   ],
+   "alt": [
+    "Replies that carry a key secret are marked not to be stored."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Default 600 per key per minute (HLD, to be confirmed by ABC).",
+    "TLS 1.2 or higher.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: secrets only in HTTPS replies marked no-store; (3) multi-row writes: none; (4) dates: per-minute window uses the shared clock helper; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses `rate_limit_dependency` and TLS settings (EPIC-SEC-01)."
+   ],
+   "algo": [
+    "Count the call in the window.",
+    "Set the headers.",
+    "Refuse with 429 when over.",
+    "Refuse or redirect plain HTTP."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-005-01",
+     "AC-SEC-API-05-05",
+     "Given a key above its per-minute limit (default 600), when a call is made, then 429 `RATE_LIMITED` with `Retry-After`; every reply carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`."
+    ],
+    [
+     "SC-API05-005-02",
+     "AC-SEC-API-05-10",
+     "Given a request over plain HTTP, when it reaches the entry point, then it is refused or redirected; responses that carry a key secret are marked not to be stored."
+    ]
+   ],
+   "cls": "`rate_limit_dependency.py` (existing platform class).",
+   "wf_steps": "W12 step 2",
+   "owasp": {
+    "AC-SEC-API-05-05": [
+     "A04"
+    ],
+    "AC-SEC-API-05-10": [
+     "A02"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-006",
+   "name": "Idempotency-Key and paging on list calls",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-031.1"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-06"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want a repeated enrolment to return the first result and list calls to page in a fixed way, so that retries and large lists are safe.",
+   "actor": "Integrator developer",
+   "trigger": "An enrolment or bulk call is repeated, or a list call is made.",
+   "flow": [
+    "The same `Idempotency-Key` is sent twice.",
+    "The second call returns the first result and creates nothing.",
+    "A list call uses `limit` (default 50, maximum 200) and an opaque `cursor`."
+   ],
+   "alt": [
+    "`limit` above 200: refused or cut to 200.",
+    "A terminal retries verify or identify after a network failure: not covered by the header in Annex D.1; open (Appendix B 11)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "idempotency marker (platform store)"
+   ],
+   "rules": [
+    "Idempotency applies to enrolment and bulk calls only.",
+    "The cursor is opaque.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none; (3) multi-row writes: the first result and its marker are stored together: a rollback test is an acceptance criterion; (4) dates: key window uses the shared clock helper; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "Idempotency store of the platform; behaviour of enrol is in EPIC-API-01."
+   ],
+   "algo": [
+    "Look up the key for this tenant and route.",
+    "Return the stored result or run the call and store it.",
+    "Clamp `limit`; build the next cursor."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-006-01",
+     "AC-API-05-12",
+     "Given the same `Idempotency-Key` on an enrolment or bulk call, when it is sent twice, then the second call returns the first result and creates nothing new (HLD 5.5). Rollback test: when the call fails after the marker is written, no marker is left and the retry runs again."
+    ],
+    [
+     "SC-API05-006-02",
+     "AC-API-05-13",
+     "Given a list call (`GET /v1/faces`, logs), when `limit` and `cursor` are used, then default 50 and maximum 200 per page; a `limit` above 200 is refused or cut to 200; the cursor is opaque (Annex D.1)."
+    ]
+   ],
+   "cls": "Idempotency handler and paging helper in `apps/recognition_api`.",
+   "wf_steps": "W12 step 2",
+   "sec_none": "no restricted action of its own; header safety is in US-API05-004 and tenant isolation in US-API05-002."
+  },
+  {
+   "id": "US-API05-007",
+   "name": "Key routes need an admin-scope key",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: EPIC-TEN-05 delivered (Appendix B 7)"
+   ],
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-031.1"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-07"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want key management to be refused to a terminal key, so that a stolen device key cannot create more keys.",
+   "actor": "Tenant Admin with an admin-scope key; terminal with a device key (refused)",
+   "trigger": "A call to `/v1/api-keys`.",
+   "flow": [
+    "The call arrives with a key.",
+    "The scope is checked on the route itself.",
+    "A device-scope key gets 403 `FORBIDDEN` and a log entry.",
+    "An admin-scope key is passed to the key services of EPIC-TEN-05."
+   ],
+   "alt": [
+    "The same key on `/admin/v1` routes is refused: console routes need a session."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The route checks scope, whatever any screen shows.",
+    "The key is shown once and only its hash is stored (EPIC-TEN-05).",
+    "Prevention questions: (1) identifiers in the path: `{key_id}` is valid only inside the tenant, else `NOT_FOUND`; (2) credentials and personal data: the key secret is in the reply once, never in the address; (3) multi-row writes: key and audit rows in one transaction (EPIC-TEN-05); (4) dates: none; (5) call after session end: an ended console session is refused 401."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the access guard scope check (EPIC-SEC-01); key services of EPIC-TEN-05 (TBD-Future: EPIC-TEN-05 delivered)."
+   ],
+   "algo": [
+    "Read the key's scope.",
+    "Refuse a device scope with 403 and log.",
+    "Call the key service for an admin scope."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-007-01",
+     "AC-SEC-API-05-03",
+     "Given a device-scope key, when it calls the key-management routes (`/v1/api-keys`), then 403 `FORBIDDEN` and a log entry; only an admin-scope key may call them (Annex D.3)."
+    ]
+   ],
+   "cls": "`keys_router.py`, `libs/api_keys` (existing / EPIC-TEN-05).",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-05-03": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-008",
+   "name": "Test keys: sample data only, not counted, marked as test",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: EPIC-TEN-05 delivered and Appendix B 7 decided"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-033.1",
+    "FR-033.2"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-08"
+   ],
+   "uses": [
+    "C-API05-07"
+   ],
+   "goal": "As an Integrator developer I want a test key that works on sample data, is not counted and is marked as a test, so that I can try the API without touching live data or the allowance.",
+   "actor": "Tenant Admin (creates the test key); Integrator developer (uses it)",
+   "trigger": "A Tenant Admin creates a test key and a developer makes calls with it.",
+   "flow": [
+    "The Tenant Admin creates a key marked `test` (`sk_test_...`); it is shown once.",
+    "A call with the test key reads and writes sample data only.",
+    "The call is not added to usage and its log row is marked as test.",
+    "A test key naming a live employee or group, or a live key naming sample data, gets `NOT_FOUND`."
+   ],
+   "alt": [
+    "Sandbox as a flag on a key or as a separate sandbox tenant is undecided (Appendix B 7)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "{blue}Test and live data never mix.",
+    "Test-key calls are left out of usage and usage reports.",
+    "Prevention questions: (1) identifiers in the path: ids are valid only inside the key's own data set; (2) credentials and personal data: key shown once, never in the address; (3) multi-row writes: usage and log writes skipped or marked in one transaction; rollback test; (4) dates: the clock helper is not involved; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "Key services and sandbox seed (EPIC-TEN-05, `seed_demo_command.py`); TBD-Future: Appendix B 7 decided."
+   ],
+   "algo": [
+    "Read the key type.",
+    "Route to the sample data set.",
+    "Skip the usage increment.",
+    "Mark the log row `is_test`."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-008-01",
+     "AC-API-05-17",
+     "{blue}Given a Tenant Admin (20001), when it creates a test key (`sk_test_...`), then the key works on separate sample data only; it is shown once, like a live key."
+    ],
+    [
+     "SC-API05-008-02",
+     "AC-API-05-18",
+     "{blue}Given a call made with a test key, when usage and logs are read, then the call is not counted in usage (FR-004) and its log row is marked as test."
+    ],
+    [
+     "SC-API05-008-03",
+     "AC-SEC-API-05-14",
+     "{blue}Given a test key, when it names a live employee or group, and a live key names sample data, then each is refused as not found; test and live data never mix."
+    ]
+   ],
+   "cls": "Key-type check in `api_key_dependency`; sandbox tenant seed.",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-05-14": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-009",
+   "name": "Versioned paths and the OpenAPI file generated from code",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 9 (notice period)"
+   ],
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-031.5",
+    "FR-032.1"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-09"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want the OpenAPI file to equal the live contract and old versions to keep working, so that my integration does not break.",
+   "actor": "Integrator developer; Platform operations (build)",
+   "trigger": "A release build runs, or a breaking change is released.",
+   "flow": [
+    "The pipeline generates the OpenAPI 3 file from the code.",
+    "It is compared with `docs/openapi/openapi.json`; a difference fails the build.",
+    "The dependency audit checks the reference page libraries from the lock file.",
+    "A breaking change is published under a new version path while `/v1` keeps working for a notice period."
+   ],
+   "alt": [
+    "Notice period has no value in Annex D (Appendix B 9)."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "`/v1` is the device API and `/admin/v1` the console API.",
+    "Critical and high dependency findings with a fix stop the build.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none; (3) multi-row writes: none; (4) dates: notice period uses the shared clock helper once stated; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "`make check` and the dependency audit of the platform (EPIC-SEC-01)."
+   ],
+   "algo": [
+    "Export the description.",
+    "Compare with the committed file.",
+    "Run the audit.",
+    "Fail on any difference or finding."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-009-01",
+     "AC-API-05-11",
+     "{blue}Given the interface, when a breaking change is released, then it is published under a new version path, and `/v1` keeps working for a notice period (the length is open, Appendix B 9)."
+    ],
+    [
+     "SC-API05-009-02",
+     "AC-API-05-15",
+     "Given a release build, when the pipeline runs, then the OpenAPI 3 file is generated from the code, committed in `docs/openapi/` and equals the live description; a difference fails the build."
+    ],
+    [
+     "SC-API05-009-03",
+     "AC-SEC-API-05-17",
+     "Given the reference page libraries, when the build runs, then they come from the lock file and the dependency audit passes (critical and high findings with a fix stop the build)."
+    ]
+   ],
+   "cls": "OpenAPI export and check (`docs/openapi/`, `scripts/check.sh`).",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-05-17": [
+     "A06"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-010",
+   "name": "Interactive reference page at /docs",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 5 (documentation in production)"
+   ],
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-032.1"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-10"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want an interactive reference page, so that I can see every call and try it with a test key.",
+   "actor": "Integrator developer",
+   "trigger": "The developer opens `/docs` in a non-production environment.",
+   "flow": [
+    "The developer opens `/docs`.",
+    "The page lists every call, request, reply and code.",
+    "The developer sends a sample call with a test key."
+   ],
+   "alt": [
+    "Production: the page follows the decision on documentation (Appendix B 5); no debug endpoint is present."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "The page is built from the OpenAPI file.",
+    "{blue}On in sandbox and staging; in production behind a key or off.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: only a test key is used in the page; (3) multi-row writes: none; (4) dates: none; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "OpenAPI file (US-API05-009)."
+   ],
+   "algo": [
+    "Serve the page from the description.",
+    "Check the environment setting.",
+    "Refuse or hide it where switched off."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-010-01",
+     "AC-API-05-14",
+     "Given a non-production environment, when `/docs` is opened, then an interactive reference lists every call, request, reply and code and can send a sample call with a test key."
+    ],
+    [
+     "SC-API05-010-02",
+     "AC-SEC-API-05-16",
+     "{blue}Given the production configuration, when `/docs` and the OpenAPI description are requested, then they follow the decision on documentation in production (Appendix B 5); no debug endpoint is present."
+    ]
+   ],
+   "cls": "App configuration in `main.py` (`create_app`).",
+   "wf_steps": "none",
+   "owasp": {
+    "AC-SEC-API-05-16": [
+     "A05"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-011",
+   "name": "Integration guide for ABC's developers",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 13 (author, language, place of the guide)"
+   ],
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-032.2"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API05-10"
+   ],
+   "goal": "As an Integrator developer I want a written guide with examples, so that I can get a key, enrol one employee and run a check in a day.",
+   "actor": "Integrator developer",
+   "trigger": "The developer starts the integration.",
+   "flow": [
+    "Deepmindz writes the guide in English.",
+    "The guide holds request and reply examples, the code list and capture guidelines (distance, lighting, number of photos).",
+    "The guide walks through get a key, enrol one employee, run a check."
+   ],
+   "alt": [
+    "ABC supplies the wording of person-facing messages in its language."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Examples come from the OpenAPI file; none are invented (Appendix B 14).",
+    "Capture values are those of HLD 12.3."
+   ],
+   "vals": [],
+   "integ": [
+    "`/docs` and the OpenAPI file (US-API05-010); sample data via test keys (US-API05-008)."
+   ],
+   "algo": [
+    "Collect examples from the OpenAPI file.",
+    "Write the three walk-through steps.",
+    "Add the code table and capture guidelines.",
+    "Review with ABC."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-011-01",
+     "AC-API-05-16",
+     "{blue}Given the integration guide, when it is read by ABC's developer, then it holds request and reply examples, the code list and capture guidelines (distance, lighting, number of photos), and walks through get a key, enrol one employee, run a check."
+    ]
+   ],
+   "cls": "Integration guide document (`docs/`, location to be fixed).",
+   "wf_steps": "none",
+   "sec_none": "a written document with no input and no restricted action; secrets never appear in its examples (test values only)."
+  },
+  {
+   "id": "US-API05-012",
+   "name": "Result block for the terminal: recognition result only",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "Appendix B 10 (result fields the terminal needs)"
+   ],
+   "basis": "Stated",
+   "size": "Medium",
+   "frd": [
+    "FR-034.1",
+    "FR-034.2"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-11"
+   ],
+   "uses": [],
+   "goal": "As an Integrator developer I want the reply of a check to hold the recognition result and nothing about attendance, in the same call, so that the terminal passes the result on at once.",
+   "actor": "Terminal or client application",
+   "trigger": "A verify or identify check completes.",
+   "flow": [
+    "The terminal sends 2 to 5 frames (3 recommended).",
+    "The check runs and replies in the same call while the person is at the terminal.",
+    "The reply carries outcome, employee id, similarity, tier and timings.",
+    "With no match, the reply carries the reason so the terminal can show it and no employee is recorded."
+   ],
+   "alt": [
+    "Frame count outside 2 to 5: refused with the standard error."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "FDAPI keeps no attendance, shift or late mark.",
+    "No polling is needed.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: none new; (3) multi-row writes: none; no attendance rows; (4) dates: none; (5) call after session end: none."
+   ],
+   "vals": [],
+   "integ": [
+    "ABC's attendance system (INT-02) receives the result from the terminal (W12 steps 2 and 3)."
+   ],
+   "algo": [
+    "Take the check result from the pipeline.",
+    "Present only the allowed fields.",
+    "Add the reason on a non-match."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-012-01",
+     "AC-API-05-19",
+     "Given a matched check, when the reply is read, then it carries the recognition result (outcome, employee id, similarity, tier, timings) and no attendance, shift or late-mark field; FDAPI stores no attendance."
+    ],
+    [
+     "SC-API05-012-02",
+     "AC-API-05-20",
+     "Given a burst of 3 photos sent in one request, when the check completes, then the result is in the same reply, while the person is at the terminal; no polling is needed."
+    ],
+    [
+     "SC-API05-012-03",
+     "AC-API-05-24",
+     "Given a check with no match, when the reply is read (W12 alternative path), then it carries the reason so the terminal can show it, and no employee is recorded by FDAPI."
+    ]
+   ],
+   "cls": "Presenters (`apps/recognition_api/presenters/`).",
+   "wf_steps": "W12 steps 2, 3 and the alternative path",
+   "sec_none": "reply shape only; secrets and personal data in replies are covered by US-API05-001."
+  },
+  {
+   "id": "US-API05-013",
+   "name": "Optional signed webhook after a matched check",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: Q-009 decided (Appendix B 6)"
+   ],
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-034.1",
+    "FR-034.3"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [
+    "C-API05-12",
+    "C-API05-13",
+    "C-API05-14"
+   ],
+   "uses": [],
+   "goal": "As a Tenant Admin I want FDAPI to post a signed message to my HTTPS address after a matched check, so that ABC's attendance system can receive the result without the terminal passing it on.",
+   "actor": "Tenant Admin (sets the address); ABC's attendance system (receives)",
+   "trigger": "A check ends matched and the tenant has chosen the webhook.",
+   "flow": [
+    "The Tenant Admin sets the HTTPS address in the console.",
+    "After a matched check a queue job builds the message.",
+    "The message is signed (HMAC-SHA256 with timestamp) and posted.",
+    "On failure it is retried with growing wait for 24 hours; every attempt is in the delivery log the tenant can read."
+   ],
+   "alt": [
+    "Address that is not HTTPS or is an internal address: refused when saved.",
+    "ABC's address down for more than 24 hours: marked failed; the operator replays it."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "webhook settings",
+    "webhook delivery log (retention open)"
+   ],
+   "rules": [
+    "{blue}Only a Tenant Admin sets the address, never a device call.",
+    "The message holds no photo or template.",
+    "The call times out and never blocks the check reply.",
+    "Prevention questions: (1) identifiers in the path: none; (2) credentials and personal data: no personal data beyond employee id and similarity; secret shown once; (3) multi-row writes: address setting and its audit entry in one transaction; rollback test; (4) dates: retry schedule and 24-hour window use the shared clock helper; (5) call after session end: a settings call after the console session ended is refused 401."
+   ],
+   "vals": [],
+   "integ": [
+    "Uses the outside-call client (timeout, retry, breaker) of EPIC-SEC-01 (AC-SEC-PLT-52, 53); TBD-Future: Q-009 decides the webhook."
+   ],
+   "algo": [
+    "Validate and save the address.",
+    "On a matched check enqueue the job.",
+    "Sign and post with timeout.",
+    "Record the attempt; retry with back-off."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-013-01",
+     "AC-API-05-23",
+     "{blue}Given ABC chooses the webhook way (Q-009), when a check ends matched, then a signed `check.completed` message is posted to ABC's HTTPS address with no photo or template, retried with back-off for 24 hours and recorded in a delivery log the tenant can read (Annex D.6)."
+    ],
+    [
+     "SC-API05-013-02",
+     "AC-SEC-API-05-15",
+     "{blue}Given a webhook address set by a tenant, when a delivery is made, then only an HTTPS address chosen by the Tenant Admin (never by a device call) and not an internal address is used; the message is signed (HMAC-SHA256 with timestamp) and holds no photo or template; the call times out and failures are retried with growing wait."
+    ]
+   ],
+   "cls": "Webhook sender (`apps/worker/tasks/`).",
+   "wf_steps": "W12 step 3 (option)",
+   "owasp": {
+    "AC-SEC-API-05-15": [
+     "A10",
+     "A08",
+     "A02"
+    ]
+   }
+  },
+  {
+   "id": "US-API05-014",
+   "name": "Terminal link end to end for burst and single-photo terminals",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "tbd": [
+    "TBD-Future: Q-002, Q-008, Q-009 answered by ABC (Appendix B 10)"
+   ],
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-034.3"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API05-11",
+    "C-API05-12",
+    "C-API05-13",
+    "C-API05-14"
+   ],
+   "goal": "As an Integrator developer I want to prove the whole link, from challenge to result at the terminal, for both a terminal that sends a burst and one that sends one photo, so that ABC's unknown device is not a blocker.",
+   "actor": "Integrator developer (with ABC's terminal team)",
+   "trigger": "The terminal is connected for testing.",
+   "flow": [
+    "The terminal asks for a challenge.",
+    "It sends a burst of 3 photos, or one photo, with the key.",
+    "FDAPI replies with the result in the same call.",
+    "The terminal passes employee id and time to ABC's attendance system (W12 steps 2 and 3)."
+   ],
+   "alt": [
+    "Terminal sends one photo: Tier 1 runs and the result is marked weaker.",
+    "Webhook chosen: the same result also arrives by webhook."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Both Tier 1 and Tier 2 stay supported (Appendix B 10)."
+   ],
+   "vals": [],
+   "integ": [
+    "ABC's terminal (INT-01) and attendance system (INT-02); TBD-Future: Q-002, Q-008, Q-009 answered."
+   ],
+   "algo": [
+    "Prepare the terminal or simulator.",
+    "Run both photo options.",
+    "Check the result and the reason on no match.",
+    "Check the attendance hand-off."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-014-01",
+     "AC-API-05-22",
+     "{blue}Given ABC has not yet confirmed the terminal, the way it calls FDAPI or the photos per check, when the contract is used, then it works for a terminal that sends a burst and for one that sends a single photo, and the result is returned in the reply for the terminal to pass on (W12 steps 2 and 3)."
+    ]
+   ],
+   "cls": "Test client; no new class.",
+   "wf_steps": "W12 steps 2, 3",
+   "sec_none": "end-to-end check of behaviour; security criteria of the calls are owned by US-API05-002, -003 and -013."
+  },
+  {
+   "id": "US-API05-015",
+   "name": "Contract conformance test pack",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "tbd": [],
+   "basis": "Stated",
+   "size": null,
+   "frd": [
+    "FR-031.1",
+    "FR-031.3"
+   ],
+   "workflow": "W12 (Terminal passes the result to attendance)",
+   "screens": [],
+   "pictures": [],
+   "owns": [],
+   "uses": [
+    "C-API05-01",
+    "C-API05-02",
+    "C-API05-03",
+    "C-API05-04",
+    "C-API05-05",
+    "C-API05-06",
+    "C-API05-07",
+    "C-API05-08",
+    "C-API05-09"
+   ],
+   "goal": "As a Security reviewer I want one test pack that checks the envelope, codes, statuses, headers, versions, gzip and tenant isolation on every listed route, so that the contract stays stable between releases.",
+   "actor": "Security reviewer",
+   "trigger": "Before each release and after each change to a router.",
+   "flow": [
+    "Read the OpenAPI file for the endpoint list.",
+    "Run the contract tests for each route.",
+    "Run negative tests for tenant isolation, scope and size.",
+    "Report results."
+   ],
+   "alt": [
+    "A route without a guard and not on the public list fails the pack."
+   ],
+   "states": "Not applicable: no stored state change that the caller sees.",
+   "fields": [],
+   "entities": [
+    "None written by this story."
+   ],
+   "rules": [
+    "Every route has a guard or is on the written public list."
+   ],
+   "vals": [],
+   "integ": [
+    "EPIC-SEC-01 route inventory test; EPIC-API-09 acceptance (FR-045)."
+   ],
+   "algo": [
+    "List routes.",
+    "Call each with good and bad input.",
+    "Compare replies with the contract."
+   ],
+   "errors": [],
+   "ac": [
+    [
+     "SC-API05-015-01",
+     "AC-API-05-01",
+     "Given the endpoint list of FR-031.1, when the OpenAPI description is read, then each listed method and path is present under `/v1` and answers with the standard reply shape."
+    ],
+    [
+     "SC-API05-015-02",
+     "AC-API-05-02",
+     "Given a valid `X-API-Key: <key_id>.<secret>`, when a listed call is made, then the tenant and the scope (`device` or `admin`) come from the key and the call is processed for that tenant only."
+    ],
+    [
+     "SC-API05-015-03",
+     "AC-API-05-06",
+     "Given a refused check, when the reply is read, then `error.code` is one of the fixed codes of Annex D.5 (the FR-031.3 list plus the spoof codes of FR-017 to FR-019), with `message` and `hint`, and the code text is the same in every release."
+    ],
+    [
+     "SC-API05-015-04",
+     "AC-API-05-07",
+     "Given a completed check that does not match, when the reply is read, then it is HTTP 200 with `matched` false: a non-match is a normal result, not an error."
+    ],
+    [
+     "SC-API05-015-05",
+     "AC-API-05-08",
+     "Given a key that is wrong, a body over the size cap, or a key over its limit, when the call is made, then the reply is 401, 413 or 429 (with `Retry-After`) and a fixed code from the list."
+    ]
+   ],
+   "cls": "`test_contract_*.py` (`backend/tests/api/`).",
+   "wf_steps": "W12 step 2",
+   "test_pack": true
+  }
+ ]
+}
