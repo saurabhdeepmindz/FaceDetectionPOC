@@ -24,11 +24,23 @@ export const ROLE_LABEL: Record<string, string> = {
   tenant_admin: 'Tenant Administrator',
   tenant_viewer: 'Tenant Viewer',
 };
-export const STATUS_LABEL: Record<string, string> = { active: 'Active', invited: 'Invited', locked: 'Locked', disabled: 'Disabled' };
+export const STATUS_LABEL: Record<string, string> = {
+  active: 'Active',
+  invited: 'Invited',
+  locked: 'Locked',
+  disabled: 'Disabled',
+};
 
 export const USERS_TEXT = {
-  tenant: { title: 'Tenant Users and Roles', intro: 'The viewers of your tenant. Unlock a person who locked their account with wrong passwords, or disable a person who should no longer sign in.' },
-  platform: { title: 'Platform Administrator Users', intro: 'The tenant administrators and the platform users you manage. Unlock a person who locked their account with wrong passwords, or disable a person who should no longer sign in.' },
+  tenant: {
+    title: 'Tenant Users and Roles',
+    intro: 'The viewers of your tenant. Unlock a person who locked their account with wrong passwords, or disable a person who should no longer sign in.',
+  },
+  platform: {
+    title: 'Platform Administrator Users',
+    intro: 'The tenant administrators and the platform users you manage. Unlock a person who locked their account with wrong passwords, or disable a person who should no longer sign in.',
+  },
+  rolesNote: 'Roles: Administrator changes settings. Viewer reads Dashboard, Usage, Audit log and Accuracy and speed, and changes nothing; the other menu items are hidden for a Viewer (T-D9).',
   columns: { person: 'Person', role: 'Role', state: 'State', action: 'Action' },
   locked: 'Locked',
   unlock: 'Unlock',
@@ -40,6 +52,20 @@ export const USERS_TEXT = {
   cancelInvitation: 'Cancel invitation',
   cancelled: 'Cancelled',
   roleLabel: 'Role of',
+  remove: 'Remove',
+  resetFactor: 'Reset second factor',
+  cancel: 'Cancel',
+  confirm: {
+    remove: (name: string) => `Remove ${name}? They can no longer sign in and their sessions end now. Their name stays in the action log.`,
+    removeYes: 'Yes, remove',
+    reset: (name: string) => `Reset the second factor of ${name}? They are signed out and sent an e-mail link to register a new one.`,
+    resetYes: 'Yes, reset',
+  },
+  removedNotice: (name: string) => `${name} was removed. They can no longer sign in.`,
+  readOnly: {
+    title: 'View-only Support',
+    body: 'You can see this list. Adding, unlocking, removing and changing administrators are not available to your role.',
+  },
   invite: {
     title: 'Invite a person',
     address: 'E-mail address',
@@ -58,7 +84,10 @@ export const USERS_TEXT = {
       tenant: [{ value: 'tenant_viewer', label: 'Tenant Viewer' }],
       platform: [
         { value: 'platform_support', label: 'Platform Support' },
-        { value: 'platform_super_admin', label: 'Platform Super Administrator' },
+        {
+          value: 'platform_super_admin',
+          label: 'Platform Super Administrator',
+        },
       ],
     },
   },
@@ -81,6 +110,11 @@ export const USERS_TEXT = {
     cancelled: 'Invitation cancelled. The account was removed.',
     conflict: 'This person has already signed in, so there is no invitation to change.',
     mail_failed: 'The e-mail could not be sent. The earlier link still works. Try again later.',
+    factor_reset: 'Second factor reset. The person is signed out and was sent an e-mail link to register a new one.',
+    nothing_to_reset: 'This person has not finished setting up the account, so there is no second factor to reset.',
+    factor_mail_failed: 'The e-mail could not be sent, so nothing was changed. Try again later.',
+    last_super_admin: 'This change is not allowed. Make another administrator a Super Administrator first.',
+    last_tenant_admin: 'This change is not allowed. Invite another Administrator for this tenant first.',
     not_found: 'This account is gone.',
     failed: 'Something went wrong. Nothing was changed.',
   } as Record<string, string>,
@@ -90,7 +124,10 @@ export const USERS_TEXT = {
     not_found: 'This account is gone.',
     failed: 'Something went wrong. Nothing was unlocked.',
   } as Record<string, string>,
-  empty: { title: 'No accounts', body: 'There is nobody here for you to manage yet.' },
+  empty: {
+    title: 'No accounts',
+    body: 'There is nobody here for you to manage yet.',
+  },
   loadFailed: 'The list could not be loaded. Check the connection and try again.',
   retry: 'Try again',
   loading: 'Loading…',

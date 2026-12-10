@@ -16,6 +16,7 @@
 @owasp   A01 A03 A04 AC-SEC-TEN-10-02
 """
 import uuid
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import column, delete, func, select, table, update
@@ -87,6 +88,19 @@ class UploadJobDatabaseRepository(UploadJobRepository):
         stmt = select(J.tenant_id, J.id).where(J.state.in_(("queued", "running"))).order_by(J.created_at).limit(1)
         found = (await self._session.execute(stmt)).first()
         return None if found is None else (found[0], found[1])
+
+    async def stale_jobs(self, cutoff: datetime) -> list[tuple[uuid.UUID, uuid.UUID]]:
+        stmt = select(J.tenant_id, J.id).where(J.state.in_(("queued", "running")), J.created_at < cutoff).order_by(J.created_at)
+        return [(row[0], row[1]) for row in (await self._session.execute(stmt)).all()]
+
+    async def expire_job(self, tenant_id: uuid.UUID, job_id: uuid.UUID, reason_code: str, hint: str) -> int:
+        job: Any = (await self._session.execute(select(J).where(J.tenant_id == tenant_id, J.id == job_id).with_for_update())).scalar_one_or_none()
+        if job is None:
+            return 0
+        refused = (await self._session.execute(update(R).where(R.tenant_id == tenant_id, R.job_id == job_id, R.result == "pending").values(result="refused", reason_code=reason_code, hint=hint))).rowcount or 0
+        await self._session.execute(delete(P).where(P.tenant_id == tenant_id, P.job_id == job_id))
+        job.processed, job.refused, job.state, job.finished_at = job.processed + refused, job.refused + refused, "done", func.now()
+        return int(refused)
 
     async def pending(self, tenant_id: uuid.UUID, job_id: uuid.UUID, limit: int) -> list[PendingRow]:
         stmt = (select(R.row_no, R.employee_id, R.name, R.group_id, P.sealed).join(P, (P.job_id == R.job_id) & (P.row_no == R.row_no))

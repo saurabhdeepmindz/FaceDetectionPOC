@@ -19,13 +19,16 @@
  * Runs with Playwright against the running console (E2E_BASE_URL, default http://localhost:3000).
  * E2E_SCREEN_PATH is the address of a screen that calls the API on load (taken from src/constants/addressMap.ts
  * by the pipeline); the API address pattern is E2E_API_PATTERN (default any path holding /v1/).
- * Not yet run: the frontend package and the screen client are not built in this sprint.
+ * R102: the screen is the console's Dashboard, signed in as a tenant Administrator (the session probe is answered; every other call fails).
  */
 import { expect, test, type Page } from '@playwright/test';
 
-const SCREEN_PATH = process.env.E2E_SCREEN_PATH ?? '/';
-const API_PATTERN = process.env.E2E_API_PATTERN ?? '**/v1/**';
-const STANDARD_MESSAGE = 'The service is temporarily unavailable. Try again later.';
+const SCREEN_PATH = process.env.E2E_SCREEN_PATH ?? '/dashboard';
+const API_PATTERN = process.env.E2E_API_PATTERN ?? '**/admin/v1/**';
+// What the console shows itself (never the text the server sent):
+const STANDARD_MESSAGE = 'The service is temporarily unavailable. Try again later.'; // the text a faulty server answer carries
+const SCREEN_UNAVAILABLE = 'The dashboard could not be loaded.';
+const SCREEN_REFUSED = 'This page is for your organisation.';
 
 // Anything here on a screen is a leak (same list as the back end contract test).
 const LEAKS: RegExp[] = [
@@ -51,7 +54,11 @@ async function blockExternal(page: Page): Promise<void> {
 
 async function failEveryApiCall(page: Page, status: number, body: unknown): Promise<void> {
   await page.route(API_PATTERN, (route) =>
-    route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }),
+    route.fulfill({ status, contentType: 'application/json', body: typeof body === 'string' ? body : JSON.stringify(body) }),
+  );
+  // registered last, so it is tried first: the session probe is answered, otherwise the console would open sign-in
+  await page.route('**/admin/v1/auth/me', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ role: 'tenant_admin' }) }),
   );
 }
 
@@ -66,16 +73,17 @@ test.describe('standard failure body through the screen client (C-SEC01-01)', ()
     await blockExternal(page);
   });
 
-  test('a failed call shows the standard message and no inner detail', async ({ page }) => {
+  test('a failed call shows the own message of the screen and no inner detail', async ({ page }) => {
     // @tc -
     // @story US-SEC01-028
     await failEveryApiCall(page, 503, leakyBody);
     const text = await screenText(page);
-    await expect(page.getByText(STANDARD_MESSAGE).first()).toBeVisible();
+    await expect(page.getByText(SCREEN_UNAVAILABLE).first()).toBeVisible();
     for (const leak of LEAKS) {
       expect(text, `leak on the screen: ${leak}`).not.toMatch(leak);
     }
     expect(text).not.toContain('req-synthetic-1-secret');
+    expect(text).not.toContain(STANDARD_MESSAGE);
   });
 
   test('an unknown server error shows the generic message, not the raw answer', async ({ page }) => {
@@ -100,7 +108,7 @@ test.describe('standard failure body through the screen client (C-SEC01-01)', ()
       error: { code: 'FORBIDDEN', message: 'You do not have access to this.', hint: null },
     });
     const text = await screenText(page);
-    expect(text).toContain('You do not have access to this.');
-    expect(text).not.toContain(STANDARD_MESSAGE);
+    expect(text).toContain(SCREEN_REFUSED);
+    expect(text).not.toContain(SCREEN_UNAVAILABLE);
   });
 });

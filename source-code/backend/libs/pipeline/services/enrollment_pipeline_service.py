@@ -58,9 +58,10 @@ class EnrollmentPipelineService:
     """
 
     def __init__(self, requirement: EnrolRequirementPolicy, capture: CaptureStageService, embedder: FaceEmbedderPort,
-                 store: EnrollmentPort, records: CallRecordService, scope_factory: Any, request_id: Any = None) -> None:
+                 store: EnrollmentPort, records: CallRecordService, scope_factory: Any, request_id: Any = None, duplicates: Any = None) -> None:
         self._req, self._capture, self._embedder, self._store, self._records = requirement, capture, embedder, store, records
         self._scope, self._request_id = scope_factory, request_id or (lambda: "")
+        self._duplicates = duplicates  # R105: a DuplicateFaceService, or None for no duplicate check
 
     async def enroll(self, command: EnrollInput) -> dict:
         """
@@ -79,18 +80,33 @@ class EnrollmentPipelineService:
         return {k: v for k, v in result.items() if k != "_old"}
 
     async def _run(self, command: EnrollInput, timings: dict) -> dict:
+        await self._req.prepare(command.tenant_id)
         need = self._req.effective(command.tenant_id, command.require_liveness, len(command.photos))
         step = time.perf_counter()
         seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, command.challenge_id, need.liveness_on)
         timings["capture"] = round((time.perf_counter() - step) * 1000, 1)
+        step = time.perf_counter()
         embedding = self._embedder.embed(seen.best_image)
+        timings["embed"] = round((time.perf_counter() - step) * 1000, 1)
+        await self._refuse_duplicate(command, embedding.vector)
+        step = time.perf_counter()
         stored = await self._store.store(StoreCommand(
             scope=self._scope(command), group_id=command.group_id, external_user_id=command.external_user_id, full_name=command.full_name,
             metadata=command.metadata, vector=embedding.vector, model_version=embedding.model_version, quality=dict(seen.figures)))
+        timings["store"] = round((time.perf_counter() - step) * 1000, 1)
         quality = {name: seen.figures.get(name, 0) for name in QUALITY_NAMES}
         live = {"is_live": seen.live.is_live, "tier": seen.live.tier, "score": seen.live.score, "reason": None}
         return {"enrolled": True, "external_user_id": command.external_user_id, "group_id": command.group_id,
                 "template_version": stored.template_version, "quality": quality, "liveness": live, "_old": stored.replaced_version}
+
+    async def _refuse_duplicate(self, command: EnrollInput, vector: tuple[float, ...]) -> None:
+        """
+        @method EnrollmentPipelineService._refuse_duplicate
+        @story US-API01-016
+        A face that already belongs to another active employee of the tenant is refused (DUPLICATE_FACE_DETECTED) before anything is saved.
+        """
+        if self._duplicates is not None and await self._duplicates.is_duplicate(self._scope(command), command.group_id, command.external_user_id, vector):
+            raise PhotoRejectedException("DUPLICATE_FACE_DETECTED", "This face is already enrolled under another ID.", "Contact the administrator.")
 
     async def _write(self, command: EnrollInput, outcome: str, code: str | None, timings: dict, old: int | None = None,
                      new: int | None = None, figures: dict | None = None, photos: int = 0) -> None:

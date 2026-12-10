@@ -22,6 +22,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from apps.recognition_api.presenters.base_presenter import BasePresenter
+from apps.recognition_api.presenters.check_result_presenter import CheckResultPresenter
 from apps.recognition_api.schemas.recognition.verify_response_schema import VerifyResponse
 
 
@@ -46,6 +47,7 @@ class VerifyResponsePresenter(BasePresenter):
         fixed = dict(result) if isinstance(result, Mapping) else {n: getattr(result, n) for n in dir(result) if not n.startswith("_")}
         fixed["similarity"] = self._clamp(fixed.get("similarity"))
         body = VerifyResponse.from_result(fixed, request_id).model_dump(mode="json")
+        body["data"]["result"] = CheckResultPresenter().present(bool(body["data"]["matched"]), "verify")
         return self._policy.strip(body, drop=True)
 
     @staticmethod

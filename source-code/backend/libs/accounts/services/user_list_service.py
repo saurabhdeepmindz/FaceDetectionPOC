@@ -54,6 +54,10 @@ class UserListService:
                 return
             if role == int(RoleCode.PLATFORM_SUPER_ADMIN):
                 rows = await repo.list_scope([SUPER, SUPPORT, TENANT_ADMIN], None, SHOW_LIMIT + 1)
+            elif role == int(RoleCode.PLATFORM_SUPPORT):
+                for person in await repo.list_scope([SUPER, SUPPORT, TENANT_ADMIN], None, SHOW_LIMIT):  # View-only Support reads the list and manages nobody (the server refuses every change)
+                    found.append(self._row(person))
+                return
             elif role == int(RoleCode.TENANT_ADMIN) and who.tenant_id is not None:
                 rows = await repo.list_scope([VIEWER], uuid.UUID(str(who.tenant_id)), SHOW_LIMIT + 1)
             else:
@@ -61,10 +65,22 @@ class UserListService:
             for person in rows:
                 if not self._policy.may_manage(who.role, who.tenant_id, me, person.role_code, person.tenant_id, person.id):
                     continue
-                found.append({"id": str(person.id), "username": person.username, "role": AdminRole(int(person.role_code)).name.lower(), "status": person.status,
-                              "locked": person.locked_at is not None or person.status == "locked", "tenant_id": None if person.tenant_id is None else str(person.tenant_id)})
+                found.append(self._row(person))
                 if len(found) >= SHOW_LIMIT:
                     return
 
         await self._unit.run(TenantScope.platform_wide(str(who.subject_id)), [act])
         return found
+
+    @staticmethod
+    def read_only(who: Principal) -> bool:
+        """True for View-only Support: the list is shown but nothing in it can be changed by this person."""
+        try:
+            return int(who.role) == int(RoleCode.PLATFORM_SUPPORT)
+        except (TypeError, ValueError):
+            return False
+
+    @staticmethod
+    def _row(person: Any) -> dict[str, Any]:
+        return {"id": str(person.id), "username": person.username, "role": AdminRole(int(person.role_code)).name.lower(), "status": person.status,
+                "locked": person.locked_at is not None or person.status == "locked", "tenant_id": None if person.tenant_id is None else str(person.tenant_id)}

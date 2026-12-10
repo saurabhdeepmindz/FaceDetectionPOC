@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R62 - Admin application, part 33 (EPIC-PLT-05): tenant parameters with approval, back end</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R62 - Admin application, part 33 (EPIC-PLT-05): tenant parameters with approval, back end</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R62 as you recommend". The owner's rule: the Tenant Administrator edits parameters; the Platform administrator approves; every step is audited with who (id), what (old and new value) and when.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT05-001, 002</td>
+<td>Catalogue of parameters with default, range and safe direction</td>
+<td>S123</td>
+</tr>
+<tr>
+<td>US-PLT05-003 to 005</td>
+<td>Ask for a change with a reason, withdraw, see the effective value</td>
+<td>S123, S124</td>
+</tr>
+<tr>
+<td>US-PLT05-006, 007</td>
+<td>Approve or reject; two decisions at once give one winner</td>
+<td>S123, S124</td>
+</tr>
+<tr>
+<td>US-PLT05-008, 009</td>
+<td>Audit of every step; history with filters and CSV export</td>
+<td>S123, S124</td>
+</tr>
+<tr>
+<td>US-PLT05-010, 011</td>
+<td>Direct platform change with a reason; expiry after 14 days</td>
+<td>S123, S124</td>
+</tr>
+<tr>
+<td>US-PLT05-012</td>
+<td>The effective value is used by the system</td>
+<td>S123</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S123</td>
+<td>Storage (migration 0027), catalogue, services, audit, effective value</td>
+<td>10</td>
+<td><strong>Done 2026-12-08</strong> (backend 3575, PostgreSQL 62)</td>
+</tr>
+<tr>
+<td>S124</td>
+<td>Eight routes and the release gate</td>
+<td>4</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 1156, Playwright 246)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Catalogue:</strong> three parameters a tenant may ask to change: check retention days (92, range 30 to 92), dashboard default days (7, range 1 to 92), export row limit (100000, range 1000 to 100000). Each has a default, a range and a safe direction.</li>
+<li><strong>Request and approval:</strong> the Tenant Administrator asks with a reason; one waiting request per parameter; 30 asks an hour a person. A Super Administrator approves or rejects (Support reads only). Two decisions at the same moment give one winner (the other gets 409). A request waiting 14 days expires.</li>
+<li><strong>Direct change:</strong> a Super Administrator can set a value for a tenant with a reason; a waiting request for it is closed.</li>
+<li><strong>Audit and history:</strong> every step is written with who, old and new value, reason and time. One history route serves the tenant (own rows only) and the platform (all tenants, filter by tenant), with a CSV export that cannot start a formula in a cell (20 exports a minute).</li>
+<li><strong>Used by the system:</strong> the dashboard window default and the audit-log export cap now read the effective value for the tenant; nothing set means the default.</li>
+<li><strong>Routes (8):</strong> GET <code>/admin/v1/parameters</code>; POST <code>/parameter-requests</code>; DELETE <code>/parameter-requests/{id}</code>; GET <code>/parameter-history</code> and <code>/parameter-history/export</code>; GET <code>/platform/parameter-requests</code>; POST <code>/platform/parameter-requests/{id}/approve</code> and <code>/reject</code>; PUT <code>/platform/tenants/{tenant_id}/parameters/{key}</code>.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>PostgreSQL refused an insert whose state value was used both as text and in a comparison (ambiguous type); the comparison is now cast. The mock tests could not show this; the PostgreSQL gate did.</li>
+<li>The new library had no layer in the structure rules; it is placed with the tenant-level libraries.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 28 (interface calls only; screens come in R63).</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Held for the owner:</strong> the SEC-01 clean-up (removing <code>PasswordService.request_reset</code>, the unused <code>SignInService</code> and <code>UserService.change_role</code>) would delete their tests, some of them security tests. Say yes to remove them together with their tests, or no to keep them.</li>
+<li>Not built: the three screens (R63), match strictness through approval (R63), a scheduler that runs the 14-day expiry (the service method exists), a "seen" flag on the decision notice (the last decision is shown on the entry).</li>
+<li><strong>Device API:</strong> key check and pipelines (the real picture models and ABC photos); mail provider settings (the SMTP login is still refused with 535).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3575 passed, 0 skipped, 3 xfailed; Vitest 1156)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 246 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; no session 401, wrong role 403, tenant sees only its own rows, the app role cannot write a value, CSV cells are safe)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (62 passed incl. the race and the isolation tests)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

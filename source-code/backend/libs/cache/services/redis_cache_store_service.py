@@ -53,7 +53,8 @@ class RedisCacheStoreService:
         return int(count), max(0, int(left))
 
     @classmethod
-    def from_url(cls, url: str) -> "RedisCacheStoreService":
+    def from_url(cls, url: str, ca_file: str | None = None) -> "RedisCacheStoreService":
         import redis  # imported here so the libs load without a Redis server
 
-        return cls(redis.Redis.from_url(url, decode_responses=True, socket_timeout=2, socket_connect_timeout=2))
+        extra = {"ssl_ca_certs": ca_file} if ca_file and url.startswith("rediss://") else {}  # a private authority for the server certificate
+        return cls(redis.Redis.from_url(url, decode_responses=True, socket_timeout=2, socket_connect_timeout=2, **extra))

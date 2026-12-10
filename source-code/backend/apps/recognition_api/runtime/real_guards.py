@@ -31,17 +31,18 @@ from libs.api_keys import DatabaseKeyLookup, KeyVerificationService
 from libs.audit import AuditChainService, SessionAuditWriter
 from libs.cache import KeyCacheService
 from libs.common import ClockService
+from libs.devices import ChainedKeyLookup, DeviceKeyLookup, DeviceStoreDatabaseRepository
 from libs.observability import MetricsService, SecurityLogService, StdoutLogSink
 
 PERMISSION = {"enroll_guard": "enroll", "verify_guard": "recognize", "identify_guard": "recognize",
-              "challenge_guard": "recognize", "liveness_guard": "recognize", "inspect_guard": "recognize"}
+              "challenge_guard": "recognize", "liveness_guard": "recognize", "inspect_guard": "recognize", "telemetry_guard": "recognize", "erase_guard": "erase"}
 log = logging.getLogger("fdapi.security")
 
 
 def install_guards(app: FastAPI, settings: SecuritySettings, factory, store) -> None:
     """Installs one ApiKeyDependency for each guard name the routes read from app.state."""
-    recorder = RefusalRecorderService(SecurityLogService(StdoutLogSink()), SessionAuditWriter(factory, AuditChainService(settings), ClockService()), MetricsService())
-    auth = ApiKeyAuthenticationService(KeyVerificationService(DatabaseKeyLookup(factory)), KeyCacheService(store))
+    recorder = RefusalRecorderService(SecurityLogService(StdoutLogSink()), SessionAuditWriter(factory, AuditChainService(settings), ClockService()), getattr(app.state, "metrics", None) or MetricsService())
+    auth = ApiKeyAuthenticationService(KeyVerificationService(ChainedKeyLookup(DatabaseKeyLookup(factory), DeviceKeyLookup(factory, DeviceStoreDatabaseRepository))), KeyCacheService(store))
     inner = AccessGuardService(auth, auth, RolePermissionPolicy(), recorder)
     chain = FailedKeyGuardService(inner, store, lambda alert: log.warning("failed-key burst %s", alert))
     for name, permission in PERMISSION.items():

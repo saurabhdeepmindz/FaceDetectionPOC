@@ -19,13 +19,15 @@ import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from apps.admin_api.schemas.users.user_change_schema import InviteSchema, RoleChangeSchema
 from apps.admin_api.utils.no_store_response_util import NoStoreResponseUtil
 from libs.accounts import (
     AccountInvitationService,
     AccountInviteService,
+    AccountMfaResetService,
+    AccountRemoveService,
     AccountRoleService,
     AccountStatusService,
     AccountUnlockService,
@@ -38,7 +40,8 @@ PREFIX = "/admin/v1/users"
 
 def build_users_router(listing: UserListService, unlocker: AccountUnlockService, principal_of: Callable[[Request], Awaitable[Principal]],
                        status: AccountStatusService | None = None, inviter: AccountInviteService | None = None,
-                       roles: AccountRoleService | None = None, invitations: AccountInvitationService | None = None) -> APIRouter:
+                       roles: AccountRoleService | None = None, invitations: AccountInvitationService | None = None,
+                       remover: AccountRemoveService | None = None, factor: AccountMfaResetService | None = None) -> APIRouter:
     """
     @class users_router
     @story US-LGN01-003
@@ -58,8 +61,8 @@ def build_users_router(listing: UserListService, unlocker: AccountUnlockService,
 
     @router.get("")
     async def list_users(who: Principal = Depends(signed_in)) -> JSONResponse:  # noqa: B008
-        """@method users_router.list_users  200 `{items: [...]}`: the accounts this person may manage (rule L-D3)."""
-        return NoStoreResponseUtil.apply(JSONResponse({"items": await listing.list_for(who)}))
+        """@method users_router.list_users  200 `{items: [...], read_only}`: the accounts this person may manage (rule L-D3); View-only Support gets every platform account and tenant Administrator with `read_only: true`."""
+        return NoStoreResponseUtil.apply(JSONResponse({"items": await listing.list_for(who), "read_only": listing.read_only(who)}))
 
     @router.post("/{user_id}/unlock")
     async def unlock_user(user_id: uuid.UUID, who: Principal = Depends(signed_in)) -> JSONResponse:  # noqa: B008
@@ -99,5 +102,18 @@ def build_users_router(listing: UserListService, unlocker: AccountUnlockService,
         async def cancel_invitation(user_id: uuid.UUID, who: Principal = Depends(signed_in)) -> JSONResponse:  # noqa: B008
             """@method users_router.cancel_invitation  200 `{cancelled: true}`: the unused account is removed; 403 (audited); 404; 409 signed in already or a tenant Administrator."""
             return NoStoreResponseUtil.apply(JSONResponse(await invitations.cancel(who, user_id)))
+
+    if remover is not None:
+        @router.delete("/{user_id}", status_code=204)
+        async def remove_user(user_id: uuid.UUID, who: Principal = Depends(signed_in)) -> Response:  # noqa: B008
+            """@method users_router.remove_user  204: the platform account is removed (kept for the audit trail) and its sessions end; 403 not the named approver, oneself or a tenant account (audited); 404 unknown; 409 LAST_SUPER_ADMIN."""
+            await remover.remove(who, user_id)
+            return NoStoreResponseUtil.apply(Response(status_code=204))
+
+    if factor is not None:
+        @router.post("/{user_id}/reset-mfa")
+        async def reset_second_factor(user_id: uuid.UUID, who: Principal = Depends(signed_in)) -> JSONResponse:  # noqa: B008
+            """@method users_router.reset_second_factor  200 `{sent: true}`: the person's sessions end and a link to register a new second factor is mailed; 403 (audited); 404; 409 nothing to reset; 503 mail not sent."""
+            return NoStoreResponseUtil.apply(JSONResponse(await factor.reset(who, user_id)))
 
     return router

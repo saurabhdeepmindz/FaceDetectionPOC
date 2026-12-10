@@ -39,7 +39,7 @@ class FakeLivePerson:
         """
         return challenge_id == OK_CHALLENGE
 
-    def check(self, images: list[DecodedImage], tier: Tier) -> LiveVerdict:
+    def check(self, images: list[DecodedImage], tier: Tier, pass_mark: float | None = None, allow_challenge: bool = False) -> LiveVerdict:
         """
         @method FakeLivePerson.check
         @story US-API01-003

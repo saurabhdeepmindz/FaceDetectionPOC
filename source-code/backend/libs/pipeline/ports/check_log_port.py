@@ -55,6 +55,6 @@ class CheckLogPort(Protocol):
 
 
 class UsageCounterPort(Protocol):
-    """Counts a call against the check allowance; enrolment passes `count=False` until Q-014 is answered."""
+    """Counts a call against the check allowance: a verify or identify that ran the comparison counts one check and its photos; enrolment, a refused call and a failed call pass `count=False` (CD-17)."""
 
-    async def count(self, tenant_id: str, count: bool) -> None: ...
+    async def count(self, tenant_id: str, count: bool, photos: int = 0, kind: str | None = None) -> None: ...

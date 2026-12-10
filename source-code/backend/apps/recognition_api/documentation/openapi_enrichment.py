@@ -18,6 +18,7 @@ from typing import Any
 
 from apps.recognition_api.schemas.enrollment.enroll_request_schema import EnrollRequest
 from apps.recognition_api.schemas.enrollment.enroll_response_schema import EnrollResponse
+from apps.recognition_api.schemas.liveness.challenge_complete_request_schema import ChallengeCompleteRequest
 from apps.recognition_api.schemas.liveness.challenge_response_schema import ChallengeResponse
 from apps.recognition_api.schemas.liveness.liveness_request_schema import LivenessRequest
 from apps.recognition_api.schemas.liveness.liveness_response_schema import LivenessResponse
@@ -27,6 +28,7 @@ from apps.recognition_api.schemas.recognition.identify_request_schema import Ide
 from apps.recognition_api.schemas.recognition.identify_response_schema import IdentifyResponse
 from apps.recognition_api.schemas.recognition.verify_request_schema import VerifyRequest
 from apps.recognition_api.schemas.recognition.verify_response_schema import VerifyResponse
+from apps.recognition_api.schemas.telemetry.telemetry_response_schema import TelemetryResponse
 
 KEY_SCHEME = "ApiKeyAuth"
 REFUSALS = {
@@ -42,8 +44,11 @@ CALLS = {
     "/v1/faces/enroll": ("post", "Enrol a person", "Checks 2 to 5 photos, keeps one face for the person (a second enrolment replaces the first, version +1) and returns the quality figures.", EnrollRequest, EnrollResponse, True),
     "/v1/faces/verify": ("post", "Verify one person", "One-to-one: is this the person with that outside ID in that group? A non-match is HTTP 200 with matched false.", VerifyRequest, VerifyResponse, True),
     "/v1/faces/identify": ("post", "Identify a person in a group", "One-to-many: who in the group is this? Returns the best match and up to top_k candidates. A non-match is HTTP 200.", IdentifyRequest, IdentifyResponse, True),
+    "/v1/faces/challenge-complete": ("post", "Finish a check with a head turn", "When verify or identify answers 422 HEAD_TURN_CHALLENGE_REQUIRED, send the token from `error.details` and 2 to 5 new photos taken while the head turns in the asked direction. The reply is the reply of the call that was refused (verify or identify). The token works once, for the tenant of the key, for about 35 seconds.", ChallengeCompleteRequest, VerifyResponse, True),
     "/v1/faces/liveness": ("post", "Live-person check only", "Runs the live-person check on 1 to 5 photos without any recognition.", LivenessRequest, LivenessResponse, True),
     "/v1/faces/inspect-frame": ("post", "Inspect one frame", "Tells the terminal if a frame is good enough to send (face present, size, position, light).", InspectFrameRequest, InspectFrameResponse, True),
+    "/v1/telemetry/summary": ("get", "Dashboard figures of the tenant", "The tiles, outcome mix, refusals by reason, allowance and state for the period (`from`, `to` as dates, `gate` a group id). Read only; the tenant is the one of the key.", None, TelemetryResponse, True),
+    "/v1/telemetry/series": ("get", "Dashboard graph points of the tenant", "The points of the graphs for the period (`from`, `to`, `gate`, `step` day or hour). Read only; the tenant is the one of the key.", None, TelemetryResponse, True),
     "/v1/sessions/challenge": ("post", "Get a one-time challenge", "A challenge id to send with the next check; it works once, for the tenant of the key.", None, ChallengeResponse, True),
 }
 

@@ -27,6 +27,7 @@ export const ROUTES = {
   secondFactorSetup: '/set-up-app',
   forgotPassword: '/forgot-password',
   sessionEnded: '/session-ended',
+  accountLocked: '/account-locked',
   platformOverview: '/platform/overview',
   tenantDashboard: '/dashboard',
 } as const;
@@ -34,7 +35,7 @@ export const ROUTES = {
 export type RouteName = keyof typeof ROUTES;
 
 /** The pages that need no session: the sign-in group (the server keeps the same written list). */
-export const PUBLIC_ROUTES: readonly string[] = [ROUTES.login, ROUTES.setPassword, ROUTES.secondFactorSetup, ROUTES.forgotPassword, ROUTES.sessionEnded];
+export const PUBLIC_ROUTES: readonly string[] = [ROUTES.login, ROUTES.setPassword, ROUTES.secondFactorSetup, ROUTES.forgotPassword, ROUTES.sessionEnded, ROUTES.accountLocked];
 
 /** True only for an exact public address (no query, no trailing slash, no other case). */
 export function isPublicRoute(path: unknown): boolean {

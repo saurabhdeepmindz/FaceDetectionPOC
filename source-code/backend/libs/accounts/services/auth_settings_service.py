@@ -29,7 +29,7 @@ class AuthSettingsStore(Protocol):
 
     async def read(self) -> dict[str, int] | None: ...
 
-    async def write(self, values: dict[str, int]) -> None: ...
+    async def write(self, values: dict[str, int], actor: str = "platform") -> None: ...
 
 
 class AuthSettingsService:
@@ -67,7 +67,7 @@ class AuthSettingsService:
         before = await self.current()
         changed = {k: {"old": before[k], "new": v} for k, v in new.items() if v != before[k]}
         if changed:
-            await self._store.write({**before, **{k: c["new"] for k, c in changed.items()}})
+            await self._store.write({k: c["new"] for k, c in changed.items()}, actor)
             await self._audit.record(actor, AuditAction.ADMIN_ACTION, "auth_settings", "ok", details={"changed": changed})
         return changed
 

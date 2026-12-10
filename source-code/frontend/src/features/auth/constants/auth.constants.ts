@@ -70,6 +70,7 @@ export const AUTH_TEXT = {
       title: 'This account is locked after too many wrong attempts',
       body: 'An administrator unlocks it. You are reading this because you opened the link in the recovery notice mailed to the account address; the sign-in form never shows this page.',
       who: 'A tenant user is reset by an Administrator of the same tenant; a tenant Administrator by a Platform Super Administrator; a platform user by another Super Administrator.',
+      unlockedBy: { tenant_user: 'Your account is unlocked by an Administrator of your tenant.', tenant_admin: 'Your account is unlocked by a Platform Super Administrator.', platform: 'Your account is unlocked by another Platform Super Administrator.' } as Record<string, string>,
       back: 'Back to sign in',
     },
     firstTimeSecondFactor: {

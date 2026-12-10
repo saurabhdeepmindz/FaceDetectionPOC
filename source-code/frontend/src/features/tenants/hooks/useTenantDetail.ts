@@ -63,12 +63,12 @@ export function useTenantDetail(tenantId: string, service: Service = tenantsServ
   }, [service, tenantId, attempt]);
 
   const changeStatus = useCallback(
-    async (target: TenantStatus, confirm?: string, done = ''): Promise<void> => {
+    async (target: TenantStatus, reason: string, confirm?: string, done = ''): Promise<void> => {
       if (busy.current) return;
       busy.current = true;
       setStatusNote({ kind: 'busy' });
       try {
-        const r = await service.changeStatus(tenantId, target, confirm);
+        const r = await service.changeStatus(tenantId, target, reason, confirm);
         if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
         else if (r.kind === 'ok') {
           setState({ kind: 'ready', tenant: r.tenant });

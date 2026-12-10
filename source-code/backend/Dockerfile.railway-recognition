@@ -1,0 +1,33 @@
+# FaceDetectAPI backend image (Railway, device API; the real model parts when PIPELINE_STAND_INS=false, R81). The same image runs the recognition API (default command), the admin API
+# (command: uvicorn apps.admin_api.asgi:app, see docker-compose.deploy.yml), the migrations and the first-admin script.
+# Stage 1 installs only what uv.lock lists (frozen, no dev tools). Stage 2 is the runtime: no compiler, no uv, non-root user.
+FROM ghcr.io/astral-sh/uv:0.13 AS uv
+FROM python:3.12-slim AS build
+COPY --from=uv /uv /usr/local/bin/uv
+WORKDIR /app
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+# Stage 2 fetches the four model files and checks each against the SHA-256 list in fetch_models.py and writes models.manifest.json (a changed file stops the build).
+FROM python:3.12-slim AS models
+WORKDIR /m
+COPY models/fetch_models.py ./
+RUN python fetch_models.py /m && rm fetch_models.py
+
+FROM python:3.12-slim
+WORKDIR /app
+# Run as a user without administrator rights (AC-SEC-PLT-30).
+RUN groupadd --system --gid 10001 fdapi && useradd --system --uid 10001 --gid fdapi --no-create-home --shell /usr/sbin/nologin fdapi
+COPY --from=build /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 FDAPI_MODEL_MODEL_DIR=/app/models
+# .env is never copied (see .dockerignore). Model files are fetched at build time and listed in models/models.manifest.json.
+COPY --chown=fdapi:fdapi pyproject.toml alembic.ini ./
+COPY --chown=fdapi:fdapi apps ./apps
+COPY --chown=fdapi:fdapi libs ./libs
+COPY --chown=fdapi:fdapi config ./config
+COPY --from=models --chown=fdapi:fdapi /m ./models
+USER fdapi
+EXPOSE 8000
+# Railway: the recognition (device) API. PIPELINE_STAND_INS=false runs the real models from /app/models; true runs made-up face results.
+CMD ["sh", "-c", "exec uvicorn apps.recognition_api.asgi:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

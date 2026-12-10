@@ -17,6 +17,7 @@
 """
 import itertools
 import uuid
+from datetime import datetime
 
 from libs.bulk_upload.repositories.upload_job.contract import (
     JobView,
@@ -72,6 +73,24 @@ class MemoryUploadJobRepository(UploadJobRepository):
     async def next_pending(self) -> tuple[uuid.UUID, uuid.UUID] | None:
         open_ = sorted(((j["order"], key) for key, j in self.jobs.items() if j["state"] in ("queued", "running")))
         return open_[0][1] if open_ else None
+
+    async def stale_jobs(self, cutoff: datetime) -> list[tuple[uuid.UUID, uuid.UUID]]:
+        return [key for key, j in self.jobs.items() if j["state"] in ("queued", "running") and j.get("created") is not None and j["created"] < cutoff]
+
+    async def expire_job(self, tenant_id: uuid.UUID, job_id: uuid.UUID, reason_code: str, hint: str) -> int:
+        report = self.report.get((tenant_id, job_id))
+        job = self.jobs.get((tenant_id, job_id))
+        if report is None or job is None:
+            return 0
+        waiting = [v for v in report.values() if v["result"] == "pending"]
+        for v in waiting:
+            v.update(result="refused", reason_code=reason_code, hint=hint)
+        for key in [k for k in self.slots if k[:2] == (tenant_id, job_id)]:
+            del self.slots[key]
+        job["processed"] += len(waiting)
+        job["refused"] += len(waiting)
+        job["state"] = "done"
+        return len(waiting)
 
     async def pending(self, tenant_id: uuid.UUID, job_id: uuid.UUID, limit: int) -> list[PendingRow]:
         rows = [v for _, v in sorted(self.report[(tenant_id, job_id)].items()) if v["result"] == "pending" and (tenant_id, job_id, v["row_no"]) in self.slots]

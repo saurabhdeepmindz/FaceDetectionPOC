@@ -36,12 +36,13 @@ class VectorSearchRepository(Protocol):
     @story US-API02-004
     @subtask ST-API02-004-BE-02
     In plain words: `nearest` returns up to `top_k` candidates of the group, best first; `similarity_to_employee` returns the similarity to
-    the one current template of an active employee, or None when there is no such employee in the tenant and group.
+    the one current template of an active employee, or None when there is no such employee in the tenant and group; `nearest_other` (R105) returns the closest current template of any other active employee of the whole tenant (every group), or None.
     @dependencies TenantScope
     Class RTM: US-API02-004 | ST-API02-004-BE-02 | no contract
     """
 
     async def nearest(self, session: Any, scope: TenantScope, group_id: str, vector: tuple[float, ...], top_k: int, exact: bool) -> list[Candidate]: ...
 
+    async def nearest_other(self, session: Any, scope: TenantScope, group_id: str, external_user_id: str, vector: tuple[float, ...]) -> Candidate | None: ...
     async def similarity_to_employee(self, session: Any, scope: TenantScope, group_id: str, external_user_id: str,
                                      vector: tuple[float, ...]) -> float | None: ...

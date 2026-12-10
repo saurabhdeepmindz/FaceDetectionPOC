@@ -90,7 +90,7 @@ class TestCheckRecordRows:
         @owasp A04 AC-SEC-API-02-11
         """
         class BrokenUsage:
-            async def count(self, tenant_id, count):
+            async def count(self, tenant_id, count, photos=0, kind=None):
                 raise RuntimeError("usage down")
 
         log, uow = MemoryLog(), MemoryUnitOfWork(MemoryLog())

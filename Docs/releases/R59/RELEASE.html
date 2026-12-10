@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R59 - Admin application, part 30 (EPIC-PLT-04, EPIC-TEN-09): Remove an administrator, action log, second-factor reset</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R59 - Admin application, part 30 (EPIC-PLT-04, EPIC-TEN-09): Remove an administrator, action log, second-factor reset</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R59 as you recommend": the rest of the people epics that can be built now.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT04-006</td>
+<td>Super Administrator removes a platform administrator</td>
+<td>S117</td>
+</tr>
+<tr>
+<td>US-PLT04-013</td>
+<td>The Remove action with a question</td>
+<td>S118</td>
+</tr>
+<tr>
+<td>US-PLT04-007</td>
+<td>Every platform administrator action can be read (route, no screen)</td>
+<td>S117</td>
+</tr>
+<tr>
+<td>US-PLT04-014</td>
+<td>View-only Support reads the list and is told what its role cannot do</td>
+<td>S117, S118</td>
+</tr>
+<tr>
+<td>US-TEN09-005</td>
+<td>Reset a person's second factor</td>
+<td>S117</td>
+</tr>
+<tr>
+<td>US-TEN09-013</td>
+<td>The Reset second factor action with a question</td>
+<td>S118</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S117</td>
+<td>Removal, last-Super-Administrator rule, second-factor reset, action log, read-only list, PostgreSQL tests</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (backend 3505, PostgreSQL 56)</td>
+</tr>
+<tr>
+<td>S118</td>
+<td>Service, hook, page questions, Support view, browser and look tests</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 1148, Playwright 238)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Remove</strong> (Platform Administrator Users): a Super Administrator removes a platform account after a question that names the person. The person can no longer sign in and their sessions end at once; the account is kept so the audit trail still names them. The last active Super Administrator cannot be removed; the page says to make another one first.</li>
+<li><strong>Reset second factor</strong> (both user lists): after a question, the person is signed out and sent an e-mail link to register a new second factor. If the mail does not go nothing is changed.</li>
+<li><strong>Action log:</strong> every removal and reset (with sign-ins, invitations, role changes, unlocks and the rest) is recorded; <code>GET /admin/v1/platform-audit</code> reads them for the Super Administrator, newest first with names shortened. There is no screen yet, as designed.</li>
+<li><strong>View-only Support:</strong> the list answers with a read-only mark; the page shows the View-only Support note and no action, role list or invite form; every change by Support is refused by the server.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>The removed account had to be hidden from the read used by sign-in, session check and every service, or a removed account could be enabled again; all reads now treat <code>removed</code> as unknown.</li>
+<li>Two Super Administrators removing each other at the same moment could both pass a plain count; the rows are now locked in id order and the PostgreSQL test proves exactly one removal wins.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 25.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> a removed person's e-mail address stays taken; only platform accounts can be removed (not a tenant Administrator); the action log is for the Super Administrator only and has no screen (TBD-PLT04-01); View-only Support sees the list but the menu item stays Super Administrator only (Appendix B item 8); second-factor reset also works for platform people and tenant Administrators by a Super Administrator; wording of the questions. Earlier list: the dashboard decisions of R58, policy defaults and ranges, checks kept 92 days, CSV limits, TBD-PLT02-01, 03, 05, 06 and 15.</li>
+<li>Not built: a screen for the action log, the role table and notes (US-TEN09-014), the test packs of both epics.</li>
+<li><strong>Device API:</strong> key check and pipelines (the real picture models and ABC photos); mail provider settings (the SMTP login is still refused with 535).</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>Wording <code>[S]</code> goes to ABC for confirmation.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3505 passed, 0 skipped, 3 xfailed; Vitest 1148)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 238 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; only the named approver may remove or reset, never oneself, a Viewer and Support refused, no session 401, last Super Administrator kept, removed sessions end, names shortened in the log)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (56 passed, includes removal, the last-administrator rule under concurrency and the action log)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

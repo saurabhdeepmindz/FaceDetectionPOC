@@ -102,6 +102,15 @@ class TestGateCommon:
         assert SecretsScanGate().run([tmp_path]).passed
 
     @pytest.mark.security
+    def test_the_developers_own_env_file_is_skipped_only_because_it_is_git_ignored(self, tmp_path):
+        """@tc TC-SEC01-023-S03"""
+        _plant(tmp_path, ".env", FAKE_VALUES["assigned_secret"])
+        assert SecretsScanGate().run([tmp_path]).passed
+        _plant(tmp_path, ".env.example", FAKE_VALUES["assigned_secret"])
+        assert not SecretsScanGate().run([tmp_path]).passed
+        ignored = (Path(__file__).resolve().parents[2] / ".gitignore").read_text(encoding="utf-8").splitlines()
+        assert ".env" in ignored and ".env.deploy" in ignored
+
     def test_vendored_swagger_files_are_skipped_but_other_vendor_folders_are_not(self, tmp_path):
         """
         @tc TC-SEC01-023-S01

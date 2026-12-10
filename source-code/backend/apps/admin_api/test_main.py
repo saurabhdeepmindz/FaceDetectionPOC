@@ -68,3 +68,20 @@ class TestCreateApp:
         with TestClient(app, base_url="https://testserver") as client:
             assert client.post("/admin/v1/auth/login", json={}).status_code == 400
         assert app.state is not None
+
+    def test_a_redis_link_replaces_the_memory_cache(self, monkeypatch):
+        """@tc TC-API08-001-J09 (shared state: sign-in limits and revoked-key marks live in Redis)"""
+        from apps.admin_api import main as module
+        from libs.cache import InMemoryCacheStore
+
+        calls = []
+        monkeypatch.setattr(module.RedisCacheStoreService, "from_url", classmethod(lambda cls, url, ca=None: calls.append((url, ca)) or InMemoryCacheStore()))
+        create_app(_settings(redis_url=SecretStr("rediss://cache:6379/0"), tls_ca_file="/certs/ca.pem"), factory=lambda: None)
+        assert calls == [("rediss://cache:6379/0", "/certs/ca.pem")]
+
+    def test_no_redis_link_keeps_the_memory_cache(self, monkeypatch):
+        """@tc TC-API08-001-J10"""
+        from apps.admin_api import main as module
+
+        monkeypatch.setattr(module.RedisCacheStoreService, "from_url", classmethod(lambda cls, url, ca=None: (_ for _ in ()).throw(AssertionError("no link"))))
+        create_app(_settings(), factory=lambda: None)

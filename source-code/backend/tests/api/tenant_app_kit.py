@@ -15,7 +15,7 @@
 """
 import asyncio
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import httpx
@@ -62,7 +62,7 @@ class TenantKit:
         self.features, self.usage, self.raised = {}, {}, set()
         uow = UnitOfWorkService(self.factory)
         admins = lambda s: _Admins(self, s)
-        invitations = InvitationService(uow, admins, self._send)
+        invitations = InvitationService(uow, admins, self._send, self._audit)
         onboarding = OnboardingService(uow, lambda s: _Tenants(self, s), lambda s: _Limits(s), admins, invitations, self._audit, FakeClock(datetime(2026, 12, 7, 10, tzinfo=UTC)))
         guard = IdempotencyGuard(IdempotencyService(InMemoryIdempotencyRepository(), FakeClock(datetime(2026, 12, 7, 10, tzinfo=UTC))))
         roles = PlatformRoleDependency(RolePermissionPolicy())
@@ -78,7 +78,8 @@ class TenantKit:
         self.app.include_router(build_tenants_router(onboarding, invitations, roles, principal_of, guard, listing=TenantListService(uow, lambda s: _Tenants(self, s)),
                                                   lifecycle=TenantLifecycleService(uow, lambda s: _Tenants(self, s), lambda s: _Limits(s, self), self._audit, end_sessions=self._end),
                                                   features=TenantFeaturesService(uow, lambda s: _Tenants(self, s), lambda s: _Features(self), self._audit),
-                                                  allowance=TenantAllowanceService(uow, lambda s: _Tenants(self, s), lambda s: _Limits(s, self), lambda s: _Allowance(self), FakeClock(datetime(2026, 12, 7, 10, tzinfo=UTC)))))
+                                                  allowance=TenantAllowanceService(uow, lambda s: _Tenants(self, s), lambda s: _Limits(s, self), lambda s: _Allowance(self), FakeClock(datetime(2026, 12, 7, 10, tzinfo=UTC))),
+                                                  console_base_url="https://console.example.org/"))
 
     async def _send(self, email, raw):
         self.mails.append((email, raw))
@@ -99,7 +100,7 @@ class TenantKit:
 
     def seed(self, status="active", code="ALPHA", limits=(60, 300000)):
         """Puts one tenant (and its limits) in the store; returns it."""
-        tenant = SimpleNamespace(id=uuid.uuid4(), display_no=1, name="Alpha Industries", short_code=code, status=status, delivery_type="cloud_hosted", region="ap-south-1", primary_contact="R. Menon", created_at=datetime(2026, 12, 7, tzinfo=UTC))
+        tenant = SimpleNamespace(id=uuid.uuid4(), display_no=1, name="Alpha Industries", short_code=code, status=status, keep_months=12, offboarded_at=None, usage_retain_until=None, delivery_type="cloud_hosted", region="ap-south-1", primary_contact="R. Menon", created_at=datetime(2026, 12, 7, tzinfo=UTC))
         self.factory.committed.append(("tenant", tenant))
         if limits:
             self.limit_rows[tenant.id] = SimpleNamespace(requests_per_minute=limits[0], monthly_allowance=limits[1])
@@ -113,6 +114,9 @@ class TenantKit:
 
     def resend(self, tenant_id, headers=None):
         return asyncio.run(self._call("POST", f"/admin/v1/tenants/{tenant_id}/invitation/resend", headers=SUPER if headers is None else headers))
+
+    def link(self, tenant_id, headers=None):
+        return asyncio.run(self._call("POST", f"/admin/v1/tenants/{tenant_id}/invitation/link", headers=SUPER if headers is None else headers))
 
     def parallel(self, bodies_and_keys):
         async def run():
@@ -140,11 +144,23 @@ class _Tenants(TenantRepository):
     async def get_by_id(self, tid):
         return next((t for t in self.kit.committed("tenant") if t.id == tid), None)
 
-    async def update_status(self, tid, current, target):
+    async def set_keep_months(self, tid, months):
+        tenant = await self.get_by_id(tid)
+        if tenant is None:
+            return False
+        tenant.keep_months = months
+        if getattr(tenant, "offboarded_at", None) is not None:
+            tenant.usage_retain_until = tenant.offboarded_at + timedelta(days=30 * months)
+        return True
+
+    async def update_status(self, tid, current, target, keep_months=12):
         tenant = await self.get_by_id(tid)
         if tenant is None or tenant.status != current:
             return False
         tenant.status = target
+        if target == "offboarded":
+            tenant.offboarded_at = datetime.now(UTC)
+            tenant.usage_retain_until = datetime.now(UTC) + timedelta(days=30 * keep_months)
         return True
 
     async def get_by_short_code_ci(self, code):

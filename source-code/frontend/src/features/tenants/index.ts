@@ -18,3 +18,5 @@ export { TenantDetailRoute } from './components/TenantDetailRoute';
 export type { TenantDetailRouteProps } from './components/TenantDetailRoute';
 export type { CreateTenantRouteProps } from './components/CreateTenantRoute';
 export type { CreatedTenant, TenantListItem, TenantStatus } from './types/tenant.types';
+export { PlatformOverviewRoute } from './components/PlatformOverviewRoute';
+export type { PlatformOverviewRouteProps } from './components/PlatformOverviewRoute';

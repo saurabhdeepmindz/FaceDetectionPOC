@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R71 - Remove a tenant Administrator and the keep date of an offboarded tenant (EPIC-PLT-04, EPIC-PLT-01)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R71 - Remove a tenant Administrator and the keep date of an offboarded tenant (EPIC-PLT-04, EPIC-PLT-01)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>. Built on the recommended defaults; the decisions below are suggested and wait for the owner.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT04-017</td>
+<td>A Super Administrator removes a tenant Administrator; the last one of a tenant is kept</td>
+<td>S141, S142</td>
+</tr>
+<tr>
+<td>US-PLT01-014</td>
+<td>An offboarded tenant carries the day its usage records are kept until (12 months)</td>
+<td>S141, S142</td>
+</tr>
+</tbody>
+</table>
+<p>The action-log screen named in the plan was <strong>already built</strong> (<code>/platform/action-log</code>); the pending list was out of date and is corrected.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S141</td>
+<td>Removal of a tenant Administrator, keep date written at offboarding</td>
+<td>4</td>
+<td><strong>Done 2026-12-09</strong> (backend 3647, PostgreSQL 76)</td>
+</tr>
+<tr>
+<td>S142</td>
+<td>Remove button and refusal in words, keep date on the tenant page, browser test, close</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1271, Playwright 276)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Remove a tenant Administrator:</strong> on Platform Administrator Users a Super Administrator sees Remove on the tenant Administrators too. After the question the person can no longer sign in, their sessions end, the account is kept so the audit trail still names them. The <strong>last active Administrator of a tenant cannot be removed</strong> (409, the page says to invite another first); two removals at the same moment leave one (proved on PostgreSQL). Support, a Viewer and another tenant Administrator are refused. A Viewer is still removed by the tenant Administrator.</li>
+<li><strong>Keep date:</strong> offboarding a tenant writes the time and the day the usage records are kept until (12 months later) in one write with the status change; the tenant page shows it. The two columns existed but were never filled. <strong>Only the date is recorded; the deletion of the data waits for the privacy epic</strong> (EPIC-API-07).</li>
+</ol>
+<h2>Client UAT</h2>
+<p><code>Docs/runbook/RUN-LOCAL.md</code> step 36.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> only a Super Administrator removes a tenant Administrator; a tenant never ends with no Administrator; the keep period is 12 months (TBD-PLT01-01); the wording <code>[S]</code>.</li>
+<li><strong>Not built:</strong> the deletion after the keep date; the separation pack (PLT-01-014 test pack); a tenant-side way to remove its own Administrator.</li>
+<li><strong>Still open from earlier:</strong> mail (SMTP 535), hosting decision, the acceptance round on the deployed address.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3647 passed, 0 skipped, 3 xfailed; Vitest 1271)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 276 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; only a Super Administrator may remove, Support, Viewer and a tenant Administrator refused, the last Administrator of a tenant kept, sessions end, removed account hidden from every read)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (76 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

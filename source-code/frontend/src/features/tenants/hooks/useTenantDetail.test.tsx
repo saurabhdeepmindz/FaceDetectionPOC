@@ -40,7 +40,7 @@ describe('useTenantDetail', () => {
     const svc = make();
     const { result } = renderHook(() => useTenantDetail(ID, svc));
     await waitFor(() => expect(result.current.state.kind).toBe('ready'));
-    await act(async () => result.current.changeStatus('suspended', undefined, 'done'));
+    await act(async () => result.current.changeStatus('suspended', 'Invoice unpaid', undefined, 'done'));
     expect(result.current.state.kind === 'ready' && result.current.state.tenant.status).toBe('suspended');
     expect(result.current.statusNote).toEqual({ kind: 'ok', text: 'done' });
   });
@@ -49,7 +49,7 @@ describe('useTenantDetail', () => {
     const svc = make({ changeStatus: vi.fn(async () => ({ kind: 'not_allowed' })) });
     const { result } = renderHook(() => useTenantDetail(ID, svc));
     await waitFor(() => expect(result.current.state.kind).toBe('ready'));
-    await act(async () => result.current.changeStatus('active'));
+    await act(async () => result.current.changeStatus('active', 'Paid'));
     expect(result.current.statusNote).toEqual({ kind: 'error', error: 'not_allowed' });
     await waitFor(() => expect((svc as unknown as { getTenant: ReturnType<typeof vi.fn> }).getTenant).toHaveBeenCalledTimes(2));
   });
@@ -72,7 +72,7 @@ describe('useTenantDetail', () => {
     const boom = make({ changeStatus: vi.fn(async () => { throw new Error('x'); }) });
     const b = renderHook(() => useTenantDetail(ID, boom));
     await waitFor(() => expect(b.result.current.state.kind).toBe('ready'));
-    await act(async () => b.result.current.changeStatus('suspended'));
+    await act(async () => b.result.current.changeStatus('suspended', 'Invoice unpaid'));
     expect(b.result.current.statusNote).toEqual({ kind: 'error', error: 'failed' });
   });
 });

@@ -33,6 +33,7 @@ from libs.tenants.repositories.tenant_features import (
 )
 from libs.tenants.repositories.tenant_limits import TenantLimitsDatabaseRepository, TenantLimitsRepository
 from libs.tenants.repositories.tenant_limits_reader import DatabaseTenantLimits
+from libs.tenants.repositories.tenant_purge import TenantPurgeDatabaseRepository, TenantPurgeRepository
 from libs.tenants.repositories.tenant_status.database import DatabaseTenantStatus
 from libs.tenants.services.allowance_service import AllowanceService
 from libs.tenants.services.allowance_warning_service import AllowanceWarningService
@@ -45,5 +46,6 @@ from libs.tenants.services.tenant_features_service import TenantFeaturesService
 from libs.tenants.services.tenant_gate_service import TenantGateService
 from libs.tenants.services.tenant_lifecycle_service import TenantLifecycleService
 from libs.tenants.services.tenant_list_service import TenantListService
+from libs.tenants.services.tenant_purge_service import TenantPurgeService
 
-__all__ = ['AllowanceDatabaseRepository', 'AllowanceExceededException', 'AllowanceRepository', 'AllowanceService', 'AllowanceWarningModel', 'AllowanceWarningPolicy', 'AllowanceWarningService', 'DatabaseTenantLimits', 'DueTenant', 'EffectiveLimitService', 'EffectiveLimits', 'Feature', 'FeatureCheckService', 'FeatureNotEnabledException', 'TenantAllowanceService', 'TenantFeatureModel', 'TenantFeaturesDatabaseRepository', 'TenantFeaturesRepository', 'TenantFeaturesService', 'TenantLimitsPort', 'TenantLifecycleService', 'DatabaseTenantStatus', 'DeliveryType', 'FirstAdminPort', 'FirstAdminRef', 'InvitationAlreadyAcceptedException', 'InvitationService', 'NewTenant', 'OnboardingResult', 'OnboardingService', 'ShortCodeInUseException', 'TenantDatabaseRepository', 'TenantGateService', 'TenantListService', 'TenantLimitsDatabaseRepository', 'TenantLimitsModel', 'TenantLimitsRepository', 'TenantModel', 'TenantNotFoundException', 'TenantRepository', 'TenantState', 'TenantStatus', 'TenantStatusPolicy', 'TenantStatusPort', 'TenantSuspendedException']
+__all__ = ['AllowanceDatabaseRepository', 'AllowanceExceededException', 'AllowanceRepository', 'AllowanceService', 'AllowanceWarningModel', 'AllowanceWarningPolicy', 'AllowanceWarningService', 'DatabaseTenantLimits', 'DueTenant', 'EffectiveLimitService', 'EffectiveLimits', 'Feature', 'FeatureCheckService', 'FeatureNotEnabledException', 'TenantAllowanceService', 'TenantFeatureModel', 'TenantFeaturesDatabaseRepository', 'TenantFeaturesRepository', 'TenantFeaturesService', 'TenantLimitsPort', 'TenantLifecycleService', 'DatabaseTenantStatus', 'DeliveryType', 'FirstAdminPort', 'FirstAdminRef', 'InvitationAlreadyAcceptedException', 'InvitationService', 'NewTenant', 'OnboardingResult', 'OnboardingService', 'ShortCodeInUseException', 'TenantDatabaseRepository', 'TenantGateService', 'TenantListService', 'TenantLimitsDatabaseRepository', 'TenantLimitsModel', 'TenantLimitsRepository', 'TenantModel', 'TenantNotFoundException', 'TenantPurgeDatabaseRepository', 'TenantPurgeRepository', 'TenantPurgeService', 'TenantRepository', 'TenantState', 'TenantStatus', 'TenantStatusPolicy', 'TenantStatusPort', 'TenantSuspendedException']

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R66 - Device registry, part 2 (EPIC-API-10): the device key on the device API, last seen, the device in the check log</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R66 - Device registry, part 2 (EPIC-API-10): the device key on the device API, last seen, the device in the check log</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>The release recommended after R65. It finishes the main line of EPIC-API-10: a paired device now works on the device API.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API10-006</td>
+<td>The paired device key is accepted by the device API; last seen</td>
+<td>S131, S132</td>
+</tr>
+<tr>
+<td>US-API10-007</td>
+<td>The check log names the device; revoking stops the key at once</td>
+<td>S131, S132</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S131</td>
+<td>Migration 0029, key lookup chain, guard wiring, revoke, check log read</td>
+<td>7</td>
+<td><strong>Done 2026-12-09</strong> (backend 3597, PostgreSQL 69)</td>
+</tr>
+<tr>
+<td>S132</td>
+<td>Last seen column, device name in the Audit Log Viewer, browser test</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1234, Playwright 265)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>A paired device works on the device API:</strong> it sends its key <code>fdd_&lt;id&gt;.&lt;secret&gt;</code> in the header <code>X-API-Key</code>, like an API key. The device API tells the two kinds apart by the start of the id. A wrong secret, an unknown id, a device still waiting for its code and a revoked device all get the same refusal as a wrong API key.</li>
+<li><strong>What a device may do:</strong> recognise only (verify, identify, liveness, challenge, inspect). Enrolling needs an API key or the console.</li>
+<li><strong>Last seen:</strong> every key check that reaches the database marks the device seen (at most about once a minute for a key). The Devices page has a Last seen column (IST, or a dash).</li>
+<li><strong>The check log names the device:</strong> the Audit Log Viewer shows the device name in brackets beside the key for a call made with a device key. A call made with an API key looks as before. The name is read in the tenant's own session, so another tenant's device cannot appear.</li>
+<li><strong>Revoking stops the key at once:</strong> the cached key is removed in the same step; the audit entry records whether that worked (<code>key_forgotten</code>). If the cache cannot be reached the key ends within a minute.</li>
+<li><strong>Limits per device:</strong> the request limit already counts every key on its own, so each device has its own bucket. A limit value set per device in the console is not built.</li>
+<li><strong>How the tenant is found:</strong> the device API does not know the tenant before it has read the key. Two narrow database policies let the application role see and mark seen only the one device whose key id the server declared for that transaction; with nothing declared it sees no device.</li>
+</ol>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 32.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> a device may recognise only; the <code>fdd_</code> key id; a limit per device taken from the existing per-key limit; the wording <code>[S]</code>.</li>
+<li><strong>Not built:</strong> a limit value set per device; the capture agent; client certificates and signed requests; the device in the CSV export; a filter by device in the Audit Log Viewer.</li>
+<li><strong>Still pending from earlier:</strong> the pictures and models of the device API are stand-ins until ABC photos and model files arrive; the SMTP login to the mail provider is refused with 535 (needs Deepmindz IT); the expiry scheduler, the direct-change screen and the login lock settings are small items.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3597 passed, 0 skipped, 3 xfailed; Vitest 1234)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 265 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; wrong, unknown, waiting and revoked keys get one refusal, a device may not enrol, the application role sees no device unless one key id is declared, revoke forgets the cached key, a device name is shown as text)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (69 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

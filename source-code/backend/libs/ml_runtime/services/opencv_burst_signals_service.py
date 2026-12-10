@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Any
 
 from libs.common import ServiceUnavailableException
+from libs.ml_runtime.errors.invalid_image_exception import InvalidImageException
 from libs.ml_runtime.ports.burst_signals_port import BurstSignals
 from libs.ml_runtime.ports.image_decoder_port import DecodedImage
 
@@ -36,7 +37,7 @@ class OpenCvBurstSignalsService:
             raise ValueError("a burst has at least two photos")
         grays = [self._gray(i) for i in images]
         if len({g.shape for g in grays}) != 1:
-            raise ValueError("the photos must have the same size")
+            raise InvalidImageException()  # the frames of one call must come from the same camera and size: a client error (400), not a fault
         pairs = list(itertools.pairwise(grays))
         flows = [self._flow(a, b) for a, b in pairs]
         speeds = [float(self._magnitude(f).mean()) for f in flows]

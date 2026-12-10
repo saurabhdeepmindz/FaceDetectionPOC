@@ -17,19 +17,26 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { sessionStore } from '../../../../store/sessionStore';
+import { useInvitationLink } from '../../hooks/useInvitationLink';
+import { useResendInvitation } from '../../hooks/useResendInvitation';
 import { useTenantDetail } from '../../hooks/useTenantDetail';
+import { useTenantKeep } from '../../hooks/useTenantKeep';
 import { useTenantLimits } from '../../hooks/useTenantLimits';
+import type { TenantKeepService } from '../../services/tenant-keep.service';
 import type { TenantLimitsService } from '../../services/tenant-limits.service';
 import type { TenantsService } from '../../services/tenants.service';
 import { TenantDetailPage } from '../TenantDetailPage';
+import { TenantInvitationPanel } from '../TenantInvitationPanel';
+import { TenantKeepPanel } from '../TenantKeepPanel';
 import { TenantLimitsPanel } from '../TenantLimitsPanel';
 
 export interface TenantDetailRouteProps {
   tenantId: string;
   onBack: () => void;
   onSessionEnded: () => void;
-  service?: Pick<TenantsService, 'getTenant' | 'changeStatus' | 'setLimits'>;
+  service?: Pick<TenantsService, 'getTenant' | 'changeStatus' | 'setLimits' | 'resendInvitation' | 'newInvitationLink'>;
   limitsService?: Pick<TenantLimitsService, 'getFeatures' | 'setFeatures' | 'getAllowance'>;
+  keepService?: Pick<TenantKeepService, 'setKeepMonths'>;
 }
 
 const subscribe = (notify: () => void) => sessionStore.subscribe(notify);
@@ -42,9 +49,12 @@ const snapshot = () => sessionStore.get();
  * @contract C-PLT01-04
  * In plain words: wires the detail hook to the page; `canChange` is true only for a super administrator.
  */
-export function TenantDetailRoute({ tenantId, onBack, onSessionEnded, service, limitsService }: TenantDetailRouteProps) {
+export function TenantDetailRoute({ tenantId, onBack, onSessionEnded, service, limitsService, keepService }: TenantDetailRouteProps) {
   const detail = useTenantDetail(tenantId, service);
   const limits = useTenantLimits(tenantId, limitsService);
+  const keep = useTenantKeep(tenantId, detail.retry, onSessionEnded, keepService);
+  const resend = useResendInvitation(tenantId, service);
+  const invitationLink = useInvitationLink(tenantId, service);
   const view = useSyncExternalStore(subscribe, snapshot, snapshot);
   useEffect(() => {
     if (detail.state.kind === 'session_ended' || limits.state.kind === 'session_ended') onSessionEnded();
@@ -56,19 +66,23 @@ export function TenantDetailRoute({ tenantId, onBack, onSessionEnded, service, l
       statusNote={detail.statusNote}
       limitsNote={detail.limitsNote}
       canChange={canChange}
-      onStatus={(target, confirm, done) => void detail.changeStatus(target, confirm, done)}
+      onStatus={(target, reason, confirm, done) => void detail.changeStatus(target, reason, confirm, done)}
       onLimits={(a, b) => void detail.saveLimits(a, b)}
       onRetry={detail.retry}
       onBack={onBack}
       extra={
-        <TenantLimitsPanel
-          state={limits.state}
-          note={limits.note}
-          canChange={canChange}
-          finished={detail.state.kind === 'ready' && detail.state.tenant.status === 'offboarded'}
-          onSave={(f) => void limits.save(f)}
-          onRetry={limits.retry}
-        />
+        <>
+          <TenantLimitsPanel
+            state={limits.state}
+            note={limits.note}
+            canChange={canChange}
+            finished={detail.state.kind === 'ready' && detail.state.tenant.status === 'offboarded'}
+            onSave={(f) => void limits.save(f)}
+            onRetry={limits.retry}
+          />
+          {canChange && detail.state.kind === 'ready' && detail.state.tenant.status !== 'offboarded' ? <TenantInvitationPanel state={resend.state} busy={resend.busy} onResend={() => void resend.resend()} link={{ state: invitationLink.state, busy: invitationLink.busy, onMake: () => void invitationLink.make(), onHide: invitationLink.clear }} /> : null}
+          {detail.state.kind === 'ready' ? <TenantKeepPanel key={`k-${detail.state.tenant.keep_months ?? 12}`} months={detail.state.tenant.keep_months ?? 12} canChange={canChange} note={keep.note} onSave={(m) => void keep.save(m)} /> : null}
+        </>
       }
     />
   );

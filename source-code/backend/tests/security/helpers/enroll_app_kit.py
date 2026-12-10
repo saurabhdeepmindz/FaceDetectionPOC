@@ -102,7 +102,7 @@ class UsageSpy:
     def __init__(self) -> None:
         self.counted: list[tuple] = []
 
-    async def count(self, tenant_id: str, count: bool) -> None:
+    async def count(self, tenant_id: str, count: bool, photos: int = 0, kind: str | None = None) -> None:
         self.counted.append((tenant_id, count))
 
 

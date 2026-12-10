@@ -1,0 +1,33 @@
+# Production overlay: TLS to PostgreSQL and Redis, the production profile (the admin API refuses to start while a setting is open).
+# Use with the base file:  docker compose -f docker-compose.deploy.yml -f docker-compose.production.yml --env-file .env.deploy up -d --build
+# First make the certificates:  bash scripts/deploy/make_tls.sh   (guide: Docs/runbook/DEPLOY-ADMIN.md section 8)
+# The certificates folder ./certs holds ca.pem, postgres.pem/.key and redis.pem/.key; it is mounted read-only and never copied into an image.
+services:
+  postgres:
+    volumes:
+      - ./certs:/certs:ro
+    # PostgreSQL wants the key owned by its own user and not readable by others, so it is copied before the server starts.
+    entrypoint: ["sh", "-c", "cp /certs/postgres.key /tmp/server.key && chown postgres:postgres /tmp/server.key && chmod 600 /tmp/server.key && exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/certs/postgres.pem", "-c", "ssl_key_file=/tmp/server.key", "-c", "ssl_min_protocol_version=TLSv1.2"]
+  redis:
+    volumes:
+      - redisdata:/data
+      - ./certs:/certs:ro
+    command: ["redis-server", "--port", "0", "--tls-port", "6379", "--tls-cert-file", "/certs/redis.pem", "--tls-key-file", "/certs/redis.key", "--tls-ca-cert-file", "/certs/ca.pem", "--tls-auth-clients", "no", "--tls-protocols", "TLSv1.2 TLSv1.3"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "--tls", "--cacert", "/certs/ca.pem", "-h", "redis", "ping"]
+      interval: 5s
+      retries: 10
+  migrate:
+    volumes:
+      - ./certs:/certs:ro
+    command: ["alembic", "-x", "owner_url=postgresql+psycopg://fdapi:${POSTGRES_PASSWORD}@postgres:5432/fdapi?sslmode=verify-full&sslrootcert=/certs/ca.pem", "upgrade", "head"]
+  admin-api:
+    volumes:
+      - ./certs:/certs:ro
+    environment:
+      ENVIRONMENT: production
+      DATABASE_SSL_MODE: verify-full
+      REDIS_TLS: "true"
+      REDIS_URL: rediss://redis:6379/0
+      TLS_CA_FILE: /certs/ca.pem

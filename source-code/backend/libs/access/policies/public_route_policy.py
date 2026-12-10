@@ -28,10 +28,11 @@ class PublicRoutePolicy:
     Class RTM: US-SEC01-001 | ST-SEC01-001-BE-02 | no contract
     """
 
-    # DR-04: health check, sign-in, set-password, forgot-password, second factor, link redeem.
+    # DR-04: health checks (live and ready), sign-in, set-password, forgot-password, second factor, link redeem.
     PUBLIC_ROUTES: frozenset[tuple[str, str]] = frozenset(
         {
             ("GET", "/health/live"),
+            ("GET", "/health/ready"),  # R86: readiness (US-API06-002); says only ok or failed per need
             ("POST", "/admin/v1/auth/login"),
             ("POST", "/admin/v1/auth/set-password"),
             ("POST", "/admin/v1/auth/reset-requests"),

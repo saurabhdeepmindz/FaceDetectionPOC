@@ -25,6 +25,13 @@ class MiniFasNetLivePersonService:
     def __init__(self, paths: tuple[str | Path, str | Path] | None = None, integrity: Any = None, sessions: tuple[Any, Any] | None = None) -> None:
         self._paths, self._integrity, self._sessions = paths, integrity, sessions
 
+    def warm_up(self) -> None:
+        """Loads both models and runs each once on a blank input, so the first real call is not slow."""
+        import numpy
+
+        for session in self._load_pair():
+            session.run(None, {session.get_inputs()[0].name: numpy.zeros((1, 3, SIDE, SIDE), dtype=numpy.float32)})
+
     def score(self, image: DecodedImage) -> ModelScore:
         """
         @method MiniFasNetLivePersonService.score

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R77 - The device API on the real database with stand-in model parts, on your PC and on Railway (EPIC-API-01, API-02, API-08)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R77 - The device API on the real database with stand-in model parts, on your PC and on Railway (EPIC-API-01, API-02, API-08)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API01-001, US-API02-001, US-API02-004</td>
+<td>Enrol, verify and identify wired on the real database with stand-in parts</td>
+<td>S153</td>
+</tr>
+<tr>
+<td>US-API08-001</td>
+<td>The device API as a deployed service (PC and Railway)</td>
+<td>S153, S154</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S153</td>
+<td>The wiring, the group-size read, the service in the deployment</td>
+<td>4</td>
+<td><strong>Done 2026-12-09</strong> (backend 3710, PostgreSQL 80)</td>
+</tr>
+<tr>
+<td>S154</td>
+<td>Railway service, model download, test guide, close</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1311, Playwright 284)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<p>The device API (<code>/v1/faces/enroll</code>, <code>/verify</code>, <code>/identify</code>, <code>/v1/sessions/challenge</code>) now answers instead of 503. Keys, tenant gate, limits, allowance, idempotency, call logs and the face store are real (PostgreSQL with row-level security, Redis). The face parts are <strong>stand-ins</strong>: the picture is any text encoded as base64 and the same text is the same face; live-person and presence checks always pass. Switch: <code>PIPELINE_STAND_INS=true</code> (never allowed in production). Without it the calls still fail closed (503) until the real models are wired (R78).
+- <strong>On your PC:</strong> <code>http://127.0.0.1:8020</code> (Swagger <code>/docs</code>); started and stopped by the same scripts as the admin application.
+- <strong>On Railway:</strong> <code>https://recognition-api-production-85723788.up.railway.app</code> (Swagger <code>/docs</code>).
+- <strong>Model files</strong> (YuNet, AuraFace-v1, MiniFASNetV2 and V1SE) were downloaded to <code>source-code/models/</code> with their SHA-256 recorded in <code>models/README.md</code>; they are not committed and not yet used.
+- <strong>Also changed:</strong> the admin API on Railway now has its own public address with Swagger.</p>
+<h2>Client UAT</h2>
+<p><code>Docs/runbook/DEVICE-API-TEST.md</code>, <code>RUN-LOCAL.md</code> step 43.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not built:</strong> wiring the real models (R78: YuNet detector and head pose, AuraFace, MiniFASNet, a policy reader from saved values); the standalone live-person and inspect-frame routes (503).</li>
+<li><strong>Not tried on Railway:</strong> a full enrol, verify and identify with a tenant key (needs a key from the console; the same code ran end to end on the PC).</li>
+<li><strong>Open before a contract:</strong> legal confirmation of the model licences and training data (HLD Annex B.5); the invitation e-mail does not leave Railway (outbound SMTP times out).</li>
+<li><strong>Deferred by the owner:</strong> reset to default, a value per group, checks reading the saved values with the 30-second delay.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3710 passed, 0 skipped, 3 xfailed; Vitest 1311)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 284 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; stand-ins refused in production by the runtime profile; group size under row-level security)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Note on the browser run: in the full run <code>set-password.spec.ts</code> (TC-LGN01-018-J03) failed once under load (283 passed, 3 failed); alone it passes (7 of 7), so the 284 above counts that re-run. The two known failures of <code>standard-error.spec.ts</code> are unchanged.</p>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

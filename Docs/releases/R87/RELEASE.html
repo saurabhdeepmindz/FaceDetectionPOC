@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R87 - Models loaded at start and the integrator dashboard routes (EPIC-API-06, TEN-01)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R87 - Models loaded at start and the integrator dashboard routes (EPIC-API-06, TEN-01)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API06-002</td>
+<td>Ready means the models are loaded; no slow first call</td>
+<td>S173</td>
+</tr>
+<tr>
+<td>US-TEN01-003, US-TEN01-004</td>
+<td>The dashboard figures with an API key (<code>/v1/telemetry/summary</code>, <code>/series</code>)</td>
+<td>S174</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S173</td>
+<td>Warm-up at start, ready after it</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3785)</td>
+</tr>
+<tr>
+<td>S174</td>
+<td>Telemetry routes, documents, deployment, close</td>
+<td>6</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1332, Playwright 290, PostgreSQL 80)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Warm-up:</strong> after the start the service loads the face detector, the face model and the two live-person models in the background and runs each once. <code>/health/live</code> answers at once; <code>/health/ready</code> is 503 (<code>models</code> failed) until the loading is done, then 200. A failed load keeps the service not ready and the log names only the model.</li>
+<li><strong>Measured on the PC (real models):</strong> ready 16 seconds after the start; the first verify afterwards took 846 ms in total (<code>embed</code> 378 ms). Before R87 the first verify took 8146 ms (<code>embed</code> 7050 ms).</li>
+<li><strong>Telemetry routes for integrators:</strong> <code>GET /v1/telemetry/summary</code> and <code>GET /v1/telemetry/series</code> with an API key that has the <code>recognize</code> scope. They return the same figures as the console Dashboard for the key's tenant (tiles, outcome mix, refusals by reason, allowance, graph points); <code>from</code>, <code>to</code>, <code>gate</code>, <code>step</code> as query. The tenant is the key's; the key reads as a Viewer (read only, never Administrator rights); a bad period is 400; no key is 401; a flood is 429; no export. They are in the OpenAPI files and the integration guide.</li>
+<li><strong>Railway:</strong> both services deployed.</li>
+</ul>
+<h2>Not in this release, and why</h2>
+<ul>
+<li><strong>Live-person pass mark from the saved value: decided by the owner on 10 December 2026: Option A, built in R88.</strong> The explanation that led to the decision follows in plain words.</li>
+</ul>
+<p><strong>What is a "pass mark"?</strong> When a person stands in front of the camera, the system gives the face a <em>"how real is this face"</em> score from 0 to 1 (a printed photo or a phone screen should score low; a live face high). The pass mark is the line: at or above it the face counts as a live person, below it the person is refused as a possible fake.</p>
+<p><strong>The problem found.</strong> The <em>Match Strictness and Policy</em> page shows a pass mark of <strong>0.85</strong> that the tenant Administrator can change. But the platform never used that number. Today a single photo passes at <strong>0.58</strong>, and several photos together pass by five separate rules. So the number on the page was a record only: changing it changed nothing. If we simply connected it, every tenant would be tested at 0.85 instead of 0.58 overnight.</p>
+<p><strong>A simple example.</strong> Asha's real face scores <strong>0.70</strong> in the photo.
+  - Today (line 0.58): she <strong>passes</strong>.
+  - If we connected the page as it stands (line 0.85): she is <strong>refused</strong>, although she is a real person. Gate queues grow and ABC complains.</p>
+<p><strong>The three options</strong>
+  | | What it means | What happens to Asha (score 0.70) | Good | Not good |
+  |---|---|---|---|---|
+  | <strong>A</strong> | The page value really becomes the line. The page starts at <strong>0.58</strong>, the value used today, so nothing changes until a tenant moves it. | Passes today. If ABC raises the line to 0.75 for a high-security door, she is refused there; at the staff canteen the line stays 0.58 and she passes. | The control works; no surprise on the day it goes live; ABC can be stricter where the risk is higher. | The page number is the line for two checks (a single photo and the average of several photos); the other fake-detection rules (frozen picture, flat moving picture, screen glare) keep their fixed limits. |
+  | <strong>B</strong> | The number on the page stays a record only. We add a line on the page: "not used by the checks yet". | Passes, always, whatever the page says. | Nothing changes for anyone; no risk. | A control that does nothing is confusing; ABC cannot tighten security. The EPIC-TEN-06 story stays unfinished. |
+  | <strong>C</strong> | Something else you prefer, for example three simple choices <em>Relaxed / Normal / Strict</em> instead of a number, or one setting that moves all five rules together. | Depends on the choice. | Easier words for a business user. | More design work and more risk: the five rules were tuned separately, and moving them together has not been tested on real fake attempts. |</p>
+<p><strong>Why A (in plain words).</strong>
+  1. <em>Nothing breaks on day one.</em> The page starts at today's real value (0.58), so no tenant is suddenly stricter or weaker.
+  2. <em>It does what the page promises.</em> A tenant that wants a stricter door moves the number; the system obeys. B leaves a button that does nothing; C asks us to invent a new idea nobody has asked for.
+  3. <em>Safe by default.</em> The lowest value a tenant may choose is raised from 0.50 to <strong>0.58</strong>, so a tenant can only be as strict as the platform's tested setting or stricter, never weaker. (The platform owner can widen the range later on purpose.)
+  4. <em>Small and reversible.</em> It touches two limits only, and it can be turned into B by one change if ABC's pilot shows a problem.
+  A raised line also has a price: the higher the line, the more real people are refused on a bad day (poor light, a turned head). That is why the page keeps the platform's tested value as the start.</p>
+<ul>
+<li><strong>Hourly roll-up job and latency histogram</strong> (EPIC-TEN-01): not built; the dashboard reads the call log directly and is fast enough for the data of today.</li>
+<li><strong>Test packs</strong> (sign-in security, whole console, action log, tenant users): not made.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>Public list:</strong> <code>/health/ready</code> made the public route list seven (R86); still to confirm.</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3785 passed, 0 skipped, 3 xfailed; Vitest 1332)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the telemetry routes need a key with the scope, the tenant is the key's, read only, no export; a failed model load is never shown with a path)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

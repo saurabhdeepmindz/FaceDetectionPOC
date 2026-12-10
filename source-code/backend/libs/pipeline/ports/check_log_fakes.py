@@ -64,7 +64,7 @@ class NullUsageCounter:
     Class RTM: US-API01-010 | ST-API01-010-BE-02 | no contract
     """
 
-    async def count(self, tenant_id: str, count: bool) -> None:
+    async def count(self, tenant_id: str, count: bool, photos: int = 0, kind: str | None = None) -> None:
         """
         @method NullUsageCounter.count
         @story US-API01-010

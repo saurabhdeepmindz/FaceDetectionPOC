@@ -45,11 +45,11 @@ class AdminUserDatabaseRepository(AdminUserRepository):
         self._session = session
 
     async def get_by_username(self, username: str) -> AdminUserModel | None:
-        stmt = select(M).where(func.lower(M.username) == username.strip().lower())
+        stmt = select(M).where(func.lower(M.username) == username.strip().lower(), M.status != "removed")
         return (await self._session.execute(stmt)).scalar_one_or_none()
 
     async def get_by_id(self, user_id: uuid.UUID) -> AdminUserModel | None:
-        return (await self._session.execute(select(M).where(M.id == user_id))).scalar_one_or_none()
+        return (await self._session.execute(select(M).where(M.id == user_id, M.status != "removed"))).scalar_one_or_none()
 
     async def get_first_for_tenant(self, tenant_id: uuid.UUID, role_code: str) -> AdminUserModel | None:
         stmt = select(M).where(M.tenant_id == tenant_id, M.role_code == role_code).order_by(M.created_at, M.id).limit(1)

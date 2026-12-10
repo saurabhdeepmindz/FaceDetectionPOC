@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R81 - Real models on Railway and the customer testing pack (EPIC-API-01, API-02, API-03)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R81 - Real models on Railway and the customer testing pack (EPIC-API-01, API-02, API-03)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong> (R81 and R82 share one release gate run).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-SEC01-024</td>
+<td>The image build fetches and checks the model files; the Railway device API runs the real models</td>
+<td>S161</td>
+</tr>
+<tr>
+<td>US-API05-001</td>
+<td>A step-by-step testing pack for the tenant</td>
+<td>S162</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S161</td>
+<td>Fetch and check the models at build, real models on Railway, photo check on the PC</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong></td>
+</tr>
+<tr>
+<td>S162</td>
+<td>Testing steps (md, html), checklist (xlsx), helper script, release note</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong> (backend 3739, Vitest 1332, Playwright 290, PostgreSQL 80)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Railway:</strong> the recognition (device) API image fetches the four model files at build time, checks each SHA-256 and refuses a changed file; <code>PIPELINE_STAND_INS=false</code> makes it use them. Real photos are now understood there. The service starts and answers; <strong>a run with a real photo and a tenant key on Railway has not been done by me</strong> (a key must come from the console) and is the first thing the tenant test does.</li>
+<li><strong>Check with real photos (PC):</strong> four photos of the owner. Two good ones were enrolled; verify matched at 0.96 and 0.97, identify matched, and the two photos matched each other at 0.78. A photo with a small face was refused (<code>ROAMING_TOO_FAR</code>) and a blurred one (<code>TOO_BLURRY</code>). Enrol took about 4 s and verify or identify about 1 s on a laptop CPU.</li>
+<li><strong>Testing pack</strong> (<code>Docs/customer-testing/</code>): <code>TESTING-STEPS.md</code> and <code>.html</code> (9 prerequisites, 21 steps with the expected result), <code>TESTING-CHECKLIST.xlsx</code> (a row per step, the <em>Done</em> column blank with Done, Failed, Not possible to pick, a notes column and a summary sheet) and <code>fdapi_test.py</code> (standard library only).</li>
+<li>The pack states that the test service is not the India production environment (the owner confirmed this wording).</li>
+</ul>
+<h2>Client UAT</h2>
+<p><code>Docs/customer-testing/TESTING-STEPS.md</code>.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures; a different-person photo with a good face was not available, so the rejection of a different person was not measured on real photos (it was by hand earlier: 0.08).</li>
+<li><strong>Not built:</strong> the standalone liveness and inspect-frame routes (503); the saved-policy reader.</li>
+<li><strong>Data location:</strong> the test service runs on a shared cloud platform; production data for ABC should go to India (AWS Mumbai preferred).</li>
+<li><strong>Mail:</strong> not working from Railway; tenants get a one-time link (R80).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3739 passed, 0 skipped, 3 xfailed; Vitest 1332)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; a changed model file stops the build and the start)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

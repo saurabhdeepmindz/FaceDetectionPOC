@@ -105,3 +105,26 @@ class TestResetMail:
         sender = _Capture()
         asyncio.run(MailComposition(settings(), sender).reset_deliver(_User(), "tok123"))
         assert sender.sent == []
+
+
+class TestLockedNotice:
+    def configured(self, sender):
+        return MailComposition(settings(smtp_host="mail.example.org", smtp_from="no-reply@example.org", console_base_url="https://console.example.org/"), sender)
+
+    def test_the_notice_links_to_the_page_with_the_kind_of_account_only(self):
+        """@tc TC-LGN01-017-J05"""
+        for code, kind in (("10001", "platform"), ("10002", "platform"), ("20001", "tenant_admin"), ("20002", "tenant_user")):
+            sender = _Capture()
+            user = type("U", (), {"username": "asha@example.com", "role_code": code})()
+            asyncio.run(self.configured(sender).locked_notice_sender(user))
+            headers, body = sender.sent[0]
+            assert headers["To"] == "asha@example.com" and f"https://console.example.org/account-locked?who={kind}" in body and "token" not in body
+
+    def test_a_failing_sender_or_no_settings_raises_nothing(self, caplog):
+        """@tc TC-LGN01-017-S02"""
+        caplog.set_level(logging.WARNING)
+        user = type("U", (), {"username": "asha@example.com", "role_code": "20001"})()
+        asyncio.run(self.configured(_Capture(fail=True)).locked_notice_sender(user))
+        sender = _Capture()
+        asyncio.run(MailComposition(settings(), sender).locked_notice_sender(user))
+        assert sender.sent == [] and "asha@example.com" not in caplog.text

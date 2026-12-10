@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Epics mapped to releases and sprints, with priority</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Epics mapped to releases and sprints, with priority</h1>
+<p>Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: FaceDetectAPI (FDAPI). Audience: the owner (Deepmindz presales). Dates are filled at sprint planning, not guessed. Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>1. The short answer</h2>
+<ul>
+<li><strong>All 25 admin-side epics are built and tested</strong> (R14 to R68). What is open inside them are small items, not features you need to start using the console.</li>
+<li><strong>The thing missing for "deploy and use" was the deployment itself.</strong> R69 adds it: the admin API and the console as container images, one compose file, a health route, a run guide and a smoke checklist. It was run end to end on this machine (build, start, migrations to 0031, first Super Administrator, console to API call).</li>
+<li><strong>Two things block real use that code cannot fix:</strong> the mail settings (SMTP login refused with 535, Deepmindz IT) and the hosting decision (provider, region, HTTPS certificate). Until mail works only the first Super Administrator can sign in.</li>
+<li><strong>Priority 1</strong> is what you need to test and use now. <strong>Priority 2</strong> is deferred; most of it either waits for ABC data (photos, models) or is a small refinement.</li>
+</ul>
+<h2>2. Priority 1 - test and use immediately</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Why it is first</th>
+<th>Release / sprint</th>
+<th>Needs from you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Deployment of the admin application (images, compose, health route, run guide, smoke)</td>
+<td>Nothing else can be used until it runs on a server</td>
+<td><strong>R69 (S137, S138) - done</strong></td>
+<td>Server, domain name, HTTPS certificate</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Acceptance test of the built admin epics on the deployed address (RUN-LOCAL steps 1 to 35)</td>
+<td>This is the use of all 25 admin epics: sign-in, tenants, sites, employees, keys, devices, limits, parameters with approval, audit</td>
+<td>No code; a test round after R69</td>
+<td>Testers; list of defects goes to R70</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Mail settings</td>
+<td>Invitations, password resets and recovery links are mailed; without mail nobody but the first Super Administrator can sign in</td>
+<td>Configuration only (story LGN-01-012, already built)</td>
+<td>Deepmindz IT: working SMTP login (535 today)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Fixes from the acceptance round</td>
+<td>Real use always finds small defects</td>
+<td><strong>R70 (S139, S140)</strong>, sized by the findings (at most 20 tasks)</td>
+<td>The defect list</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Hardening before real customer data: TLS to PostgreSQL and Redis, <code>ENVIRONMENT=production</code></td>
+<td>The production check refuses to start until these are closed</td>
+<td>Part of R70 (S140)</td>
+<td>Hosting decision (API-08-007)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Removal of a tenant Administrator (PLT-04); the action-log screen already existed</td>
+<td>A real operator must be able to take access away and see who did what</td>
+<td><strong>R71 (S141, S142) - done</strong></td>
+<td>Confirm the suggested rule</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Keep date of 12 months for an offboarded tenant (PLT-01, TBD-PLT01-01)</td>
+<td>A privacy promise to confirm before real data</td>
+<td>R71 - <strong>date written and shown; deletion waits for EPIC-API-07</strong></td>
+<td>Confirm 12 months</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Capture agent for the USB camera (API-10)</td>
+<td>The only way to show a real camera in a demo while the models are stand-ins</td>
+<td><strong>R72 (S143, S144) - done, a small Python program</strong></td>
+<td>A gate PC to try it on</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Priority 2 - deferred (can wait without blocking use)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Epic</th>
+<th>Why it can wait</th>
+<th>Planned release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Panels spoofs by reason, busiest minute, server errors; integrator <code>/v1/telemetry</code> routes; hourly roll-up; auto-refresh</td>
+<td>EPIC-TEN-01</td>
+<td>The dashboard already shows the main counts; the panels need device-API traffic to be meaningful</td>
+<td>R73</td>
+</tr>
+<tr>
+<td>Evaluation command that writes an accuracy run; key-based routes</td>
+<td>EPIC-TEN-10</td>
+<td>The page says "No evaluation run yet" until real photos and models exist</td>
+<td>R73 (command), real run when ABC photos arrive</td>
+</tr>
+<tr>
+<td>Recovery notice, whole-console pack, sign-in security pack</td>
+<td>EPIC-LGN-01</td>
+<td>The notice needs mail; the packs are test bundles</td>
+<td>Notice built in R74; packs R75</td>
+</tr>
+<tr>
+<td>Test packs for the action log and tenant users</td>
+<td>EPIC-PLT-04, EPIC-TEN-09</td>
+<td>Test evidence, not a feature</td>
+<td>R75</td>
+</tr>
+<tr>
+<td>Reset to default; value per group; policy-change section in the Audit Log Viewer; check pipeline reading saved values</td>
+<td>EPIC-TEN-06</td>
+<td>Out of scope in the story, or waits for the device API</td>
+<td>R75</td>
+</tr>
+<tr>
+<td>Backlog parameters that only the platform sets</td>
+<td>EPIC-PLT-05</td>
+<td>Owner decisions open</td>
+<td>R75</td>
+</tr>
+<tr>
+<td>Owner decisions TBD-PLT02-01, 03, 05, 06, 15</td>
+<td>EPIC-PLT-02</td>
+<td>Decisions, not code</td>
+<td>when decided</td>
+</tr>
+<tr>
+<td>Real enrolment, recognition, live-person check, presence gate</td>
+<td>EPIC-API-01 to 04</td>
+<td>Need ABC photos and model files; stand-ins work today</td>
+<td>R76 onward, after the models arrive</td>
+</tr>
+<tr>
+<td>REST contract details, operations and reports, privacy (delete a person's face data), NFR runs</td>
+<td>EPIC-API-05 to 07, 09</td>
+<td>Mostly depend on real models and measured data</td>
+<td>R78 onward</td>
+</tr>
+<tr>
+<td>Cloud service in India, scale-out, one-command on-premise package, load run</td>
+<td>EPIC-API-08</td>
+<td>Needs the hosting decision; the single-server form exists from R69</td>
+<td>after the hosting decision</td>
+</tr>
+<tr>
+<td>Client certificate and signed request for devices</td>
+<td>EPIC-API-10</td>
+<td>Later credential kinds; the device key works today</td>
+<td>R79</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Sequence (releases and sprints)</h2>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Sprints</th>
+<th>Theme</th>
+<th>Priority</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R69</td>
+<td>S137, S138</td>
+<td>Deployment readiness of the admin application</td>
+<td>1</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>(test round)</td>
+<td>none</td>
+<td>Acceptance on the deployed address; mail settings arrive</td>
+<td>1</td>
+<td>Next, by you</td>
+</tr>
+<tr>
+<td>R70</td>
+<td>S139, S140</td>
+<td>Production hardening (TLS applied, Redis shared, production overlay); no test round yet, so no tester fixes</td>
+<td>1</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R71</td>
+<td>S141, S142</td>
+<td>Remove a tenant Administrator; 12-month keep date</td>
+<td>1</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R72</td>
+<td>S143, S144</td>
+<td>Keep period per tenant; capture agent for the USB camera</td>
+<td>1</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R73</td>
+<td>S145, S146</td>
+<td>Dashboard panels (TEN-01) and the evaluation command (TEN-10-006)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R74</td>
+<td>S147, S148</td>
+<td>Recovery notice (built); the test packs move to R75</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R75</td>
+<td>S149, S150</td>
+<td>Policy-change section and the test packs (policy refinements deferred; platform-only parameters wait for decisions)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R76</td>
+<td>S151, S152</td>
+<td>Dashboard automatic refresh</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R77</td>
+<td>S153, S154</td>
+<td>Device API on the real database with stand-in parts, on PC and Railway</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R78</td>
+<td>S155, S156</td>
+<td>The real models in the device API (PC)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R79</td>
+<td>S157, S158</td>
+<td>Invitation e-mail senders and the resend button on the tenant page</td>
+<td>2</td>
+<td><strong>Done</strong> (mail from Railway waits for the Resend domain)</td>
+</tr>
+<tr>
+<td>R80</td>
+<td>S159, S160</td>
+<td>One-time invitation link without e-mail</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R81</td>
+<td>S161, S162</td>
+<td>Real models on Railway; the customer testing pack</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R82</td>
+<td>S163, S164</td>
+<td>Models and Parameters page for the platform</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R83</td>
+<td>S165, S166</td>
+<td>The standalone live-person and frame-guidance routes</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R84</td>
+<td>S167, S168</td>
+<td>The saved policy reaches the checks</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R85</td>
+<td>S169, S170</td>
+<td>The integration pack for ABC's developers</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R86</td>
+<td>S171, S172</td>
+<td>Readiness and stage timings</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R87</td>
+<td>S173, S174</td>
+<td>Models loaded at start; integrator dashboard routes</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R88</td>
+<td>S175, S176</td>
+<td>Pass mark connected; erase a person's data</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R89</td>
+<td>S177, S178</td>
+<td>Console Delete button; face data erased at offboarding</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R90</td>
+<td>S179, S180</td>
+<td>Privacy proofs and the privacy proof pack</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R91</td>
+<td>S181, S182</td>
+<td>Erase scope; metrics route</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R92</td>
+<td>S183, S184</td>
+<td>Terminal result block; conformance pack</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R93</td>
+<td>S185, S186</td>
+<td>Reports (CSV)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R94</td>
+<td>S187, S188</td>
+<td>Rate-limit headers on errors; mail log line</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R95</td>
+<td>S189, S190</td>
+<td>Reports page in the console</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R96</td>
+<td>S191, S192</td>
+<td>Purge of stale held photos</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R97</td>
+<td>S193, S194</td>
+<td>Dashboard speed measured</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R98</td>
+<td>S195, S196</td>
+<td>Gate choice on Reports; held photo days as a setting</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R99</td>
+<td>S197, S198</td>
+<td>Purge after the keep period</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R100</td>
+<td>S199, S200</td>
+<td>Tenant isolation proof on every table</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R101</td>
+<td>S201, S202</td>
+<td>Hosting evidence script</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R102</td>
+<td>S203, S204</td>
+<td>Stale Playwright tests repaired</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R103</td>
+<td>S205, S206</td>
+<td>3D head pose (US-API04-008)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R104</td>
+<td>S207, S208</td>
+<td>Low-light relief (US-API03-017)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R105</td>
+<td>S209, S210</td>
+<td>Duplicate-face guard at enrolment (US-API01-016)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R106</td>
+<td>S211, S212</td>
+<td>Head-turn challenge and completion route (US-API03-018)</td>
+<td>2</td>
+<td><strong>Done</strong></td>
+</tr>
+<tr>
+<td>R103 onward</td>
+<td>S205 onward</td>
+<td>Measurement on ABC photos; real models on a server</td>
+<td>2</td>
+<td>Needs ABC photos and your hosting choice</td>
+</tr>
+</tbody>
+</table>
+<p>The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.</p>
+<h2>5. What I recommend you do now</h2>
+<ol>
+<li>Pick a server and a domain name, and tell me the hosting provider if it is decided; follow <code>Docs/runbook/DEPLOY-ADMIN.md</code>.</li>
+<li>Ask Deepmindz IT for a working SMTP login (the current one is refused with 535).</li>
+<li>Run the acceptance round (<code>RUN-LOCAL.md</code> steps 1 to 35) with two or three testers and send me the findings; they become R70.</li>
+<li>Answer the open owner decisions in <code>OPEN-DECISIONS-AND-RECOMMENDATIONS-v0.1.md</code> when you can (none blocks R70).</li>
+</ol></main></body></html>

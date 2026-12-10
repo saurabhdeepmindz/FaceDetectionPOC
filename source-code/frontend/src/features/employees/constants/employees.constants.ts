@@ -48,9 +48,13 @@ export const EMPLOYEES_TEXT = {
   deactivate: 'Deactivate',
   activate: 'Activate',
   working: 'Working…',
+  erase: 'Delete data',
+  eraseAsk: 'Delete this person and all of their face data for good? This cannot be undone.',
+  eraseConfirm: 'Yes, delete for good',
   changes: {
     edited: 'Saved. The face data was not touched.',
     activated: 'Activated. The person is recognised again.',
+    erased: 'Deleted. The person and every face version are gone for good. A deletion record was kept (no name, no face data).',
     deactivated: 'Deactivated. The person is no longer recognised; their face data is kept.',
     invalid: 'Check the name (1 to 100 characters), the group (an active group) and the details (up to 500 characters; no < or >).',
     changed: 'This person was changed by someone else since you opened the list. Search again, then edit.',

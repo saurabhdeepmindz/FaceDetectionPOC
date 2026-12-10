@@ -32,6 +32,15 @@ class TenantCheckPolicy:
     infrared_on: bool
     weaker_tier_allowed: bool
     candidates_to_device: bool
+    min_face_px: int | None = None  # saved value of the tenant; None = the platform profile applies
+    max_head_angle_deg: int | None = None
+
+
+async def prepare_policy(reader: object, tenant_id: str) -> None:
+    """Lets a reader that keeps saved values load them for this tenant before the synchronous `read` (a reader without `prepare` is left alone)."""
+    prepare = getattr(reader, "prepare", None)
+    if prepare is not None:
+        await prepare(tenant_id)
 
 
 class PolicyReaderPort(Protocol):

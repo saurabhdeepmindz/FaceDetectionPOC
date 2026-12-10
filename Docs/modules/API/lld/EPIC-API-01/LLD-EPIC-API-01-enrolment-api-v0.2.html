@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLD EPIC-API-01 Enrolment (v0.2 - change list)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>LLD EPIC-API-01 Enrolment (v0.2 - change list)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1. Colour rule: black is stated or agreed; blue is Suggested, to confirm. Paths are relative to <code>source-code/backend/</code>. Version 0.2 is a change list over v0.1 (read v0.1 first); the code headers <code>@lld-synced v0.2</code> point here.</p>
+<h2>1. What changes and why</h2>
+<p>Change request CR-FDAPI-0001, story <strong>US-API01-016</strong> (release R105, sprints S209 and S210): the enrolment refuses a face that already belongs to a different active employee of the same tenant. All other enrolment rules of v0.1 are unchanged.</p>
+<h2>2. Reuse and change register</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Action</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DuplicateFaceService</code></td>
+<td>new: asks the search for the nearest other face; compares with the threshold; raises the refusal</td>
+<td><code>libs/recognition/services/duplicate_face_service.py</code></td>
+</tr>
+<tr>
+<td><code>VectorSearchRepository.nearest_other</code></td>
+<td>new method on the contract and the database class: closest current template of another active employee of the tenant, all groups, the same employee in the same group excluded; uses the index; the tenant comes from the scope</td>
+<td><code>libs/recognition/repositories/vector_search/{contract,database}.py</code> (<code>OTHER_SQL</code>)</td>
+</tr>
+<tr>
+<td><code>RecognitionSettings.duplicate_check_enabled</code>, <code>duplicate_threshold</code></td>
+<td>new; default on, 0.52; the threshold may not be below the match threshold</td>
+<td><code>config/recognition.py</code></td>
+</tr>
+<tr>
+<td><code>RejectionCode.DUPLICATE_FACE_DETECTED</code></td>
+<td>existing reason code, now raised by the guard (hint: contact the administrator)</td>
+<td><code>libs/common/enums/rejection_code_enum.py</code>, <code>libs/common/policies/rejection_reply_policy.py</code></td>
+</tr>
+<tr>
+<td><code>EnrollmentPipelineService</code></td>
+<td>call the guard after the quality and live checks and before the template is stored</td>
+<td><code>libs/pipeline/services/enrollment_pipeline_service.py</code></td>
+</tr>
+<tr>
+<td>Reason-code list</td>
+<td>regenerated</td>
+<td><code>Docs/integration/REASON-CODES.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2>3. Behaviour</h2>
+<ol>
+<li>Skipped when the guard is off, or in stand-in mode (stand-in faces would give false duplicates).</li>
+<li>A new photo of the same employee (same group and external id) is never a duplicate of the old one.</li>
+<li>The reply never names the other employee or group; the audit row holds only the reason code.</li>
+<li>No per-request override: a caller cannot switch the guard off.</li>
+</ol>
+<h2>4. Test cases</h2>
+<p><code>TC-API01-016-P01</code> to <code>P09</code> (service, wiring, search on real PostgreSQL: <code>P08</code>, <code>P09</code>) and <code>S01</code> to <code>S07</code> (tenant isolation, no name in the reply, inactive employees and old templates never returned). Files: <code>libs/recognition/services/test_duplicate_face_service.py</code>, <code>tests/postgres/test_duplicate_face_on_postgres.py</code>.</p>
+<h2>5. Open points (owner)</h2>
+<p>On or off by default; per tenant or platform-wide; threshold 0.52 to be tuned on ABC's pictures (action A5).</p></main></body></html>

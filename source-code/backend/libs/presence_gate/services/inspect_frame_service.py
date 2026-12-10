@@ -53,6 +53,12 @@ class InspectFrameService:
         self._reader, self._analysis = limits_reader, analysis
         self._gate, self._policy, self._hints = gate or PresenceGateService(), policy or PresenceLimitsPolicy(), hints or GateHintPolicy()
 
+    async def prepare(self, tenant_id: str) -> None:
+        """Lets a limits reader that keeps saved values load them for this tenant first."""
+        prepare = getattr(self._reader, "prepare", None)
+        if prepare is not None:
+            await prepare(tenant_id)
+
     def inspect(self, tenant_id: str, image: bytes, mode: str) -> InspectResult:
         """
         @method InspectFrameService.inspect

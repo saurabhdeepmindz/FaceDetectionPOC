@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R83 - The standalone live-person and frame-guidance routes (EPIC-API-03, API-04)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R83 - The standalone live-person and frame-guidance routes (EPIC-API-03, API-04)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API03-001</td>
+<td>The live-person check on its own (<code>POST /v1/faces/liveness</code>)</td>
+<td>S165</td>
+</tr>
+<tr>
+<td>US-API04-005</td>
+<td>Frame guidance (<code>POST /v1/faces/inspect-frame</code>)</td>
+<td>S165</td>
+</tr>
+<tr>
+<td>US-API05-001</td>
+<td>The testing pack covers both calls</td>
+<td>S166</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S165</td>
+<td>Wiring of the two routes</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3742)</td>
+</tr>
+<tr>
+<td>S166</td>
+<td>Pack, helper, start script, close</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1332, Playwright 290, PostgreSQL 80)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>inspect-frame:</strong> send one picture and a mode (<code>verify</code> or <code>enroll</code>); the answer says <code>ready</code>, the gate <code>code</code>, a short <code>hint</code> and the figures (face height, centre offset, angles, faces found). No log row. With the real models only.</li>
+<li><strong>liveness:</strong> send 1 to 5 frames; the answer says live or refused with the reason code. It needs the tenant capability <em>Standalone live-person check</em> (Super Administrator, tenant page); without it HTTP 403 <code>FEATURE_NOT_ENABLED</code>. Every run is logged without the picture.</li>
+<li><strong>By hand (PC, real models, owner photos):</strong> two photos gave <code>live</code> (<code>LIVE_MULTI_FRAME_VERIFIED</code>); a good picture was <code>ready</code>; a small face was <code>ready: false</code> with <code>ROAMING_TOO_FAR</code> and the hint <code>Step closer.</code>; with the capability off the answer was 403.</li>
+<li><strong>Limits used:</strong> the platform defaults (the same as the Models and Parameters page shows). The wiring gap list now holds only the saved-policy reader.</li>
+<li><strong>Railway:</strong> the device API is redeployed with the wiring.</li>
+<li>The start script now says <em>real models</em> or <em>stand-ins</em> from the switch (it said stand-ins by mistake).</li>
+</ul>
+<h2>Client UAT</h2>
+<p><code>Docs/customer-testing/TESTING-STEPS.md</code>, steps 21 and 22 (optional).</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not built:</strong> the saved tenant policy values steering the device API (deferred by the owner); the infrared option.</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures (a printed photo or a screen was not tried).</li>
+<li><strong>Mail:</strong> not working from Railway; tenants get a one-time link (R80).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3742 passed, 0 skipped, 3 xfailed; Vitest 1332)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; both routes need the key and the scope; the capability is checked before anything runs; no picture is logged)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

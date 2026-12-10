@@ -23,10 +23,11 @@ from libs.ml_runtime.ports.image_decoder_port import DecodedImage
 
 @dataclass(frozen=True)
 class ModelScore:
-    """The combined score of the two models for one photo: 0.0 (spoof) to 1.0 (real), and whether it is labelled real."""
+    """The combined score of the two models for one photo: 0.0 (spoof) to 1.0 (real), whether it is labelled real, and whether the photo was brightened first (dim face)."""
 
     real_score: float
     labelled_real: bool
+    low_light: bool = False  # R104: the face was dim and was brightened before it was scored
 
 
 class LivePersonModelPort(Protocol):

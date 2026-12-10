@@ -19,11 +19,26 @@ import { describe, expect, it, vi } from 'vitest';
 import { UsersRoute } from './UsersRoute';
 
 const ID = '11111111-1111-4111-8111-111111111111';
-const ROW = { id: ID, username: 'v@a.example', role: 'tenant_viewer', status: 'active', locked: true };
+const ROW = {
+  id: ID,
+  username: 'v@a.example',
+  role: 'tenant_viewer',
+  status: 'active',
+  locked: true,
+};
 
 describe('UsersRoute', () => {
   it('loads the list and unlocks on a click (TC-LGN01-003-J30)', async () => {
-    const service = { list: vi.fn(async () => ({ kind: 'ok' as const, items: [ROW] })), unlock: vi.fn(async () => ({ kind: 'unlocked' as const })), change: vi.fn(), invite: vi.fn(), setRole: vi.fn(), invitation: vi.fn() };
+    const service = {
+      list: vi.fn(async () => ({ kind: 'ok' as const, items: [ROW] })),
+      unlock: vi.fn(async () => ({ kind: 'unlocked' as const })),
+      change: vi.fn(),
+      invite: vi.fn(),
+      setRole: vi.fn(),
+      invitation: vi.fn(),
+      remove: vi.fn(),
+      resetFactor: vi.fn(),
+    };
     render(<UsersRoute variant="tenant" onSessionEnded={vi.fn()} service={service} />);
     await waitFor(() => expect(screen.getByTestId('user-row')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
@@ -33,12 +48,42 @@ describe('UsersRoute', () => {
 
   it('passes an ended session on (TC-LGN01-003-E29)', async () => {
     const ended = vi.fn();
-    render(<UsersRoute variant="platform" onSessionEnded={ended} service={{ list: vi.fn(async () => ({ kind: 'session_ended' as const })), unlock: vi.fn(), change: vi.fn(), invite: vi.fn(), setRole: vi.fn(), invitation: vi.fn() }} />);
+    render(
+      <UsersRoute
+        variant="platform"
+        onSessionEnded={ended}
+        service={{
+          list: vi.fn(async () => ({ kind: 'session_ended' as const })),
+          unlock: vi.fn(),
+          change: vi.fn(),
+          invite: vi.fn(),
+          setRole: vi.fn(),
+          invitation: vi.fn(),
+          remove: vi.fn(),
+          resetFactor: vi.fn(),
+        }}
+      />,
+    );
     await waitFor(() => expect(ended).toHaveBeenCalled());
   });
 
   it('disables on a click, shows the new state and then Enable (TC-LGN01-004-J22)', async () => {
-    const service = { list: vi.fn(async () => ({ kind: 'ok' as const, items: [{ ...ROW, locked: false }] })), unlock: vi.fn(), invite: vi.fn(), setRole: vi.fn(), invitation: vi.fn(), change: vi.fn(async () => ({ kind: 'changed' as const, status: 'disabled' })) };
+    const service = {
+      list: vi.fn(async () => ({
+        kind: 'ok' as const,
+        items: [{ ...ROW, locked: false }],
+      })),
+      unlock: vi.fn(),
+      invite: vi.fn(),
+      setRole: vi.fn(),
+      invitation: vi.fn(),
+      remove: vi.fn(),
+      resetFactor: vi.fn(),
+      change: vi.fn(async () => ({
+        kind: 'changed' as const,
+        status: 'disabled',
+      })),
+    };
     render(<UsersRoute variant="tenant" onSessionEnded={vi.fn()} service={service} />);
     await waitFor(() => expect(screen.getByTestId('user-row')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Disable' }));
@@ -48,11 +93,31 @@ describe('UsersRoute', () => {
   });
 
   it('invites from the form and the new person shows in the list (TC-TEN09-002-J27)', async () => {
-    const person = { id: '22222222-2222-4222-8222-222222222222', username: 'n@a.example', role: 'tenant_viewer', status: 'invited', locked: false };
-    const service = { list: vi.fn(async () => ({ kind: 'ok' as const, items: [{ ...ROW, locked: false }] })), unlock: vi.fn(), change: vi.fn(), setRole: vi.fn(), invitation: vi.fn(), invite: vi.fn(async () => ({ kind: 'invited' as const, person })) };
+    const person = {
+      id: '22222222-2222-4222-8222-222222222222',
+      username: 'n@a.example',
+      role: 'tenant_viewer',
+      status: 'invited',
+      locked: false,
+    };
+    const service = {
+      list: vi.fn(async () => ({
+        kind: 'ok' as const,
+        items: [{ ...ROW, locked: false }],
+      })),
+      unlock: vi.fn(),
+      change: vi.fn(),
+      setRole: vi.fn(),
+      invitation: vi.fn(),
+      remove: vi.fn(),
+      resetFactor: vi.fn(),
+      invite: vi.fn(async () => ({ kind: 'invited' as const, person })),
+    };
     render(<UsersRoute variant="tenant" onSessionEnded={vi.fn()} service={service} />);
     await waitFor(() => expect(screen.getByTestId('invite-form')).toBeTruthy());
-    fireEvent.change(screen.getByLabelText(/E-mail address/), { target: { value: 'n@a.example' } });
+    fireEvent.change(screen.getByLabelText(/E-mail address/), {
+      target: { value: 'n@a.example' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
     await waitFor(() => expect(screen.getAllByTestId('user-row')).toHaveLength(2));
     expect(service.invite).toHaveBeenCalledWith('n@a.example', 'tenant_viewer');
@@ -60,7 +125,19 @@ describe('UsersRoute', () => {
   });
 
   it('send again calls the service for that person (TC-TEN09-003-J23)', async () => {
-    const service = { list: vi.fn(async () => ({ kind: 'ok' as const, items: [{ ...ROW, locked: false, status: 'invited' }] })), unlock: vi.fn(), change: vi.fn(), setRole: vi.fn(), invite: vi.fn(), invitation: vi.fn(async () => ({ kind: 'done' as const })) };
+    const service = {
+      list: vi.fn(async () => ({
+        kind: 'ok' as const,
+        items: [{ ...ROW, locked: false, status: 'invited' }],
+      })),
+      unlock: vi.fn(),
+      change: vi.fn(),
+      setRole: vi.fn(),
+      invite: vi.fn(),
+      invitation: vi.fn(async () => ({ kind: 'done' as const })),
+      remove: vi.fn(),
+      resetFactor: vi.fn(),
+    };
     render(<UsersRoute variant="tenant" onSessionEnded={vi.fn()} service={service} />);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Send again' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Send again' }));

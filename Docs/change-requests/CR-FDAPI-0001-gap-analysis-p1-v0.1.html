@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CR-FDAPI-0001 - Strengthened live-person and enrolment checks (v0.1)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>CR-FDAPI-0001 - Strengthened live-person and enrolment checks (v0.1)</h1>
+<p>Raised 10 December 2026 by the project team after a comparison with another face-check design (<code>Docs/reports/GAP-ANALYSIS-vs-colleague-biometric-api.html</code>). Status: <strong>Built (R103 to R106); owner confirmation of the contract change and of two defaults outstanding.</strong></p>
+<h2>1. What is asked</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Story</th>
+<th>Release</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>US-API04-008</td>
+<td>R103</td>
+<td>Head angles by a 3D fit (<code>solvePnP</code>)</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>US-API03-018</td>
+<td>R106</td>
+<td>Adaptive head-turn challenge and the route <code>POST /v1/faces/challenge-complete</code></td>
+</tr>
+<tr>
+<td>A3</td>
+<td>US-API03-017</td>
+<td>R104</td>
+<td>Low-light relief</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>US-API01-016</td>
+<td>R105</td>
+<td>Duplicate-face guard at enrolment</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>(none)</td>
+<td><strong>Pending</strong></td>
+<td>Threshold tuning on ABC's own pictures: no pictures exist yet</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Impact</h2>
+<ul>
+<li><strong>FRD:</strong> FR-011.5, FR-017.7, FR-017.8, FR-021.6 added as Suggested (blue); FRD master v0.9 (<code>Docs/FRD/FRD-ADDENDUM-v0.9.md</code>).</li>
+<li><strong>HLD:</strong> v0.11 (12.6, E.4, INT-01).</li>
+<li><strong>LLD:</strong> v0.2 change lists for EPIC-API-01, EPIC-API-03 and EPIC-API-04.</li>
+<li><strong>Stories, test cases, RTM:</strong> four stories (<code>STORIES-ADDENDUM-R103-R106-v0.1.md</code>), rows in <code>RTM-MASTER-v0.1.csv</code>.</li>
+<li><strong>Contract:</strong> one new reply code <code>HEAD_TURN_REQUIRED</code>, one new route, new <code>details</code> field in the standard error body, new pass code <code>LIVE_3D_HEAD_TURN_VERIFIED</code>; OpenAPI files, reason codes and the integration guide regenerated. An old terminal that ignores <code>HEAD_TURN_REQUIRED</code> sees a refusal (as before), so the change does not break it.</li>
+<li><strong>Data:</strong> no table change. One new vector query (<code>nearest_other</code>). Redis holds the challenge record for 35 seconds (no photo, no face record).</li>
+<li><strong>Privacy:</strong> no photo or face record is stored by the challenge; the duplicate reply does not name the other person.</li>
+<li><strong>Cost and speed:</strong> one extra search at enrolment; the challenge adds one call only for borderline bursts.</li>
+</ul>
+<h2>3. Owner decisions needed</h2>
+<ol>
+<li>Accept the contract change (the terminal needs a "turn your head" step).</li>
+<li>Duplicate guard: on or off by default; per tenant or platform-wide (now on, platform-wide, threshold 0.52).</li>
+<li>Kiosk screen scope (P2 of the gap analysis) is not in this change.</li>
+</ol>
+<h2>4. Pending</h2>
+<p>A5: calibrate every value above on ABC's pictures (blocked by the pictures). A flat photo turned in front of the camera could fake a yaw change; the planar-motion rule and the passive models are the defence and need that calibration.</p></main></body></html>

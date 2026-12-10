@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deploying the admin application (R69)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Deploying the admin application (R69)</h1>
+<p>Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: FaceDetectAPI (FDAPI). Audience: the person who installs and runs the server (Deepmindz engineer).</p>
+<p>This brings up the <strong>admin application</strong> only: PostgreSQL 16 (pgvector), Redis, the database migrations, the admin API and the console. The device (recognition) API is not part of it; it waits for the real models.</p>
+<h2>1. What you need</h2>
+<ul>
+<li>One Linux (or Windows) server with Docker 24 or newer and the Compose plugin; 4 GB of memory is enough for the admin application.</li>
+<li>A name for the console, for example <code>console.&lt;your-domain&gt;</code>, and an HTTPS certificate for it (a reverse proxy such as nginx, Caddy or the cloud load balancer terminates HTTPS).</li>
+<li>The folder <code>source-code</code> of the release on the server.</li>
+</ul>
+<h2>2. Make the settings file</h2>
+<ol>
+<li>In <code>source-code</code> copy <code>.env.deploy.example</code> to <code>.env.deploy</code> (it is ignored by version control and by the image build; never commit it).</li>
+<li>Fill each name. Use long random values for the six secrets (for example <code>openssl rand -base64 36</code>). <code>AUDIT_HMAC_KEY</code> needs 32 characters or more. <strong><code>SECRET_CIPHER_KEY</code> must be exactly 32 random bytes written as base64 text</strong>: <code>openssl rand -base64 32</code>.</li>
+<li><code>CONSOLE_BASE_URL</code> is the public HTTPS address of the console, with no trailing slash. It is put in mailed links and is the only browser origin the admin API accepts.</li>
+<li>Leave the mail names empty until Deepmindz IT gives the mail settings (the login is still refused with 535). Without mail no invitation or reset link is sent (see section 5).</li>
+</ol>
+<h2>3. Start</h2>
+<p><code>cd source-code
+docker compose -f docker-compose.deploy.yml --env-file .env.deploy up -d --build
+docker compose -f docker-compose.deploy.yml --env-file .env.deploy ps</code>
+The migrations run once and exit; the admin API starts after them; the console starts after the admin API answers its health check. All four long-running services show <code>healthy</code> within about a minute. The first build takes several minutes.</p>
+<p>Only two ports are published, both on <code>127.0.0.1</code>: the console on 3000 and the admin API on 8000. Point the reverse proxy at <strong>3000</strong> only. The console sends every <code>/admin/v1/...</code> call to the admin API inside the Docker network, so the browser needs one address.</p>
+<h2>4. Smoke check (5 minutes)</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>curl http://127.0.0.1:8000/health/live</code></td>
+<td><code>{"status":"live"}</code></td>
+</tr>
+<tr>
+<td><code>curl -I http://127.0.0.1:3000/login</code></td>
+<td>200, with <code>Strict-Transport-Security</code>, <code>X-Frame-Options: DENY</code>, <code>Cache-Control: no-store</code></td>
+</tr>
+<tr>
+<td><code>curl http://127.0.0.1:8000/docs</code></td>
+<td>404 (documentation pages are closed)</td>
+</tr>
+<tr>
+<td>Open the console address in a browser</td>
+<td>the sign-in page, over HTTPS</td>
+</tr>
+</tbody>
+</table>
+<h2>5. The first Super Administrator</h2>
+<p>The account is made once from the command line and printed as a one-time address (nothing is mailed, so this works before mail is set up):
+<code>docker compose -f docker-compose.deploy.yml --env-file .env.deploy run --rm --no-deps admin-api python scripts/seed_platform_admin.py you@your-company.org</code>
+Open the printed address once, set the password and register the authenticator app. The address is shown only on this screen; treat it as a secret.</p>
+<p><strong>Until mail works</strong> only this first Super Administrator can sign in. Tenants, Administrators and Viewers are invited and reset by mailed links, so they wait for the mail settings. When mail works, fill the <code>SMTP_</code> names in <code>.env.deploy</code> and run the start command again (<code>up -d</code> restarts only what changed).</p>
+<h2>6. Acceptance after deployment</h2>
+<p>Follow <code>RUN-LOCAL.md</code> steps 1 to 35 against the deployed address (they were written against the local address). Step 35 is the deployment smoke list.</p>
+<h2>7. Everyday operation</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logs</td>
+<td><code>docker compose -f docker-compose.deploy.yml --env-file .env.deploy logs -f admin-api</code></td>
+</tr>
+<tr>
+<td>Stop (data kept)</td>
+<td><code>docker compose -f docker-compose.deploy.yml --env-file .env.deploy down</code></td>
+</tr>
+<tr>
+<td>Update to a new release</td>
+<td>copy the new <code>source-code</code>, run the start command again; the migrations run first</td>
+</tr>
+<tr>
+<td>Back up the database</td>
+<td><code>docker compose ... exec postgres pg_dump -U fdapi -Fc fdapi &gt; fdapi-&lt;date&gt;.dump</code> and keep the file off the server</td>
+</tr>
+<tr>
+<td>Remove everything including data</td>
+<td><code>down -v</code> (asks nothing; destroys the database)</td>
+</tr>
+</tbody>
+</table>
+<h2>8. Production profile (TLS to PostgreSQL and Redis) - R70</h2>
+<p>The base file starts in the development profile because PostgreSQL and Redis talk on the private Docker network without TLS. That is acceptable for the first internal test only. For real customer data use the production overlay:
+1. Make the certificates once: <code>bash scripts/deploy/make_tls.sh</code> (a private authority and one certificate each for <code>postgres</code> and <code>redis</code> in <code>./certs</code>, valid 825 days). With a company authority or a managed database, put your own <code>ca.pem</code>, <code>postgres.pem/.key</code> and <code>redis.pem/.key</code> in <code>./certs</code> instead. Keep <code>ca.key</code> off the server after use and renew before the end date.
+2. Start with both files:
+<code>docker compose -f docker-compose.deploy.yml -f docker-compose.production.yml --env-file .env.deploy up -d --build</code>
+3. What the overlay changes: <code>ENVIRONMENT=production</code>; the admin API connects to PostgreSQL with <code>verify-full</code> (chain and host name checked against <code>ca.pem</code>); Redis accepts only TLS connections; the migrations also check the server certificate. In the production profile the admin API <strong>refuses to start</strong> while any setting is open (debug on, documentation on, example secret, wildcard origin, plain database or Redis link, HSTS off); the error names the setting, never the value.
+4. <strong>HTTPS is checked by the admin API itself.</strong> A call that does not arrive over HTTPS is refused (403) or redirected. Your reverse proxy must send <code>X-Forwarded-Proto: https</code> to the console (port 3000). The compose file fixes the console at 172.28.0.10 on the network 172.28.0.0/24; the admin API trusts that address (and its own health check) to say "https". Change both together if that range is taken.
+5. The admin API now keeps its sign-in limits and revoked-key marks in <strong>Redis</strong> when <code>REDIS_URL</code> is set (the overlay sets it), so a restart forgets nothing and the device API sees a revoked key. Without a Redis link they stay in memory, which is fine for one test server only.
+6. Still to do by you: decide the hosting provider and region (API-08-007); pin the image tags by release (<code>RELEASE=</code> in <code>.env.deploy</code>) and keep the previous image for rollback; back up the database and the <code>certs</code> folder.</p>
+<h2>9. Known limits of this release</h2>
+<ul>
+<li>One server, one copy of each service; no automatic failover. Redis has no password (it is reachable only on the private network and only over TLS).</li>
+<li>No mail until the mail settings arrive.</li>
+<li>The device API is separate (<code>docker-compose.yml</code>, the recognition service) and has no real models yet.</li>
+<li>The hosting provider, region and certificate owner are not decided.</li>
+</ul></main></body></html>

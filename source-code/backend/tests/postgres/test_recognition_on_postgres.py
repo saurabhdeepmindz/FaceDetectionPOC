@@ -26,6 +26,7 @@ from libs.recognition.repositories.vector_search.database import (
     INDEX_OPTIONS,
     NEAREST_SQL,
     POOL_SQL,
+    SIZE_SQL,
     vector_text,
 )
 
@@ -109,6 +110,31 @@ class TestRecognitionOnPostgres:
                 assert [r[0] for r in c.execute(text(NO_FILTER))] == ["a-only"]
             with _engine("APP").connect() as c, c.begin():
                 assert list(c.execute(text(NO_FILTER))) == []  # no tenant set: nothing at all
+        finally:
+            with owner.begin() as c:
+                c.execute(text("DELETE FROM face_templates"))
+                c.execute(text("DELETE FROM employees"))
+                c.execute(text("DELETE FROM tenants WHERE id IN (:a, :b)"), {"a": a, "b": b})
+
+    def test_group_size_counts_the_own_tenant_group_only(self):
+        """
+        @tc TC-API02-004-P03
+        @story US-API02-004
+        @owasp A01 AC-SEC-API-02-20
+        """
+        a, b = str(uuid.uuid4()), str(uuid.uuid4())
+        owner = _engine("OWNER")
+        with owner.begin() as c:
+            c.execute(text("DELETE FROM face_templates"))
+            c.execute(text("DELETE FROM employees"))
+            _seed_tenant(c, a, 3, "a")
+            _seed_tenant(c, b, 5, "b")
+        try:
+            with _engine("APP").connect() as c, c.begin():
+                c.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": a})
+                assert c.execute(SIZE_SQL, {"tenant_id": a, "group_id": "g"}).scalar() == 3
+                assert c.execute(SIZE_SQL, {"tenant_id": a, "group_id": "other"}).scalar() == 0
+                assert c.execute(SIZE_SQL, {"tenant_id": b, "group_id": "g"}).scalar() == 0  # another tenant's group is invisible by row-level security
         finally:
             with owner.begin() as c:
                 c.execute(text("DELETE FROM face_templates"))

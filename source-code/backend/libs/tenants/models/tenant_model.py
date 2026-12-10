@@ -50,3 +50,5 @@ class TenantModel(DbBase):
     primary_contact: Mapped[str | None] = mapped_column(String(200), nullable=True)
     offboarded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     usage_retain_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    keep_months: Mapped[int] = mapped_column(Integer, nullable=False, default=12, server_default="12")  # months the usage records are kept after offboarding (set per tenant)
+    purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # set when the records were deleted after the keep period (R99)

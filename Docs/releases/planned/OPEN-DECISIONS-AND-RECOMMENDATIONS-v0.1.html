@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decisions taken and recommendations for every open epic</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Decisions taken and recommendations for every open epic</h1>
+<p>Version 0.1 - written 8 December 2026, before R61 is closed, for the owner's review. Please mark each recommendation <strong>Agree</strong>, <strong>Change to ...</strong> or <strong>Discuss</strong>; I will then update the epics, the code and the release notes.
+"Taken" means built as a suggested default and tested; it is still the owner's to confirm. Wording marked <em>[S]</em> goes to ABC for confirmation.
+Related notes: <code>Docs/modules/PLT/stories/EPIC-PLT-05-tenant-parameters-with-approval/STORIES-PLT-05-v0.1.md</code> (new stories) and <code>Docs/modules/API/DEVICE-ACCESS-DESIGN-v0.1.md</code> (device sign-in design).</p>
+<h2>A. Answers already given by the owner (7 Dec review)</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Decision</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision parameters (EPIC-PLT-05)</td>
+<td>The Tenant Administrator edits; the Platform administrator approves; changes, who changed (id) and timestamp are audited</td>
+<td>Stories written (15). Open points inside the stories file.</td>
+</tr>
+<tr>
+<td>Device API</td>
+<td>First device is a USB camera; other device APIs will follow</td>
+<td>Device access design written; new epic EPIC-API-10 recommended.</td>
+</tr>
+</tbody>
+</table>
+<h2>B. Console epics</h2>
+<h3>EPIC-TEN-10 Accuracy and speed dashboard (built in R60)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Targets: FAR below 0.1%, FRR below 3%, APCER below 1%, BPCER below 3%, average and p95 below 250 ms, throughput 15 to 25 checks/s, server errors below 0.1%</td>
+<td>Keep, and send to ABC as the proposed acceptance targets (FR-043).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Status: "Close to the limit" from 80% of the limit. The mock-up shows p95 212 ms as Met, but the rule says Close</td>
+<td><strong>Change the rule, not the mock-up</strong>: "Close to the limit" only from <strong>90%</strong> of the limit (so 212 ms of 250 is Met, 230 ms is Close). Two lines to change.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Throughput is a range; outside it is "Not met"</td>
+<td>Keep; a value <strong>above</strong> 25 should read "Met (above range)" - more is not a failure.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Live figures for the last 7 days, no filter</td>
+<td>Keep for now; add the period and gate filter when the real traffic exists.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Steps panel shows only recorded stages (capture, total)</td>
+<td>Record all seven stage times when the pipeline is wired (EPIC-API-06); no console change needed.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Accuracy comes only from stored evaluation runs; no command yet</td>
+<td>Build the <strong>evaluation command</strong> (US-TEN10-006) as the first step when ABC photos arrive; until then show "No evaluation run yet".</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A run before a model change is not marked</td>
+<td>Mark it: store the model version on each run (already stored) and show "Run on an earlier model" when the live model differs. Small.</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-PLT-05 Tenant parameters with approval (stories written, not built)</h3>
+<p>Open points are in section 5 of the stories file. Recommendations: (1) the catalogue of 9 parameters as listed; (2) Super Administrator approves, Support reads; (3) <strong>strictness, face size, head angle and pass mark go through approval</strong> (they change who is let in), which changes the built Match Strictness page from "Save" to "Request a change"; (4) waiting requests expire after 14 days; (5) allow a <strong>direct platform change with a reason</strong> (audited as "set by platform") for emergencies; (6) console notice now, e-mail later. <strong>Build order: R62 backend (001 to 010), R63 frontend (011 to 015).</strong></p>
+<h3>EPIC-TEN-01 Tenant dashboard (built in R58)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reads the check log directly; no hourly roll-up, no latency histogram; p95 exact</td>
+<td>Keep until a tenant has about 5 million checks a month; then add the roll-up job.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Only verify and identify, matched or not matched, are counted</td>
+<td>Keep (consistent with CD-17).</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Three panels left out: spoofs by reason, busiest minute, server errors</td>
+<td>Build "spoofs by reason" first (needs the real liveness reason codes); drop "busiest minute" (low value); fold "server errors" into the Accuracy page, where it already is.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A gate is a site or group</td>
+<td>Keep.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Default window 7 days, at most 92; no auto-refresh</td>
+<td>Keep; add a "Refresh" only (exists). Auto-refresh adds load for no gain.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>20 exports a minute per person, counted in one process's memory</td>
+<td>Move the counter to Redis when more than one console instance runs (EPIC-API-08).</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-PLT-04 Platform administrators (built in R59)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Removal keeps the account (status <code>removed</code>); the e-mail stays taken</td>
+<td>Keep; it protects the audit trail. Add "reuse of an address" only if ABC asks.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Only platform accounts can be removed, by a Super Administrator, never oneself</td>
+<td>Keep. Removing a tenant Administrator is a <strong>disable</strong> today; keep that.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The last active Super Administrator cannot be removed</td>
+<td>Keep.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Action log has a route for the Super Administrator only and <strong>no screen</strong> (TBD-PLT04-01)</td>
+<td><strong>Build the screen in R64:</strong> Super Administrator only, Support may read (read-only matches its role). The log has no personal data beyond shortened names.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>View-only Support reaches the list by address; the menu item stays Super Administrator only</td>
+<td>Show the menu item to Support too (read-only page already exists). One small change, and it removes a hidden page.</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-TEN-09 Tenant users and roles</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Roles are Administrator and Viewer only; a Viewer reads Dashboard, Usage, Audit log, Accuracy and speed</td>
+<td>Keep.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Roles note shown on the tenant Users page (built in R61)</td>
+<td>Agree.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Second-factor reset by the named approver (rule L-D3); sessions end; link mailed; mail failure undoes it</td>
+<td>Keep.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Test pack not written</td>
+<td>Write it with the other test packs (see section D).</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-PLT-01 Tenant onboarding and lifecycle</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Suspend, reactivate and offboard now need a <strong>written reason</strong> (3 to 300 characters) kept in the audit entry (built in R61)</td>
+<td>Agree.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Offboard is final; the dialog says what is deleted and what is kept</td>
+<td>Confirm the <strong>12-month</strong> keep period for the usage record (decision P-D5, Q-016, TBD-PLT01-01): suggested 12 months, then deletion.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Short code is 2 to 8 letters or digits (CD-14)</td>
+<td>Keep.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Separation test pack for a new tenant not written</td>
+<td>Write with section D.</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-LGN-01 Sign-in and recovery</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Alert at more than 10 failed sign-ins in 5 minutes (CD-10)</td>
+<td>Keep.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Invitation links are mailed through a sender port; SMTP login to Office 365 is refused (535)</td>
+<td><strong>Needs Deepmindz IT</strong> (a mailbox with SMTP AUTH enabled, or an app password). Until then links are printed on the host console (CD-12).</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lock threshold and idle limit are fixed in code</td>
+<td>Make them <strong>platform settings</strong> read through the same parameter reader as EPIC-PLT-05, but <strong>platform-only</strong> (not editable by tenants): suggested lock after 5 wrong passwords for 15 minutes; idle sign-out after 30 minutes; absolute session 12 hours.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Recovery notice (017) not built</td>
+<td>Build it: a plain notice after a successful reset ("your sessions on other devices were ended"). Small.</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-PLT-02 Tenant limits and features</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Open point</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-PLT02-01</td>
+<td>Reply code of the request limit: <code>RATE_LIMIT_EXCEEDED</code> (FRD) or <code>RATE_LIMITED</code> (Annex D.5)</td>
+<td>Keep <code>RATE_LIMITED</code> (the contract that integrators will read) and correct the FRD wording.</td>
+</tr>
+<tr>
+<td>TBD-PLT02-03</td>
+<td>Stop or only warn at 100% of the allowance</td>
+<td><strong>Warn at 80%, stop at 100%</strong> for the cloud service; for an on-premise tenant, warn only. The switch exists (<code>ENFORCE_MONTHLY_ALLOWANCE</code>, off by default); under PLT-05 it stays platform-only.</td>
+</tr>
+<tr>
+<td>TBD-PLT02-05</td>
+<td>How the Tenant Administrator is warned</td>
+<td>Console flag now; e-mail when mail works.</td>
+</tr>
+<tr>
+<td>TBD-PLT02-06</td>
+<td>Optional capabilities and defaults</td>
+<td>Keep two: <code>standalone_liveness</code> and <code>infrared</code>, both <strong>off</strong> by default ("a tenant gets only what it bought").</td>
+</tr>
+<tr>
+<td>TBD-PLT02-15</td>
+<td>Time limit of "applied at once"</td>
+<td>Keep: read on every request, so it applies from the next request; counters restart at the next minute. Add a 5 second cache only if the database read becomes a cost.</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-TEN-06 Match strictness and policy</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ranges: strictness 0.30 to 0.60 (page design); face size 40 to 300 px; head angle 5 to 45 degrees; pass mark 0.50 to 0.95 (suggestions)</td>
+<td>Keep as the catalogue ranges of PLT-05; ask ABC to confirm after the first evaluation run.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Pixels and one angle instead of the HLD's ratio and three angles; pass mark 0.85 against 0.58 in the HLD</td>
+<td>Keep pixels and one angle (simpler for an administrator); <strong>make the HLD match</strong>. For the pass mark use 0.85 until the evaluation says otherwise.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A Viewer sees nothing here</td>
+<td>Give the Viewer a read-only view (the page design offers it). Small.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Saved at once by the Tenant Administrator</td>
+<td>Move to request and approve under PLT-05 (see above).</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Reset to default, per-group value, policy-change section of the Audit Log Viewer</td>
+<td>Reset to default: yes (cheap). Per-group value: <strong>defer</strong> until a tenant asks. The audit section is covered by the PLT-05 history page.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The check pipeline reads the saved values</td>
+<td>Done when the device API is wired; use the <code>ParameterReader</code> port.</td>
+</tr>
+</tbody>
+</table>
+<h3>Smaller console epics (TEN-02 Employee list, TEN-03 Photo upload, TEN-04 Sites and groups, TEN-05 API keys, TEN-07 Audit log, TEN-08 Usage, PLT-03 Platform overview)</h3>
+<table>
+<thead>
+<tr>
+<th>Decision taken</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check log kept <strong>92 days</strong> (the screen allows 93)</td>
+<td>Keep 92 and fix the screen to 92.</td>
+</tr>
+<tr>
+<td>CSV: at most 31 days and 100,000 rows</td>
+<td>Keep; becomes a PLT-05 parameter (<code>export_row_limit</code>).</td>
+</tr>
+<tr>
+<td>Busiest list of 3 or 5 (usage)</td>
+<td><strong>5</strong>.</td>
+</tr>
+<tr>
+<td>Usage report by <strong>whole months</strong> (24-month source is the monthly counter)</td>
+<td>Keep whole months; say so on the page.</td>
+</tr>
+<tr>
+<td>Employee photo upload limits and bulk upload as built</td>
+<td>Keep; revisit when real photos arrive (size and format checks).</td>
+</tr>
+</tbody>
+</table>
+<h3>EPIC-SEC-01 Platform security</h3>
+<p>Decision: built as a platform with a clean-up list (<code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>). Recommendation: <strong>remove the three unused pieces in R62</strong>, after the owner confirms they are not planned. Two owner actions remain: hold the incident-plan walkthrough and the threat-note review (the two expected-failure tests).</p>
+<h2>C. Device API and SDK epics (stand-ins until models and photos exist)</h2>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>Open point</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All API epics</td>
+<td>The device API is not wired to the check log; no real models</td>
+<td>Wire the pipeline to the log and the parameter reader <strong>before</strong> the models arrive, so the Dashboard and Accuracy pages fill with real checks.</td>
+</tr>
+<tr>
+<td>New <strong>EPIC-API-10 Device registry and access</strong></td>
+<td>Many device kinds, USB camera first</td>
+<td>Build as in the device access design: authenticator chain, paired device key, Devices page, agent.</td>
+</tr>
+<tr>
+<td>API-01, 02, 03 (enrol, recognise, live-person)</td>
+<td>Real models; ABC pictures; photos per check (Q-002, Q-008)</td>
+<td>Ask ABC for about 200 labelled pictures and the terminal make now; they unblock three epics and the first evaluation run.</td>
+</tr>
+<tr>
+<td>API-04 Presence gate</td>
+<td>Gate limits per group; fallback when down (Q-017)</td>
+<td>Fallback: <strong>deny with a clear message</strong> (fail closed); the terminal may show "use the card". Confirm with ABC.</td>
+</tr>
+<tr>
+<td>API-05 REST contract</td>
+<td>Webhook (Q-009)</td>
+<td><strong>Do not build the webhook</strong> in Phase 1; the terminal passes the result on. Revisit if ABC's attendance system cannot.</td>
+</tr>
+<tr>
+<td>API-06 Operations</td>
+<td>Readiness that fails closed; stage timings</td>
+<td>Build stage timings together with the wiring (feeds the Accuracy page).</td>
+</tr>
+<tr>
+<td>API-07 Privacy</td>
+<td>Delete a person's face data; deletion record</td>
+<td>Build the delete-a-person route first (needed for offboarding proof); the record keeps ids, not faces.</td>
+</tr>
+<tr>
+<td>API-08 Deployment</td>
+<td>Hosting provider and region (API-08-007, Q-011)</td>
+<td>AWS Mumbai as Option A, on-premise as Option B (as in the HLD); ask ABC for the data-location rule.</td>
+</tr>
+<tr>
+<td>API-09 NFR and acceptance</td>
+<td>Evaluation on ABC photos; load runs on 8-core and T4 servers</td>
+<td>Plan the evaluation and the load run as one "acceptance week"; the evaluation command (TEN-10-006) is built first.</td>
+</tr>
+</tbody>
+</table>
+<h2>D. Test packs that are still written as stories only</h2>
+<p>EPIC-PLT-04 (015, 016), EPIC-TEN-09, EPIC-PLT-01 (014), EPIC-LGN-01 (022, 023), EPIC-SEC-01 clean-up. Recommendation: <strong>one release of test packs (R64)</strong> after PLT-05, so each pack runs against finished features.</p>
+<h2>E. Recommended order after R61</h2>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Content</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R61 (this one)</td>
+<td>Written reason for suspend, reactivate, offboard; roles note on Tenant Users</td>
+<td>Small, no open point</td>
+</tr>
+<tr>
+<td>R62</td>
+<td>PLT-05 backend (catalogue, requests, approval, audit, reader) + SEC clean-up</td>
+<td>The reader is needed by everything that follows</td>
+</tr>
+<tr>
+<td>R63</td>
+<td>PLT-05 frontend (Parameters, Approvals, History); Match Strictness through approval</td>
+<td>Needs the owner's answer on open point 3</td>
+</tr>
+<tr>
+<td>R64</td>
+<td>Action log screen; Support menu; test packs of PLT-04, TEN-09, PLT-01</td>
+<td>Closes the console</td>
+</tr>
+<tr>
+<td>R65 to R67</td>
+<td>EPIC-API-10 device registry, authenticator chain, Devices page</td>
+<td>Needs the answer on the device questions</td>
+</tr>
+<tr>
+<td>After</td>
+<td>Wire the device API to the log; ABC photos; evaluation command; real models</td>
+<td>Needs ABC inputs</td>
+</tr>
+</tbody>
+</table>
+<h2>F. Questions I need answered (short list)</h2>
+<ol>
+<li>PLT-05: agree with the catalogue and the six recommendations?</li>
+<li>Accuracy page: change "Close to the limit" to start at 90%?</li>
+<li>Action log: Support may read it; Support sees its menu item?</li>
+<li>Device access: agree with API key plus paired device key first, and the Devices page? Is a browser capture page acceptable for the pilot?</li>
+<li>LGN-01: lock after 5 wrong passwords for 15 minutes; idle 30 minutes; session 12 hours?</li>
+<li>PLT-01: usage record kept 12 months after offboarding?</li>
+<li>Allowance: warn at 80%, stop at 100% for cloud tenants?</li>
+<li>Mail: can Deepmindz IT enable SMTP AUTH or give an app password?</li>
+<li>ABC: please ask for the terminal make and the 200 labelled pictures.</li>
+</ol></main></body></html>

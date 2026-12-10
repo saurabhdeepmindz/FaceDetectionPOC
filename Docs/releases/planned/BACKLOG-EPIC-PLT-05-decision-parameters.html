@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backlog: EPIC-PLT-05 Decision parameters as settings (planned, not yet written)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Backlog: EPIC-PLT-05 Decision parameters as settings (planned, not yet written)</h1>
+<p>Raised 7 December 2026 by the product owner. Status: <strong>To write</strong> (no stories, LLD or cards yet). Source list: HLD v0.10 Appendix E (CD-06 and WV-01 to WV-10).</p>
+<p><strong>Goal.</strong> Every value that was decided or assumed during development becomes a setting an administrator can read and change, with history, instead of a fixed value in the code.</p>
+<p><strong>First parameters (from the code, each in one named place today):</strong>
+| Parameter | Today | Where it lives now |
+|---|---|---|
+| Gate: centre offset, yaw, pitch, roll | 25 % / 25 / 20 / 20 | <code>libs/pipeline/policies/gate_profile_policy.py</code> |
+| Gate: face height, sharpness, brightness, second face | 20 % + 80 px / 45 / 38-225 / 20 % | same file |
+| Photos per call | 2 to 5 | <code>apps/recognition_api/schemas/common/photo_input_schema.py</code> |
+| Metadata limits | 20 keys, 200 chars, 4000 bytes | <code>schemas/enrollment/enroll_request_schema.py</code> |
+| Image limits | 12 MB, 1280 px | security settings |
+| Not-enrolled status | 422 | <code>libs/recognition/errors/user_not_enrolled_exception.py</code> |
+| Deactivated employee on enrol | 409 refused | <code>libs/employees/errors/</code> |
+| Idempotency lifetime | 24 h (suggested) | later card |
+| Tenant minimum photos, liveness on | per tenant (already a policy) | <code>PolicyReaderPort</code> |
+| Wrong-key limit and window (WV-33) | 20 in 300 s per source | <code>libs/access/services/failed_key_guard_service.py</code> |
+| Per-key request limit | 600 a minute | security settings (<code>rate_limit_per_minute</code>) |
+| Request body cap (WV-34) | image limit as text + 64 KB | <code>apps/recognition_api/middleware/body_size_middleware.py</code> |
+| Face vector index (WV-31) | HNSW m 16, ef_construction 64, search ef 40 | migration 0011, <code>vector_search/database.py</code> |
+| Model file and version | env FDAPI_MODEL_* | <code>config/models.py</code> |
+| Second-face share that refuses an enrolment (WV-37) | 20 percent | <code>libs/pipeline/policies/gate_profile_policy.py</code> |
+| Test-key prefix (WV-38) | <code>sk_test_</code> | <code>libs/common/policies/sandbox_key_policy.py</code> |</p>
+<p><strong>Rules:</strong> platform defaults, tenant override only where marked adjustable; security limits may be tightened but not loosened; every change audited; value range checked. Later sprints that add a decision value keep it in one named constant so this epic can wire it without changing logic.</p>
+<p><strong>Needs from the owner before it is cut:</strong> which parameters a tenant may change, and who approves a change.
+| Recognition thresholds, top-k, search width, exact-scan limit (WV-41) | 0.42 / 0.30 / 3 / 10 / 40 / 5000 | <code>config/recognition.py</code> (env FDAPI_RECOGNITION_) |
+| Administrator lock limit (CD-07) | 5 failed tries, allowed 3 to 20 | <code>libs/accounts/services/auth_settings_service.py</code> |
+| Administrator idle limit (CD-07) | 15 minutes, allowed 5 to 60 | same file (<code>SessionTimePolicy</code> reads it in a later card) |
+| Sign-in limits (CD-09) | 30 a minute per source, 5 per name; code step 10 per source | <code>libs/accounts/services/login_flow_service.py</code>, <code>code_step_service.py</code> |
+| Failed administrator sign-in alert (CD-10) | more than 10 in 5 minutes | <code>deploy/monitoring/failed_sign_in_alert.rules.yml</code> |
+| Session renewal interval (S63) | every 4 minutes, only for an active person | <code>frontend/src/features/auth/constants/auth.constants.ts</code> (<code>REFRESH_EVERY_MS</code>) |
+| Starting limits of a new tenant (S64) | region <code>ap-south-1</code>; 1 to 6000 requests a minute; 1 to 100,000,000 checks a month (suggested ranges) | <code>backend/apps/admin_api/schemas/tenants/create_tenant_schema.py</code> |
+| Reason text length, short-code length, usage record months, regions (S65) | 10 to 500 characters; 2 to 12 characters; 12 months (Suggested); <code>ap-south-1</code> | <code>backend/config/tenants.py</code> (<code>TenantSettings</code>) |
+| Invitation link life and mail send limits (S66) | link 7 days (T-D8); mail time limit 5 seconds, 2 more tries, waits 0.5 s then 1 s | <code>libs/accounts/services/invitation_link_service.py</code>, <code>invitation_mail_service.py</code> |
+| Repeat-safe key life (S65) | 24 hours | <code>libs/database/services/idempotency_service.py</code> |
+| Flow value life and link check limit (S70) | flow value 15 minutes; 20 link checks a minute from one source (Suggested) | <code>libs/accounts/services/flow_value_service.py</code> (<code>FLOW_TTL_SECONDS</code>), <code>link_check_service.py</code> (<code>CHECKS_PER_MINUTE</code>) |
+| Short-code length (CD-14) | 2 to 8 characters | <code>backend/config/tenants.py</code> |
+| Password rules and set-password flow (S71) | at least 12 characters, a letter and a digit, at most 1024; not the user name, not on the common list, not one of the last 5; flow value 15 minutes (kept while the app is registered) | <code>libs/accounts/policies/password_policy.py</code>, <code>flow_value_service.py</code>; the page check in <code>frontend/src/features/auth/schemas/setPasswordSchema.ts</code> |</p></main></body></html>

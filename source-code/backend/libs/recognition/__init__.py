@@ -17,6 +17,7 @@ from libs.recognition.repositories.vector_search import (
            VectorSearchRepository,
 )
 from libs.recognition.services.decision_service import DEFAULT_SITE_THRESHOLD, Decision, DecisionService
+from libs.recognition.services.duplicate_face_service import DuplicateFaceService
 from libs.recognition.services.group_size_service import GroupSizeService
 from libs.recognition.services.identify_service import IdentifyResult, IdentifyService
 from libs.recognition.services.verify_service import VerifyResult, VerifyService
@@ -27,6 +28,7 @@ __all__ = [
            'DatabaseVectorSearchRepository',
            'Decision',
            'DecisionService',
+           'DuplicateFaceService',
            'GroupSizeService',
            'IdentifyResult',
            'IdentifyService',

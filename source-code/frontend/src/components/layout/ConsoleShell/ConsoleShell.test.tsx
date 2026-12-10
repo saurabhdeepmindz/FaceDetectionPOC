@@ -23,7 +23,7 @@ describe('ConsoleShell', () => {
     render(<ConsoleShell role="platform_support" path="/platform/overview" onSignOut={vi.fn()}><p>page</p></ConsoleShell>);
     expect(screen.getByText('FaceDetectAPI')).toBeTruthy();
     expect(screen.getByTestId('console-workspace').textContent).toContain('Platform Support');
-    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['FDFaceDetectAPIAdministration console', 'Platform Overview', 'Tenant List and Status', 'Platform Usage Report']);
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['FDFaceDetectAPIAdministration console', 'Platform Overview', 'Tenant List and Status', 'Platform Usage Report', 'Models and Parameters', 'Parameter Approvals', 'Parameter History', 'Change a Parameter Directly', 'Platform Administrator Users', 'Action Log', 'Sign-in Settings']);
     expect(screen.getByText('page')).toBeTruthy();
   });
 

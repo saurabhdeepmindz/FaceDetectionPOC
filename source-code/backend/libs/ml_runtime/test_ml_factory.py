@@ -72,3 +72,51 @@ class TestMlFactory:
         embedder = MlFactory(ModelSettings()).face_embedder()
         with pytest.raises(ServiceUnavailableException):
             embedder.embed(DecodedImage(4, 4, numpy.zeros((4, 4, 3), dtype=numpy.uint8)))
+
+
+class TestHeadPoseMethod:
+    def test_the_3d_fit_is_the_default_and_the_simple_estimate_can_be_chosen(self, monkeypatch):
+        """@tc TC-API04-008-P09"""
+        assert ModelSettings().head_pose_method == "pnp"
+        monkeypatch.setenv("FDAPI_MODEL_HEAD_POSE_METHOD", "landmarks")
+        assert ModelSettings().head_pose_method == "landmarks"
+
+    def test_a_wrong_method_name_stops_start_up(self, monkeypatch):
+        """@tc TC-API04-008-S03"""
+        monkeypatch.setenv("FDAPI_MODEL_HEAD_POSE_METHOD", "magic")
+        with pytest.raises(ValueError):
+            ModelSettings()
+
+    def test_the_real_parts_use_the_3d_fit_unless_the_simple_estimate_is_chosen(self):
+        """@tc TC-API04-008-P10"""
+        from apps.recognition_api.runtime.pipeline_wiring import real_parts
+        from libs.liveness import ChallengeService
+        from libs.ml_runtime import SolvePnpHeadPoseService
+
+        class Store:
+            def put(self, *a): ...
+            def take(self, *a): return None
+
+        gate = real_parts(ModelSettings(), ChallengeService(Store()))[3]
+        assert isinstance(gate._figures._pose, SolvePnpHeadPoseService)
+        plain = real_parts(ModelSettings(head_pose_method="landmarks"), ChallengeService(Store()))[3]
+        assert not isinstance(plain._figures._pose, SolvePnpHeadPoseService)
+
+
+class TestLowLightWiring:
+    def test_the_real_live_person_model_gets_the_lift_unless_it_is_switched_off(self, monkeypatch):
+        """@tc TC-API03-017-P15"""
+        from apps.recognition_api.runtime.pipeline_wiring import real_parts
+        from libs.liveness import ChallengeService
+        from libs.ml_runtime import LowLightEnhancerService
+
+        class Store:
+            def put(self, *a): ...
+            def take(self, *a): return None
+
+        live = real_parts(ModelSettings(), ChallengeService(Store()))[2]
+        model = live._checker._burst._model
+        assert isinstance(model._low_light, LowLightEnhancerService) and model._dim_below == 78.0
+        monkeypatch.setenv("FDAPI_LIVENESS_LOW_LIGHT_ENABLED", "false")
+        off = real_parts(ModelSettings(), ChallengeService(Store()))[2]._checker._burst._model
+        assert off._low_light is None

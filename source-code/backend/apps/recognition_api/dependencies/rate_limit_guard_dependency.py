@@ -48,3 +48,4 @@ class RateLimitGuard:
         if limiter is None:
             raise ServiceUnavailableException()
         await limiter(principal, response)
+        request.state.rate_limit_headers = limit_headers(response)  # kept so an error answer can carry them too

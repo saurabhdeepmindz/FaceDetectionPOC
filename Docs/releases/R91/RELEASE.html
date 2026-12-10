@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R91 - Erase scope and the metrics route (EPIC-API-07, API-06)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R91 - Erase scope and the metrics route (EPIC-API-07, API-06)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Owner decisions recorded (10 December 2026)</h2>
+<ol>
+<li>The seventh public route <code>/health/ready</code>: agreed.</li>
+<li>The lowest live-person pass mark 0.58: agreed.</li>
+<li>The device delete door follows the LLD: only a key made for it may erase (TBD-API07-B04). Built as a new key scope <code>erase</code>.</li>
+</ol>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API07-001</td>
+<td>The delete door needs the <code>erase</code> key scope</td>
+<td>S181</td>
+</tr>
+<tr>
+<td>US-API06-003, US-API06-004</td>
+<td><code>GET /metrics</code> and the monitoring hook-up</td>
+<td>S182</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S181</td>
+<td>Erase scope, documents</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3851)</td>
+</tr>
+<tr>
+<td>S182</td>
+<td>Metrics figures, route, runbook, close</td>
+<td>5</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1337, Playwright 290, PostgreSQL 84)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Erase scope.</strong> <code>DELETE /v1/faces/{external_user_id}</code> now needs a key with the scope <strong>Erase people's data</strong> (<code>erase</code>). A key with only enrolment or recognition is refused (403). The API Keys page has a new tick box for it, not ticked by default. <strong>Existing keys do not get the scope</strong>: make a new key if a customer program needs to erase. The console door is unchanged (Tenant Administrator).</li>
+<li><strong>Metrics.</strong> Both services answer <code>GET /metrics</code> (Prometheus text): requests by route template, method and status class with their time; checks by kind and outcome; the time of each stage (capture, detect, quality, live, embed, match, total); spoof refusals by code; and the security counters that already existed. Labels are fixed names only; no tenant, key, person or photo is in the text.</li>
+<li><strong>Closed by default.</strong> <code>METRICS_ALLOWED_NETWORKS</code> (the monitoring network) and <code>METRICS_TOKEN</code> (a bearer value) open it; with neither set everyone gets 403. The token is compared in constant time. <code>Docs/runbook/METRICS.md</code> shows what to set, a scrape job and first alert rules.</li>
+</ul>
+<h2>Not in this release, and why</h2>
+<ul>
+<li><strong>The dashboard's hourly roll-up job and latency histogram (EPIC-TEN-01).</strong> I left them out on purpose: the dashboard reads the call log directly and is fast at today's volume; the roll-up only pays off at high volume. The new stage histogram gives operators the latency view. I can build the roll-up when a customer's volume needs it.</li>
+<li><strong>Reports (EPIC-API-06 slice E).</strong> Not built.</li>
+<li><strong>A <code>/metrics</code> check from the real monitoring system.</strong> Not done; no monitoring system is connected yet. The route is tested in-process and not yet on Railway with a token.</li>
+<li>Items still waiting on you: Resend DNS, ABC photos and answers, AWS Mumbai hosting.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3851 passed, 0 skipped, 3 xfailed; Vitest 1337)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; /metrics closed by default; an enrol-only key cannot erase)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (84 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

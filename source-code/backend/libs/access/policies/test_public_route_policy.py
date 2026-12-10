@@ -21,6 +21,7 @@ from libs.access.policies.public_route_policy import PublicRoutePolicy
 
 PUBLIC = [
     ("GET", "/health/live"),
+    ("GET", "/health/ready"),
     ("POST", "/admin/v1/auth/login"),
     ("POST", "/admin/v1/auth/set-password"),
     ("POST", "/admin/v1/auth/reset-requests"),
@@ -54,7 +55,7 @@ class TestPublicRoutePolicy:
         @ac AC-SEC01-001-01
         In plain words: the public list has six entries and only a decision changes that.
         """
-        assert len(PublicRoutePolicy.PUBLIC_ROUTES) == 6
+        assert len(PublicRoutePolicy.PUBLIC_ROUTES) == 7  # six of DR-04 and /health/ready (R86)
 
     @pytest.mark.parametrize(
         ("method", "path"),

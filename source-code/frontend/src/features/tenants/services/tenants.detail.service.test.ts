@@ -39,15 +39,15 @@ describe('TenantsService detail calls', () => {
 
   it('sends the new status, and the short code only for an offboard (TC-PLT01-004-J11)', async () => {
     const transport = answer(200, { ...TENANT, status: 'suspended' });
-    const r = await new TenantsService(transport).changeStatus(ID, 'suspended');
+    const r = await new TenantsService(transport).changeStatus(ID, 'suspended', 'Invoice unpaid');
     expect(r.kind === 'ok' && r.tenant.status).toBe('suspended');
-    expect(transport).toHaveBeenCalledWith(`/admin/v1/tenants/${ID}/status`, { method: 'POST', body: { status: 'suspended' } });
-    await new TenantsService(transport).changeStatus(ID, 'offboarded', 'ACME');
-    expect(transport).toHaveBeenLastCalledWith(`/admin/v1/tenants/${ID}/status`, { method: 'POST', body: { status: 'offboarded', confirm: 'ACME' } });
+    expect(transport).toHaveBeenCalledWith(`/admin/v1/tenants/${ID}/status`, { method: 'POST', body: { status: 'suspended', reason: 'Invoice unpaid' } });
+    await new TenantsService(transport).changeStatus(ID, 'offboarded', 'Contract ended', 'ACME');
+    expect(transport).toHaveBeenLastCalledWith(`/admin/v1/tenants/${ID}/status`, { method: 'POST', body: { status: 'offboarded', reason: 'Contract ended', confirm: 'ACME' } });
   });
 
   it.each([[400, 'invalid'], [401, 'session_ended'], [403, 'forbidden'], [404, 'not_found'], [409, 'not_allowed'], [500, 'failed']])('maps status-change status %i to %s (TC-PLT01-004-E12)', async (status, kind) => {
-    expect(await new TenantsService(answer(status, {})).changeStatus(ID, 'suspended')).toEqual({ kind });
+    expect(await new TenantsService(answer(status, {})).changeStatus(ID, 'suspended', 'Invoice unpaid')).toEqual({ kind });
   });
 
   it('puts both limits and reads them back (TC-PLT01-004-J12)', async () => {
@@ -64,7 +64,7 @@ describe('TenantsService detail calls', () => {
     const transport = answer(200, TENANT);
     const s = new TenantsService(transport);
     expect(await s.getTenant('../x')).toEqual({ kind: 'failed' });
-    expect(await s.changeStatus('../x', 'active')).toEqual({ kind: 'failed' });
+    expect(await s.changeStatus('../x', 'active', 'Paid')).toEqual({ kind: 'failed' });
     expect(await s.setLimits('../x', { requests_per_minute: 1, monthly_allowance: 1 })).toEqual({ kind: 'failed' });
     expect(transport).not.toHaveBeenCalled();
   });

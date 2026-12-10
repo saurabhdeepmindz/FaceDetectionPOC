@@ -17,7 +17,7 @@
 """
 import uuid
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -81,6 +81,14 @@ class TenantDatabaseRepository(TenantRepository):
         await self._session.refresh(tenant)  # loads the number the database gave, so the row can be read after the session closes
         return tenant
 
-    async def update_status(self, tenant_id: uuid.UUID, current: str, target: str) -> bool:
-        stmt = update(M).where(M.id == tenant_id, M.status == current).values(status=target)
+    async def set_keep_months(self, tenant_id: uuid.UUID, months: int) -> bool:
+        moved = case((M.offboarded_at.is_not(None), M.offboarded_at + func.make_interval(0, months)), else_=M.usage_retain_until)
+        stmt = update(M).where(M.id == tenant_id).values(keep_months=months, usage_retain_until=moved)
+        return bool((await self._session.execute(stmt)).rowcount)
+
+    async def update_status(self, tenant_id: uuid.UUID, current: str, target: str, keep_months: int = 12) -> bool:
+        values: dict = {"status": target}
+        if target == "offboarded":
+            values.update(offboarded_at=func.now(), usage_retain_until=func.now() + func.make_interval(0, keep_months))
+        stmt = update(M).where(M.id == tenant_id, M.status == current).values(**values)
         return bool((await self._session.execute(stmt)).rowcount)

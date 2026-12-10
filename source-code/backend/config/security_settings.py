@@ -51,6 +51,8 @@ class SecuritySettings(BaseSettings):
     redis_url: SecretStr | None = None
     smtp_password: SecretStr | None = None  # the mail server password (CD-12)
     console_base_url: str | None = None  # the console address put in mailed links
+    resend_api_key: SecretStr | None = None  # mail over HTTPS with Resend (R79); used first when set
+    sendgrid_api_key: SecretStr | None = None  # mail over HTTPS (R79) for hosts that block SMTP; when set it is used instead of SMTP
     smtp_host: str | None = None
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_username: str | None = None
@@ -63,9 +65,12 @@ class SecuritySettings(BaseSettings):
     # Transport (TLS modes for the database, cache and outside calls)
     database_ssl_mode: Literal["verify-full", "verify-ca", "require", "prefer"] = "verify-full"
     redis_tls: bool = True
+    tls_ca_file: str | None = None  # the file of the private certificate authority for the database and the cache (empty = the system list)
     outside_tls_verify: bool = True
     tls_minimum_version: Literal["1.2", "1.3"] = "1.2"
     trusted_proxies: TextList = Field(default_factory=list)
+    metrics_allowed_networks: TextList = Field(default_factory=list)  # networks that may read /metrics (monitoring); empty and no token = nobody
+    metrics_token: SecretStr | None = None  # the monitoring credential sent as `Authorization: Bearer ...`
 
     # Browser access
     cors_allowed_origins: TextList = Field(default_factory=list)
@@ -81,6 +86,8 @@ class SecuritySettings(BaseSettings):
     max_image_pixels: int = Field(default=1280, ge=1)
     max_request_megabytes: int = Field(default=50, ge=1)
     rate_limit_per_minute: int = Field(default=600, ge=1)
+    tenant_purge_enabled: bool = False  # off until the owner switches it on: deletes an offboarded tenant's records once its keep period is over (R99); cannot be undone
+    held_photo_days: int = Field(default=7, ge=1, le=30)  # a photo held for an unfinished bulk upload is deleted after this many days (R96, setting since R98)
     enforce_monthly_allowance: bool = Field(default=False)  # stop checks at 100 per cent of the allowance (the owner has not decided stop or warn only)
     max_page_size: int = Field(default=100, ge=1)
     password_hash_time_cost: int = Field(default=3, ge=1)
@@ -96,7 +103,13 @@ class SecuritySettings(BaseSettings):
     log_retention_days: int = Field(default=90, ge=1)
     audit_retention_months: int = Field(default=12, ge=1)
 
-    @field_validator("trusted_proxies", "cors_allowed_origins", mode="before")
+    @field_validator("sendgrid_api_key", "resend_api_key", mode="before")
+    @classmethod
+    def empty_key_is_none(cls, value: object) -> object:
+        """A blank SENDGRID_API_KEY or RESEND_API_KEY (as the deployment files pass it when unused) means no key."""
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("trusted_proxies", "cors_allowed_origins", "metrics_allowed_networks", mode="before")
     @classmethod
     def _split_list(cls, value: object) -> object:
         """A comma separated text becomes a list of trimmed items."""

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLD EPIC-API-04 Presence gate (v0.2 - change list)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>LLD EPIC-API-04 Presence gate (v0.2 - change list)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1. Colour rule: black is stated or agreed; blue is Suggested, to confirm. Paths are relative to <code>source-code/backend/</code>. Version 0.2 is a change list over v0.1 (read v0.1 first); the code headers <code>@lld-synced v0.2</code> point here.</p>
+<h2>1. What changes and why</h2>
+<p>Change request CR-FDAPI-0001, story <strong>US-API04-008</strong> (release R103, sprints S205 and S206). The head angles of the gate (rule 4) were estimated from eye and nose distances. v0.2 measures them with a 3D fit and keeps the old estimate as the fallback. The gate rules, codes and limits of v0.1 are unchanged.</p>
+<h2>2. Reuse and change register</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Platform or domain</th>
+<th>Action</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SolvePnpHeadPoseService</code></td>
+<td>domain (module M006, runtime in <code>libs/ml_runtime</code>)</td>
+<td>new: five face landmarks (nose tip, both eyes, both mouth corners) against a standard head shape; returns yaw, pitch, roll in degrees; any failure returns the landmark estimate</td>
+<td><code>libs/ml_runtime/services/solvepnp_head_pose_service.py</code></td>
+</tr>
+<tr>
+<td><code>libs/ml_runtime/__init__.py</code></td>
+<td>door</td>
+<td>extend: export the service</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>ModelSettings.head_pose_method</code></td>
+<td>platform config</td>
+<td>new field <code>pnp</code> (default) or <code>landmarks</code>; env <code>FDAPI_MODEL_HEAD_POSE_METHOD</code></td>
+<td><code>config/models.py</code></td>
+</tr>
+<tr>
+<td><code>pipeline_wiring.py</code></td>
+<td>composition</td>
+<td>choose the head-pose service from the setting</td>
+<td><code>apps/recognition_api/runtime/pipeline_wiring.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2>3. Behaviour</h2>
+<ol>
+<li>The detector gives five landmarks (nose tip, two eyes, two mouth corners); the service needs all five. It fits them with <code>solvePnP</code> (camera matrix from the frame size, no lens distortion) and converts the rotation to yaw, pitch and roll.</li>
+<li>Sign convention: positive yaw is the nose to the right of the picture (the person's own left on an unmirrored camera).</li>
+<li>If the fit fails, or a value is not finite, the landmark estimate is returned; the gate never errors on pose.</li>
+<li>The gate limits (22 degrees yaw and pitch, 20 degrees roll) are unchanged and still read from policy.</li>
+</ol>
+<h2>4. Test cases</h2>
+<p><code>TC-API04-008-P01</code> to <code>P08</code> (pose of synthetic faces at known angles, fallback, sign, wiring choice) and <code>S01</code>, <code>S02</code> (no input is trusted; no exception leaves the service). Files: <code>libs/ml_runtime/services/test_solvepnp_head_pose_service.py</code>, <code>libs/ml_runtime/test_ml_factory.py</code>.</p>
+<h2>5. Open points</h2>
+<p>Accuracy of the fit on real faces is checked on ABC's pictures (action A5, pending).</p></main></body></html>

@@ -29,7 +29,7 @@ const GROUPS = [
   { site_id: 'grp_off', name: 'Annex', state: 'deactivated' },
 ];
 const START = { q: '', state: 'all', group: '', sort: 'employee_id', order: 'asc' };
-const props = (over: Partial<EmployeesPageProps> = {}): EmployeesPageProps => ({ canChange: true, params: START, state: { kind: 'ready', items: [ROW, OFF], next: null, more: false }, groups: GROUPS, rows: {}, onSearch: vi.fn(), onMore: vi.fn(), onEdit: vi.fn(), onSetActive: vi.fn(), onRetry: vi.fn(), ...over });
+const props = (over: Partial<EmployeesPageProps> = {}): EmployeesPageProps => ({ canChange: true, params: START, state: { kind: 'ready', items: [ROW, OFF], next: null, more: false }, groups: GROUPS, rows: {}, onSearch: vi.fn(), onMore: vi.fn(), onEdit: vi.fn(), onSetActive: vi.fn(), onErase: vi.fn(), onRetry: vi.fn(), ...over });
 
 describe('EmployeesPage', () => {
   it('shows ID, name as text, group, face data and state (TC-TEN02-005-J25)', () => {
@@ -134,6 +134,28 @@ describe('EmployeesPage', () => {
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: '   ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(p.onEdit).not.toHaveBeenCalled();
+  });
+
+  it('delete asks first, then erases only after the confirmation (TC-API07-002-J72)', () => {
+    const p = props();
+    render(<EmployeesPage {...p} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete data' })[0]);
+    expect(p.onErase).not.toHaveBeenCalled();
+    expect(screen.getByTestId('erase-ask')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByTestId('erase-ask')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete data' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete for good' }));
+    expect(p.onErase).toHaveBeenCalledWith(ID);
+  });
+
+  it('a viewer sees no delete button and an erased row shows its message only (TC-API07-002-S71)', () => {
+    const { unmount } = render(<EmployeesPage {...props({ canChange: false })} />);
+    expect(screen.queryByRole('button', { name: 'Delete data' })).toBeNull();
+    unmount();
+    render(<EmployeesPage {...props({ rows: { [ID]: { kind: 'erased' } } })} />);
+    expect(screen.getByTestId('employee-change-erased').textContent).toContain('gone for good');
+    expect(screen.getAllByRole('button', { name: 'Delete data' })).toHaveLength(1);
   });
 
   it('deactivates an active person and activates a deactivated one (TC-TEN02-007-J23)', () => {

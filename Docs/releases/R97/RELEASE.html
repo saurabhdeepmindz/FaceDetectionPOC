@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R97 - Dashboard speed measured on a large check log (EPIC-TEN-01)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R97 - Dashboard speed measured on a large check log (EPIC-TEN-01)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN01-006</td>
+<td>Measure the dashboard reads before building the hourly roll-up</td>
+<td>S193, S194</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S193</td>
+<td>Speed script and measurement</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3887)</td>
+</tr>
+<tr>
+<td>S194</td>
+<td>Runbook page and close</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1344, Playwright 293, PostgreSQL 86)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed from the plan, and why</h2>
+<p>I had recommended building the hourly roll-up (a new table, an hourly job, a histogram for the response-time percentile). Before starting I saw that the roll-up changes how the 95th percentile is worked out (a close estimate instead of the exact figure) and adds a table and a job, and that nobody has measured whether it is needed. <strong>So this release measures first.</strong> The roll-up is not built; the numbers below say when it should be.</p>
+<h2>What it does</h2>
+<ul>
+<li><strong><code>scripts/db/run_dashboard_speed.sh [rows]</code></strong> starts a throwaway PostgreSQL 16, fills the check log with made-up checks of one made-up tenant (counts and times only: no photo, no person), times every dashboard read five times for 1, 7 and 31 day windows as that tenant (with row-level security on), prints a table and removes everything.</li>
+<li><strong>Results</strong> (a laptop container, so read them as a comparison between sizes): see <code>Docs/runbook/DASHBOARD-SPEED.md</code> and <code>test-results/speed/</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Checks in 92 days</th>
+<th>Slowest single read</th>
+<th>A 7-day view (tiles, extras, graph)</th>
+<th>A 31-day view</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>300,000 (about 3,300 a day)</td>
+<td>0.7 s</td>
+<td>well under 1 s each</td>
+<td>under 0.7 s each</td>
+</tr>
+<tr>
+<td>3,000,000 (about 33,000 a day)</td>
+<td>3.6 s</td>
+<td>about 2 to 3 s together</td>
+<td>about 7 to 9 s together</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Reading:</strong> below roughly 10,000 checks a day the raw-log reads are fast enough and the roll-up is not needed. At about 33,000 a day the default 7-day view is slow and the 31-day view is too slow for a landing page; there the roll-up pays off. ABC's real volume is not known; it comes with the load run.</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>The hourly roll-up itself and the latency histogram (now with a measured baseline to beat: 3.6 s at 3,000,000 checks).</li>
+<li>A measurement on a production-size server (needs the hosting choice).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Your call: build the roll-up now (R98), or wait until ABC's volume is known. I recommend waiting unless ABC expects more than about 10,000 checks a day.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3887 passed, 0 skipped, 3 xfailed; Vitest 1344)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 293 passed, 2 known failures of standard-error.spec.ts, 1 skipped); the first run gave 9 failures in a slow 12-minute run (connection refused to the stand-in API while the machine was busy), kept as <code>playwright-first-run.txt</code>; the full re-run gave 293 passed)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the script makes counts and times only and removes its data)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (86 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code>, <code>test-results/speed/</code> and the sprint folders.</p></main></body></html>

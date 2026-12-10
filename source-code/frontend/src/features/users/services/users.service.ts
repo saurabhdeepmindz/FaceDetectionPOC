@@ -15,11 +15,11 @@
  * @contract C-LGN01-03
  */
 import { CONSOLE_HEADER } from '../../../lib/api-client';
-import { readInvited, readUsers } from '../types/users.types';
+import { readInvited, readReadOnly, readUsers } from '../types/users.types';
 import type { UserRow } from '../types/users.types';
 
 export interface TransportInit {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
 }
 export type UsersTransport = (path: string, init: TransportInit) => Promise<{ status: number; body: unknown }>;
@@ -30,8 +30,16 @@ export const fetchTransport: UsersTransport = async (path, init) => {
   if (init.method !== 'GET') headers[CONSOLE_HEADER] = '1';
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   try {
-    const response = await fetch(path, { method: init.method, credentials: 'include', headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
-    return { status: response.status, body: await response.json().catch(() => undefined) };
+    const response = await fetch(path, {
+      method: init.method,
+      credentials: 'include',
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+    return {
+      status: response.status,
+      body: await response.json().catch(() => undefined),
+    };
   } catch {
     return { status: 0, body: undefined };
   }
@@ -40,19 +48,21 @@ export const fetchTransport: UsersTransport = async (path, init) => {
 export const USERS_PATH = '/admin/v1/users';
 const ID = /^[0-9a-fA-F-]{36}$/;
 
-export type UsersListResult = { kind: 'ok'; items: UserRow[] } | { kind: 'session_ended' } | { kind: 'failed' };
+export type UsersListResult = { kind: 'ok'; items: UserRow[]; readOnly?: boolean } | { kind: 'session_ended' } | { kind: 'failed' };
 export type UserChangeResult = { kind: 'changed'; status: string } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'session_ended' } | { kind: 'failed' };
-export type UserInviteResult =
-  | { kind: 'invited'; person: UserRow }
-  | { kind: 'forbidden' }
-  | { kind: 'conflict' }
-  | { kind: 'mail_failed' }
-  | { kind: 'invalid' }
-  | { kind: 'session_ended' }
-  | { kind: 'failed' };
+export type UserInviteResult = { kind: 'invited'; person: UserRow } | { kind: 'forbidden' } | { kind: 'conflict' } | { kind: 'mail_failed' } | { kind: 'invalid' } | { kind: 'session_ended' } | { kind: 'failed' };
 export type UserRoleResult = { kind: 'changed'; role: string } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'session_ended' } | { kind: 'failed' };
 export type UserInvitationResult = { kind: 'done' } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'conflict' } | { kind: 'mail_failed' } | { kind: 'session_ended' } | { kind: 'failed' };
+export type UserRemoveResult = { kind: 'removed' } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'last_super_admin' } | { kind: 'last_tenant_admin' } | { kind: 'session_ended' } | { kind: 'failed' };
+export type UserFactorResult = { kind: 'sent' } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'conflict' } | { kind: 'mail_failed' } | { kind: 'session_ended' } | { kind: 'failed' };
 export type UserUnlockResult = { kind: 'unlocked' } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'session_ended' } | { kind: 'failed' };
+
+/** The `error.code` of a standard failure body, or null. */
+function errorCode(body: unknown): string | null {
+  const error = typeof body === 'object' && body !== null ? (body as { error?: unknown }).error : null;
+  const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : null;
+  return typeof code === 'string' ? code : null;
+}
 
 /**
  * @class UsersService
@@ -69,12 +79,15 @@ export class UsersService {
     const answer = await this.transport(USERS_PATH, { method: 'GET' });
     if (answer.status === 401) return { kind: 'session_ended' };
     const items = answer.status === 200 ? readUsers(answer.body) : null;
-    return items ? { kind: 'ok', items } : { kind: 'failed' };
+    return items ? { kind: 'ok', items, readOnly: readReadOnly(answer.body) } : { kind: 'failed' };
   }
 
   /** Invites a new account; the address is sent as typed and the server decides the rest. */
   async invite(username: string, role: string): Promise<UserInviteResult> {
-    const answer = await this.transport(USERS_PATH, { method: 'POST', body: { username, role } });
+    const answer = await this.transport(USERS_PATH, {
+      method: 'POST',
+      body: { username, role },
+    });
     switch (answer.status) {
       case 201: {
         const person = readInvited(answer.body);
@@ -121,7 +134,10 @@ export class UsersService {
   /** Changes the role of one account; the server answers the role the person now has. */
   async setRole(id: string, role: string): Promise<UserRoleResult> {
     if (!ID.test(id)) return { kind: 'failed' };
-    const answer = await this.transport(`${USERS_PATH}/${id}/role`, { method: 'POST', body: { role } });
+    const answer = await this.transport(`${USERS_PATH}/${id}/role`, {
+      method: 'POST',
+      body: { role },
+    });
     switch (answer.status) {
       case 200: {
         const got = typeof answer.body === 'object' && answer.body !== null ? (answer.body as { role?: unknown }).role : undefined;
@@ -141,7 +157,9 @@ export class UsersService {
   /** Disables or enables one account; the server answers the state the person now has. */
   async change(id: string, action: 'disable' | 'enable'): Promise<UserChangeResult> {
     if (!ID.test(id)) return { kind: 'failed' };
-    const answer = await this.transport(`${USERS_PATH}/${id}/${action}`, { method: 'POST' });
+    const answer = await this.transport(`${USERS_PATH}/${id}/${action}`, {
+      method: 'POST',
+    });
     switch (answer.status) {
       case 200: {
         const status = typeof answer.body === 'object' && answer.body !== null ? (answer.body as { status?: unknown }).status : undefined;
@@ -158,9 +176,57 @@ export class UsersService {
     }
   }
 
+  /** Removes a platform account or a tenant Administrator (kept for the audit trail); the last active Super Administrator, or the last Administrator of a tenant, is refused with 409. */
+  async remove(id: string): Promise<UserRemoveResult> {
+    if (!ID.test(id)) return { kind: 'failed' };
+    const answer = await this.transport(`${USERS_PATH}/${id}`, {
+      method: 'DELETE',
+    });
+    switch (answer.status) {
+      case 204:
+        return { kind: 'removed' };
+      case 401:
+        return { kind: 'session_ended' };
+      case 403:
+        return { kind: 'forbidden' };
+      case 404:
+        return { kind: 'not_found' };
+      case 409:
+        return { kind: errorCode(answer.body) === 'LAST_TENANT_ADMIN' ? 'last_tenant_admin' : 'last_super_admin' };
+      default:
+        return { kind: 'failed' };
+    }
+  }
+
+  /** Resets the second factor: the person is signed out and mailed a link to register a new one. */
+  async resetFactor(id: string): Promise<UserFactorResult> {
+    if (!ID.test(id)) return { kind: 'failed' };
+    const answer = await this.transport(`${USERS_PATH}/${id}/reset-mfa`, {
+      method: 'POST',
+    });
+    switch (answer.status) {
+      case 200:
+        return { kind: 'sent' };
+      case 401:
+        return { kind: 'session_ended' };
+      case 403:
+        return { kind: 'forbidden' };
+      case 404:
+        return { kind: 'not_found' };
+      case 409:
+        return { kind: 'conflict' };
+      case 503:
+        return { kind: 'mail_failed' };
+      default:
+        return { kind: 'failed' };
+    }
+  }
+
   async unlock(id: string): Promise<UserUnlockResult> {
     if (!ID.test(id)) return { kind: 'failed' };
-    const answer = await this.transport(`${USERS_PATH}/${id}/unlock`, { method: 'POST' });
+    const answer = await this.transport(`${USERS_PATH}/${id}/unlock`, {
+      method: 'POST',
+    });
     switch (answer.status) {
       case 200:
         return { kind: 'unlocked' };

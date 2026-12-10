@@ -54,6 +54,7 @@ def owner():
     with engine.begin() as c:
         c.execute(text("DELETE FROM api_keys WHERE key_id = :k"), {"k": KEY_ID})
         c.execute(text("DELETE FROM check_log WHERE tenant_id IN (:a, :b)"), {"a": A, "b": B})
+        c.execute(text("DELETE FROM usage_daily WHERE tenant_id IN (:a, :b)"), {"a": A, "b": B})
         c.execute(text("DELETE FROM usage_monthly WHERE tenant_id IN (:a, :b)"), {"a": A, "b": B})
         c.execute(text("DELETE FROM tenants WHERE id IN (:a, :b)"), {"a": A, "b": B})
 
@@ -119,7 +120,7 @@ class TestRequestPathOnPostgres:
             def with_session(self, session):
                 return self
 
-            async def count(self, tenant_id, count):
+            async def count(self, tenant_id, count, photos=0, kind=None):
                 raise RuntimeError("usage down")
 
         with pytest.raises(Exception):  # noqa: B017 - the unit of work hides the inner text on purpose

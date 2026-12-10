@@ -22,6 +22,10 @@ from config.liveness import LivenessSettings
 from libs.ml_runtime import BurstSignals
 
 
+HEAD_TURN_REQUIRED = "HEAD_TURN_CHALLENGE_REQUIRED"
+CHALLENGEABLE = frozenset({"SPOOF_DETECTED_MULTI_FRAME_PAD", "BORDERLINE_LOW_MOTION_SPOOF", "SCREEN_GLARE_SPOOF_SUSPECTED"})  # the borderline refusals
+
+
 @dataclass(frozen=True)
 class BurstScores:
     """The scores of a burst: the mean real score, the lowest one and the share of photos labelled real."""
@@ -29,6 +33,7 @@ class BurstScores:
     mean: float
     lowest: float
     real_share: float
+    dim: bool = False  # R104: most photos had a dim face (brightened before scoring)
 
 
 @dataclass(frozen=True)
@@ -54,16 +59,42 @@ class BurstDecisionPolicy:
     def __init__(self, settings: LivenessSettings | None = None) -> None:
         self._s = settings or LivenessSettings()
 
-    def decide(self, scores: BurstScores, signals: BurstSignals) -> BurstDecision:
+    def decide(self, scores: BurstScores, signals: BurstSignals, pass_mark: float | None = None, allow_challenge: bool = False) -> BurstDecision:
         """
         @method BurstDecisionPolicy.decide
         @story US-API03-003
         """
-        for number, rule in enumerate((self._rule_frozen, self._rule_appearance, self._rule_planar, self._rule_borderline, self._rule_glare), 1):
+        for number, rule in enumerate((self._rule_frozen, lambda a, b: self._rule_appearance(a, b, pass_mark), self._rule_planar, self._rule_borderline, self._rule_glare), 1):
             code = rule(scores, signals)
             if code is not None:
-                return BurstDecision(code, number)
+                return BurstDecision(self._softened(code, scores, allow_challenge), number)
         return BurstDecision(None)
+
+    def _softened(self, code: str, scores: BurstScores, allow_challenge: bool) -> str:
+        """
+        @method BurstDecisionPolicy._softened
+        @story US-API03-018
+        With the challenge allowed, a refusal of rule 2, 4 or 5 whose mean score is at or above the floor (lower floor for a dim face) becomes
+        HEAD_TURN_CHALLENGE_REQUIRED: the person is asked to turn the head once. Rules 1 (frozen frames) and 3 (flat rigid motion) always stay refusals,
+        and so does any burst under the floor.
+        """
+        s = self._s
+        if not (allow_challenge and s.head_turn_enabled) or code not in CHALLENGEABLE:
+            return code
+        floor = s.head_turn_floor_dim if scores.dim else s.head_turn_floor
+        return HEAD_TURN_REQUIRED if scores.mean >= floor else code
+
+    def relieved(self, mean_min: float, photo_min: float, dim: bool) -> tuple[float, float]:
+        """
+        @method BurstDecisionPolicy.relieved
+        @story US-API03-017
+        In a dim face the two appearance limits drop by the set relief but never below their floors, and never above the limit that was given
+        (a tenant that saved a lower mark keeps it). Off when `low_light_enabled` is False. Rules 1, 3, 4 and 5 are not relieved.
+        """
+        s = self._s
+        if not (dim and s.low_light_enabled):
+            return mean_min, photo_min
+        return min(mean_min, max(s.low_light_mean_floor, mean_min - s.low_light_mean_relief)), min(photo_min, max(s.low_light_photo_floor, photo_min - s.low_light_photo_relief))
 
     def _rule_frozen(self, scores: BurstScores, signals: BurstSignals) -> str | None:
         """
@@ -73,14 +104,15 @@ class BurstDecisionPolicy:
         """
         return "STATIC_REPLAY_DETECTED" if signals.face_change < self._s.rule1_min_face_change else None
 
-    def _rule_appearance(self, scores: BurstScores, signals: BurstSignals) -> str | None:
+    def _rule_appearance(self, scores: BurstScores, signals: BurstSignals, pass_mark: float | None = None) -> str | None:
         """
         @method BurstDecisionPolicy._rule_appearance
         @story US-API03-003
-        Rule 2: mean below the limit, or any photo below its limit, or too few photos labelled real.
+        Rule 2: mean below the limit (the tenant's saved pass mark, else the platform setting), or any photo below its limit, or too few photos labelled real.
         """
         s = self._s
-        bad = scores.mean < s.rule2_mean_min or scores.lowest < s.rule2_photo_min or scores.real_share < s.rule2_real_share_min
+        mean_min, photo_min = self.relieved(pass_mark if pass_mark is not None else s.rule2_mean_min, s.rule2_photo_min, scores.dim)
+        bad = scores.mean < mean_min or scores.lowest < photo_min or scores.real_share < s.rule2_real_share_min
         return "SPOOF_DETECTED_MULTI_FRAME_PAD" if bad else None
 
     def _rule_planar(self, scores: BurstScores, signals: BurstSignals) -> str | None:

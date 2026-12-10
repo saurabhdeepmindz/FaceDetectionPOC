@@ -1,0 +1,42 @@
+# Trying the device (recognition) API (R77 stand-ins, R78 real models)
+
+**What it is.** The device API (`/v1/faces/enroll`, `/verify`, `/identify`) runs on the real database, real API keys, real limits and real call logs. Two modes:
+
+- **Your PC (since R78): REAL models.** Send real photos (JPEG or PNG, base64). YuNet finds the face, the presence gate judges size, position, angle, sharpness and light, AuraFace makes the template, MiniFASNet checks it is a live person. Download the model files once with `bash models/fetch-models.sh`. A burst needs **2 or more frames of the same size** from the same camera.
+- **Railway: STAND-INS.** Nothing looks at a face: the "picture" is any text encoded as base64 and the same text is the same face. Real photos are not understood there (the real models are not deployed to Railway).
+
+Switch on your PC: `PIPELINE_STAND_INS=true` in `~/.fdapi/.env.deploy` gives stand-ins; empty or false gives the real models.
+
+| Where | Address | Swagger |
+|---|---|---|
+| Railway | https://recognition-api-production-85723788.up.railway.app | `/docs` on that address |
+| Your PC | http://127.0.0.1:8020 | http://127.0.0.1:8020/docs |
+
+## 1. Get a key
+Sign in to the console as the tenant Administrator, open **API Keys**, make a key. The key is shown once. The tenant needs the scopes `enroll` (to enrol) and `recognize` (to verify and identify).
+
+## 2. Call it
+With the real models send photos, for example `frames` = base64 of two JPEG frames of the same face taken a moment apart. With the stand-ins use text as below. Send the key in the header `X-API-Key`. Enrol also needs a new `Idempotency-Key` value each time.
+
+```
+P=$(printf 'face-asha' | base64); P2=$(printf 'face-asha-2' | base64)
+curl -X POST $URL/v1/faces/enroll -H "X-API-Key: $KEY" -H "Idempotency-Key: t1" -H "Content-Type: application/json" \
+  -d "{\"external_user_id\":\"E-1\",\"full_name\":\"Asha Rao\",\"group_id\":\"site-1\",\"frames\":[\"$P\",\"$P2\"]}"
+curl -X POST $URL/v1/faces/verify -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d "{\"external_user_id\":\"E-1\",\"group_id\":\"site-1\",\"frames\":[\"$P\",\"$P2\"]}"      # matched, similarity 1.0
+curl -X POST $URL/v1/faces/identify -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d "{\"group_id\":\"site-1\",\"frames\":[\"$P\",\"$P2\"]}"                                   # best match E-1
+```
+A different text (for example `face-bob`) is a different face: verify answers `not_matched`. The result appears in the console Dashboard and Usage pages.
+
+## 3. What to expect with the real models
+- A good photo: `enrolled` or `matched` with a similarity (about 0.9 or higher for the same person in one session on a public sample face).
+- No face: `NO_FACE`; face too small or too far: `ROAMING_TOO_FAR`; other gate codes: off-centre, turned, tilted, blurry, too dark or too bright; frames of different sizes: `INVALID_IMAGE`.
+- **Open:** the head-angle figures are estimated from the landmarks (calibrate on ABC photos); the saved tenant policy (strictness, face size, head angle, live-person pass mark) is read since R84 and R88; `/v1/faces/inspect-frame` and `/v1/faces/liveness` work since R83 with the real models (liveness needs the tenant capability *Standalone live-person check*; inspect-frame is not available in stand-in mode); accuracy and speed on ABC pictures are not measured.
+- With the stand-ins, speed and accuracy figures mean nothing.
+
+## 4. The two standalone calls (R83)
+- `POST /v1/faces/inspect-frame` with `{"image": "<base64>", "mode": "verify"}` (or `enroll`): tells whether one picture is good enough (`ready`, `code`, `hint`, `figures`). No log row is written.
+- `POST /v1/faces/liveness` with `{"frames": ["<base64>", "<base64>"]}`: the live-person check only. Needs the capability switched on for the tenant (Super Administrator, tenant page, Capabilities); otherwise 403 `FEATURE_NOT_ENABLED`.
+- Both read the tenant's saved policy values (30 seconds at most to take effect).
+- The helper `Docs/customer-testing/fdapi_test.py` has `inspect` and `liveness` actions.

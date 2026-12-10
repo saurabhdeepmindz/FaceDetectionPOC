@@ -29,3 +29,9 @@ class TestConsoleRoutes:
         """@tc TC-LGN01-002-J01"""
         assert "/users" in ConsoleRoutes.pages_for(AdminRole.TENANT_ADMIN) and "/users" not in ConsoleRoutes.pages_for(AdminRole.TENANT_VIEWER)
         assert ConsoleRoutes.landing_for(99) is None and ConsoleRoutes.pages_for(99) == ()
+
+    def test_the_reports_page_is_for_the_tenant_administrator_only(self):
+        """@tc TC-API06-001-J43"""
+        assert "/reports" in ConsoleRoutes.pages_for(AdminRole.TENANT_ADMIN)
+        for role in (AdminRole.TENANT_VIEWER, AdminRole.PLATFORM_SUPER_ADMIN, AdminRole.PLATFORM_SUPPORT):
+            assert "/reports" not in ConsoleRoutes.pages_for(role)

@@ -64,6 +64,13 @@ class TestInvitationMailService:
             assert asyncio.run(service(s).send_link("a@example.com", TOKEN)) is False
         assert s.calls == 3
         assert TOKEN not in caplog.text and "hunter2" not in caplog.text and "10.0.0.5" not in caplog.text
+        assert "3 tries" in caplog.text and "ConnectionError" in caplog.text and "a@example.com" not in caplog.text
+
+    def test_a_sent_mail_leaves_one_line_with_no_address_or_link(self, caplog):
+        """@tc TC-PLT01-003-J02"""
+        with caplog.at_level(logging.INFO):
+            assert asyncio.run(service(Sender()).send_link("a@example.com", TOKEN)) is True
+        assert "invitation mail sent (try 1 of 3)" in caplog.text and "a@example.com" not in caplog.text and TOKEN not in caplog.text
 
     def test_a_slow_sender_is_cut_off(self):
         """@tc TC-PLT01-003-S02"""

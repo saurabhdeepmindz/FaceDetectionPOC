@@ -88,6 +88,45 @@ class TestTenantOnboardingOnPostgres:
         assert all(isinstance(n, int) for n in numbers) and numbers[0] < numbers[1]
         assert tuple(limits) == (60, 1000)
 
+    def test_offboarding_writes_the_time_and_the_keep_date_twelve_months_later(self, owner, platform):
+        """@tc TC-PLT01-014-P01 (suggested keep period, TBD-PLT01-01)"""
+        tid = run(_create(platform, f"KP{MARK}"))
+
+        async def go():
+            async with platform() as session:
+                repo = TenantDatabaseRepository(session)
+                ok = await repo.update_status(tid, "active", "offboarded", 12)
+                await session.commit()
+                return ok
+
+        assert run(go()) is True
+        with owner.connect() as c:
+            row = c.execute(text("SELECT offboarded_at, usage_retain_until, usage_retain_until - offboarded_at FROM tenants WHERE id = :t"), {"t": str(tid)}).one()
+        assert row[0] is not None and 360 <= row[2].days <= 366
+
+    def test_the_keep_period_is_per_tenant_defaults_to_12_is_range_checked_and_moves_the_date(self, owner, platform):
+        """@tc TC-PLT01-014-P02 (keep period per tenant)"""
+        tid = run(_create(platform, f"KM{MARK}"))
+        with owner.connect() as c:
+            assert c.execute(text("SELECT keep_months FROM tenants WHERE id = :t"), {"t": str(tid)}).scalar() == 12
+
+        async def go(months, offboard=False):
+            async with platform() as session:
+                repo = TenantDatabaseRepository(session)
+                if offboard:
+                    assert await repo.update_status(tid, "active", "offboarded", 24)
+                ok = await repo.set_keep_months(tid, months)
+                await session.commit()
+                return ok
+
+        assert run(go(36, offboard=True)) is True
+        with owner.connect() as c:
+            row = c.execute(text("SELECT keep_months, usage_retain_until - offboarded_at FROM tenants WHERE id = :t"), {"t": str(tid)}).one()
+        assert row[0] == 36 and 1090 <= row[1].days <= 1100  # the date moved with the new period
+        with pytest.raises(DBAPIError):
+            with owner.begin() as c:
+                c.execute(text("UPDATE tenants SET keep_months = 0 WHERE id = :t"), {"t": str(tid)})
+
     def test_a_short_code_in_another_letter_case_is_refused(self, owner, platform):
         """@tc TC-PLT01-001-E01"""
         run(_create(platform, f"CaSe{MARK}"))

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R94 - Rate-limit headers on error replies and the mail log line</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R94 - Rate-limit headers on error replies and the mail log line</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API05-001</td>
+<td>Rate-limit headers on every authenticated reply, errors included</td>
+<td>S187</td>
+</tr>
+<tr>
+<td>US-PLT01-003</td>
+<td>The invitation mail leaves a log line</td>
+<td>S187</td>
+</tr>
+<tr>
+<td>US-API05-015</td>
+<td>The conformance pack run with a real tenant key</td>
+<td>S188</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S187</td>
+<td>Headers on errors, mail log line</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3877)</td>
+</tr>
+<tr>
+<td>S188</td>
+<td>Deploy, conformance run, close</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1337, Playwright 290, PostgreSQL 84)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Defect found and fixed.</strong> The conformance pack, run on the Railway test service with a real tenant key (Recognition only), showed that an authenticated reply that is an error (for example a 400 for an unreadable image) left out <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. The design says every answer carries them. A small middleware now puts them back on such replies; a good reply is not changed and has each header once; a reply with no key has none. After the fix the pack gives <strong>11 of 12</strong>; the 12th is the open documentation page, which the test service keeps open on purpose (the production service must pass it).</li>
+<li><strong>Mail log line.</strong> A sent invitation writes "invitation mail sent (try n of m)"; a failure writes the number of tries and the kind of problem (for example a timeout). No address, link or password is ever in the line.</li>
+<li><strong>Mail on Railway works.</strong> With the Office 365 settings on the admin-api service, an invitation mail reached the tenant's inbox and the tenant signed in with the authenticator (owner's check, 10 December). The earlier block on port 587 did not happen.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>The tenant key used for the run was pasted in a chat; <strong>delete it on the API Keys page</strong> (it had the Recognition scope only).</li>
+<li>Accuracy and spoof on ABC pictures, load runs, hosting choice (AWS Mumbai).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3877 passed, 0 skipped, 3 xfailed; Vitest 1337)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; no secret in the log lines; no header on a reply with no key)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (84 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

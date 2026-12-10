@@ -42,6 +42,7 @@ from libs.database import (
     PerCallRepositoryService,
     UnitOfWorkService,
 )
+from libs.employees import EmployeeErasureDatabaseRepository, EmployeeErasureService
 from libs.tenants import (
     AllowanceDatabaseRepository,
     AllowanceWarningService,
@@ -54,6 +55,8 @@ from libs.tenants import (
     TenantLifecycleService,
     TenantLimitsDatabaseRepository,
     TenantListService,
+    TenantPurgeDatabaseRepository,
+    TenantPurgeService,
 )
 
 
@@ -74,6 +77,13 @@ class TenantComposition:
                  clock: ClockService | None = None, mail: MailComposition | None = None) -> None:
         self._settings, self._factory, self._principal_of = settings, factory, principal_of
         self._clock, self._mail = clock or ClockService(), mail or MailComposition(settings)
+
+    def purge_job(self) -> Any:
+        """The hourly job that deletes the records of an offboarded tenant after its keep period; None unless TENANT_PURGE_ENABLED is on."""
+        if not self._settings.tenant_purge_enabled:
+            return None
+        writer = SessionAuditWriter(self._factory, AuditChainService(self._settings), self._clock)
+        return TenantPurgeService(PerCallRepositoryService(self._factory, TenantPurgeDatabaseRepository), writer, self._clock)
 
     def allowance_job(self) -> Any:
         """The hourly allowance job (the 80 per cent warning), to run beside the API."""
@@ -100,7 +110,7 @@ class TenantComposition:
         async def features_audit(actor: str, target: str, tenant_id: Any, details: dict[str, Any]) -> None:
             await audit_writer.record(actor, AuditAction.ADMIN_ACTION, target, "success", tenant_id=tenant_id, details=details)
 
-        invitations = InvitationService(unit, admins_for, self._mail.invitation_sender)
+        invitations = InvitationService(unit, admins_for, self._mail.invitation_sender, features_audit)
         onboarding = OnboardingService(unit, TenantDatabaseRepository, TenantLimitsDatabaseRepository, admins_for, invitations, audit, clock)
         guard = IdempotencyGuard(IdempotencyService(PerCallRepositoryService(self._factory, IdempotencyKeyDatabaseRepository), clock))
         listing = TenantListService(unit, TenantDatabaseRepository)
@@ -108,7 +118,9 @@ class TenantComposition:
         async def end_sessions(session: Any, tenant_id: Any) -> int:
             return await AdminSessionDatabaseRepository(session).end_all_for_tenant(tenant_id, clock.now_utc())
 
-        lifecycle = TenantLifecycleService(unit, TenantDatabaseRepository, TenantLimitsDatabaseRepository, audit, end_sessions=end_sessions)
+        erasure = EmployeeErasureService(unit, EmployeeErasureDatabaseRepository, audit_writer)
+
+        lifecycle = TenantLifecycleService(unit, TenantDatabaseRepository, TenantLimitsDatabaseRepository, audit, end_sessions=end_sessions, erase_faces=erasure.erase_tenant_faces)
         features = TenantFeaturesService(unit, TenantDatabaseRepository, TenantFeaturesDatabaseRepository, features_audit)
         allowance = TenantAllowanceService(unit, TenantDatabaseRepository, TenantLimitsDatabaseRepository, AllowanceDatabaseRepository, clock)
-        return [build_tenants_router(onboarding, invitations, PlatformRoleDependency(RolePermissionPolicy()), self._principal_of, guard, listing=listing, limits=RequestLimitService(self._settings), lifecycle=lifecycle, features=features, allowance=allowance)]
+        return [build_tenants_router(onboarding, invitations, PlatformRoleDependency(RolePermissionPolicy()), self._principal_of, guard, listing=listing, limits=RequestLimitService(self._settings), lifecycle=lifecycle, features=features, allowance=allowance, console_base_url=self._settings.console_base_url)]

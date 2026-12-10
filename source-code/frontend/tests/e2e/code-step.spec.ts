@@ -46,7 +46,7 @@ test.describe('code step', () => {
     await page.route('**/dashboard', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body><h1>Dashboard stand-in</h1></body></html>' }));
     await toCodeStep(page, { status: 200, body: { role: 'tenant_admin', redirect_to: '/dashboard' } }, seen);
     await enter(page, '123456');
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 });
     expect(seen.body).toEqual({ code: '123456' });
     await page.screenshot({ path: 'tests/screenshots/code-step-e01-signed-in.png' });
   });

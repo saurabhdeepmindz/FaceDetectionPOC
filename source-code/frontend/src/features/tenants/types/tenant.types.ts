@@ -60,6 +60,10 @@ export interface TenantLimits {
 /** One tenant with its two limits (null when it has none). */
 export interface TenantDetail extends TenantListItem {
   limits: TenantLimits | null;
+  /** When the tenant was offboarded and the day its data may be removed (suggested keep period of 12 months); absent otherwise. */
+  usage_retain_until?: string;
+  /** Months the usage records are kept after offboarding (12 unless the platform set another). */
+  keep_months?: number;
 }
 
 export interface TenantListPage {
@@ -106,9 +110,13 @@ export function readCreatedTenant(v: unknown): CreatedTenant | null {
 export function readTenantDetail(v: unknown): TenantDetail | null {
   const item = readTenantListItem(v);
   if (!item || !isBag(v)) return null;
-  if (v.limits === null || v.limits === undefined) return { ...item, limits: null };
+  const keep = {
+    ...(typeof v.usage_retain_until === 'string' && !Number.isNaN(Date.parse(v.usage_retain_until)) ? { usage_retain_until: v.usage_retain_until } : {}),
+    ...(Number.isInteger(v.keep_months) ? { keep_months: v.keep_months as number } : {}),
+  };
+  if (v.limits === null || v.limits === undefined) return { ...item, limits: null, ...keep };
   const limits = readTenantLimits(v.limits);
-  return limits ? { ...item, limits } : null;
+  return limits ? { ...item, limits, ...keep } : null;
 }
 
 export function readTenantLimits(v: unknown): TenantLimits | null {

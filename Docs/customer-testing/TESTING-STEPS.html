@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FaceDetectAPI - testing steps for the tenant</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI - testing steps for the tenant</h1>
+<p>Version 0.2 - 10 December 2026. For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
+<h2>1. What you will do</h2>
+<p>You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 90 minutes (steps 21, 22 and 23 are optional).</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Console (sign in, keys, dashboard)</td>
+<td>https://console-production-57a0ab39.up.railway.app</td>
+</tr>
+<tr>
+<td>Device API (the calls)</td>
+<td>https://recognition-api-production-85723788.up.railway.app</td>
+</tr>
+<tr>
+<td>Swagger page of the API</td>
+<td>https://recognition-api-production-85723788.up.railway.app/docs</td>
+</tr>
+</tbody>
+</table>
+<p>This is a <strong>test service</strong>. Results here (speed and accuracy) show how the service works; they are not the figures of your production setup.</p>
+<h2>2. What we need from you first (prerequisites)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>What</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td><strong>Name the tenant administrator</strong></td>
+<td>One person from your side who will sign in as the tenant administrator and tell us their e-mail address. We send a one-time sign-in link to that address by e-mail (check the junk folder too); it is valid for 7 days and works once.</td>
+</tr>
+<tr>
+<td>P2</td>
+<td><strong>A computer with a current browser</strong></td>
+<td>Chrome or Edge, with internet access to both addresses in section 1 (check that your office network or proxy does not block them).</td>
+</tr>
+<tr>
+<td>P3</td>
+<td><strong>An authenticator app</strong></td>
+<td>Microsoft Authenticator or Google Authenticator on the administrator's phone. It is needed at the first sign-in.</td>
+</tr>
+<tr>
+<td>P4</td>
+<td><strong>Python 3.8 or newer on the computer used for the test</strong></td>
+<td>Only for the small helper <code>fdapi_test.py</code> we supply (it needs no installation of packages). Check with <code>python --version</code>. If you cannot use Python, use the Swagger page in step 6 instead.</td>
+</tr>
+<tr>
+<td>P5</td>
+<td><strong>At least 3 test people who agree</strong></td>
+<td>Each gives consent to be photographed for this test. The photos are used only for the test. The test service runs on a shared cloud platform, not in the India production environment; do not use anyone's data without their consent.</td>
+</tr>
+<tr>
+<td>P6</td>
+<td><strong>Photos for each test person</strong></td>
+<td>Three photos of the face one after another from the same camera or phone (the same size and orientation), for enrolment; and a second set of three taken a few minutes later, for checking. Face to the camera, whole face visible, no mask or sunglasses, even light, the face taking about a third of the picture height or more. JPEG or PNG, each under 12 MB, longest side up to about 1300 pixels (reduce larger pictures).</td>
+</tr>
+<tr>
+<td>P7</td>
+<td><strong>Three kinds of 'bad' photos</strong></td>
+<td>One with a very small face (a person far away), one blank or very dark picture, and two photos of different sizes. They show that the service refuses what it should.</td>
+</tr>
+<tr>
+<td>P8</td>
+<td><strong>Names to use</strong></td>
+<td>An employee id for each person (for example E-001, E-002, E-003) and one site or group id (for example site-1). Use the same group id throughout.</td>
+</tr>
+<tr>
+<td>P9</td>
+<td><strong>Ask us to switch on the live-person capability (only for step 22)</strong></td>
+<td>Step 22 uses the standalone live-person check, which is an option of your tenant. Tell us when you want it and we switch it on; until then that call answers <code>FEATURE_NOT_ENABLED</code>. The frame-guidance call (step 21) needs no switch.</td>
+</tr>
+<tr>
+<td>P10</td>
+<td><strong>About your real gate terminal (not needed for this test)</strong></td>
+<td>Tell us its make and model, whether it sends one photo or a burst, and how many. This decides the next phase.</td>
+</tr>
+</tbody>
+</table>
+<p>Before you start, send us the administrator's e-mail address (P1). We then e-mail the one-time sign-in link.</p>
+<h2>3. The steps</h2>
+<p>Tick each step in <code>TESTING-CHECKLIST.xlsx</code> (column <em>Done</em>) as you finish it.</p>
+<h3>A. Sign in</h3>
+<p><strong>Step 1.</strong> Open the one-time link in the e-mail we sent you (a link starting with https://console-production-57a0ab39.up.railway.app/set-password?token=...). Do not forward it.<br />
+<em>Expected:</em> A page asks you to choose a password.</p>
+<p><strong>Step 2.</strong> Choose your own password. When asked, scan the QR code with your authenticator app and type the 6-digit code.<br />
+<em>Expected:</em> The second factor is registered and you reach the sign-in page.</p>
+<p><strong>Step 3.</strong> Sign in at https://console-production-57a0ab39.up.railway.app with your username (your e-mail address) and password, then the 6-digit code from the app.<br />
+<em>Expected:</em> You see the Dashboard of your tenant.</p>
+<h3>B. Key</h3>
+<p><strong>Step 4.</strong> In the left menu open <strong>API Keys</strong>. Under <em>Make a key</em> give a label (for example Test), tick both <strong>enrolment</strong> and <strong>recognition</strong>, press <strong>Make key</strong>.<br />
+<em>Expected:</em> A key appears once, starting with <code>fdk_</code>.</p>
+<p><strong>Step 5.</strong> Copy the key now and keep it safe (a password manager). It cannot be shown again. Never put it in chat or e-mail.<br />
+<em>Expected:</em> The key is stored by you. (If lost, make a new one and revoke the old.)</p>
+<p><strong>Step 6.</strong> Optional: open https://recognition-api-production-85723788.up.railway.app/docs (the Swagger page). Press <strong>Authorize</strong>, paste the key, and look at the calls under <em>faces</em>. Use <strong>enroll</strong>, <strong>verify</strong> and <strong>identify</strong> for the main test; <strong>inspect-frame</strong> and <strong>liveness</strong> are optional (steps 21 and 22). The challenge call is not part of this test.<br />
+<em>Expected:</em> The page lists the calls; you can try them there instead of the helper.</p>
+<h3>C. Prepare</h3>
+<p><strong>Step 7.</strong> Download the pack (<code>fdapi_test.py</code> and your photos in one folder). Set the key and address: PowerShell <code>$env:FDAPI_KEY = "fdk_..."</code> and <code>$env:FDAPI_URL = "https://recognition-api-production-85723788.up.railway.app"</code>; Linux, Mac or Git Bash <code>export FDAPI_KEY="fdk_..."</code> and <code>export FDAPI_URL="https://recognition-api-production-85723788.up.railway.app"</code>.<br />
+<em>Expected:</em> <code>python fdapi_test.py -h</code> prints the help.</p>
+<h3>D. Enrol</h3>
+<p><strong>Step 8.</strong> Enrol person 1 with the three enrolment photos: <code>python fdapi_test.py enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg</code><br />
+<em>Expected:</em> HTTP 200, outcome <code>enrolled</code>, <code>liveness</code> shows <code>is_live: True</code>.</p>
+<p><strong>Step 9.</strong> Enrol persons 2 and 3 the same way (E-002, E-003, their own photos).<br />
+<em>Expected:</em> Both answer <code>enrolled</code>.</p>
+<h3>E. Verify</h3>
+<p><strong>Step 10.</strong> Check person 1 with the second photo set: <code>python fdapi_test.py verify --user E-001 --group site-1 p1_x.jpg p1_y.jpg p1_z.jpg</code><br />
+<em>Expected:</em> Outcome <code>matched</code>, <code>matched: True</code>, a <code>similarity</code> above the <code>threshold_used</code> (0.42). Write the similarity in your notes.</p>
+<p><strong>Step 11.</strong> Check person 2's photos against person 1's id: <code>python fdapi_test.py verify --user E-001 --group site-1 p2_x.jpg p2_y.jpg p2_z.jpg</code><br />
+<em>Expected:</em> Outcome <code>not_matched</code> (a different person is not accepted). Write the similarity.</p>
+<p><strong>Step 12.</strong> Check an id that was never enrolled: <code>python fdapi_test.py verify --user E-999 --group site-1 p1_x.jpg p1_y.jpg p1_z.jpg</code><br />
+<em>Expected:</em> HTTP 422 with code <code>USER_NOT_ENROLLED</code>.</p>
+<h3>F. Identify</h3>
+<p><strong>Step 13.</strong> Ask who a photo set is, within the group: <code>python fdapi_test.py identify --group site-1 p3_x.jpg p3_y.jpg p3_z.jpg</code><br />
+<em>Expected:</em> Outcome <code>matched</code>, <code>best_match</code> is E-003 with a high similarity.</p>
+<p><strong>Step 14.</strong> Identify a person who is not enrolled (a fourth person, if you have one).<br />
+<em>Expected:</em> Outcome <code>not_matched</code>.</p>
+<h3>G. Refusals</h3>
+<p><strong>Step 15.</strong> Send the very small face photos to verify (prerequisite P7, the first kind).<br />
+<em>Expected:</em> Refused with <code>ROAMING_TOO_FAR</code> (the face is too small or too far).</p>
+<p><strong>Step 16.</strong> Send the blank or very dark picture (twice) to verify.<br />
+<em>Expected:</em> Refused with <code>NO_FACE</code> (or <code>TOO_DARK</code>).</p>
+<p><strong>Step 17.</strong> Send two photos of different sizes in one call.<br />
+<em>Expected:</em> HTTP 400 with <code>INVALID_IMAGE</code>.</p>
+<p><strong>Step 18.</strong> Use a wrong key (change one character of FDAPI_KEY) in any call.<br />
+<em>Expected:</em> HTTP 401, <code>UNAUTHORIZED</code>. Put the correct key back.</p>
+<h3>H. Look-back</h3>
+<p><strong>Step 19.</strong> In the console open <strong>Dashboard</strong> and <strong>Tenant Usage</strong>. Press refresh if needed.<br />
+<em>Expected:</em> Your calls are counted; matched and not matched appear.</p>
+<p><strong>Step 20.</strong> Note the time each call took (the helper prints it) and any call that surprised you.<br />
+<em>Expected:</em> Usually a few seconds per call on this test service (the first call after a quiet period can be slower).</p>
+<p><strong>Step 21.</strong> Frame guidance: ask whether one picture is good enough before sending it: <code>python fdapi_test.py inspect --mode verify p1_x.jpg</code>, then the same with the very small face photo.<br />
+<em>Expected:</em> A good picture: <code>ready: True</code>. The small face: <code>ready: False</code>, code <code>ROAMING_TOO_FAR</code> and the hint <code>Step closer.</code></p>
+<p><strong>Step 22.</strong> Live-person check on its own (after we switched it on, P9): <code>python fdapi_test.py liveness p1_x.jpg p1_y.jpg p1_z.jpg</code><br />
+<em>Expected:</em> Outcome <code>live</code>, <code>is_live: True</code>. Without the switch: HTTP 403, <code>FEATURE_NOT_ENABLED</code>.</p>
+<p><strong>Step 23.</strong> Reports (optional): in the console open <strong>Reports</strong>. Choose <em>Checks by day</em>, a <strong>From</strong> and <strong>To</strong> date of today (a period is at most 31 days), leave <strong>Gate</strong> as All gates, press <strong>Download CSV</strong>, and open the file.<br />
+<em>Expected:</em> A CSV file with counts and times of your test calls and no photos, names or keys. The file name holds the report type and the dates.</p>
+<h3>I. Report</h3>
+<p><strong>Step 24.</strong> Fill the Done column of the checklist (<code>TESTING-CHECKLIST.xlsx</code>), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).<br />
+<em>Expected:</em> We receive the checklist.</p>
+<h2>4. What the answers mean</h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enrolled</code></td>
+<td>The person was saved (the template is made from the photos).</td>
+</tr>
+<tr>
+<td><code>matched</code></td>
+<td>The photos are the person asked for (verify), or the best match in the group (identify).</td>
+</tr>
+<tr>
+<td><code>not_matched</code></td>
+<td>No one in that check is close enough.</td>
+</tr>
+<tr>
+<td><code>similarity</code></td>
+<td>0 to 1; higher is more alike. The face is accepted at or above <code>threshold_used</code> (0.42 by default).</td>
+</tr>
+<tr>
+<td><code>liveness</code></td>
+<td><code>is_live: True</code> means the pictures look like a real person in front of the camera, not a photo of a photo.</td>
+</tr>
+<tr>
+<td><code>NO_FACE</code>, <code>ROAMING_TOO_FAR</code>, <code>TOO_BLURRY</code>, <code>TOO_DARK</code>, <code>HEAD_TURNED_AWAY</code> and similar</td>
+<td>The picture is not good enough. The <code>hint</code> says what to change (step closer, hold still, more light).</td>
+</tr>
+<tr>
+<td><code>INVALID_IMAGE</code></td>
+<td>The picture could not be read, or the photos are of different sizes.</td>
+</tr>
+<tr>
+<td><code>UNAUTHORIZED</code> (401)</td>
+<td>The key is wrong, revoked or missing.</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Too many calls in a minute for the key; wait a minute.</td>
+</tr>
+<tr>
+<td><code>USER_NOT_ENROLLED</code></td>
+<td>That employee id has no saved face.</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Tips for good results</h2>
+<ul>
+<li>Take the three photos one after another, a moment apart, with the same camera.</li>
+<li>Do not crop or resize one photo of a set differently from the others.</li>
+<li>A photo of a printed photo or a screen is expected to be refused or marked not live. This is the protection working.</li>
+<li>Keep the key secret. If it leaks, open <strong>API Keys</strong> and revoke it.</li>
+</ul>
+<h2>6. If something goes wrong</h2>
+<p>Send us: the step number, the full answer text, and the <code>request_id</code>. Do not send the key.</p></main></body></html>

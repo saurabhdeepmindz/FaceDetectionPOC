@@ -40,6 +40,14 @@ class UserRepository(ABC):
         """Accounts with one of these roles, of one tenant when `tenant_id` is given (any tenant or none when it is None); oldest first, at most `limit`."""
 
     @abstractmethod
+    async def count_other_active_super_admins(self, user_id: uuid.UUID) -> int:
+        """How many Super Administrators other than `user_id` are active and not locked; the rows are locked for the rest of the unit of work so two removals cannot both pass."""
+
+    @abstractmethod
+    async def count_other_active_tenant_admins(self, tenant_id: uuid.UUID, user_id: uuid.UUID) -> int:
+        """How many Administrators of this tenant other than `user_id` are active and not locked; the tenant's Administrator rows are locked for the rest of the unit of work so two removals cannot both pass."""
+
+    @abstractmethod
     async def get(self, user_id: uuid.UUID) -> AdminUserModel | None:
         """Find an account by id; None when there is none."""
 

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trying the device (recognition) API (R77 stand-ins, R78 real models)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Trying the device (recognition) API (R77 stand-ins, R78 real models)</h1>
+<p><strong>What it is.</strong> The device API (<code>/v1/faces/enroll</code>, <code>/verify</code>, <code>/identify</code>) runs on the real database, real API keys, real limits and real call logs. Two modes:</p>
+<ul>
+<li><strong>Your PC (since R78): REAL models.</strong> Send real photos (JPEG or PNG, base64). YuNet finds the face, the presence gate judges size, position, angle, sharpness and light, AuraFace makes the template, MiniFASNet checks it is a live person. Download the model files once with <code>bash models/fetch-models.sh</code>. A burst needs <strong>2 or more frames of the same size</strong> from the same camera.</li>
+<li><strong>Railway: STAND-INS.</strong> Nothing looks at a face: the "picture" is any text encoded as base64 and the same text is the same face. Real photos are not understood there (the real models are not deployed to Railway).</li>
+</ul>
+<p>Switch on your PC: <code>PIPELINE_STAND_INS=true</code> in <code>~/.fdapi/.env.deploy</code> gives stand-ins; empty or false gives the real models.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Address</th>
+<th>Swagger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Railway</td>
+<td>https://recognition-api-production-85723788.up.railway.app</td>
+<td><code>/docs</code> on that address</td>
+</tr>
+<tr>
+<td>Your PC</td>
+<td>http://127.0.0.1:8020</td>
+<td>http://127.0.0.1:8020/docs</td>
+</tr>
+</tbody>
+</table>
+<h2>1. Get a key</h2>
+<p>Sign in to the console as the tenant Administrator, open <strong>API Keys</strong>, make a key. The key is shown once. The tenant needs the scopes <code>enroll</code> (to enrol) and <code>recognize</code> (to verify and identify).</p>
+<h2>2. Call it</h2>
+<p>With the real models send photos, for example <code>frames</code> = base64 of two JPEG frames of the same face taken a moment apart. With the stand-ins use text as below. Send the key in the header <code>X-API-Key</code>. Enrol also needs a new <code>Idempotency-Key</code> value each time.</p>
+<p><code>P=$(printf 'face-asha' | base64); P2=$(printf 'face-asha-2' | base64)
+curl -X POST $URL/v1/faces/enroll -H "X-API-Key: $KEY" -H "Idempotency-Key: t1" -H "Content-Type: application/json" \
+  -d "{\"external_user_id\":\"E-1\",\"full_name\":\"Asha Rao\",\"group_id\":\"site-1\",\"frames\":[\"$P\",\"$P2\"]}"
+curl -X POST $URL/v1/faces/verify -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d "{\"external_user_id\":\"E-1\",\"group_id\":\"site-1\",\"frames\":[\"$P\",\"$P2\"]}"      # matched, similarity 1.0
+curl -X POST $URL/v1/faces/identify -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d "{\"group_id\":\"site-1\",\"frames\":[\"$P\",\"$P2\"]}"                                   # best match E-1</code>
+A different text (for example <code>face-bob</code>) is a different face: verify answers <code>not_matched</code>. The result appears in the console Dashboard and Usage pages.</p>
+<h2>3. What to expect with the real models</h2>
+<ul>
+<li>A good photo: <code>enrolled</code> or <code>matched</code> with a similarity (about 0.9 or higher for the same person in one session on a public sample face).</li>
+<li>No face: <code>NO_FACE</code>; face too small or too far: <code>ROAMING_TOO_FAR</code>; other gate codes: off-centre, turned, tilted, blurry, too dark or too bright; frames of different sizes: <code>INVALID_IMAGE</code>.</li>
+<li><strong>Open:</strong> the head-angle figures are estimated from the landmarks (calibrate on ABC photos); the policy values are the platform defaults (the saved tenant policy is not read yet); <code>/v1/faces/liveness</code> and <code>/v1/faces/inspect-frame</code> still answer 503; accuracy and speed on ABC pictures are not measured.</li>
+<li>With the stand-ins, speed and accuracy figures mean nothing.</li>
+</ul></main></body></html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R98 - Gate choice on the Reports page; held photo days as a setting</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R98 - Gate choice on the Reports page; held photo days as a setting</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API06-001</td>
+<td>Reports for one gate</td>
+<td>S195</td>
+</tr>
+<tr>
+<td>US-API07-006</td>
+<td>The days a held photo is kept are a setting</td>
+<td>S196</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S195</td>
+<td>Gate list route and the gate choice on the page</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3891)</td>
+</tr>
+<tr>
+<td>S196</td>
+<td><code>HELD_PHOTO_DAYS</code>, deploy, close</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1345, Playwright 293, PostgreSQL 86)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Gate choice on the Reports page.</strong> A Gate dropdown (All gates, or one of the tenant's groups) sits beside the report and the period. The list comes from the new <code>GET /admin/v1/reports/gates</code> (tenant Administrator only, no-store). The chosen gate goes into the request and the file name (<code>report-&lt;type&gt;-&lt;from&gt;-&lt;to&gt;-&lt;gate&gt;.csv</code>); a badly written gate is refused on the page with no call; if the list cannot be read the page still works with All gates. The server already checked that a gate belongs to the tenant.</li>
+<li><strong>Held photo days are a setting.</strong> <code>HELD_PHOTO_DAYS</code> (1 to 30, default 7) sets how long a photo held for an unfinished bulk upload is kept before the hourly purge of R96 refuses the row and deletes the photo. The hint on the row now names the actual number of days. Listed in <code>.env.example</code>; the Railway service keeps the default 7 unless you set it.</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Report jobs, signed links and schedules (need a queue and storage).</li>
+<li>Purge of an offboarded tenant's other records after the keep period (waits for your confirmation of the rule).</li>
+<li>The hourly roll-up of the dashboard (see R97; not needed below about 10,000 checks a day).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Accuracy and spoof on ABC pictures, load runs, hosting choice (AWS Mumbai).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3891 passed, 0 skipped, 3 xfailed; Vitest 1345)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 293 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the gate list is for the Administrator only; the setting is range-checked)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (86 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

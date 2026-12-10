@@ -22,5 +22,6 @@ from libs.cache.services.key_cache_service import KeyCacheService
 from libs.cache.services.rate_limit_service import RateLimitResult, RateLimitService
 from libs.cache.services.redis_cache_store_service import RedisCacheStoreService
 from libs.cache.services.redis_challenge_store_service import RedisChallengeStoreService
+from libs.cache.services.redis_turn_store_service import RedisTurnStoreService
 
-__all__ = ['CacheStorePort', 'ChallengeCacheService', 'InMemoryCacheStore', 'KeyCacheService', 'RateLimitResult', 'RateLimitService', 'RateLimitedException', 'RedisCacheStoreService', 'RedisChallengeStoreService']
+__all__ = ['CacheStorePort', 'ChallengeCacheService', 'InMemoryCacheStore', 'KeyCacheService', 'RateLimitResult', 'RateLimitService', 'RateLimitedException', 'RedisCacheStoreService', 'RedisChallengeStoreService', 'RedisTurnStoreService']

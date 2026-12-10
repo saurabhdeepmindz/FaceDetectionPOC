@@ -1,0 +1,55 @@
+# Pipeline status - FaceDetectAPI (FDAPI)
+
+Made 2026-12-10, after release R106. Epics: 27 rows; built 15 (8 with nothing open, 7 with small items open); mostly built 7; partly built 5.
+
+Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small items open = the epic works and is tested; only the listed items are left.
+
+
+## A. Admin application (the console)
+
+| Epic | Stories | Status | Built in | What is left | Needs |
+|---|---|---|---|---|---|
+| EPIC-TEN-02 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
+| EPIC-TEN-03 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
+| EPIC-TEN-04 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
+| EPIC-TEN-05 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
+| EPIC-TEN-07 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
+| EPIC-TEN-08 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
+| EPIC-PLT-03 | - | ✔ Built | R47 to R56 | - | - |
+| EPIC-SEC-01 Platform security | - | ✔ Built | as a platform | Three unused services kept by the owner's decision; clean-up closed | - |
+| EPIC-TEN-10 Accuracy and speed dashboard | 14 | ✔ Built, small items open | R60, R73 | Key-based routes for the integrator (005), the story 008 check; the page shows "No evaluation run yet" until a real run is stored | Real models and ABC photos for a real run |
+| EPIC-PLT-05 Tenant parameters with approval | 15 | ✔ Built, small items open | R62 to R68 | The parameters of the backlog that only the platform sets | - |
+| EPIC-TEN-01 Tenant dashboard | 18 | ✔ Built, small items open | R58, R73, R76, R87 | Hourly roll-up job and latency histogram (measured in R97: needed only above about 10,000 checks a day) | - |
+| EPIC-PLT-04 Platform administrators | 16 | ✔ Built, small items open | R59, R71 | Test packs | - |
+| EPIC-TEN-09 Tenant users and roles | 14 | ✔ Built, small items open | R61 | The test pack | - |
+| EPIC-TEN-06 Match strictness and policy | 14 | ✔ Built, small items open | R57, R84 | Reset to default; a value per group; the live-person pass mark applied from the saved value | ABC answer Q-004 (value per group) |
+| EPIC-PLT-01 Tenant onboarding and lifecycle | 14 | ✔ Built, small items open | R61, R72, R80, R89, R99, R100 | The purge after the keep period is built but off until you set TENANT_PURGE_ENABLED | - |
+| EPIC-LGN-01 Sign-in and recovery | 23 | ◐ Mostly built | R67, R74, R79, R80 | The whole-console pack (022) and the sign-in security pack (023) | - |
+| EPIC-PLT-02 Tenant limits and features | 12 | ◐ Mostly built | R57 to R68 | The remaining story checks | - |
+
+## B. Device API and SDK side
+
+| Epic | Stories | Status | Built in | What is left | Needs |
+|---|---|---|---|---|---|
+| EPIC-API-01 Enrolment | 15 | ◐ Mostly built | R77, R78, R105 | Calibration and measurement on ABC pictures (stand-in parts on Railway); duplicate-face guard built in R105 (owner: on or off, scope) | ABC photos |
+| EPIC-API-02 Recognition | 17 | ◐ Mostly built | R77, R78, R84 | Measurement on ABC pictures; allowance read from tenant limits in the live path | ABC photos |
+| EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; terminal step for the head turn (owner: accept the contract change) | ABC photos |
+| EPIC-API-06 Operations and reports | 11 | ◐ Mostly built | R86, R87, R91, R93, R95, R98 | Report jobs with status, signed download links, schedules (CSV reports and the console Reports page are built) | Queue and object storage for jobs and links |
+| EPIC-API-07 Privacy and data protection | 13 | ◐ Mostly built | R88 to R90, R96, R101 | The provider's written papers (encryption at rest, backups, restore test, region); a signed privacy statement | Hosting choice |
+| EPIC-API-04 Presence gate | 7 | ◔ Partly built | R78, R103 | Gate limits per group and their protected change; calibration on ABC pictures (3D head pose built in R103) | ABC photos |
+| EPIC-API-05 REST contract and terminal link | 15 | ◔ Partly built | R85, R92, R94 | The optional signed webhook | ABC answer Q-009 |
+| EPIC-API-08 Deployment and tenancy | 15 | ◔ Partly built | R69 | Cloud service in India, scale-out, the device API in the package, load run, hosting test pack | Hosting choice (AWS Mumbai) |
+| EPIC-API-09 NFR and acceptance | 19 | ◔ Partly built | - | Accuracy and spoof evaluation on ABC photos, load runs, throughput on 8-core and T4 servers, acceptance reports | ABC photos; a sized server |
+
+## C. New epic recommended
+
+| Epic | Stories | Status | Built in | What is left | Needs |
+|---|---|---|---|---|---|
+| EPIC-API-10 Device registry and access | - | ◔ Partly built | R65 to R67, R72 | Later client certificate and signed request; the first real run on a gate PC | A gate PC |
+
+## Blockers that are not code
+- Real ABC photos and the model files (they also feed the first evaluation run); ABC's terminal make and model (OI-002); photos per check (Q-002, Q-008); gate fallback (Q-017); the webhook decision (Q-009).
+- Hosting: provider and region (AWS Mumbai preferred for production; Railway is the demo and test place).
+
+## Releases done
+R14 to R94 (the admin epics, the device registry, deployment, the real models, privacy, metrics, result block, conformance pack, reports). Mail from Railway works (Office 365, 10 December 2026). The full map is `Docs/releases/planned/EPIC-RELEASE-SPRINT-MAP.md`; the detail is `Docs/releases/planned/PENDING-EPICS.md`.

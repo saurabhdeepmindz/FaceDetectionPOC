@@ -1,0 +1,58 @@
+# Epics still pending after R106
+
+Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R106 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
+
+## Admin application (the console)
+| Epic | Status | What is left |
+|---|---|---|
+| EPIC-TEN-10 Accuracy and speed dashboard (14 stories) | **Built in R60** except the open items | The key-based routes for the integrator (005), the story 008 check. The evaluation command exists since R73; the scores file for a real run needs the real models and ABC photos, so the page shows "No evaluation run yet" until one is stored |
+| EPIC-PLT-05 Tenant parameters with approval (15 stories) | **Built in R62 (back end), R63 (screens, strictness through approval), R67 (direct-change screen, hourly expiry job) and R68 (decision notice, tenant picker)** | Pending: the parameters of the backlog that only the platform sets |
+| EPIC-TEN-01 Tenant dashboard (18 stories) | Built in R58 except the open items | An hourly roll-up job and latency histogram (measured in R97: not needed below about 10,000 checks a day; see `Docs/runbook/DASHBOARD-SPEED.md`) (the key-based routes under `/v1/telemetry` were built in R87) (auto-refresh was built in R76; the panels spoofs by reason, busiest minute and server errors were built in R73) |
+| EPIC-PLT-04 Platform administrators (16) | Built in R59 except the open items | The test packs (the action-log screen exists; a tenant Administrator can be removed since R71) |
+| EPIC-TEN-09 Tenant users and roles (14) | Built in R61 except the open items | The test pack; the Viewer read-only notice already exists on the other pages |
+| EPIC-PLT-01 Tenant onboarding and lifecycle (14) | Mostly (the written reason for every status change built in R61) | The deletion at offboarding (owner rule: storage is deleted, all other data stays inactive for the record; face data is deleted at offboarding since R89; the purge of the other records after the keep period was built in R99 and is off until you switch it on), the separation pack (014) was built in R100 as a PostgreSQL proof of tenant isolation on every table. The keep period is per tenant since R72 |
+| EPIC-LGN-01 Sign-in and recovery (23) | Mostly (lock and idle limits kept and changed by the platform owner in R67) | The whole-console pack (022), the sign-in security pack (023); the recovery notice (017) is built in R74; sending mail (012): the mail login works since 9 December, the sending of invitation and reset mails can now be tried on the deployed console |
+| EPIC-PLT-02 Tenant limits and features (12) | Mostly | The remaining story checks and the owner decisions below |
+| EPIC-TEN-06 Match strictness and policy (14) | Built in R57 except the open items | Reset to default, a per-group value, the policy-change section of the Audit Log Viewer, the live-person pass mark applied from the saved value (the checks read the saved strictness, face size and head angle since R84) |
+| EPIC-TEN-02, 03, 04, 05, 07, 08 and EPIC-PLT-03 | Built (R47 to R56) | Small open items are in each release note |
+| EPIC-SEC-01 Platform security | Built as a platform | The owner decided to keep the three unused services (`PasswordService.request_reset`, `SignInService`, `UserService.change_role`); clean-up closed |
+
+## Device API and SDK side (stand-ins only, no real models yet)
+| Epic | Status | What is left |
+|---|---|---|
+| EPIC-API-01 Enrolment (15) | Real models on your PC since R78 (stand-ins on Railway); duplicate-face guard built in R105 | Calibration and measurement on ABC pictures (also the duplicate threshold 0.52); owner: guard on or off, per tenant or platform-wide |
+| EPIC-API-02 Recognition (17) | Real models on your PC since R78 | Measurement on ABC pictures; allowance and request limit read from tenant limits in the live path; ABC pictures |
+| EPIC-API-03 Live-person check (16) | Real model (MiniFASNet) on your PC since R78; low-light relief built in R104; head-turn challenge and `/v1/faces/challenge-complete` built in R106 | The standalone route, infrared option, spoof measurement and calibration of the challenge and low-light values on ABC pictures; the terminal step for the head turn; owner: accept the contract change |
+| EPIC-API-04 Presence gate (7) | Real measurements since R78; 3D head pose built in R103; Partly | Gate limits per group and their protected change, calibration on ABC pictures |
+| EPIC-API-05 REST contract and terminal link (15) | Partly | The optional signed webhook (Q-009) (the reason code list, OpenAPI files and the integration guide were made in R85; the terminal result block and the conformance pack in R92) |
+| EPIC-API-06 Operations and reports (11) | Mostly | Report jobs with status, signed download links and schedules (CSV reports as one request were built in R93, the console Reports page in R95) (the metrics route and monitoring hook-up were built in R91) (readiness and stage timings built in R86) (loading the models at start was built in R87) |
+| EPIC-API-07 Privacy and data protection (13) | Mostly (R88 to R90: erase a person, deletion record, audit, offboarding deletion, proof tests, privacy proof pack) | The provider's written papers (encryption at rest, backups with a restore test, region, backup deletion) and a signed privacy statement; the script for TLS, headers and database encryption was built in R101 (the proofs as tests and the privacy proof pack were built in R90; the purge of stale held photos after 7 days in R96) |
+| EPIC-API-08 Deployment and tenancy (15) | Partly (R69: single-server deployment of the admin application) | Cloud service in India, scale-out, the device API in the package, load run, hosting test pack |
+| EPIC-API-09 NFR and acceptance (19) | Partly | Accuracy and spoof evaluation on ABC photos, load runs, throughput on 8-core and T4 servers, acceptance reports |
+
+## New epic recommended
+| Epic | Status | What it is |
+|---|---|---|
+| EPIC-API-10 Device registry and access | **Parts 1 to 3 built (R65, R66, R67): registry, pairing, Devices page, device key on the device API, device in the check log, limit per device** | Each physical device has its own identity; sign-in by several kinds of credential (API key, paired device key, later client certificate and signed request); the USB camera first. R72 built the capture agent for the USB camera (a small Python program). Left: later client certificate and signed request; the first real run on a gate PC. See `Docs/modules/API/DEVICE-ACCESS-DESIGN-v0.1.md` |
+
+## Deferred by the owner (9 December 2026)
+| Item | Epic | Why deferred |
+|---|---|---|
+| Reset to default | EPIC-TEN-06 | Left out of Phase 1 (decision B7) |
+| Value per group (site) | EPIC-TEN-06 | Waits for ABC's answer to Q-004 |
+| Checks read the saved policy values; 30-second delay from save to use | EPIC-TEN-06 | **Built in R84** (except the live-person pass mark) |
+| Test packs (sign-in security, whole console, action log, tenant users) | EPIC-LGN-01, PLT-04, TEN-09 | **Made in R75** (`Docs/releases/R75/test-packs/`) |
+| Policy-change section in the Audit Log Viewer | EPIC-TEN-06, TEN-07 | **Built in R75** |
+
+## Owner decisions made on 9 December 2026
+TBD-PLT02-01 keep RATE_LIMIT_EXCEEDED; -03 warn at 80 per cent and stop at 100; -05 console flag, e-mail later; -06 two capabilities, off by default; -15 apply from the next request. Hosting: India near New Delhi (AWS Mumbai for production). Mail: deferred; tenants get a one-time link (R80).
+
+## Blockers that are not code
+Real ABC photos and the model files (they also feed the first evaluation run); ABC's terminal make and model (OI-002); the webhook decision (Q-009); photos per check (Q-002, Q-008); gate fallback (Q-017); hosting provider and region (API-08-007); owner decisions TBD-PLT02-01, 03, 05, 06 and 15.
+
+## Suggested next releases (to confirm; the full map with priority is `EPIC-RELEASE-SPRINT-MAP.md`)
+1. **R103 to R106:** done (the P1 items of the gap analysis: 3D head pose, low-light relief, duplicate-face guard, head-turn challenge). **Pending from that analysis:** A5 tune the thresholds on ABC pictures (blocked by the pictures); P2 kiosk screen scope (not started, owner to decide).
+2. **R62 to R102:** done (the admin epics, the device registry, the saved sign-in settings, the deployment with the production profile, removal of a tenant Administrator, the keep period per tenant, the capture agent, the dashboard extra panels, the evaluation command, the start and stop scripts).
+3. **Now (you):** put the release on a real server (`DEPLOY-ADMIN.md`, `START-STOP.md`), get the mail settings, run the acceptance round, and try the capture agent on a gate PC.
+4. **R75 (Priority 2):** the test packs; the policy refinements (reset to default, per-group value, policy-change section) once you decide whether they belong in Phase 1.
+5. **R107 onward:** real models on a server or Railway if you want them there; ABC photos to measure accuracy and spoof detection; then the last of the privacy epic (hosting evidence, a signed privacy statement).

@@ -14,6 +14,8 @@
 @story    US-API01-004
 @subtask  ST-API01-004-BE-05
 """
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -31,6 +33,8 @@ class ModelSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="FDAPI_MODEL_", env_file=None, extra="ignore", case_sensitive=False, frozen=True)
 
+    model_dir: str = Field(default="models", min_length=1, max_length=500)  # the folder with the model files and models.manifest.json (env FDAPI_MODEL_MODEL_DIR)
     embedder_path: str | None = Field(default=None, max_length=500)
     embedder_version: str = Field(default="auraface-v1-r100-512d", min_length=1, max_length=64)
     max_image_side: int = Field(default=1280, ge=64, le=4096)
+    head_pose_method: Literal["pnp", "landmarks"] = "pnp"  # pnp = 3D fit (R103); landmarks = the simple estimate of R78; a failed fit falls back to it either way

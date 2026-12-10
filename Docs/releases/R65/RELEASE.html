@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R65 - Device registry, part 1 (EPIC-API-10): devices, pairing code, Devices page</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R65 - Device registry, part 1 (EPIC-API-10): devices, pairing code, Devices page</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>The release recommended after R64 (the device registry). It is the first half of EPIC-API-10; the key check on the device API is part 2.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API10-001</td>
+<td>The device types</td>
+<td>S129</td>
+</tr>
+<tr>
+<td>US-API10-002</td>
+<td>The profile of each type</td>
+<td>S129</td>
+</tr>
+<tr>
+<td>US-API10-003</td>
+<td>Register, rename, revoke a device; a new pairing code</td>
+<td>S129, S130</td>
+</tr>
+<tr>
+<td>US-API10-004</td>
+<td>A device pairs once with its code and gets its own key</td>
+<td>S129</td>
+</tr>
+<tr>
+<td>US-API10-005</td>
+<td>A Viewer reads the devices; every change is audited</td>
+<td>S129, S130</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S129</td>
+<td>Table, types, code and key rules, store, services, routes</td>
+<td>7</td>
+<td><strong>Done 2026-12-09</strong> (backend 3593, PostgreSQL 67)</td>
+</tr>
+<tr>
+<td>S130</td>
+<td>Devices page, menu, browser tests</td>
+<td>6</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1231, Playwright 264)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Devices (Tenant Administrator):</strong> add a device with a name and a type (USB camera on a PC, IP camera, vendor terminal, mobile phone); the console shows a pairing code once (8 characters, shown XXXX-XXXX, valid 15 minutes, single use). Rename a device, ask for a new code while it is not paired, revoke it (a second click confirms). A Viewer sees the list and a read-only note.</li>
+<li><strong>Pairing (device):</strong> <code>POST /admin/v1/devices/pair</code> with the code (the only route of this release without a session) returns the device key <code>fdd_&lt;id&gt;.&lt;secret&gt;</code> once. A wrong, used, expired or revoked code gets the same refusal; ten tries a minute for one place.</li>
+<li><strong>What is stored:</strong> only the hash of the code and of the key. A device belongs to one tenant, and one tenant cannot see or change another's devices (row-level security and a 404). Every change is in the audit log (registered, renamed, revoked, paired, new code) with who and when, never with the code or the key.</li>
+<li><strong>Limits:</strong> 200 devices a tenant, 30 registrations an hour for a person.</li>
+</ol>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 31.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> the device types and their profiles, 15 minutes and single use for the code, the limits, the wording <code>[S]</code>.</li>
+<li><strong>Not built (part 2, R66):</strong> the device key is not yet accepted by the device API, so a paired device cannot send photos with it; the device column in the check log; limits per device; last-seen time; the capture agent.</li>
+<li><strong>Still pending from earlier:</strong> key check and pipelines on real models and ABC photos; the SMTP login to the mail provider is refused with 535 (needs Deepmindz IT); expiry scheduler, direct-change screen and login lock settings are small items.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3593 passed, 0 skipped, 3 xfailed; Vitest 1231)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 264 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; another tenant gets 404, a platform person and a Viewer are refused, one code gives one key, expired and revoked codes are refused alike, only hashes are stored, the code is not in the audit log)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (67 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R60 - Admin application, part 31 (EPIC-TEN-10): Accuracy and Speed Dashboard</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R60 - Admin application, part 31 (EPIC-TEN-10): Accuracy and Speed Dashboard</h1>
+<p>Version 0.1 - cut 8 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-08)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R60 as you recommend". Only EPIC-TEN-10 is built; the decision parameters (EPIC-PLT-05) have no stories and need the owner first.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN10-001</td>
+<td>Parameter table with the status set on the server</td>
+<td>S119, S120</td>
+</tr>
+<tr>
+<td>US-TEN10-002</td>
+<td>Live speed figures: response time, p95, throughput, server errors</td>
+<td>S119, S120</td>
+</tr>
+<tr>
+<td>US-TEN10-003</td>
+<td>Evaluation runs, curves and the age of the latest run</td>
+<td>S119, S120</td>
+</tr>
+<tr>
+<td>US-TEN10-004</td>
+<td>Speed by step</td>
+<td>S119, S120</td>
+</tr>
+<tr>
+<td>US-TEN10-007</td>
+<td>Evaluation figures are read-only to the application</td>
+<td>S119</td>
+</tr>
+<tr>
+<td>US-TEN10-009 to 011</td>
+<td>The page, the threshold curve and spoof-check errors, speed by step</td>
+<td>S120</td>
+</tr>
+<tr>
+<td>US-TEN10-012</td>
+<td>Export CSV of each panel</td>
+<td>S119, S120</td>
+</tr>
+<tr>
+<td>US-TEN10-013</td>
+<td>The empty state and the older-than-90-days banner</td>
+<td>S120</td>
+</tr>
+<tr>
+<td>US-TEN10-014</td>
+<td>Viewer read-only line, ended session, failed read</td>
+<td>S120</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S119</td>
+<td>Migration 0026, read repository, target policy, service, CSV export, four routes, PostgreSQL tests</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (backend 3535, PostgreSQL 58)</td>
+</tr>
+<tr>
+<td>S120</td>
+<td>Readers, service, hook, page, chart, route, browser and look tests</td>
+<td>9</td>
+<td><strong>Done 2026-12-08</strong> (Vitest 1155, Playwright 246)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Parameters against targets:</strong> a table of eight parameters (FAR, FRR, APCER, BPCER, response time average and p95, throughput, server errors) with the value, the target and a status. The status is decided on the server and shown as a word and a shape, never colour alone.</li>
+<li><strong>Curves:</strong> the threshold curve (FAR and FRR against the threshold, the chosen threshold marked in words) and the spoof-check errors (APCER and BPCER against the live-person score), from the latest evaluation run.</li>
+<li><strong>Speed by step:</strong> the average time of each step of a check, with the total, from the last 7 days.</li>
+<li><strong>Each panel</strong> has a Graph and Table switch and its own Export CSV; every export is recorded and limited to 20 a minute per person.</li>
+<li><strong>States:</strong> no evaluation run yet (the live speed still shows), a run older than 90 days (banner with its date), a failed read with Try again, an ended session, and the read-only line for a Viewer.</li>
+<li><strong>Safety:</strong> the evaluation tables can only be read by the application; a tenant sees only its own runs; the page changes nothing.</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>A float error made 0.1 x 0.8 equal 0.08000000000000002, so a value of exactly 0.08% was wrongly "close to the limit"; the limit is now rounded.</li>
+<li>The p95 of 212 ms in the mock-up is marked Met there, but under the written 80% rule it is Close to the limit (see the decisions below).</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 26.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> the targets (FR-043 table: FAR below 0.1%, FRR below 3%, APCER below 1%, BPCER below 3%, 250 ms, 15 to 25 checks a second, errors below 0.1%); the <strong>status rule</strong> (close to the limit from 80% of the limit, so p95 212 ms is Close to the limit although the mock-up says Met; say if the mock-up is right and the rule should change); throughput as a range; live figures for the last 7 days with no period or gate filter; errors % taken from the live log, else from the load run; the steps panel shows only the stages recorded today (capture and total); a run before a model change is not marked.</li>
+<li><strong>No evaluation command yet (US-TEN10-006):</strong> until it exists a run can only be written with the owner database role, so the page shows "No evaluation run yet" for the accuracy figures. The key-based routes for the integrator (US-TEN10-005) are not built.</li>
+<li><strong>EPIC-PLT-05 (decision parameters)</strong> stays open: please say which parameters a tenant may change and who approves.</li>
+<li><strong>Device API:</strong> key check and pipelines (the real picture models and ABC photos); mail provider settings (the SMTP login is still refused with 535).</li>
+<li>Clean-up list: <code>PasswordService.request_reset</code>, the unused <code>SignInService</code>, the unused <code>UserService.change_role</code>.</li>
+<li>Wording <code>[S]</code> goes to ABC for confirmation.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3535 passed, 0 skipped, 3 xfailed; Vitest 1155)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 246 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; only a tenant Administrator or Viewer reads, no session 401, a Support or platform person refused, statuses and targets set only on the server, evaluation tables read-only to the application, tenant isolation proved on PostgreSQL)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (58 passed, includes tenant isolation of runs and curves and the read-only proof)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-08)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-08_release/</code> and the sprint folders.</p></main></body></html>

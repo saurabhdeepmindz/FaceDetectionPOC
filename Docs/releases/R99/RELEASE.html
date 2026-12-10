@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R99 - Purge of an offboarded tenant&#x27;s records after its keep period</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R99 - Purge of an offboarded tenant's records after its keep period</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT01-015</td>
+<td>The other records of an offboarded tenant are deleted after its keep period</td>
+<td>S197, S198</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S197</td>
+<td>Migration 0035, repository, service</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3899)</td>
+</tr>
+<tr>
+<td>S198</td>
+<td>Setting, PostgreSQL proof, deploy, close</td>
+<td>5</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1345, Playwright 293, PostgreSQL 92)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li>When a tenant has been offboarded and its keep period (12 months by default, set per tenant) has passed, an hourly job deletes the tenant's remaining records: people, face data, devices, keys, groups, limits and settings, usage, check history, evaluation records, upload records, accounts with their sessions and second factors. Storage and face data were already deleted at offboarding (R89).</li>
+<li><strong>What stays:</strong> the tenant row (marked <code>purged_at</code>, as the record that the tenant existed), the audit trail and the deletion records.</li>
+<li><strong>Safety is inside the database.</strong> The deletion is one database function that refuses unless the tenant is offboarded, its keep date has passed and it was not purged before; a live, suspended or early tenant cannot be touched, even by mistake. Only the platform role may run it; no table got a wider delete right, so the append-only check history stays protected from the app role.</li>
+<li>One tenant failing does not stop the others; each success writes the audit row <code>tenant_data_purged</code> with the number of rows only.</li>
+<li>A PostgreSQL test lists every table that has a tenant column and fails if a new one is not classified, so a later table cannot be forgotten.</li>
+</ul>
+<h2>Deviation note for the owner</h2>
+<ul>
+<li>The LLD says an offboarded tenant is final; this release follows your rule "storage deleted at offboarding, other data stays inactive for the record, keep period per tenant" and ends the keep period with deletion.</li>
+<li><strong>The job is OFF by default</strong> (<code>TENANT_PURGE_ENABLED=false</code>) because deletion cannot be undone. Nothing is deleted on Railway until you set it to true. Migration 0035 only adds the column and the function.</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Report jobs, signed links and schedules; the hourly roll-up of the dashboard (not needed below about 10,000 checks a day).</li>
+<li>The separation pack (014).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Switching <code>TENANT_PURGE_ENABLED</code> on is your decision.</li>
+<li>Accuracy and spoof on ABC pictures, load runs, hosting choice (AWS Mumbai).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3899 passed, 0 skipped, 3 xfailed; Vitest 1345)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 293 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; function refuses early and live tenants; the app role cannot run it)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (92 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

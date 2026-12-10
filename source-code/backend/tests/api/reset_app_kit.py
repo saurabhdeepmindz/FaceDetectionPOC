@@ -27,6 +27,8 @@ from apps.admin_api.routers.users import build_users_router
 from libs.accounts import (
     AccountInvitationService,
     AccountInviteService,
+    AccountMfaResetService,
+    AccountRemoveService,
     AccountRoleService,
     AccountStatusService,
     AccountUnlockService,
@@ -100,6 +102,12 @@ class Audit:
     async def record_role_change(self, actor, target, tenant, old, new):
         self.events.append(("role_changed", target, old, new))
 
+    async def record_removal(self, actor, target, tenant, role):
+        self.events.append(("removed", target, role))
+
+    async def record_mfa_reset(self, actor, target, tenant):
+        self.events.append(("mfa_reset", target))
+
 
 class EndedSessions:
     """Stands in for the session store: remembers whose sessions were ended."""
@@ -149,10 +157,12 @@ class ResetKit:
         inviter = AccountInviteService(OneUnit(self._invite_snapshot), lambda s: (self.users, self.issuer), send_invite, lambda: "random-hash", self.audit)
         roles = AccountRoleService(OneUnit(), lambda s: (self.users, self.sessions), ApproverRulePolicy(), self.audit, self.clock)
         invitations = AccountInvitationService(OneUnit(), lambda s: (self.users, self.issuer), ApproverRulePolicy(), send_invite, self.audit)
+        remover = AccountRemoveService(OneUnit(), lambda s: (self.users, self.sessions), ApproverRulePolicy(), self.audit, self.clock)
+        factor = AccountMfaResetService(OneUnit(self._invite_snapshot), lambda s: (self.users, self.sessions, self.issuer), ApproverRulePolicy(), send, self.audit, self.clock)
         self.app = FastAPI()
         ErrorPresenter.register(self.app)
         unlocker = AccountUnlockService(OneUnit(), lambda s: (self.requests, self.users), ApproverRulePolicy(), self.audit)
-        self.app.include_router(build_users_router(UserListService(OneUnit(), lambda s: self.users, ApproverRulePolicy()), unlocker, principal_of, status, inviter, roles, invitations))
+        self.app.include_router(build_users_router(UserListService(OneUnit(), lambda s: self.users, ApproverRulePolicy()), unlocker, principal_of, status, inviter, roles, invitations, remover, factor))
         self.app.include_router(build_reset_requests_router(asks, approvals, principal_of, guard, ResetListService(OneUnit(), lambda s: (self.requests, self.users), ApproverRulePolicy(), self.clock),
                                                          AccountUnlockService(OneUnit(), lambda s: (self.requests, self.users), ApproverRulePolicy(), self.audit)))
 
@@ -218,6 +228,14 @@ class ResetKit:
     def invitation(self, user_id, action, as_user=None):
         headers = {} if as_user is None else {"X-Test-User": str(as_user.id)}
         return asyncio.run(self._call("POST", f"/admin/v1/users/{user_id}/invitation/{action}", headers=headers))
+
+    def remove_user(self, user_id, as_user=None):
+        headers = {} if as_user is None else {"X-Test-User": str(as_user.id)}
+        return asyncio.run(self._call("DELETE", f"/admin/v1/users/{user_id}", headers=headers))
+
+    def reset_mfa(self, user_id, as_user=None):
+        headers = {} if as_user is None else {"X-Test-User": str(as_user.id)}
+        return asyncio.run(self._call("POST", f"/admin/v1/users/{user_id}/reset-mfa", headers=headers))
 
     def set_role(self, user_id, role, as_user=None):
         headers = {} if as_user is None else {"X-Test-User": str(as_user.id)}

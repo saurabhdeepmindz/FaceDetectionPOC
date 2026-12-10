@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R78 - The real face models in the device API (EPIC-API-01, API-02, API-03, API-04)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R78 - The real face models in the device API (EPIC-API-01, API-02, API-03, API-04)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API04-001, US-API01-002</td>
+<td>Real face detection, head angles and picture figures for the presence gate</td>
+<td>S155</td>
+</tr>
+<tr>
+<td>US-API01-004, US-API03-002</td>
+<td>Aligned face template (AuraFace) and live-person score on face crops (MiniFASNet)</td>
+<td>S155</td>
+</tr>
+<tr>
+<td>US-API01-001, US-API02-001, US-SEC01-024</td>
+<td>The real parts wired behind one switch; model files checked against a manifest</td>
+<td>S156</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S155</td>
+<td>Detector, head angles, picture figures, aligned template, face-crop live check, mixed-size fix</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (backend 3725)</td>
+</tr>
+<tr>
+<td>S156</td>
+<td>Wiring, model folder and manifest, proof with real photos, guides, close</td>
+<td>6</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1311, Playwright 284, PostgreSQL 80)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<p>With <code>PIPELINE_STAND_INS</code> off (the default on your PC) the device API reads real photos: YuNet finds the face and its five landmarks; the presence gate judges size, position, angle, sharpness and light with the existing rules (<code>NO_FACE</code>, <code>ROAMING_TOO_FAR</code>, <code>FACE_OFF_CENTER</code>, <code>HEAD_TURNED_AWAY</code>, <code>TOO_BLURRY</code>, <code>TOO_DARK</code> and the others); the face is straightened to 112 by 112 and AuraFace-v1 makes the 512-number template; MiniFASNetV2 and V1SE score the 2.7 and 4.0 face crops; the burst check uses the frames' motion. Enrol, verify and identify then work on real faces through the same routes, keys, limits and logs as in R77. Frames of different sizes are a 400 (before, a fault).
+- <strong>Proof (one public sample face, laptop CPU):</strong> enrol with two frames; verify with two other frames of the same face matched at 0.966; identify matched at 0.966; a face about 39 px high was refused (<code>ROAMING_TOO_FAR</code>); a grey picture was refused (<code>NO_FACE</code>). By hand, the same face again scored 0.92 and a different face 0.08. A template took about 2.7 s on the first call (model load), a live score about 0.3 s.
+- <strong>Model files:</strong> <code>source-code/models/</code> with <code>models.manifest.json</code> (SHA-256 of the four files, committed) and <code>fetch-models.sh</code>; mounted read-only into the device API on your PC. A listed file that is missing or changed stops the service from starting.
+- <strong>Railway stays on stand-ins:</strong> the device API there keeps <code>PIPELINE_STAND_INS=true</code> (the models were not deployed to Railway).
+- OpenCV (headless) is now in <code>pyproject.toml</code> and <code>uv.lock</code>.</p>
+<h2>Client UAT</h2>
+<p><code>Docs/runbook/DEVICE-API-TEST.md</code>, <code>RUN-LOCAL.md</code> step 43.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not measured:</strong> accuracy, spoof detection (a printed photo or a screen) and speed on ABC pictures and on a gate camera; the head-angle figures come from the landmarks and need calibration on ABC photos.</li>
+<li><strong>Not built:</strong> the check reading the tenant's saved policy values (the platform defaults are used); the standalone live-person and inspect-frame routes (503).</li>
+<li><strong>Not deployed:</strong> the real models on Railway (stand-ins there; a decision for the owner, about 4 vCPU and 8 GB are advised).</li>
+<li><strong>Open before a contract:</strong> legal confirmation of the model licences and training data (HLD Annex B.5); the invitation e-mail does not leave Railway (the Hobby plan blocks outbound SMTP).</li>
+<li><strong>Deferred by the owner:</strong> reset to default, a value per group, checks reading the saved values with the 30-second delay.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3725 passed, 0 skipped, 3 xfailed; Vitest 1311)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 284 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; models checked against the manifest; a missing model fails closed; no face is never live)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

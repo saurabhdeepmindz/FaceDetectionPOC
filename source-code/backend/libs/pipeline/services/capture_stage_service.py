@@ -19,6 +19,7 @@
 import base64
 import binascii
 from dataclasses import dataclass
+from typing import Any
 
 from libs.ml_runtime import DecodedImage, ImageDecoderPort, InvalidImageException
 from libs.pipeline.errors.photo_rejected_exception import PhotoRejectedException
@@ -37,6 +38,7 @@ class CaptureResult:
     best_index: int
     figures: dict
     live: LiveVerdict
+    images: tuple[DecodedImage, ...] = ()  # R106: every decoded photo of the call, in memory only, for the head-turn check
 
 
 class CaptureStageService:
@@ -51,12 +53,15 @@ class CaptureStageService:
     Class RTM: US-API01-002 | ST-API01-002-BE-11 | C-API01-01
     """
 
-    def __init__(self, decoder: ImageDecoderPort, gate: PresenceGatePort, live: LivePersonPort, profile: GateProfilePolicy | None = None) -> None:
+    def __init__(self, decoder: ImageDecoderPort, gate: PresenceGatePort, live: LivePersonPort, profile: GateProfilePolicy | None = None,
+                 profile_for: Any = None, pass_mark_for: Any = None) -> None:
         self._decoder, self._gate, self._live_port = decoder, gate, live
         self._profile = profile or GateProfilePolicy()
+        self._profile_for = profile_for  # tenant_id -> GateProfile | None (the saved values of the tenant)
+        self._pass_mark_for = pass_mark_for  # tenant_id -> float | None (the saved live-person pass mark)
 
     def run(self, tenant_id: str, photos: list[str], ir_image: str | None, challenge_id: str | None, require_liveness: bool,
-            presence_on: bool = True) -> CaptureResult:
+            presence_on: bool = True, allow_challenge: bool = False) -> CaptureResult:
         """
         @method CaptureStageService.run
         @story US-API01-002
@@ -67,14 +72,19 @@ class CaptureStageService:
         images = [self._decode(text) for text in photos]
         ir = self._decode(ir_image) if ir_image else None
         tier = self._pick_tier(len(images), ir is not None)
-        verdict = self._gate.assess(images, self._profile.enrol_profile()) if presence_on else GateVerdict(True, 0, figures={})
+        verdict = self._gate.assess(images, self._tenant_profile(tenant_id)) if presence_on else GateVerdict(True, 0, figures={})
         if not verdict.passed:
             raise PhotoRejectedException(verdict.code or "INVALID_IMAGE", verdict.message or "The photo is not good enough.", verdict.hint)
         best = verdict.best()
         if not 0 <= best < len(images):  # a gate that names a photo that does not exist is not trusted
             raise PhotoRejectedException("INVALID_IMAGE", "The photo could not be used.", "Retake.")
-        live = self._live(images, ir, tier) if require_liveness else LiveVerdict(is_live=True, tier="none")
-        return CaptureResult(best_image=images[best], best_index=best, figures=dict(verdict.figures), live=live)
+        live = self._live(images, ir, tier, self._pass_mark_for(tenant_id) if self._pass_mark_for is not None else None, allow_challenge) if require_liveness else LiveVerdict(is_live=True, tier="none")
+        return CaptureResult(best_image=images[best], best_index=best, figures=dict(verdict.figures), live=live, images=tuple(images))
+
+    def _tenant_profile(self, tenant_id: str) -> Any:
+        """The tenant's saved profile when the reader gives one; otherwise the platform enrolment profile."""
+        saved = self._profile_for(tenant_id) if self._profile_for is not None else None
+        return saved or self._profile.enrol_profile()
 
     @staticmethod
     def _pick_tier(count: int, has_ir: bool) -> Tier:
@@ -94,13 +104,16 @@ class CaptureStageService:
             raise InvalidImageException() from None
         return self._decoder.decode(data)
 
-    def _live(self, images: list[DecodedImage], ir: DecodedImage | None, tier: Tier) -> LiveVerdict:
+    def _live(self, images: list[DecodedImage], ir: DecodedImage | None, tier: Tier, pass_mark: float | None = None, allow_challenge: bool = False) -> LiveVerdict:
         """
         @method CaptureStageService._live
         @story US-API01-002
         Runs the check for the visible photos; a failed infrared check overrides a pass. A spoof raises and stops.
         """
-        first = verdict = self._live_port.check(images, "burst" if len(images) > 1 else "single")
+        extra: dict[str, Any] = {} if pass_mark is None else {"pass_mark": pass_mark}  # the saved pass mark goes only when there is one
+        if allow_challenge and len(images) > 1:
+            extra["allow_challenge"] = True  # R106: only a burst can be asked to turn the head
+        first = verdict = self._live_port.check(images, "burst" if len(images) > 1 else "single", **extra)
         if ir is not None and verdict.is_live:
             verdict = self._live_port.check([ir], "infrared")
         if not verdict.is_live:

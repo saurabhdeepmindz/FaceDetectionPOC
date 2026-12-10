@@ -45,14 +45,21 @@ class MemoryUsers(UserRepository):
         return row
 
     async def get_by_username(self, username):
-        return next((r for r in self.rows.values() if r.username.lower() == username.strip().lower()), None)
+        return next((r for r in self.rows.values() if r.username.lower() == username.strip().lower() and r.status != "removed"), None)
 
     async def list_scope(self, role_codes, tenant_id, limit):
-        hit = [r for r in self.rows.values() if str(r.role_code) in role_codes and (tenant_id is None or r.tenant_id == tenant_id)]
+        hit = [r for r in self.rows.values() if str(r.role_code) in role_codes and (tenant_id is None or r.tenant_id == tenant_id) and r.status != "removed"]
         return sorted(hit, key=lambda r: r.username)[:limit]
 
     async def get(self, user_id):
-        return self.rows.get(user_id)
+        row = self.rows.get(user_id)
+        return None if row is None or row.status == "removed" else row
+
+    async def count_other_active_super_admins(self, user_id):
+        return sum(1 for r in self.rows.values() if str(r.role_code) == "10001" and r.status == "active" and r.locked_at is None and r.id != user_id)
+
+    async def count_other_active_tenant_admins(self, tenant_id, user_id):
+        return sum(1 for r in self.rows.values() if str(r.role_code) == "20001" and r.tenant_id == tenant_id and r.status == "active" and r.locked_at is None and r.id != user_id)
 
     async def save_failure(self, user_id, now: datetime, lock_after: int):
         row = self.rows.get(user_id)

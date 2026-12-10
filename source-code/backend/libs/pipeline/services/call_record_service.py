@@ -26,6 +26,9 @@ from libs.pipeline.ports.check_log_port import CallRow, CheckLogPort, UsageCount
 
 ROW_FIELDS = frozenset(CallRow.__dataclass_fields__)
 
+COUNTED_CALLS = frozenset({"verify", "identify"})
+COUNTED_OUTCOMES = frozenset({"matched", "not_matched"})
+
 
 class CallRecordService:
     """
@@ -40,8 +43,8 @@ class CallRecordService:
     Class RTM: US-API01-010 | ST-API01-010-BE-03 | C-API01-01 | A09 AC-SEC-API-01-10, AC-SEC-API-01-17
     """
 
-    def __init__(self, log: CheckLogPort, usage: UsageCounterPort | None = None, unit_of_work: Any = None) -> None:
-        self._log, self._usage, self._uow = log, usage, unit_of_work
+    def __init__(self, log: CheckLogPort, usage: UsageCounterPort | None = None, unit_of_work: Any = None, observer: Any = None) -> None:
+        self._log, self._usage, self._uow, self._observer = log, usage, unit_of_work, observer
 
     async def record(self, tenant_id: str, key_prefix: str, group_id: str, outcome: str, request_id: str, timings_ms: Mapping[str, float],
                      reason_code: str | None = None, old_version: int | None = None, new_version: int | None = None, **details: Any) -> CallRow:
@@ -54,6 +57,11 @@ class CallRecordService:
         extra = self.replacement_details(old_version, new_version)
         row = CallRow(**{**row.__dict__, **extra})
         await self._commit_together(row, tenant_id, key_prefix)
+        if self._observer is not None:
+            try:
+                self._observer(str(details.get("call", "check")), outcome, timings_ms, reason_code)  # figures for the metrics route; a failure here never fails the call
+            except Exception:  # noqa: BLE001  # nosec B110
+                pass
         return row
 
     async def _commit_together(self, row: CallRow, tenant_id: str, key_prefix: str) -> None:
@@ -62,15 +70,35 @@ class CallRecordService:
         async def write_row(session: Any) -> None:
             await self._joined(self._log, session).write(row)
 
+        counted, photos = self.is_counted(row)
+        kind = self.usage_kind(row)
+
         async def count_call(session: Any) -> None:
             if self._usage is not None:
-                await self._joined(self._usage, session).count(tenant_id, False)
+                await self._joined(self._usage, session).count(tenant_id, counted, photos, kind)
 
         if self._uow is None:
             await write_row(None)
             await count_call(None)
             return
         await self._uow.run(TenantScope.for_tenant(tenant_id, key_prefix), [write_row, count_call])
+
+    @staticmethod
+    def is_counted(row: CallRow) -> tuple[bool, int]:
+        """CD-17: a verify or identify that ran the comparison (matched or not matched) counts one check and its photos; enrolment, a refused or a failed call counts nothing."""
+        counted = getattr(row, "call", None) in COUNTED_CALLS and row.outcome in COUNTED_OUTCOMES
+        return counted, int(getattr(row, "photos_count", 0) or 0) if counted else 0
+
+    @staticmethod
+    def usage_kind(row: CallRow) -> str | None:
+        """What a verify or identify ended in, for the platform usage report: matched, not_matched, spoof (a refusal whose reason names a spoof) or refused; anything else is not shown."""
+        if getattr(row, "call", None) not in COUNTED_CALLS:
+            return None
+        if row.outcome in COUNTED_OUTCOMES:
+            return str(row.outcome)
+        if row.outcome == "refused":
+            return "spoof" if "SPOOF" in str(getattr(row, "reason_code", "") or "").upper() else "refused"
+        return None
 
     @staticmethod
     def _joined(port: Any, session: Any) -> Any:

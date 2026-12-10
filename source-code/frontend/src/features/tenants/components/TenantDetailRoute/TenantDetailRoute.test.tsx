@@ -31,7 +31,10 @@ describe('TenantDetailRoute', () => {
     render(<TenantDetailRoute tenantId={ID} onBack={vi.fn()} onSessionEnded={vi.fn()} service={service} />);
     await waitFor(() => expect(screen.getByTestId('state-card')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Invoice unpaid' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend this tenant' }));
     await waitFor(() => expect(screen.getByTestId('status-badge').textContent).toBe('Suspended'));
+    expect((service as unknown as { changeStatus: unknown }).changeStatus).toHaveBeenCalledWith(ID, 'suspended', 'Invoice unpaid', undefined);
   });
 
   it('support sees the page without any change button (TC-PLT01-004-S12)', async () => {

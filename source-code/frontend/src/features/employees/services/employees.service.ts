@@ -19,7 +19,7 @@ import { readEmployee, readGroups, readPage } from '../types/employees.types';
 import type { EmployeePage, EmployeeRow, GroupChoice } from '../types/employees.types';
 
 export interface TransportInit {
-  method: 'GET' | 'PUT' | 'PATCH';
+  method: 'GET' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
 }
 export type EmployeesTransport = (path: string, init: TransportInit) => Promise<{ status: number; body: unknown }>;
@@ -53,6 +53,7 @@ export type ListResult = { kind: 'ok'; page: EmployeePage } | { kind: 'invalid' 
 export type GroupsResult = { kind: 'ok'; groups: GroupChoice[] } | { kind: 'failed' };
 export type ChangeResult =
   | { kind: 'done'; employee: EmployeeRow }
+  | { kind: 'erased' }
   | { kind: 'invalid' }
   | { kind: 'changed' }
   | { kind: 'id_in_group' }
@@ -128,6 +129,13 @@ export class EmployeesService {
   async edit(row: EmployeeRow, name: string, groupId: string, details: string): Promise<ChangeResult> {
     if (!ID.test(row.id)) return { kind: 'failed' };
     return readChange(await this.transport(`${EMPLOYEES_API}/${row.id}`, { method: 'PUT', body: { name, group_id: groupId, custom_details: details, version: row.version } }));
+  }
+
+  /** Erases the person and every face version for good; the server answers only a deletion record id. */
+  async erase(id: string): Promise<ChangeResult> {
+    if (!ID.test(id)) return { kind: 'failed' };
+    const answer = await this.transport(`${EMPLOYEES_API}/${id}`, { method: 'DELETE' });
+    return answer.status === 200 ? { kind: 'erased' } : readChange(answer);
   }
 
   async setActive(id: string, state: 'active' | 'deactivated'): Promise<ChangeResult> {

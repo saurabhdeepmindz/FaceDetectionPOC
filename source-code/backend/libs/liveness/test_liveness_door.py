@@ -34,7 +34,7 @@ class TestLivenessDoor:
         @story US-API03-003
         """
         assert all(hasattr(door, n) for n in door.__all__)
-        assert {c.value for c in LivePassCode} == {"LIVE_MULTI_FRAME_VERIFIED", "LIVE_CHALLENGE_FLOW_VERIFIED", "LIVE_PASSIVE_VERIFIED"}
+        assert {c.value for c in LivePassCode} == {"LIVE_MULTI_FRAME_VERIFIED", "LIVE_CHALLENGE_FLOW_VERIFIED", "LIVE_PASSIVE_VERIFIED", "LIVE_3D_HEAD_TURN_VERIFIED"}  # R106 added the head-turn pass code
 
     def test_check_port_contract(self):
         """

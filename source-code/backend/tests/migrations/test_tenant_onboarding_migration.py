@@ -37,6 +37,8 @@ def _open():
     Operations.context(MigrationContext.configure(connection)).__enter__()
     for name in (*CHAIN, FILE):
         load_migration(name).upgrade()
+    connection.execute(text("alter table tenants add column keep_months integer not null default 12"))  # migration 0032 (its check constraint needs PostgreSQL; the PostgreSQL gate runs the real one)
+    connection.execute(text("alter table tenants add column purged_at timestamp"))  # migration 0035 (its purge function needs PostgreSQL; the PostgreSQL gate runs the real one)
     return connection, transaction
 
 

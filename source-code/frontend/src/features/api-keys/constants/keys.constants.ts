@@ -20,13 +20,14 @@ export const API_KEYS_PATH = '/api-keys';
 export const SCOPE_OPTIONS = [
   { value: 'enroll', label: 'Enrolment' },
   { value: 'recognize', label: 'Recognition' },
+  { value: 'erase', label: "Erase people's data" },
 ] as const;
-export const SCOPE_LABEL: Record<string, string> = { enroll: 'Enrolment', recognize: 'Recognition' };
+export const SCOPE_LABEL: Record<string, string> = { enroll: 'Enrolment', recognize: 'Recognition', erase: "Erase people's data" };
 export const STATUS_LABEL: Record<string, string> = { active: 'Active', revoked: 'Revoked' };
 
 export const KEYS_TEXT = {
   title: 'API Keys',
-  intro: 'The keys your devices and systems use to call the face service. A key can enrol people, recognise them, or both. Revoking a key stops it for good; a device stops being accepted within a minute.',
+  intro: 'The keys your devices and systems use to call the face service. A key can enrol people, recognise them, erase the data of a person, or any mix. Revoking a key stops it for good; a device stops being accepted within a minute.',
   columns: { label: 'Label', keyId: 'Key ID', scopes: 'Allowed', state: 'State', created: 'Made', used: 'Last used', action: 'Action' },
   never: 'Never',
   create: {

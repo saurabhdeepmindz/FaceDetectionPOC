@@ -24,13 +24,15 @@ from libs.ml_runtime.ports.image_decoder_port import DecodedImage
 
 @dataclass(frozen=True)
 class DetectedFace:
-    """A box in pixels (left, top, width, height) and the detector's confidence from 0 to 1."""
+    """A box in pixels (left, top, width, height), the detector's confidence from 0 to 1 and, when the detector gives them, the five landmarks (x, y) in the order
+    left eye (as seen in the picture), right eye, nose tip, left mouth corner, right mouth corner."""
 
     x: float
     y: float
     width: float
     height: float
     confidence: float
+    landmarks: tuple[tuple[float, float], ...] = ()
 
 
 class FaceDetectorPort(Protocol):

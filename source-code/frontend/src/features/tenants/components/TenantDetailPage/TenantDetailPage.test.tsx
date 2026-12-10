@@ -34,28 +34,45 @@ describe('TenantDetailPage', () => {
     expect((screen.getByLabelText('Requests per minute per key') as HTMLInputElement).value).toBe('60');
   });
 
-  it('an active tenant is suspended with one click and a suspended one is reactivated (TC-PLT01-004-J17)', () => {
+  it('Suspend and Reactivate ask a question and need a written reason; Cancel sends nothing (TC-PLT01-008-J17)', () => {
     const p = props();
     const a = render(<TenantDetailPage {...p} />);
     fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
-    expect(p.onStatus).toHaveBeenCalledWith('suspended', undefined, 'The tenant is suspended.');
+    expect(screen.getByTestId('status-question').textContent).toContain('API calls stop at once and nothing is deleted');
+    const go = screen.getByRole('button', { name: 'Suspend this tenant' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'ab' } });
+    expect(go.disabled).toBe(true);
+    expect(screen.getByTestId('reason-required')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: '  Invoice unpaid ' } });
+    fireEvent.click(go);
+    expect(p.onStatus).toHaveBeenCalledWith('suspended', 'Invoice unpaid', undefined, 'The tenant is suspended.');
+    expect(screen.queryByTestId('status-dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Offboard' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(p.onStatus).toHaveBeenCalledTimes(1);
     a.unmount();
     const q = props({ state: { kind: 'ready', tenant: { ...TENANT, status: 'suspended' } as never } });
     render(<TenantDetailPage {...q} />);
     fireEvent.click(screen.getByRole('button', { name: 'Reactivate' }));
-    expect(q.onStatus).toHaveBeenCalledWith('active', undefined, 'The tenant is active again.');
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Paid' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Reactivate this tenant' }));
+    expect(q.onStatus).toHaveBeenCalledWith('active', 'Paid', undefined, 'The tenant is active again.');
   });
 
-  it('an offboard needs the short code typed again (TC-PLT01-004-J18)', () => {
+  it('an offboard says it cannot be undone and needs the reason and the short code typed again (TC-PLT01-009-J18)', () => {
     const p = props();
     render(<TenantDetailPage {...p} />);
     fireEvent.click(screen.getByRole('button', { name: 'Offboard' }));
+    expect(screen.getByTestId('status-question').textContent).toContain('cannot be undone');
     const confirm = screen.getByRole('button', { name: 'Offboard this tenant' }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Type the short code to confirm'), { target: { value: 'acme' } });
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Contract ended' } });
     expect(confirm.disabled).toBe(false);
     fireEvent.click(confirm);
-    expect(p.onStatus).toHaveBeenCalledWith('offboarded', 'acme', 'The tenant is offboarded.');
+    expect(p.onStatus).toHaveBeenCalledWith('offboarded', 'Contract ended', 'acme', 'The tenant is offboarded.');
   });
 
   it('the limits are checked before they are sent (TC-PLT01-004-E17)', () => {
@@ -103,5 +120,15 @@ describe('TenantDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(p.onBack).toHaveBeenCalled();
     expect(p.onRetry).toHaveBeenCalled();
+  });
+
+  it('an offboarded tenant shows the day its usage records are kept until (TC-PLT01-014-J10)', () => {
+    render(<TenantDetailPage {...props({ state: { kind: 'ready', tenant: { ...TENANT, status: 'offboarded', usage_retain_until: '2027-12-09T10:00:00+00:00' } as never } })} />);
+    expect(screen.getByTestId('kept-until').textContent).toContain('2027-12-09');
+  });
+
+  it('an active tenant shows no keep date (TC-PLT01-014-J11)', () => {
+    render(<TenantDetailPage {...props({ state: { kind: 'ready', tenant: TENANT as never } })} />);
+    expect(screen.queryByTestId('kept-until')).toBeNull();
   });
 });

@@ -50,9 +50,9 @@ class BurstLivenessService:
             raise InvalidRequestException([("frames", "count")])
         scores = self._score_frames(data)
         measured = self._signals.burst_signals(data.images)
-        decision = self._policy.decide(scores, measured)
+        decision = self._policy.decide(scores, measured, data.pass_mark, data.allow_challenge)
         detail = {"mean_score": scores.mean, "lowest_score": scores.lowest, "real_share": scores.real_share, "face_change": measured.face_change,
-                  "rigidity": measured.rigidity, "flow_speed": measured.flow_speed, "landmark_motion": measured.landmark_motion, "glare": measured.glare}
+                  "rigidity": measured.rigidity, "flow_speed": measured.flow_speed, "landmark_motion": measured.landmark_motion, "glare": measured.glare, "low_light": float(scores.dim)}
         if decision.code is not None:
             return LivenessVerdict(False, "burst", scores.mean, decision.code, signals={**detail, "rule": float(decision.rule or 0)})
         passed = LivePassCode.LIVE_CHALLENGE_FLOW_VERIFIED if data.challenge_used else LivePassCode.LIVE_MULTI_FRAME_VERIFIED
@@ -66,7 +66,8 @@ class BurstLivenessService:
         """
         each: list[ModelScore] = [self._model.score(image) for image in data.images]
         values = [m.real_score for m in each]
-        return BurstScores(mean=sum(values) / len(values), lowest=min(values), real_share=self._majority(each))
+        return BurstScores(mean=sum(values) / len(values), lowest=min(values), real_share=self._majority(each),
+                           dim=sum(1 for m in each if m.low_light) * 2 >= len(each))
 
     @staticmethod
     def _majority(scores: list[ModelScore]) -> float:

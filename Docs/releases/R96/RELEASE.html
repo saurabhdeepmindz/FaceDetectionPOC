@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R96 - Purge of stale held photos (EPIC-API-07)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R96 - Purge of stale held photos (EPIC-API-07)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API07-006</td>
+<td>A held photo of an unfinished bulk upload is deleted after 7 days</td>
+<td>S191, S192</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S191</td>
+<td>Repository and purge service</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (backend 3884)</td>
+</tr>
+<tr>
+<td>S192</td>
+<td>Job beside the API, privacy pack, deploy, close</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1344, Playwright 293, PostgreSQL 86)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li>A bulk upload keeps each photo sealed in the database until its row is processed. If the worker never reaches a row (it was down, or no enrolment parts were installed) the photo used to stay for ever. <strong>An hourly job now finds every bulk upload that is still queued or running after 7 days.</strong> For each one, in its own tenant's session, it refuses every waiting row with the reason <code>UPLOAD_EXPIRED</code> and the hint "The upload was not processed within 7 days and the photo was removed. Upload this person again.", deletes the held photos, counts the rows as processed and refused, and closes the job. Rows that were already done keep their result.</li>
+<li><strong>Audit:</strong> one note for each closed job (<code>held_photos_purged</code>, the number of rows and the age limit). No name, id or photo is in it.</li>
+<li>Fresh jobs and finished jobs are not touched; a second pass finds nothing.</li>
+<li><strong>Proof:</strong> unit tests and two tests on real PostgreSQL 16 (old jobs of two tenants purged, a fresh job kept). The privacy proof pack now says 7 days instead of "not built".</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>The 7 days are fixed in code (a setting can come later if you want a different number).</li>
+<li>Purge of an offboarded tenant's other records after the keep period; hosting evidence and a signed privacy statement (EPIC-API-07 still has these two).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Accuracy and spoof on ABC pictures, load runs, hosting choice (AWS Mumbai).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3884 passed, 0 skipped, 3 xfailed; Vitest 1344)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 293 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; audit holds counts only; tenant sessions used for every closing)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (86 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

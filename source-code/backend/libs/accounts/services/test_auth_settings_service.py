@@ -30,8 +30,8 @@ class MemoryStore:
     async def read(self):
         return self.values
 
-    async def write(self, values):
-        self.values = dict(values)
+    async def write(self, values, actor=None):
+        self.values = {**(self.values or {}), **values}
 
 
 def _kit(values=None):

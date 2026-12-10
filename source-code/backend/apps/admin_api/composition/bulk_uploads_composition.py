@@ -23,7 +23,12 @@ from fastapi import APIRouter, Request
 from apps.admin_api.routers.bulk_uploads import build_bulk_uploads_router
 from config.security_settings import SecuritySettings
 from libs.audit import AuditChainService, SessionAuditWriter
-from libs.bulk_upload import BulkEnrolWorker, BulkUploadService, UploadJobDatabaseRepository
+from libs.bulk_upload import (
+    BulkEnrolWorker,
+    BulkUploadService,
+    HeldPhotoPurgeService,
+    UploadJobDatabaseRepository,
+)
 from libs.common import ClockService, Principal, SecretCipherService
 from libs.database import (
     IdempotencyGuard,
@@ -75,6 +80,10 @@ class BulkUploadsComposition:
         guard = IdempotencyGuard(IdempotencyService(PerCallRepositoryService(self._factory, IdempotencyKeyDatabaseRepository), self._clock))
         service = BulkUploadService(UnitOfWorkService(self._factory), UploadJobDatabaseRepository, self._cipher, self._audit)
         return [build_bulk_uploads_router(service, self._principal_of, guard)]
+
+    def purge_job(self) -> HeldPhotoPurgeService:
+        """The hourly job that removes the photos of a bulk upload left unfinished for the days of the setting held_photo_days (7 by default), to run beside the API."""
+        return HeldPhotoPurgeService(UnitOfWorkService(self._factory), UploadJobDatabaseRepository, PerCallRepositoryService(self._factory, UploadJobDatabaseRepository), self._audit, self._clock, self._settings.held_photo_days)
 
     def worker(self) -> BulkEnrolWorker:
         return BulkEnrolWorker(UnitOfWorkService(self._factory), UploadJobDatabaseRepository, PerCallRepositoryService(self._factory, UploadJobDatabaseRepository),

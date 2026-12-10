@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R63 - Admin application, part 34 (EPIC-PLT-05): Parameters, Approvals and History screens; match strictness through approval</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R63 - Admin application, part 34 (EPIC-PLT-05): Parameters, Approvals and History screens; match strictness through approval</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>Cut on the owner's instruction "go R63 as you recommend, and keep the three services".</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT05-020</td>
+<td>Match strictness, smallest face, head angle and live-person pass mark change only through approval</td>
+<td>S125, S126</td>
+</tr>
+<tr>
+<td>US-PLT05-003 to 005</td>
+<td>Parameters screen: ask with a reason, withdraw, see the value in force</td>
+<td>S126</td>
+</tr>
+<tr>
+<td>US-PLT05-006, 007</td>
+<td>Parameter Approvals screen for the platform</td>
+<td>S126</td>
+</tr>
+<tr>
+<td>US-PLT05-008, 009</td>
+<td>Parameter History screen with filter and CSV export</td>
+<td>S126</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S125</td>
+<td>Strictness joins the catalogue, approval writes the policy the checks read, direct save removed, console pages</td>
+<td>6</td>
+<td><strong>Done 2026-12-09</strong> (backend 3575, PostgreSQL 63)</td>
+</tr>
+<tr>
+<td>S126</td>
+<td>Three screens, menu items, Match Strictness as a request, browser tests</td>
+<td>9</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1209, Playwright 257)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Parameters (tenant Administrator, Viewer reads):</strong> the three settings with the value in force, the standard value, the allowed range and any waiting request. "Ask for a change" opens a form with the new value and a reason (3 to 300 characters); a waiting request can be withdrawn; the last decision and the platform administrator's note are shown on the entry.</li>
+<li><strong>Match Strictness and Policy becomes a request:</strong> the four values are typed as before, a reason is added, and "Ask for approval" sends one request for each changed value. The value in force stays until a Super Administrator approves; a waiting change is shown under its value. The old direct save is gone (a PUT on the policy address is 405 for every role).</li>
+<li><strong>Parameter Approvals (platform):</strong> the requests of all tenants by state (waiting first), with tenant, parameter, change, reason, who asked and how many days it has waited. A Super Administrator approves (optional note) or rejects (reason of 3 characters); Support reads and sees no buttons.</li>
+<li><strong>Parameter History:</strong> the tenant sees its own rows, the platform sees all with a tenant filter; every row shows who asked, who decided, old and new value, the reason and the note; more rows on request; CSV export of the same filter.</li>
+<li><strong>Checks read the approved value:</strong> an approved strictness value is written to the table the checks read, in the same unit of work as the approval, so the two cannot differ.</li>
+<li><strong>Menu:</strong> Parameters and Parameter History for tenants (Viewer too); Parameter Approvals and Parameter History for the platform (Support reads).</li>
+</ol>
+<h2>What running the code found</h2>
+<ul>
+<li>The first PostgreSQL run of the new test failed because my test reused a short code that an earlier test already used; the code is now unique. The product code was not at fault.</li>
+<li>Two hook tests ran forever because the test rebuilt its fake service on every render; the service is now built once. The product hooks were correct.</li>
+<li>A shared history page for platform and tenant would have made the two roles share an address, which the role page lists forbid; the platform history has its own address.</li>
+</ul>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 29.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> all four strictness values go through approval; the two thresholds are kept in hundredths on the server; wording of the three screens <code>[S]</code>.</li>
+<li>Not built: a screen for the direct platform change (the route exists), a scheduler that runs the 14-day expiry (the method exists), a decision notice with a "seen" flag, a tenant picker on the platform history (a typed id for now), the test pack of PLT-05.</li>
+<li><strong>Decided by the owner:</strong> the three unused services stay (<code>PasswordService.request_reset</code>, <code>SignInService</code>, <code>UserService.change_role</code>); the SEC-01 clean-up is closed.</li>
+<li><strong>Device API:</strong> key check and pipelines (the real picture models and ABC photos); mail provider settings (the SMTP login is still refused with 535).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3575 passed, 0 skipped, 3 xfailed; Vitest 1209)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 257 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; a typed value cannot add a query parameter, reasons and notes are shown as text, Support has no decision button and the server refuses it, a tenant person never sends a tenant)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (63 passed incl. the test that a check reads the approved value)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

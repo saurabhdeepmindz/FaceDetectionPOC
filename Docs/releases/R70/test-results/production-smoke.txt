@@ -1,0 +1,11 @@
+Production-profile run, 9 December 2026 (throwaway values, private authority made by scripts/deploy/make_tls.sh, project fdprod)
+docker compose -f docker-compose.deploy.yml -f docker-compose.production.yml up -d --build
+services : admin-api healthy, console healthy, postgres healthy, redis healthy; migrate exited 0 (sslmode=verify-full)
+admin API start : ENVIRONMENT=production passed the production profile check (no open setting)
+database link : pg_stat_ssl shows ssl = true for the platform role connection
+Redis : TLS only (port 0 plus tls-port); the admin API stored 3 keys after one sign-in attempt
+POST console /admin/v1/auth/link/check without X-Forwarded-Proto: https : 403
+POST console /admin/v1/auth/link/check with X-Forwarded-Proto: https : 400 from the admin API (reached)
+GET  console /login with the header : 200
+down -v : removed
+First attempt: the container health check got 308 because the admin API redirects non-https calls; fixed by a health check that sends the header and a trusted console address.

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FaceDetectAPI privacy proof pack</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI privacy proof pack</h1>
+<p>Made from the code by <code>scripts/privacy_proof.py</code>; do not edit by hand. Customer: ABC (placeholder).</p>
+<h2>1. What is stored about a person</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>What it holds</th>
+<th>Columns</th>
+<th>Locked to the tenant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin_sessions</code></td>
+<td>Console sessions as hashes.</td>
+<td><code>id</code>, <code>user_id</code>, <code>access_hash</code>, <code>refresh_hash</code>, <code>previous_refresh_hash</code>, <code>created_at</code>, <code>last_seen_at</code>, <code>idle_expires_at</code>, <code>access_expires_at</code>, <code>refresh_expires_at</code>, <code>revoked_at</code></td>
+<td>not a tenant table</td>
+</tr>
+<tr>
+<td><code>admin_users</code></td>
+<td>Console accounts: user name, role, password as a hash.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>username</code>, <code>password_hash</code>, <code>role_code</code>, <code>status</code>, <code>failed_count</code>, <code>locked_at</code>, <code>password_changed_at</code>, <code>created_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>allowance_warnings</code></td>
+<td>Which allowance warning was sent.</td>
+<td><code>tenant_id</code>, <code>month</code>, <code>raised_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>api_keys</code></td>
+<td>The hash of a device key, never the key itself.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>key_id</code>, <code>key_hash</code>, <code>label</code>, <code>scopes</code>, <code>status</code>, <code>created_at</code>, <code>last_used_at</code>, <code>revoked_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>Who did what and when; ids only, never a name or face data.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>actor</code>, <code>action</code>, <code>target</code>, <code>result</code>, <code>details</code>, <code>created_at</code>, <code>row_mac</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>deletion_records</code></td>
+<td>That a person was erased: outside ID, who asked, which door, when. No name, no face data.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>group_id</code>, <code>external_user_id</code>, <code>requested_by</code>, <code>channel</code>, <code>completed_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>employees</code></td>
+<td>Name, outside employee ID, group and custom details of a person. No photo.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>group_id</code>, <code>external_user_id</code>, <code>full_name</code>, <code>metadata</code>, <code>is_active</code>, <code>created_at</code>, <code>updated_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>face_templates</code></td>
+<td>The face as a list of 512 numbers (a template) with the model version. Never a photo. Older versions are kept as history until the person is erased.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>employee_id</code>, <code>version</code>, <code>embedding</code>, <code>model_version</code>, <code>quality</code>, <code>is_current</code>, <code>created_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>idempotency_keys</code></td>
+<td>A repeat-protection key and the hash of the request.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>key</code>, <code>request_hash</code>, <code>response_json</code>, <code>status</code>, <code>created_at</code>, <code>expires_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>invitation_links</code></td>
+<td>The hash of an invitation link.</td>
+<td><code>id</code>, <code>user_id</code>, <code>purpose</code>, <code>token_hash</code>, <code>expires_at</code>, <code>used_at</code>, <code>cancelled_at</code>, <code>created_at</code></td>
+<td>not a tenant table</td>
+</tr>
+<tr>
+<td><code>mfa_factors</code></td>
+<td>The second-factor secret, encrypted.</td>
+<td><code>id</code>, <code>user_id</code>, <code>secret_encrypted</code>, <code>last_used_step</code>, <code>confirmed_at</code>, <code>created_at</code></td>
+<td>not a tenant table</td>
+</tr>
+<tr>
+<td><code>password_history</code></td>
+<td>Earlier passwords as hashes, to stop reuse.</td>
+<td><code>id</code>, <code>user_id</code>, <code>password_hash</code>, <code>created_at</code></td>
+<td>not a tenant table</td>
+</tr>
+<tr>
+<td><code>reset_requests</code></td>
+<td>A password reset request.</td>
+<td><code>id</code>, <code>user_id</code>, <code>kind</code>, <code>state</code>, <code>requested_at</code>, <code>decided_at</code>, <code>approver_id</code></td>
+<td>not a tenant table</td>
+</tr>
+<tr>
+<td><code>sites</code></td>
+<td>Groups (gates, sites).</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>site_id</code>, <code>name</code>, <code>name_key</code>, <code>state</code>, <code>created_at</code>, <code>updated_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>tenant_features</code></td>
+<td>Switched-on capabilities.</td>
+<td><code>tenant_id</code>, <code>feature</code>, <code>enabled</code>, <code>updated_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>tenant_limits</code></td>
+<td>Request limit and monthly allowance.</td>
+<td><code>tenant_id</code>, <code>requests_per_minute</code>, <code>monthly_allowance</code>, <code>updated_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>tenants</code></td>
+<td>The customer (tenant): name, short code, status, region.</td>
+<td><code>id</code>, <code>name</code>, <code>status</code>, <code>sandbox</code>, <code>created_at</code>, <code>short_code</code>, <code>display_no</code>, <code>delivery_type</code>, <code>region</code>, <code>primary_contact</code>, <code>offboarded_at</code>, <code>usage_retain_until</code>, <code>keep_months</code></td>
+<td>not a tenant table</td>
+</tr>
+<tr>
+<td><code>upload_job_photos</code></td>
+<td>A photo of an unfinished bulk upload, sealed (encrypted) with the platform secret and deleted as soon as its row is processed or the tenant is offboarded.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>job_id</code>, <code>row_no</code>, <code>sealed</code>, <code>created_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>upload_job_rows</code></td>
+<td>One line of a bulk upload: employee ID, name, group, result.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>job_id</code>, <code>row_no</code>, <code>employee_id</code>, <code>name</code>, <code>group_id</code>, <code>result</code>, <code>reason_code</code>, <code>hint</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>upload_jobs</code></td>
+<td>The counts of a bulk upload.</td>
+<td><code>id</code>, <code>tenant_id</code>, <code>created_by</code>, <code>state</code>, <code>total</code>, <code>processed</code>, <code>accepted</code>, <code>refused</code>, <code>created_at</code>, <code>finished_at</code></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<h2>2. What is never stored</h2>
+<ul>
+<li>A photo or a video frame from a check, an enrolment or a live-person test: it lives in memory for the length of one call.</li>
+<li>A password, a device key, an invitation link or a session token in readable form: only hashes.</li>
+<li>A name or face data in the audit log, the deletion record or any log.</li>
+</ul>
+<h2>3. Erasing data</h2>
+<table>
+<thead>
+<tr>
+<th>Door</th>
+<th>Who</th>
+<th>What goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DELETE /v1/faces/{external_user_id}</code> (device key with the <code>erase</code> scope; query <code>group_id</code>)</td>
+<td>the customer's program</td>
+<td>the person and every face version; a deletion record is written</td>
+</tr>
+<tr>
+<td><code>DELETE /admin/v1/employees/{id}</code> (console, Tenant Administrator)</td>
+<td>the customer's administrator</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Offboarding a tenant (console, Platform Super Admin, typed short code and written reason)</td>
+<td>the platform owner</td>
+<td>every face version of the tenant and every held photo; people stay as inactive records</td>
+</tr>
+</tbody>
+</table>
+<p>Erasing is all or nothing. A second call gives 404. Another tenant's person gives the same 404.</p>
+<h2>4. What proves it (tests that run on every release)</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Proof</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No photo is written to disk on the check path</td>
+<td><code>tests/security/test_no_image_on_disk.py</code> (source scan of every folder a photo passes through; a watch on the temp and working folder during device calls)</td>
+</tr>
+<tr>
+<td>No table has a column for a photo (one sealed exception, above)</td>
+<td><code>tests/security/test_stored_data_shape.py</code></td>
+</tr>
+<tr>
+<td>A face is stored as numbers with its model version, tenant-locked</td>
+<td><code>tests/security/test_stored_data_shape.py</code>, <code>tests/postgres/test_biometrics_on_postgres.py</code> (row-level security on the real database)</td>
+</tr>
+<tr>
+<td>Keys and passwords are stored as hashes; the second-factor secret is encrypted</td>
+<td><code>tests/security/test_stored_data_shape.py</code>, <code>tests/security/test_credential_storage.py</code></td>
+</tr>
+<tr>
+<td>No described reply names a template, vector, image, password or key hash</td>
+<td><code>tests/security/test_reply_has_no_template.py</code>; the console employee list is checked field by field in <code>test_employees_router.py</code></td>
+</tr>
+<tr>
+<td>A person can be erased for good, from the device API and the console</td>
+<td><code>libs/employees/services/test_employee_erasure_service.py</code>, <code>tests/api/test_erase_face_route.py</code>, <code>apps/admin_api/routers/employees/test_employee_erase_route.py</code>, <code>tests/postgres/test_erasure_on_postgres.py</code></td>
+</tr>
+<tr>
+<td>Offboarding a tenant deletes its face data and its held photos</td>
+<td><code>libs/tenants/services/test_offboarding_erases_faces.py</code>, <code>tests/postgres/test_erasure_on_postgres.py</code></td>
+</tr>
+<tr>
+<td>Plain HTTP is refused or redirected; links to the database, cache and outside calls are secure</td>
+<td><code>tests/security/test_transport.py</code>, <code>config/test_production_profile.py</code></td>
+</tr>
+<tr>
+<td>One tenant never sees another tenant's rows</td>
+<td><code>tests/security/test_tenant_boundary*.py</code>, <code>tests/postgres/test_rls_on_postgres.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2>5. Proofs that need the hosting (checked at deployment, not by a test)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What to do and what to keep as evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database storage encrypted at rest</td>
+<td>Switch on at the host (for example encrypted storage on the AWS database service) and keep the setting screen or the infrastructure file as evidence. The code does not encrypt the disk.</td>
+</tr>
+<tr>
+<td>Encrypted backups, and the same keep period as the data</td>
+<td>Host setting; evidence needed. A backup made before an erasure still holds the person until it expires; state the backup period to the customer.</td>
+</tr>
+<tr>
+<td>Transport security version and certificate</td>
+<td>Edge or load balancer setting (TLS 1.2 or higher); evidence: the scan report of the live address.</td>
+</tr>
+<tr>
+<td>Where the data is stored</td>
+<td>India near New Delhi (decision of 9 December 2026); production on AWS Mumbai. The Railway test service is not the India production environment.</td>
+</tr>
+<tr>
+<td>Who may read the production database</td>
+<td>Access list of the host account; evidence needed.</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Known limits (said openly)</h2>
+<ul>
+<li>A photo of a person whose bulk upload has not finished stays sealed in the database until the job finishes or the tenant is offboarded; a purge of stale held photos by age is not built.</li>
+<li>Erasing one person does not yet remove that person's line in an unfinished bulk upload.</li>
+<li>Logs: the log scan test (<code>test_log_scan</code>) keeps photos and secrets out of logs; the retention period of logs is a host setting.</li>
+<li>The accuracy of the face model on ABC photos is not measured.</li>
+</ul></main></body></html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FaceDetectAPI: integration guide for the developers of ABC</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI: integration guide for the developers of ABC</h1>
+<p>Version 0.1 · 10 December 2026 · for the developers who connect a terminal, a gate PC or a back-end system to the FaceDetectAPI device API. The exact fields of every call are in the OpenAPI file (<code>recognition-api.json</code>, with the Swagger page <code>index.html</code>); the failure codes are in <code>REASON-CODES.md</code>. This guide says how the pieces fit and what a program must do.</p>
+<blockquote>
+<p><strong>Status of the test service.</strong> The address below is a <strong>test and demonstration</strong> service (hosted outside India). It is not the India production environment. Do not send real personal data you are not allowed to send abroad; use test people and test photos.</p>
+</blockquote>
+<h2>1. What you get</h2>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/faces/enroll</code></td>
+<td>Put a person's face on file (2 to 5 photos of the same face). A second enrolment of the same person replaces the first (version +1).</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/verify</code></td>
+<td>One to one: "is this the person with this ID?" Answer: <code>matched</code> true or false and a similarity.</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/identify</code></td>
+<td>One to many: "who in this group is this?" Answer: the best match and up to <code>top_k</code> candidates.</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/inspect-frame</code></td>
+<td>Is one camera frame good enough to send? Use it while the person stands in front of the terminal. No call-log row, not counted in usage.</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/liveness</code></td>
+<td>The live-person check on its own. Needs a capability switched on for your tenant.</td>
+</tr>
+<tr>
+<td><code>POST /v1/faces/challenge-complete</code></td>
+<td>Finish a verify or identify that was answered with <code>HEAD_TURN_CHALLENGE_REQUIRED</code> (section 5): the token and 2 to 5 new photos taken while the head turns. The answer is the answer of the call that was refused.</td>
+</tr>
+<tr>
+<td><code>POST /v1/sessions/challenge</code></td>
+<td>A one-time challenge id to send with the next check (replay protection).</td>
+</tr>
+<tr>
+<td><code>GET /metrics</code></td>
+<td>Not for your program. The counters and timings of the service in the Prometheus text format, for the monitoring system. Answers only to the monitoring network or with the monitoring token; no person, key or tenant appears in it.</td>
+</tr>
+<tr>
+<td><code>GET /v1/telemetry/summary</code> and <code>GET /v1/telemetry/series</code></td>
+<td>The figures of the console Dashboard for your tenant, read with a key (read only): checks, outcomes, refusals by reason, allowance, graph points. Query: <code>from</code>, <code>to</code> (dates), <code>gate</code> (a group id), <code>step</code> (<code>day</code> or <code>hour</code>, series only). Needs the <code>recognize</code> scope.</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/faces/{external_user_id}</code></td>
+<td>Erase a person for good (for example when they leave): the person and every face version of your tenant are removed together. Query: <code>group_id</code> (optional; the group the person is in). The answer holds only a <code>deletion_record_id</code>. A second call, or an unknown person, gives 404 <code>EMPLOYEE_NOT_FOUND</code>. Needs a key with the <code>erase</code> scope (tick <em>Erase people's data</em> when you make the key; keep such a key apart from the daily terminal keys).</td>
+</tr>
+<tr>
+<td><code>GET /health/live</code></td>
+<td>Is the process up? Reads nothing.</td>
+</tr>
+<tr>
+<td><code>GET /health/ready</code></td>
+<td>Is the service ready for calls (database, cache and model files there)? 200 <code>ready</code>, otherwise 503 <code>not_ready</code> with <code>ok</code> or <code>failed</code> per need. No key needed. Use it before you route traffic; keep your own calls on a time-out.</td>
+</tr>
+</tbody>
+</table>
+<p>The tenant (your organisation) is read from the API key. You never send a tenant id.</p>
+<h2>2. Before you start</h2>
+<ol>
+<li><strong>A key.</strong> The tenant Administrator signs in to the console, opens <strong>API Keys</strong> and makes a key. It is shown <strong>once</strong>. Scopes: <code>enroll</code> (enrol) and <code>recognize</code> (verify, identify, inspect-frame, liveness, challenge). Keep it in a secret store; never in source, a mobile app or a log.</li>
+<li><strong>An address.</strong> Test service: <code>https://recognition-api-production-85723788.up.railway.app</code> (Swagger page at <code>/docs</code>, test service only).</li>
+<li><strong>Cameras.</strong> A frame is a JPEG or PNG. Face height at least about one fifth of the frame height and at least 80 pixels, face roughly centred, facing the camera, sharp, neither dark nor bright. Frames of one call must be the <strong>same size</strong> from the <strong>same camera</strong>.</li>
+</ol>
+<h2>3. The shape of every call</h2>
+<p>Request: JSON, header <code>X-API-Key: &lt;key&gt;</code>, <code>Content-Type: application/json</code>. Pictures are <strong>plain base64</strong> of the file bytes (no <code>data:</code> prefix, no web address). One picture is at most 12 MB; the service reduces the longest side to 1280 pixels, so there is no gain in sending more.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Where</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frames</code></td>
+<td>enrol, verify, identify, liveness</td>
+<td>2 to 5 pictures of one face, a moment apart. Best accuracy and the strongest live-person check.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>the same</td>
+<td>One picture. Used only when <code>frames</code> is not sent; a weaker live-person check.</td>
+</tr>
+<tr>
+<td><code>ir_image</code></td>
+<td>the same</td>
+<td>Optional infrared picture (infrared option).</td>
+</tr>
+<tr>
+<td><code>challenge_id</code></td>
+<td>the same</td>
+<td>Optional challenge from <code>/v1/sessions/challenge</code>; works once.</td>
+</tr>
+<tr>
+<td><code>external_user_id</code></td>
+<td>enrol, verify</td>
+<td>Your ID of the person, 1 to 64 characters, starting with a letter or digit.</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td>enrol, verify, identify</td>
+<td>A site or group, 1 to 64 plain characters.</td>
+</tr>
+<tr>
+<td><code>threshold</code></td>
+<td>verify, identify</td>
+<td>Optional stricter value for this call. It can only make the check stricter than the tenant's value, never looser.</td>
+</tr>
+</tbody>
+</table>
+<p>An unknown field is refused (HTTP 400). Send the exact names above.</p>
+<p>Reply, always the same envelope:</p>
+<p><code>json
+{
+  "request_id": "84e1dc7ab4994900a09507d1d60c2227",
+  "outcome": "matched",
+  "data": { "...": "the result of the call" },
+  "error": null
+}</code></p>
+<p>On failure <code>outcome</code> is <code>"error"</code>, <code>data</code> is <code>null</code> and <code>error</code> is <code>{ "code", "message", "hint" }</code> (for a field problem it also lists the fields). <strong>Log <code>request_id</code></strong> with every call; the tenant Administrator finds the call by it on the console Audit Log page.</p>
+<p>Headers on every answer: <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>; on 429 also <code>Retry-After</code> (seconds).</p>
+<h3>A real answer (verify, a matching person, test service with the real models)</h3>
+<p><code>json
+{
+  "outcome": "matched",
+  "data": {
+    "matched": true, "external_user_id": "P-3", "group_id": "photo",
+    "similarity": 0.9687, "threshold_used": 0.42,
+    "liveness": { "is_live": true, "tier": "burst", "score": 0.99, "reason": null },
+    "gate": { "face_height_pct": 61.78, "face_center_offset_pct": 3.62, "yaw": 2.5, "pitch": 0.3, "roll": -1.9, "faces_found": 1, "background_faces_ignored": 0 },
+    "timings_ms": { "capture": 477.8, "total": 1125.7 },
+    "checks_not_run": [],
+    "result": { "decision": "matched", "reason": null, "message": "Recognised.", "hint": null }
+  },
+  "error": null
+}</code></p>
+<ul>
+<li><code>matched</code> is true when <code>similarity</code> is at or above <code>threshold_used</code>. A person who does <strong>not</strong> match is still <strong>HTTP 200</strong> with <code>matched: false</code>; it is not an error.</li>
+<li><code>result</code> is the block for the terminal screen (verify and identify). <code>decision</code> is <code>matched</code> or <code>not_matched</code>; for a completed non-match <code>reason</code> is <code>BELOW_THRESHOLD</code> (verify) or <code>NO_MATCH_IN_GROUP</code> (identify) and <code>message</code> and <code>hint</code> are plain text a terminal may show as they are. It holds nothing about attendance, shifts or late marks: your system decides what a match means. A non-match is HTTP 200, so no second call is needed.</li>
+<li><code>checks_not_run</code> lists a check the tenant switched off (<code>presence</code>, <code>liveness</code>). Show it in your log; do not treat the person as live-checked when it says <code>liveness</code>.</li>
+<li><code>liveness.tier</code> says how strong the check was (<code>burst</code> for 2 or more frames, <code>single</code>, <code>infrared</code>).</li>
+</ul>
+<h3>A real refusal (a blurred photo)</h3>
+<p><code>json
+{
+  "outcome": "error", "data": null,
+  "error": { "code": "TOO_BLURRY", "message": "The photo is blurred.", "hint": "Retake the photo." }
+}</code>
+HTTP 422. <code>message</code> and <code>hint</code> are written to be shown to the person at the terminal as they are.</p>
+<h2>4. Enrol a person</h2>
+<p><code>POST /v1/faces/enroll
+X-API-Key: &lt;key&gt;            Idempotency-Key: &lt;a new unique value for each enrolment&gt;
+{ "external_user_id": "E-001", "full_name": "Asha Rao", "group_id": "site-1", "frames": ["&lt;base64&gt;", "&lt;base64&gt;", "&lt;base64&gt;"] }</code></p>
+<ul>
+<li><strong><code>Idempotency-Key</code> is required</strong> for enrolment. Repeat the <strong>same key with the same body</strong> to repeat a call safely after a time-out: the second answer is the first answer and the person is not enrolled twice. Use a new key for each new enrolment.</li>
+<li>Reply <code>data</code>: <code>enrolled</code>, <code>template_version</code> (1, then 2 on re-enrolment), <code>quality</code> figures and <code>liveness</code>.</li>
+<li>The service keeps the face template (numbers), not the photo. No picture is stored or logged.</li>
+<li>Enrol in good conditions: the enrolment limits are stricter than a daily check (the face must be at least 20 percent of the frame height).</li>
+</ul>
+<h2>5. The daily check at a terminal (recommended flow)</h2>
+<p><code>loop while a person is in front of the camera:
+    frame = camera.capture()
+    r = POST /v1/faces/inspect-frame  {"image": b64(frame), "mode": "verify"}
+    if r.data.ready is false:  show r.data.hint ("Step closer.", "Centre your face."...); continue
+    frames = capture 3 frames about 100-300 ms apart (same size)
+    r = POST /v1/faces/verify   (or /identify) {"frames": [...], ...}
+    if HTTP 200:  show matched / not matched
+    if HTTP 422:  show error.hint; the person tries again (see section 7)
+    if HTTP 429 or 503:  wait and retry (section 7)</code></p>
+<ul>
+<li><code>inspect-frame</code> is cheap; call it a few times a second. It writes no call-log row and is not counted in the usage figures; it does count towards the rate limit, so keep within your limit. <code>ready</code> is true when the frame would pass the gate. <code>mode</code> is <code>verify</code> (daily) or <code>enroll</code> (stricter).</li>
+<li>Verify and identify count towards the tenant's allowance and rate limit; every call is written to the call log (without pictures).</li>
+<li><strong>Identify</strong> returns <code>matched</code>, <code>best_match</code> and <code>best_similarity</code>; the ranked <code>candidates</code> are sent to a device key only when the tenant has switched that on (by default they are not). Ask for at most <code>top_k</code> candidates. Group size matters for speed.</li>
+<li><strong>Head turn (R106):</strong> when a burst is borderline (a dim face, glare, little movement) and not a clear spoof, verify and identify answer <strong>422 <code>HEAD_TURN_CHALLENGE_REQUIRED</code></strong> instead of a spoof refusal. This is not a failure of the person. <code>error.details</code> holds <code>challenge_token</code>, <code>direction</code> (<code>turn_left</code> or <code>turn_right</code>, the person's own left or right on a camera picture that is not mirrored), <code>required_yaw_change_deg</code>, <code>expires_in_seconds</code> (about 35), <code>instruction</code> (a fixed sentence to show) and <code>complete_route</code>. Show the instruction, capture 2 to 5 photos while the head turns, and send <code>{"challenge_token": "...", "frames": [...]}</code> to <code>POST /v1/faces/challenge-complete</code> before the time ends. The token works <strong>once</strong>, for your tenant; a wrong, used or ended token gives <code>INVALID_OR_REPLAYED_CHALLENGE</code>. The whole check runs again on the new photos, so the answer is the answer of the first call (<code>matched</code> or not). A failed turn gives <code>HEAD_TURN_CHALLENGE_FAILED</code> (a spoof-type refusal: do not loop). A second challenge is never issued for the same attempt. Enrolment and the stand-alone live-person route do not use the challenge.</li>
+<li><strong>Challenge (optional hardening):</strong> <code>POST /v1/sessions/challenge</code> returns <code>challenge_id</code>, <code>expires_at</code> and sometimes a <code>flash_sequence</code>; send the id in the next check. A challenge works <strong>once</strong>, for your tenant; reuse or expiry gives <code>INVALID_OR_REPLAYED_CHALLENGE</code> (422): ask for a new one.</li>
+</ul>
+<h2>6. What the tenant controls (so you do not hard-code it)</h2>
+<p>The tenant Administrator sets <strong>match strictness</strong> (the threshold; default 0.42, range 0.30 to 0.60), <strong>minimum face size</strong>, <strong>largest head angle</strong> and the <strong>live-person pass mark</strong> (default 0.58, range 0.58 to 0.95) on the console page <em>Match Strictness and Policy</em>. The checks use a saved value within 30 seconds. The reply shows the value used (<code>threshold_used</code>). The platform owner sets the allowance, the request limit and capabilities (for example the standalone live-person check) per tenant. Never copy a threshold into your program; read <code>threshold_used</code> from the answer.</p>
+<h2>7. Errors and retries</h2>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>The call worked (also for "not matched")</td>
+<td>Read <code>outcome</code> and <code>data</code>.</td>
+</tr>
+<tr>
+<td>400</td>
+<td>The request is not valid, or a picture cannot be read (<code>INVALID_REQUEST</code>, <code>INVALID_IMAGE</code>)</td>
+<td>A bug in the caller: fix it; do not retry unchanged.</td>
+</tr>
+<tr>
+<td>401</td>
+<td>No key or a wrong key (<code>UNAUTHORIZED</code>)</td>
+<td>Check the key. Repeated wrong keys are limited.</td>
+</tr>
+<tr>
+<td>403</td>
+<td>No right for this call, suspended tenant, capability off</td>
+<td>Do not retry; see <code>REASON-CODES.md</code>.</td>
+</tr>
+<tr>
+<td>413</td>
+<td>Too large</td>
+<td>Send a smaller picture.</td>
+</tr>
+<tr>
+<td>422</td>
+<td>The photo was refused (quality gate or live-person check), or the person is not enrolled</td>
+<td>Show <code>hint</code> to the person, let them try again. After <strong>3 refusals in a row</strong> for a person, stop and send them to an attendant. Do not loop automatically on the spoof codes.</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Rate limit or allowance</td>
+<td>Wait <code>Retry-After</code> seconds, then retry with back-off (1 s, 2 s, 4 s, at most 3 tries).</td>
+</tr>
+<tr>
+<td>503</td>
+<td>A service is not available (the check was not done)</td>
+<td>Retry after a short wait; for a gate, decide the <strong>fallback</strong> (see section 9).</td>
+</tr>
+</tbody>
+</table>
+<p>Network time-out: for verify, identify and inspect-frame it is safe to send again. For enrol, send again with the <strong>same</strong> <code>Idempotency-Key</code>.</p>
+<p>The full list of codes, with the status, the message and the action for each, is <code>REASON-CODES.md</code>.</p>
+<h2>8. Example code (Python, standard library only)</h2>
+<p>```python
+import base64, json, os, urllib.request, urllib.error</p>
+<p>URL = os.environ["FDAPI_URL"]          # e.g. the test service address
+KEY = os.environ["FDAPI_KEY"]          # never in the source</p>
+<p>def call(route, body, idempotency_key=None):
+    headers = {"X-API-Key": KEY, "Content-Type": "application/json"}
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
+    req = urllib.request.Request(URL + route, json.dumps(body).encode(), headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, json.load(e)</p>
+<p>def b64(path):
+    return base64.b64encode(open(path, "rb").read()).decode("ascii")</p>
+<p>status, reply = call("/v1/faces/verify", {"external_user_id": "E-001", "group_id": "site-1",
+                                          "frames": [b64("a1.jpg"), b64("a2.jpg"), b64("a3.jpg")]})
+if status == 200:
+    print("matched" if reply["data"]["matched"] else "not matched", reply["data"]["similarity"])
+else:
+    print(reply["error"]["code"], reply["error"]["hint"], "request", reply["request_id"])
+```</p>
+<p>A ready helper with the same calls is <code>fdapi_test.py</code> in the customer testing pack (<code>enroll</code>, <code>verify</code>, <code>identify</code>, <code>liveness</code>, <code>inspect</code>). A curl example is in <code>DEVICE-API-TEST.md</code>.</p>
+<h2>9. Decisions ABC takes (they change the integration)</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gate fallback</strong> (Q-017): what the gate does when the service answers 503 or does not answer</td>
+<td>Open the gate, keep it closed, or use a card: a business decision; the API cannot decide it.</td>
+</tr>
+<tr>
+<td><strong>Photos per check</strong> (Q-002, Q-008)</td>
+<td>3 frames give the best result; a terminal that can send only one picture gets a weaker live-person check.</td>
+</tr>
+<tr>
+<td><strong>Result webhook</strong> (Q-009)</td>
+<td>A signed callback to ABC's system is optional and not built; today ABC reads the answer of the call.</td>
+</tr>
+<tr>
+<td><strong>Terminal make and model</strong> (OI-002)</td>
+<td>Decides how the picture is taken and sent.</td>
+</tr>
+<tr>
+<td><strong>Hosting</strong></td>
+<td>Production will be hosted in India (AWS Mumbai is the plan). The address will change; keep it in a setting.</td>
+</tr>
+</tbody>
+</table>
+<h2>10. Go-live checklist</h2>
+<ul>
+<li>[ ] Keys are in a secret store; one key per terminal group; revoke a key from the console when a device is lost.</li>
+<li>[ ] The program logs <code>request_id</code>, the HTTP status and the <code>error.code</code> of every failed call (never the picture or the key).</li>
+<li>[ ] 422, 429 and 503 are handled as in section 7; no endless loops.</li>
+<li>[ ] Enrol uses a new <code>Idempotency-Key</code> each time and the same one on a repeat.</li>
+<li>[ ] Frames of one call have the same size; pictures are plain base64.</li>
+<li>[ ] The people have been told what is kept (a face template, not the photo) and the keep period; this is ABC's privacy notice.</li>
+<li>[ ] The accuracy for ABC's people and cameras has been <strong>measured</strong> in a pilot (the platform ships an evaluation command; the figures for ABC are not measured yet).</li>
+</ul>
+<p>Version history: 0.1 (10 December 2026), first issue; 0.2 (R106): head-turn challenge and <code>challenge-complete</code>; the duplicate-face refusal <code>DUPLICATE_FACE_DETECTED</code> on enrolment (R105).</p></main></body></html>

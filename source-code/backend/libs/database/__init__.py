@@ -20,9 +20,9 @@ from libs.database.services.idempotency_service import (
 )
 from libs.database.services.per_call_repository_service import PerCallRepositoryService
 from libs.database.services.safe_query_service import LIKE_ESCAPE, SafeQueryService
-from libs.database.services.session_factory_service import create_session_factory
+from libs.database.services.session_factory_service import create_session_factory, tls_context_of
 from libs.database.services.tenant_context_service import TenantContextService
 from libs.database.services.tenant_scoped_query_service import TenantScopedQueryService
 from libs.database.services.unit_of_work_service import UnitOfWorkService
 
-__all__ = ['LIKE_ESCAPE', 'IdempotencyGuard', 'IdempotencyKeyDatabaseRepository', 'IdempotencyKeyModel', 'IdempotencyKeyRepository', 'IdempotencyOutcome', 'IdempotencyRecord', 'IdempotencyService', 'PerCallRepositoryService', 'SafeQueryService', 'TenantContextService', 'TenantScopedQueryService', 'UnitOfWorkService', 'create_session_factory']
+__all__ = ['LIKE_ESCAPE', 'IdempotencyGuard', 'IdempotencyKeyDatabaseRepository', 'IdempotencyKeyModel', 'IdempotencyKeyRepository', 'IdempotencyOutcome', 'IdempotencyRecord', 'IdempotencyService', 'PerCallRepositoryService', 'SafeQueryService', 'TenantContextService', 'TenantScopedQueryService', 'UnitOfWorkService', 'create_session_factory', 'tls_context_of']

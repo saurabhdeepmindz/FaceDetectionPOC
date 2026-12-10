@@ -2,6 +2,13 @@
 # in the development profile. Run from source-code\ with the backend virtual environment on PATH and the names of .env.example
 # set in your shell (see Docs\runbook\RUN-LOCAL.md). Stop with Ctrl+C. No password is stored in this file.
 $ErrorActionPreference = 'Stop'
+# Read source-code\.env (never committed) into this shell; a name already set in the shell is kept, an empty value is skipped.
+$dotenv = Join-Path $PSScriptRoot '..\.env'
+if (Test-Path $dotenv) {
+  foreach ($line in Get-Content $dotenv) {
+    if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.+)$' -and -not [Environment]::GetEnvironmentVariable($Matches[1])) { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim().Trim('"')) }
+  }
+}
 foreach ($name in 'POSTGRES_PASSWORD', 'FDAPI_APP_PASSWORD', 'FDAPI_PLATFORM_PASSWORD', 'FDAPI_RETENTION_PASSWORD', 'AUDIT_HMAC_KEY', 'SECRET_CIPHER_KEY') {
   if (-not [Environment]::GetEnvironmentVariable($name)) { throw "Set $name in your shell first (see .env.example)." }
 }

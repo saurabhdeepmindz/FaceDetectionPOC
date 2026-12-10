@@ -58,7 +58,8 @@ class TenantPresenter(BasePresenter):
     def present_detail(self, tenant: Any, limits: Any) -> dict:
         """@method TenantPresenter.present_detail  One tenant with its two limits (None when it has none)."""
         shown = None if limits is None else {"requests_per_minute": int(limits.requests_per_minute), "monthly_allowance": int(limits.monthly_allowance)}
-        return {**self.present_list_item(tenant), "limits": shown}
+        kept = {name: self._plain(name, self._read(tenant, name)) for name in ("offboarded_at", "usage_retain_until", "keep_months") if self._has(tenant, name) and self._read(tenant, name) is not None}
+        return {**self.present_list_item(tenant), "limits": shown, **kept}
 
     def present_created(self, tenant: Any, limits: dict, first_admin: dict, invitation_sent: bool) -> dict:
         """@method TenantPresenter.present_created  The 201 answer of the create call."""

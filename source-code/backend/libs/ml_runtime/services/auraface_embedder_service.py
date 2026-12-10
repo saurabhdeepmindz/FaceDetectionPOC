@@ -41,6 +41,13 @@ class AuraFaceEmbedderService:
     def __init__(self, model_path: str | Path | None = None, integrity: Any = None, session: Any = None, model_version: str = MODEL_VERSION) -> None:
         self._path, self._integrity, self._session, self._version = model_path, integrity, session, model_version
 
+    def warm_up(self) -> None:
+        """Loads the model and runs it once on a blank input, so the first real call is not slow."""
+        import numpy
+
+        session = self._load()
+        session.run(None, {session.get_inputs()[0].name: numpy.zeros((1, 3, SIDE, SIDE), dtype=numpy.float32)})
+
     def embed(self, image: DecodedImage) -> FaceEmbedding:
         """
         @method AuraFaceEmbedderService.embed

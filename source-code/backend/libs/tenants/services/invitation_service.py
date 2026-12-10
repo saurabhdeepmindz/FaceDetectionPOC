@@ -43,8 +43,9 @@ class InvitationService:
     Class RTM: US-PLT01-003 | ST-PLT01-003-BE-01 | C-PLT01-06 | A05 AC-SEC-PLT-05-08
     """
 
-    def __init__(self, unit_of_work: UnitOfWorkService, admins_for: Callable[[Any], FirstAdminPort], send_mail: MailSender) -> None:
-        self._uow, self._admins_for, self._send = unit_of_work, admins_for, send_mail
+    def __init__(self, unit_of_work: UnitOfWorkService, admins_for: Callable[[Any], FirstAdminPort], send_mail: MailSender,
+                 audit: Callable[[str, str, Any, dict[str, Any]], Awaitable[None]] | None = None) -> None:
+        self._uow, self._admins_for, self._send, self._audit = unit_of_work, admins_for, send_mail, audit
 
     async def send_first_admin_invitation(self, scope: TenantScope, user_id: uuid.UUID, email: str) -> bool:
         async def issue(session: Any) -> str:
@@ -65,6 +66,26 @@ class InvitationService:
 
         email, raw = (await self._uow.run(scope, [issue]))[0]
         return await self._mail(email, raw)
+
+    async def new_link(self, scope: TenantScope, actor: str, tenant_id: uuid.UUID) -> str:
+        """
+        Makes a fresh one-time invitation link for the first administrator and returns its token without mailing it (the older open link is cancelled).
+        The caller shows it once to a Super Administrator, who hands it over by another route. Refused with ALREADY_ACCEPTED once the password is set.
+        The audit entry names the tenant and the actor and holds no token.
+        """
+        async def issue(session: Any) -> str:
+            port = self._admins_for(session)
+            ref = await port.find_first_admin(tenant_id)
+            if ref is None:
+                raise TenantNotFoundException()
+            if await port.invitation_state(tenant_id, ref.user_id) == "accepted":
+                raise InvitationAlreadyAcceptedException()
+            return await port.issue_invitation(ref.user_id)
+
+        raw = (await self._uow.run(scope, [issue]))[0]
+        if self._audit is not None:
+            await self._audit(actor, str(tenant_id), tenant_id, {"event": "invitation_link_shown"})
+        return raw
 
     async def _mail(self, email: str, raw: str) -> bool:
         try:

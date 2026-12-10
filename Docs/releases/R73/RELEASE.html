@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R73 - Dashboard extra panels, the evaluation command and the start and stop scripts (EPIC-TEN-01, EPIC-TEN-10)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R73 - Dashboard extra panels, the evaluation command and the start and stop scripts (EPIC-TEN-01, EPIC-TEN-10)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN01-003</td>
+<td>The dashboard shows spoofs by reason, the busiest minute and server errors</td>
+<td>S145</td>
+</tr>
+<tr>
+<td>US-TEN10-006</td>
+<td>An evaluation run is stored as counts only by the evaluation command</td>
+<td>S146</td>
+</tr>
+<tr>
+<td>none</td>
+<td>Start and stop scripts and the first deployment</td>
+<td>S146</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S145</td>
+<td>Three reads, the <code>extras</code> answer, the More detail card</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (backend 3694, PostgreSQL 78)</td>
+</tr>
+<tr>
+<td>S146</td>
+<td>Scoring, the run write, the run service with audit, the command, the scripts, release close</td>
+<td>7</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1286, Playwright 279)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>More detail card on the tenant Dashboard:</strong> spoof attempts by reason, the busiest minute (IST) with its count of checks, and the number of calls that ended in a server error, for the chosen period and gate. An older server that does not send them shows no card.</li>
+<li><strong>Evaluation command</strong> (<code>scripts/evaluate.py</code>, guide <code>Docs/runbook/EVALUATION-COMMAND.md</code>): reads a CSV of labelled scores (<code>kind</code>, <code>score</code>), works out FAR, FRR, APCER, BPCER and the two curves and stores one run, numbers only, in one transaction. Two audit entries (start: who, when, data set, model version; end: run id). A digest of the stored run is kept so a change behind the application can be found. The application roles cannot write these tables and no console or API route does.</li>
+<li><strong>Start and stop scripts</strong> (<code>source-code/start-stop-scripts/</code>, guide <code>Docs/runbook/START-STOP.md</code>): init-env, start, stop, status, first-admin, each as <code>.sh</code> and <code>.ps1</code>.</li>
+<li><strong>Deployment:</strong> the admin application was started with these scripts <strong>on this development PC</strong> (Docker, ports 3010 and 8010 because 3000 and 8000 are used by another program here). It is not on a remote server: no server, provider or address has been given (API-08-007).</li>
+</ol>
+<h2>Client UAT</h2>
+<p><code>Docs/runbook/RUN-LOCAL.md</code> steps 38 and 39.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not built:</strong> the trial runner that makes the scores file from real photos (waits for the real models and ABC photos); the integrator routes under <code>/v1/telemetry</code>; the hourly roll-up job and auto-refresh; a screen to start an evaluation (by design the command is the only writer).</li>
+<li><strong>Not tested:</strong> the scripts' PowerShell versions were written but not run here (only the Linux version ran, in Git Bash).</li>
+<li><strong>After the close (9 December):</strong> the mail login now works (Office 365, after the mailbox was set up); a test mail was sent through the application's own sender. The plain console address showed a 404; it now opens the sign-in page (one new Playwright case, <code>TC-LGN01-015-J40</code>, passed on its own; the full counts above were taken before it).</li>
+<li><strong>Still open from earlier:</strong> hosting decision, the acceptance round on a deployed address.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3694 passed, 0 skipped, 3 xfailed; Vitest 1286)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 279 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the command reads two columns only, the owner role writes, audit at start and end)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (78 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

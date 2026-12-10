@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R88 - Live-person pass mark connected (Option A) and erase a person&#x27;s data (EPIC-API-07)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R88 - Live-person pass mark connected (Option A) and erase a person's data (EPIC-API-07)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN06-001, US-TEN06-004</td>
+<td>The saved live-person pass mark is used by the checks (Option A of the R87 note)</td>
+<td>S175</td>
+</tr>
+<tr>
+<td>US-API07-001, US-API07-002, US-API07-003, US-API07-004</td>
+<td>Erase a person's face data from the device API and the console; deletion record; audit</td>
+<td>S176</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S175</td>
+<td>Pass mark connected, new start value, migration 0033</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong></td>
+</tr>
+<tr>
+<td>S176</td>
+<td>Erase a person (service, table, two doors), documents, close</td>
+<td>6</td>
+<td><strong>Done 2026-12-10</strong> (backend 3816, Vitest 1332, Playwright 290, PostgreSQL 83)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Pass mark (Option A, your decision of 10 December):</strong> the value a tenant Administrator saves on the page <em>Match Strictness and Policy</em> now decides the live-person result. A single photo passes when its score reaches the pass mark; for a burst the pass mark is the limit for the average score. The other burst rules are unchanged. The start value is <strong>0.58</strong> (it was 0.85 on the page but never used), so no tenant sees a change until they move it. A tenant that never saved a value gets 0.58.</li>
+<li><strong>Lowest allowed pass mark raised from 0.50 to 0.58 (needs your confirmation):</strong> 0.58 is the limit the platform was tested with; a lower value would make a tenant weaker than anything tested. The highest stays 0.95. Migration 0033 moves a saved 0.85 (the old unused start) or anything under 0.58 to 0.58.</li>
+<li><strong>Erase a person:</strong> <code>DELETE /v1/faces/{external_user_id}</code> (API key with scope <code>enroll</code>; optional <code>group_id</code>) and <code>DELETE /admin/v1/employees/{id}</code> (Tenant Administrator). The person and every face version are removed in one step, all or nothing; the reply holds only a <code>deletion_record_id</code>; a second call or an unknown person gives 404 (so a tenant cannot learn whether another tenant has that person). A row in <code>deletion_records</code> keeps the outside id, who asked, by which door and when - no name, no photo, no face data. The audit log gets an entry with ids only.</li>
+</ul>
+<h2>Not in this release, and why</h2>
+<ul>
+<li><strong>The Delete button in the console screens:</strong> the console door exists, the screen button does not (needs a confirmation dialog and its tests).</li>
+<li><strong>Deletion at offboarding</strong> of a tenant (owner rule: storage deleted, other data stays inactive): the service is ready to be called; not yet connected.</li>
+<li><strong>Who may use the device door (TBD-API07-B04):</strong> I used the <code>enroll</code> scope; the LLD suggests an administrator-scope key. Please decide.</li>
+<li><strong>Encryption proof, privacy demonstration pack, no-image-stored proof</strong> (US-API07-005 to 013): not built.</li>
+<li><strong>Hourly roll-up job, latency histogram, test packs:</strong> as in R87.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>To confirm:</strong> the seventh public route <code>/health/ready</code> (R86); the raised lowest pass mark 0.58; the scope for the device delete door.</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3816 passed, 0 skipped, 3 xfailed; Vitest 1332)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the tenant is the key's or the signed-in person's; Viewer and platform person refused; another tenant's person is 404; the record holds no name)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (83 passed, incl. the erasure on the real database)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

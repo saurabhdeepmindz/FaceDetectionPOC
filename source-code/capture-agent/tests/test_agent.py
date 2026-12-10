@@ -1,0 +1,160 @@
+"""Tests of the capture agent with a fake transport and a fake camera: no network, no camera."""
+import base64
+import io
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fdapi_agent.agent import CaptureAgent  # noqa: E402
+from fdapi_agent.api_client import ApiClient, ApiError, checked_base, identify_body  # noqa: E402
+from fdapi_agent.cli import main  # noqa: E402
+from fdapi_agent.credential_store import CredentialStore  # noqa: E402
+from fdapi_agent.frame_source import FolderSource, FrameSource, FrameSourceError  # noqa: E402
+
+
+class Server:
+    def __init__(self, identify=None, status=None):
+        self.calls, self.identify, self.status = [], identify, status or {}
+
+    def __call__(self, method, url, headers, body, timeout):
+        self.calls.append((method, url, dict(headers), json.loads(body) if body else None))
+        path = url.split("//", 1)[1].split("/", 1)[1]
+        if path in self.status:
+            return self.status[path], json.dumps({"error": {"code": "X", "message": "No."}}).encode()
+        if path.endswith("devices/pair"):
+            return 200, json.dumps({"device_key": "fdd_secret", "device_id": "d1", "name": "Gate PC"}).encode()
+        if path.endswith("sessions/challenge"):
+            return 200, json.dumps({"request_id": "r1", "data": {"challenge_id": "c" * 20, "expires_at": "x"}}).encode()
+        return 200, json.dumps(self.identify or {"request_id": "r2", "data": {"matched": False, "liveness": {"is_live": True}}}).encode()
+
+
+class Camera(FrameSource):
+    def __init__(self, fail=False):
+        self.fail, self.closed = fail, False
+
+    def burst(self, count, gap_seconds):
+        if self.fail:
+            raise FrameSourceError("Camera 0 could not be opened.")
+        return [b"jpeg%d" % i for i in range(count)]
+
+    def close(self):
+        self.closed = True
+
+
+MATCH = {"request_id": "r2", "data": {"matched": True, "best_match": {"external_user_id": "emp-7", "similarity": 0.91}, "best_similarity": 0.91, "liveness": {"is_live": True}}}
+
+
+def agent(server, camera=None):
+    return CaptureAgent(ApiClient(None, "https://api.example.org", "fdd_secret", server), camera or Camera(), "main", gap_seconds=0)
+
+
+class TestCheck:
+    def test_challenge_then_burst_then_identify_with_the_key_only_in_the_header(self):
+        server = Server(MATCH)
+        result = agent(server).check_once()
+        assert result.status == "recognised" and result.employee_id == "emp-7" and result.score == 0.91
+        assert [c[1].rsplit("/v1", 1)[1] for c in server.calls] == ["/sessions/challenge", "/faces/identify"]
+        assert all(c[2]["X-API-Key"] == "fdd_secret" for c in server.calls)
+        body = server.calls[1][3]
+        assert body["challenge_id"] == "c" * 20 and body["group_id"] == "main" and len(body["frames"]) == 3
+        assert "fdd_secret" not in json.dumps(body)
+        assert base64.b64decode(body["frames"][0]) == b"jpeg0"
+
+    def test_a_non_match_is_not_recognised_and_a_failed_live_check_says_so(self):
+        assert agent(Server()).check_once().message == "Not recognised."
+        live = {"request_id": "r", "data": {"matched": False, "liveness": {"is_live": False}}}
+        assert "live-person" in agent(Server(live)).check_once().message
+
+    def test_an_unreadable_answer_is_never_a_pass(self):
+        for odd in ({"data": {"matched": "yes"}}, {"data": None}, {}, {"data": {"matched": True, "best_match": {}}}):
+            assert agent(Server(odd)).check_once().status == "not_recognised"
+
+    def test_a_camera_that_cannot_open_is_an_error_with_a_plain_message(self):
+        result = agent(Server(), Camera(fail=True)).check_once()
+        assert result.status == "error" and "could not be opened" in result.message
+
+    @pytest.mark.parametrize("status,words", [(401, "not allowed"), (403, "not allowed"), (429, "Too many"), (503, "not ready")])
+    def test_refusals_are_told_in_words(self, status, words):
+        result = agent(Server(status={"v1/faces/identify": status})).check_once()
+        assert result.status == "error" and words in result.message
+
+    def test_a_missing_key_is_not_paired(self):
+        client = ApiClient(None, "https://api.example.org", None, Server())
+        with pytest.raises(ApiError) as caught:
+            client.challenge()
+        assert caught.value.kind == "not_paired"
+
+
+class TestAddress:
+    def test_https_or_localhost_only(self):
+        assert checked_base("https://a.example.org/") == "https://a.example.org"
+        assert checked_base("http://127.0.0.1:8000") == "http://127.0.0.1:8000"
+        for bad in ("http://a.example.org", "ftp://x", "a.example.org", "file:///etc/passwd"):
+            with pytest.raises(ApiError):
+                checked_base(bad)
+
+
+class TestTransportGuard:
+    def test_the_real_transport_refuses_other_schemes(self):
+        from fdapi_agent.api_client import urllib_transport
+
+        for bad in ("file:///etc/passwd", "ftp://x/y", "http://example.org/x"):
+            with pytest.raises(ApiError):
+                urllib_transport("GET", bad, {}, None, 1.0)
+
+
+class TestCommandLine:
+    def _store(self, tmp_path):
+        return CredentialStore(tmp_path, use_keyring=False)
+
+    def test_pair_keeps_the_key_and_never_prints_it(self, tmp_path):
+        out, server, store = io.StringIO(), Server(), self._store(tmp_path)
+        code = main(["pair", "--admin-url", "https://console.example.org", "--recognition-url", "https://api.example.org", "--code", "ABCD-1234"], store=store,
+                    client_factory=lambda a, r, k=None: ApiClient(a, r, k, server), out=out)
+        assert code == 0 and "Gate PC" in out.getvalue() and "fdd_secret" not in out.getvalue()
+        assert store.load()["device_key"] == "fdd_secret"
+        assert server.calls[0][3] == {"code": "ABCD-1234"} and "X-API-Key" not in server.calls[0][2]
+
+    def test_check_without_pairing_says_how(self, tmp_path):
+        out = io.StringIO()
+        assert main(["check", "--group", "main"], store=self._store(tmp_path), out=out) == 2
+        assert "fdapi-agent pair" in out.getvalue()
+
+    def test_check_uses_the_stored_key_and_closes_the_camera(self, tmp_path):
+        store, server, camera, out = self._store(tmp_path), Server(MATCH), Camera(), io.StringIO()
+        store.save({"device_key": "fdd_secret", "recognition_url": "https://api.example.org"})
+        code = main(["check", "--group", "main"], store=store, client_factory=lambda a, r, k=None: ApiClient(a, r, k, server), source_factory=lambda a: camera, out=out)
+        assert code == 0 and "Recognised: emp-7" in out.getvalue() and camera.closed
+
+    def test_watch_runs_one_check_per_enter_until_q(self, tmp_path):
+        store, server, out = self._store(tmp_path), Server(MATCH), io.StringIO()
+        store.save({"device_key": "fdd_secret", "recognition_url": "https://api.example.org"})
+        lines = iter(["", "", "q"])
+        main(["watch", "--group", "main"], store=store, client_factory=lambda a, r, k=None: ApiClient(a, r, k, server), source_factory=lambda a: Camera(), out=out, read_line=lambda: next(lines))
+        assert out.getvalue().count("Recognised: emp-7") == 2
+
+    def test_forget_removes_the_key(self, tmp_path):
+        store = self._store(tmp_path)
+        store.save({"device_key": "fdd_secret"})
+        assert main(["forget"], store=store, out=io.StringIO()) == 0 and store.load() is None
+
+
+class TestStoreAndFolder:
+    def test_a_damaged_record_is_an_error_not_a_crash(self, tmp_path):
+        (tmp_path / "device.json").write_text("{not json", encoding="utf8")
+        with pytest.raises(Exception, match="damaged"):
+            CredentialStore(tmp_path, use_keyring=False).load()
+
+    def test_the_folder_source_goes_round(self, tmp_path):
+        (tmp_path / "a.jpg").write_bytes(b"A")
+        (tmp_path / "b.jpg").write_bytes(b"B")
+        assert FolderSource(tmp_path).burst(3, 0) == [b"A", b"B", b"A"]
+        with pytest.raises(FrameSourceError):
+            FolderSource(tmp_path / "empty")
+
+    def test_body_builder(self):
+        assert identify_body([b"x"], "c" * 20, "g") == {"frames": ["eA=="], "challenge_id": "c" * 20, "group_id": "g"}

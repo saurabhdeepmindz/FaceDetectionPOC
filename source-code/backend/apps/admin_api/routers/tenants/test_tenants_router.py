@@ -100,20 +100,30 @@ class TestLifecycleRoutes:
         assert k.call("GET", f"/{tenant.id}", headers=TENANT_ADMIN).status_code == 403
         assert k.call("GET", f"/{uuid.uuid4()}").status_code == 404
 
+    def test_a_written_reason_is_required_trimmed_limited_and_kept_in_the_audit_entry(self):
+        """@tc TC-PLT01-008-J01"""
+        k = TenantKit()
+        tenant = k.seed()
+        for body in ({"status": "suspended"}, {"status": "suspended", "reason": ""}, {"status": "suspended", "reason": "   "}, {"status": "suspended", "reason": "ab"}, {"status": "suspended", "reason": "x" * 301}, {"status": "suspended", "reason": 7}):
+            assert k.call("POST", f"/{tenant.id}/status", body).status_code in (400, 422), body
+        assert tenant.status == "active" and not k.audits
+        r = k.call("POST", f"/{tenant.id}/status", {"status": "suspended", "reason": "  Invoice unpaid  "})
+        assert r.status_code == 200 and k.audits[0][3]["reason"] == "Invoice unpaid"
+
     def test_a_super_administrator_suspends_reactivates_and_offboards_and_each_is_audited(self):
         """@tc TC-PLT01-004-J02"""
         k = TenantKit()
         tenant = k.seed()
-        assert k.call("POST", f"/{tenant.id}/status", {"status": "suspended"}).json()["status"] == "suspended"
-        assert k.call("POST", f"/{tenant.id}/status", {"status": "active"}).json()["status"] == "active"
-        assert k.call("POST", f"/{tenant.id}/status", {"status": "offboarded", "confirm": "alpha"}).json()["status"] == "offboarded"
+        assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "suspended"}).json()["status"] == "suspended"
+        assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "active"}).json()["status"] == "active"
+        assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "alpha"}).json()["status"] == "offboarded"
         assert [a[3]["to"] for a in k.audits] == ["suspended", "active", "offboarded"] and all("email" not in str(a) for a in k.audits)
 
     def test_offboard_needs_the_short_code_and_a_wrong_one_changes_nothing(self):
         """@tc TC-PLT01-004-E01"""
         k = TenantKit()
         tenant = k.seed()
-        for body in ({"status": "offboarded"}, {"status": "offboarded", "confirm": "NOPE"}):
+        for body in ({"reason": "Contract ended", "status": "offboarded"}, {"reason": "Contract ended", "status": "offboarded", "confirm": "NOPE"}):
             assert k.call("POST", f"/{tenant.id}/status", body).status_code == 400
         assert tenant.status == "active" and not k.audits
 
@@ -121,10 +131,44 @@ class TestLifecycleRoutes:
         """@tc TC-PLT01-004-E02"""
         k = TenantKit()
         tenant = k.seed()
-        assert k.call("POST", f"/{tenant.id}/status", {"status": "active"}).status_code == 409
-        k.call("POST", f"/{tenant.id}/status", {"status": "offboarded", "confirm": "ALPHA"})
-        assert k.call("POST", f"/{tenant.id}/status", {"status": "active"}).status_code == 409
+        assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "active"}).status_code == 409
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "ALPHA"})
+        assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "active"}).status_code == 409
         assert k.call("PUT", f"/{tenant.id}/limits", {"requests_per_minute": 10, "monthly_allowance": 10}).status_code == 409
+
+    def test_offboarding_writes_the_keep_date_twelve_months_ahead_and_the_detail_shows_it(self):
+        """@tc TC-PLT01-014-J10 (suggested keep period, TBD-PLT01-01)"""
+        k = TenantKit()
+        tenant = k.seed()
+        assert "usage_retain_until" not in k.call("GET", f"/{tenant.id}").json()
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "ALPHA"})
+        shown = k.call("GET", f"/{tenant.id}").json()
+        assert shown["offboarded_at"] and shown["usage_retain_until"] > shown["offboarded_at"]
+
+    def test_the_keep_period_is_set_per_tenant_and_offboarding_uses_it(self):
+        """@tc TC-PLT01-014-J12 (the owner asked for a keep period per tenant)"""
+        k = TenantKit()
+        tenant = k.seed()
+        assert k.call("GET", f"/{tenant.id}").json()["keep_months"] == 12
+        assert k.call("PUT", f"/{tenant.id}/keep-period", {"keep_months": 24}).json() == {"keep_months": 24}
+        assert k.audits[-1][3] == {"event": "tenant_keep_period_changed", "keep_months": 24}
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "ALPHA"})
+        shown = k.call("GET", f"/{tenant.id}").json()
+        assert shown["keep_months"] == 24 and shown["usage_retain_until"][:4] == str(int(shown["offboarded_at"][:4]) + 2)
+        assert k.call("PUT", f"/{tenant.id}/keep-period", {"keep_months": 6}).status_code == 200  # still changeable after offboarding; the date moves
+        assert k.call("GET", f"/{tenant.id}").json()["usage_retain_until"][:7] != shown["usage_retain_until"][:7]
+
+    def test_a_keep_period_outside_1_to_120_or_not_a_whole_number_is_400_and_only_a_super_administrator_may_set_it(self):
+        """@tc TC-PLT01-014-J13"""
+        k = TenantKit()
+        tenant = k.seed()
+        for bad in (0, 121, -1, "12", 1.5, None):
+            assert k.call("PUT", f"/{tenant.id}/keep-period", {"keep_months": bad}).status_code == 400, bad
+        assert k.call("PUT", f"/{tenant.id}/keep-period", {"keep_months": 12, "extra": 1}).status_code == 400
+        assert k.call("PUT", "/00000000-0000-4000-8000-000000000000/keep-period", {"keep_months": 12}).status_code == 404
+        for role in (10002, 20001, 20002):
+            assert k.call("PUT", f"/{tenant.id}/keep-period", {"keep_months": 12}, headers={"X-Test-Role": str(role)}).status_code == 403, role
+        assert not [a for a in k.audits if a[3].get("event") == "tenant_keep_period_changed"]
 
     def test_support_and_tenant_roles_may_not_change_anything(self):
         """@tc TC-PLT01-004-S01"""
@@ -132,7 +176,7 @@ class TestLifecycleRoutes:
         tenant = k.seed()
         for headers in (SUPPORT, TENANT_ADMIN, {}):
             expected = 401 if not headers else 403
-            assert k.call("POST", f"/{tenant.id}/status", {"status": "suspended"}, headers=headers).status_code == expected
+            assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "suspended"}, headers=headers).status_code == expected
             assert k.call("PUT", f"/{tenant.id}/limits", {"requests_per_minute": 10, "monthly_allowance": 10}, headers=headers).status_code == expected
         assert tenant.status == "active" and k.limit_rows[tenant.id].requests_per_minute == 60
 
@@ -156,29 +200,29 @@ class TestLifecycleRoutes:
     def test_an_unknown_tenant_is_404_for_both_changes(self):
         """@tc TC-PLT01-004-E04"""
         k = TenantKit()
-        assert k.call("POST", f"/{uuid.uuid4()}/status", {"status": "suspended"}).status_code == 404
+        assert k.call("POST", f"/{uuid.uuid4()}/status", {"reason": "Contract ended", "status": "suspended"}).status_code == 404
         assert k.call("PUT", f"/{uuid.uuid4()}/limits", {"requests_per_minute": 5, "monthly_allowance": 5}).status_code == 404
 
     def test_an_unknown_target_is_400(self):
         """@tc TC-PLT01-004-E05"""
         k = TenantKit()
         tenant = k.seed()
-        assert k.call("POST", f"/{tenant.id}/status", {"status": "deleted"}).status_code == 400
+        assert k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "deleted"}).status_code == 400
 
     def test_suspend_and_offboard_end_the_console_sessions_of_the_tenant_but_reactivate_does_not(self):
         """@tc TC-PLT01-004-J04"""
         k = TenantKit()
         tenant = k.seed()
-        k.call("POST", f"/{tenant.id}/status", {"status": "suspended"})
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "suspended"})
         assert k.ended == [tenant.id] and k.audits[-1][3]["sessions_ended"] == 3
-        k.call("POST", f"/{tenant.id}/status", {"status": "active"})
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "active"})
         assert k.ended == [tenant.id]
-        k.call("POST", f"/{tenant.id}/status", {"status": "offboarded", "confirm": "ALPHA"})
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "ALPHA"})
         assert k.ended == [tenant.id, tenant.id]
 
     def test_a_refused_change_ends_no_session(self):
         """@tc TC-PLT01-004-E06"""
         k = TenantKit()
         tenant = k.seed()
-        k.call("POST", f"/{tenant.id}/status", {"status": "offboarded", "confirm": "NOPE"})
+        k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "NOPE"})
         assert k.ended == []

@@ -25,11 +25,12 @@ class StatusChangeSchema(StrictRequestModel):
     @class StatusChangeSchema
     @story US-PLT01-004
     @subtask ST-PLT01-004-BE-02
-    In plain words: `status` and the optional `confirm` (up to 16 characters); nothing else is accepted.
+    In plain words: `status`, the optional `confirm` (up to 16 characters) and the `reason` (checked by the service: 3 to 300 characters); nothing else is accepted.
     """
 
     status: StrictStr
     confirm: StrictStr | None = None
+    reason: StrictStr | None = None
 
 
 class LimitsChangeSchema(StrictRequestModel):
@@ -42,3 +43,14 @@ class LimitsChangeSchema(StrictRequestModel):
 
     requests_per_minute: StrictInt
     monthly_allowance: StrictInt
+
+
+class KeepPeriodSchema(StrictRequestModel):
+    """
+    @class KeepPeriodSchema
+    @story US-PLT01-014
+    @subtask ST-PLT01-014-BE-02
+    In plain words: one whole number of months; a string or a decimal is refused, the range is checked by the service.
+    """
+
+    keep_months: StrictInt

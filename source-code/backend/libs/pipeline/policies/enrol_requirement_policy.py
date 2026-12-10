@@ -21,7 +21,7 @@
 from dataclasses import dataclass
 
 from libs.common import InvalidRequestException
-from libs.pipeline.ports.policy_reader_port import PolicyReaderPort
+from libs.pipeline.ports.policy_reader_port import PolicyReaderPort, prepare_policy
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,10 @@ class EnrolRequirementPolicy:
 
     def __init__(self, reader: PolicyReaderPort) -> None:
         self._reader = reader
+
+    async def prepare(self, tenant_id: str) -> None:
+        """Loads the saved values of the tenant when the reader keeps them."""
+        await prepare_policy(self._reader, tenant_id)
 
     def effective(self, tenant_id: str, caller_require_liveness: bool | None, photo_count: int) -> EnrolRequirement:
         """

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FaceDetectAPI reason codes</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI reason codes</h1>
+<p>Made from the code by <code>scripts/export_reason_codes.py</code>; do not edit by hand. Every failed call answers with this body (the same shape on every route):</p>
+<p><code>json
+{"request_id": "…", "outcome": "error", "data": null, "error": {"code": "TOO_BLURRY", "message": "The photo is blurred.", "hint": "Retake the photo."}}</code></p>
+<p>A photo that is refused by the quality gate or the live-person check is <strong>HTTP 422</strong> (the figure below is 400 for <code>INVALID_IMAGE</code>). A person who is not matched is <strong>not</strong> an error: it is HTTP 200 with <code>matched: false</code>.</p>
+<h2>Photo refusals (the person can fix these)</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>HTTP</th>
+<th>Message the person may see</th>
+<th>Hint</th>
+<th>What the program should do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INVALID_IMAGE</code></td>
+<td>400</td>
+<td>The image could not be read.</td>
+<td>Retake the photo.</td>
+<td>Send plain base64 of a JPEG or PNG; send frames of the same size; send again with a fresh capture.</td>
+</tr>
+<tr>
+<td><code>NO_FACE</code></td>
+<td>422</td>
+<td>No face was found.</td>
+<td>Stand in front of the camera.</td>
+<td>Ask the person to stand in front of the camera, then capture again.</td>
+</tr>
+<tr>
+<td><code>MULTIPLE_FACES</code></td>
+<td>422</td>
+<td>More than one face was found.</td>
+<td>One person only.</td>
+<td>Ask for one person only in the frame, then capture again.</td>
+</tr>
+<tr>
+<td><code>MULTIPLE_FOREGROUND_FACES</code></td>
+<td>422</td>
+<td>Two people are equally close.</td>
+<td>Approach one at a time.</td>
+<td>Ask the people to approach one at a time.</td>
+</tr>
+<tr>
+<td><code>ROAMING_TOO_FAR</code></td>
+<td>422</td>
+<td>The face is too small in the frame.</td>
+<td>Step closer.</td>
+<td>Ask the person to step closer, then capture again.</td>
+</tr>
+<tr>
+<td><code>FACE_OFF_CENTER</code></td>
+<td>422</td>
+<td>The face is outside the centre zone.</td>
+<td>Centre your face.</td>
+<td>Ask the person to centre the face.</td>
+</tr>
+<tr>
+<td><code>HEAD_TURNED_AWAY</code></td>
+<td>422</td>
+<td>The head is turned away.</td>
+<td>Look at the camera.</td>
+<td>Ask the person to look at the camera.</td>
+</tr>
+<tr>
+<td><code>HEAD_TILTED_AWAY</code></td>
+<td>422</td>
+<td>The head is tilted up or down.</td>
+<td>Look at the camera.</td>
+<td>Ask the person to look straight at the camera (not up or down).</td>
+</tr>
+<tr>
+<td><code>HEAD_TILTED_ROLL</code></td>
+<td>422</td>
+<td>The head is tilted sideways.</td>
+<td>Look at the camera.</td>
+<td>Ask the person to hold the head level.</td>
+</tr>
+<tr>
+<td><code>TOO_BLURRY</code></td>
+<td>422</td>
+<td>The photo is blurred.</td>
+<td>Retake the photo.</td>
+<td>Capture again; check focus and movement.</td>
+</tr>
+<tr>
+<td><code>TOO_DARK</code></td>
+<td>422</td>
+<td>The photo is too dark.</td>
+<td>Retake the photo.</td>
+<td>Capture again with more light on the face.</td>
+</tr>
+<tr>
+<td><code>TOO_BRIGHT</code></td>
+<td>422</td>
+<td>The photo is too bright.</td>
+<td>Retake the photo.</td>
+<td>Capture again with less light or no light behind or on the face.</td>
+</tr>
+<tr>
+<td><code>INVALID_OR_REPLAYED_CHALLENGE</code></td>
+<td>422</td>
+<td>The challenge is unknown, expired or already used.</td>
+<td>Start again.</td>
+<td>Ask for a new challenge (<code>POST /v1/sessions/challenge</code>) and send the capture again.</td>
+</tr>
+<tr>
+<td><code>STATIC_REPLAY_DETECTED</code></td>
+<td>422</td>
+<td>The frames look frozen or repeated.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person; do not retry in a loop.</td>
+</tr>
+<tr>
+<td><code>SPOOF_DETECTED_PASSIVE_PAD</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person; do not retry in a loop.</td>
+</tr>
+<tr>
+<td><code>SPOOF_DETECTED_MULTI_FRAME_PAD</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person; do not retry in a loop.</td>
+</tr>
+<tr>
+<td><code>PLANAR_MOTION_SPOOF_DETECTED</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person; do not retry in a loop.</td>
+</tr>
+<tr>
+<td><code>BORDERLINE_LOW_MOTION_SPOOF</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please try again.</td>
+<td>Capture again; this may be a live person who did not move.</td>
+</tr>
+<tr>
+<td><code>SCREEN_GLARE_SPOOF_SUSPECTED</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please try again.</td>
+<td>Capture again away from screens and glare.</td>
+</tr>
+<tr>
+<td><code>IR_NO_LIVE_FACE</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person (infrared option).</td>
+</tr>
+<tr>
+<td><code>IR_FLAT_SURFACE_SPOOF</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person (infrared option).</td>
+</tr>
+<tr>
+<td><code>USER_NOT_ENROLLED</code></td>
+<td>422</td>
+<td>This person is not enrolled.</td>
+<td>Contact the administrator.</td>
+<td>The person has no face on file in this group: enrol first, or send the person to the administrator.</td>
+</tr>
+<tr>
+<td><code>DUPLICATE_FACE_DETECTED</code></td>
+<td>422</td>
+<td>This face is already enrolled under another ID.</td>
+<td>Contact the administrator.</td>
+<td>The face is already on file for another employee of this tenant: do not enrol it again; send the case to the administrator.</td>
+</tr>
+<tr>
+<td><code>HEAD_TURN_CHALLENGE_REQUIRED</code></td>
+<td>422</td>
+<td>A short turn of the head is needed to confirm a live face.</td>
+<td>Turn your head slightly as asked and send a new capture.</td>
+<td>Not a spoof refusal: show the person the instruction in <code>error.details</code>, capture 2 to 5 photos while the head turns, and send them with the token to <code>POST /v1/faces/challenge-complete</code> within the time given. Do not send the same token twice.</td>
+</tr>
+<tr>
+<td><code>HEAD_TURN_CHALLENGE_FAILED</code></td>
+<td>422</td>
+<td>A live face could not be confirmed.</td>
+<td>Please show a live face.</td>
+<td>Capture again with a live person; do not retry in a loop.</td>
+</tr>
+</tbody>
+</table>
+<p>The messages of the spoof codes are deliberately alike, so a reply does not teach which rule fired.</p>
+<h2>Platform codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>HTTP</th>
+<th>Meaning</th>
+<th>What the program should do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INVALID_REQUEST</code></td>
+<td>400</td>
+<td>The body, a header or a field is not valid. The reply names each field.</td>
+<td>Fix the request; do not retry unchanged.</td>
+</tr>
+<tr>
+<td><code>UNAUTHORIZED</code></td>
+<td>401</td>
+<td>No key, or an unknown, revoked or malformed key. The same reply for every case.</td>
+<td>Check the key; ask the tenant Administrator for a new one.</td>
+</tr>
+<tr>
+<td><code>FORBIDDEN</code></td>
+<td>403</td>
+<td>The key has no right for this call (the scope is missing).</td>
+<td>Use a key with the scope the call needs (<code>enroll</code> or <code>recognize</code>).</td>
+</tr>
+<tr>
+<td><code>TENANT_SUSPENDED</code></td>
+<td>403</td>
+<td>The tenant is suspended or offboarded. The same reply for both.</td>
+<td>Contact the platform owner.</td>
+</tr>
+<tr>
+<td><code>FEATURE_NOT_ENABLED</code></td>
+<td>403</td>
+<td>A capability of the tenant is off (for example the standalone live-person check).</td>
+<td>Ask the platform owner to switch the capability on.</td>
+</tr>
+<tr>
+<td><code>PAYLOAD_TOO_LARGE</code></td>
+<td>413</td>
+<td>The body or a picture is too large (a picture is at most 12 MB).</td>
+<td>Send a smaller picture (the longest side is reduced to 1280 pixels anyway).</td>
+</tr>
+<tr>
+<td><code>RATE_LIMITED</code></td>
+<td>429</td>
+<td>Too many calls for this key. The reply carries <code>Retry-After</code>.</td>
+<td>Wait for <code>Retry-After</code> seconds; use back-off, do not retry at once.</td>
+</tr>
+<tr>
+<td><code>ALLOWANCE_EXCEEDED</code></td>
+<td>429</td>
+<td>The tenant's monthly allowance is used up.</td>
+<td>Contact the tenant Administrator or the platform owner.</td>
+</tr>
+<tr>
+<td><code>SERVICE_UNAVAILABLE</code></td>
+<td>503</td>
+<td>A service the call needs is not available (for example a model file).</td>
+<td>Retry after a short wait; the check was not done.</td>
+</tr>
+<tr>
+<td><code>USER_NOT_ENROLLED</code></td>
+<td>422</td>
+<td>Verify was asked for a person with no face on file.</td>
+<td>Enrol the person first.</td>
+</tr>
+</tbody>
+</table>
+<p>Calls that return a list or counters also send <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code> on every answer.</p></main></body></html>

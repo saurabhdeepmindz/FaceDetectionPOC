@@ -37,6 +37,7 @@ class ErrorBodyModel:
     message: str
     hint: str | None = None
     fields: tuple[tuple[str, str], ...] = ()
+    details: dict[str, Any] | None = None  # R106: fixed, caller-safe facts of a deliberate refusal (for example the head-turn challenge); never an input value
 
     def to_dict(self) -> dict[str, Any]:
         """
@@ -47,4 +48,6 @@ class ErrorBodyModel:
         error: dict[str, Any] = {"code": self.code, "message": self.message, "hint": self.hint}
         if self.fields:
             error["fields"] = [{"field": field, "rule": rule} for field, rule in self.fields]
+        if self.details:
+            error["details"] = dict(self.details)
         return {"request_id": self.request_id, "outcome": "error", "data": None, "error": error}

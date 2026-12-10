@@ -73,3 +73,33 @@ class TestInvitationApi:
         k = TenantKit()
         r = k.resend("11111111-1111-4111-8111-111111111111")
         assert r.status_code == 404 and k.mails == []
+
+    def test_a_link_is_made_and_shown_once_without_a_mail(self):
+        """@tc TC-PLT01-015-J01"""
+        k = TenantKit()
+        _, tenant_id, _ = made(k)
+        r = k.link(tenant_id)
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+        assert r.json() == {"link": "https://console.example.org/set-password?token=raw-2", "valid_days": 7}
+        assert len(k.mails) == 1  # only the one sent at creation; the link itself was not mailed
+
+    def test_the_link_is_audited_without_the_token(self):
+        """@tc TC-PLT01-015-S01"""
+        k = TenantKit()
+        _, tenant_id, _ = made(k)
+        k.link(tenant_id)
+        entry = k.audits[-1]
+        assert entry[3] == {"event": "invitation_link_shown"} and "raw-2" not in str(entry)
+
+    def test_a_link_after_accept_is_409_and_for_a_non_super_role_403(self):
+        """@tc TC-PLT01-015-S02"""
+        k = TenantKit()
+        _, tenant_id, user_id = made(k)
+        assert k.link(tenant_id, headers=VIEWER).status_code == 403
+        k.accepted.add(user_id)
+        r = k.link(tenant_id)
+        assert r.status_code == 409 and r.json()["error"]["code"] == "ALREADY_ACCEPTED"
+
+    def test_a_link_for_an_unknown_tenant_is_404(self):
+        """@tc TC-PLT01-015-P01"""
+        assert TenantKit().link("11111111-1111-4111-8111-111111111111").status_code == 404

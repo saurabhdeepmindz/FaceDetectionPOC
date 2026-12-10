@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R89 - Console Delete button and face data erased at offboarding (EPIC-API-07, PLT-01)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R89 - Console Delete button and face data erased at offboarding (EPIC-API-07, PLT-01)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API07-004, US-PLT01-004</td>
+<td>At offboarding the face data of the tenant is deleted</td>
+<td>S177</td>
+</tr>
+<tr>
+<td>US-API07-002</td>
+<td>The Delete button on the Employee List</td>
+<td>S178</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S177</td>
+<td>Offboarding erases the face data</td>
+<td>2</td>
+<td><strong>Done 2026-12-10</strong> (backend 3819)</td>
+</tr>
+<tr>
+<td>S178</td>
+<td>Delete button, close</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1337, Playwright 290, PostgreSQL 84)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Offboarding:</strong> when the platform owner offboards a tenant (after typing its short code and a written reason), every face version of the tenant is deleted in the same step as the status change; if the deletion fails the status does not change. The people stay on file as <strong>inactive</strong> for the record (owner rule: storage is deleted, other data stays inactive). The audit entry says how many face rows were deleted. Suspending a tenant deletes nothing.</li>
+<li><strong>Delete button:</strong> on the Employee List a Tenant Administrator sees <strong>Delete data</strong> on each row. It asks "Delete this person and all of their face data for good? This cannot be undone." and only the answer <strong>Yes, delete for good</strong> sends the request (<code>DELETE /admin/v1/employees/{id}</code>, built in R88). The row then shows that the person is gone and a record was kept. A Viewer sees no button; the server refuses a Viewer anyway.</li>
+</ul>
+<h2>Not in this release, and why</h2>
+<ul>
+<li><strong>Encryption proof, no-image-stored proof, privacy demonstration pack</strong> (US-API07-005 to 013): not built.</li>
+<li><strong>Deleting the other records of an offboarded tenant</strong> (users, usage, audit): by the owner's rule they stay inactive for the record until the keep period ends; the purge after that period is not built.</li>
+<li><strong>Scope for the device delete door (TBD-API07-B04):</strong> still <code>enroll</code>; please decide.</li>
+<li><strong>Hourly roll-up job, latency histogram, test packs:</strong> as before.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>To confirm:</strong> the seventh public route <code>/health/ready</code>; the lowest pass mark 0.58; the scope for the device delete door.</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3819 passed, 0 skipped, 3 xfailed; Vitest 1337)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; a Viewer is refused; offboarding deletes only the offboarded tenant's rows; a wrong confirmation deletes nothing)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (84 passed, incl. the tenant-wide erase on the real database)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

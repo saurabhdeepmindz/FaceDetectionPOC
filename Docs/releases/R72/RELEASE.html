@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R72 - Keep period per tenant and the capture agent for a USB camera (EPIC-PLT-01, EPIC-API-10)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R72 - Keep period per tenant and the capture agent for a USB camera (EPIC-PLT-01, EPIC-API-10)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Owner decisions applied (9 December 2026)</h2>
+<ul>
+<li>Only a Super Administrator removes a tenant Administrator; the removal is a soft delete (the account is kept, inactive).</li>
+<li>A tenant always has at least one Administrator.</li>
+<li>The keep period is 12 months and <strong>configurable per tenant</strong> (built in this release).</li>
+<li>The capture agent is a <strong>small Python program</strong> (built in this release).</li>
+<li>The owner also stated the offboarding rule: <strong>the storage (photos, face data) is deleted, all other data stays inactive for the record</strong>, so the customer can come back. That deletion is not built yet: it belongs to the privacy epic (EPIC-API-07) and is listed as pending.</li>
+</ul>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT01-014</td>
+<td>The keep period of an offboarded tenant's usage records is set per tenant</td>
+<td>S143, S144</td>
+</tr>
+<tr>
+<td>US-API10-006</td>
+<td>A capture agent for a USB camera: pair once, then challenge, burst, identify</td>
+<td>S144</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S143</td>
+<td>Migration 0032, the per-tenant keep period (route, audit, offboarding, moving date), PostgreSQL proof</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (backend 3671, PostgreSQL 77)</td>
+</tr>
+<tr>
+<td>S144</td>
+<td>Keep card on the tenant page, the capture agent with its tests and contract test, the guide, release close</td>
+<td>6</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1282, Playwright 278)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Keep period per tenant:</strong> each tenant has a number of months (1 to 120, default 12). A Super Administrator changes it on the tenant page (<strong>Keep period</strong> card); Support sees it without a button. Offboarding writes the keep date from the tenant's own value; changing the period of an offboarded tenant moves the date. Each change is audited. The deletion itself is not built (see above).</li>
+<li><strong>Capture agent</strong> (<code>source-code/capture-agent/</code>, guide <code>Docs/runbook/CAPTURE-AGENT.md</code>): <code>fdapi-agent pair</code> exchanges the console's one-time pairing code for the device key and keeps it in the operating system credential store (or a private file if <code>keyring</code> is not installed); <code>fdapi-agent check</code> and <code>watch</code> ask for a fresh challenge, take 3 photos, call identify and print the result in words. It never prints the key, accepts only https addresses (plain http only for localhost), and shows a result it cannot read as "not recognised".</li>
+<li><strong>Contract proof:</strong> a test of the server checks that the agent's request is accepted by the real identify schema and that the agent reads real answers of the identify presenter.</li>
+</ol>
+<h2>Client UAT</h2>
+<p><code>Docs/runbook/RUN-LOCAL.md</code> step 37 and <code>Docs/runbook/CAPTURE-AGENT.md</code>.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not built:</strong> the deletion of storage at offboarding (EPIC-API-07); a live preview and a door signal in the agent; client certificate and signed request.</li>
+<li><strong>Not run here:</strong> the agent against a real USB camera and the live device API (this PC has neither the models nor a camera set up for it); the tests use a fake camera and a fake server, and the contract test uses the real schemas. The first real run is the owner's gate PC.</li>
+<li><strong>Wording <code>[S]</code></strong> on the Keep period card is suggested for ABC to confirm.</li>
+<li><strong>Still open from earlier:</strong> mail (SMTP 535), hosting decision, the acceptance round on the deployed address.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3671 passed incl. the agent tests, 0 skipped, 3 xfailed; Vitest 1282)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 278 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean incl. the agent folder, npm audit 0; only a Super Administrator may set the period, the range is checked on the server, the agent refuses other URL schemes and never prints the key)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (77 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

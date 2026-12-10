@@ -30,7 +30,7 @@ export interface TenantDetailPageProps {
   statusNote: Note | null;
   limitsNote: Note | null;
   canChange: boolean;
-  onStatus: (target: TenantStatus, confirm: string | undefined, done: string) => void;
+  onStatus: (target: TenantStatus, reason: string, confirm: string | undefined, done: string) => void;
   onLimits: (requestsPerMinute: number, monthlyAllowance: number) => void;
   onRetry: () => void;
   onBack: () => void;
@@ -51,12 +51,22 @@ function NoteLine({ note, okText, id }: { note: Note | null; okText: string; id:
   );
 }
 
-function StateCard({ tenant, canChange, note, onStatus }: { tenant: { status: TenantStatus; short_code: string }; canChange: boolean; note: Note | null; onStatus: TenantDetailPageProps['onStatus'] }) {
-  const [offboarding, setOffboarding] = useState(false);
+function StateCard({ tenant, canChange, note, onStatus }: { tenant: { status: TenantStatus; short_code: string; usage_retain_until?: string }; canChange: boolean; note: Note | null; onStatus: TenantDetailPageProps['onStatus'] }) {
+  const [asking, setAsking] = useState<TenantStatus | null>(null);
+  const [reason, setReason] = useState('');
   const [typed, setTyped] = useState('');
   const busy = note?.kind === 'busy';
   const S = T.state;
   const finished = tenant.status === 'offboarded';
+  const close = () => {
+    setAsking(null);
+    setReason('');
+    setTyped('');
+  };
+  const reasonOk = reason.trim().length >= 3;
+  const codeOk = asking !== 'offboarded' || typed.trim().toLowerCase() === tenant.short_code.toLowerCase();
+  const question = asking === 'suspended' ? S.suspendQuestion : asking === 'active' ? S.reactivateQuestion : S.offboardNote;
+  const confirmText = asking === 'suspended' ? S.confirmSuspend : asking === 'active' ? S.confirmReactivate : S.confirmOffboard;
   return (
     <div className="card" data-testid="state-card">
       <div className="card-body">
@@ -66,31 +76,42 @@ function StateCard({ tenant, canChange, note, onStatus }: { tenant: { status: Te
             {L.statusName[tenant.status]}
           </span>
         </p>
+        {finished && tenant.usage_retain_until ? <p className="help" data-testid="kept-until">{S.keptUntil(tenant.usage_retain_until.slice(0, 10))}</p> : null}
         {canChange && !finished ? (
           <>
             <div>
               {tenant.status === 'active' ? (
-                <Button variant="outline" busy={busy} onClick={() => onStatus('suspended', undefined, S.done.suspended)}>
+                <Button variant="outline" busy={busy} onClick={() => setAsking('suspended')}>
                   {S.suspend}
                 </Button>
               ) : (
-                <Button busy={busy} onClick={() => onStatus('active', undefined, S.done.active)}>
+                <Button busy={busy} onClick={() => setAsking('active')}>
                   {S.reactivate}
                 </Button>
               )}{' '}
-              <Button variant="danger-outline" disabled={busy} onClick={() => setOffboarding(true)}>
+              <Button variant="danger-outline" disabled={busy} onClick={() => setAsking('offboarded')}>
                 {S.offboard}
               </Button>
             </div>
-            {tenant.status === 'active' ? <p className="help">{S.suspendNote}</p> : null}
-            {offboarding ? (
-              <div data-testid="offboard-box">
-                <p className="help">{S.offboardNote}</p>
-                <Input label={S.confirmLabel} value={typed} maxLength={16} onChange={(e) => setTyped(e.target.value)} />
-                <Button variant="danger" busy={busy} disabled={typed.trim().toLowerCase() !== tenant.short_code.toLowerCase()} onClick={() => onStatus('offboarded', typed.trim(), S.done.offboarded)}>
-                  {S.confirmOffboard}
+            {tenant.status === 'active' && !asking ? <p className="help">{S.suspendNote}</p> : null}
+            {asking ? (
+              <div data-testid="status-dialog" role="group" aria-label={confirmText}>
+                <p className="help" data-testid="status-question">{question}</p>
+                <Input label={S.reasonLabel} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+                {reason !== '' && !reasonOk ? <p className="help" data-testid="reason-required">{S.reasonRequired}</p> : null}
+                {asking === 'offboarded' ? <Input label={S.confirmLabel} value={typed} maxLength={16} onChange={(e) => setTyped(e.target.value)} /> : null}
+                <Button
+                  variant={asking === 'offboarded' ? 'danger' : 'primary'}
+                  busy={busy}
+                  disabled={!reasonOk || !codeOk}
+                  onClick={() => {
+                    onStatus(asking, reason.trim(), asking === 'offboarded' ? typed.trim() : undefined, S.done[asking]);
+                    close();
+                  }}
+                >
+                  {confirmText}
                 </Button>{' '}
-                <Button variant="text" onClick={() => { setOffboarding(false); setTyped(''); }}>
+                <Button variant="text" onClick={close}>
                   {S.cancel}
                 </Button>
               </div>

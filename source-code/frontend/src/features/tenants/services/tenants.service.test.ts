@@ -92,3 +92,23 @@ describe('tenantsService.resendInvitation', () => {
     expect(t).not.toHaveBeenCalled();
   });
 });
+
+describe('tenantsService.newInvitationLink', () => {
+  it('reads a made link and refuses a link that is not a web address (TC-PLT01-015-J02)', async () => {
+    expect(await new TenantsService(answer(200, { link: 'https://c.example.org/set-password?token=t', valid_days: 7 })).newInvitationLink(row.id)).toEqual({ kind: 'made', link: 'https://c.example.org/set-password?token=t' });
+    for (const bad of ['javascript:alert(1)', 'ftp://x/y', 'https://a b', '', 5, null]) expect(await new TenantsService(answer(200, { link: bad })).newInvitationLink(row.id)).toEqual({ kind: 'failed' });
+  });
+
+  it('reads ALREADY_ACCEPTED and the refusals (TC-PLT01-015-E02)', async () => {
+    expect(await new TenantsService(answer(409, err('ALREADY_ACCEPTED'))).newInvitationLink(row.id)).toEqual({ kind: 'already_accepted' });
+    expect(await new TenantsService(answer(403)).newInvitationLink(row.id)).toEqual({ kind: 'forbidden' });
+    expect(await new TenantsService(answer(401)).newInvitationLink(row.id)).toEqual({ kind: 'session_ended' });
+    expect(await new TenantsService(answer(404)).newInvitationLink(row.id)).toEqual({ kind: 'failed' });
+  });
+
+  it('never builds a path from an identifier that is not one (TC-PLT01-015-S01)', async () => {
+    const t = answer(200, { link: 'https://c.example.org/x' });
+    for (const bad of ['', '../x', 'a/b']) expect(await new TenantsService(t).newInvitationLink(bad)).toEqual({ kind: 'failed' });
+    expect(t).not.toHaveBeenCalled();
+  });
+});

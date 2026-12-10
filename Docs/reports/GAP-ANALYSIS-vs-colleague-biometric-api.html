@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gap Analysis: FDAPI (current) vs colleague's biometric-api</title>
+<style>
+  :root { --ink:#1b2430; --mute:#5b6675; --line:#d9dee5; --bg:#f6f8fa; --card:#fff; --blue:#1f5fbf; --green:#17803d; --amber:#b26a00; --red:#b42318; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  header { background: #12233d; color: #fff; padding: 28px 40px; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; color: #c5d3e8; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 40px 60px; }
+  h2 { margin-top: 40px; padding-bottom: 6px; border-bottom: 2px solid var(--line); font-size: 20px; }
+  h3 { margin-top: 24px; font-size: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--card); font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef2f7; position: sticky; top: 0; }
+  td.c, th.c { text-align: center; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .yes { background: #dcf5e4; color: var(--green); }
+  .no  { background: #fde2df; color: var(--red); }
+  .part{ background: #fff0d6; color: var(--amber); }
+  .P1 { background: #fde2df; color: var(--red); } .P2 { background: #fff0d6; color: var(--amber); } .P3 { background: #e3ecfa; color: var(--blue); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .kpi b { font-size: 26px; display: block; }
+  code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .note { color: var(--mute); font-size: 13px; }
+  .warn { border-left: 4px solid var(--amber); background: #fff8ea; padding: 10px 14px; border-radius: 4px; }
+  ul { margin: 6px 0 6px 20px; padding: 0; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } main { padding: 16px; } }
+  @media print { header { background: #fff; color: #000; } th { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gap Analysis: FDAPI (current) vs colleague's <code style="background:#1f3558;color:#fff">biometric-api</code></h1>
+  <p>Prepared 10 Dec 2026 &middot; Analysis only: no code has been changed &middot; Awaiting your go-ahead before any implementation</p>
+</header>
+<main>
+
+<h2>1. Summary</h2>
+<div class="card">
+  <p>Both solutions use the <b>same model stack</b> (YuNet detector, MiniFASNetV2 + V1SE passive anti-spoofing, AuraFace-v1 / glintr100 512-D embeddings, pgvector HNSW) and even the <b>same liveness thresholds</b> (0.0022, 0.88, 1.2, 0.14), so the comparison is about what is built <i>around</i> the models.</p>
+  <ul>
+    <li><b>Colleague's code is stronger on biometric "smartness" and demo-readiness:</b> real 3D head pose (<code>solvePnP</code>), an adaptive head-turn challenge that rescues borderline users instead of rejecting them, low-light restoration, richer spoof signals, duplicate-face and ambiguous-match detection, multi-face group identify, and a ready kiosk UI.</li>
+    <li><b>Current code is far stronger on enterprise platform quality:</b> layered architecture, two separated APIs, Argon2id + MFA, RBAC, audit chain, migrations, ~479 test files, CI, model integrity checks, privacy / erasure, allowances, device pairing and documented traceability.</li>
+    <li><b>Recommendation:</b> adopt the colleague's <i>biometric-accuracy and UX features</i> (section 6, P1/P2) into our layered structure. Do <b>not</b> adopt their platform/security patterns (section 5): ours are better.</li>
+  </ul>
+</div>
+<div class="grid">
+  <div class="kpi"><b>13</b>gaps where colleague is ahead</div>
+  <div class="kpi"><b>16</b>areas where current is ahead</div>
+  <div class="kpi"><b>5 / 5 / 4</b>action items P1 / P2 / P3</div>
+  <div class="kpi"><b>14</b>proposed action items (A1&ndash;A14)</div>
+</div>
+
+<h2>2. What was compared</h2>
+<table>
+  <tr><th></th><th>Current (FaceDetectionPOC)</th><th>Colleague (biometric-api)</th></tr>
+  <tr><td>Location</td><td><code>source-code/</code> (backend, frontend, capture-agent, worker, scheduler)</td><td><code>the colleague's biometric-api folder</code> (<code>api/</code> FastAPI, <code>web/</code> Next.js 15)</td></tr>
+  <tr><td>Structure</td><td>Libraries with ports/services/policies/repositories; <code>recognition_api</code> (device) and <code>admin_api</code> (console) split; worker, scheduler, control panel</td><td>One FastAPI app: <code>routes/faces.py</code> (1,735 lines), <code>database.py</code> (1,082 lines), pipeline package, one Next.js BFF</td></tr>
+  <tr><td>Device API surface</td><td>12 documented paths: enroll, verify, identify, liveness, inspect-frame, challenge, telemetry, delete, health, metrics</td><td>Same core plus <code>challenge-complete</code> and <code>identify-multi</code>, plus API-key management under <code>/v1</code></td></tr>
+  <tr><td>Method</td><td colspan="2">Read both code bases (detector, liveness, recognizer, auth, DB, routes, settings, deploy, UI file list). Points marked "not found" mean a search of the code found nothing; they are not guesses. Nothing was run, so accuracy and speed are not compared.</td></tr>
+</table>
+
+<h2>3. Good points in the colleague's code that are NOT in the current code</h2>
+<table>
+  <tr><th>#</th><th>Capability</th><th>Colleague's implementation</th><th>Current state</th><th>Why it matters</th></tr>
+  <tr><td>G1</td><td><b>True 3D head pose</b></td><td><code>cv2.solvePnP</code> against a canonical 3D face model (6 points incl. synthesised chin), RQDecomp angles, with a geometric fallback. <code>detector.py</code></td><td>Geometry from 5 landmarks only (<code>LandmarkHeadPoseService</code>). Its own header says "working figures, not a pose model; calibration is open". No solvePnP anywhere.</td><td>Yaw/pitch/roll drive the anti-roaming gate and the head-turn challenge. Landmark ratios drift on off-axis faces.</td></tr>
+  <tr><td>G2</td><td><b>Adaptive 3D head-turn challenge</b></td><td>Borderline passive/low-light result returns <code>HEAD_TURN_CHALLENGE_REQUIRED</code> with a single-use Redis token (35 s, random left/right, required yaw delta 9&deg;). <code>POST /v1/faces/challenge-complete</code> checks yaw change, same-person (baseline embedding) and replay. Person-swap is caught (<code>CHALLENGE_PERSON_SWAP</code>).</td><td>Not found. Borderline cases are a hard reject (<code>BORDERLINE_LOW_MOTION_SPOOF</code>, <code>SCREEN_GLARE_SPOOF_SUSPECTED</code>, <code>SPOOF_DETECTED_MULTI_FRAME_PAD</code>). The existing challenge is only a replay nonce + optional flash colours.</td><td>Largest accuracy/UX gap: real users in dim or glary rooms are rejected as spoofs (false rejects); the challenge gives a second chance with 3D evidence.</td></tr>
+  <tr><td>G3</td><td><b>Low-light restoration and relaxed thresholds</b></td><td>LAB L-channel CLAHE + soft gamma applied only to the PAD crop (colour channels kept so print/screen casts stay visible). In dim light thresholds soften (-0.07 / -0.06 with floors) and "too dark" hints suggest the ring light.</td><td>Not found (no CLAHE, gamma or dim-light logic). Brightness is only a gate limit.</td><td>Indoor corridor/office scenes (the target use) produce false spoof results.</td></tr>
+  <tr><td>G4</td><td><b>Richer multi-frame spoof signals</b></td><td>Optical flow compares the <i>face</i> against a <i>surrounding ring</i> (a held photo/phone moves with its bezel); nose-to-eye parallax; chromatic skin shift under the flash sequence; per-frame moire (FFT) and glare in the PAD score.</td><td>Flow rigidity is measured inside one fixed central zone; glare is share of near-white pixels. No ring-vs-face comparison, no moire, no chromatic response. Flash colours are issued but no check uses them (the code says "measured but not part of the decision").</td><td>Catches handheld photo/phone waves and screen replays that a single-zone check can miss.</td></tr>
+  <tr><td>G5</td><td><b>Duplicate-face guard at enrolment</b></td><td>Enrol compares the new embedding to the tenant's directory (threshold 0.52) and returns <code>DUPLICATE_FACE_DETECTED</code> unless <code>allow_duplicate_face</code>.</td><td>Not found. Only a duplicate <i>employee ID</i> is refused (409 <code>duplicate_id</code>).</td><td>Stops one person being enrolled under two IDs (buddy punching, fraud).</td></tr>
+  <tr><td>G6</td><td><b>Ambiguous-match detection on identify</b></td><td>If top-2 similarities differ by less than the margin (0.04) the reply sets <code>ambiguous_match</code> and returns both candidates.</td><td>Not found. Decision is top similarity versus threshold only.</td><td>Warns about look-alikes / near-duplicate profiles instead of silently picking one.</td></tr>
+  <tr><td>G7</td><td><b>Multi-face group identify</b></td><td><code>POST /v1/faces/identify-multi</code>: detects every face in one photo, liveness + identify per face, overall status.</td><td>Not found (single main face only).</td><td>Group/door/class photo use cases and the batch lab.</td></tr>
+  <tr><td>G8</td><td><b>Kiosk / live capture UI</b></td><td>Gate Kiosk (<code>KioskView</code>): live camera, face ring, soft screen ring-light, head-turn prompt, sound, PIN-locked kiosk mode with brute-force lockout.</td><td>Console has no in-browser camera/kiosk screen (camera only in tests/constants). A separate Python <code>capture-agent</code> CLI exists.</td><td>Needed for a convincing live demo and for the head-turn challenge to be usable.</td></tr>
+  <tr><td>G9</td><td><b>Photo QA / accuracy lab in the UI</b></td><td><code>/batch</code>: bulk enrol, mixed genuine/spoof benchmark, CSV report.</td><td><b>Partial:</b> bulk upload, evaluation runs and an accuracy dashboard exist in the backend (<code>telemetry</code>, <code>bulk_upload</code>), but no mixed genuine/spoof benchmark screen was found.</td><td>Evidence for the "accuracy on ABC pictures not yet measured" open item.</td></tr>
+  <tr><td>G10</td><td><b>Per-stage ML latency and attack metrics</b></td><td>Prometheus: <code>biometric_stage_latency_ms</code> by stage, <code>spoofs_blocked_total</code> by tier/reason, <code>roaming_rejected_total</code> by code.</td><td><b>Partial:</b> <code>fdapi_stage_seconds</code>, <code>fdapi_spoof_refusals</code>, <code>fdapi_calls</code> exist; no roaming-rejection counter or liveness-tier label was found.</td><td>Small gap; useful for threshold tuning.</td></tr>
+  <tr><td>G11</td><td><b>Ready-made single-server deployment</b></td><td><code>server_setup.sh</code> (Docker, swap, random secrets), Cloudflare Tunnel compose, nginx, <code>backup_db.sh</code>, pre-baked models in image for air-gapped install.</td><td>Railway deploy, production compose, Jenkins, monitoring folder. No DB backup script found; models are mounted and hash-checked rather than baked in.</td><td>Matches the "hosting India / on-premise" need; backup script is the real gap.</td></tr>
+  <tr><td>G12</td><td><b>Cross-tenant face directory for platform admin</b></td><td><code>GET/DELETE /super-admin/faces</code> (no raw photos).</td><td>Not found at platform level (tenant-scoped employee list only).</td><td>Minor; check against privacy rules before adding.</td></tr>
+  <tr><td>G13</td><td><b>Best-frame embedding with fallback alignment</b></td><td>Sharpest frame chosen; if landmarks are missing, aligned crop falls back to a resized bbox crop.</td><td>Best photo is chosen by the gate; with no landmarks the embedder refuses the picture (arguably safer).</td><td>Informational: not recommended to copy the fallback.</td></tr>
+</table>
+
+<h2>4. Good points in the current code that are NOT in the colleague's code</h2>
+<table>
+  <tr><th>#</th><th>Capability</th><th>Current implementation</th><th>Colleague's state</th></tr>
+  <tr><td>C1</td><td><b>Layered, testable architecture</b></td><td>Libraries behind <code>__init__</code> doors, ports + fakes, thin routers, structure checkers, header checks (<code>make check</code>)</td><td>Three large modules; <code>faces.py</code> repeats the gate/liveness/challenge logic in enroll, verify, identify (each ~250 lines)</td></tr>
+  <tr><td>C2</td><td><b>Automated tests and CI</b></td><td>~479 backend test files, frontend unit, e2e, visual and UX tests, Jenkinsfile, SBOM, renovate</td><td>No test files found</td></tr>
+  <tr><td>C3</td><td><b>Separate device and console APIs</b></td><td><code>recognition_api</code> (key) and <code>admin_api</code> (user + password + second factor)</td><td>Single API for both</td></tr>
+  <tr><td>C4</td><td><b>Stronger admin authentication</b></td><td>Argon2id, TOTP second factor, invitation links, reset-with-approval, lockout/unlock, session end on disable/suspend, Idempotency-Key</td><td>PBKDF2-SHA256 (120k), hand-written HS256 token, no second factor, no invitations or reset flow</td></tr>
+  <tr><td>C5</td><td><b>Role-based access and tenant admin features</b></td><td>Super Admin, Tenant Admin, Viewer; approvals, action log, auth settings, sites/groups, devices, users</td><td>Two roles (client admin, super admin)</td></tr>
+  <tr><td>C6</td><td><b>Tamper-evident audit and log masking</b></td><td>HMAC audit chain with broken-chain metric, log masking, tracing, <code>CallRow</code> copies only named fields (no image/template/name leak)</td><td>Verification log table; async queue silently drops rows when full</td></tr>
+  <tr><td>C7</td><td><b>Versioned database migrations</b></td><td>Alembic, 30 versions, separate DB roles (app / platform / retention)</td><td>Inline <code>CREATE TABLE IF NOT EXISTS</code> / <code>ALTER</code> at start-up; one DB user</td></tr>
+  <tr><td>C8</td><td><b>Model integrity</b></td><td>SHA-256 manifest; service refuses to start if a model file is missing or changed; licence table</td><td>Models loaded without hash check; ONNX files excluded from git</td></tr>
+  <tr><td>C9</td><td><b>Secrets handling</b></td><td>No secrets in source/images; production profile stops start-up on debug, docs endpoints, default credentials, wildcard origin, plain DB/cache link</td><td>Demo secrets hard-coded as defaults in <code>config.py</code> and compose (only checked when <code>ENV=production</code>); <code>.env</code>, <code>.env.prod</code> and a 432 MB <code>api-image.tar.gz</code> sit in the folder (git-ignored, but easy to share by accident)</td></tr>
+  <tr><td>C10</td><td><b>Threshold governance</b></td><td>Platform minimum threshold; a request can raise but never lower the site threshold; per-tenant pass mark and gate profile; reply names the threshold used</td><td>Runtime sliders per tenant, but no platform floor documented in code</td></tr>
+  <tr><td>C11</td><td><b>Vector search design</b></td><td>Exact scan for small groups, HNSW with <code>ef_search</code>, strict-order iterative scan, growing candidate pool, exact fallback, group-scoped</td><td>HNSW index with plain ordered query</td></tr>
+  <tr><td>C12</td><td><b>Rate limiting policy</b></td><td>Atomic store call; key limit counts locally if Redis is down; sign-in limit fails closed (503)</td><td>Redis RPM limit and lockouts (good), failure mode not defined</td></tr>
+  <tr><td>C13</td><td><b>Privacy and erasure</b></td><td>Employee erasure with deletion record, tenant purge, offboarding erases faces, runbook <code>TENANT-PURGE.md</code></td><td>Delete endpoint only (right-to-delete); no purge record</td></tr>
+  <tr><td>C14</td><td><b>Biometric data kept out of the cache</b></td><td>Challenge store holds only id + tenant</td><td>Head-turn challenge stores the <b>baseline embedding</b> and quality metrics in Redis for 35 s (a privacy exposure to review)</td></tr>
+  <tr><td>C15</td><td><b>Device lifecycle, allowances, bulk jobs, scheduler</b></td><td>Device pairing codes, allowance with 80% warning, bulk upload worker, scheduled jobs, capture-agent, usage per IST day, CSV export</td><td>Monthly quota and bulk batch lab only</td></tr>
+  <tr><td>C16</td><td><b>Traceability and documents</b></td><td>FRD, HLD, LLD per epic, RTM, OpenAPI export, runbooks, release notes, test results</td><td>README only</td></tr>
+</table>
+
+<h2>5. Comparison table</h2>
+<p class="note">Yes = built, Partial = some of it, No = not found in code.</p>
+<table>
+  <tr><th>Area</th><th>Feature</th><th class="c">Current</th><th class="c">Colleague</th></tr>
+  <tr><td rowspan="6">Detection and pose</td><td>YuNet detection + 5 landmarks</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>3D head pose with solvePnP</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Anti-roaming gate (size, centre, pose, dominance)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Per-tenant gate profile / limits</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Live frame guide (inspect-frame)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Multi-face detection in one photo</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td rowspan="9">Liveness</td><td>MiniFASNet V2 + V1SE ensemble</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Static replay + planar rigid motion rules</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Face-vs-surrounding-ring flow</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Moire / chromatic flash response</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Low-light restoration + softened thresholds</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Adaptive head-turn challenge</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Single-use challenge nonce (tenant-bound)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Infrared tier (can only fail a pass)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag part">Partial</span></td></tr>
+  <tr><td>Spoof-attempt alerting (threshold in window)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td rowspan="7">Recognition</td><td>AuraFace 512-D, 5-point 112 alignment</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>pgvector HNSW search, tenant + group scoped</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Exact scan for small groups, pool growth, fallback</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td>Platform minimum threshold, request cannot lower</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td>Duplicate-face check at enrol</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Ambiguous-match flag</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>1:1 verify, 1:N identify, enrol, delete</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td rowspan="9">Security and access</td><td>API keys hashed, cached, rate-limited</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Argon2id passwords</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No (PBKDF2)</span></td></tr>
+  <tr><td>Second factor (TOTP)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td>Login lockout</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Kiosk PIN lock</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Gzip-bomb-safe request bodies</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Fail-fast on weak production settings</td><td class="c"><span class="tag yes">Yes (broader)</span></td><td class="c"><span class="tag part">Partial</span></td></tr>
+  <tr><td>Model file hash check</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td>Tamper-evident audit chain, log masking</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td rowspan="8">Platform</td><td>Multi-tenant, quotas / allowance</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Sites, groups, devices, pairing</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag part">Groups only</span></td></tr>
+  <tr><td>Roles (Super Admin / Admin / Viewer), invitations, approvals</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag part">2 roles</span></td></tr>
+  <tr><td>DB migrations</td><td class="c"><span class="tag yes">Alembic</span></td><td class="c"><span class="tag part">Inline DDL</span></td></tr>
+  <tr><td>Erasure, tenant purge, deletion record</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag part">Delete only</span></td></tr>
+  <tr><td>Bulk upload job, scheduler, worker</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag part">Batch lab (UI)</span></td></tr>
+  <tr><td>Prometheus metrics</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Automated tests, CI, SBOM</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+  <tr><td rowspan="5">UI and delivery</td><td>Admin console (tenants, users, usage, reports, monitoring)</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Live camera kiosk with ring light and head-turn prompt</td><td class="c"><span class="tag no">No</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Mixed genuine/spoof benchmark screen with CSV</td><td class="c"><span class="tag part">Partial</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>One-script server setup, DB backup script</td><td class="c"><span class="tag part">Runbooks, no backup script</span></td><td class="c"><span class="tag yes">Yes</span></td></tr>
+  <tr><td>Documents, RTM, OpenAPI export</td><td class="c"><span class="tag yes">Yes</span></td><td class="c"><span class="tag no">No</span></td></tr>
+</table>
+
+<div class="warn">
+  <b>Do not copy from the colleague:</b> default secrets in code and compose, the hand-written token and PBKDF2, schema created at start-up, one 1,700-line router that repeats the pipeline three times, the lossy audit queue, and the baseline embedding held in Redis. Each is weaker than what we already have.
+</div>
+
+<h2>6. Action items for the current code (proposed, not started)</h2>
+<p class="note">Each item should go through our normal path: LLD change in the owning epic, port + service in the right library, tests first, then <code>make check</code>. Effort is a rough guess (days of one developer).</p>
+<table>
+  <tr><th>#</th><th>Priority</th><th>Action</th><th>Where (current structure)</th><th>Gap</th><th>Effort</th></tr>
+  <tr><td>A1</td><td><span class="tag P1">P1</span></td><td><b>Replace landmark head pose with solvePnP</b> (keep the same <code>HeadPosePort</code>; keep landmark version as fallback). Calibrate on ABC pictures.</td><td><code>libs/ml_runtime</code>: new <code>SolvePnpHeadPoseService</code>; wire in <code>factory.py</code></td><td>G1</td><td>1&ndash;2</td></tr>
+  <tr><td>A2</td><td><span class="tag P1">P1</span></td><td><b>Add the adaptive head-turn challenge.</b> Borderline rules (4, 5, and low-light variants of 2) return "challenge required" with a single-use, tenant-bound token (35 s, random left/right, min yaw change). New completion endpoint checks yaw change and same-person. <b>Store only a template reference or similarity check input, never the embedding, in Redis</b> (or re-embed from the new frame and compare with the stored template id).</td><td><code>libs/liveness</code> (new <code>HeadTurnChallengeService</code>, extend <code>BurstDecisionPolicy</code> with a "needs challenge" outcome, new store port); <code>recognition_api/routers/liveness</code>; settings in <code>config/liveness.py</code>; OpenAPI + RTM update</td><td>G2, C14</td><td>4&ndash;6</td></tr>
+  <tr><td>A3</td><td><span class="tag P1">P1</span></td><td><b>Low-light handling:</b> luminance-only CLAHE + gamma before the PAD crop; soften pass marks (with floors) when the face is dim; return a ring-light hint. All numbers as settings.</td><td><code>libs/ml_runtime</code> (<code>FaceCropLivePersonService</code> + new enhancer port); <code>libs/liveness</code> policy; <code>config/liveness.py</code></td><td>G3</td><td>2&ndash;3</td></tr>
+  <tr><td>A4</td><td><span class="tag P1">P1</span></td><td><b>Duplicate-face guard on enrol</b> (threshold setting, default 0.52, per-call override only for admins; refusal code and audit entry; also in bulk upload report).</td><td><code>libs/pipeline</code> enrolment pipeline + <code>libs/recognition</code> search; <code>libs/bulk_upload</code>; <code>config/recognition.py</code></td><td>G5</td><td>2&ndash;3</td></tr>
+  <tr><td>A5</td><td><span class="tag P1">P1</span></td><td><b>Threshold tuning on real ABC pictures</b> after A1&ndash;A3 (before and after false-reject / false-accept numbers). Without it none of the new numbers can be trusted.</td><td><code>libs/telemetry</code> evaluation runs; accuracy dashboard</td><td>G9</td><td>2&ndash;3</td></tr>
+  <tr><td>A6</td><td><span class="tag P2">P2</span></td><td><b>Ambiguous-match flag</b> on identify (margin setting, default 0.04; return top-2 ids to the caller only if the key's scope allows).</td><td><code>libs/recognition</code> <code>DecisionService</code>; identify presenter; OpenAPI</td><td>G6</td><td>1</td></tr>
+  <tr><td>A7</td><td><span class="tag P2">P2</span></td><td><b>Richer burst signals:</b> face-vs-ring flow rigidity, nose parallax, moire energy; make flash colours a real check (skin colour shift) or drop them from the reply.</td><td><code>libs/ml_runtime/services/opencv_burst_signals_service.py</code> (new signals on <code>BurstSignals</code>); <code>BurstDecisionPolicy</code> rules</td><td>G4</td><td>3&ndash;4</td></tr>
+  <tr><td>A8</td><td><span class="tag P2">P2</span></td><td><b>Kiosk / live capture screen</b> in the console: camera, face ring, ring-light, head-turn prompt, optional PIN lock with lockout. Needs A2 first. Keep the key server-side (BFF) as the colleague does.</td><td><code>frontend/src/features/</code> (new feature folder); proxy route; Playwright and visual tests</td><td>G8</td><td>5&ndash;8</td></tr>
+  <tr><td>A9</td><td><span class="tag P2">P2</span></td><td><b>Genuine/spoof benchmark screen</b> with CSV export on top of the existing evaluation runs.</td><td><code>frontend/src/features/monitoring</code> or reports; <code>libs/telemetry</code></td><td>G9</td><td>3&ndash;4</td></tr>
+  <tr><td>A10</td><td><span class="tag P2">P2</span></td><td><b>Database backup script and restore runbook</b> (pg_dump, retention, restore test) for the India-hosted deployment.</td><td><code>source-code/deploy/</code>, <code>Docs/runbook/</code></td><td>G11</td><td>1&ndash;2</td></tr>
+  <tr><td>A11</td><td><span class="tag P3">P3</span></td><td><b>Multi-face identify</b> endpoint (cap faces per photo, per-face liveness and gate, one allowance count per face).</td><td><code>libs/pipeline</code> new service; <code>recognition_api/routers/recognition</code></td><td>G7</td><td>3&ndash;4</td></tr>
+  <tr><td>A12</td><td><span class="tag P3">P3</span></td><td><b>Extra metrics:</b> roaming-rejection counter and liveness-tier label on spoof counter.</td><td><code>libs/observability/services/metrics_service.py</code></td><td>G10</td><td>0.5</td></tr>
+  <tr><td>A13</td><td><span class="tag P3">P3</span></td><td><b>Optional single-server bootstrap script</b> (Docker, swap, random secrets, tunnel) if on-premise delivery is confirmed.</td><td><code>source-code/deploy/</code></td><td>G11</td><td>1&ndash;2</td></tr>
+  <tr><td>A14</td><td><span class="tag P3">P3</span></td><td><b>Decide</b> whether a platform-level face directory (G12) is allowed under our privacy rules; likely "no".</td><td>Owner decision</td><td>G12</td><td>0</td></tr>
+</table>
+
+<h3>Suggested order</h3>
+<ol>
+  <li>A1, A3 and A4 can start in parallel (separate libraries).</li>
+  <li>A2 follows A1 (it needs the better yaw), then A5 measures all of it.</li>
+  <li>A6, A7, A10 next; A8 once A2 is stable; A9, A11&ndash;A13 last.</li>
+</ol>
+
+<h3>Open points for you</h3>
+<ul>
+  <li>Is the head-turn challenge in scope of the signed-off HLD/FRD, or does it need a change request first? (Changing a rejection into a challenge changes the API contract and the reply codes.)</li>
+  <li>Should duplicate-face refusal be on by default for every tenant, or a tenant setting?</li>
+  <li>Is a kiosk screen in scope, or does the capture agent plus customer devices cover live capture?</li>
+</ul>
+
+<p class="note">Limits of this analysis: both code bases were read, not run; accuracy, latency and UI quality were not measured. The admin OpenAPI file in <code>Docs/openapi</code> lists only 3 paths, so the console API surface was compared from the code, not from that file.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R100 - Proof that tenant isolation holds on every table</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R100 - Proof that tenant isolation holds on every table</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT01-014</td>
+<td>Row-level security is checked on every tenant table</td>
+<td>S199, S200</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S199</td>
+<td>Isolation tests on PostgreSQL</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong> (PostgreSQL 97)</td>
+</tr>
+<tr>
+<td>S200</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 2026-12-10</strong> (backend 3899, Vitest 1345, Playwright 292)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<p>This release changes no application code and needs no deployment; it adds a guard to the gate.
+- The test reads the database catalog and finds every table with a <code>tenant_id</code> column. Each must have row-level security switched on <strong>and forced</strong>, a policy that compares the row's tenant with the tenant of the session, and a policy for the platform role.
+- The app role is then tried on each table: with no tenant in the session it sees no rows, and with another tenant in the session it sees none of that tenant's rows (a table the app role may not read at all counts as isolated).
+- A table added later without these rules fails the gate, so the isolation cannot be forgotten.
+- <strong>One listed exception: <code>api_keys</code>.</strong> The device API finds the tenant from the key, so the key row must be read before a tenant is known. The table keeps only the hash of a key; the test checks there is no column that could hold the key itself.</p>
+<h2>Limit of this proof</h2>
+<p>The read checks run on the gate's database, where most tables are empty, so the catalog checks (policy present, forced) carry the guarantee; the data checks are behaviour proof on the rows that exist. Earlier tests (<code>test_rls_on_postgres.py</code>, the journey tests) show the policy hiding real rows.</p>
+<h2>Not in this release</h2>
+<ul>
+<li>Report jobs, signed links and schedules; the dashboard hourly roll-up (below about 10,000 checks a day it is not needed).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Switching <code>TENANT_PURGE_ENABLED</code> on (R99) is your decision.</li>
+<li>Accuracy and spoof on ABC pictures, load runs, hosting choice (AWS Mumbai).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3899 passed, 0 skipped, 3 xfailed; Vitest 1345)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 292 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; tenant isolation proven on every tenant table)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (97 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Playwright note: the machine was busy, so runs were slow. The first run had 3 extra failures (connection refused to the stand-in API; kept as <code>playwright-first-run.txt</code>). The full rerun had 292 passed, the 2 known failures and one more (<code>console-shell.spec.ts</code>, sign out with no server), which passed when its file was run alone (<code>playwright-console-shell-rerun.txt</code>, 7 passed). This is the same load flake seen in R97; no code of the console changed in this release.</p>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

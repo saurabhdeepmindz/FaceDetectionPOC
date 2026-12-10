@@ -30,14 +30,14 @@ from apps.admin_api.schemas.employees.employee_schema import (
 from apps.admin_api.utils.no_store_response_util import NoStoreResponseUtil
 from libs.common import InvalidRequestException, Principal, TenantScope
 from libs.database import IdempotencyGuard
-from libs.employees import EmployeeConsoleService, EmployeePhotoService
+from libs.employees import EmployeeConsoleService, EmployeeErasureService, EmployeePhotoService
 
 PREFIX = "/admin/v1/employees"
 KEY_HEADER = "Idempotency-Key"
 
 
 def build_employees_router(employees: EmployeeConsoleService, principal_of: Callable[[Request], Awaitable[Principal]], photos: EmployeePhotoService | None = None,
-                           guard: IdempotencyGuard | None = None) -> APIRouter:
+                           guard: IdempotencyGuard | None = None, erasure: EmployeeErasureService | None = None) -> APIRouter:
     """
     @class employees_router
     @story US-TEN02-001, US-TEN02-002, US-TEN02-003
@@ -70,6 +70,12 @@ def build_employees_router(employees: EmployeeConsoleService, principal_of: Call
     async def change_state(employee_id: uuid.UUID, body: EmployeeStateSchema, who: Principal = Depends(signed_in)) -> JSONResponse:  # noqa: B008
         """@method employees_router.change_state  200 the employee; 400 a bad state; 403 not an Administrator; 404 not in the tenant; 409 hint invalid_transition."""
         return NoStoreResponseUtil.apply(JSONResponse(await employees.set_active(who, employee_id, body.state)))
+
+    if erasure is not None:
+        @router.delete("/{employee_id}")
+        async def erase_employee(employee_id: uuid.UUID, who: Principal = Depends(signed_in)) -> JSONResponse:  # noqa: B008
+            """@method employees_router.erase_employee  200 `{deletion_record_id}`; 403 not an Administrator; 404 not in the tenant (also a second call). Removes the person and every face version for good."""
+            return NoStoreResponseUtil.apply(JSONResponse({"deletion_record_id": await erasure.erase_by_id(who, employee_id)}))
 
     if photos is not None and guard is not None:
         once = guard

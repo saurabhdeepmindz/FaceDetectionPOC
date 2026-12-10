@@ -15,6 +15,8 @@
 @subtask  ST-API01-001-BE-01
 @contract C-API01-01
 """
+import uuid
+
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
@@ -26,7 +28,7 @@ from apps.recognition_api.dependencies.tenant_gate_dependency import TenantGate
 from apps.recognition_api.dependencies.tenant_limits_guard_dependency import FeatureGuard
 from apps.recognition_api.presenters.enroll_response_presenter import EnrollResponsePresenter
 from apps.recognition_api.schemas.enrollment.enroll_request_schema import EnrollRequest
-from libs.common import InvalidRequestException, Principal, SandboxKeyPolicy
+from libs.common import InvalidRequestException, Principal, SandboxKeyPolicy, ServiceUnavailableException
 from libs.tenants import Feature
 
 router = APIRouter(prefix="/faces", tags=["faces"])
@@ -53,3 +55,22 @@ async def enroll(request: Request, response: Response, principal: Principal = De
     result = await pipelines.get_enrollment_pipeline().enroll(command)
     reply = EnrollResponsePresenter().present(result, str(getattr(request.state, "request_id", "")))
     return JSONResponse(reply, status_code=200, headers=limit_headers(response))
+
+
+@router.delete("/{external_user_id}")
+async def erase_face(external_user_id: str, request: Request, response: Response, group_id: str | None = None,
+                     principal: Principal = Depends(AppGuard("erase_guard"))) -> JSONResponse:  # noqa: B008
+    """
+    @method faces_router.erase_face
+    @story US-API07-001
+    Erases the person and every face version of the tenant of the key; the reply holds only the deletion record id. 400 a bad id; 401 no key; 403 no `erase` scope (a key made for this, TBD-API07-B04); 404 no such person (also the answer on a second call); 429 over the limit.
+    """
+    scope = TenantDependency()(principal)
+    await TenantGate()(request, scope.tenant_id, SandboxKeyPolicy.is_test_key(principal.subject_id))
+    await RateLimitGuard()(request, principal, response)
+    service = getattr(request.app.state, "erasure", None)
+    if service is None:
+        raise ServiceUnavailableException()
+    record = await service.erase_by_outside_id(uuid.UUID(str(scope.tenant_id)), principal.subject_id, external_user_id, group_id)
+    body = {"request_id": str(getattr(request.state, "request_id", "")), "outcome": "ok", "data": {"deletion_record_id": record}, "error": None}
+    return JSONResponse(body, status_code=200, headers={"Cache-Control": "no-store", **limit_headers(response)})

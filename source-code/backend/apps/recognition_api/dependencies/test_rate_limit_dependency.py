@@ -147,3 +147,28 @@ class TestRateLimitDependency:
         response = _response()
         asyncio.run(RateLimitDependency(FakeService(awaitable=False, remaining=9), _settings())(_key(), response))
         assert response.headers["X-RateLimit-Remaining"] == "9"
+
+
+class _DeviceLimits:
+    def __init__(self, own):
+        self.own, self.asked = own, []
+
+    async def limit_for(self, key_id):
+        self.asked.append(key_id)
+        return self.own
+
+
+class TestDeviceOwnLimit:
+    def test_a_device_limit_below_the_tenant_limit_counts_and_is_shown(self):
+        """@tc TC-API10-008-F03"""
+        service, response = FakeService(), _response()
+        dep = RateLimitDependency(service, _settings(), device_limits=_DeviceLimits(30))
+        asyncio.run(dep(_key("fdd_x1"), response))
+        assert service.calls == [("device:t-1:fdd_x1", 30, 60)] and response.headers["X-RateLimit-Limit"] == "30"
+
+    def test_a_device_limit_never_raises_the_tenant_limit_and_none_changes_nothing(self):
+        """@tc TC-API10-008-F04"""
+        service = FakeService()
+        asyncio.run(RateLimitDependency(service, _settings(), device_limits=_DeviceLimits(5000))(_key("fdd_x1"), _response()))
+        asyncio.run(RateLimitDependency(service, _settings(), device_limits=_DeviceLimits(None))(_key("fdd_x2"), _response()))
+        assert [c[1] for c in service.calls] == [600, 600]

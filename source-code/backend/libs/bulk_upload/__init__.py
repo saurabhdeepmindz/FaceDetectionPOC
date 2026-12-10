@@ -27,6 +27,7 @@ from libs.bulk_upload.repositories.upload_job import (
 )
 from libs.bulk_upload.services.bulk_enrol_worker_service import BulkEnrolWorker
 from libs.bulk_upload.services.bulk_upload_service import BulkUploadService, TooManyPhotosException
+from libs.bulk_upload.services.held_photo_purge_service import HELD_PHOTO_DAYS, HeldPhotoPurgeService
 
-__all__ = ["BulkEnrolWorker", "BulkUploadService", "JobView", "NewRow", "PendingRow", "RowView", "TooManyPhotosException", "UploadJobDatabaseRepository",
+__all__ = ["HELD_PHOTO_DAYS", "BulkEnrolWorker", "BulkUploadService", "HeldPhotoPurgeService", "JobView", "NewRow", "PendingRow", "RowView", "TooManyPhotosException", "UploadJobDatabaseRepository",
            "UploadJobModel", "UploadJobNotFoundException", "UploadJobPhotoModel", "UploadJobRepository", "UploadJobRowModel"]

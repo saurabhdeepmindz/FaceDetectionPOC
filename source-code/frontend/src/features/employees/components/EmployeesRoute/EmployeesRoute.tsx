@@ -23,7 +23,7 @@ import { EmployeesPage } from '../EmployeesPage';
 export interface EmployeesRouteProps {
   canChange: boolean;
   onSessionEnded: () => void;
-  service?: Pick<EmployeesService, 'list' | 'groups' | 'edit' | 'setActive'>;
+  service?: Pick<EmployeesService, 'list' | 'groups' | 'edit' | 'setActive' | 'erase'>;
 }
 
 /**
@@ -33,11 +33,11 @@ export interface EmployeesRouteProps {
  * @contract C-TEN02-01
  */
 export function EmployeesRoute({ canChange, onSessionEnded, service }: EmployeesRouteProps) {
-  const { params, state, groups, rows, search, showMore, edit, setActive } = useEmployees(service);
+  const { params, state, groups, rows, search, showMore, edit, setActive, erase } = useEmployees(service);
   useEffect(() => {
     if (state.kind === 'session_ended') onSessionEnded();
   }, [state.kind, onSessionEnded]);
   return (
-    <EmployeesPage canChange={canChange} params={params} state={state} groups={groups} rows={rows} onSearch={(p) => void search(p)} onMore={() => void showMore()} onEdit={(r, n, g, d) => void edit(r, n, g, d)} onSetActive={(id, s) => void setActive(id, s)} onRetry={() => void search(START)} />
+    <EmployeesPage canChange={canChange} params={params} state={state} groups={groups} rows={rows} onSearch={(p) => void search(p)} onMore={() => void showMore()} onEdit={(r, n, g, d) => void edit(r, n, g, d)} onSetActive={(id, s) => void setActive(id, s)} onErase={(id) => void erase(id)} onRetry={() => void search(START)} />
   );
 }

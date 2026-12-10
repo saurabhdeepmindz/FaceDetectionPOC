@@ -57,6 +57,22 @@ class LivenessSettings(BaseSettings):
     ir_contrast_min: float = Field(default=14.0, ge=0.0, le=255.0)
     ir_brightness_min: float = Field(default=20.0, ge=0.0, le=255.0)
     ir_brightness_max: float = Field(default=245.0, ge=0.0, le=255.0)
+    # R104: dim face. The face is brightened before it is scored and the appearance limits (rule 2 and the single photo line) drop a little, never below a floor.
+    low_light_enabled: bool = True
+    low_light_face_brightness: float = Field(default=78.0, ge=20.0, le=150.0)  # mean grey level of the face box (0 to 255) under which a face counts as dim
+    low_light_mean_relief: float = Field(default=0.07, ge=0.0, le=0.2)
+    low_light_photo_relief: float = Field(default=0.06, ge=0.0, le=0.2)
+    low_light_mean_floor: float = Field(default=0.45, ge=0.0, le=1.0)
+    low_light_photo_floor: float = Field(default=0.30, ge=0.0, le=1.0)
+
+    # R106: head-turn challenge. A borderline burst (not a clear spoof) is asked to turn the head once instead of being refused.
+    head_turn_enabled: bool = True
+    head_turn_life_seconds: int = Field(default=35, ge=5, le=300)
+    head_turn_min_yaw_change: float = Field(default=9.0, ge=3.0, le=45.0)  # degrees of head turn, in the asked direction, between the first photo and the best one
+    head_turn_floor: float = Field(default=0.36, ge=0.0, le=1.0)  # a burst whose mean score is under this is refused as a spoof, never offered the challenge
+    head_turn_floor_dim: float = Field(default=0.26, ge=0.0, le=1.0)  # the same floor for a dim face
+    head_turn_same_person_min: float = Field(default=0.30, ge=0.0, le=1.0)  # cosine similarity between the first and the turned photo of the one burst
+
     # repeated spoof refusals from one key
     spoof_alert_threshold: int = Field(default=5, ge=1, le=1000)
     spoof_alert_window_seconds: int = Field(default=60, ge=10, le=3600)
@@ -65,4 +81,6 @@ class LivenessSettings(BaseSettings):
     def _ranges_make_sense(self) -> "LivenessSettings":
         if self.frames_min > self.frames_max or self.rule4_score_low > self.rule4_score_high or self.ir_brightness_min >= self.ir_brightness_max:
             raise ValueError("a range in the live-person settings is the wrong way round")
+        if self.head_turn_floor_dim > self.head_turn_floor:
+            raise ValueError("the dim-face floor of the head-turn challenge cannot be above the normal floor")
         return self

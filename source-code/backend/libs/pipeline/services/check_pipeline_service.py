@@ -19,18 +19,24 @@
 @owasp    A09 AC-SEC-API-02-17
 """
 import time
+from dataclasses import dataclass
 from typing import Any, Protocol
 
-from libs.common import BaseApiException, RejectionReplyPolicy, TenantScope
+from libs.common import BaseApiException, RejectionReplyPolicy, ServiceUnavailableException, TenantScope
 from libs.ml_runtime import FaceEmbedderPort
+from libs.pipeline.errors.head_turn_required_exception import HeadTurnRequiredException
 from libs.pipeline.errors.photo_rejected_exception import PhotoRejectedException
 from libs.pipeline.ports.live_person_port import LivePersonPort
-from libs.pipeline.ports.policy_reader_port import PolicyReaderPort, TenantCheckPolicy
+from libs.pipeline.ports.policy_reader_port import PolicyReaderPort, TenantCheckPolicy, prepare_policy
 from libs.pipeline.services.call_record_service import CallRecordService
 from libs.pipeline.services.capture_stage_service import CaptureStageService
 from libs.recognition import VerifyService
 
 CHALLENGE_CODE = "INVALID_OR_REPLAYED_CHALLENGE"
+HEAD_TURN_REQUIRED = "HEAD_TURN_CHALLENGE_REQUIRED"
+HEAD_TURN_FAILED = "HEAD_TURN_CHALLENGE_FAILED"
+HEAD_TURN_PASS = "LIVE_3D_HEAD_TURN_VERIFIED"
+STORE_DOWN = (OSError, TimeoutError, RuntimeError)
 QUALITY_NAMES = ("face_height_pct", "face_center_offset_pct", "yaw", "pitch", "roll", "faces_found", "background_faces_ignored")
 
 
@@ -45,6 +51,21 @@ class VerifyInput(Protocol):
     ir_image: str | None
     challenge_id: str | None
     threshold: float | None
+
+
+@dataclass(frozen=True)
+class ResumedCommand:
+    """The command of a check that was answered with a head-turn challenge: the old call's facts from the challenge, the new photos from the caller."""
+
+    tenant_id: str
+    key_id: str
+    group_id: str
+    photos: tuple[str, ...]
+    external_user_id: str | None = None
+    top_k: int | None = None
+    threshold: float | None = None
+    ir_image: str | None = None
+    challenge_id: str | None = None
 
 
 class CheckPipelineService:
@@ -62,10 +83,12 @@ class CheckPipelineService:
     """
 
     def __init__(self, live: LivePersonPort, policies: PolicyReaderPort, capture: CaptureStageService, embedder: FaceEmbedderPort,
-                 verifier: VerifyService, records: CallRecordService, request_id: Any = None, identifier: Any = None) -> None:
+                 verifier: VerifyService, records: CallRecordService, request_id: Any = None, identifier: Any = None,
+                 turns: Any = None, turn_check: Any = None) -> None:
         self._live, self._policies, self._capture, self._embedder = live, policies, capture, embedder
         self._verifier, self._records, self._request_id = verifier, records, request_id or (lambda: "")
         self._identifier = identifier
+        self._turns, self._turn_check = turns, turn_check  # R106: a HeadTurnChallengeService and a HeadTurnCheckService, or None for no head-turn challenge
 
     async def verify(self, command: VerifyInput) -> dict:
         """
@@ -82,19 +105,47 @@ class CheckPipelineService:
         """
         return await self._call(command, "identify", self._identify_work)
 
-    async def _call(self, command: Any, call: str, work: Any) -> dict:
+    async def complete(self, tenant_id: str, key_id: str, token: str, photos: tuple[str, ...]) -> dict:
+        """
+        @method CheckPipelineService.complete
+        @story US-API03-018
+        @owasp A01 AC-SEC-API-03-20
+        Finishes a check that was answered with HEAD_TURN_CHALLENGE_REQUIRED. The token works once, for its own tenant; the whole check then runs again on the
+        new photos (gate, live-person rules without the challenge, head turn, template, match), so the person is judged by the new photos only. Returns
+        `{"call", "group_id", "result"}`.
+        """
+        if self._turns is None or self._turn_check is None:
+            raise ServiceUnavailableException()
+        try:
+            record = self._turns.consume(tenant_id, token)
+        except STORE_DOWN:
+            raise ServiceUnavailableException() from None
+        if record is None:
+            raise PhotoRejectedException(CHALLENGE_CODE, "The challenge is unknown, expired or already used.", "Start again.")
+        command = ResumedCommand(tenant_id, key_id, record.group_id, photos, record.external_user_id, record.top_k, record.threshold)
+        work = self._verify_work if record.call == "verify" else self._identify_work
+        result = await self._call(command, record.call, work, turn=record)
+        return {"call": record.call, "group_id": record.group_id, "result": result}
+
+    async def _call(self, command: Any, call: str, work: Any, turn: Any = None) -> dict:
         started, timings, policy = time.perf_counter(), {}, None
         try:
             self.consume_challenge(command.tenant_id, command.challenge_id)
+            await prepare_policy(self._policies, command.tenant_id)
             policy = self._policies.read(command.tenant_id)
-            seen, embedding = self._capture_and_embed(command, policy, timings)
+            seen, embedding = self._capture_and_embed(command, policy, timings, turn)
+            match_started = time.perf_counter()
             result = await work(command, TenantScope.for_tenant(command.tenant_id, command.key_id), embedding.vector, policy, seen)
+            timings["match"] = round((time.perf_counter() - match_started) * 1000, 1)
         except BaseApiException as refusal:
             timings["total"] = round((time.perf_counter() - started) * 1000, 1)
+            refusal = self._head_turn_reply(refusal, command, call, turn)
             await self._write(command, "refused" if isinstance(refusal, PhotoRejectedException) else "failed", refusal.code, timings, policy, call)
             raise self._standard_reply(refusal) from refusal
         timings["total"] = round((time.perf_counter() - started) * 1000, 1)
         result.update(self._common(seen, policy, timings))
+        if turn is not None:
+            result["liveness"]["reason"] = HEAD_TURN_PASS  # R106: the person passed through the head-turn challenge
         await self._write(command, "matched" if result["matched"] else "not_matched", None, timings, policy, call, result["gate"], result)
         return result
 
@@ -102,16 +153,51 @@ class CheckPipelineService:
     def _standard_reply(refusal: BaseApiException) -> BaseApiException:
         """A photo refusal with a known code gets the standard message and hint of the list; other refusals pass unchanged."""
         policy = RejectionReplyPolicy()
+        if isinstance(refusal, HeadTurnRequiredException):
+            return refusal
         if isinstance(refusal, PhotoRejectedException) and policy.known(refusal.code):
             reply = policy.reply_for(refusal.code)
             return PhotoRejectedException(reply.code, reply.message, reply.hint)
         return refusal
 
-    def _capture_and_embed(self, command: Any, policy: TenantCheckPolicy, timings: dict) -> tuple[Any, Any]:
+    def _head_turn_reply(self, refusal: BaseApiException, command: Any, call: str, turn: Any) -> BaseApiException:
+        """
+        @method CheckPipelineService._head_turn_reply
+        @story US-API03-018
+        A borderline live-person refusal of a first call becomes the head-turn challenge (a token is issued for this tenant and call). A call that was
+        already resumed never gets a second challenge; a store that fails refuses the call (503).
+        """
+        if turn is not None or self._turns is None or not isinstance(refusal, PhotoRejectedException) or refusal.code != HEAD_TURN_REQUIRED:
+            return refusal
+        try:
+            issued = self._turns.issue(command.tenant_id, call, command.group_id, getattr(command, "external_user_id", None),
+                                       getattr(command, "top_k", None), command.threshold)
+        except STORE_DOWN:
+            return ServiceUnavailableException()
+        return HeadTurnRequiredException(issued.token, issued.direction, issued.required_yaw_change, issued.expires_in_seconds, issued.instruction)
+
+    def _capture_and_embed(self, command: Any, policy: TenantCheckPolicy, timings: dict, turn: Any = None) -> tuple[Any, Any]:
         step = time.perf_counter()
-        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on)
+        ask = self._turns is not None and turn is None  # R106: a first call may be answered with a head-turn challenge; a resumed one may not
+        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on, ask)
         timings["capture"] = round((time.perf_counter() - step) * 1000, 1)
-        return seen, self._embedder.embed(seen.best_image)
+        if turn is not None:
+            self._check_turn(seen, turn, policy)
+        embed_started = time.perf_counter()
+        embedding = self._embedder.embed(seen.best_image)
+        timings["embed"] = round((time.perf_counter() - embed_started) * 1000, 1)
+        return seen, embedding
+
+    def _check_turn(self, seen: Any, turn: Any, policy: TenantCheckPolicy) -> None:
+        """
+        @method CheckPipelineService._check_turn
+        @story US-API03-018
+        The head must have turned in the asked direction and be one person. A tenant that switched the live-person check off cannot reach this (no challenge
+        is issued for it); if it does, the head turn is still judged.
+        """
+        verdict = self._turn_check.check(list(seen.images), turn.direction)
+        if not verdict.ok:
+            raise PhotoRejectedException(HEAD_TURN_FAILED, "A live face could not be confirmed.", "Show a live face.")
 
     def _common(self, seen: Any, policy: TenantCheckPolicy, timings: dict) -> dict:
         live = {"is_live": seen.live.is_live, "tier": seen.live.tier, "score": seen.live.score, "reason": None}

@@ -49,12 +49,25 @@ class TestListUsers:
         names = {i["username"] for i in k.user_list(p["root"]).json()["items"]}
         assert names == {"boss@abc.example", "admin@xyz.example", "help@dm.example"}
 
-    def test_support_and_viewers_see_nobody_and_no_session_is_401(self):
+    def test_a_viewer_sees_nobody_and_no_session_is_401(self):
         """@tc TC-LGN01-003-S10"""
         k, p = world()
-        for who in ("help", "v1"):
-            assert k.user_list(p[who]).json() == {"items": []}
+        assert k.user_list(p["v1"]).json() == {"items": [], "read_only": False}
         assert k.user_list().status_code == 401
+
+    def test_view_only_support_reads_the_list_and_is_told_it_is_read_only(self):
+        """@tc TC-PLT04-014-J10"""
+        k, p = world()
+        r = k.user_list(p["help"]).json()
+        assert r["read_only"] is True and {i["username"] for i in r["items"]} == {"boss@abc.example", "admin@xyz.example", "root@dm.example", "help@dm.example"}
+        assert k.user_list(p["root"]).json()["read_only"] is False
+
+    def test_view_only_support_cannot_change_anything(self):
+        """@tc TC-PLT04-014-S10"""
+        k, p = world()
+        calls = [k.unlock_user(p["boss"].id, p["help"]), k.set_state(p["boss"].id, "disable", p["help"]), k.set_role(p["help"].id, "platform_super_admin", p["help"]),
+                 k.remove_user(p["root"].id, p["help"]), k.invite({"username": "x@dm.example", "role": "platform_support"}, p["help"])]
+        assert [c.status_code for c in calls] == [403, 403, 403, 403, 403]
 
 
 class TestUnlockUser:

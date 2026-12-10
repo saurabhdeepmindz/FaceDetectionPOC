@@ -20,9 +20,25 @@ import { usersService } from '../services/users.service';
 import type { UsersService } from '../services/users.service';
 import type { UserRow } from '../types/users.types';
 
-export type UsersState = { kind: 'loading' } | { kind: 'ready'; items: UserRow[] } | { kind: 'session_ended' } | { kind: 'failed' };
+export type UsersState = { kind: 'loading' } | { kind: 'ready'; items: UserRow[]; readOnly?: boolean } | { kind: 'session_ended' } | { kind: 'failed' };
 export type InviteOutcome = { kind: 'idle' } | { kind: 'inviting' } | { kind: 'invited'; username: string } | { kind: 'forbidden' } | { kind: 'conflict' } | { kind: 'mail_failed' } | { kind: 'invalid' } | { kind: 'failed' };
-export type ChangeOutcome = { kind: 'working' } | { kind: 'sent' } | { kind: 'cancelled' } | { kind: 'conflict' } | { kind: 'mail_failed' } | { kind: 'role_changed' } | { kind: 'disabled' } | { kind: 'enabled' } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'failed' };
+export type ChangeOutcome =
+  | { kind: 'working' }
+  | { kind: 'sent' }
+  | { kind: 'cancelled' }
+  | { kind: 'conflict' }
+  | { kind: 'mail_failed' }
+  | { kind: 'role_changed' }
+  | { kind: 'disabled' }
+  | { kind: 'enabled' }
+  | { kind: 'factor_reset' }
+  | { kind: 'nothing_to_reset' }
+  | { kind: 'factor_mail_failed' }
+  | { kind: 'last_super_admin' }
+  | { kind: 'last_tenant_admin' }
+  | { kind: 'forbidden' }
+  | { kind: 'not_found' }
+  | { kind: 'failed' };
 export type UnlockOutcome = { kind: 'unlocking' } | { kind: 'unlocked' } | { kind: 'forbidden' } | { kind: 'not_found' } | { kind: 'failed' };
 
 /**
@@ -31,21 +47,25 @@ export type UnlockOutcome = { kind: 'unlocking' } | { kind: 'unlocked' } | { kin
  * @subtask ST-LGN01-003-FE-03
  * @contract C-LGN01-03
  */
-export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change' | 'invite' | 'setRole' | 'invitation'> = usersService) {
+export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change' | 'invite' | 'setRole' | 'invitation' | 'remove' | 'resetFactor'> = usersService) {
   const [state, setState] = useState<UsersState>({ kind: 'loading' });
   const [unlocks, setUnlocks] = useState<Record<string, UnlockOutcome>>({});
   const [changes, setChanges] = useState<Record<string, ChangeOutcome>>({});
-  const [inviteOutcome, setInviteOutcome] = useState<InviteOutcome>({ kind: 'idle' });
+  const [inviteOutcome, setInviteOutcome] = useState<InviteOutcome>({
+    kind: 'idle',
+  });
+  const [removed, setRemoved] = useState<string | null>(null);
   const running = useRef(new Set<string>());
 
   const reload = useCallback(async (): Promise<void> => {
     setState({ kind: 'loading' });
     try {
       const r = await service.list();
-      setState(r.kind === 'ok' ? { kind: 'ready', items: r.items } : r);
+      setState(r.kind === 'ok' ? { kind: 'ready', items: r.items, readOnly: r.readOnly } : r);
       if (r.kind === 'ok') {
         setUnlocks({});
         setChanges({});
+        setRemoved(null);
       }
     } catch {
       setState({ kind: 'failed' });
@@ -83,8 +103,18 @@ export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change
         const r = await service.change(id, action);
         if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
         else if (r.kind === 'changed') {
-          setChanges((now) => ({ ...now, [id]: { kind: action === 'disable' ? 'disabled' : 'enabled' } }));
-          setState((now) => (now.kind === 'ready' ? { kind: 'ready', items: now.items.map((p) => (p.id === id ? { ...p, status: r.status } : p)) } : now));
+          setChanges((now) => ({
+            ...now,
+            [id]: { kind: action === 'disable' ? 'disabled' : 'enabled' },
+          }));
+          setState((now) =>
+            now.kind === 'ready'
+              ? {
+                  kind: 'ready',
+                  items: now.items.map((p) => (p.id === id ? { ...p, status: r.status } : p)),
+                }
+              : now,
+          );
         } else setChanges((now) => ({ ...now, [id]: { kind: r.kind } }));
       } catch {
         setChanges((now) => ({ ...now, [id]: { kind: 'failed' } }));
@@ -107,7 +137,14 @@ export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change
         if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
         else if (r.kind === 'changed') {
           setChanges((now) => ({ ...now, [id]: { kind: 'role_changed' } }));
-          setState((now) => (now.kind === 'ready' ? { kind: 'ready', items: now.items.map((p) => (p.id === id ? { ...p, role: r.role } : p)) } : now));
+          setState((now) =>
+            now.kind === 'ready'
+              ? {
+                  kind: 'ready',
+                  items: now.items.map((p) => (p.id === id ? { ...p, role: r.role } : p)),
+                }
+              : now,
+          );
         } else setChanges((now) => ({ ...now, [id]: { kind: r.kind } }));
       } catch {
         setChanges((now) => ({ ...now, [id]: { kind: 'failed' } }));
@@ -126,7 +163,13 @@ export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change
       try {
         const r = await service.invitation(id, action);
         if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
-        else setChanges((now) => ({ ...now, [id]: { kind: r.kind === 'done' ? (action === 'resend' ? 'sent' : 'cancelled') : r.kind } }));
+        else
+          setChanges((now) => ({
+            ...now,
+            [id]: {
+              kind: r.kind === 'done' ? (action === 'resend' ? 'sent' : 'cancelled') : r.kind,
+            },
+          }));
       } catch {
         setChanges((now) => ({ ...now, [id]: { kind: 'failed' } }));
       } finally {
@@ -137,6 +180,55 @@ export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change
   );
   const resend = useCallback((id: string) => invitation(id, 'resend'), [invitation]);
   const cancel = useCallback((id: string) => invitation(id, 'cancel'), [invitation]);
+
+  const remove = useCallback(
+    async (id: string, username: string): Promise<void> => {
+      if (running.current.has(id)) return;
+      running.current.add(id);
+      setChanges((now) => ({ ...now, [id]: { kind: 'working' } }));
+      try {
+        const r = await service.remove(id);
+        if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
+        else if (r.kind === 'removed') {
+          setChanges((now) => {
+            const { [id]: _gone, ...rest } = now;
+            return rest;
+          });
+          setRemoved(username);
+          setState((now) => (now.kind === 'ready' ? { ...now, items: now.items.filter((p) => p.id !== id) } : now));
+        } else setChanges((now) => ({ ...now, [id]: { kind: r.kind } }));
+      } catch {
+        setChanges((now) => ({ ...now, [id]: { kind: 'failed' } }));
+      } finally {
+        running.current.delete(id);
+      }
+    },
+    [service],
+  );
+
+  const resetFactor = useCallback(
+    async (id: string): Promise<void> => {
+      if (running.current.has(id)) return;
+      running.current.add(id);
+      setChanges((now) => ({ ...now, [id]: { kind: 'working' } }));
+      try {
+        const r = await service.resetFactor(id);
+        if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
+        else
+          setChanges((now) => ({
+            ...now,
+            [id]: {
+              kind: r.kind === 'sent' ? 'factor_reset' : r.kind === 'conflict' ? 'nothing_to_reset' : r.kind === 'mail_failed' ? 'factor_mail_failed' : r.kind,
+            },
+          }));
+      } catch {
+        setChanges((now) => ({ ...now, [id]: { kind: 'failed' } }));
+      } finally {
+        running.current.delete(id);
+      }
+    },
+    [service],
+  );
 
   const inviting = useRef(false);
   const invite = useCallback(
@@ -160,5 +252,21 @@ export function useUsers(service: Pick<UsersService, 'list' | 'unlock' | 'change
     [service],
   );
 
-  return { state, unlocks, changes, inviteOutcome, unlock, disable, enable, setRole, invite, resend, cancel, reload };
+  return {
+    state,
+    unlocks,
+    changes,
+    inviteOutcome,
+    removed,
+    remove,
+    resetFactor,
+    unlock,
+    disable,
+    enable,
+    setRole,
+    invite,
+    resend,
+    cancel,
+    reload,
+  };
 }

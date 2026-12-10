@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R64 - Admin application, part 35 (EPIC-PLT-04): Action Log screen, Support reads, test packs</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R64 - Admin application, part 35 (EPIC-PLT-04): Action Log screen, Support reads, test packs</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>The release recommended after R63 (action log screen, Support menu, test packs). It is closed before R65, which follows it.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT04-007</td>
+<td>Read the action log of the platform administrators in the console</td>
+<td>S127, S128</td>
+</tr>
+<tr>
+<td>US-PLT04-009</td>
+<td>Support reaches the Platform Administrator Users page from the menu</td>
+<td>S128</td>
+</tr>
+<tr>
+<td>Test packs</td>
+<td>EPIC-PLT-04, EPIC-TEN-09, EPIC-PLT-01, EPIC-PLT-05</td>
+<td>S127</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S127</td>
+<td>Support may read the log; console page; four test packs</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (backend 3575, PostgreSQL 63)</td>
+</tr>
+<tr>
+<td>S128</td>
+<td>Action Log screen, menu, browser tests</td>
+<td>6</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1218, Playwright 260)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>Action Log (Super Administrator and Support):</strong> a date filter and the rows of what platform administrators did (sign-ins, additions, role changes, unlocks, removals, resets): when (IST), who (name shortened), what, on whom, result. Newest first, more rows on request. Nothing in the console changes or deletes an entry. Support sees a note that the log is read only.</li>
+<li><strong>Menu:</strong> Action Log for both platform roles; Platform Administrator Users now also for Support (the page was already reachable by address and is read only for Support).</li>
+<li><strong>Test packs:</strong> for each of the four epics, a table of every story with the number and kinds of test cases that name it, the security cases and the files, and a list of the stories that no case names:
+- <code>Docs/modules/PLT/testcases/TEST-PACK-EPIC-PLT-04-v0.1.md</code>
+- <code>Docs/modules/TEN/testcases/TEST-PACK-EPIC-TEN-09-v0.1.md</code>
+- <code>Docs/modules/PLT/testcases/TEST-PACK-EPIC-PLT-01-v0.1.md</code>
+- <code>Docs/modules/PLT/testcases/TEST-PACK-EPIC-PLT-05-v0.1.md</code></li>
+</ol>
+<h2>What the packs found</h2>
+<p>Stories with no test case that names them (not necessarily untested; the case may sit under a neighbouring story): EPIC-PLT-04 stories 1, 3, 4, 8, 9, 10, 11, 12, 15, 16; EPIC-TEN-09 stories 1, 6 to 12; EPIC-PLT-01 stories 5, 6, 12, 13, 14; EPIC-PLT-05 stories 10 to 15. For each, the decision is to build the case or accept the gap; none is a failing test.</p>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 30.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> Support may read the action log; the wording of the screen <code>[S]</code>.</li>
+<li>Not built: CSV export and a filter by person or action on the action log; cases for the listed gaps.</li>
+<li><strong>Device API:</strong> key check and pipelines (the real picture models and ABC photos); mail provider settings (the SMTP login is still refused with 535).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3575 passed, 0 skipped, 3 xfailed; Vitest 1218)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 260 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; a tenant person is refused the log, Support has no way to change an entry, log text is shown as text, a typed date cannot add a query parameter)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (63 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

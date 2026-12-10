@@ -40,11 +40,15 @@ class RecognitionSettings(BaseSettings):
     exact_scan_limit: int = Field(default=5000, ge=1, le=1_000_000)
     pool_start: int = Field(default=50, ge=10, le=20_000)  # index search: nearest faces of the tenant read first, then the group and active checks
     pool_limit: int = Field(default=20_000, ge=10, le=100_000)  # the pool grows 4 times at a time up to this, then the exact query is used
+    duplicate_check_enabled: bool = True  # R105: enrolment refuses a face that already belongs to another active employee of the tenant
+    duplicate_threshold: float = Field(default=0.52, gt=0.0, lt=1.0)  # cosine similarity at or above which two faces count as one person
 
     @model_validator(mode="after")
     def _ordered(self) -> "RecognitionSettings":
         if self.platform_min_threshold > self.default_threshold:
             raise ValueError("the platform minimum cannot be above the default threshold")
+        if self.duplicate_threshold < self.default_threshold:
+            raise ValueError("the duplicate threshold cannot be below the default match threshold")
         if self.top_k_default > self.top_k_limit:
             raise ValueError("the default candidate count cannot be above the limit")
         return self

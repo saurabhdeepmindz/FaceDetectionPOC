@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLD EPIC-API-03 Live-person check (v0.2 - change list)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>LLD EPIC-API-03 Live-person check (v0.2 - change list)</h1>
+<p>FaceDetectAPI (FDAPI) - Phase 1. Colour rule: black is stated or agreed; blue is Suggested, to confirm. Paths are relative to <code>source-code/backend/</code>. Version 0.2 is a change list over v0.1 (read v0.1 first); the code headers <code>@lld-synced v0.2</code> point here.</p>
+<h2>1. What changes and why</h2>
+<p>Change request CR-FDAPI-0001. Two stories: <strong>US-API03-017 Low-light relief</strong> (release R104, S207 and S208) and <strong>US-API03-018 Head-turn challenge</strong> (release R106, S211 and S212). The five ordered burst rules and the pass codes of v0.1 are unchanged; the policy gets one earlier softening step and one new outcome.</p>
+<h2>2. US-API03-017 Low-light relief (R104)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Action</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LowLightEnhancerService</code></td>
+<td>new: if the mean grey level of the face crop is under the setting, apply gamma and local contrast; returns the crop and a dim flag</td>
+<td><code>libs/ml_runtime/services/low_light_enhancer_service.py</code></td>
+</tr>
+<tr>
+<td><code>FaceCropLivePersonService</code></td>
+<td>brighten the crop before the model reads it; set the dim flag on the signals</td>
+<td><code>libs/ml_runtime/services/face_crop_live_person_service.py</code>, port <code>libs/ml_runtime/ports/live_person_model_port.py</code></td>
+</tr>
+<tr>
+<td><code>BurstDecisionPolicy</code></td>
+<td>for a dim face the pass mark may fall by the relief values but never below the floors; a dark picture never raises a pass</td>
+<td><code>libs/liveness/policies/burst_decision_policy.py</code></td>
+</tr>
+<tr>
+<td>Burst and single-photo services</td>
+<td>pass the dim flag</td>
+<td><code>libs/liveness/services/{burst,single_photo}_liveness_service.py</code></td>
+</tr>
+<tr>
+<td><code>LivenessSettings.low_light_*</code></td>
+<td>new: <code>enabled</code>, <code>face_brightness</code> 78, <code>mean_relief</code> 0.07, <code>photo_relief</code> 0.06, <code>mean_floor</code> 0.45, <code>photo_floor</code> 0.30 (all with ranges)</td>
+<td><code>config/liveness.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>Tests: <code>TC-API03-017-P01</code> to <code>P14</code>, <code>S04</code> to <code>S09</code> (<code>test_low_light_enhancer_service.py</code>, <code>test_low_light_relief.py</code>).</p>
+<h2>3. US-API03-018 Head-turn challenge (R106)</h2>
+<p>New outcome <code>HEAD_TURN_REQUIRED</code>: the burst is plainly a face (mean score at or above <code>head_turn_floor</code> 0.36, or 0.26 for a dim face) but the decision would be a challengeable refusal. The reply carries a one-time token, the direction (<code>turn_left</code> or <code>turn_right</code>), the seconds allowed and the number of photos. The terminal calls <code>POST /v1/faces/challenge-complete</code> with the token and 2 to 5 new photos.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Action</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BurstDecisionPolicy._softened</code></td>
+<td>return <code>HEAD_TURN_REQUIRED</code> for challengeable codes when allowed</td>
+<td><code>libs/liveness/policies/burst_decision_policy.py</code></td>
+</tr>
+<tr>
+<td><code>HeadTurnChallengeService</code></td>
+<td>make the challenge: random token (digits and letters, 32 or more), random direction, time to live; saves it in the turn store</td>
+<td><code>libs/liveness/services/head_turn_challenge_service.py</code></td>
+</tr>
+<tr>
+<td><code>HeadTurnCheckService</code></td>
+<td>on completion judge the new burst: the head must have turned the right way by at least the minimum yaw change; the same person throughout the burst</td>
+<td><code>libs/liveness/services/head_turn_check_service.py</code></td>
+</tr>
+<tr>
+<td><code>TurnStorePort</code> and <code>RedisTurnStoreService</code></td>
+<td>save and <code>consume</code> (read and delete in one step); holds tenant, call, group, user, direction, top_k and threshold only</td>
+<td><code>libs/liveness/ports/turn_store_port.py</code>, <code>libs/cache/services/redis_turn_store_service.py</code></td>
+</tr>
+<tr>
+<td><code>LIVE_3D_HEAD_TURN_VERIFIED</code></td>
+<td>new pass code</td>
+<td><code>libs/liveness/enums/live_pass_code_enum.py</code></td>
+</tr>
+<tr>
+<td><code>CheckPipelineService.complete</code></td>
+<td>consume the token (tenant-bound); unknown, used or expired token gives <code>INVALID_OR_REPLAYED_CHALLENGE</code>; store failure gives 503; then run the whole check again on the new photos</td>
+<td><code>libs/pipeline/services/check_pipeline_service.py</code></td>
+</tr>
+<tr>
+<td><code>HeadTurnRequiredException</code>, error body <code>details</code></td>
+<td>carry token and direction in the standard error reply</td>
+<td><code>libs/pipeline/errors/head_turn_required_exception.py</code>, <code>libs/common/models/error_body_model.py</code>, <code>libs/common/services/error_body_service.py</code></td>
+</tr>
+<tr>
+<td>Route and schema</td>
+<td><code>POST /v1/faces/challenge-complete</code> (device key, same guards as the other check routes)</td>
+<td><code>apps/recognition_api/routers/liveness/challenge_complete_router.py</code>, <code>.../schemas/liveness/challenge_complete_request_schema.py</code>, <code>.../dependencies/pipeline_dependency.py</code></td>
+</tr>
+<tr>
+<td><code>allow_challenge</code></td>
+<td>the single-photo, enrolment and standalone routes never offer a challenge</td>
+<td><code>libs/liveness/ports/live_person_check_port.py</code> and the stage services</td>
+</tr>
+<tr>
+<td><code>LivenessSettings.head_turn_*</code></td>
+<td>new: <code>enabled</code>, <code>floor</code>, <code>floor_dim</code>, <code>life_seconds</code> 35, <code>min_yaw_change</code> 9 degrees, <code>same_person_min</code> 0.30 (with ranges)</td>
+<td><code>config/liveness.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>Privacy and safety rules: no photo and no face record is stored; the token is single-use and bound to its tenant; identity and liveness come from the completion photos only; a challenge can only be asked of a burst that has already shown a plain face; an <code>INVALID_OR_REPLAYED_CHALLENGE</code> reply does not say which of unknown, used or expired applies.</p>
+<p>Tests: <code>TC-API03-018-P01</code> to <code>P26</code>, <code>S01</code> to <code>S28</code> (<code>test_head_turn_policy.py</code>, <code>test_head_turn_services.py</code>, <code>test_redis_turn_store_service.py</code>, <code>test_head_turn_pipeline.py</code>, <code>tests/api/test_challenge_complete_route.py</code>, <code>test_error_body_details.py</code>, <code>test_liveness_door.py</code>).</p>
+<h2>4. Open points</h2>
+<ul>
+<li>A flat photo turned in front of the camera could fake a yaw change. Defence: planar-motion rule 3, passive models, the same-person check. To be measured on ABC's pictures (action A5, pending).</li>
+<li>The new reply code and route change the terminal contract: the terminal needs the "turn your head" step (owner to confirm; change request).</li>
+</ul></main></body></html>

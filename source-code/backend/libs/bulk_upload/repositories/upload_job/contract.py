@@ -18,6 +18,7 @@
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,14 @@ class UploadJobRepository(ABC):
     @abstractmethod
     async def pending(self, tenant_id: uuid.UUID, job_id: uuid.UUID, limit: int) -> list[PendingRow]:
         """The next pending rows with their sealed photos, in list order."""
+
+    @abstractmethod
+    async def stale_jobs(self, cutoff: datetime) -> list[tuple[uuid.UUID, uuid.UUID]]:
+        """(tenant, job) of every job still queued or running that was made before the cut-off, across tenants."""
+
+    @abstractmethod
+    async def expire_job(self, tenant_id: uuid.UUID, job_id: uuid.UUID, reason_code: str, hint: str) -> int:
+        """Refuse every pending row with the reason, delete every held photo of the job, count them in processed and refused, set the job `done`; returns the number of rows refused."""
 
     @abstractmethod
     async def finish_row(self, tenant_id: uuid.UUID, job_id: uuid.UUID, row_no: int, result: str, reason_code: str | None, hint: str | None) -> None:

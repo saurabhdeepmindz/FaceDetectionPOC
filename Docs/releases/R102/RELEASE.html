@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R102 - No known failing test left</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R102 - No known failing test left</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-SEC01-028</td>
+<td>A failed call shows only the console's own fixed message</td>
+<td>S203, S204</td>
+</tr>
+<tr>
+<td>US-LGN01-021</td>
+<td>Sign out still opens sign-in when the server cannot be reached</td>
+<td>S203, S204</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S203</td>
+<td>Repair two stale Playwright tests; longer wait in one flaky test</td>
+<td>3</td>
+<td><strong>Done 2026-12-10</strong></td>
+</tr>
+<tr>
+<td>S204</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 2026-12-10</strong> (backend 3908, Vitest 1345, Playwright 295, PostgreSQL 97)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>The two "known failures" were old tests, not product faults.</strong> <code>standard-error.spec.ts</code> was written before the console existed: it loaded the sign-in page (which makes no call) and expected the server's text on screen. It now loads the Dashboard as a tenant Administrator, answers every call with a faulty 503 that carries a stack, SQL, a path and a host name, and with a 403, and checks that the screen shows <strong>its own</strong> fixed message ("The dashboard could not be loaded." / "This page is for your organisation.") and none of the server text. This is the better rule: the console never prints what the server sends.</li>
+<li><strong>The sign-out test with no server</strong> failed in two full runs under load (it passed alone). It now waits up to 15 seconds for the sign-in page.</li>
+<li>No console or server code changed; nothing to deploy.</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Report jobs, signed links and schedules (next); the dashboard hourly roll-up (not needed below about 10,000 checks a day).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Provider papers and a signed privacy statement; <code>TENANT_PURGE_ENABLED</code> (R99) is your decision; ABC photos; AWS Mumbai.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3908 passed, 0 skipped, 3 xfailed; Vitest 1345)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 295 passed, <strong>0 known failures</strong>, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (97 passed; no database change)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

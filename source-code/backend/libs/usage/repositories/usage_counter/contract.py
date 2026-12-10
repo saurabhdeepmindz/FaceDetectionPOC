@@ -17,7 +17,7 @@ from typing import Protocol
 class UsageCounterStore(Protocol):
     """Counts one chargeable check for a tenant when `count` is true (the pipeline library's UsageCounterPort has the same shape)."""
 
-    async def count(self, tenant_id: str, count: bool) -> None: ...
+    async def count(self, tenant_id: str, count: bool, photos: int = 0, kind: str | None = None) -> None: ...
 
 
 __all__ = ["UsageCounterStore"]

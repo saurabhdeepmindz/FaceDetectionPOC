@@ -18,7 +18,7 @@
 from typing import Any
 
 from libs.common import BaseApiException, ForbiddenException, ServiceUnavailableException
-from libs.pipeline.ports.policy_reader_port import PolicyReaderPort
+from libs.pipeline.ports.policy_reader_port import PolicyReaderPort, prepare_policy
 from libs.pipeline.services.call_record_service import CallRecordService
 from libs.pipeline.services.capture_stage_service import CaptureStageService
 
@@ -63,6 +63,7 @@ class LivenessOnlyPipelineService:
         if self._records is None:
             raise ServiceUnavailableException()
         try:
+            await prepare_policy(self._policies, tenant_id)
             seen = self.run(tenant_id, photos, ir_image, challenge_id)
         except BaseApiException as refusal:
             code = getattr(refusal, "code", None)

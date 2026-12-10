@@ -24,7 +24,7 @@ from libs.api_keys.services.key_service import MAX_LABEL, KeyService
 from libs.common import ForbiddenException, InvalidRequestException, Principal, RoleCode, TenantScope
 
 SHOW_LIMIT = 100
-SCOPES = ("enroll", "recognize")
+SCOPES = ("enroll", "recognize", "erase")
 LABEL_FORM = re.compile(r"[^\x00-\x1f\x7f<>]{1,100}\Z")
 
 

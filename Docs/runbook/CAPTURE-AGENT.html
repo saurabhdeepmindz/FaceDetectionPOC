@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The capture agent for a USB camera (R72)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>The capture agent for a USB camera (R72)</h1>
+<p>Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: FaceDetectAPI (FDAPI). Audience: the person who installs the agent on a gate PC, and the Tenant Administrator who pairs it.</p>
+<p>The agent is a small Python program in <code>source-code/capture-agent/</code> (readme there). It does the same steps for every person: ask the device API for a one-time challenge, take a burst of 3 photos, send them with the challenge, show the result.</p>
+<h2>What you need</h2>
+<ul>
+<li>A PC (Windows or Linux) with a USB camera and Python 3.10 or newer.</li>
+<li>The address of the device API (recognition API) and of the console. Both must be <code>https://</code> (plain <code>http://</code> works only on the same PC, for a test).</li>
+<li>A Tenant Administrator in the console.</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>Install: <code>pip install ./capture-agent[camera,store]</code> (OpenCV for the camera, <code>keyring</code> for the operating system's credential store).</li>
+<li>In the console open <strong>Devices</strong>, choose <strong>Add device</strong>, type <strong>USB camera</strong>, give it a name. The page shows a <strong>pairing code once</strong> (valid 15 minutes).</li>
+<li>On the PC: <code>fdapi-agent pair --admin-url https://&lt;console&gt; --recognition-url https://&lt;device-api&gt;</code> and type the code. The agent prints the device name and where it kept the key; <strong>it never prints the key</strong>.</li>
+<li>Check one person: <code>fdapi-agent check --group &lt;group&gt;</code>. For a queue: <code>fdapi-agent watch --group &lt;group&gt;</code> (Enter for each person, <code>q</code> to stop).</li>
+<li>The Devices page now shows the device as active with its <strong>last seen</strong> time, and the check log names the device.</li>
+</ol>
+<h2>Lost or replaced PC</h2>
+<p>Revoke the device in the console (Devices &gt; Revoke). The key stops working within about a minute. On the old PC, if you still have it: <code>fdapi-agent forget</code>. Pair the new PC with a new device.</p>
+<h2>What the person at the gate sees</h2>
+<p><code>Recognised: &lt;employee id&gt; (similarity 0.93)</code>, <code>Not recognised.</code>, <code>Not recognised. The live-person check did not pass.</code>, or a plain sentence about the problem (camera, network, not allowed, too many checks). A result the agent cannot read is never shown as a pass.</p>
+<h2>Limits of this version</h2>
+<ul>
+<li>It prints the result on the screen of the PC; it does not open a door or call another system.</li>
+<li>No live preview; the person looks at the camera when asked.</li>
+<li>The device API runs on stand-ins until the real models arrive, so the answers are for the flow, not for accuracy.</li>
+<li>Client certificates and signed requests (other credential kinds) come later.</li>
+</ul></main></body></html>

@@ -40,6 +40,11 @@ export function readUsers(body: unknown): UserRow[] | null {
   return rows.every((r) => r !== null) ? (rows as UserRow[]) : null;
 }
 
+/** True when the list answer says the person only reads it (View-only Support); anything else is false. */
+export function readReadOnly(body: unknown): boolean {
+  return isBag(body) && body.read_only === true;
+}
+
 /** The answer of an invite: the new person, never locked, with no tenant shown. */
 export function readInvited(body: unknown): UserRow | null {
   return readRow(isBag(body) ? { ...body, locked: false } : null);

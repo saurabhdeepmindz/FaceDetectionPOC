@@ -15,6 +15,9 @@
 @subtask  ST-LGN01-003-BE-01
 @contract C-LGN01-03
 """
+from collections.abc import Awaitable, Callable
+from typing import Any
+
 from libs.accounts.enums.admin_role_enum import AccountState
 from libs.accounts.repositories.admin_user.contract import AdminUserRepository
 from libs.accounts.services.auth_audit_service import AuthAuditService
@@ -35,8 +38,10 @@ class FailedAttemptService:
     Class RTM: US-LGN01-003 | ST-LGN01-003-BE-01 | C-LGN01-03 | A07 AC-SEC-LGN-01-01
     """
 
-    def __init__(self, users: AdminUserRepository, settings: AuthSettingsService, audit: AuthAuditService, clock: ClockService) -> None:
+    def __init__(self, users: AdminUserRepository, settings: AuthSettingsService, audit: AuthAuditService, clock: ClockService,
+                 on_locked: Callable[[Any], Awaitable[None]] | None = None) -> None:
         self._users, self._settings, self._audit, self._clock = users, settings, audit, clock
+        self._on_locked = on_locked  # the recovery notice (US-LGN01-017); a failure here never changes the sign-in answer
 
     @staticmethod
     def is_locked(user: object) -> bool:
@@ -57,6 +62,11 @@ class FailedAttemptService:
         if not self.is_locked(user):
             await self._users.set_locked(user.id, self._clock.now_utc())
             await self._audit.record_lock(user.id, user.tenant_id)
+            if self._on_locked is not None:
+                try:
+                    await self._on_locked(user)
+                except Exception:  # noqa: BLE001  (the notice is a courtesy; the lock and the reply stand)
+                    pass
         return {"locked": True, "attempts_left": 0}
 
     async def register_success(self, user: object) -> None:

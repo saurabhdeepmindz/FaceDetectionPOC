@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R86 - Readiness and stage timings (EPIC-API-06)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R86 - Readiness and stage timings (EPIC-API-06)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API06-002</td>
+<td>Readiness that fails closed (<code>GET /health/ready</code>)</td>
+<td>S171</td>
+</tr>
+<tr>
+<td>US-API06-005</td>
+<td>The time of each stage in the reply and the log</td>
+<td>S172</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S171</td>
+<td>Readiness service, ping, routes, wiring</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong> (backend 3771)</td>
+</tr>
+<tr>
+<td>S172</td>
+<td>Stage timings, runbook, deployment, close</td>
+<td>5</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1332, Playwright 290, PostgreSQL 80)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong><code>GET /health/ready</code></strong> on the device API and the admin API: public, no key, no detail. 200 <code>ready</code> when the database answers (<code>SELECT 1</code>), the cache answers and, for the device API with the real models, the four model files and the manifest are in the model folder. Otherwise 503 <code>not_ready</code> with <code>ok</code> or <code>failed</code> for each need. A check that raises or takes more than 2 seconds is failed; with nothing wired the answer is 503; the answer is kept 5 seconds.</li>
+<li><strong>Container health checks stay on <code>/health/live</code></strong> (a database blip must not restart a healthy process); <code>/health/ready</code> is for load balancers, gate programs and monitors. See <code>Docs/runbook/HEALTH-CHECKS.md</code>.</li>
+<li><strong>Stage timings:</strong> verify and identify carry <code>capture</code>, <code>embed</code>, <code>match</code>, <code>total</code>; enrol carries <code>capture</code>, <code>embed</code>, <code>store</code>, <code>total</code> (also in the call log row and on the Audit Log page).</li>
+<li><strong>By hand (PC, real models):</strong> device API ready <code>cache ok, database ok, models ok</code>; admin API ready <code>cache ok, database ok</code>. A first verify after the start showed <code>embed</code> 7050 ms; the next calls 490 to 720 ms (the face model loads on first use).</li>
+<li><strong>Railway:</strong> both services deployed.</li>
+</ul>
+<h2>Found on the way</h2>
+<ul>
+<li><strong>The first gate run had 4 backend failures</strong> (kept in <code>test-results/regression/2026-12-10_first_run/</code>): the route inventory test (the new public route was not on the written public list), two standard-error-body tests (the 503 body had no <code>error</code> object) and one network buffer error of the PC (WinError 10055) while the Railway upload ran at the same time. Fixed: the 503 now uses the standard failure body (the failed needs are named in <code>error.fields</code>); <code>/health/ready</code> is added to the written public route list, which now has <strong>seven</strong> routes instead of six (DR-04 said six; the design of this story lists the ready route as public). <strong>Please confirm this change to the public list.</strong> The second gate run was clean.</li>
+<li><strong>Cold start:</strong> the first check after a start takes about 8 seconds, because the face model loads on first use. A terminal with a short time-out would fail that one call. Fix proposed for a next release: load the models at start and let <code>/health/ready</code> say ready only after that (the runbook tells to make one test call after a deployment until then).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>Not built (EPIC-API-06):</strong> the metrics route and monitoring hook-up (US-API06-003), the request id and process time headers check (US-API06-004), reports (US-API06-006 onward).</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3771 passed, 0 skipped, 3 xfailed; Vitest 1332)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the public list has a seventh route, to be confirmed by the owner; the route is public but gives only ok or failed per need, never a reason, address or secret; fails closed)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

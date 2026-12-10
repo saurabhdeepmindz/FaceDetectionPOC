@@ -39,6 +39,12 @@ class IdentifyPipelinePort(Protocol):
     async def identify(self, command: Any) -> Any: ...
 
 
+class CompletePipelinePort(Protocol):
+    """What the challenge-complete route needs: the token and the new photos in, `{"call", "group_id", "result"}` out (R106)."""
+
+    async def complete(self, tenant_id: str, key_id: str, token: str, photos: tuple[str, ...]) -> dict: ...
+
+
 class LivenessPipelinePort(Protocol):
     """What the standalone live-person route needs: one recorded run with the named fields."""
 
@@ -59,8 +65,9 @@ class PipelineDependency:
     """
 
     def __init__(self, enrollment: EnrollmentPipelinePort | None = None, verify: VerifyPipelinePort | None = None,
-                 identify: IdentifyPipelinePort | None = None, liveness: LivenessPipelinePort | None = None) -> None:
+                 identify: IdentifyPipelinePort | None = None, liveness: LivenessPipelinePort | None = None, complete: CompletePipelinePort | None = None) -> None:
         self._enrollment, self._verify, self._identify, self._liveness = enrollment, verify, identify, liveness
+        self._complete = complete
 
     def get_enrollment_pipeline(self) -> EnrollmentPipelinePort:
         """
@@ -100,3 +107,13 @@ class PipelineDependency:
         if self._liveness is None:
             raise ServiceUnavailableException()
         return self._liveness
+
+    def get_complete_pipeline(self) -> CompletePipelinePort:
+        """
+        @method PipelineDependency.get_complete_pipeline
+        @story US-API03-018
+        The head-turn completion pipeline, or 503 when none is installed (no real models, or no cache store).
+        """
+        if self._complete is None:
+            raise ServiceUnavailableException()
+        return self._complete

@@ -31,14 +31,15 @@ class RateLimitDependency:
     @story US-SEC01-011
     @subtask ST-SEC01-011-BE-06
     @owasp A04 AC-SEC-PLT-21
-    In plain words: one counter per API key (the limit is the tenant's saved limit when a limits reader is installed, else the platform setting); X-RateLimit-Limit, X-RateLimit-Remaining and, when refused, Retry-After.
+    In plain words: one counter per API key or device (the limit is the tenant's saved limit when a limits reader is installed, else the platform setting; a device with its own limit gets the lower of the two); X-RateLimit-Limit, X-RateLimit-Remaining and, when refused, Retry-After.
     @dependencies RateLimitService (injected), SecuritySettings, RateLimitedException
     Class RTM: US-SEC01-011 | ST-SEC01-011-BE-06 | no contract | A04 AC-SEC-PLT-21
     """
 
-    def __init__(self, service: Any, settings: SecuritySettings | None = None, window_seconds: int = WINDOW_SECONDS, limits: Any = None) -> None:
+    def __init__(self, service: Any, settings: SecuritySettings | None = None, window_seconds: int = WINDOW_SECONDS, limits: Any = None, device_limits: Any = None) -> None:
         self._service = service
         self._limits = limits
+        self._device_limits = device_limits
         self._settings = settings if settings is not None else SecuritySettings.from_environment()
         self._window = window_seconds
 
@@ -61,6 +62,10 @@ class RateLimitDependency:
         limit = self.limit
         if self._limits is not None and principal.tenant_id:
             limit = await self._limits.requests_per_minute(str(principal.tenant_id))  # the saved limit of the tenant; a failing read raises 503
+        if self._device_limits is not None:
+            own = await self._device_limits.limit_for(str(principal.subject_id))  # a device's own limit; it can only lower the tenant's limit
+            if own is not None:
+                limit = min(limit, own)
         result = self._service.hit(bucket, limit, self._window)
         result = await result if inspect.isawaitable(result) else result
         remaining = max(0, int(result.remaining))

@@ -52,6 +52,9 @@ _REPLIES = {
     "IR_NO_LIVE_FACE": ("A live face could not be confirmed.", _LIVE),
     "IR_FLAT_SURFACE_SPOOF": ("A live face could not be confirmed.", _LIVE),
     "USER_NOT_ENROLLED": ("This person is not enrolled.", "Contact the administrator."),
+    "HEAD_TURN_CHALLENGE_REQUIRED": ("A short turn of the head is needed to confirm a live face.", "Turn your head slightly as asked and send a new capture."),
+    "HEAD_TURN_CHALLENGE_FAILED": ("A live face could not be confirmed.", _LIVE),
+    "DUPLICATE_FACE_DETECTED": ("This face is already enrolled under another ID.", "Contact the administrator."),
 }
 GENERIC = ("The check could not be completed.", "Please try again.")
 

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R92 - Terminal result block and the conformance pack (EPIC-API-05)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R92 - Terminal result block and the conformance pack (EPIC-API-05)</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-10)</strong>.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API05-012</td>
+<td>The result block for the terminal in verify and identify</td>
+<td>S183</td>
+</tr>
+<tr>
+<td>US-API05-015</td>
+<td>The conformance pack</td>
+<td>S184</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S183</td>
+<td>Result block, documents</td>
+<td>4</td>
+<td><strong>Done 2026-12-10</strong> (backend 3864)</td>
+</tr>
+<tr>
+<td>S184</td>
+<td>Conformance pack, document, run, close</td>
+<td>5</td>
+<td><strong>Done 2026-12-10</strong> (Vitest 1337, Playwright 290, PostgreSQL 84)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Result block.</strong> The <code>data</code> of every verify and identify reply now has <code>result</code>: <code>decision</code> (<code>matched</code> or <code>not_matched</code>), <code>reason</code> (empty for a match; <code>BELOW_THRESHOLD</code> for a verify non-match, <code>NO_MATCH_IN_GROUP</code> for an identify non-match), and a <code>message</code> and <code>hint</code> in plain text a terminal can show as they are. A non-match stays HTTP 200, so the terminal needs no second call. No attendance, shift or late-mark field exists in the reply, and a test fails if one appears. Existing fields are unchanged, so current integrations keep working.</li>
+<li><strong>Conformance pack.</strong> <code>python -m scripts.conformance_check https://&lt;address&gt;</code> (with the key in the environment variable <code>FDAPI_CONFORMANCE_KEY</code>) runs 12 checks without any photo: liveness and readiness, the standard error envelope for no key, a wrong key, a bad body, a tenant named in the body and an unknown route; reply headers and the result block; rate-limit headers; erasing needs its own key scope; <code>/metrics</code> and the documentation page closed. It prints PASS or FAIL for each and exits non-zero on a failure. The key is never printed. The same checks run against the real application in the release tests, with deliberately broken replies to show each check can fail. The page for ABC is <code>Docs/conformance/CONFORMANCE-PACK.md</code>.</li>
+<li><strong>Run on the Railway test service</strong> with a made-up key (no real key was at hand): 6 of 12 passed. The 6 that failed are the ones that need a real key (they got 401, as they should for a made-up key) and the documentation page check: <strong>the test service has the documentation page switched on on purpose</strong> (development profile). The production service must pass that check. Please run the pack with a real key once a tenant key exists.</li>
+</ul>
+<h2>Not in this release, and why</h2>
+<ul>
+<li><strong>The signed webhook</strong> (US-API05-013): the LLD builds it only if ABC chooses the webhook way (Q-009); no answer yet.</li>
+<li><strong>Client certificate or signed request</strong> and <strong>the infrared option</strong>: not asked for.</li>
+<li><strong>Real-photo acceptance</strong> (accuracy, spoof) and <strong>load runs</strong>: need ABC photos and a sized server.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>Run the conformance pack with a real tenant key</strong> (make one in the console on the test service, tick Recognition only).</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<p>Note: the first full Playwright run had one extra failure, <code>tenant-created.spec.ts</code> (TC-PLT01-011-E01, 289 passed). It passed on its own (5 of 5) and in a second full run (290 passed, the two known failures only); this release touched no console screen. Both runs are kept: <code>playwright-first-run.txt</code> and <code>playwright.txt</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3864 passed, 0 skipped, 3 xfailed; Vitest 1337)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 290 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; the result block refuses extra fields; the conformance key is never printed; https only)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (84 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-10)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-10_release/</code> and the sprint folders.</p></main></body></html>

@@ -24,6 +24,7 @@ from libs.common import InvalidRequestException, MailHeaderService
 Sender = Callable[[dict[str, str], str], Awaitable[None]]
 SUBJECT = "Set up your administrator account"
 log = logging.getLogger(__name__)
+shown = logging.getLogger("uvicorn.error")  # the server log that always shows lines of level info
 
 
 class InvitationMailService:
@@ -46,6 +47,7 @@ class InvitationMailService:
             raise ValueError("link base, time limit and tries are needed")
         self._sender, self._headers, self._base = sender, headers, link_base.rstrip("/")
         self._timeout, self._tries, self._wait, self._sleep = timeout_seconds, extra_tries + 1, base_wait_seconds, sleep
+        self._last = "none"
 
     async def send_link(self, to: str, raw_token: str) -> bool:
         try:
@@ -56,15 +58,17 @@ class InvitationMailService:
         body = f"Open this link within 7 days to set your password: {self._base}/set-password?token={raw_token}\nIf you did not expect this, ignore the message."
         for attempt in range(self._tries):
             if await self._try_once(headers, body):
+                shown.info("invitation mail sent (try %d of %d)", attempt + 1, self._tries)
                 return True
             if attempt + 1 < self._tries:
                 await self._sleep(self._wait * 2**attempt)
-        log.warning("invitation mail not sent: the mail service did not answer in time")
+        log.warning("invitation mail not sent: the mail service did not take it after %d tries (last problem: %s)", self._tries, self._last)
         return False
 
     async def _try_once(self, headers: dict[str, str], body: str) -> bool:
         try:
             await asyncio.wait_for(self._sender(headers, body), self._timeout)
-        except Exception:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001
+            self._last = "no answer in time" if isinstance(error, TimeoutError) else type(error.__cause__ or error).__name__  # the kind only, never the text
             return False
         return True

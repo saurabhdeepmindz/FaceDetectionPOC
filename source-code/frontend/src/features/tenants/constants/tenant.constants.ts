@@ -81,6 +81,23 @@ export const RESULT_TEXT = {
   backToList: 'Back to Tenant List',
 } as const;
 
+export const TENANT_INVITATION_TEXT = {
+  title: 'Invitation',
+  help: 'Send the invitation e-mail to the first administrator of this tenant again. It goes to the address given when the tenant was created.',
+  button: 'Send invitation again',
+  sent: 'The invitation was sent again.',
+  alreadyAccepted: 'The administrator has already accepted the invitation.',
+  notSent: 'The invitation could not be sent. Try again later.',
+  linkHelp: 'No e-mail? Make a one-time link and hand it to the administrator yourself (your own mail, a message or a call). They open it and choose their own password. A new link cancels the older one.',
+  linkButton: 'Make invitation link',
+  linkLabel: 'One-time invitation link (shown once, valid 7 days)',
+  copy: 'Copy link',
+  copied: 'Copied.',
+  copyFailed: 'Could not copy; select the link and copy it by hand.',
+  hide: 'Hide link',
+  linkFailed: 'The link could not be made. Try again later.',
+} as const;
+
 export const TENANT_LIST_TEXT = {
   title: 'Tenant List and Status',
   intro: 'See every tenant and change its state.',
@@ -124,7 +141,14 @@ export const TENANT_DETAIL_TEXT = {
     reactivate: 'Reactivate',
     offboard: 'Offboard',
     suspendNote: 'A suspended tenant cannot make checks until it is reactivated.',
-    offboardNote: 'Offboarding is final. Type the short code to confirm.',
+    keptUntil: (day: string) => `Offboarded. The usage records are kept until ${day} and can be removed after that day.` /* [S] suggested wording; the 12-month period is to be confirmed (TBD-PLT01-01) */,
+    suspendQuestion: 'Suspend this tenant? Its API calls stop at once and nothing is deleted.',
+    reactivateQuestion: 'Reactivate this tenant? Its API calls work again.',
+    offboardNote: 'Offboarding cannot be undone. Face templates and API keys are deleted; the usage record is kept for the agreed period. Type the short code to confirm.',
+    reasonLabel: 'Reason (required)',
+    reasonRequired: 'Give a reason of at least 3 characters.',
+    confirmSuspend: 'Suspend this tenant',
+    confirmReactivate: 'Reactivate this tenant',
     confirmLabel: 'Type the short code to confirm',
     confirmOffboard: 'Offboard this tenant',
     cancel: 'Cancel',
@@ -175,5 +199,47 @@ export const TENANT_LIMITS_TEXT = {
     not_found: 'This tenant does not exist.',
     forbidden: 'You may not change this tenant.',
     failed: 'Something went wrong. Nothing was changed.',
+  } as Record<string, string>,
+} as const;
+
+export const OVERVIEW_TEXT = {
+  title: 'Platform Overview',
+  intro: 'Tenants, and how much they are using this month.',
+  tiles: { active: 'Active', suspended: 'Suspended', offboarded: 'Offboarded', checks: 'Checks this month' },
+  busiestTitle: 'Checks this month: busiest tenants',
+  busiestNote: 'A check is one verify or identify that compared a face; a check with several photos counts once.',
+  noChecks: 'No checks yet this month.',
+  share: (p: number): string => `${p}% of all checks`,
+  nearTitle: 'Close to their allowance',
+  nearNone: 'No tenant is at 80% or more of its monthly allowance.',
+  used: (used: number, allowance: number, percent: number): string => `${used.toLocaleString('en-US')} of ${allowance.toLocaleString('en-US')} (${percent}%)`,
+  limits: 'Limits',
+  usageReport: 'Usage report',
+  noTenantsTitle: 'No tenants yet',
+  noTenantsHelp: 'Create the first tenant to start. Nothing is counted until a tenant has made checks.',
+  createTenant: 'Create tenant',
+  viewOnly: 'You are signed in as View-only Support. You can read this page; you cannot create or change tenants.',
+  loading: 'Loading the overview…',
+  retry: 'Try again',
+  loadFailed: 'The overview could not be loaded. Try again in a moment.',
+  forbidden: 'This page is for platform administrators.',
+} as const;
+
+/** Months the usage records of an offboarded tenant are kept (set per tenant by the platform). */
+export const KEEP_RANGE = [1, 120] as const;
+/** [S] suggested wording, to be confirmed by ABC. */
+export const TENANT_KEEP_TEXT = {
+  title: 'Keep period',
+  help: 'After the tenant is offboarded its usage records are kept for this many months, then they may be removed. The default is 12. This covers usage records only; photos and face data follow their own rule.',
+  months: 'Months to keep (1 to 120)',
+  range: 'Enter a whole number from 1 to 120.',
+  save: 'Save keep period',
+  saving: 'Saving...',
+  saved: 'The keep period is saved.',
+  errors: {
+    invalid: 'The server did not accept the entry. Check it and try again.',
+    forbidden: 'Only the Platform Super Administrator can change this.',
+    not_found: 'This tenant no longer exists.',
+    failed: 'The keep period was not saved. Try again.',
   } as Record<string, string>,
 } as const;

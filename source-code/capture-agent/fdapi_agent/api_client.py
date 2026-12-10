@@ -1,0 +1,96 @@
+"""
+Talks to the two APIs with the standard library only. Every failure becomes `ApiError` with a plain message and a kind the agent can act on.
+The device key goes in the X-API-Key header and nowhere else.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from typing import Any
+
+Transport = Callable[[str, str, dict[str, str], bytes | None, float], tuple[int, bytes]]
+
+
+class ApiError(Exception):
+    def __init__(self, kind: str, message: str, status: int = 0) -> None:
+        super().__init__(message)
+        self.kind, self.status = kind, status
+
+
+def urllib_transport(method: str, url: str, headers: dict[str, str], body: bytes | None, timeout: float) -> tuple[int, bytes]:
+    if not url.startswith(("https://", "http://localhost", "http://127.0.0.1")):  # never a file: or custom scheme, whatever the caller passes
+        raise ApiError("address", "Use an https:// address (plain http is only allowed for localhost).")
+    request = urllib.request.Request(url, data=body, headers=headers, method=method)  # noqa: S310
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as answer:  # noqa: S310  # nosec B310 - the scheme is checked on the line above
+            return answer.status, answer.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        raise ApiError("unreachable", "The server could not be reached.") from error
+
+
+def checked_base(url: str) -> str:
+    """A plain http(s) address; plain http only for the same PC (a test setup)."""
+    clean = url.strip().rstrip("/")
+    if clean.startswith("https://"):
+        return clean
+    if clean.startswith(("http://localhost", "http://127.0.0.1")):
+        return clean
+    raise ApiError("address", "Use an https:// address (plain http is only allowed for localhost).")
+
+
+class ApiClient:
+    def __init__(self, admin_url: str | None, recognition_url: str | None, device_key: str | None = None, transport: Transport = urllib_transport, timeout: float = 20.0) -> None:
+        self._admin = checked_base(admin_url) if admin_url else None
+        self._recognition = checked_base(recognition_url) if recognition_url else None
+        self._key, self._transport, self._timeout = device_key, transport, timeout
+
+    def _call(self, base: str | None, method: str, path: str, body: dict[str, Any] | None, key: bool) -> dict[str, Any]:
+        if base is None:
+            raise ApiError("address", "The address of the server is not set.")
+        headers = {"Accept": "application/json"}
+        data = None
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+            data = json.dumps(body).encode("utf8")
+        if key:
+            if not self._key:
+                raise ApiError("not_paired", "This PC is not paired. Run: fdapi-agent pair")
+            headers["X-API-Key"] = self._key
+        status, raw = self._transport(method, base + path, headers, data, self._timeout)
+        try:
+            payload = json.loads(raw.decode("utf8")) if raw else {}
+        except ValueError:
+            payload = {}
+        if status == 200:
+            return payload if isinstance(payload, dict) else {}
+        code = (payload.get("error") or {}).get("code") if isinstance(payload, dict) and isinstance(payload.get("error"), dict) else None
+        message = (payload.get("error") or {}).get("message") if code else None
+        kind = {400: "invalid", 401: "refused", 403: "refused", 404: "unknown", 429: "slow_down", 503: "unavailable"}.get(status, "failed")
+        raise ApiError(kind, message or f"The server answered {status}.", status)
+
+    def pair(self, code: str) -> dict[str, Any]:
+        """Exchanges the one-time pairing code for the device key (shown here once)."""
+        answer = self._call(self._admin, "POST", "/admin/v1/devices/pair", {"code": code.strip()}, key=False)
+        if not isinstance(answer.get("device_key"), str):
+            raise ApiError("failed", "The server did not send a device key.")
+        return answer
+
+    def challenge(self) -> str:
+        data = self._call(self._recognition, "POST", "/v1/sessions/challenge", None, key=True).get("data") or {}
+        challenge_id = data.get("challenge_id")
+        if not isinstance(challenge_id, str):
+            raise ApiError("failed", "The server did not send a challenge.")
+        return challenge_id
+
+    def identify(self, pictures: list[bytes], challenge_id: str, group_id: str) -> dict[str, Any]:
+        return self._call(self._recognition, "POST", "/v1/faces/identify", identify_body(pictures, challenge_id, group_id), key=True)
+
+
+def identify_body(pictures: list[bytes], challenge_id: str, group_id: str) -> dict[str, Any]:
+    """The request body of the identify call (checked against the real schema in the server's tests)."""
+    return {"frames": [base64.b64encode(p).decode("ascii") for p in pictures], "challenge_id": challenge_id, "group_id": group_id}

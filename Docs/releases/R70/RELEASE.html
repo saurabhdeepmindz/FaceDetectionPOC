@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R70 - Production hardening of the admin application (EPIC-SEC-01, EPIC-API-08)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R70 - Production hardening of the admin application (EPIC-SEC-01, EPIC-API-08)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>The plan said "fixes from the test round and TLS hardening". No test round has been held yet, so there were no tester findings; the release is the hardening, and running the production profile found real defects.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-SEC01-020</td>
+<td>The database and cache links really use TLS</td>
+<td>S139</td>
+</tr>
+<tr>
+<td>US-API08-001</td>
+<td>The admin application starts in the production profile on one server</td>
+<td>S139, S140</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S139</td>
+<td>TLS mode applied to the database link, certificate authority setting, Redis for the admin API</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (backend 3643)</td>
+</tr>
+<tr>
+<td>S140</td>
+<td>Certificate script, production overlay, production run on Docker, guide, release close</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1267, Playwright 275)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>Defects found and fixed</h2>
+<ol>
+<li><strong>The database TLS mode was never applied.</strong> <code>DATABASE_SSL_MODE</code> was read and checked at start-up, but the connection ignored it. Now <code>verify-full</code>, <code>verify-ca</code> and <code>require</code> build a TLS context for every connection (proved on a live PostgreSQL: <code>pg_stat_ssl</code> shows ssl on).</li>
+<li><strong>The admin API kept its working state in memory only.</strong> Sign-in limits, one-time tokens and revoked-key marks were lost at restart, and the device API could not see a key revoked in the console. With a Redis link set they are kept in Redis (proved: keys appear after a sign-in attempt).</li>
+<li><strong>The production start failed its own health check.</strong> The admin API refuses calls that do not arrive over HTTPS, including the container check and the console-to-API call. Fixed with a health check that sends the HTTPS header and a fixed, trusted console address on the compose network.</li>
+</ol>
+<h2>What it does</h2>
+<ul>
+<li><code>bash scripts/deploy/make_tls.sh</code> makes a private authority and the PostgreSQL and Redis certificates; a company authority can replace them.</li>
+<li><code>docker-compose.production.yml</code> (with the base file) turns on TLS in PostgreSQL and Redis, runs the migrations with <code>verify-full</code>, and starts the admin API with <code>ENVIRONMENT=production</code>, which refuses to start while any setting is open.</li>
+<li><code>DEPLOY-ADMIN.md</code> section 8 describes the steps and the HTTPS rule for the reverse proxy.</li>
+</ul>
+<h2>Client UAT</h2>
+<p><code>Docs/runbook/DEPLOY-ADMIN.md</code> sections 4 and 8; <code>RUN-LOCAL.md</code> step 35 on the production start.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Test round:</strong> still to be held by you; its findings become the next fix release.</li>
+<li><strong>Mail:</strong> SMTP login still refused with 535 (Deepmindz IT).</li>
+<li><strong>Hosting:</strong> provider, region and certificate owner undecided (API-08-007). Redis has no password (private network, TLS only).</li>
+<li><strong>Not tested here:</strong> an HTTPS reverse proxy in front of the console; renewal of the certificates; the device API in production.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3643 passed, 0 skipped, 3 xfailed; Vitest 1267)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 275 passed, 2 known failures of standard-error.spec.ts, 1 skipped; production-profile Docker run)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; certificates never in an image or in version control; a non-HTTPS call is refused)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (73 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

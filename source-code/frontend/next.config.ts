@@ -24,6 +24,7 @@ const PAGES = '/((?!_next/static|_next/image|favicon.ico).*)';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: 'standalone', // a small self-contained server for the container image (frontend/Dockerfile)
   async rewrites() {
     return buildApiRewrites(API_ORIGIN);
   },

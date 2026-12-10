@@ -65,7 +65,7 @@ class ErrorBodyService:
         if isinstance(exc, BaseApiException):
             issues = getattr(exc, "issues", None) or []
             fields = tuple((i["field"], i["rule"]) for i in issues)
-            return ErrorBodyModel(exc.http_status, request_id, exc.code, exc.message, exc.hint, fields)
+            return ErrorBodyModel(exc.http_status, request_id, exc.code, exc.message, exc.hint, fields, getattr(exc, "details", None))
         if isinstance(exc, RequestValidationError):
             fields = tuple(ValidationErrorService().issues(exc.errors()))
             invalid = InvalidRequestException

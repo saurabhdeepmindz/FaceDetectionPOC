@@ -32,6 +32,7 @@ SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_ca
 MAX_BYTES = 2_000_000
 VENDOR_FOLDER = ("docs", "openapi", "vendor")  # unchanged third-party files (swagger-ui-dist); see its VERSION.txt
 REPORT_FOLDER = "test-results"  # under docs/releases: reports that echo synthetic test strings
+LOCAL_ENV_FILE = ".env"  # the developer's own settings file: git-ignored (a test checks the ignore line), so it is never part of the repository
 ALLOW_MARKER = "gitleaks:allow"
 SYNTHETIC_PREFIX = "test-only-"  # project convention: a fixture value that starts like this is made up
 RULES = {
@@ -97,7 +98,7 @@ class SecretsScanGate:
         for item in sorted(root.iterdir()):
             if item.is_dir() and item.name not in SKIP_DIRS and not item.is_symlink() and not self._is_report(item) and not self._is_vendored(item):
                 yield from self._files(item)
-            elif item.is_file():
+            elif item.is_file() and item.name != LOCAL_ENV_FILE:
                 yield item
 
     @staticmethod

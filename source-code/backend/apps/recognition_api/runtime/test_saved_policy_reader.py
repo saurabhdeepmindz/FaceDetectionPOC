@@ -1,0 +1,164 @@
+"""
+@file     apps/recognition_api/runtime/test_saved_policy_reader.py
+@module   Platform runtime
+@description  The saved match values reach the checks: strictness, face size, head angle; 30-second keep; failure falls back to defaults.
+@author   Project team
+@version  0.1.0
+@lld      EPIC-TEN-06
+@pseudo-source none
+@lld-synced v0.1
+@status   built
+@story    US-TEN06-001, US-TEN06-004
+@subtask  ST-TEN06-001-BE-07
+"""
+import asyncio
+import uuid
+
+from apps.recognition_api.runtime.saved_policy_reader import SavedPolicyReader
+from libs.pipeline import CaptureStageService, GateProfilePolicy, prepare_policy
+from libs.policy import PolicyValues
+
+TENANT = str(uuid.uuid4())
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class Source:
+    def __init__(self, values=PolicyValues(0.5, 120, 15, 0.85), fail=False) -> None:
+        self.values, self.fail, self.calls = values, fail, 0
+
+    async def __call__(self, tenant: uuid.UUID):
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("database down")
+        return self.values
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+class TestSavedPolicyReader:
+    def test_before_any_load_the_platform_defaults_apply(self):
+        """@tc TC-TEN06-004-P30"""
+        reader = SavedPolicyReader(Source())
+        assert reader.read(TENANT).threshold == 0.42 and reader.profile_for(TENANT) is None and reader.gate_limits(TENANT, None) == {}
+
+    def test_saved_values_are_used_by_the_check_policy_gate_profile_and_inspect_limits(self):
+        """@tc TC-TEN06-004-P31"""
+        reader = SavedPolicyReader(Source())
+        run(prepare_policy(reader, TENANT))
+        policy = reader.read(TENANT)
+        assert (policy.threshold, policy.min_face_px, policy.max_head_angle_deg) == (0.5, 120, 15)
+        profile = reader.profile_for(TENANT)
+        assert profile.min_face_height_px == 120 and profile.max_yaw == 15 and profile.max_pitch == 15 and profile.max_roll == 15
+        assert reader.limits().read(TENANT, None) == {"min_height_px": 120.0, "max_yaw": 15.0, "max_pitch": 15.0}
+
+    def test_one_database_read_in_30_seconds_then_a_new_read(self):
+        """@tc TC-TEN06-004-P32"""
+        clock, source = Clock(), Source()
+        reader = SavedPolicyReader(source, clock=clock)
+        run(reader.prepare(TENANT))
+        clock.now += 29
+        run(reader.prepare(TENANT))
+        assert source.calls == 1
+        source.values = PolicyValues(0.35, 80, 25, 0.85)
+        clock.now += 2
+        run(reader.prepare(TENANT))
+        assert source.calls == 2 and reader.read(TENANT).threshold == 0.35
+
+    def test_a_failed_read_never_stops_a_check(self):
+        """@tc TC-TEN06-004-S30"""
+        reader = SavedPolicyReader(Source(fail=True))
+        run(reader.prepare(TENANT))
+        assert reader.read(TENANT).threshold == 0.42
+
+    def test_a_failed_refresh_keeps_the_last_values(self):
+        """@tc TC-TEN06-004-S31"""
+        clock, source = Clock(), Source()
+        reader = SavedPolicyReader(source, clock=clock)
+        run(reader.prepare(TENANT))
+        source.fail, clock.now = True, clock.now + 31
+        run(reader.prepare(TENANT))
+        assert reader.read(TENANT).threshold == 0.5
+
+    def test_tenants_are_kept_apart(self):
+        """@tc TC-TEN06-004-S32"""
+        reader = SavedPolicyReader(Source())
+        run(reader.prepare(TENANT))
+        assert reader.read(str(uuid.uuid4())).threshold == 0.42
+
+
+class TestGateProfileWithSavedValues:
+    def test_defaults_keep_the_platform_profile(self):
+        """@tc TC-TEN06-003-P30"""
+        policy = GateProfilePolicy()
+        assert policy.with_saved(None, None) == policy.enrol_profile()
+        assert policy.with_saved(80, 25) == policy.enrol_profile()
+
+    def test_a_wide_angle_never_loosens_pitch_and_roll(self):
+        """@tc TC-TEN06-003-S30"""
+        profile = GateProfilePolicy().with_saved(None, 45)
+        assert profile.max_yaw == 45 and profile.max_pitch == 20 and profile.max_roll == 20
+
+
+class TestCaptureStageProfile:
+    def test_the_tenant_profile_goes_to_the_gate(self):
+        """@tc TC-TEN06-003-P31"""
+        seen = []
+
+        class Gate:
+            def assess(self, images, profile):
+                seen.append(profile)
+                raise StopIteration
+
+        class Decoder:
+            def decode(self, data):
+                return object()
+
+        capture = CaptureStageService(Decoder(), Gate(), object(), profile_for=lambda t: GateProfilePolicy().with_saved(150, 10))
+        try:
+            capture.run(TENANT, ["aGk="], None, None, False)
+        except StopIteration:
+            pass
+        assert seen[0].min_face_height_px == 150 and seen[0].max_yaw == 10
+
+
+class TestSavedPassMark:
+    def test_the_saved_pass_mark_is_given_and_none_before_a_load(self):
+        """@tc TC-TEN06-004-P54"""
+        reader = SavedPolicyReader(Source(PolicyValues(0.42, 80, 25, 0.75)))
+        assert reader.pass_mark_for(TENANT) is None
+        run(prepare_policy(reader, TENANT))
+        assert reader.pass_mark_for(TENANT) == 0.75
+
+    def test_the_capture_stage_hands_the_pass_mark_to_the_live_person_check_only_when_there_is_one(self):
+        """@tc TC-TEN06-004-P55"""
+        calls = []
+
+        class Live:
+            def check(self, images, tier, **kwargs):
+                calls.append(kwargs)
+                from libs.pipeline import LiveVerdict
+
+                return LiveVerdict(is_live=True, tier=tier)
+
+        class Gate:
+            def assess(self, images, profile):
+                from libs.pipeline.ports.presence_gate_port import GateVerdict
+
+                return GateVerdict(True, 0, figures={})
+
+        class Decoder:
+            def decode(self, data):
+                return object()
+
+        for mark in (0.75, None):
+            CaptureStageService(Decoder(), Gate(), Live(), pass_mark_for=lambda t, m=mark: m).run(TENANT, ["aGk=", "aGk="], None, None, True)
+        assert calls == [{"pass_mark": 0.75}, {}]

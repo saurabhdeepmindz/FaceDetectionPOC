@@ -102,6 +102,17 @@ class TestCheckPipeline:
         assert result["checks_not_run"] == [] and "total" in result["timings_ms"]
         assert [(r.outcome, r.call, r.request_id) for r in log.rows] == [("matched", "verify", "req-3")]
 
+    def test_the_reply_carries_a_time_for_each_stage(self):
+        """
+        @tc TC-API06-005-P30
+        @story US-API06-005
+        The capture, embed, match and total times are in the reply and in the log row.
+        """
+        service, log, _, _ = make()
+        result = asyncio.run(service.verify(Cmd()))
+        assert {"capture", "embed", "match", "total"} <= set(result["timings_ms"])
+        assert all(isinstance(v, float) and v >= 0 for v in result["timings_ms"].values())
+
     def test_checks_switched_off_are_named_in_reply_and_log(self):
         """
         @tc TC-API02-002-S01

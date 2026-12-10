@@ -71,6 +71,22 @@ describe('EmployeesService', () => {
     expect(transport).toHaveBeenCalledWith(`/admin/v1/employees/${ID}`, { method: 'PATCH', body: { state: 'deactivated' } });
   });
 
+  it('erases with DELETE and maps the answers (TC-API07-002-J70)', async () => {
+    const transport = answer(200, { deletion_record_id: 'r-1' });
+    expect(await new EmployeesService(transport).erase(ID)).toEqual({ kind: 'erased' });
+    expect(transport).toHaveBeenCalledWith(`/admin/v1/employees/${ID}`, { method: 'DELETE' });
+    expect(await new EmployeesService(answer(404)).erase(ID)).toEqual({ kind: 'not_found' });
+    expect(await new EmployeesService(answer(403)).erase(ID)).toEqual({ kind: 'forbidden' });
+    expect(await new EmployeesService(answer(401)).erase(ID)).toEqual({ kind: 'session_ended' });
+    expect(await new EmployeesService(answer(500)).erase(ID)).toEqual({ kind: 'failed' });
+  });
+
+  it('never sends an erase for an id that is not an id (TC-API07-002-S70)', async () => {
+    const transport = answer(200);
+    expect(await new EmployeesService(transport).erase('../users')).toEqual({ kind: 'failed' });
+    expect(transport).not.toHaveBeenCalled();
+  });
+
   it('never sends an id that is not an id (TC-TEN02-007-S21)', async () => {
     const transport = answer(200);
     const service = new EmployeesService(transport);

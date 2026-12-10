@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R67 - Small items together: a limit per device, saved sign-in settings, direct parameter change, expiry job</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R67 - Small items together: a limit per device, saved sign-in settings, direct parameter change, expiry job</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>The small items recommended after R66, built together so that no half-finished edge is left in EPIC-PLT-05, EPIC-LGN-01 and EPIC-API-10.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API10-008</td>
+<td>A request limit per device</td>
+<td>S133, S134</td>
+</tr>
+<tr>
+<td>US-LGN01-005</td>
+<td>The lock limit and the idle minutes set by the platform owner</td>
+<td>S133, S134</td>
+</tr>
+<tr>
+<td>US-PLT05-005</td>
+<td>A direct platform change of a tenant parameter (screen)</td>
+<td>S133, S134</td>
+</tr>
+<tr>
+<td>US-PLT05-008</td>
+<td>Requests waiting more than 14 days expire by themselves</td>
+<td>S133</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S133</td>
+<td>Migration 0030, limit per device, saved sign-in settings, read route, expiry job</td>
+<td>7</td>
+<td><strong>Done 2026-12-09</strong> (backend 3609, PostgreSQL 72)</td>
+</tr>
+<tr>
+<td>S134</td>
+<td>Request limit on the Devices page, Sign-in Settings page, Change a Parameter Directly page, browser tests</td>
+<td>6</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1261, Playwright 273)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>A request limit per device:</strong> the Tenant Administrator gives a device its own limit (1 to 100000 requests a minute) or takes it away on the Devices page. The device API applies the lower of the device limit and the tenant limit, so a device can never get more than the tenant. A change reaches the door within a minute. Every change is audited.</li>
+<li><strong>Sign-in Settings (platform):</strong> a Super Administrator sets the number of wrong tries before an account is locked (3 to 20, built-in 5) and the idle minutes before a session ends (5 to 60, built-in 15). Support reads. The values are kept in the database, apply from the next sign-in or wrong try to everybody, and each change is written to the audit log with the old and the new value. Until now the built-in values were fixed.</li>
+<li><strong>Change a Parameter Directly (platform):</strong> a Super Administrator picks a tenant, sees its parameters with the value in force and the allowed range, and changes one at once with a reason. A request of the tenant for the same parameter that is still waiting is closed as superseded. The change appears in the tenant's Parameter History and in the audit log. Support reads. The thresholds are typed as decimals (0.42) and kept in hundredths.</li>
+<li><strong>Expiry job:</strong> every hour a job expires the parameter requests that have waited more than 14 days, with one audit entry each. It never changes a value. A failed pass is logged and tried again the next hour.</li>
+</ol>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/RUN-LOCAL.md</code> step 33.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Owner decisions to confirm (suggested):</strong> a device limit may only lower the tenant limit; the ranges of the sign-in settings stay as built (3 to 20 and 5 to 60); the direct change needs only a reason, with no second approver; the wording <code>[S]</code>.</li>
+<li><strong>Not built:</strong> the capture agent for the USB camera; client certificates and signed requests; the device in the CSV export of the log; a filter by device; a decision notice with a seen flag; a tenant picker on the platform parameter history; the recovery notice of EPIC-LGN-01.</li>
+<li><strong>Still pending from earlier:</strong> the pictures and models of the device API are stand-ins until ABC photos and model files arrive; the SMTP login to the mail provider is refused with 535 (needs Deepmindz IT).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3609 passed, 0 skipped, 3 xfailed; Vitest 1261)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 273 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; a device limit cannot raise the tenant limit, the application role cannot write the sign-in settings, only a Super Administrator changes them, a tenant person gets 403 on both platform pages, thresholds and reasons are checked before and after the call, server text is shown as text)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (72 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

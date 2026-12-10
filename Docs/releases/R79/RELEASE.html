@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R79 - Invitation e-mail: new senders and a resend button (EPIC-PLT-01)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R79 - Invitation e-mail: new senders and a resend button (EPIC-PLT-01)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong> for the code; <strong>mail from Railway is not working yet</strong> (see Open points).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT01-003</td>
+<td>Invitation and reset e-mail through Resend or SendGrid over HTTPS, otherwise SMTP</td>
+<td>S157</td>
+</tr>
+<tr>
+<td>US-PLT01-011</td>
+<td>Send invitation again from the tenant page</td>
+<td>S158</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S157</td>
+<td>SendGrid and Resend senders, the chooser, settings</td>
+<td>4</td>
+<td><strong>Done 2026-12-09</strong> (backend 3730)</td>
+</tr>
+<tr>
+<td>S158</td>
+<td>Resend button on the tenant page, mail wait, close</td>
+<td>4</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1313, Playwright 286, PostgreSQL 80)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Sender choice:</strong> if <code>RESEND_API_KEY</code> is set the console mail goes through Resend; else if <code>SENDGRID_API_KEY</code> is set, through SendGrid; else SMTP as before. Both use HTTPS (port 443), so the host's SMTP block does not matter. Keys are secret settings and are never logged.</li>
+<li><strong>Tenant page:</strong> a new <strong>Invitation</strong> card with <strong>Send invitation again</strong> for a Super Administrator on a tenant that is not offboarded. It says sent, already accepted, or not sent. Before, the button existed only on the page right after creating a tenant.</li>
+<li><strong>Railway:</strong> the mail wait was raised from 5 to 20 seconds (<code>OUTSIDE_CALL_TIMEOUT_SECONDS</code>); a stale SendGrid key was removed so it cannot override SMTP.</li>
+</ul>
+<h2>What was found about the mail</h2>
+<table>
+<thead>
+<tr>
+<th>Route tried</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Office 365 SMTP from Railway (Hobby, then Pro plan)</td>
+<td>Still "did not answer in time", also with a 20 s wait</td>
+</tr>
+<tr>
+<td>SendGrid</td>
+<td>Key and sender valid, but the account has no credits ("Maximum credits exceeded")</td>
+</tr>
+<tr>
+<td>Resend</td>
+<td>Key valid; refused because <code>deepmindz.co</code> is not verified in Resend</td>
+</tr>
+</tbody>
+</table>
+<h2>Client UAT</h2>
+<p>Create a tenant or open a tenant page and press <strong>Send invitation again</strong>; the administrator receives the mail once mail works.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Mail from Railway:</strong> not working. The fix is on the owner's side: add the Resend DNS records for <code>deepmindz.co</code> and press Verify; then set <code>RESEND_API_KEY</code> on the Railway admin API and redeploy (no code change).</li>
+<li><strong>Not measured:</strong> accuracy and spoof detection on ABC pictures; <strong>not built:</strong> saved-policy reader, standalone live-person and inspect-frame routes; real models on Railway; legal confirmation of model licences.</li>
+<li><strong>Deferred by the owner:</strong> reset to default, a value per group, checks reading the saved values with the 30-second delay.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3730 passed, 0 skipped, 3 xfailed; Vitest 1313)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 286 passed, 2 known failures of standard-error.spec.ts, 1 skipped)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean; keys are secret settings; a refused send is never a fault)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (80 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

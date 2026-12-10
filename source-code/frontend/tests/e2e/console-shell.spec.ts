@@ -33,10 +33,11 @@ test.describe('Console frame', () => {
   test('TC-LGN01-021-E01: a super administrator lands on the overview with the six platform items', async ({ page }) => {
     // @tc TC-LGN01-021-E01
     await asRole(page, 'platform_super_admin');
+    await page.route('**/admin/v1/overview', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ month: '2026-12', counts: { active: 0, suspended: 0, offboarded: 0 }, total_tenants: 0, checks_this_month: 0, empty: true, busiest: [], near_allowance: [] }) }));
     await page.goto('/platform/overview');
     await expect(page.getByRole('heading', { name: 'Platform Overview' })).toBeVisible();
-    await expect(page.getByText('This page is built in a later release')).toBeVisible();
-    await expect(menu(page)).toHaveText(['Platform Overview', 'Tenant List and Status', 'Create Tenant', 'Platform Usage Report', 'Platform Administrator Users', 'Reset Requests']);
+    await expect(page.getByTestId('overview-tiles')).toBeVisible();
+    await expect(menu(page)).toHaveText(['Platform Overview', 'Tenant List and Status', 'Create Tenant', 'Platform Usage Report', 'Models and Parameters', 'Parameter Approvals', 'Parameter History', 'Change a Parameter Directly', 'Platform Administrator Users', 'Action Log', 'Sign-in Settings', 'Reset Requests']);
     await expect(page.getByRole('link', { name: 'Platform Overview', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByTestId('console-workspace')).toContainText('Platform Super Admin');
     await page.screenshot({ path: 'tests/screenshots/console-shell-e01.png', fullPage: true });
@@ -46,7 +47,7 @@ test.describe('Console frame', () => {
     // @tc TC-LGN01-021-E02
     await asRole(page, 'tenant_viewer');
     await page.goto('/dashboard');
-    await expect(menu(page)).toHaveText(['Dashboard', 'Employee List', 'Employee Photo Upload', 'Sites and Groups', 'Accuracy and Speed Dashboard', 'Audit Log Viewer', 'Tenant Usage']);
+    await expect(menu(page)).toHaveText(['Dashboard', 'Employee List', 'Employee Photo Upload', 'Sites and Groups', 'Accuracy and Speed Dashboard', 'Parameters', 'Parameter History', 'Devices', 'Audit Log Viewer', 'Tenant Usage']);
   });
 
   test('TC-LGN01-021-E03: a tenant administrator also sees the settings items and Users', async ({ page }) => {
@@ -91,6 +92,6 @@ test.describe('Console frame', () => {
     await page.route('**/admin/v1/auth/logout', (route) => route.abort());
     await page.goto('/dashboard');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/login$/, { timeout: 15000 });
   });
 });

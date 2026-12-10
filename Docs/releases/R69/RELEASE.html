@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R69 - Deployment readiness of the admin application (EPIC-API-08, single-server form)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R69 - Deployment readiness of the admin application (EPIC-API-08, single-server form)</h1>
+<p>Version 0.1 - cut 9 December 2026. Customer: ABC (placeholder). Dates are filled at sprint planning, not guessed. Status: <strong>Closed - Go (2026-12-09)</strong>.</p>
+<h2>Scope</h2>
+<p>Everything needed to put the built admin application on a server: container images for the admin API and the console, one compose file, a liveness route, a settings file with names only, a run guide, a smoke checklist and a map of the epics to releases and sprints with priority. No admin feature was added.</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API08-001</td>
+<td>The admin application runs from one command on one server (single-server form)</td>
+<td>S137, S138</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S137</td>
+<td>Liveness route, backend image for the admin API, console image, deployment compose</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (backend 3629)</td>
+</tr>
+<tr>
+<td>S138</td>
+<td>Docker smoke run, run guide, epic map, release close</td>
+<td>5</td>
+<td><strong>Done 2026-12-09</strong> (Vitest 1267, Playwright 275)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What it does</h2>
+<ol>
+<li><strong>One command:</strong> <code>docker compose -f docker-compose.deploy.yml --env-file .env.deploy up -d --build</code> starts PostgreSQL 16 with pgvector, Redis, the migrations (run once, to 0031), the admin API and the console. The admin API waits for the migrations; the console waits for a healthy admin API.</li>
+<li><strong>Safe by default:</strong> only the console and the admin API are published, on 127.0.0.1, for an HTTPS reverse proxy; both images run as a user without administrator rights; documentation pages are closed; every secret is a name read from <code>.env.deploy</code>, which is kept out of version control and out of the images.</li>
+<li><strong>A liveness route:</strong> <code>GET /health/live</code> on the admin API (it was on the public list but no route answered it).</li>
+<li><strong>First Super Administrator:</strong> <code>seed_platform_admin.py</code> is in the image; it prints a one-time set-up address, so the first sign-in works before mail is set up.</li>
+<li><strong>The run guide:</strong> <code>Docs/runbook/DEPLOY-ADMIN.md</code> (settings, start, smoke, first admin, daily operation, backup, hardening, limits) and <code>RUN-LOCAL.md</code> step 35.</li>
+<li><strong>The epic map:</strong> <code>Docs/releases/planned/EPIC-RELEASE-SPRINT-MAP.md</code> with Priority 1 and 2 and the sequence R69 to R76.</li>
+</ol>
+<h2>Proof</h2>
+<p>The stack was built and run on this machine with throwaway values (<code>test-results/deploy-smoke.txt</code>): all services healthy, database at 0031, health 200, console 200 with the security headers, documentation 404, the console reached the admin API, the first-admin address printed, removed again.</p>
+<h2>Client UAT</h2>
+<p>See <code>Docs/runbook/DEPLOY-ADMIN.md</code> section 4 and <code>RUN-LOCAL.md</code> step 35.</p>
+<h2>Open points</h2>
+<ul>
+<li><strong>Mail:</strong> the SMTP login is refused with 535 (Deepmindz IT). Until it works only the first Super Administrator can sign in.</li>
+<li><strong>Profile:</strong> the server starts in the development profile because PostgreSQL and Redis have no TLS on the private network. Before real customer data: TLS on both and <code>ENVIRONMENT=production</code> (guide section 8; planned for R70).</li>
+<li><strong>Hosting:</strong> provider, region and HTTPS certificate owner are not decided (API-08-007). This release is the single-server form only.</li>
+<li><strong>Not covered:</strong> the device (recognition) API container for production; it waits for the real models.</li>
+<li><strong>Not run here:</strong> the Docker smoke run used the development profile and plain HTTP on 127.0.0.1; no HTTPS reverse proxy was tested.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code> and the map <code>EPIC-RELEASE-SPRINT-MAP.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3629 passed, 0 skipped, 3 xfailed; Vitest 1267)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (Playwright 275 passed, 2 known failures of standard-error.spec.ts, 1 skipped; Docker smoke run)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (gates clean, npm audit 0; no secret in the images or the compose file; non-root images; documentation closed)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Pass (73 passed)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (2026-12-09)</td>
+</tr>
+</tbody>
+</table>
+<p>Results: <code>test-results/regression/2026-12-09_release/</code> and the sprint folders.</p></main></body></html>

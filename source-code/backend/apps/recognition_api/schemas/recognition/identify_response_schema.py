@@ -21,6 +21,7 @@ from typing import Any, Literal
 from pydantic import ConfigDict, Field
 
 from apps.recognition_api.schemas.enrollment.enroll_response_schema import LivenessResult
+from apps.recognition_api.schemas.recognition.check_result_schema import CheckResult
 from libs.common import StrictRequestModel
 
 
@@ -42,6 +43,7 @@ class IdentifyData(StrictRequestModel):
     liveness: LivenessResult
     timings_ms: dict[str, float]
     checks_not_run: list[str] = Field(default_factory=list)
+    result: CheckResult | None = None  # the block a terminal shows (R92)
 
 
 class IdentifyResponse(StrictRequestModel):

@@ -86,6 +86,14 @@ class AuthAuditService:
         """@method AuthAuditService.record_role_change  An administrator changed the role of an account."""
         await self._write(AuthEvent.ROLE_CHANGED, AuditAction.ROLE_CHANGE, actor, tenant_id, "ok", {"old_role": old, "new_role": new}, str(target))
 
+    async def record_removal(self, actor: uuid.UUID, target: uuid.UUID, tenant_id: uuid.UUID | None, role: str) -> None:
+        """@method AuthAuditService.record_removal  A Super Administrator removed an account (kept, deactivated; its sessions ended)."""
+        await self._write(AuthEvent.REMOVED, AuditAction.ADMIN_ACTION, actor, tenant_id, "ok", {"role": role}, str(target))
+
+    async def record_mfa_reset(self, actor: uuid.UUID, target: uuid.UUID, tenant_id: uuid.UUID | None) -> None:
+        """@method AuthAuditService.record_mfa_reset  An administrator reset the second factor of an account (a link to register a new one was sent; its sessions ended)."""
+        await self._write(AuthEvent.MFA_RESET, AuditAction.ADMIN_ACTION, actor, tenant_id, "ok", {}, str(target))
+
     async def record_reset_request(self, target: uuid.UUID | None, tenant_id: uuid.UUID | None) -> None:
         """@method AuthAuditService.record_reset_request  A password or second-factor reset was asked for (target None when unknown)."""
         await self._write(AuthEvent.RESET_REQUESTED, AuditAction.ADMIN_ACTION, target, tenant_id, "ok", {})

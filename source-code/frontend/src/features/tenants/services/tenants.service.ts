@@ -79,6 +79,7 @@ export type CreateResult =
   | { kind: 'session_ended' }
   | { kind: 'failed' };
 export type ResendResult = { kind: 'sent' } | { kind: 'not_sent' } | { kind: 'already_accepted' } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'failed' };
+export type LinkResult = { kind: 'made'; link: string } | { kind: 'already_accepted' } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'failed' };
 export interface ListQuery {
   q?: string;
   status?: TenantStatus;
@@ -143,10 +144,10 @@ export class TenantsService {
     return tenant ? { kind: 'ok', tenant } : { kind: 'failed' };
   }
 
-  /** Suspend, reactivate or offboard; an offboard carries the short code typed again. A 409 is a step that is not allowed now. */
-  async changeStatus(tenantId: string, status: TenantStatus, confirm?: string): Promise<ChangeResult> {
+  /** Suspend, reactivate or offboard with a written reason; an offboard carries the short code typed again. A 409 is a step that is not allowed now. */
+  async changeStatus(tenantId: string, status: TenantStatus, reason: string, confirm?: string): Promise<ChangeResult> {
     if (!ID.test(tenantId)) return { kind: 'failed' };
-    const body = confirm === undefined ? { status } : { status, confirm };
+    const body = confirm === undefined ? { status, reason } : { status, reason, confirm };
     const answer = await this.transport(`${TENANTS_PATH}/${tenantId}/status`, { method: 'POST', body });
     switch (answer.status) {
       case 200: {
@@ -217,6 +218,20 @@ export class TenantsService {
     if (answer.status === 200) {
       const sent = bag(answer.body).invitation_sent;
       return sent === true ? { kind: 'sent' } : sent === false ? { kind: 'not_sent' } : { kind: 'failed' };
+    }
+    if (answer.status === 401) return { kind: 'session_ended' };
+    if (answer.status === 403) return { kind: 'forbidden' };
+    if (answer.status === 409 && errorOf(answer.body).code === 'ALREADY_ACCEPTED') return { kind: 'already_accepted' };
+    return { kind: 'failed' };
+  }
+
+  /** Asks for a fresh one-time invitation link to hand over by another route; the link is shown once and never kept. */
+  async newInvitationLink(tenantId: string): Promise<LinkResult> {
+    if (!ID.test(tenantId)) return { kind: 'failed' };
+    const answer = await this.transport(`${TENANTS_PATH}/${tenantId}/invitation/link`, { method: 'POST' });
+    if (answer.status === 200) {
+      const link = bag(answer.body).link;
+      return typeof link === 'string' && /^https?:\/\/[^\s]+$/.test(link) ? { kind: 'made', link } : { kind: 'failed' };
     }
     if (answer.status === 401) return { kind: 'session_ended' };
     if (answer.status === 403) return { kind: 'forbidden' };

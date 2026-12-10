@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from apps.recognition_api.presenters.base_presenter import BasePresenter
+from apps.recognition_api.presenters.check_result_presenter import CheckResultPresenter
 from apps.recognition_api.presenters.verify_response_presenter import VerifyResponsePresenter
 from apps.recognition_api.schemas.recognition.identify_response_schema import IdentifyResponse
 
@@ -62,6 +63,7 @@ class IdentifyResponsePresenter(BasePresenter):
             "checks_not_run": [str(c) for c in result.get("checks_not_run", [])],
         }
         body = IdentifyResponse.from_result(data, request_id).model_dump(mode="json")
+        body["data"]["result"] = CheckResultPresenter().present(matched, "identify")
         return self._policy.strip(body, drop=True)
 
     def visible_candidates(self, candidates: Sequence[Mapping], key_scopes: Sequence[str]) -> list[dict]:

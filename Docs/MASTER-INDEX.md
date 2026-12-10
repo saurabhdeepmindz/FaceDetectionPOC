@@ -55,6 +55,13 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Security defect report R1 | `reports/security/SECURITY-DEFECT-REPORT-R1.md` | analyse-defect-trends (S32) | Written; 3 security defects (2 OWASP, 1 Other) |
 | Releases site (27 pages) | `SOW-HTML/Releases/index.html` | publish-releases-site (S34) | Built locally; card added on `SOW-HTML/index.html`; not yet deployed |
 
+| Gap analysis against another face-check design | `reports/GAP-ANALYSIS-vs-colleague-biometric-api.html` | analysis, 10 Dec 2026 | Written; P1 items built in R103 to R106; A5 pending |
+| Change request CR-FDAPI-0001 | `change-requests/CR-FDAPI-0001-gap-analysis-p1-v0.1.md` | 10 Dec 2026 | Built; owner confirmation outstanding |
+| FRD master v0.9 and addendum | `FRD/FDAPI_FRD.master.json`, `FRD/FRD-ADDENDUM-v0.9.md` | 10 Dec 2026 | Four suggested requirements; v8 HTML and Word not re-rendered |
+| HLD v0.11 | `HLD/FDAPI_HLD-v0.11.md` | 10 Dec 2026 | 12.6, E.4 and INT-01 added |
+| LLD v0.2 change lists, API-01, API-03, API-04 | `modules/API/lld/EPIC-API-0{1,3,4}/*-v0.2.md` | 10 Dec 2026 | Written; pseudo-code not extended |
+| Stories addendum R103 to R106 | `modules/API/stories/STORIES-ADDENDUM-R103-R106-v0.1.md` | 10 Dec 2026 | Four stories; epic stories.json not regenerated |
+| Releases R103 to R106 (S205 to S212) | `releases/R103/` to `releases/R106/` | 10 Dec 2026 | Closed, Go |
 | Swagger sprint R8/S16 (tasks, results) | `releases/R8/sprints/S16/` | /dev, 6 Dec 2026 | Built; 957 tests pass |
 | OpenAPI files and Swagger page | `openapi/` (published at `SOW-HTML/openapi/index.html`) | export_openapi.py, render_openapi_page.py | admin-api.json, recognition-api.json, index.html |
 | Sprint R8/S15 (carry-in) results | `releases/R8/sprints/S15/` | /dev, 6 Dec 2026 | 4 of 6 tasks done; PostgreSQL chain and owner rows open |

@@ -32,6 +32,8 @@ class LivenessInput:
     ir_image: DecodedImage | None = None
     challenge_used: bool = False
     infrared_on: bool = False
+    pass_mark: float | None = None  # the tenant's saved live-person pass mark; None keeps the platform limits
+    allow_challenge: bool = False  # R106: a borderline burst may be answered with HEAD_TURN_CHALLENGE_REQUIRED instead of a spoof refusal
 
 
 @dataclass(frozen=True)

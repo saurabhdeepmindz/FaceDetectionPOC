@@ -17,10 +17,10 @@
 """
 from libs.accounts import AdminRole
 
-PLATFORM_PAGES = ("/platform/overview", "/platform/tenants", "/platform/administrators", "/platform/usage", "/reset-requests")
-TENANT_PAGES = ("/dashboard", "/employees", "/photo-upload", "/sites", "/api-keys", "/policy", "/usage", "/audit", "/users", "/accuracy", "/reset-requests")
+PLATFORM_PAGES = ("/platform/overview", "/platform/tenants", "/platform/administrators", "/platform/usage", "/platform/parameter-approvals", "/platform/parameter-history", "/platform/parameter-direct", "/platform/action-log", "/platform/sign-in-settings", "/platform/models", "/reset-requests")
+TENANT_PAGES = ("/dashboard", "/employees", "/photo-upload", "/sites", "/api-keys", "/policy", "/usage", "/audit", "/users", "/accuracy", "/parameters", "/parameter-history", "/devices", "/reports", "/reset-requests")
 SUPPORT_PAGES = tuple(p for p in PLATFORM_PAGES if p != "/reset-requests")  # support only reads; approving is for administrators
-VIEWER_PAGES = tuple(p for p in TENANT_PAGES if p not in ("/users", "/reset-requests"))  # a viewer reads; the user list and the reset requests are for administrators
+VIEWER_PAGES = tuple(p for p in TENANT_PAGES if p not in ("/users", "/reports", "/reset-requests"))  # a viewer reads; the user list, the reports and the reset requests are for administrators
 LANDING = {AdminRole.PLATFORM_SUPER_ADMIN: "/platform/overview", AdminRole.PLATFORM_SUPPORT: "/platform/overview",
            AdminRole.TENANT_ADMIN: "/dashboard", AdminRole.TENANT_VIEWER: "/dashboard"}
 

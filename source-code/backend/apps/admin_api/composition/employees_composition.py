@@ -31,7 +31,13 @@ from libs.database import (
     PerCallRepositoryService,
     UnitOfWorkService,
 )
-from libs.employees import EmployeeConsoleDatabaseRepository, EmployeeConsoleService, EmployeePhotoService
+from libs.employees import (
+    EmployeeConsoleDatabaseRepository,
+    EmployeeConsoleService,
+    EmployeeErasureDatabaseRepository,
+    EmployeeErasureService,
+    EmployeePhotoService,
+)
 
 
 class EmployeesComposition:
@@ -56,4 +62,5 @@ class EmployeesComposition:
         unit = UnitOfWorkService(self._factory)
         guard = IdempotencyGuard(IdempotencyService(PerCallRepositoryService(self._factory, IdempotencyKeyDatabaseRepository), self._clock))
         photos = EmployeePhotoService(unit, EmployeeConsoleDatabaseRepository, self._pipeline_of, audit)
-        return [build_employees_router(EmployeeConsoleService(unit, EmployeeConsoleDatabaseRepository, audit), self._principal_of, photos, guard)]
+        return [build_employees_router(EmployeeConsoleService(unit, EmployeeConsoleDatabaseRepository, audit), self._principal_of, photos, guard,
+                                     EmployeeErasureService(unit, EmployeeErasureDatabaseRepository, audit))]

@@ -28,12 +28,12 @@ test.describe('UX of the tenant detail', () => {
     await asRole(page, 'platform_super_admin');
     await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, { id: ID, display_no: 1, name: 'Alpha Industries', short_code: 'ALPHA', status: 'active', delivery_type: 'cloud_hosted', region: 'ap-south-1', primary_contact: 'R. Menon', created_at: '2026-12-01T00:00:00Z', limits: { requests_per_minute: 60, monthly_allowance: 300000 } })));
     await page.goto(`/platform/tenants/${ID}`);
-    await expect(page.locator('.card')).toHaveCount(2);
+    await expect(page.locator('.card')).toHaveCount(4); // state, limits, the invitation and the keep period
     expect(await page.getByTestId('status-badge').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
     const [state, limits] = [await page.getByTestId('state-card').boundingBox(), await page.getByTestId('limits-card').boundingBox()];
     expect((state?.y ?? 0) < (limits?.y ?? 0)).toBe(true);
     await page.getByRole('button', { name: 'Offboard', exact: true }).click();
-    await expect(page.getByTestId('offboard-box')).toBeVisible();
+    await expect(page.getByTestId('status-dialog')).toBeVisible();
     const save = page.getByRole('button', { name: 'Save limits' });
     expect(await save.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(0, 100, 107)');
     await page.screenshot({ path: 'tests/screenshots/ux-plt-04-tenant-detail.png', fullPage: true });
@@ -46,7 +46,7 @@ test.describe('UX of the tenant detail', () => {
     await page.route(`**/admin/v1/tenants/${ID}/allowance`, (route) => route.fulfill(json(200, { month: '2026-12-01', monthly_allowance: 1000, used: 850, percent: 85, warned: true })));
     await page.route(`**/admin/v1/tenants/${ID}/features`, (route) => route.fulfill(json(200, { features: { infrared: false, standalone_liveness: false } })));
     await page.goto(`/platform/tenants/${ID}`);
-    await expect(page.locator('.card')).toHaveCount(4);
+    await expect(page.locator('.card')).toHaveCount(6); // the four cards, the invitation and the keep period under them
     const boxes = [];
     for (const id of ['state-card', 'limits-card', 'allowance-card', 'capabilities-card']) boxes.push(await page.getByTestId(id).boundingBox());
     for (let i = 1; i < boxes.length; i++) expect((boxes[i]?.y ?? 0) >= (boxes[i - 1]?.y ?? 0) + (boxes[i - 1]?.height ?? 0) - 1).toBe(true);

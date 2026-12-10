@@ -1,0 +1,138 @@
+# Deployment of the ADMIN APPLICATION on one server: PostgreSQL (pgvector), Redis, the migrations, the admin API and the console.
+# Start: docker compose -f docker-compose.deploy.yml --env-file .env.deploy up -d --build   (guide: Docs/runbook/DEPLOY-ADMIN.md)
+# Every secret is read from .env.deploy (names in .env.deploy.example); no value is stored in this file.
+# The compose network is 172.28.0.0/24 with the console at 172.28.0.10 (it forwards "https" from your proxy); change both together if that range is taken.
+# Only the console (port 3000) and the admin API (port 8000) are published, both on 127.0.0.1: put an HTTPS reverse proxy in front.
+# The recognition (device) API is here with the REAL models from ./models (R78; run models/fetch-models.sh once). Set PIPELINE_STAND_INS=true for stand-ins. Port 8020 on 127.0.0.1.
+name: fdapi-admin
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fdapi
+      POSTGRES_USER: fdapi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.deploy}
+      FDAPI_APP_PASSWORD: ${FDAPI_APP_PASSWORD:?set FDAPI_APP_PASSWORD in .env.deploy}
+      FDAPI_PLATFORM_PASSWORD: ${FDAPI_PLATFORM_PASSWORD:?set FDAPI_PLATFORM_PASSWORD in .env.deploy}
+      FDAPI_RETENTION_PASSWORD: ${FDAPI_RETENTION_PASSWORD:?set FDAPI_RETENTION_PASSWORD in .env.deploy}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/db/init_roles.sql:/docker-entrypoint-initdb.d/10_init_roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fdapi -d fdapi && psql -U fdapi -d fdapi -tAc \"select count(*) from pg_roles where rolname like 'fdapi_%'\" | grep -q 3"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  migrate:
+    build: ./backend
+    command: ["alembic", "-x", "owner_url=postgresql+psycopg://fdapi:${POSTGRES_PASSWORD}@postgres:5432/fdapi", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  admin-api:
+    build: ./backend
+    image: fdapi-backend:${RELEASE:-local}
+    restart: unless-stopped
+    command: ["uvicorn", "apps.admin_api.asgi:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    ports: ["127.0.0.1:${FDAPI_API_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; r=urllib.request.Request('http://127.0.0.1:8000/health/live', headers={'X-Forwarded-Proto': 'https'}); sys.exit(0 if urllib.request.urlopen(r, timeout=2).status == 200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    environment:
+      # Profile: the server starts in the development profile because PostgreSQL and Redis sit on the private Docker network
+      # without TLS. Switch to ENVIRONMENT=production only after both have TLS (guide, section "Hardening").
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DOCS_ENABLED: "false"
+      # Shown on the platform page "Models and Parameters" (the device API reads the same switch).
+      PIPELINE_STAND_INS: ${PIPELINE_STAND_INS:-false}
+      DEBUG: "false"
+      HSTS_ENABLED: "true"
+      DATABASE_URL: postgresql+asyncpg://fdapi_app:${FDAPI_APP_PASSWORD}@postgres:5432/fdapi
+      PLATFORM_DATABASE_URL: postgresql+asyncpg://fdapi_platform:${FDAPI_PLATFORM_PASSWORD}@postgres:5432/fdapi
+      REDIS_URL: redis://redis:6379/0
+      REDIS_TLS: ${REDIS_TLS:-false}
+      DATABASE_SSL_MODE: ${DATABASE_SSL_MODE:-prefer}
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?set AUDIT_HMAC_KEY in .env.deploy (at least 32 characters)}
+      SECRET_CIPHER_KEY: ${SECRET_CIPHER_KEY:?set SECRET_CIPHER_KEY in .env.deploy}
+      CONSOLE_BASE_URL: ${CONSOLE_BASE_URL:?set CONSOLE_BASE_URL in .env.deploy (the public https address of the console)}
+      CORS_ALLOWED_ORIGINS: ${CONSOLE_BASE_URL}
+      # The console (fixed address below) and the container's own health check may say "https"; the public proxy only reaches the console.
+      TRUSTED_PROXIES: 127.0.0.1,172.28.0.10
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  recognition-api:
+    build: ./backend
+    image: fdapi-backend:${RELEASE:-local}
+    restart: unless-stopped
+    command: ["uvicorn", "apps.recognition_api.asgi:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    ports: ["127.0.0.1:${FDAPI_RECOGNITION_PORT:-8020}:8000"]
+    volumes:
+      - ./models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DOCS_ENABLED: "true"
+      DEBUG: "false"
+      # Real models by default (files in ./models, see models/README.md). Set PIPELINE_STAND_INS=true in .env.deploy for made-up results.
+      PIPELINE_STAND_INS: ${PIPELINE_STAND_INS:-false}
+      FDAPI_MODEL_MODEL_DIR: /app/models
+      DATABASE_URL: postgresql+asyncpg://fdapi_app:${FDAPI_APP_PASSWORD}@postgres:5432/fdapi
+      REDIS_URL: redis://redis:6379/0
+      REDIS_TLS: ${REDIS_TLS:-false}
+      DATABASE_SSL_MODE: ${DATABASE_SSL_MODE:-prefer}
+      AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?set AUDIT_HMAC_KEY in .env.deploy (at least 32 characters)}
+      SECRET_CIPHER_KEY: ${SECRET_CIPHER_KEY:?set SECRET_CIPHER_KEY in .env.deploy}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  console:
+    build:
+      context: ./frontend
+      args:
+        ADMIN_API_ORIGIN: http://admin-api:8000
+    restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: 172.28.0.10
+    ports: ["127.0.0.1:${FDAPI_CONSOLE_PORT:-3000}:3000"]
+    depends_on:
+      admin-api:
+        condition: service_healthy
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+volumes:
+  pgdata:
+  redisdata:

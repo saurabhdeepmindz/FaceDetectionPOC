@@ -23,7 +23,8 @@ from config.liveness import LivenessSettings
 from libs.cache import CacheStorePort
 
 SPOOF_CODES = frozenset({"STATIC_REPLAY_DETECTED", "SPOOF_DETECTED_PASSIVE_PAD", "SPOOF_DETECTED_MULTI_FRAME_PAD", "PLANAR_MOTION_SPOOF_DETECTED",
-                         "BORDERLINE_LOW_MOTION_SPOOF", "SCREEN_GLARE_SPOOF_SUSPECTED", "IR_NO_LIVE_FACE", "IR_FLAT_SURFACE_SPOOF"})
+                         "BORDERLINE_LOW_MOTION_SPOOF", "SCREEN_GLARE_SPOOF_SUSPECTED", "IR_NO_LIVE_FACE", "IR_FLAT_SURFACE_SPOOF",
+                         "HEAD_TURN_CHALLENGE_FAILED"})
 STORE_DOWN = (OSError, TimeoutError, RuntimeError)
 PLAIN = re.compile(r"[^A-Za-z0-9_-]")
 

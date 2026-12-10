@@ -30,6 +30,7 @@ PUBLIC = frozenset({
     ("POST", "/admin/v1/auth/mfa/setup"),
     ("POST", "/admin/v1/auth/mfa/register"),
     ("POST", "/admin/v1/auth/reset-requests"),
+    ("POST", "/admin/v1/devices/pair"),  # a device sends the pairing code it was given; no session exists yet
     ("GET", "/health/live"),
     ("GET", "/health/ready"),
 })

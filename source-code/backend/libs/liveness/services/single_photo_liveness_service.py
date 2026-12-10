@@ -39,11 +39,16 @@ class SinglePhotoLivenessService:
         """
         @method SinglePhotoLivenessService.check
         @story US-API03-004
-        At or above the setting: LIVE_PASSIVE_VERIFIED. Below: SPOOF_DETECTED_PASSIVE_PAD.
+        At or above the line (the tenant's saved pass mark, else the platform setting): LIVE_PASSIVE_VERIFIED. Below: SPOOF_DETECTED_PASSIVE_PAD.
         """
         if len(data.images) != 1:
             raise InvalidRequestException([("image", "count")])
-        score = self._model.score(data.images[0]).real_score
-        if score >= self._s.single_pass_min:
-            return LivenessVerdict(True, "single", score, LivePassCode.LIVE_PASSIVE_VERIFIED.value, weaker_tier=True, signals={"score": score})
-        return LivenessVerdict(False, "single", score, "SPOOF_DETECTED_PASSIVE_PAD", weaker_tier=True, signals={"score": score})
+        seen = self._model.score(data.images[0])
+        score, line = seen.real_score, data.pass_mark if data.pass_mark is not None else self._s.single_pass_min
+        s = self._s
+        if seen.low_light and s.low_light_enabled:  # R104: a dim face needs a little less, never below the floor and never above the line given
+            line = min(line, max(s.low_light_mean_floor, line - s.low_light_mean_relief))
+        signals = {"score": score, "low_light": float(seen.low_light)}
+        if score >= line:
+            return LivenessVerdict(True, "single", score, LivePassCode.LIVE_PASSIVE_VERIFIED.value, weaker_tier=True, signals=signals)
+        return LivenessVerdict(False, "single", score, "SPOOF_DETECTED_PASSIVE_PAD", weaker_tier=True, signals=signals)

@@ -16,6 +16,8 @@
 @contract C-API01-01
 """
 
+from dataclasses import replace
+
 from libs.pipeline.ports.presence_gate_port import GateProfile
 
 
@@ -30,6 +32,19 @@ class GateProfilePolicy:
     @dependencies GateProfile
     Class RTM: US-API01-002 | ST-API01-002-BE-12 | C-API01-01
     """
+
+    def with_saved(self, min_face_px: int | None, max_head_angle_deg: int | None) -> GateProfile:
+        """
+        @method GateProfilePolicy.with_saved
+        @story US-TEN06-003
+        The enrolment profile with the tenant's saved face size (pixels) and head angle (degrees). The angle can only tighten pitch and roll, never loosen them.
+        """
+        base = self.enrol_profile()
+        if min_face_px is None and max_head_angle_deg is None:
+            return base
+        angle = float(max_head_angle_deg) if max_head_angle_deg is not None else base.max_yaw
+        return replace(base, min_face_height_px=int(min_face_px) if min_face_px is not None else base.min_face_height_px,
+                       max_yaw=angle, max_pitch=min(base.max_pitch, angle), max_roll=min(base.max_roll, angle))
 
     def enrol_profile(self) -> GateProfile:
         """

@@ -25,7 +25,7 @@ const ROW2 = { ...ROW, id: ID2, employee_id: 'E-1002', name: 'Bilal Khan' };
 const page = async () => ({ kind: 'ok', page: { items: [ROW], next_cursor: 'CUR' } });
 const done = async () => ({ kind: 'done', employee: { ...ROW, name: 'Changed', version: 'v2' } });
 const make = (over: Record<string, (...a: never[]) => Promise<unknown>> = {}) => {
-  const base: Record<string, (...a: never[]) => Promise<unknown>> = { list: page, groups: async () => ({ kind: 'ok', groups: [{ site_id: 'grp_main', name: 'Main gate', state: 'active' }] }), edit: done, setActive: done, ...over };
+  const base: Record<string, (...a: never[]) => Promise<unknown>> = { list: page, groups: async () => ({ kind: 'ok', groups: [{ site_id: 'grp_main', name: 'Main gate', state: 'active' }] }), edit: done, setActive: done, erase: async () => ({ kind: 'erased' }), ...over };
   return Object.fromEntries(Object.entries(base).map(([k, f]) => [k, vi.fn(f)])) as never;
 };
 const calls = (svc: unknown, name: string) => (svc as Record<string, { mock: { calls: unknown[][] } }>)[name].mock.calls;
@@ -90,6 +90,19 @@ describe('useEmployees', () => {
     await act(async () => result.current.edit(ROW, 'Changed', 'grp_main', ''));
     expect(result.current.rows[ID]).toEqual({ kind: 'edited' });
     expect(result.current.state.kind === 'ready' && result.current.state.items[0].name).toBe('Changed');
+  });
+
+  it('an erase shows its outcome and a refusal is named (TC-API07-002-J71)', async () => {
+    const svc = make();
+    const { result } = renderHook(() => useEmployees(svc));
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    await act(async () => result.current.erase(ID));
+    expect(result.current.rows[ID]).toEqual({ kind: 'erased' });
+    const bad = make({ erase: async () => ({ kind: 'not_found' }) });
+    const second = renderHook(() => useEmployees(bad));
+    await waitFor(() => expect(second.result.current.state.kind).toBe('ready'));
+    await act(async () => second.result.current.erase(ID));
+    expect(second.result.current.rows[ID]).toEqual({ kind: 'not_found' });
   });
 
   it('a state change shows its outcome (TC-TEN02-007-J22)', async () => {

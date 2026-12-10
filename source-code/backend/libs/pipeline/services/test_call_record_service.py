@@ -27,7 +27,7 @@ class Usage:
     def __init__(self) -> None:
         self.calls = []
 
-    async def count(self, tenant_id, count):
+    async def count(self, tenant_id, count, photos=0, kind=None):
         self.calls.append((tenant_id, count))
 
 
@@ -84,3 +84,18 @@ class TestCallRecord:
         """
         with pytest.raises(RuntimeError):
             record(CallRecordService(MemoryLog(fail=True)))
+
+
+class TestCallRecordObserver:
+    def test_the_observer_gets_the_finished_call_and_its_failure_never_fails_the_call(self):
+        """@tc TC-API06-003-P05"""
+        seen = []
+        log = MemoryLog()
+        row = record(CallRecordService(log, Usage(), observer=lambda call, outcome, timings, code: seen.append((call, outcome, dict(timings), code))), call="verify")
+        assert seen == [("verify", "enrolled", {"total": 12.5}, None)] and log.rows == [row]
+
+        def broken(*_):
+            raise RuntimeError("metrics down")
+
+        log2 = MemoryLog()
+        assert record(CallRecordService(log2, Usage(), observer=broken)) and len(log2.rows) == 1

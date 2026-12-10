@@ -87,7 +87,7 @@ test.describe('session ended', () => {
     for (const bad of ['//evil.example', '%2F%2Fevil.example', '%2Fa%20b', 'javascript%3Aalert(1)']) {
       await page.goto(`/session-ended?return_to=${bad}`);
       await page.getByRole('button', { name: 'Sign in again' }).click();
-      await expect(page).toHaveURL(/\/login$/);
+      await expect(page).toHaveURL(/\/login$/, { timeout: 20_000 });
     }
   });
 

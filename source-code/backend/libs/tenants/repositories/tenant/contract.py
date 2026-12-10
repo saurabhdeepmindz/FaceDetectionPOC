@@ -51,5 +51,9 @@ class TenantRepository(ABC):
         """Adds one tenant; a short code that is already taken (any case) raises ConflictException."""
 
     @abstractmethod
-    async def update_status(self, tenant_id: uuid.UUID, current: str, target: str) -> bool:
-        """Changes the status only if it still is `current` (one write); False means somebody else changed it first."""
+    async def set_keep_months(self, tenant_id: uuid.UUID, months: int) -> bool:
+        """Writes the keep period; for a tenant already offboarded the keep date moves with it. False when the tenant is unknown."""
+
+    @abstractmethod
+    async def update_status(self, tenant_id: uuid.UUID, current: str, target: str, keep_months: int = 12) -> bool:
+        """Changes the status only if it still is `current` (one write); False means somebody else changed it first. Going to offboarded also writes the time and the date until which the data is kept (`keep_months` later)."""

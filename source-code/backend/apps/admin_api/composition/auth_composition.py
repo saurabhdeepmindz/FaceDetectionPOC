@@ -27,7 +27,7 @@ from apps.admin_api.routers.auth.credential_links_router import build_credential
 from apps.admin_api.routers.auth.me_router import build_me_router
 from apps.admin_api.routers.auth.reset_requests_router import build_reset_requests_router
 from apps.admin_api.routers.auth.session_router import build_session_router
-from apps.admin_api.routers.users import build_users_router
+from apps.admin_api.routers.users import build_platform_audit_router, build_users_router
 from apps.admin_api.utils.auth_cookie_util import AuthCookieUtil
 from config.console_routes import ConsoleRoutes
 from config.security_settings import SecuritySettings
@@ -36,6 +36,8 @@ from libs.accounts import (
     AcceptedCodeService,
     AccountInvitationService,
     AccountInviteService,
+    AccountMfaResetService,
+    AccountRemoveService,
     AccountRoleService,
     AccountStatusService,
     AccountUnlockService,
@@ -43,6 +45,7 @@ from libs.accounts import (
     AdminUserDatabaseRepository,
     ApproverRulePolicy,
     AuthAuditService,
+    AuthSettingsDatabaseRepository,
     AuthSettingsService,
     CodeStepService,
     FailedAttemptService,
@@ -75,7 +78,12 @@ from libs.accounts import (
     UserDatabaseRepository,
     UserListService,
 )
-from libs.audit import AuditChainService, SessionAuditWriter
+from libs.audit import (
+    AuditChainService,
+    PlatformAuditReadDatabaseRepository,
+    PlatformAuditReadService,
+    SessionAuditWriter,
+)
 from libs.cache import InMemoryCacheStore, RateLimitService
 from libs.common import ClockService, SecretCipherService, SecureTokenService
 from libs.database import (
@@ -88,16 +96,6 @@ from libs.database import (
 from libs.tenants import DatabaseTenantStatus
 
 ACCESS_COOKIE = SessionCookieService().attributes("access")["name"]
-
-
-class _DefaultAuthSettings:
-    """No stored values yet: the sign-in limits are the built-in defaults until the settings page story keeps its own."""
-
-    async def read(self) -> None:
-        return None
-
-    async def write(self, values: dict[str, int]) -> None:
-        raise NotImplementedError("the sign-in limits are not kept yet")
 
 
 class AuthComposition:
@@ -135,7 +133,8 @@ class AuthComposition:
         links, factors = self._repo(InvitationLinkDatabaseRepository), self._repo(MfaFactorDatabaseRepository)
         hasher, tokens, limiter = PasswordHashService(s), SecureTokenService(), RateLimitService(cache)
         audit = AuthAuditService(SessionAuditWriter(self._factory, AuditChainService(s), clock))
-        failed = FailedAttemptService(admin_users, AuthSettingsService(_DefaultAuthSettings(), audit), audit, clock)
+        limits = AuthSettingsService(self._repo(AuthSettingsDatabaseRepository), audit)
+        failed = FailedAttemptService(admin_users, limits, audit, clock, self._mail.locked_notice_sender)
         sessions = SessionService(self._repo(SessionDatabaseRepository), tokens, SessionTimePolicy(), clock)
         issuer = SessionIssueService(sessions)
         paths = ReturnPathPolicy(ConsoleRoutes.landing_for, ConsoleRoutes.pages_for)
@@ -161,7 +160,7 @@ class AuthComposition:
             state = await tenant_status.describe(tenant_id)
             return state is not None and state.status == "active"
 
-        login = LoginFlowService(admin_users, hasher, step_one, failed, audit, AuthSettingsService(_DefaultAuthSettings(), audit), limiter, cache, tenant_open)
+        login = LoginFlowService(admin_users, hasher, step_one, failed, audit, limits, limiter, cache, tenant_open)
         code = CodeStepService(step_one, admin_users, mfa, AcceptedCodeService(cache), failed, issuer, paths, audit, limiter, tenant_open)
         check = LinkCheckService(links, person_ok, flow, limiter, clock)
         session_auth = SessionAuthenticationService(sessions, users, tenant_open)
@@ -169,7 +168,7 @@ class AuthComposition:
         async def principal_of(request: Request) -> Any:
             return await session_auth.authenticate(request.cookies.get(ACCESS_COOKIE))
 
-        lifecycle = SessionLifecycleService(sessions, admin_users, AuthSettingsService(_DefaultAuthSettings(), audit), audit, clock)
+        lifecycle = SessionLifecycleService(sessions, admin_users, limits, audit, clock)
 
         async def tenant_of(user_id: Any) -> Any:
             person = await users.get(user_id)
@@ -199,6 +198,10 @@ class AuthComposition:
 
         invitations = AccountInvitationService(unit, lambda session: (UserDatabaseRepository(session), InvitationLinkService(InvitationLinkDatabaseRepository(session), tokens, clock)), ApproverRulePolicy(), self._mail.invitation_sender, audit)
         inviter = AccountInviteService(unit, invite_stores, self._mail.invitation_sender, lambda: hasher.hash(tokens.new_token(32)), audit)
+        remover = AccountRemoveService(unit, status_stores, ApproverRulePolicy(), audit, clock)
+        factor_reset = AccountMfaResetService(unit, lambda session: (UserDatabaseRepository(session), AdminSessionDatabaseRepository(session), InvitationLinkService(InvitationLinkDatabaseRepository(session), tokens, clock)),
+                                              ApproverRulePolicy(), self._mail.approved_reset_sender, audit, clock)
+        platform_log = PlatformAuditReadService(unit, PlatformAuditReadDatabaseRepository, clock)
         once = IdempotencyGuard(IdempotencyService(self._repo(IdempotencyKeyDatabaseRepository), clock))
 
         self.principal_of = principal_of
@@ -208,7 +211,8 @@ class AuthComposition:
             build_session_router(lifecycle, sessions, cookies, lambda kind: SessionCookieService().attributes(kind)["name"], tenant_of),
             build_me_router(principal_of),
             build_reset_requests_router(asks, approvals, principal_of, once, listing, unlocker),
-            build_users_router(users_listing, unlocker, principal_of, statuses, inviter, roles, invitations),
+            build_users_router(users_listing, unlocker, principal_of, statuses, inviter, roles, invitations, remover, factor_reset),
+            build_platform_audit_router(platform_log, principal_of),
         ]
 
     def routers(self) -> list[APIRouter]:

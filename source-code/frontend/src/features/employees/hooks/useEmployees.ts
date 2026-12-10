@@ -21,7 +21,7 @@ import type { EmployeesService, ListParams } from '../services/employees.service
 import type { EmployeeRow, GroupChoice } from '../types/employees.types';
 
 export type ListState = { kind: 'loading' } | { kind: 'ready'; items: EmployeeRow[]; next: string | null; more: boolean } | { kind: 'invalid' } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'failed' };
-export type RowOutcome = { kind: 'working' } | { kind: 'edited' } | { kind: 'activated' } | { kind: 'deactivated' } | { kind: 'invalid' } | { kind: 'changed' } | { kind: 'id_in_group' } | { kind: 'invalid_transition' } | { kind: 'not_found' } | { kind: 'forbidden' } | { kind: 'failed' };
+export type RowOutcome = { kind: 'working' } | { kind: 'edited' } | { kind: 'activated' } | { kind: 'erased' } | { kind: 'deactivated' } | { kind: 'invalid' } | { kind: 'changed' } | { kind: 'id_in_group' } | { kind: 'invalid_transition' } | { kind: 'not_found' } | { kind: 'forbidden' } | { kind: 'failed' };
 
 export const START: ListParams = { q: '', state: 'all', group: '', sort: 'employee_id', order: 'asc' };
 
@@ -31,7 +31,7 @@ export const START: ListParams = { q: '', state: 'all', group: '', sort: 'employ
  * @subtask ST-TEN02-005-FE-03
  * @contract C-TEN02-01
  */
-export function useEmployees(service: Pick<EmployeesService, 'list' | 'groups' | 'edit' | 'setActive'> = employeesService) {
+export function useEmployees(service: Pick<EmployeesService, 'list' | 'groups' | 'edit' | 'setActive' | 'erase'> = employeesService) {
   const [params, setParams] = useState<ListParams>(START);
   const [state, setState] = useState<ListState>({ kind: 'loading' });
   const [groups, setGroups] = useState<GroupChoice[]>([]);
@@ -81,13 +81,14 @@ export function useEmployees(service: Pick<EmployeesService, 'list' | 'groups' |
   }, [service, state, params]);
 
   const apply = useCallback(
-    async (id: string, call: () => ReturnType<EmployeesService['setActive']>, done: 'edited' | 'activated' | 'deactivated'): Promise<void> => {
+    async (id: string, call: () => ReturnType<EmployeesService['setActive']>, done: 'edited' | 'activated' | 'deactivated' | 'erased'): Promise<void> => {
       if (running.current.has(id)) return;
       running.current.add(id);
       setRows((now) => ({ ...now, [id]: { kind: 'working' } }));
       try {
         const r = await call();
         if (r.kind === 'session_ended') setState({ kind: 'session_ended' });
+        else if (r.kind === 'erased') setRows((now) => ({ ...now, [id]: { kind: 'erased' } }));
         else if (r.kind === 'done') {
           setRows((now) => ({ ...now, [id]: { kind: done } }));
           setState((now) => (now.kind === 'ready' ? { ...now, items: now.items.map((i) => (i.id === id ? r.employee : i)) } : now));
@@ -104,5 +105,7 @@ export function useEmployees(service: Pick<EmployeesService, 'list' | 'groups' |
   const edit = useCallback((row: EmployeeRow, name: string, groupId: string, details: string) => apply(row.id, () => service.edit(row, name, groupId, details), 'edited'), [apply, service]);
   const setActive = useCallback((id: string, to: 'active' | 'deactivated') => apply(id, () => service.setActive(id, to), to === 'active' ? 'activated' : 'deactivated'), [apply, service]);
 
-  return { params, state, groups, rows, search, showMore, edit, setActive };
+  const erase = useCallback((id: string) => apply(id, () => service.erase(id), 'erased'), [apply, service]);
+
+  return { params, state, groups, rows, search, showMore, edit, setActive, erase };
 }

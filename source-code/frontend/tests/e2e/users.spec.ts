@@ -36,6 +36,7 @@ test.describe('User lists', () => {
     });
     await page.goto('/users');
     await expect(page.getByRole('heading', { name: 'Tenant Users and Roles', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('roles-note')).toContainText('Administrator changes settings. Viewer reads Dashboard, Usage, Audit log and Accuracy and speed, and changes nothing');
     await expect(page.getByTestId('user-row')).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'Unlock' })).toHaveCount(1);
     await page.screenshot({ path: 'tests/screenshots/users-j40-list.png' });

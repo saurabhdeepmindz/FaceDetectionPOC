@@ -48,6 +48,15 @@ ONE_SQL = text(
     "FROM face_templates t JOIN employees e ON e.id = t.employee_id "
     "WHERE t.tenant_id = :tenant_id AND e.tenant_id = :tenant_id AND e.group_id = :group_id "
     "AND e.external_user_id = :external_user_id AND t.is_current AND e.is_active")
+OTHER_SQL = text(
+    "SELECT e.id, e.external_user_id, 1 - (t.embedding <=> CAST(:vector AS vector)) AS similarity "
+    "FROM face_templates t JOIN employees e ON e.id = t.employee_id "
+    "WHERE t.tenant_id = :tenant_id AND e.tenant_id = :tenant_id AND t.is_current AND e.is_active "
+    "AND NOT (e.group_id = :group_id AND e.external_user_id = :external_user_id) "
+    "ORDER BY t.embedding <=> CAST(:vector AS vector) LIMIT 1")
+SIZE_SQL = text(
+    "SELECT count(*) FROM face_templates t JOIN employees e ON e.id = t.employee_id "
+    "WHERE t.tenant_id = :tenant_id AND e.tenant_id = :tenant_id AND e.group_id = :group_id AND t.is_current AND e.is_active")
 INDEX_OPTIONS = (text(f"SET LOCAL hnsw.ef_search = {EF_SEARCH}"), text("SET LOCAL hnsw.iterative_scan = strict_order"))
 EXACT_OPTIONS = (text("SET LOCAL enable_indexscan = off"),)
 
@@ -100,6 +109,27 @@ class DatabaseVectorSearchRepository:
                 return rows
             pool *= 4
         return None
+
+    async def nearest_other(self, session: Any, scope: TenantScope, group_id: str, external_user_id: str, vector: tuple[float, ...]) -> Candidate | None:
+        """
+        @method DatabaseVectorSearchRepository.nearest_other
+        @story US-API01-016
+        The closest current template of any other active employee of the tenant (all groups; the same employee in the same group is left out, so a
+        new photo of the same person is not a duplicate of the old one). The tenant comes from the scope. Uses the index.
+        """
+        await self._set_search_options(session, False)
+        params = {"vector": vector_text(vector), "tenant_id": self._tenant(scope), "group_id": group_id, "external_user_id": external_user_id}
+        row = (await session.execute(OTHER_SQL, params)).first()
+        return None if row is None else Candidate(str(row[0]), str(row[1]), _unit(row[2]))
+
+    async def group_size(self, session: Any, scope: TenantScope, group_id: str) -> int:
+        """
+        @method DatabaseVectorSearchRepository.group_size
+        @story US-API02-004
+        The number of current faces of active employees in the group, for this tenant only.
+        """
+        row = (await session.execute(SIZE_SQL, {"tenant_id": self._tenant(scope), "group_id": group_id})).first()
+        return 0 if row is None else int(row[0])
 
     async def similarity_to_employee(self, session: Any, scope: TenantScope, group_id: str, external_user_id: str,
                                      vector: tuple[float, ...]) -> float | None:

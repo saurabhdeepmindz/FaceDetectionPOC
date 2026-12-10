@@ -25,7 +25,11 @@ from apps.admin_api.dependencies.platform_role_dependency import PlatformRoleDep
 from apps.admin_api.presenters.tenants.tenant_presenter import TenantPresenter
 from apps.admin_api.schemas.tenants.create_tenant_schema import CreateTenantSchema
 from apps.admin_api.schemas.tenants.features_change_schema import FeaturesChangeSchema
-from apps.admin_api.schemas.tenants.tenant_change_schema import LimitsChangeSchema, StatusChangeSchema
+from apps.admin_api.schemas.tenants.tenant_change_schema import (
+    KeepPeriodSchema,
+    LimitsChangeSchema,
+    StatusChangeSchema,
+)
 from libs.common import InvalidRequestException, Principal, RequestLimitService, TenantScope
 from libs.database import IdempotencyGuard
 from libs.tenants import (
@@ -46,7 +50,7 @@ def build_tenants_router(onboarding: OnboardingService, invitations: InvitationS
                          principal_of: Callable[[Request], Awaitable[Principal]], guard: IdempotencyGuard,
                          presenter: TenantPresenter | None = None, listing: TenantListService | None = None, limits: RequestLimitService | None = None,
                          lifecycle: TenantLifecycleService | None = None, features: TenantFeaturesService | None = None,
-                         allowance: TenantAllowanceService | None = None) -> APIRouter:
+                         allowance: TenantAllowanceService | None = None, console_base_url: str | None = None) -> APIRouter:
     """
     @class tenants_router
     @story US-PLT01-002, US-PLT01-003
@@ -91,7 +95,7 @@ def build_tenants_router(onboarding: OnboardingService, invitations: InvitationS
         async def change_status(tenant_id: uuid.UUID, body: StatusChangeSchema, principal: Principal = Depends(super_admin)) -> JSONResponse:  # noqa: B008
             """@method tenants_router.change_status  200 the tenant as it is now; 409 a step that is not allowed; 400 a wrong target or confirmation; Super Administrator only."""
             scope = TenantScope.platform_wide(principal.subject_id)
-            await lifecycle.change_status(scope, str(principal.subject_id), tenant_id, body.status, body.confirm)
+            await lifecycle.change_status(scope, str(principal.subject_id), tenant_id, body.status, body.confirm, body.reason)
             tenant, found = await lifecycle.detail(scope, tenant_id)
             return JSONResponse(view.present_detail(tenant, found), headers={"Cache-Control": "no-store"})
 
@@ -100,6 +104,12 @@ def build_tenants_router(onboarding: OnboardingService, invitations: InvitationS
             """@method tenants_router.change_limits  200 the two limits; 400 out of range; 409 for an offboarded tenant; Super Administrator only."""
             set_to = await lifecycle.set_limits(TenantScope.platform_wide(principal.subject_id), str(principal.subject_id), tenant_id, body.requests_per_minute, body.monthly_allowance)
             return JSONResponse(set_to, headers={"Cache-Control": "no-store"})
+
+        @router.put("/{tenant_id}/keep-period")
+        async def change_keep_period(tenant_id: uuid.UUID, body: KeepPeriodSchema, principal: Principal = Depends(super_admin)) -> JSONResponse:  # noqa: B008
+            """@method tenants_router.change_keep_period  200 `{keep_months}`; 400 outside 1 to 120; 404 unknown; Super Administrator only. For an offboarded tenant the keep date moves with it."""
+            months = await lifecycle.set_keep_months(TenantScope.platform_wide(principal.subject_id), str(principal.subject_id), tenant_id, body.keep_months)
+            return JSONResponse({"keep_months": months}, headers={"Cache-Control": "no-store"})
 
     if features is not None:
         @router.get("/{tenant_id}/features")
@@ -140,5 +150,12 @@ def build_tenants_router(onboarding: OnboardingService, invitations: InvitationS
         """@method tenants_router.resend_invitation  200 {invitation_sent}; 409 ALREADY_ACCEPTED after the password was set."""
         sent = await invitations.resend(TenantScope.platform_wide(principal.subject_id), tenant_id)
         return JSONResponse({"invitation_sent": sent})
+
+    if console_base_url:
+        @router.post("/{tenant_id}/invitation/link")
+        async def invitation_link(tenant_id: uuid.UUID, principal: Principal = Depends(super_admin)) -> JSONResponse:  # noqa: B008
+            """@method tenants_router.invitation_link  200 {link, valid_days} once, a fresh one-time link to hand over by another route; 409 ALREADY_ACCEPTED; 404 no first administrator. Super Administrator only."""
+            raw = await invitations.new_link(TenantScope.platform_wide(principal.subject_id), str(principal.subject_id), tenant_id)
+            return JSONResponse({"link": f"{console_base_url.rstrip('/')}/set-password?token={raw}", "valid_days": 7}, headers={"Cache-Control": "no-store"})
 
     return router

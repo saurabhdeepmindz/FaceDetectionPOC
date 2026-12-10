@@ -20,9 +20,14 @@ from fastapi import FastAPI
 from apps.recognition_api.dependencies.rate_limit_dependency import RateLimitDependency
 from apps.recognition_api.runtime.real_guards import install_guards
 from apps.recognition_api.runtime.runtime_profile import RuntimeProfile
+from apps.recognition_api.runtime.telemetry_wiring import build_dashboard
 from config.security_settings import SecuritySettings
+from libs.audit import AuditChainService, SessionAuditWriter
 from libs.cache import RateLimitService, RedisCacheStoreService
+from libs.common import ClockService
 from libs.database import UnitOfWorkService, create_session_factory
+from libs.devices import DeviceLimitReader, DeviceStoreDatabaseRepository
+from libs.employees import EmployeeErasureDatabaseRepository, EmployeeErasureService
 from libs.pipeline import CheckLogDatabaseRepository
 from libs.tenants import (
     AllowanceService,
@@ -34,29 +39,36 @@ from libs.tenants import (
 )
 from libs.usage import UsageCounterDatabaseRepository
 
-GAPS = ("pipelines (OpenCV, embedder, live person)", "policy reader")
+GAPS: tuple[str, ...] = ()
 
 
 def install_real_parts(app: FastAPI, settings: SecuritySettings, profile: RuntimeProfile) -> None:
     """Installs what exists; names what is missing."""
     if profile.redis and settings.redis_url is not None:
-        store = RedisCacheStoreService.from_url(settings.redis_url.get_secret_value())
+        store = RedisCacheStoreService.from_url(settings.redis_url.get_secret_value(), settings.tls_ca_file)
         app.state.cache_store = store
         app.state.rate_limiter = RateLimitDependency(RateLimitService(store, settings), settings)
     if profile.database and settings.database_url is not None:
-        factory = create_session_factory(settings.database_url.get_secret_value())
+        factory = create_session_factory(settings.database_url.get_secret_value(), settings.database_ssl_mode, settings.tls_ca_file)
         app.state.session_factory = factory
         app.state.tenant_gate = TenantGateService(DatabaseTenantStatus(factory))
         app.state.check_log = CheckLogDatabaseRepository(factory)
         app.state.usage_counter = UsageCounterDatabaseRepository(factory)
         app.state.unit_of_work = UnitOfWorkService(factory)
+        app.state.dashboard = build_dashboard(factory)
+        if settings.audit_hmac_key is not None:
+            app.state.erasure = EmployeeErasureService(app.state.unit_of_work, EmployeeErasureDatabaseRepository,
+                                                       SessionAuditWriter(factory, AuditChainService(settings), ClockService()))
         reader = DatabaseTenantLimits(factory)
         effective = EffectiveLimitService(reader)
         app.state.tenant_limits = effective
         app.state.allowance = AllowanceService(effective, reader, settings.enforce_monthly_allowance)
         app.state.feature_check = FeatureCheckService(effective)
         if profile.redis and settings.redis_url is not None:
-            app.state.rate_limiter = RateLimitDependency(RateLimitService(app.state.cache_store, settings), settings, limits=effective)
+            app.state.rate_limiter = RateLimitDependency(RateLimitService(app.state.cache_store, settings), settings, limits=effective, device_limits=DeviceLimitReader(factory, DeviceStoreDatabaseRepository))
         if profile.redis and settings.audit_hmac_key is not None:
             install_guards(app, settings, factory, app.state.cache_store)
+    from apps.recognition_api.runtime.pipeline_wiring import install_pipelines
+
+    install_pipelines(app, settings)
     app.state.wiring_gaps = list(GAPS)

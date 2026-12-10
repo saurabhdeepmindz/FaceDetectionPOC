@@ -19,8 +19,46 @@ import { describe, expect, it, vi } from 'vitest';
 import { useUsers } from './useUsers';
 
 const ID = '11111111-1111-4111-8111-111111111111';
-const ROW = { id: ID, username: 'v@a.example', role: 'tenant_viewer', status: 'active', locked: true };
-const make = (unlock: () => Promise<{ kind: string }> = async () => ({ kind: 'unlocked' }), list: () => Promise<unknown> = async () => ({ kind: 'ok', items: [ROW] }), change: () => Promise<{ kind: string; status?: string }> = async () => ({ kind: 'changed', status: 'disabled' }), invite: (...a: unknown[]) => Promise<{ kind: string; person?: unknown }> = async () => ({ kind: 'invited', person: { ...ROW, id: '22222222-2222-4222-8222-222222222222', username: 'n@a.example', status: 'invited', locked: false } }), setRole: (...a: unknown[]) => Promise<{ kind: string; role?: string }> = async () => ({ kind: 'changed', role: 'tenant_admin' }), invitation: (...a: unknown[]) => Promise<{ kind: string }> = async () => ({ kind: 'done' })) => ({ list: vi.fn(list), unlock: vi.fn(unlock), change: vi.fn(change), invite: vi.fn(invite), setRole: vi.fn(setRole), invitation: vi.fn(invitation) }) as never;
+const ROW = {
+  id: ID,
+  username: 'v@a.example',
+  role: 'tenant_viewer',
+  status: 'active',
+  locked: true,
+};
+const make = (
+  unlock: () => Promise<{ kind: string }> = async () => ({ kind: 'unlocked' }),
+  list: () => Promise<unknown> = async () => ({ kind: 'ok', items: [ROW] }),
+  change: () => Promise<{ kind: string; status?: string }> = async () => ({
+    kind: 'changed',
+    status: 'disabled',
+  }),
+  invite: (...a: unknown[]) => Promise<{ kind: string; person?: unknown }> = async () => ({
+    kind: 'invited',
+    person: {
+      ...ROW,
+      id: '22222222-2222-4222-8222-222222222222',
+      username: 'n@a.example',
+      status: 'invited',
+      locked: false,
+    },
+  }),
+  setRole: (...a: unknown[]) => Promise<{ kind: string; role?: string }> = async () => ({
+    kind: 'changed',
+    role: 'tenant_admin',
+  }),
+  invitation: (...a: unknown[]) => Promise<{ kind: string }> = async () => ({
+    kind: 'done',
+  }),
+) =>
+  ({
+    list: vi.fn(list),
+    unlock: vi.fn(unlock),
+    change: vi.fn(change),
+    invite: vi.fn(invite),
+    setRole: vi.fn(setRole),
+    invitation: vi.fn(invitation),
+  }) as never;
 
 describe('useUsers', () => {
   it('loads the list (TC-LGN01-003-J23)', async () => {
@@ -71,12 +109,18 @@ describe('useUsers', () => {
   });
 
   it('disables a row: the outcome is kept and the row takes the new state, then enable turns it back (TC-LGN01-004-J23)', async () => {
-    const svc = make(undefined, undefined, async () => ({ kind: 'changed', status: 'disabled' }));
+    const svc = make(undefined, undefined, async () => ({
+      kind: 'changed',
+      status: 'disabled',
+    }));
     const { result } = renderHook(() => useUsers(svc));
     await waitFor(() => expect(result.current.state.kind).toBe('ready'));
     await act(async () => result.current.disable(ID));
     expect(result.current.changes[ID]).toEqual({ kind: 'disabled' });
-    expect(result.current.state).toEqual({ kind: 'ready', items: [{ ...ROW, status: 'disabled' }] });
+    expect(result.current.state).toEqual({
+      kind: 'ready',
+      items: [{ ...ROW, status: 'disabled' }],
+    });
     expect((svc as unknown as { change: ReturnType<typeof vi.fn> }).change).toHaveBeenCalledWith(ID, 'disable');
     await act(async () => result.current.enable(ID));
     expect((svc as unknown as { change: ReturnType<typeof vi.fn> }).change).toHaveBeenLastCalledWith(ID, 'enable');
@@ -92,7 +136,9 @@ describe('useUsers', () => {
   });
 
   it('an ended session ends the screen and a throw is one failed note (TC-LGN01-004-E22)', async () => {
-    const ended = make(undefined, undefined, async () => ({ kind: 'session_ended' }));
+    const ended = make(undefined, undefined, async () => ({
+      kind: 'session_ended',
+    }));
     const a = renderHook(() => useUsers(ended));
     await waitFor(() => expect(a.result.current.state.kind).toBe('ready'));
     await act(async () => a.result.current.disable(ID));
@@ -111,9 +157,14 @@ describe('useUsers', () => {
     const { result } = renderHook(() => useUsers(svc));
     await waitFor(() => expect(result.current.state.kind).toBe('ready'));
     await act(async () => result.current.invite('n@a.example', 'tenant_viewer'));
-    expect(result.current.inviteOutcome).toEqual({ kind: 'invited', username: 'n@a.example' });
+    expect(result.current.inviteOutcome).toEqual({
+      kind: 'invited',
+      username: 'n@a.example',
+    });
     expect(result.current.state.kind === 'ready' && result.current.state.items.map((p) => p.username)).toEqual(['v@a.example', 'n@a.example']);
-    const no = make(undefined, undefined, undefined, async () => ({ kind: 'conflict' }));
+    const no = make(undefined, undefined, undefined, async () => ({
+      kind: 'conflict',
+    }));
     const b = renderHook(() => useUsers(no));
     await waitFor(() => expect(b.result.current.state.kind).toBe('ready'));
     await act(async () => b.result.current.invite('v@a.example', 'tenant_viewer'));
@@ -148,8 +199,13 @@ describe('useUsers', () => {
     await waitFor(() => expect(result.current.state.kind).toBe('ready'));
     await act(async () => result.current.setRole(ID, 'tenant_admin'));
     expect(result.current.changes[ID]).toEqual({ kind: 'role_changed' });
-    expect(result.current.state).toEqual({ kind: 'ready', items: [{ ...ROW, role: 'tenant_admin' }] });
-    const no = make(undefined, undefined, undefined, undefined, async () => ({ kind: 'forbidden' }));
+    expect(result.current.state).toEqual({
+      kind: 'ready',
+      items: [{ ...ROW, role: 'tenant_admin' }],
+    });
+    const no = make(undefined, undefined, undefined, undefined, async () => ({
+      kind: 'forbidden',
+    }));
     const b = renderHook(() => useUsers(no));
     await waitFor(() => expect(b.result.current.state.kind).toBe('ready'));
     await act(async () => b.result.current.setRole(ID, 'tenant_admin'));
@@ -183,5 +239,79 @@ describe('useUsers', () => {
     await waitFor(() => expect(d.result.current.state.kind).toBe('ready'));
     await act(async () => d.result.current.cancel(ID));
     expect(d.result.current.changes[ID]).toEqual({ kind: 'failed' });
+  });
+});
+
+describe('useUsers remove and reset (TC-PLT04-013-J21)', () => {
+  const OTHER = { ...ROW, id: '33333333-3333-4333-8333-333333333333', username: 'o@a.example' };
+  const build = (remove: unknown, resetFactor: unknown = vi.fn()) =>
+    ({
+      list: vi.fn(async () => ({ kind: 'ok', items: [ROW, OTHER], readOnly: false })),
+      remove,
+      resetFactor,
+    }) as never;
+
+  it('a removal drops the row and says who was removed', async () => {
+    const remove = vi.fn(async () => ({ kind: 'removed' }));
+    const { result } = (() => {
+      const svc = build(remove);
+      return renderHook(() => useUsers(svc));
+    })();
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    await act(async () => result.current.remove(ROW.id, ROW.username));
+    expect(remove).toHaveBeenCalledWith(ROW.id);
+    expect(result.current.state).toMatchObject({ kind: 'ready', items: [OTHER] });
+    expect(result.current.removed).toBe(ROW.username);
+  });
+
+  it('the last Super Administrator is said in words and the row stays', async () => {
+    const svc = build(vi.fn(async () => ({ kind: 'last_super_admin' })));
+    const { result } = renderHook(() => useUsers(svc));
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    await act(async () => result.current.remove(ROW.id, ROW.username));
+    expect(result.current.changes[ROW.id]).toEqual({ kind: 'last_super_admin' });
+    expect(result.current.state).toMatchObject({ items: [ROW, OTHER] });
+    expect(result.current.removed).toBeNull();
+  });
+
+  it('an ended session on a removal ends the page', async () => {
+    const svc = build(vi.fn(async () => ({ kind: 'session_ended' })));
+    const { result } = renderHook(() => useUsers(svc));
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    await act(async () => result.current.remove(ROW.id, ROW.username));
+    expect(result.current.state).toEqual({ kind: 'session_ended' });
+  });
+
+  it.each([
+    ['sent', 'factor_reset'],
+    ['conflict', 'nothing_to_reset'],
+    ['mail_failed', 'factor_mail_failed'],
+    ['forbidden', 'forbidden'],
+  ])('a second-factor reset answering %s shows %s', async (answer, shown) => {
+    const svc = build(
+      vi.fn(),
+      vi.fn(async () => ({ kind: answer })),
+    );
+    const { result } = renderHook(() => useUsers(svc));
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    await act(async () => result.current.resetFactor(ROW.id));
+    expect(result.current.changes[ROW.id]).toEqual({ kind: shown });
+  });
+
+  it('a call that throws is a failure and a second press while it runs is ignored', async () => {
+    const remove = vi.fn(async () => {
+      throw new Error('x');
+    });
+    const { result } = (() => {
+      const svc = build(remove);
+      return renderHook(() => useUsers(svc));
+    })();
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    await act(async () => {
+      void result.current.remove(ROW.id, ROW.username);
+      void result.current.remove(ROW.id, ROW.username);
+    });
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(result.current.changes[ROW.id]).toEqual({ kind: 'failed' });
   });
 });

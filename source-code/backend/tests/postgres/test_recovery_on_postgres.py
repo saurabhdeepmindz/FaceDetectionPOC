@@ -198,11 +198,11 @@ async def _journey():
         d = await c.get(T, headers=cookie(root))
         seen["detail"] = (d.status_code, d.json()["status"], d.json()["limits"])
         seen["detail_admin"] = (await c.get(T, headers=cookie(first))).status_code
-        seen["offboard_wrong"] = (await c.post(T + "/status", json={"status": "offboarded", "confirm": "NOPE"}, headers=cookie(root))).status_code
+        seen["offboard_wrong"] = (await c.post(T + "/status", json={"reason": "Contract ended", "status": "offboarded", "confirm": "NOPE"}, headers=cookie(root))).status_code
         lim = await c.put(T + "/limits", json={"requests_per_minute": 90, "monthly_allowance": 400000}, headers=cookie(root))
         seen["limits"] = (lim.status_code, lim.json(), [tuple(r) for r in _row("SELECT requests_per_minute, monthly_allowance FROM tenant_limits WHERE tenant_id = :i", i=tenant_id)])
         seen["limits_bad"] = (await c.put(T + "/limits", json={"requests_per_minute": 0, "monthly_allowance": 5}, headers=cookie(root))).status_code
-        seen["status_by_admin"] = (await c.post(T + "/status", json={"status": "suspended"}, headers=cookie(first))).status_code
+        seen["status_by_admin"] = (await c.post(T + "/status", json={"reason": "Contract ended", "status": "suspended"}, headers=cookie(first))).status_code
         seen["users_root"] = [(i["username"], i["role"], i["locked"]) for i in (await c.get("/admin/v1/users", headers=cookie(root))).json()["items"] if i["username"] == FIRST]
         _row("UPDATE admin_users SET locked_at = now(), failed_count = 5 WHERE username = :n RETURNING id", n=FIRST)
         seen["locked_before"] = [tuple(r) for r in _row("SELECT locked_at IS NOT NULL FROM admin_users WHERE username = :n", n=FIRST)]
@@ -309,11 +309,11 @@ async def _journey():
         seen["bulk_people"] = [tuple(r) for r in _row("SELECT e.external_user_id, (SELECT count(*) FROM face_templates f WHERE f.employee_id = e.id AND f.is_current) FROM employees e WHERE e.tenant_id::text = :t AND e.external_user_id LIKE 'b%' ORDER BY 1", t=tenant_id)]
         seen["bulk_audit"] = [tuple(r) for r in _row("SELECT count(*) FROM audit_log WHERE target = :j AND action = 'admin_action'", j=job)]
         seen["bulk_again"] = (await c.post("/admin/v1/bulk-uploads", json={"list_csv": listing, "photos": files}, headers={**cookie(first), "Idempotency-Key": f"bulk-{MARK}-0001"})).json()["job_id"] == job
-        seen["suspend"] = (await c.post(T + "/status", json={"status": "suspended"}, headers=cookie(root))).json()["status"]
+        seen["suspend"] = (await c.post(T + "/status", json={"reason": "Contract ended", "status": "suspended"}, headers=cookie(root))).json()["status"]
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://testserver") as other:
             seen["sign_in_suspended"] = (await other.post(BASE + "/login", json={"username": FIRST, "password": OLD}, headers=HEADERS)).status_code
-        seen["suspend_again"] = (await c.post(T + "/status", json={"status": "suspended"}, headers=cookie(root))).status_code
-        seen["reactivate"] = (await c.post(T + "/status", json={"status": "active"}, headers=cookie(root))).json()["status"]
+        seen["suspend_again"] = (await c.post(T + "/status", json={"reason": "Contract ended", "status": "suspended"}, headers=cookie(root))).status_code
+        seen["reactivate"] = (await c.post(T + "/status", json={"reason": "Contract ended", "status": "active"}, headers=cookie(root))).json()["status"]
         seen["admin_session_after"] = (await c.get(f"{BASE}/me", headers=cookie(first))).status_code
         again_in = await _sign_in_cookie(app, OLD, old_secret)
         seen["sign_in_reactivated"] = again_in[:2]
@@ -364,7 +364,7 @@ async def _journey():
         seen["cancel_rows"] = [tuple(r) for r in _row("SELECT (SELECT count(*) FROM admin_users WHERE id = :u), (SELECT count(*) FROM invitation_links WHERE user_id = :u)", u=sid)]
         seen["cancel_again"] = (await c.post(f"/admin/v1/users/{sid}/invitation/cancel", headers=cookie(root))).status_code
         seen["invite_audit"] = [tuple(r) for r in _row("SELECT details->>'event' FROM audit_log WHERE details->>'event' IN ('invite_resent', 'invite_cancelled') AND target = :t ORDER BY id", t=sid)]
-        seen["status_audit"] = [tuple(r) for r in _row("SELECT details->>'to' FROM audit_log WHERE details->>'event' = 'tenant_status_changed' AND target = :i ORDER BY id", i=tenant_id)]
+        seen["status_audit"] = [tuple(r) for r in _row("SELECT details->>'to', details->>'reason' FROM audit_log WHERE details->>'event' = 'tenant_status_changed' AND target = :i ORDER BY id", i=tenant_id)]
     seen["mails"] = [to for to, _ in box.sent]
     seen["state"] = [tuple(r) for r in _row("SELECT state FROM reset_requests WHERE id = :i", i=request_id)]
     _, new_secret = await _use_link(app, box.sent[0][1], NEW)
@@ -403,7 +403,7 @@ class TestRecoveryOnPostgres:
         assert seen["detail"] == (200, "active", {"requests_per_minute": 60, "monthly_allowance": 300000}) and seen["detail_admin"] == 403
         assert (seen["suspend"], seen["suspend_again"], seen["reactivate"], seen["offboard_wrong"]) == ("suspended", 409, "active", 400)
         assert seen["limits"] == (200, {"requests_per_minute": 90, "monthly_allowance": 400000}, [(90, 400000)]) and seen["limits_bad"] == 400 and seen["status_by_admin"] == 403
-        assert seen["status_audit"] == [("suspended",), ("active",)]
+        assert seen["status_audit"] == [("suspended", "Contract ended"), ("active", "Contract ended")]
         assert seen["locked_before"] == [(True,)] and seen["unlock_self"] == 401 and seen["unlock"] == {"unlocked": True} and seen["locked_after"] == [(False, 0)] and seen["unlock_audit"] == [(2,)]
         assert seen["host_unlock"] == (True, False, False) and seen["root_after"] == [(False, 0)]
         assert (seen["admin_session_before"], seen["admin_session_after"]) == (200, 401) and seen["users_root"] == [(FIRST, "tenant_admin", False)]

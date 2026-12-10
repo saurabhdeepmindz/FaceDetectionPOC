@@ -20,6 +20,7 @@ import pytest
 from libs.common import ServiceUnavailableException
 from libs.ml_runtime import (
     DecodedImage,
+    InvalidImageException,
     MiniFasNetLivePersonService,
     OpenCvBurstSignalsService,
     OpenCvInfraredStatsService,
@@ -79,9 +80,10 @@ class TestBurstSignals:
         @story US-API03-002
         """
         service = OpenCvBurstSignalsService(shift_flow(0, 0))
-        for bad in ([picture(1)], [picture(1), picture(1, size=20)]):
-            with pytest.raises(ValueError):
-                service.burst_signals(bad)
+        with pytest.raises(ValueError):
+            service.burst_signals([picture(1)])
+        with pytest.raises(InvalidImageException):  # frames of different sizes: a client error (400), R78
+            service.burst_signals([picture(1), picture(1, size=20)])
         try:
             import cv2  # noqa: F401
         except ImportError:

@@ -35,6 +35,7 @@ export interface EmployeesPageProps {
   onMore: () => void;
   onEdit: (row: EmployeeRow, name: string, groupId: string, details: string) => void;
   onSetActive: (id: string, state: 'active' | 'deactivated') => void;
+  onErase: (id: string) => void;
   onRetry: () => void;
 }
 
@@ -131,10 +132,20 @@ function EditForm({ row, groups, onSave, onCancel }: { row: EmployeeRow; groups:
   );
 }
 
-function Row({ item, outcome, canChange, groups, onEdit, onSetActive }: { item: EmployeeRow; outcome: RowOutcome | undefined; canChange: boolean; groups: GroupChoice[]; onEdit: EmployeesPageProps['onEdit']; onSetActive: EmployeesPageProps['onSetActive'] }) {
+function Row({ item, outcome, canChange, groups, onEdit, onSetActive, onErase }: { item: EmployeeRow; outcome: RowOutcome | undefined; canChange: boolean; groups: GroupChoice[]; onEdit: EmployeesPageProps['onEdit']; onSetActive: EmployeesPageProps['onSetActive']; onErase: EmployeesPageProps['onErase'] }) {
   const [editing, setEditing] = useState(false);
+  const [asking, setAsking] = useState(false);
   const working = outcome?.kind === 'working';
   const good = outcome?.kind === 'edited' || outcome?.kind === 'activated' || outcome?.kind === 'deactivated';
+  if (outcome?.kind === 'erased') {
+    return (
+      <tr data-testid="employee-row">
+        <td colSpan={canChange ? 6 : 5} className="help" role="status" data-testid="employee-change-erased">
+          <SafeText value={item.employee_id} max={64} />: {T.changes.erased}
+        </td>
+      </tr>
+    );
+  }
   return (
     <tr data-testid="employee-row">
       <td>
@@ -177,7 +188,30 @@ function Row({ item, outcome, canChange, groups, onEdit, onSetActive }: { item: 
           </Button>{' '}
           <Button small variant="outline" busy={working} onClick={() => onSetActive(item.id, item.active ? 'deactivated' : 'active')}>
             {working ? T.working : item.active ? T.deactivate : T.activate}
-          </Button>
+          </Button>{' '}
+          {asking ? (
+            <span data-testid="erase-ask" role="alertdialog" aria-label={T.eraseAsk}>
+              {T.eraseAsk}{' '}
+              <Button
+                small
+                variant="outline"
+                busy={working}
+                onClick={() => {
+                  setAsking(false);
+                  onErase(item.id);
+                }}
+              >
+                {T.eraseConfirm}
+              </Button>{' '}
+              <Button small variant="text" onClick={() => setAsking(false)}>
+                {T.cancel}
+              </Button>
+            </span>
+          ) : (
+            <Button small variant="outline" busy={working} onClick={() => setAsking(true)}>
+              {T.erase}
+            </Button>
+          )}
         </td>
       ) : null}
     </tr>
@@ -192,7 +226,7 @@ function Row({ item, outcome, canChange, groups, onEdit, onSetActive }: { item: 
  * @owasp A01 A03 AC-SEC-TEN-09-04
  * In plain words: the server lists and changes only this tenant's people and decides each call again; the buttons are a convenience.
  */
-export function EmployeesPage({ canChange, params, state, groups, rows, onSearch, onMore, onEdit, onSetActive, onRetry }: EmployeesPageProps) {
+export function EmployeesPage({ canChange, params, state, groups, rows, onSearch, onMore, onEdit, onSetActive, onErase, onRetry }: EmployeesPageProps) {
   const searching = params.q !== '' || params.state !== 'all' || params.group !== '';
   const empty = searching ? T.empty : T.emptyFirst;
   return (
@@ -241,7 +275,7 @@ export function EmployeesPage({ canChange, params, state, groups, rows, onSearch
               </thead>
               <tbody>
                 {state.items.map((item) => (
-                  <Row key={item.id} item={item} outcome={rows[item.id]} canChange={canChange} groups={groups} onEdit={onEdit} onSetActive={onSetActive} />
+                  <Row key={item.id} item={item} outcome={rows[item.id]} canChange={canChange} groups={groups} onEdit={onEdit} onSetActive={onSetActive} onErase={onErase} />
                 ))}
               </tbody>
             </table>

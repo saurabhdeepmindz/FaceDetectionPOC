@@ -35,11 +35,11 @@ class Store:
         self.values = values
 
 
-def _kit(limit=None):
+def _kit(limit=None, on_locked=None):
     repo, audit = MemoryAdminUserRepository(), InMemoryAuditWriter()
     settings = AuthSettingsService(Store({"lock_limit": limit} if limit else None), audit)
     user = repo.add("a@x.org", "h")
-    return FailedAttemptService(repo, settings, AuthAuditService(audit), FakeClock()), repo, user, audit
+    return FailedAttemptService(repo, settings, AuthAuditService(audit), FakeClock(), on_locked), repo, user, audit
 
 
 def run(c):
@@ -68,6 +68,29 @@ class TestFailedAttemptService:
         for _ in range(6):
             run(svc.register_failure(user))
         assert len(audit.entries) == 1
+
+    def test_the_recovery_notice_goes_once_at_the_lock_and_never_before(self):
+        """@tc TC-LGN01-017-J04"""
+        told = []
+
+        async def notice(user):
+            told.append(user.username)
+
+        svc, _, user, _ = _kit(limit=3, on_locked=notice)
+        run(svc.register_failure(user)); run(svc.register_failure(user))
+        assert told == []
+        for _ in range(3):
+            run(svc.register_failure(user))
+        assert told == ["a@x.org"]
+
+    def test_a_notice_that_fails_does_not_change_the_lock(self):
+        """@tc TC-LGN01-017-S01"""
+        async def broken(user):
+            raise RuntimeError("mail down")
+
+        svc, _, user, _ = _kit(limit=3, on_locked=broken)
+        run(svc.register_failure(user)); run(svc.register_failure(user))
+        assert run(svc.register_failure(user)) == {"locked": True, "attempts_left": 0} and svc.is_locked(user)
 
     def test_success_clears_the_counter(self):
         """@tc TC-LGN01-003-P02"""

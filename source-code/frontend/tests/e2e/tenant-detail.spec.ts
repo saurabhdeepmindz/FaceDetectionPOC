@@ -38,6 +38,41 @@ test.describe('Tenant detail', () => {
     await page.screenshot({ path: 'tests/screenshots/tenant-detail-j30-page.png', fullPage: true });
   });
 
+  test('TC-PLT01-014-J30: a Super Administrator sets the keep period and the page reloads the tenant', async ({ page }) => {
+    // @tc TC-PLT01-014-J30
+    await asRole(page, 'platform_super_admin');
+    let months = 12;
+    const sent: unknown[] = [];
+    await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, tenant({ keep_months: months }))));
+    await page.route(`**/admin/v1/tenants/${ID}/keep-period`, (route) => {
+      const body = route.request().postDataJSON() as { keep_months: number };
+      sent.push(body);
+      months = body.keep_months;
+      return route.fulfill(json(200, { keep_months: months }));
+    });
+    await page.goto(PAGE);
+    await expect(page.getByLabel('Months to keep (1 to 120)')).toHaveValue('12');
+    await page.getByLabel('Months to keep (1 to 120)').fill('0');
+    await page.getByRole('button', { name: 'Save keep period' }).click();
+    await expect(page.getByText('Enter a whole number from 1 to 120.')).toBeVisible();
+    expect(sent).toEqual([]);
+    await page.getByLabel('Months to keep (1 to 120)').fill('24');
+    await page.getByRole('button', { name: 'Save keep period' }).click();
+    await expect(page.getByTestId('keep-note')).toHaveText('The keep period is saved.');
+    expect(sent).toEqual([{ keep_months: 24 }]);
+    await page.screenshot({ path: 'tests/screenshots/tenant-detail-j35-keep-period.png', fullPage: true });
+  });
+
+  test('TC-PLT01-014-J31: Support sees the keep period but cannot change it', async ({ page }) => {
+    // @tc TC-PLT01-014-J31
+    await asRole(page, 'platform_support');
+    await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, tenant({ keep_months: 18 }))));
+    await page.goto(PAGE);
+    await expect(page.getByLabel('Months to keep (1 to 120)')).toHaveValue('18');
+    await expect(page.getByLabel('Months to keep (1 to 120)')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save keep period' })).toHaveCount(0);
+  });
+
   test('TC-PLT01-004-J31: suspend then reactivate send one call each and the page follows the answer', async ({ page }) => {
     // @tc TC-PLT01-004-J31
     await asRole(page, 'platform_super_admin');
@@ -52,11 +87,17 @@ test.describe('Tenant detail', () => {
     });
     await page.goto(PAGE);
     await page.getByRole('button', { name: 'Suspend' }).click();
+    await expect(page.getByTestId('status-question')).toContainText('nothing is deleted');
+    await expect(page.getByRole('button', { name: 'Suspend this tenant' })).toBeDisabled();
+    await page.getByLabel('Reason (required)').fill('Invoice unpaid');
+    await page.getByRole('button', { name: 'Suspend this tenant' }).click();
     await expect(page.getByTestId('status-badge')).toHaveText('Suspended');
     await page.screenshot({ path: 'tests/screenshots/tenant-detail-j31-suspended.png' });
     await page.getByRole('button', { name: 'Reactivate' }).click();
+    await page.getByLabel('Reason (required)').fill('Paid');
+    await page.getByRole('button', { name: 'Reactivate this tenant' }).click();
     await expect(page.getByTestId('status-badge')).toHaveText('Active');
-    expect(bodies).toEqual([{ status: 'suspended' }, { status: 'active' }]);
+    expect(bodies).toEqual([{ status: 'suspended', reason: 'Invoice unpaid' }, { status: 'active', reason: 'Paid' }]);
   });
 
   test('TC-PLT01-004-J32: an offboard needs the short code typed again and sends it', async ({ page }) => {
@@ -72,12 +113,15 @@ test.describe('Tenant detail', () => {
     await page.getByRole('button', { name: 'Offboard', exact: true }).click();
     const go = page.getByRole('button', { name: 'Offboard this tenant' });
     await expect(go).toBeDisabled();
+    await expect(page.getByTestId('status-question')).toContainText('cannot be undone');
     await page.screenshot({ path: 'tests/screenshots/tenant-detail-j32-confirm.png' });
     await page.getByLabel('Type the short code to confirm').fill('alpha');
+    await expect(go).toBeDisabled();
+    await page.getByLabel('Reason (required)').fill('Contract ended');
     await go.click();
     await expect(page.getByTestId('status-badge')).toHaveText('Offboarded');
     await expect(page.getByRole('button', { name: 'Suspend' })).toHaveCount(0);
-    expect(bodies).toEqual([{ status: 'offboarded', confirm: 'alpha' }]);
+    expect(bodies).toEqual([{ status: 'offboarded', reason: 'Contract ended', confirm: 'alpha' }]);
   });
 
   test('TC-PLT01-004-J33: the limits are checked, then sent with PUT', async ({ page }) => {
@@ -118,6 +162,8 @@ test.describe('Tenant detail', () => {
     await page.route(`**/admin/v1/tenants/${ID}/status`, (route) => route.fulfill(err(409, 'CONFLICT')));
     await page.goto(PAGE);
     await page.getByRole('button', { name: 'Suspend' }).click();
+    await page.getByLabel('Reason (required)').fill('Invoice unpaid');
+    await page.getByRole('button', { name: 'Suspend this tenant' }).click();
     await expect(page.getByTestId('status-note')).toContainText('not allowed now');
     await page.unroute(`**/admin/v1/tenants/${ID}`);
     await page.route('**/admin/v1/tenants/a1b2c3d4-0000-4000-8000-000000000002', (route) => route.fulfill(err(404, 'NOT_FOUND')));
@@ -208,5 +254,58 @@ test.describe('Tenant detail', () => {
     await page.getByRole('button', { name: 'Save capabilities' }).click();
     await expect(page.getByTestId('capabilities-note')).toContainText('may have been offboarded');
     await expect(page.getByTestId('limits-card')).toBeVisible();
+  });
+  test('TC-PLT01-011-J33: a Super Administrator sends the invitation again from the tenant page', async ({ page }) => {
+    // @tc TC-PLT01-011-J33
+    await asRole(page, 'platform_super_admin');
+    let calls = 0;
+    await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, tenant())));
+    await page.route(`**/admin/v1/tenants/${ID}/invitation/resend`, (route) => {
+      calls += 1;
+      return route.fulfill(json(200, { invitation_sent: calls > 1 }));
+    });
+    await page.goto(PAGE);
+    await page.getByRole('button', { name: 'Send invitation again' }).click();
+    await expect(page.getByTestId('invitation-note')).toHaveText('The invitation could not be sent. Try again later.');
+    await page.getByRole('button', { name: 'Send invitation again' }).click();
+    await expect(page.getByTestId('invitation-note')).toHaveText('The invitation was sent again.');
+    await page.screenshot({ path: 'tests/screenshots/tenant-detail-j33-invitation.png', fullPage: true });
+  });
+
+  test('TC-PLT01-011-J34: Support does not see the invitation button', async ({ page }) => {
+    // @tc TC-PLT01-011-J34
+    await asRole(page, 'platform_support');
+    await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, tenant())));
+    await page.goto(PAGE);
+    await expect(page.getByTestId('limits-card')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send invitation again' })).toHaveCount(0);
+  });
+  test('TC-PLT01-015-J33: a Super Administrator makes a one-time link, copies it and hides it', async ({ page, context }) => {
+    // @tc TC-PLT01-015-J33
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await asRole(page, 'platform_super_admin');
+    await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, tenant())));
+    await page.route(`**/admin/v1/tenants/${ID}/invitation/link`, (route) => route.fulfill(json(200, { link: 'https://console.example.org/set-password?token=abc123', valid_days: 7 })));
+    await page.goto(PAGE);
+    await expect(page.getByTestId('invitation-link')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Make invitation link' }).click();
+    await expect(page.getByTestId('invitation-link')).toHaveValue('https://console.example.org/set-password?token=abc123');
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    await expect(page.getByTestId('invitation-copy-note')).toHaveText('Copied.');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://console.example.org/set-password?token=abc123');
+    await page.screenshot({ path: 'tests/screenshots/tenant-detail-j36-invitation-link.png', fullPage: true });
+    await page.getByRole('button', { name: 'Hide link' }).click();
+    await expect(page.getByTestId('invitation-link')).toHaveCount(0);
+  });
+
+  test('TC-PLT01-015-E33: an administrator who already accepted gets a plain line, no link', async ({ page }) => {
+    // @tc TC-PLT01-015-E33
+    await asRole(page, 'platform_super_admin');
+    await page.route(`**/admin/v1/tenants/${ID}`, (route) => route.fulfill(json(200, tenant())));
+    await page.route(`**/admin/v1/tenants/${ID}/invitation/link`, (route) => route.fulfill(err(409, 'ALREADY_ACCEPTED')));
+    await page.goto(PAGE);
+    await page.getByRole('button', { name: 'Make invitation link' }).click();
+    await expect(page.getByTestId('invitation-link-note')).toHaveText('The administrator has already accepted the invitation.');
+    await expect(page.getByTestId('invitation-link')).toHaveCount(0);
   });
 });

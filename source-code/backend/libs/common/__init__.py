@@ -41,6 +41,7 @@ from libs.common.ports.outside_system_port import OutsideSystemPort
 from libs.common.services.circuit_breaker_service import CircuitBreakerService
 from libs.common.services.clock_fakes import FakeClock
 from libs.common.services.clock_service import ClockService
+from libs.common.services.csv_safe_text_service import CsvSafeTextService
 from libs.common.services.error_body_service import ErrorBodyService
 from libs.common.services.line_break_sanitizer_service import LineBreakSanitizerService
 from libs.common.services.mail_header_service import MailHeaderService
@@ -53,4 +54,4 @@ from libs.common.services.security_header_service import SecurityHeaderService
 from libs.common.services.transport_guard_service import TransportGuardService
 from libs.common.services.validation_error_service import ValidationErrorService
 
-__all__ = ['FAIL_TEXT', 'KIND_KEY', 'KIND_USER', 'MASK', 'SANDBOX_KEY_PREFIX', 'BaseApiException', 'CircuitBreakerService', 'ClockService', 'ConflictException', 'DbBase', 'ErrorBodyModel', 'ErrorBodyService', 'FakeClock', 'ForbiddenException', 'IdentifierPolicy', 'InvalidRequestException', 'LineBreakSanitizerService', 'ListQueryModel', 'MailHeaderService', 'NoStorePolicy', 'OutsideCallService', 'OutsideSystemException', 'OutsideSystemFake', 'OutsideSystemPort', 'PayloadTooLargeException', 'PermissionCode', 'Principal', 'RejectionReply', 'RejectionReplyPolicy', 'RequestLimitService', 'RetryPolicy', 'RoleCode', 'SandboxKeyPolicy', 'SecretCipherService', 'SecureTokenService', 'SecurityHeaderService', 'SensitiveFieldPolicy', 'ServiceUnavailableException', 'StatusTransitionPolicy', 'StrictRequestModel', 'TenantScope', 'TransportGuardService', 'UnauthorizedException', 'ValidationErrorService']
+__all__ = ['FAIL_TEXT', 'KIND_KEY', 'KIND_USER', 'MASK', 'SANDBOX_KEY_PREFIX', 'BaseApiException', 'CircuitBreakerService', 'ClockService', 'ConflictException', 'CsvSafeTextService', 'DbBase', 'ErrorBodyModel', 'ErrorBodyService', 'FakeClock', 'ForbiddenException', 'IdentifierPolicy', 'InvalidRequestException', 'LineBreakSanitizerService', 'ListQueryModel', 'MailHeaderService', 'NoStorePolicy', 'OutsideCallService', 'OutsideSystemException', 'OutsideSystemFake', 'OutsideSystemPort', 'PayloadTooLargeException', 'PermissionCode', 'Principal', 'RejectionReply', 'RejectionReplyPolicy', 'RequestLimitService', 'RetryPolicy', 'RoleCode', 'SandboxKeyPolicy', 'SecretCipherService', 'SecureTokenService', 'SecurityHeaderService', 'SensitiveFieldPolicy', 'ServiceUnavailableException', 'StatusTransitionPolicy', 'StrictRequestModel', 'TenantScope', 'TransportGuardService', 'UnauthorizedException', 'ValidationErrorService']

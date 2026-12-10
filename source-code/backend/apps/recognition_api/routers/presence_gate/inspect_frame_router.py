@@ -48,6 +48,9 @@ async def post_inspect_frame(request: Request, response: Response, principal: Pr
     service = getattr(request.app.state, "inspect_frame", None)
     if service is None:
         raise ServiceUnavailableException()
+    prepare = getattr(service, "prepare", None)  # a service that keeps saved limits loads them first
+    if prepare is not None:
+        await prepare(scope.tenant_id or "")
     result = await run_in_threadpool(service.inspect, scope.tenant_id or "", checked.image_bytes(), checked.mode)
     reply = InspectFramePresenter().present(result, str(getattr(request.state, "request_id", "")))
     return JSONResponse(reply, status_code=200, headers={"Cache-Control": "no-store", **limit_headers(response)})
