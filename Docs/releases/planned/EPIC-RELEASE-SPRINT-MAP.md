@@ -77,6 +77,7 @@ Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: Fac
 | R104 | S207, S208 | Low-light relief (US-API03-017) | 2 | **Done** |
 | R105 | S209, S210 | Duplicate-face guard at enrolment (US-API01-016) | 2 | **Done** |
 | R106 | S211, S212 | Head-turn challenge and completion route (US-API03-018) | 2 | **Done** |
+| R107 | S213, S214 | Capture agent follows the head turn (US-API03-019) | 2 | **Done** |
 | R103 onward | S205 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
 
 The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.

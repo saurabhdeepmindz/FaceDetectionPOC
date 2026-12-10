@@ -24,8 +24,15 @@ As the owner I want one person not to be enrolled twice under two IDs. FRD: FR-0
 Tests: TC-API01-016-P01 to P09, S01 to S07 (P08, P09, S06, S07 on real PostgreSQL).
 
 ## US-API03-018 - Head-turn challenge (EPIC-API-03, R106)
-As a real person whose first burst was borderline I want one chance to turn my head instead of a flat refusal. FRD: FR-017.8. Contract: new `POST /v1/faces/challenge-complete`; new reply code `HEAD_TURN_REQUIRED`. Sub-tasks: ST-API03-018-BE-01 to BE-08.
-- AC-API03-018-01: Given a burst that is plainly a face but not clear, when it is decided, then the reply is `HEAD_TURN_REQUIRED` with a token, a direction and a time limit.
+As a real person whose first burst was borderline I want one chance to turn my head instead of a flat refusal. FRD: FR-017.8. Contract: new `POST /v1/faces/challenge-complete`; new reply code `HEAD_TURN_CHALLENGE_REQUIRED`. Sub-tasks: ST-API03-018-BE-01 to BE-08.
+- AC-API03-018-01: Given a burst that is plainly a face but not clear, when it is decided, then the reply is `HEAD_TURN_CHALLENGE_REQUIRED` with a token, a direction and a time limit.
 - AC-API03-018-02: Given a good completion burst turned the asked way, when sent with the token, then the check runs again on those photos and the pass code is `LIVE_3D_HEAD_TURN_VERIFIED` on success.
 - AC-SEC-API03-018-01: The token works once, only for its tenant and only before it expires; the stored record holds no photo or face record; another person in the new burst is refused.
 Tests: TC-API03-018-P01 to P26, S01 to S28.
+
+## US-API03-019 - The capture agent follows the head turn (EPIC-API-03, R107, added later)
+As a person at the gate whose first burst was borderline I want the gate PC to tell me which way to turn and finish the check. FRD: FR-017.8. Contract: C-API03-03 (client side). Sub-tasks: ST-API03-019-BE-01 (client), -BE-02 (contract tests).
+- AC-API03-019-01: Given a reply `HEAD_TURN_CHALLENGE_REQUIRED` with a well-formed token and direction, when the agent reads it, then it tells the person the side, takes 5 photos while the head turns, and sends them once to `challenge-complete`.
+- AC-API03-019-02: Given a token or direction in an unexpected form, then nothing is sent and the check ends with an error.
+- AC-SEC-API03-019-01: A failed turn is not retried; a second challenge is not followed; the device key is only in the header.
+Tests: TC-API03-019-P01, P02 (`tests/api/test_capture_agent_contract.py`) and the `TestHeadTurn` tests of `capture-agent/tests/test_agent.py`.

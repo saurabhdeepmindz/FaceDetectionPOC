@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R107 - Terminal head-turn step in the capture agent</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R107 - Terminal head-turn step in the capture agent</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (10 December 2026)</strong>. Change request: CR-FDAPI-0001 (the terminal step accepted by the owner on 10 December 2026).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API03-019</td>
+<td>The capture agent follows the head-turn challenge</td>
+<td>S213, S214</td>
+</tr>
+</tbody>
+</table>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S213</td>
+<td>Tests first and the building</td>
+<td>6</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+<tr>
+<td>S214</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed</h2>
+<p>The gate PC program (capture agent) now handles the server's request for one head turn: it tells the person which way to turn, takes a longer burst while the head turns, and sends it with the one-time token, so a borderline real person is recognised instead of refused.</p>
+<ul>
+<li>Tests first: the agent follows a real challenge reply to the real complete-route body; unreadable challenge, failed turn, second challenge, ended token</li>
+<li><code>ApiError</code> keeps the reply code and <code>details</code>; <code>ApiClient.complete_head_turn</code> and <code>complete_body</code></li>
+<li><code>CaptureAgent</code> follows <code>HEAD_TURN_CHALLENGE_REQUIRED</code> once: checks token and direction, tells the person which way to turn, takes 5 photos 0.4 s apart after a 1 s pause, sends them with the token</li>
+<li>A failed turn is shown as not recognised and never retried; an ended token asks for a new try; a second challenge is not followed</li>
+<li>The command line prints the instruction; README of the agent updated</li>
+<li>Contract tests in <code>tests/api/test_capture_agent_contract.py</code> (body accepted by the real schema, real error body read by the agent)</li>
+</ul>
+<p>Only the agent for the USB camera is covered. Other terminals (the attendance terminal of ABC, whose make is not known: OI-002) must add the same step; the rules are in the integration guide, section 5 "Head turn".</p>
+<h2>Not in this release</h2>
+<ul>
+<li>A live preview or a spoken prompt (the instruction is printed text).</li>
+<li>Trying it with a real camera and a real person: not done here (no camera in the test run); the tests use a fake camera and a fake server, plus the real request schema and error body.</li>
+<li>Calibration of the turn size and timing on ABC's pictures (A5, pending).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>The photo count (5) and timing (1 s pause, 0.4 s apart) are defaults until tried on a gate PC.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent tests</td>
+<td>Pass (capture-agent tests and the contract tests: 35 passed)</td>
+</tr>
+<tr>
+<td>Full backend, scripts and security suites</td>
+<td>See <code>sprints/S214/test-results/summary.md</code></td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (10 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

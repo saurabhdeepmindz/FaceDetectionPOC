@@ -89,6 +89,82 @@ class TestCheck:
         assert caught.value.kind == "not_paired"
 
 
+def turn_error(direction="turn_left", token="t" * 32):
+    return json.dumps({"request_id": "r", "error": {"code": "HEAD_TURN_CHALLENGE_REQUIRED", "message": "m", "details": {"challenge_token": token, "direction": direction}}}).encode()
+
+
+class TurnServer(Server):
+    """identify answers with the head-turn challenge; challenge-complete answers `complete`."""
+
+    def __init__(self, complete=None, challenge=None, complete_status=200):
+        super().__init__()
+        self.complete, self.challenge, self.complete_status = complete or MATCH, challenge or turn_error(), complete_status
+
+    def __call__(self, method, url, headers, body, timeout):
+        path = url.split("//", 1)[1].split("/", 1)[1]
+        if path.endswith("faces/identify"):
+            self.calls.append((method, url, dict(headers), json.loads(body)))
+            return 422, self.challenge
+        if path.endswith("challenge-complete"):
+            self.calls.append((method, url, dict(headers), json.loads(body)))
+            return self.complete_status, json.dumps(self.complete).encode() if self.complete_status == 200 else json.dumps({"error": {"code": self.complete.get("code", "X"), "message": "No."}}).encode()
+        return super().__call__(method, url, headers, body, timeout)
+
+
+def turning_agent(server, said):
+    return CaptureAgent(ApiClient(None, "https://api.example.org", "fdd_secret", server), Camera(), "main", gap_seconds=0, say=said.append, settle_seconds=0)
+
+
+class TestHeadTurn:
+    def test_a_challenge_is_followed_once_with_the_token_and_a_longer_burst(self):
+        server, said = TurnServer(), []
+        result = turning_agent(server, said).check_once()
+        assert result.status == "recognised" and result.employee_id == "emp-7"
+        assert [c[1].rsplit("/v1", 1)[1] for c in server.calls] == ["/sessions/challenge", "/faces/identify", "/faces/challenge-complete"]
+        body = server.calls[2][3]
+        assert body["challenge_token"] == "t" * 32 and len(body["frames"]) == 5 and set(body) == {"challenge_token", "frames"}
+        assert server.calls[2][2]["X-API-Key"] == "fdd_secret" and "fdd_secret" not in json.dumps(body)
+
+    def test_the_person_is_told_the_side_in_plain_words(self):
+        said = []
+        turning_agent(TurnServer(), said).check_once()
+        assert len(said) == 1 and "left" in said[0]
+        said = []
+        turning_agent(TurnServer(challenge=turn_error("turn_right")), said).check_once()
+        assert "right" in said[0]
+
+    @pytest.mark.parametrize("direction,token", [("up", "t" * 32), ("turn_left", "short"), ("turn_left", "bad token!!" + "x" * 20), (None, "t" * 32)])
+    def test_an_unreadable_challenge_is_an_error_and_nothing_is_sent(self, direction, token):
+        server = TurnServer(challenge=turn_error(direction, token))
+        result = turning_agent(server, []).check_once()
+        assert result.status == "error" and all("challenge-complete" not in c[1] for c in server.calls)
+
+    def test_a_failed_turn_is_not_recognised_and_is_not_retried(self):
+        server = TurnServer(complete={"code": "HEAD_TURN_CHALLENGE_FAILED"}, complete_status=422)
+        result = turning_agent(server, []).check_once()
+        assert result.status == "not_recognised" and "head turn" in result.message
+        assert sum("challenge-complete" in c[1] for c in server.calls) == 1
+
+    def test_a_second_challenge_is_not_followed(self):
+        server = TurnServer(complete={"code": "HEAD_TURN_CHALLENGE_REQUIRED"}, complete_status=422)
+        result = turning_agent(server, []).check_once()
+        assert result.status == "error" and sum("challenge-complete" in c[1] for c in server.calls) == 1
+
+    def test_an_ended_token_asks_for_a_new_try(self):
+        result = turning_agent(TurnServer(complete={"code": "INVALID_OR_REPLAYED_CHALLENGE"}, complete_status=422), []).check_once()
+        assert result.status == "error" and "ran out" in result.message
+
+    def test_a_non_matching_completion_is_not_recognised(self):
+        result = turning_agent(TurnServer(complete={"request_id": "r", "data": {"matched": False, "liveness": {"is_live": True}}}), []).check_once()
+        assert result.status == "not_recognised"
+
+    def test_the_command_line_prints_the_instruction(self, tmp_path):
+        store, server, out = CredentialStore(tmp_path, use_keyring=False), TurnServer(), io.StringIO()
+        store.save({"device_key": "fdd_secret", "recognition_url": "https://api.example.org"})
+        main(["check", "--group", "main"], store=store, client_factory=lambda a, r, k=None: ApiClient(a, r, k, server), source_factory=lambda a: Camera(), out=out)
+        assert "turn your head" in out.getvalue().lower() and "Recognised: emp-7" in out.getvalue()
+
+
 class TestAddress:
     def test_https_or_localhost_only(self):
         assert checked_base("https://a.example.org/") == "https://a.example.org"

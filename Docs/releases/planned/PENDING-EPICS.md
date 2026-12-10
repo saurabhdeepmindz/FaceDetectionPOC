@@ -1,6 +1,6 @@
-# Epics still pending after R106
+# Epics still pending after R107
 
-Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R106 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
+Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R107 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
 
 ## Admin application (the console)
 | Epic | Status | What is left |
@@ -22,7 +22,7 @@ Written 2026-12-08, refreshed after every release (the owner's standing request)
 |---|---|---|
 | EPIC-API-01 Enrolment (15) | Real models on your PC since R78 (stand-ins on Railway); duplicate-face guard built in R105 | Calibration and measurement on ABC pictures (also the duplicate threshold 0.52); owner decided 10 Dec: guard stays on |
 | EPIC-API-02 Recognition (17) | Real models on your PC since R78 | Measurement on ABC pictures; allowance and request limit read from tenant limits in the live path; ABC pictures |
-| EPIC-API-03 Live-person check (16) | Real model (MiniFASNet) on your PC since R78; low-light relief built in R104; head-turn challenge and `/v1/faces/challenge-complete` built in R106 | The standalone route, infrared option, spoof measurement and calibration of the challenge and low-light values on ABC pictures; the terminal step for the head turn; contract change accepted 10 Dec; the terminal step is still to build |
+| EPIC-API-03 Live-person check (16) | Real model (MiniFASNet) on your PC since R78; low-light relief built in R104; head-turn challenge and `/v1/faces/challenge-complete` built in R106 | The standalone route, infrared option, spoof measurement and calibration of the challenge and low-light values on ABC pictures; the capture agent follows the head turn since R107; other terminals (ABC's make unknown) must add the same step; a try with a real camera and person |
 | EPIC-API-04 Presence gate (7) | Real measurements since R78; 3D head pose built in R103; Partly | Gate limits per group and their protected change, calibration on ABC pictures |
 | EPIC-API-05 REST contract and terminal link (15) | Partly | The optional signed webhook (Q-009) (the reason code list, OpenAPI files and the integration guide were made in R85; the terminal result block and the conformance pack in R92) |
 | EPIC-API-06 Operations and reports (11) | Mostly | Report jobs with status, signed download links and schedules (CSV reports as one request were built in R93, the console Reports page in R95) (the metrics route and monitoring hook-up were built in R91) (readiness and stage timings built in R86) (loading the models at start was built in R87) |
@@ -51,7 +51,7 @@ TBD-PLT02-01 keep RATE_LIMIT_EXCEEDED; -03 warn at 80 per cent and stop at 100; 
 Real ABC photos and the model files (they also feed the first evaluation run); ABC's terminal make and model (OI-002); the webhook decision (Q-009); photos per check (Q-002, Q-008); gate fallback (Q-017); hosting provider and region (API-08-007); owner decisions TBD-PLT02-01, 03, 05, 06 and 15.
 
 ## Suggested next releases (to confirm; the full map with priority is `EPIC-RELEASE-SPRINT-MAP.md`)
-1. **R103 to R106:** done (the P1 items of the gap analysis: 3D head pose, low-light relief, duplicate-face guard, head-turn challenge). **Pending from that analysis:** A5 tune the thresholds on ABC pictures (blocked by the pictures); P2 kiosk screen scope (not started, owner to decide).
+1. **R103 to R107:** done (R107 = the capture agent's head-turn step) (the P1 items of the gap analysis: 3D head pose, low-light relief, duplicate-face guard, head-turn challenge). **Pending from that analysis:** A5 tune the thresholds on ABC pictures (blocked by the pictures); P2 kiosk screen scope (not started, owner to decide).
 2. **R62 to R102:** done (the admin epics, the device registry, the saved sign-in settings, the deployment with the production profile, removal of a tenant Administrator, the keep period per tenant, the capture agent, the dashboard extra panels, the evaluation command, the start and stop scripts).
 3. **Now (you):** put the release on a real server (`DEPLOY-ADMIN.md`, `START-STOP.md`), get the mail settings, run the acceptance round, and try the capture agent on a gate PC.
 4. **R75 (Priority 2):** the test packs; the policy refinements (reset to default, per-group value, policy-change section) once you decide whether they belong in Phase 1.

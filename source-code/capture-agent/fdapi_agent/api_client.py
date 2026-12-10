@@ -15,9 +15,9 @@ Transport = Callable[[str, str, dict[str, str], bytes | None, float], tuple[int,
 
 
 class ApiError(Exception):
-    def __init__(self, kind: str, message: str, status: int = 0) -> None:
+    def __init__(self, kind: str, message: str, status: int = 0, code: str | None = None, details: dict[str, Any] | None = None) -> None:
         super().__init__(message)
-        self.kind, self.status = kind, status
+        self.kind, self.status, self.code, self.details = kind, status, code, details or {}
 
 
 def urllib_transport(method: str, url: str, headers: dict[str, str], body: bytes | None, timeout: float) -> tuple[int, bytes]:
@@ -71,7 +71,8 @@ class ApiClient:
         code = (payload.get("error") or {}).get("code") if isinstance(payload, dict) and isinstance(payload.get("error"), dict) else None
         message = (payload.get("error") or {}).get("message") if code else None
         kind = {400: "invalid", 401: "refused", 403: "refused", 404: "unknown", 429: "slow_down", 503: "unavailable"}.get(status, "failed")
-        raise ApiError(kind, message or f"The server answered {status}.", status)
+        details = (payload.get("error") or {}).get("details") if code else None
+        raise ApiError(kind, message or f"The server answered {status}.", status, code if isinstance(code, str) else None, details if isinstance(details, dict) else None)
 
     def pair(self, code: str) -> dict[str, Any]:
         """Exchanges the one-time pairing code for the device key (shown here once)."""
@@ -89,6 +90,15 @@ class ApiClient:
 
     def identify(self, pictures: list[bytes], challenge_id: str, group_id: str) -> dict[str, Any]:
         return self._call(self._recognition, "POST", "/v1/faces/identify", identify_body(pictures, challenge_id, group_id), key=True)
+
+    def complete_head_turn(self, token: str, pictures: list[bytes]) -> dict[str, Any]:
+        """Finishes a check the server answered with HEAD_TURN_CHALLENGE_REQUIRED: the one-time token and a new burst taken while the head turns."""
+        return self._call(self._recognition, "POST", "/v1/faces/challenge-complete", complete_body(pictures, token), key=True)
+
+
+def complete_body(pictures: list[bytes], token: str) -> dict[str, Any]:
+    """The request body of the challenge-complete call (checked against the real schema in the server's tests)."""
+    return {"challenge_token": token, "frames": [base64.b64encode(p).decode("ascii") for p in pictures]}
 
 
 def identify_body(pictures: list[bytes], challenge_id: str, group_id: str) -> dict[str, Any]:

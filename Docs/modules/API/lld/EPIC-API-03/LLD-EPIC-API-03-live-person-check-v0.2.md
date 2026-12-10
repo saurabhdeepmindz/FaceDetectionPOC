@@ -17,11 +17,11 @@ Change request CR-FDAPI-0001. Two stories: **US-API03-017 Low-light relief** (re
 Tests: `TC-API03-017-P01` to `P14`, `S04` to `S09` (`test_low_light_enhancer_service.py`, `test_low_light_relief.py`).
 
 ## 3. US-API03-018 Head-turn challenge (R106)
-New outcome `HEAD_TURN_REQUIRED`: the burst is plainly a face (mean score at or above `head_turn_floor` 0.36, or 0.26 for a dim face) but the decision would be a challengeable refusal. The reply carries a one-time token, the direction (`turn_left` or `turn_right`), the seconds allowed and the number of photos. The terminal calls `POST /v1/faces/challenge-complete` with the token and 2 to 5 new photos.
+New outcome `HEAD_TURN_CHALLENGE_REQUIRED`: the burst is plainly a face (mean score at or above `head_turn_floor` 0.36, or 0.26 for a dim face) but the decision would be a challengeable refusal. The reply carries a one-time token, the direction (`turn_left` or `turn_right`), the seconds allowed and the number of photos. The terminal calls `POST /v1/faces/challenge-complete` with the token and 2 to 5 new photos.
 
 | Item | Action | File |
 |---|---|---|
-| `BurstDecisionPolicy._softened` | return `HEAD_TURN_REQUIRED` for challengeable codes when allowed | `libs/liveness/policies/burst_decision_policy.py` |
+| `BurstDecisionPolicy._softened` | return `HEAD_TURN_CHALLENGE_REQUIRED` for challengeable codes when allowed | `libs/liveness/policies/burst_decision_policy.py` |
 | `HeadTurnChallengeService` | make the challenge: random token (digits and letters, 32 or more), random direction, time to live; saves it in the turn store | `libs/liveness/services/head_turn_challenge_service.py` |
 | `HeadTurnCheckService` | on completion judge the new burst: the head must have turned the right way by at least the minimum yaw change; the same person throughout the burst | `libs/liveness/services/head_turn_check_service.py` |
 | `TurnStorePort` and `RedisTurnStoreService` | save and `consume` (read and delete in one step); holds tenant, call, group, user, direction, top_k and threshold only | `libs/liveness/ports/turn_store_port.py`, `libs/cache/services/redis_turn_store_service.py` |

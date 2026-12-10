@@ -19,7 +19,7 @@ Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).
 A borderline burst is no longer a flat refusal: the terminal is asked for one head turn, and the check is run again on the new photos.
 
 - Tests first: policy, services, Redis turn store, pipeline, the route, the error body details
-- Burst decision returns `HEAD_TURN_REQUIRED` for a plainly present but unclear face (mean score at or above 0.36, or 0.26 when dim)
+- Burst decision returns `HEAD_TURN_CHALLENGE_REQUIRED` for a plainly present but unclear face (mean score at or above 0.36, or 0.26 when dim)
 - Build `HeadTurnChallengeService`, `HeadTurnCheckService` and `RedisTurnStoreService` (single-use, tenant-bound, no photo or face record kept)
 - Add `CheckPipelineService.complete` and the route `POST /v1/faces/challenge-complete`; standard error body gets `details`
 - New pass code `LIVE_3D_HEAD_TURN_VERIFIED`; single-photo, enrolment and standalone routes never offer a challenge

@@ -16,13 +16,13 @@ Raised 10 December 2026 by the project team after a comparison with another face
 - **HLD:** v0.11 (12.6, E.4, INT-01).
 - **LLD:** v0.2 change lists for EPIC-API-01, EPIC-API-03 and EPIC-API-04.
 - **Stories, test cases, RTM:** four stories (`STORIES-ADDENDUM-R103-R106-v0.1.md`), rows in `RTM-MASTER-v0.1.csv`.
-- **Contract:** one new reply code `HEAD_TURN_REQUIRED`, one new route, new `details` field in the standard error body, new pass code `LIVE_3D_HEAD_TURN_VERIFIED`; OpenAPI files, reason codes and the integration guide regenerated. An old terminal that ignores `HEAD_TURN_REQUIRED` sees a refusal (as before), so the change does not break it.
+- **Contract:** one new reply code `HEAD_TURN_CHALLENGE_REQUIRED`, one new route, new `details` field in the standard error body, new pass code `LIVE_3D_HEAD_TURN_VERIFIED`; OpenAPI files, reason codes and the integration guide regenerated. An old terminal that ignores `HEAD_TURN_CHALLENGE_REQUIRED` sees a refusal (as before), so the change does not break it.
 - **Data:** no table change. One new vector query (`nearest_other`). Redis holds the challenge record for 35 seconds (no photo, no face record).
 - **Privacy:** no photo or face record is stored by the challenge; the duplicate reply does not name the other person.
 - **Cost and speed:** one extra search at enrolment; the challenge adds one call only for borderline bursts.
 
 ## 3. Owner decisions (10 December 2026)
-1. **Accepted:** the contract change (new reply code `HEAD_TURN_REQUIRED`, new route, the terminal gets a "turn your head" step).
+1. **Accepted:** the contract change (new reply code `HEAD_TURN_CHALLENGE_REQUIRED`, new route, the terminal gets a "turn your head" step). The step is built in the capture agent (R107, US-API03-019).
 2. **Decided:** the duplicate guard stays **on** by default, platform-wide, threshold 0.52 (a per-tenant switch was not asked for).
 3. Kiosk screen scope (P2 of the gap analysis) is not in this change.
 

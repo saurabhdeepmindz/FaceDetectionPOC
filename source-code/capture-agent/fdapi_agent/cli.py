@@ -72,7 +72,7 @@ def main(argv: Sequence[str] | None = None, store: CredentialStore | None = None
             return 2
         client = client_factory(None, args.recognition_url or record.get("recognition_url"), record["device_key"])
         source = source_factory(args)
-        agent = CaptureAgent(client, source, args.group, photos=args.photos)
+        agent = CaptureAgent(client, source, args.group, photos=args.photos, say=lambda text: print(text, file=out))
         try:
             if args.command == "check":
                 result = agent.check_once()

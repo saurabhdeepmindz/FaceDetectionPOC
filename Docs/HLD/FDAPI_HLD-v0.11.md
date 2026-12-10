@@ -1200,7 +1200,7 @@ Four additions found by comparing the service with another face-check design. No
 | 3D head pose (R103) | Fits the five face landmarks to a standard head shape (OpenCV `solvePnP`) and returns yaw, pitch and roll. Falls back to the earlier eye-and-nose estimate if the fit fails | Presence gate (head angles) and the head-turn challenge; the model runtime | `FDAPI_MODEL_HEAD_POSE_METHOD` (`pnp` or `landmarks`) |
 | Low-light relief (R104) | Brightens a dark face crop (gamma and local contrast) before the live-person model reads it; in the burst decision a dark picture lowers the pass mark a little (never below the platform floor) and never raises a pass | Live-person model service and the burst decision policy | `FDAPI_LIVENESS_LOW_LIGHT_*` |
 | Duplicate-face guard (R105) | Before storing a new face, asks the search for the closest active face of **another** employee of the same tenant in any group; at or above the threshold the enrolment is refused with `DUPLICATE_FACE_DETECTED`. The reply never names the other person; a new photo of the same employee is never a duplicate. Off in stand-in mode | Enrolment pipeline; vector search repository (`nearest_other`, uses the HNSW index) | `FDAPI_RECOGNITION_DUPLICATE_*` |
-| Head-turn challenge (R106) | When a burst is plainly a face but not clear enough, the reply is `HEAD_TURN_REQUIRED` with a one-time token, a direction and a time limit. The terminal sends a new burst to `POST /v1/faces/challenge-complete`; the whole check runs again on those photos, so identity and liveness come from the new photos only | Burst decision policy, challenge and check services (`libs/liveness`), turn store (Redis, `libs/cache`), pipeline `complete` | `FDAPI_LIVENESS_HEAD_TURN_*` |
+| Head-turn challenge (R106) | When a burst is plainly a face but not clear enough, the reply is `HEAD_TURN_CHALLENGE_REQUIRED` with a one-time token, a direction and a time limit. The terminal sends a new burst to `POST /v1/faces/challenge-complete`; the whole check runs again on those photos, so identity and liveness come from the new photos only | Burst decision policy, challenge and check services (`libs/liveness`), turn store (Redis, `libs/cache`), pipeline `complete` | `FDAPI_LIVENESS_HEAD_TURN_*` |
 
 Privacy rules of the challenge: the stored record holds only the tenant, call, group, user, direction, number of results and threshold, with a time-to-live; no photo and no face record. The token is random, single-use (read and delete in one step) and bound to its tenant. A different person in the new burst is refused by a same-person check inside the burst. Turn direction is the person's own side on an unmirrored picture.
 
@@ -1253,7 +1253,7 @@ flowchart LR
 
 **Data exchanged** Request: base64 photos (gzip allowed), nonce, group, optional employee ID. Reply: outcome, reason code, matched employee ID and name, similarity, liveness tier and score, stage timings.
 
-**New in v0.11** A reply `HEAD_TURN_REQUIRED` carries a one-time token; the terminal then calls `POST /v1/faces/challenge-complete` with the token and a new burst (see 12.6).
+**New in v0.11** A reply `HEAD_TURN_CHALLENGE_REQUIRED` carries a one-time token; the terminal then calls `POST /v1/faces/challenge-complete` with the token and a new burst (see 12.6).
 
 **Limits of scope** FDAPI returns the result; attendance, shifts and late marks stay in the customer's system.
 

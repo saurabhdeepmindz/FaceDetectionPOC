@@ -10,12 +10,13 @@
 @pseudo-source none
 @lld-synced v0.1
 @status   built
-@story    US-API10-006
-@subtask  ST-API10-006-BE-01
-@contract C-API10-06
+@story    US-API10-006, US-API03-019
+@subtask  ST-API10-006-BE-01, ST-API03-019-BE-02
+@contract C-API10-06, C-API03-03
 @owasp    A02 A07
 """
 import base64
+import json
 import sys
 from pathlib import Path
 
@@ -23,11 +24,15 @@ AGENT = str(Path(__file__).resolve().parents[3] / "capture-agent")
 if AGENT not in sys.path:
     sys.path.insert(0, AGENT)
 
-from fdapi_agent.agent import _read  # noqa: E402
-from fdapi_agent.api_client import identify_body  # noqa: E402
+from fdapi_agent.agent import CaptureAgent, _read  # noqa: E402
+from fdapi_agent.api_client import ApiClient, complete_body, identify_body  # noqa: E402
+from fdapi_agent.frame_source import FrameSource  # noqa: E402
 
 from apps.recognition_api.presenters.identify_response_presenter import IdentifyResponsePresenter  # noqa: E402
+from apps.recognition_api.schemas.liveness.challenge_complete_request_schema import ChallengeCompleteRequest  # noqa: E402
 from apps.recognition_api.schemas.recognition.identify_request_schema import IdentifyRequest  # noqa: E402
+from libs.common import ErrorBodyService  # noqa: E402
+from libs.pipeline import HeadTurnRequiredException  # noqa: E402
 
 CHALLENGE = "c" * 24
 
@@ -51,3 +56,35 @@ class TestAgentContract:
         assert _read(miss, 0.1).status == "not_recognised"
         spoof = IdentifyResponsePresenter().present({"matched": False, "candidates": [], "liveness": {"is_live": False, "tier": "burst", "reason": "spoof"}}, "req-3", "tenant-1", "main", ["recognize"])
         assert "live-person" in _read(spoof, 0.1).message
+
+
+class Camera(FrameSource):
+    def burst(self, count, gap_seconds):
+        return [b"\xff\xd8\xff\xe0" + bytes([i]) * 40 for i in range(count)]
+
+
+class TestHeadTurnContract:
+    def test_the_complete_body_is_accepted_by_the_real_schema(self):
+        """@tc TC-API03-019-P01"""
+        pictures = [b"\xff\xd8\xff\xe0" + bytes([i]) * 40 for i in range(5)]
+        command = ChallengeCompleteRequest.from_body(complete_body(pictures, "t" * 32)).to_command("tenant-1", "key-1")
+        assert command.token == "t" * 32 and len(command.photos) == 5
+
+    def test_the_agent_follows_the_real_challenge_reply_to_the_real_complete_route_body(self):
+        """@tc TC-API03-019-P02"""
+        refusal = ErrorBodyService().build(HeadTurnRequiredException("t" * 32, "turn_left", 9.0, 35, "Turn your head slowly to your left."), "req-1").to_dict()
+        calls, said = [], []
+
+        def transport(method, url, headers, body, timeout):
+            path = url.split("//", 1)[1].split("/", 1)[1]
+            calls.append((path, json.loads(body) if body else None))
+            if path.endswith("sessions/challenge"):
+                return 200, json.dumps({"data": {"challenge_id": "c" * 24}}).encode()
+            if path.endswith("faces/identify"):
+                return 422, json.dumps(refusal).encode()
+            return 200, json.dumps({"request_id": "r", "data": {"matched": True, "best_match": {"external_user_id": "emp-7"}, "liveness": {"is_live": True}}}).encode()
+
+        result = CaptureAgent(ApiClient(None, "https://api.example.org", "k", transport), Camera(), "main", gap_seconds=0, say=said.append, settle_seconds=0).check_once()
+        assert result.status == "recognised" and said and "left" in said[0]
+        assert [c[0] for c in calls] == ["v1/sessions/challenge", "v1/faces/identify", "v1/faces/challenge-complete"]
+        ChallengeCompleteRequest.from_body(calls[2][1]).to_command("tenant-1", "key-1")

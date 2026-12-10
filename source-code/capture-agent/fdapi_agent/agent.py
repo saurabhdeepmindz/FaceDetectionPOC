@@ -4,7 +4,9 @@ just before the photos are taken and used once. A result the agent cannot read i
 """
 from __future__ import annotations
 
+import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,6 +15,12 @@ from fdapi_agent.frame_source import FrameSource, FrameSourceError
 
 PHOTOS = 3
 GAP_SECONDS = 0.3
+TURN_PHOTOS = 5  # a turn takes longer than a still burst: 5 photos 0.4 second apart cover about 1.6 seconds
+TURN_GAP_SECONDS = 0.4
+TURN_SETTLE_SECONDS = 1.0  # the person reads the instruction and starts to turn before the first photo
+TURN_REQUIRED = "HEAD_TURN_CHALLENGE_REQUIRED"
+TOKEN_FORM = re.compile(r"[A-Za-z0-9_-]{16,128}\Z", re.ASCII)
+DIRECTIONS = {"turn_left": "left", "turn_right": "right"}
 
 
 @dataclass(frozen=True)
@@ -26,23 +34,51 @@ class CheckResult:
 
 
 class CaptureAgent:
-    def __init__(self, client: ApiClient, source: FrameSource, group_id: str, photos: int = PHOTOS, gap_seconds: float = GAP_SECONDS) -> None:
+    def __init__(self, client: ApiClient, source: FrameSource, group_id: str, photos: int = PHOTOS, gap_seconds: float = GAP_SECONDS,
+                 say: Callable[[str], None] | None = None, settle_seconds: float = TURN_SETTLE_SECONDS) -> None:
         self._client, self._source, self._group, self._photos, self._gap = client, source, group_id, photos, gap_seconds
+        self._tell, self._settle = say or (lambda _text: None), settle_seconds
 
     def check_once(self) -> CheckResult:
         started = time.monotonic()
         try:
             challenge = self._client.challenge()
             pictures = self._source.burst(self._photos, self._gap)
-            answer = self._client.identify(pictures, challenge, self._group)
+            try:
+                answer = self._client.identify(pictures, challenge, self._group)
+            except ApiError as asked:
+                if asked.code != TURN_REQUIRED:
+                    raise
+                answer = self._turn_head(asked)
         except FrameSourceError as error:
             return CheckResult("error", str(error), seconds=time.monotonic() - started)
         except ApiError as error:
+            if error.code == "HEAD_TURN_CHALLENGE_FAILED":  # a refusal of the person's check, not a fault: shown as not recognised, never retried here
+                return CheckResult("not_recognised", "Not recognised. The head turn could not be confirmed.", seconds=time.monotonic() - started)
             return CheckResult("error", _say(error), request_id=None, seconds=time.monotonic() - started)
         return _read(answer, time.monotonic() - started)
 
+    def _turn_head(self, asked: ApiError) -> dict[str, Any]:
+        """
+        The server found the burst borderline and asks for one head turn. Show its fixed instruction, wait a moment, take a longer burst while
+        the head turns and send it once with the one-time token. Never asks twice: a second challenge, or a bad token, ends the check.
+        """
+        token, direction = asked.details.get("challenge_token"), asked.details.get("direction")
+        if not isinstance(token, str) or not TOKEN_FORM.match(token) or direction not in DIRECTIONS:
+            raise ApiError("failed", "The server asked for a head turn in a form this program cannot read.")
+        side = DIRECTIONS[direction]
+        self._tell(f"Please turn your head slowly to the {side} and keep looking towards the camera.")
+        if self._settle > 0:
+            time.sleep(self._settle)
+        pictures = self._source.burst(max(self._photos, TURN_PHOTOS), TURN_GAP_SECONDS if self._gap > 0 else 0)
+        return self._client.complete_head_turn(token, pictures)
+
 
 def _say(error: ApiError) -> str:
+    if error.code == "HEAD_TURN_CHALLENGE_FAILED":
+        return "The head turn could not be confirmed. Please try again."
+    if error.code == "INVALID_OR_REPLAYED_CHALLENGE":
+        return "The time for the head turn ran out. Please try again."
     return {
         "refused": "This PC is not allowed to check. Ask the administrator to pair it again.",
         "slow_down": "Too many checks at once. Wait a moment.",

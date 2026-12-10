@@ -5,7 +5,7 @@ Version 0.1 - cut 10 December 2026 (at most 10 tasks a sprint, 2 sprints a relea
 - [x] Task 1: Tests first: policy, services, Redis turn store, pipeline, the route, the error body details (P0)  [US-API03-018]
   - Completed: 10 December 2026 - built
 
-- [x] Task 2: Burst decision returns `HEAD_TURN_REQUIRED` for a plainly present but unclear face (mean score at or above 0.36, or 0.26 when dim) (P0)  [US-API03-018]
+- [x] Task 2: Burst decision returns `HEAD_TURN_CHALLENGE_REQUIRED` for a plainly present but unclear face (mean score at or above 0.36, or 0.26 when dim) (P0)  [US-API03-018]
   - Completed: 10 December 2026 - built
 
 - [x] Task 3: Build `HeadTurnChallengeService`, `HeadTurnCheckService` and `RedisTurnStoreService` (single-use, tenant-bound, no photo or face record kept) (P0)  [US-API03-018]
