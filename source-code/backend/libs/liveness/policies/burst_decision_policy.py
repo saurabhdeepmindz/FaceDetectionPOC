@@ -3,7 +3,7 @@
 @module   Device API: live person
 @description
   The five ordered decision rules of the burst check; the first that fires decides.
-  In plain words: frozen frames, appearance, flat rigid motion, borderline and still, screen glare; every number is a setting.
+  In plain words: frozen frames, appearance, flat rigid motion, borderline and still, screen glare, moves with its border, repeating pattern; every number is a setting.
 @author   Project team
 @version  0.1.0
 @lld      EPIC-API-03
@@ -64,7 +64,8 @@ class BurstDecisionPolicy:
         @method BurstDecisionPolicy.decide
         @story US-API03-003
         """
-        for number, rule in enumerate((self._rule_frozen, lambda a, b: self._rule_appearance(a, b, pass_mark), self._rule_planar, self._rule_borderline, self._rule_glare), 1):
+        for number, rule in enumerate((self._rule_frozen, lambda a, b: self._rule_appearance(a, b, pass_mark), self._rule_planar, self._rule_borderline, self._rule_glare,
+                                       self._rule_moves_with_border, self._rule_repeating_pattern), 1):
             code = rule(scores, signals)
             if code is not None:
                 return BurstDecision(self._softened(code, scores, allow_challenge), number)
@@ -134,6 +135,27 @@ class BurstDecisionPolicy:
         s = self._s
         still = s.rule4_score_low <= scores.mean <= s.rule4_score_high and signals.landmark_motion < s.rule4_landmark_max and signals.glare > s.rule4_glare_min
         return "BORDERLINE_LOW_MOTION_SPOOF" if still else None
+
+    def _rule_moves_with_border(self, scores: BurstScores, signals: BurstSignals) -> str | None:
+        """
+        @method BurstDecisionPolicy._rule_moves_with_border
+        @story US-API03-020
+        Rule 6: the face area and the band around it move together (a held photo or phone, even a slightly bent one that rule 3 lets through), fast enough to count,
+        and the score is not clearly real. Same reason code as rule 3.
+        """
+        s = self._s
+        held = (s.surround_rules_enabled and signals.ring_ratio >= s.rule6_ring_ratio_min and signals.rigidity >= s.rule6_rigidity_min
+                and signals.flow_speed >= s.rule6_flow_min and scores.mean < s.rule3_mean_max)
+        return "PLANAR_MOTION_SPOOF_DETECTED" if held else None
+
+    def _rule_repeating_pattern(self, scores: BurstScores, signals: BurstSignals) -> str | None:
+        """
+        @method BurstDecisionPolicy._rule_repeating_pattern
+        @story US-API03-020
+        Rule 7: a strong repeating pattern in every photo (the pixel grid of a screen photographed again) and a score that is not clearly real. Same reason code as rule 5.
+        """
+        s = self._s
+        return "SCREEN_GLARE_SPOOF_SUSPECTED" if s.surround_rules_enabled and signals.moire >= s.rule7_moire_min and scores.mean < s.rule3_mean_max else None
 
     def _rule_glare(self, scores: BurstScores, signals: BurstSignals) -> str | None:
         """

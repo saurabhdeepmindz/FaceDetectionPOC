@@ -39,6 +39,7 @@ class IdentifyResult:
     request_threshold_used: bool
     request_threshold_changed: bool
     candidates: list[dict] = field(default_factory=list)
+    ambiguous: bool = False  # R108: matched, but the second best face is within the margin of the best (a look-alike or a double enrolment)
 
 
 class IdentifyService:
@@ -66,18 +67,23 @@ class IdentifyService:
         Steps 1 to 7 of the LLD (the reply is shaped by the presenter).
         """
         k = DEFAULT_TOP_K if top_k is None else max(MIN_TOP_K, min(int(top_k), MAX_TOP_K))
+        margin = _SETTINGS.ambiguous_margin
+        asked = max(k, 2) if margin > 0 else k  # the runner-up is needed to tell whether the match is ambiguous, even for top_k 1
         exact = self._modes.choose(await self._sizes.count(scope.tenant_id or "", group_id)) == "exact"
         found: dict[str, list[Candidate]] = {}
 
         async def search(session: Any) -> None:
-            found["rows"] = await self._search.nearest(session, scope, group_id, vector, k, exact)
+            found["rows"] = await self._search.nearest(session, scope, group_id, vector, asked, exact)
 
         await self._uow.run(scope, [search])
-        ranked = sorted(found["rows"], key=lambda c: -c.similarity)[:k]
+        every = sorted(found["rows"], key=lambda c: -c.similarity)[:asked]
+        ranked = every[:k]
         best = self._best(ranked)
         d = self._decision.decide(best.similarity if best else 0.0, site_threshold, min_threshold, request_threshold)
         rows = [{"tenant_id": scope.tenant_id, "group_id": group_id, "external_user_id": c.external_user_id, "similarity": c.similarity} for c in ranked]
-        return IdentifyResult(bool(best) and d.matched, d.threshold_used, d.request_threshold_used, d.request_threshold_changed, rows)
+        matched = bool(best) and d.matched
+        ambiguous = matched and margin > 0 and len(every) > 1 and (every[0].similarity - every[1].similarity) < margin
+        return IdentifyResult(matched, d.threshold_used, d.request_threshold_used, d.request_threshold_changed, rows, ambiguous)
 
     @staticmethod
     def _best(ranked: list[Candidate]) -> Candidate | None:

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R111 - Database backup and restore test</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R111 - Database backup and restore test</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (10 December 2026)</strong>. Change request: CR-FDAPI-0002 (gap A10, priority P2 of the gap analysis). Built while the owner was away, on the recommendations the owner accepted by default (<code>Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md</code>).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API08-016</td>
+<td>Database backup and restore test</td>
+<td>S221, S222</td>
+</tr>
+</tbody>
+</table>
+<p>Requirements (FRD v0.10, Suggested until ABC confirms):
+- FR-040.4: The operator shall have a database backup that is checked before it is kept, optionally encrypted, kept for a set number of days on the hosting server (in India), and a restore test that proves it can be restored.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S221</td>
+<td>Tests first and the building</td>
+<td>5</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+<tr>
+<td>S222</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed</h2>
+<p><code>scripts/deploy/backup_db.sh</code> makes a checked, optionally encrypted dump with a row-count manifest and removes copies older than the set days; <code>restore_test.sh</code> restores it into a throwaway PostgreSQL 16 and compares the counts. The runbook <code>BACKUP-RESTORE.md</code> has the rules (India-hosted, outside the project, encryption, deletion when retention ends) and the real restore steps.</p>
+<ul>
+<li>Tests first: refusals (relative folder, folder inside the project, bad days, missing file), private and strict by default, the dump is checked before it is kept, no password in the scripts</li>
+<li>Build <code>backup_db.sh</code> (docker compose or one container; custom format; read-back check; counts; checksum; optional gpg; retention)</li>
+<li>Build <code>restore_test.sh</code> (checksum, throwaway pgvector container, application roles, counts compared, cleanup)</li>
+<li>Proved for real on a throwaway PostgreSQL 16 with the real migrations: plain and encrypted backups restored with equal counts; a damaged copy refused</li>
+<li>Runbook <code>Docs/runbook/BACKUP-RESTORE.md</code></li>
+</ul>
+<p>LLD: <code>Docs/modules/</code> (v0.2 change list of EPIC-API-08). Stories and test cases: <code>Docs/modules/API/stories/STORIES-ADDENDUM-R108-R113-v0.1.md</code>.</p>
+<h2>Recommendations this release is built on (accepted by default)</h2>
+<ul>
+<li>R-10 Backups stay on the India-hosted server or volume, 14 days by default, encrypted when they leave the disk; no cloud copy outside India</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC's own pictures (A5): there are no ABC pictures yet; the values above are defaults. A first check on four real pictures of the owner is in <code>Docs/reports/LOCAL-PICTURE-CHECK-2026-12-10.md</code>.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Not run on a production server (none yet); a backup older than the last enrolments loses those enrolments</li>
+<li>Erased people stay in older backups until they expire: the retention must be written in the signed privacy statement</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3807 passed, 3 xfailed (libs, apps, tests); scripts 229 passed; capture agent 30 passed; structure check passes; the full suites were run once at the end of R113 and the new tests of each release were run when it was built)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (scripts suite: 14 backup tests passed; real backup and restore proved on a throwaway PostgreSQL 16)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Last run in R105 (101 passed); no database or migration change in this release</td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change in R108 to R113)</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Run only on four pictures of the owner (see above); not on ABC's people or on real attack material</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (10 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

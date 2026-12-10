@@ -25,6 +25,8 @@ from apps.recognition_api.schemas.liveness.liveness_response_schema import Liven
 from apps.recognition_api.schemas.presence_gate.inspect_frame_request_schema import InspectFrameRequest
 from apps.recognition_api.schemas.presence_gate.inspect_frame_response_schema import InspectFrameResponse
 from apps.recognition_api.schemas.recognition.identify_request_schema import IdentifyRequest
+from apps.recognition_api.schemas.recognition.identify_multi_request_schema import IdentifyMultiRequest
+from apps.recognition_api.schemas.recognition.identify_multi_response_schema import IdentifyMultiResponse
 from apps.recognition_api.schemas.recognition.identify_response_schema import IdentifyResponse
 from apps.recognition_api.schemas.recognition.verify_request_schema import VerifyRequest
 from apps.recognition_api.schemas.recognition.verify_response_schema import VerifyResponse
@@ -44,6 +46,7 @@ CALLS = {
     "/v1/faces/enroll": ("post", "Enrol a person", "Checks 2 to 5 photos, keeps one face for the person (a second enrolment replaces the first, version +1) and returns the quality figures.", EnrollRequest, EnrollResponse, True),
     "/v1/faces/verify": ("post", "Verify one person", "One-to-one: is this the person with that outside ID in that group? A non-match is HTTP 200 with matched false.", VerifyRequest, VerifyResponse, True),
     "/v1/faces/identify": ("post", "Identify a person in a group", "One-to-many: who in the group is this? Returns the best match and up to top_k candidates. A non-match is HTTP 200.", IdentifyRequest, IdentifyResponse, True),
+    "/v1/faces/identify-multi": ("post", "Identify every face of one photo", "One photo of several people and a group: each face (at most 8, biggest first) is checked for a live person and looked up on its own. A refused face is an entry with its reason code, not an error. Off unless the platform owner has switched it on (403 FEATURE_NOT_ENABLED). Each checked face counts as one check.", IdentifyMultiRequest, IdentifyMultiResponse, True),
     "/v1/faces/challenge-complete": ("post", "Finish a check with a head turn", "When verify or identify answers 422 HEAD_TURN_CHALLENGE_REQUIRED, send the token from `error.details` and 2 to 5 new photos taken while the head turns in the asked direction. The reply is the reply of the call that was refused (verify or identify). The token works once, for the tenant of the key, for about 35 seconds.", ChallengeCompleteRequest, VerifyResponse, True),
     "/v1/faces/liveness": ("post", "Live-person check only", "Runs the live-person check on 1 to 5 photos without any recognition.", LivenessRequest, LivenessResponse, True),
     "/v1/faces/inspect-frame": ("post", "Inspect one frame", "Tells the terminal if a frame is good enough to send (face present, size, position, light).", InspectFrameRequest, InspectFrameResponse, True),

@@ -39,6 +39,10 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <td>The live-person check on its own. Needs a capability switched on for your tenant.</td>
 </tr>
 <tr>
+<td><code>POST /v1/faces/identify-multi</code></td>
+<td>One photo of several people: each face (at most 8, biggest first) is checked for a live person and looked up in the group on its own; the answer has one entry per face. A refused face is an entry with its reason code, not an error. <strong>Off unless the platform owner has switched it on</strong> (403 <code>FEATURE_NOT_ENABLED</code>). Send <code>image</code> and <code>group_id</code> (and optionally <code>threshold</code>); not <code>frames</code>, <code>ir_image</code> or <code>challenge_id</code>. Each checked face counts as one check. Faces must be large enough to read: a small or blurred face is refused (<code>TOO_BLURRY</code>, <code>ROAMING_TOO_FAR</code>).</td>
+</tr>
+<tr>
 <td><code>POST /v1/faces/challenge-complete</code></td>
 <td>Finish a verify or identify that was answered with <code>HEAD_TURN_CHALLENGE_REQUIRED</code> (section 5): the token and 2 to 5 new photos taken while the head turns. The answer is the answer of the call that was refused.</td>
 </tr>
@@ -187,6 +191,7 @@ X-API-Key: &lt;key&gt;            Idempotency-Key: &lt;a new unique value for ea
 <li>Verify and identify count towards the tenant's allowance and rate limit; every call is written to the call log (without pictures).</li>
 <li><strong>Identify</strong> returns <code>matched</code>, <code>best_match</code> and <code>best_similarity</code>; the ranked <code>candidates</code> are sent to a device key only when the tenant has switched that on (by default they are not). Ask for at most <code>top_k</code> candidates. Group size matters for speed.</li>
 <li><strong>Head turn (R106):</strong> when a burst is borderline (a dim face, glare, little movement) and not a clear spoof, verify and identify answer <strong>422 <code>HEAD_TURN_CHALLENGE_REQUIRED</code></strong> instead of a spoof refusal. This is not a failure of the person. <code>error.details</code> holds <code>challenge_token</code>, <code>direction</code> (<code>turn_left</code> or <code>turn_right</code>, the person's own left or right on a camera picture that is not mirrored), <code>required_yaw_change_deg</code>, <code>expires_in_seconds</code> (about 35), <code>instruction</code> (a fixed sentence to show) and <code>complete_route</code>. Show the instruction, capture 2 to 5 photos while the head turns, and send <code>{"challenge_token": "...", "frames": [...]}</code> to <code>POST /v1/faces/challenge-complete</code> before the time ends. The token works <strong>once</strong>, for your tenant; a wrong, used or ended token gives <code>INVALID_OR_REPLAYED_CHALLENGE</code>. The whole check runs again on the new photos, so the answer is the answer of the first call (<code>matched</code> or not). A failed turn gives <code>HEAD_TURN_CHALLENGE_FAILED</code> (a spoof-type refusal: do not loop). A second challenge is never issued for the same attempt. Enrolment and the stand-alone live-person route do not use the challenge.</li>
+<li><strong>Ambiguous match (R108):</strong> identify sets <code>ambiguous_match: true</code> when the best match has a runner-up within a small margin (default 0.04 similarity). The person is still matched; the flag asks the terminal to take a second look (for example a second check). It never names the other person; only an administrator-scope key sees the ranked candidates.</li>
 <li><strong>Challenge (optional hardening):</strong> <code>POST /v1/sessions/challenge</code> returns <code>challenge_id</code>, <code>expires_at</code> and sometimes a <code>flash_sequence</code>; send the id in the next check. A challenge works <strong>once</strong>, for your tenant; reuse or expiry gives <code>INVALID_OR_REPLAYED_CHALLENGE</code> (422): ask for a new one.</li>
 </ul>
 <h2>6. What the tenant controls (so you do not hard-code it)</h2>
@@ -311,4 +316,4 @@ else:
 <li>[ ] The people have been told what is kept (a face template, not the photo) and the keep period; this is ABC's privacy notice.</li>
 <li>[ ] The accuracy for ABC's people and cameras has been <strong>measured</strong> in a pilot (the platform ships an evaluation command; the figures for ABC are not measured yet).</li>
 </ul>
-<p>Version history: 0.1 (10 December 2026), first issue; 0.2 (R106): head-turn challenge and <code>challenge-complete</code>; the duplicate-face refusal <code>DUPLICATE_FACE_DETECTED</code> on enrolment (R105).</p></main></body></html>
+<p>Version history: 0.1 (10 December 2026), first issue; 0.2 (R106): head-turn challenge and <code>challenge-complete</code>; the duplicate-face refusal <code>DUPLICATE_FACE_DETECTED</code> on enrolment (R105); 0.3 (R108 to R112): the <code>ambiguous_match</code> flag on identify and the group-photo call <code>identify-multi</code> (off by default).</p></main></body></html>

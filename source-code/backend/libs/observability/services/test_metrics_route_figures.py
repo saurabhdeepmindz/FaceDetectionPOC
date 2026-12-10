@@ -44,7 +44,7 @@ class TestFigures:
         m = MetricsService()
         m.observe_call("liveness", "weird outcome with a name", {}, "SPOOF_DETECTED_PASSIVE_PAD")
         out = text(m)
-        assert 'fdapi_spoof_refusals_total{code="SPOOF_DETECTED_PASSIVE_PAD"} 1.0' in out and 'outcome="other"' in out
+        assert 'fdapi_spoof_refusals_total{code="SPOOF_DETECTED_PASSIVE_PAD",tier="single"} 1.0' in out and 'outcome="other"' in out
 
 
 class TestAccessPolicy:

@@ -178,7 +178,7 @@ class CheckPipelineService:
 
     def _capture_and_embed(self, command: Any, policy: TenantCheckPolicy, timings: dict, turn: Any = None) -> tuple[Any, Any]:
         step = time.perf_counter()
-        ask = self._turns is not None and turn is None  # R106: a first call may be answered with a head-turn challenge; a resumed one may not
+        ask = self._turns is not None and turn is None and getattr(command, "allow_challenge", True)  # R106: a first call may be answered with a head-turn challenge; a resumed one may not
         seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on, ask)
         timings["capture"] = round((time.perf_counter() - step) * 1000, 1)
         if turn is not None:
@@ -213,7 +213,7 @@ class CheckPipelineService:
 
     async def _identify_work(self, command: Any, scope: TenantScope, vector: tuple, policy: TenantCheckPolicy, seen: Any) -> dict:
         found = await self._identifier.identify(scope, command.group_id, vector, command.top_k, policy.threshold, policy.min_threshold, command.threshold)
-        return {"matched": found.matched, "candidates": found.candidates, "threshold_used": found.threshold_used,
+        return {"matched": found.matched, "candidates": found.candidates, "ambiguous_match": bool(getattr(found, "ambiguous", False)), "threshold_used": found.threshold_used,
                 "request_threshold_used": found.request_threshold_used, "request_threshold_changed": found.request_threshold_changed}
 
     def consume_challenge(self, tenant_id: str, challenge_id: str | None) -> None:

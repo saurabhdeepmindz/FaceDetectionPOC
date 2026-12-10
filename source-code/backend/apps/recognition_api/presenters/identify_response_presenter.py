@@ -56,6 +56,7 @@ class IdentifyResponsePresenter(BasePresenter):
             "matched": matched,
             "best_match": self._candidate(best) if (matched and best) else None,
             "best_similarity": VerifyResponsePresenter._clamp(best["similarity"]) if best else 0.0,
+            "ambiguous_match": bool(result.get("ambiguous_match", False)) and matched,
             "candidates": self.visible_candidates(mine, key_scopes),
             "background_faces_ignored": int(result.get("background_faces_ignored", 0)),
             "liveness": dict(result.get("liveness", {})),

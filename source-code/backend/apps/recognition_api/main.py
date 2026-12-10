@@ -37,6 +37,7 @@ from apps.recognition_api.routers.health.health_router import router as health_r
 from apps.recognition_api.routers.health.metrics_router import build_access
 from apps.recognition_api.routers.health.metrics_router import router as metrics_router
 from apps.recognition_api.routers.liveness.challenge_complete_router import router as challenge_complete_router
+from apps.recognition_api.routers.recognition.identify_multi_router import router as identify_multi_router
 from apps.recognition_api.routers.liveness.challenge_router import router as challenge_router
 from apps.recognition_api.routers.liveness.liveness_router import router as liveness_router
 from apps.recognition_api.routers.presence_gate import router as inspect_frame_router
@@ -100,6 +101,7 @@ def create_app(settings: SecuritySettings | None = None, integrity: Any = None) 
     app.include_router(identify_router, prefix="/v1")
     app.include_router(challenge_router, prefix="/v1")
     app.include_router(challenge_complete_router, prefix="/v1")
+    app.include_router(identify_multi_router, prefix="/v1")
     app.include_router(liveness_router, prefix="/v1")
     app.include_router(telemetry_router, prefix="/v1")
     app.include_router(inspect_frame_router, prefix="/v1")

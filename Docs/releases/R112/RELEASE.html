@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R112 - Identify every face of one photo</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R112 - Identify every face of one photo</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (10 December 2026)</strong>. Change request: CR-FDAPI-0002 (gap A11, priority P3 of the gap analysis). Built while the owner was away, on the recommendations the owner accepted by default (<code>Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md</code>).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API02-019</td>
+<td>Identify every face of one photo</td>
+<td>S223, S224</td>
+</tr>
+</tbody>
+</table>
+<p>Requirements (FRD v0.10, Suggested until ABC confirms):
+- FR-015.6: When the platform owner has switched it on, the system shall identify every face of one photo (at most 8, biggest first), with the live-person check and the group search for each face, counted and logged per face; a refused face is an entry of the reply, never a head-turn request.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S223</td>
+<td>Tests first and the building</td>
+<td>6</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+<tr>
+<td>S224</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed</h2>
+<p><code>POST /v1/faces/identify-multi</code> takes one photo and a group, cuts out every usable face and puts each through the normal single identify check (live person, gate, search), so a doorway or group photo gives one answer per face. A refused face is an entry with its reason code, not an error. It is off unless the platform owner switches it on (a group photo is a different use of the service), never asks a face for a head turn, shows no candidate list and counts and logs every checked face as one check.</p>
+<ul>
+<li>Tests first: faces checked biggest first, per-face command, refused face as an entry, non-match, face limit, tiny boxes, no face, bad picture and failing model, a failing store, the cropper, the route (off by default, guard, bad bodies)</li>
+<li><code>FaceCropperService</code> cuts each face with a margin and returns a JPEG and the box as shares of the photo</li>
+<li><code>MultiFaceIdentifyService</code> calls the normal identify pipeline for each face (no head-turn challenge: <code>allow_challenge</code> false); <code>real_parts</code> also returns the detector</li>
+<li>Route, request and reply schemas, pipeline dependency, wiring, OpenAPI entry; settings <code>multi_face_enabled</code> (false), <code>multi_face_max</code> 8, <code>multi_face_margin</code> 0.3</li>
+<li>Tried with the real models on a picture made of two real photos side by side: both faces found; the clearer one passed the gate, the other was refused as too blurred (as it should)</li>
+<li>Integration guide row and OpenAPI files regenerated</li>
+</ul>
+<p>LLD: <code>Docs/modules/</code> (v0.2 change list of EPIC-API-02). Stories and test cases: <code>Docs/modules/API/stories/STORIES-ADDENDUM-R108-R113-v0.1.md</code>.</p>
+<h2>Recommendations this release is built on (accepted by default)</h2>
+<ul>
+<li>R-11 Off by default and switched on by the platform owner, platform-wide; a per-tenant capability only when a customer asks for group photos</li>
+<li>R-12 Never ask a face in a group photo for a head turn; a refused face is simply refused</li>
+<li>R-13 At most 8 faces per photo, each counted as one check</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC's own pictures (A5): there are no ABC pictures yet; the values above are defaults. A first check on four real pictures of the owner is in <code>Docs/reports/LOCAL-PICTURE-CHECK-2026-12-10.md</code>.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Switched on by the platform owner for the whole platform, not per tenant: a per-tenant capability needs a change to the capability list, the tenant limits screen and a migration (see the recommendations)</li>
+<li>Faces in a group photo must be large enough to read: a small or blurred face is refused by the gate or the live-person check, so a wide photo of a crowd will check only its clear faces</li>
+<li>Each face is judged on one photo (the single-photo tier), which is weaker than a burst; the reply says so (<code>liveness.tier</code>)</li>
+<li>Not tried on a real group photo (only two real photos placed side by side)</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3807 passed, 3 xfailed (libs, apps, tests); scripts 229 passed; capture agent 30 passed; structure check passes; the full suites were run once at the end of R113 and the new tests of each release were run when it was built)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (full backend run: 4025 passed, 3 xfailed)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Last run in R105 (101 passed); no database or migration change in this release</td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change in R108 to R113)</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Run only on four pictures of the owner (see above); not on ABC's people or on real attack material</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (10 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

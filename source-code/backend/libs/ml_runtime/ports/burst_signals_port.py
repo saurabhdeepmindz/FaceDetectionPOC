@@ -30,6 +30,8 @@ class BurstSignals:
     flow_speed: float
     landmark_motion: float
     glare: float
+    ring_ratio: float = 0.0  # R109: movement just outside the face zone as a share of the movement inside it (a held photo moves with its border); 0 when the face does not move
+    moire: float = 0.0  # R109: strength of the sharpest repeating pattern in the face zone, as a multiple of the usual level at that frequency (a screen shows one)
 
 
 class BurstSignalsPort(Protocol):

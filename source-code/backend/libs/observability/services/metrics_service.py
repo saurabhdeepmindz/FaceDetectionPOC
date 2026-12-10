@@ -21,6 +21,8 @@ from prometheus_client import CollectorRegistry, Counter, Histogram, generate_la
 MAX_LABEL_LENGTH = 64
 STAGES = ("capture", "decode", "detect", "quality", "live", "embed", "match", "store", "total")  # the stage names a timing may carry; any other is counted as "other"
 OUTCOMES = ("enrolled", "matched", "not_matched", "live", "refused", "failed", "ok")
+ROAMING_CODES = frozenset({"ROAMING_TOO_FAR", "MULTIPLE_FOREGROUND_FACES", "FACE_OFF_CENTER", "HEAD_TURNED_AWAY", "HEAD_TILTED_AWAY", "HEAD_TILTED_ROLL"})  # R113: the presence-gate refusals
+HEAD_TURN_EVENTS = {"HEAD_TURN_CHALLENGE_REQUIRED": "asked", "HEAD_TURN_CHALLENGE_FAILED": "failed"}
 SECONDS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
 
 
@@ -54,7 +56,9 @@ class MetricsService:
         self._request_seconds = Histogram("fdapi_request_seconds", "Request time by route template", ["route"], buckets=SECONDS, registry=self.registry)
         self._stage_seconds = Histogram("fdapi_stage_seconds", "Time of one recognition stage", ["stage"], buckets=SECONDS, registry=self.registry)
         self._calls = Counter("fdapi_calls", "Recognition calls by kind and outcome", ["call", "outcome"], registry=self.registry)
-        self._spoof = Counter("fdapi_spoof_refusals", "Spoof refusals by reason code", ["code"], registry=self.registry)
+        self._spoof = Counter("fdapi_spoof_refusals", "Spoof refusals by reason code and live-person tier", ["code", "tier"], registry=self.registry)
+        self._roaming = Counter("fdapi_roaming_refusals", "Presence-gate refusals by reason code", ["code"], registry=self.registry)
+        self._head_turn = Counter("fdapi_head_turn_challenges", "Head-turn challenges asked and failed", ["event"], registry=self.registry)
         self._chain_broken = Counter(
             "fdapi_audit_chain_broken", "Broken audit chain findings", registry=self.registry
         )
@@ -112,7 +116,16 @@ class MetricsService:
             if isinstance(millis, (int, float)):
                 self._stage_seconds.labels(stage=stage if stage in STAGES else "other").observe(max(0.0, float(millis)) / 1000.0)
         if code and "SPOOF" in str(code).upper():
-            self._spoof.labels(code=_clean_label(code)).inc()
+            self._spoof.labels(code=_clean_label(code), tier=self.tier_of(str(code))).inc()
+        if code in ROAMING_CODES:
+            self._roaming.labels(code=str(code)).inc()
+        if code in HEAD_TURN_EVENTS:
+            self._head_turn.labels(event=HEAD_TURN_EVENTS[str(code)]).inc()
+
+    @staticmethod
+    def tier_of(code: str) -> str:
+        """The live-person tier a spoof code belongs to: the single photo, the infrared hook or (every other code) the burst."""
+        return {"SPOOF_DETECTED_PASSIVE_PAD": "single", "IR_FLAT_SURFACE_SPOOF": "infrared"}.get(code.upper(), "burst")
 
     def exposition(self) -> bytes:
         """

@@ -52,6 +52,12 @@ class LivenessSettings(BaseSettings):
     # rule 5: screen glare
     rule5_mean_max: float = Field(default=0.72, ge=0.0, le=1.0)
     rule5_glare_min: float = Field(default=0.14, ge=0.0, le=1.0)
+    # R109: a held photo moves with its border; a screen photographed again shows a repeating pattern. Both rules refuse only a burst that is not clearly real (mean score under rule3_mean_max).
+    rule6_ring_ratio_min: float = Field(default=0.9, ge=0.0, le=2.0)
+    rule6_rigidity_min: float = Field(default=0.80, ge=0.0, le=1.0)
+    rule6_flow_min: float = Field(default=1.2, ge=0.0, le=100.0)
+    rule7_moire_min: float = Field(default=30.0, ge=1.0, le=10000.0)
+    surround_rules_enabled: bool = True
     # single photo and infrared
     single_pass_min: float = Field(default=0.58, ge=0.0, le=1.0)
     ir_contrast_min: float = Field(default=14.0, ge=0.0, le=255.0)

@@ -38,6 +38,7 @@ class IdentifyData(StrictRequestModel):
     matched: bool
     best_match: Candidate | None = None
     best_similarity: float = Field(ge=0.0, le=1.0)
+    ambiguous_match: bool = False  # R108: the runner-up is within the margin of the best; the terminal may ask for a second check
     candidates: list[Candidate] = Field(default_factory=list)
     background_faces_ignored: int = Field(ge=0)
     liveness: LivenessResult

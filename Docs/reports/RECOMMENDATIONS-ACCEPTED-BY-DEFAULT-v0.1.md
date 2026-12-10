@@ -1,0 +1,37 @@
+# Recommendations accepted by default (v0.1, 10 December 2026)
+
+The owner said "I will go with your recommendations" and went away while the P2 and P3 items of the gap analysis were built. Every choice below was made on that basis. **Each one can be reversed**; the cost of reversing is in the last column of the second table. The first block was decided by the owner in so many words.
+
+## 1. The list
+| ID | Topic | Recommendation | How accepted | Built in |
+|---|---|---|---|---|
+| R-1 | Head-turn challenge | Treat it as a change request and record it as accepted (contract: new reply code `HEAD_TURN_CHALLENGE_REQUIRED`, new route `challenge-complete`, `details` in the error body). | Owner, 10 Dec (explicit) | R106, R107 |
+| R-2 | Duplicate-face refusal | On by default for every tenant, platform-wide, threshold 0.52. A per-tenant switch later, not now. | Owner, 10 Dec (explicit) | R105 |
+| R-3 | Kiosk screen (A8) | Out of Phase 1: the capture agent and the customer's own terminal cover live capture; revisit only if ABC has no terminal software of its own. | Accepted by default | Not built (A8 deferred) |
+| R-4 | ABC test pictures (A5) | Use the owner's own pictures locally for a first check; keep them outside the project, never copy or publish them, record only counts and averages. Real tuning still waits for ABC's pictures. | Owner, 10 Dec (explicit) | Local check; A5 pending |
+| R-5 | Platform-level face directory (A14) | No: a cross-tenant list of faces for the platform administrator is not allowed under our privacy rules (templates stay inside the tenant; the platform sees counts only). | Accepted by default | Decision only |
+| R-6 | Ambiguous-match flag on identify | Flag only: `matched` is not changed by the flag (a look-alike is warned about, never silently refused) | Accepted by default (owner away) | R108 |
+| R-7 | Richer burst signals: border movement and screen pattern | Build the ring and pattern signals; do not build nose parallax or the flash colour response now (no hardware to test on); leave the flash colours as they are | Accepted by default (owner away) | R109 |
+| R-8 | Richer burst signals: border movement and screen pattern | New rules only refuse a burst whose score is under 0.85 (not clearly real), and reuse old reason codes, so no reply contract changes | Accepted by default (owner away) | R109 |
+| R-9 | Genuine and attack benchmark: the trial runner | Do not build a second benchmark screen: the Accuracy page and its CSV export already show the figures; the missing part was the program that makes the scores | Accepted by default (owner away) | R110 |
+| R-10 | Database backup and restore test | Backups stay on the India-hosted server or volume, 14 days by default, encrypted when they leave the disk; no cloud copy outside India | Accepted by default (owner away) | R111 |
+| R-11 | Identify every face of one photo | Off by default and switched on by the platform owner, platform-wide; a per-tenant capability only when a customer asks for group photos | Accepted by default (owner away) | R112 |
+| R-12 | Identify every face of one photo | Never ask a face in a group photo for a head turn; a refused face is simply refused | Accepted by default (owner away) | R112 |
+| R-13 | Identify every face of one photo | At most 8 faces per photo, each counted as one check | Accepted by default (owner away) | R112 |
+| R-14 | Extra metrics and the one-server setup script | No third-party tunnel in the setup script: data stays on the India-hosted server; a tunnel is a separate decision | Accepted by default (owner away) | R113 |
+| R-15 | Extra metrics and the one-server setup script | The setup script never installs software or opens a port and never overwrites an existing settings file | Accepted by default (owner away) | R113 |
+
+## 2. Things to check when you are back
+| What | Why it matters | Cost to change |
+|---|---|---|
+| R-6 The ambiguous flag does not change `matched` | A terminal that must refuse look-alikes has to act on the flag itself | Small: one setting and one rule in identify |
+| R-7, R-8 New burst rules refuse only a score under 0.85, with defaults not tuned on real attacks | A false refusal of a real person is possible until A5 | Small: `FDAPI_LIVENESS_SURROUND_RULES_ENABLED=false` switches both off |
+| R-11 Group-photo identify is off and platform-wide | A per-tenant switch needs a migration, the capability list and the limits screen | Medium |
+| R-10 Backups stay in India, 14 days, optionally encrypted | Erased people stay in backups until they expire: write the retention in the privacy statement | Small |
+| R-3 No kiosk screen | If ABC has no terminal software, a capture page is needed | Large (5 to 8 days) |
+
+## 3. Not built, on purpose
+- **A8 Kiosk screen:** deferred (R-3).
+- **A14 Platform face directory:** refused (R-5).
+- **Nose parallax and the flash-colour check (part of A7):** no hardware to try them on; flash colours stay as they are (R-7).
+- **A5 tuning on ABC's pictures:** blocked; first look in `LOCAL-PICTURE-CHECK-2026-12-10.md`.

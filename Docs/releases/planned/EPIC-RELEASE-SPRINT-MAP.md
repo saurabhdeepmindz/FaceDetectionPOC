@@ -78,7 +78,13 @@ Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: Fac
 | R105 | S209, S210 | Duplicate-face guard at enrolment (US-API01-016) | 2 | **Done** |
 | R106 | S211, S212 | Head-turn challenge and completion route (US-API03-018) | 2 | **Done** |
 | R107 | S213, S214 | Capture agent follows the head turn (US-API03-019) | 2 | **Done** |
-| R103 onward | S205 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
+| R108 | S215, S216 | Ambiguous-match flag on identify (US-API02-018) | 2 | **Done** |
+| R109 | S217, S218 | Richer burst signals: border movement and screen pattern (US-API03-020) | 2 | **Done** |
+| R110 | S219, S220 | Genuine and attack benchmark: the trial runner (US-TEN10-015) | 2 | **Done** |
+| R111 | S221, S222 | Database backup and restore test (US-API08-016) | 2 | **Done** |
+| R112 | S223, S224 | Identify every face of one photo (US-API02-019) | 2 | **Done** |
+| R113 | S225, S226 | Extra metrics and the one-server setup script (US-API06-012, US-API08-017) | 2 | **Done** |
+| R114 onward | S227 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
 
 The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.
 

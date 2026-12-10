@@ -22,7 +22,9 @@ With neither set, `/metrics` answers 403 to everyone. From outside, the answer i
 | `fdapi_request_seconds` (histogram) | `route` | slow routes |
 | `fdapi_calls_total` | `call`, `outcome` | checks by outcome (matched, not_matched, refused, failed ...) |
 | `fdapi_stage_seconds` (histogram) | `stage` | where time goes: capture, detect, quality, live, embed, match, total |
-| `fdapi_spoof_refusals_total` | `code` | spoof refusals by reason code |
+| `fdapi_spoof_refusals_total` | `code`, `tier` | spoof refusals by reason code and live-person tier (`single`, `burst`, `infrared`) |
+| `fdapi_roaming_refusals_total` | `code` | presence-gate refusals (face too far, several foreground faces, off centre, head turned or tilted) |
+| `fdapi_head_turn_challenges_total` | `event` | head-turn challenges `asked` and `failed` (a high failed share says the challenge or its limits need tuning) |
 | `fdapi_failed_sign_in_total`, `fdapi_key_rejected_total`, `fdapi_refusal_total`, `fdapi_audit_chain_broken_total` | role scope, reason, route | the security alerts (R-series alert rules) |
 
 The figures start at zero when a service starts and are per service instance; the monitoring system adds them up.

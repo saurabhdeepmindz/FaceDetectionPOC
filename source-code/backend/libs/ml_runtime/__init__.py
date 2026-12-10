@@ -28,6 +28,7 @@ from libs.ml_runtime.ports.ml_fakes import FakeFaceEmbedder, FakeImageDecoder
 from libs.ml_runtime.services.aligned_face_embedder_service import AlignedFaceEmbedderService
 from libs.ml_runtime.services.auraface_embedder_service import AuraFaceEmbedderService
 from libs.ml_runtime.services.face_crop_live_person_service import FaceCropLivePersonService
+from libs.ml_runtime.services.face_cropper_service import FaceCrop, FaceCropperService
 from libs.ml_runtime.services.image_check_service import ImageCheckService
 from libs.ml_runtime.services.landmark_head_pose_service import LandmarkHeadPoseService
 from libs.ml_runtime.services.minifasnet_live_person_service import MiniFasNetLivePersonService
@@ -42,4 +43,4 @@ from libs.ml_runtime.services.opencv_picture_stats_service import OpenCvPictureS
 from libs.ml_runtime.services.yunet_face_detector_service import YuNetFaceDetectorService
 
 __all__ = [
-    "ModelCatalogueService",'MODEL_SUFFIXES', 'AlignedFaceEmbedderService', 'FaceCropLivePersonService', 'LandmarkHeadPoseService', 'LowLightEnhancerService', 'SolvePnpHeadPoseService', 'OpenCvImageDecoderService', 'OpenCvPictureStatsService', 'YuNetFaceDetectorService', 'FakeFaceEmbedder', 'FakeImageDecoder', 'AuraFaceEmbedderService', 'BurstSignals', 'BurstSignalsPort', 'CheckedImage', 'DecodedImage', 'DetectedFace', 'FaceDetectorPort', 'FaceEmbedderPort', 'FaceEmbedding', 'HeadPose', 'HeadPosePort', 'ImageCheckService', 'ImageDecoderPort', 'InfraredStats', 'InfraredStatsPort', 'InvalidImageException', 'LivePersonModelPort', 'MiniFasNetLivePersonService', 'ModelIntegrityException', 'ModelIntegrityService', 'ModelScore', 'OpenCvBurstSignalsService', 'OpenCvInfraredStatsService']
+    "ModelCatalogueService",'MODEL_SUFFIXES', 'AlignedFaceEmbedderService', 'FaceCropLivePersonService', 'FaceCrop', 'FaceCropperService', 'LandmarkHeadPoseService', 'LowLightEnhancerService', 'SolvePnpHeadPoseService', 'OpenCvImageDecoderService', 'OpenCvPictureStatsService', 'YuNetFaceDetectorService', 'FakeFaceEmbedder', 'FakeImageDecoder', 'AuraFaceEmbedderService', 'BurstSignals', 'BurstSignalsPort', 'CheckedImage', 'DecodedImage', 'DetectedFace', 'FaceDetectorPort', 'FaceEmbedderPort', 'FaceEmbedding', 'HeadPose', 'HeadPosePort', 'ImageCheckService', 'ImageDecoderPort', 'InfraredStats', 'InfraredStatsPort', 'InvalidImageException', 'LivePersonModelPort', 'MiniFasNetLivePersonService', 'ModelIntegrityException', 'ModelIntegrityService', 'ModelScore', 'OpenCvBurstSignalsService', 'OpenCvInfraredStatsService']

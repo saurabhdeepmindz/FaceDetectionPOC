@@ -45,6 +45,12 @@ class CompletePipelinePort(Protocol):
     async def complete(self, tenant_id: str, key_id: str, token: str, photos: tuple[str, ...]) -> dict: ...
 
 
+class MultiPipelinePort(Protocol):
+    """What the identify-multi route needs: one photo in, the entries of every checked face out (R112)."""
+
+    async def identify_many(self, command: Any) -> dict: ...
+
+
 class LivenessPipelinePort(Protocol):
     """What the standalone live-person route needs: one recorded run with the named fields."""
 
@@ -65,9 +71,10 @@ class PipelineDependency:
     """
 
     def __init__(self, enrollment: EnrollmentPipelinePort | None = None, verify: VerifyPipelinePort | None = None,
-                 identify: IdentifyPipelinePort | None = None, liveness: LivenessPipelinePort | None = None, complete: CompletePipelinePort | None = None) -> None:
+                 identify: IdentifyPipelinePort | None = None, liveness: LivenessPipelinePort | None = None, complete: CompletePipelinePort | None = None,
+                 multi: MultiPipelinePort | None = None) -> None:
         self._enrollment, self._verify, self._identify, self._liveness = enrollment, verify, identify, liveness
-        self._complete = complete
+        self._complete, self._multi = complete, multi
 
     def get_enrollment_pipeline(self) -> EnrollmentPipelinePort:
         """
@@ -107,6 +114,16 @@ class PipelineDependency:
         if self._liveness is None:
             raise ServiceUnavailableException()
         return self._liveness
+
+    def get_multi_pipeline(self) -> MultiPipelinePort:
+        """
+        @method PipelineDependency.get_multi_pipeline
+        @story US-API02-019
+        The group-photo pipeline, or 503 when none is installed (stand-in parts have no real detector).
+        """
+        if self._multi is None:
+            raise ServiceUnavailableException()
+        return self._multi
 
     def get_complete_pipeline(self) -> CompletePipelinePort:
         """

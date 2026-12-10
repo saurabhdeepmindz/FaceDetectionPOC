@@ -435,6 +435,164 @@
         ],
         "type": "object"
       },
+      "FaceBox": {
+        "additionalProperties": false,
+        "description": "The face's place in the photo as shares of its width and height (0 to 1).",
+        "properties": {
+          "height": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Height",
+            "type": "number"
+          },
+          "left": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Left",
+            "type": "number"
+          },
+          "top": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Top",
+            "type": "number"
+          },
+          "width": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "left",
+          "top",
+          "width",
+          "height"
+        ],
+        "title": "FaceBox",
+        "type": "object"
+      },
+      "FaceEntry": {
+        "additionalProperties": false,
+        "description": "One checked face. `external_user_id` only when matched; `code` only when refused (the same reason codes as a single check).",
+        "properties": {
+          "ambiguous_match": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguous Match"
+          },
+          "box": {
+            "$ref": "#/components/schemas/FaceBox"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Code"
+          },
+          "external_user_id": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "External User Id"
+          },
+          "index": {
+            "minimum": 1,
+            "title": "Index",
+            "type": "integer"
+          },
+          "liveness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaceLiveness"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "outcome": {
+            "enum": [
+              "matched",
+              "not_matched",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Similarity"
+          }
+        },
+        "required": [
+          "index",
+          "box",
+          "outcome"
+        ],
+        "title": "FaceEntry",
+        "type": "object"
+      },
+      "FaceLiveness": {
+        "additionalProperties": false,
+        "properties": {
+          "is_live": {
+            "title": "Is Live",
+            "type": "boolean"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tier"
+          }
+        },
+        "required": [
+          "is_live"
+        ],
+        "title": "FaceLiveness",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -451,6 +609,11 @@
       "IdentifyData": {
         "additionalProperties": false,
         "properties": {
+          "ambiguous_match": {
+            "default": false,
+            "title": "Ambiguous Match",
+            "type": "boolean"
+          },
           "background_faces_ignored": {
             "minimum": 0,
             "title": "Background Faces Ignored",
@@ -525,6 +688,167 @@
           "timings_ms"
         ],
         "title": "IdentifyData",
+        "type": "object"
+      },
+      "IdentifyMultiData": {
+        "additionalProperties": false,
+        "properties": {
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/FaceEntry"
+            },
+            "title": "Faces",
+            "type": "array"
+          },
+          "faces_checked": {
+            "minimum": 0,
+            "title": "Faces Checked",
+            "type": "integer"
+          },
+          "faces_detected": {
+            "minimum": 0,
+            "title": "Faces Detected",
+            "type": "integer"
+          },
+          "faces_not_checked": {
+            "minimum": 0,
+            "title": "Faces Not Checked",
+            "type": "integer"
+          },
+          "matched_count": {
+            "minimum": 0,
+            "title": "Matched Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "faces_detected",
+          "faces_checked",
+          "faces_not_checked",
+          "matched_count",
+          "faces"
+        ],
+        "title": "IdentifyMultiData",
+        "type": "object"
+      },
+      "IdentifyMultiRequest": {
+        "additionalProperties": false,
+        "description": "@class IdentifyMultiRequest\n@story US-API02-019\n@subtask ST-API02-019-BE-03\n@contract C-API02-04\n@owasp A03 AC-SEC-API-02-04\nIn plain words: `IdentifyMultiRequest.from_body(body).to_command(tenant_id, key_id)`.\n@dependencies PhotoInput\nClass RTM: US-API02-019 | ST-API02-019-BE-03 | C-API02-04 | A03 AC-SEC-API-02-04",
+        "properties": {
+          "challenge_id": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Challenge Id"
+          },
+          "frames": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 16777216,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Frames"
+          },
+          "group_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Group Id",
+            "type": "string"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "maxLength": 16777216,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Image"
+          },
+          "ir_image": {
+            "anyOf": [
+              {
+                "maxLength": 16777216,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ir Image"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "group_id"
+        ],
+        "title": "IdentifyMultiRequest",
+        "type": "object"
+      },
+      "IdentifyMultiResponse": {
+        "additionalProperties": false,
+        "description": "@class IdentifyMultiResponse\n@story US-API02-019\n@subtask ST-API02-019-BE-03\n@contract C-API02-04\nIn plain words: `{request_id, outcome: \"matched\" | \"not_matched\", data, error: null}`; `outcome` is matched when at least one face matched.\n@dependencies FaceEntry\nClass RTM: US-API02-019 | ST-API02-019-BE-03 | C-API02-04",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IdentifyMultiData"
+          },
+          "error": {
+            "default": null,
+            "title": "Error",
+            "type": "null"
+          },
+          "outcome": {
+            "enum": [
+              "matched",
+              "not_matched"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 1024,
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "outcome",
+          "data"
+        ],
+        "title": "IdentifyMultiResponse",
         "type": "object"
       },
       "IdentifyRequest": {
@@ -1796,6 +2120,123 @@
           }
         ],
         "summary": "Identify a person in a group",
+        "tags": [
+          "identify"
+        ]
+      }
+    },
+    "/v1/faces/identify-multi": {
+      "post": {
+        "description": "One photo of several people and a group: each face (at most 8, biggest first) is checked for a live person and looked up on its own. A refused face is an entry with its reason code, not an error. Off unless the platform owner has switched it on (403 FEATURE_NOT_ENABLED). Each checked face counts as one check.",
+        "operationId": "identify_multi_v1_faces_identify_multi_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifyMultiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentifyMultiResponse"
+                }
+              }
+            },
+            "description": "Done. The reply carries request_id, outcome and data."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body is not valid (an unknown field, a wrong value or a wrong number of photos). The reply names each field."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "No key, an unknown, revoked or malformed key. The reply is the same for every case."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The key has no right for this call, or the tenant is suspended (TENANT_SUSPENDED)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body or a picture is too large."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A photo was refused by the quality gate or the live-person check; the reply carries the reason code, a message and a hint."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many calls or too many wrong keys; see the Retry-After and X-RateLimit headers."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A service this call needs is not available; try again."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Standard failure body"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Identify every face of one photo",
         "tags": [
           "identify"
         ]

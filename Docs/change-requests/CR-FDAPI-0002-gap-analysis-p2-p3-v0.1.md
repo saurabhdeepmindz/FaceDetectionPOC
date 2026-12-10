@@ -1,0 +1,21 @@
+# CR-FDAPI-0002 - P2 and P3 items of the gap analysis (v0.1)
+
+Raised 10 December 2026 by the project team; the owner asked for the P2 and P3 items to be built after P1 and said "I will go with your recommendations". Follows CR-FDAPI-0001.
+
+| Release | Sprints | Story | Gap | What |
+|---|---|---|---|---|
+| R108 | S215, S216 | US-API02-018 | A6 (P2) | Ambiguous-match flag on identify |
+| R109 | S217, S218 | US-API03-020 | A7 (P2) | Richer burst signals: border movement and screen pattern |
+| R110 | S219, S220 | US-TEN10-015 | A9 (P2) | Genuine and attack benchmark: the trial runner |
+| R111 | S221, S222 | US-API08-016 | A10 (P2) | Database backup and restore test |
+| R112 | S223, S224 | US-API02-019 | A11 (P3) | Identify every face of one photo |
+| R113 | S225, S226 | US-API06-012, US-API08-017 | A12, A13 (P3) | Extra metrics and the one-server setup script |
+| - | - | - | A8 (P2) | Kiosk screen: **deferred** (R-3) |
+| - | - | - | A14 (P3) | Platform face directory: **refused** (R-5) |
+| - | - | - | A5 | Tuning on ABC's pictures: **pending**, first local look done |
+
+## Contract change
+Additive only: new reply field `ambiguous_match` on identify; new route `POST /v1/faces/identify-multi` (off unless the platform owner switches it on; 403 `FEATURE_NOT_ENABLED` otherwise). No code removed or renamed; the two new burst rules reuse the existing reason codes.
+
+## Decisions
+All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R-1 to R-15). The per-tenant switch for the duplicate guard comes later, not now (owner, 10 December 2026).

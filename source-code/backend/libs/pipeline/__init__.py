@@ -25,6 +25,7 @@ from libs.pipeline.repositories.check_log.database import CheckLogDatabaseReposi
 from libs.pipeline.services.call_record_service import CallRecordService
 from libs.pipeline.services.capture_stage_service import CaptureResult, CaptureStageService
 from libs.pipeline.services.check_pipeline_service import CheckPipelineService
+from libs.pipeline.services.multi_face_identify_service import MultiCommand, MultiFaceIdentifyService
 from libs.pipeline.services.enrollment_pipeline_service import EnrollmentPipelineService
 from libs.pipeline.services.gate_limits_adapter_service import GateLimitsAdapterService
 from libs.pipeline.services.image_figures_service import ImageFiguresService
@@ -43,7 +44,7 @@ __all__ = [
            'CaptureStageService',
            'CheckLogDatabaseRepository',
            'CheckLogPort',
-           'CheckPipelineService',
+           'CheckPipelineService', 'MultiCommand', 'MultiFaceIdentifyService',
            'EnrolRequirement',
            'EnrolRequirementPolicy',
            'EnrollmentPipelineService',

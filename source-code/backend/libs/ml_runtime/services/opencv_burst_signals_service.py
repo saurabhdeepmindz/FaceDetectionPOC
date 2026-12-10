@@ -11,6 +11,10 @@ from libs.ml_runtime.ports.image_decoder_port import DecodedImage
 
 FACE_ZONE = (0.25, 0.75)  # the middle half of the picture stands in for the face box until the detector is wired
 GLARE_LEVEL = 250
+RING = (0.12, 0.88)  # the band just outside the face zone: from the edge of the zone out to this share of the picture
+MIN_FACE_MOVE = 0.3  # pixels of average movement inside the face zone below which the ring ratio is not measured
+MOIRE_BAND = (0.12, 0.5)  # cycles per pixel: the middle and high frequencies where the pixel grid of a screen shows
+MOIRE_BINS = 24
 POINTS = ((0.35, 0.40), (0.65, 0.40), (0.50, 0.55), (0.40, 0.70), (0.60, 0.70))  # eyes, nose, mouth corners as shares of the picture
 
 
@@ -41,8 +45,10 @@ class OpenCvBurstSignalsService:
         pairs = list(itertools.pairwise(grays))
         flows = [self._flow(a, b) for a, b in pairs]
         speeds = [float(self._magnitude(f).mean()) for f in flows]
+        busiest = flows[speeds.index(max(speeds))]
         return BurstSignals(face_change=max(self._face_change(a, b) for a, b in pairs), rigidity=min(self._rigidity(f) for f in flows),
-                            flow_speed=max(speeds), landmark_motion=max(self._landmark_motion(f) for f in flows), glare=max(self._glare(g) for g in grays))
+                            flow_speed=max(speeds), landmark_motion=max(self._landmark_motion(f) for f in flows), glare=max(self._glare(g) for g in grays),
+                            ring_ratio=self._ring_ratio(busiest), moire=min(self._moire(g) for g in grays))
 
     @staticmethod
     def _gray(image: DecodedImage) -> Any:
@@ -102,6 +108,47 @@ class OpenCvBurstSignalsService:
         h, w = flow.shape[:2]
         moves = [float(numpy.hypot(*flow[int(h * y), int(w * x)])) for x, y in POINTS]
         return sum(moves) / len(moves) / w
+
+    def _ring_ratio(self, flow: Any) -> float:
+        """The mean movement in the band just outside the face zone divided by the mean movement inside it (0 to 2). A held photo or phone moves with its border, so the
+        ratio is near 1; a real head moves against a still background, so it is small. 0 when the face zone hardly moves (the ratio means nothing then)."""
+        import numpy
+
+        magnitude = self._magnitude(flow)
+        h, w = magnitude.shape[:2]
+        inside = float(self._zone(magnitude).mean())
+        if inside < MIN_FACE_MOVE:
+            return 0.0
+        outer = numpy.ones((h, w), dtype=bool)
+        outer[: int(h * (1 - RING[1])), :] = False
+        outer[int(h * RING[1]):, :] = False
+        outer[:, : int(w * (1 - RING[1]))] = False
+        outer[:, int(w * RING[1]):] = False
+        outer[int(h * FACE_ZONE[0]):int(h * FACE_ZONE[1]), int(w * FACE_ZONE[0]):int(w * FACE_ZONE[1])] = False
+        around = float(magnitude[outer].mean()) if outer.any() else 0.0
+        return float(min(2.0, around / inside))
+
+    def _moire(self, gray: Any) -> float:
+        """The strongest peak of the spectrum of the face zone in the middle and high frequencies, divided by the average level at the same frequency (so the natural fall of
+        a photo's spectrum does not count). Natural skin gives a small number (a few); the pixel grid of a screen photographed again gives a very large one."""
+        import numpy
+
+        zone = self._zone(gray)
+        if min(zone.shape) < 32:
+            return 0.0
+        zone = zone - zone.mean()
+        window = numpy.outer(numpy.hanning(zone.shape[0]), numpy.hanning(zone.shape[1]))
+        spectrum = numpy.abs(numpy.fft.fftshift(numpy.fft.fft2(zone * window)))
+        fy = numpy.fft.fftshift(numpy.fft.fftfreq(zone.shape[0]))[:, None]
+        fx = numpy.fft.fftshift(numpy.fft.fftfreq(zone.shape[1]))[None, :]
+        radius = numpy.hypot(fx, fy)
+        band = (radius >= MOIRE_BAND[0]) & (radius <= MOIRE_BAND[1])
+        if not band.any():
+            return 0.0
+        bins = numpy.minimum((radius[band] / MOIRE_BAND[1] * MOIRE_BINS).astype(int), MOIRE_BINS - 1)
+        level = numpy.bincount(bins, weights=spectrum[band], minlength=MOIRE_BINS) / numpy.maximum(numpy.bincount(bins, minlength=MOIRE_BINS), 1)
+        relative = spectrum[band] / numpy.maximum(level[bins], 1e-9)
+        return float(relative.max())
 
     def _glare(self, gray: Any) -> float:
         """The share of face-zone pixels that are almost white."""

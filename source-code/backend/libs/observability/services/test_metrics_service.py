@@ -126,3 +126,38 @@ class TestMetricsService:
         for name in used:
             assert f"# TYPE {name}" in text or f"# HELP {name}" in text, f"{name} is not exposed"
         assert "owner:" in rules and "threshold" in rules.lower()
+
+
+class TestR113Counters:
+    """
+    @class TestR113Counters
+    @story US-API06-012
+    @subtask ST-API06-012-BE-02
+    In plain words: the roaming, tier and head-turn figures added in R113.
+    """
+
+    def _text(self, *calls):
+        service = MetricsService()
+        for code in calls:
+            service.observe_call("identify", "refused", {}, code)
+        return service.exposition().decode()
+
+    def test_a_gate_refusal_is_counted_by_code(self):
+        """@tc TC-API06-012-J01"""
+        text = self._text("ROAMING_TOO_FAR", "ROAMING_TOO_FAR", "FACE_OFF_CENTER")
+        assert 'fdapi_roaming_refusals_total{code="ROAMING_TOO_FAR"} 2.0' in text and 'fdapi_roaming_refusals_total{code="FACE_OFF_CENTER"} 1.0' in text
+
+    def test_a_spoof_refusal_carries_its_tier(self):
+        """@tc TC-API06-012-J02"""
+        text = self._text("SPOOF_DETECTED_PASSIVE_PAD", "STATIC_REPLAY_DETECTED_SPOOF", "IR_FLAT_SURFACE_SPOOF", "SCREEN_GLARE_SPOOF_SUSPECTED")
+        assert 'code="SPOOF_DETECTED_PASSIVE_PAD",tier="single"' in text and 'code="IR_FLAT_SURFACE_SPOOF",tier="infrared"' in text and 'code="SCREEN_GLARE_SPOOF_SUSPECTED",tier="burst"' in text
+
+    def test_head_turn_challenges_are_counted_asked_and_failed(self):
+        """@tc TC-API06-012-J03"""
+        text = self._text("HEAD_TURN_CHALLENGE_REQUIRED", "HEAD_TURN_CHALLENGE_REQUIRED", "HEAD_TURN_CHALLENGE_FAILED")
+        assert 'fdapi_head_turn_challenges_total{event="asked"} 2.0' in text and 'fdapi_head_turn_challenges_total{event="failed"} 1.0' in text
+
+    def test_other_codes_add_nothing_and_a_code_never_makes_a_new_event_label(self):
+        """@tc TC-API06-012-S01"""
+        text = self._text("INVALID_IMAGE", None, "TOO_BLURRY")
+        assert "fdapi_roaming_refusals_total{" not in text and "fdapi_head_turn_challenges_total{" not in text and "fdapi_spoof_refusals_total{" not in text

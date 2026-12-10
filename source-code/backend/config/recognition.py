@@ -41,6 +41,10 @@ class RecognitionSettings(BaseSettings):
     pool_start: int = Field(default=50, ge=10, le=20_000)  # index search: nearest faces of the tenant read first, then the group and active checks
     pool_limit: int = Field(default=20_000, ge=10, le=100_000)  # the pool grows 4 times at a time up to this, then the exact query is used
     duplicate_check_enabled: bool = True  # R105: enrolment refuses a face that already belongs to another active employee of the tenant
+    multi_face_enabled: bool = False  # R112: POST /v1/faces/identify-multi answers only when the platform owner has switched it on (a group photo is a different use of the service)
+    multi_face_max: int = Field(default=8, ge=1, le=20)  # faces checked in one photo; the biggest come first, the rest are counted and not checked
+    multi_face_margin: float = Field(default=0.3, ge=0.0, le=1.0)  # share of the face box added on every side before the face is checked on its own
+    ambiguous_margin: float = Field(default=0.04, ge=0.0, le=0.3)  # R108: a match whose runner-up is within this similarity is flagged ambiguous (0 switches the flag off)
     duplicate_threshold: float = Field(default=0.52, gt=0.0, lt=1.0)  # cosine similarity at or above which two faces count as one person
 
     @model_validator(mode="after")

@@ -1,6 +1,6 @@
-# Epics still pending after R107
+# Epics still pending after R113
 
-Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R107 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
+Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R113 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
 
 ## Admin application (the console)
 | Epic | Status | What is left |
@@ -51,7 +51,7 @@ TBD-PLT02-01 keep RATE_LIMIT_EXCEEDED; -03 warn at 80 per cent and stop at 100; 
 Real ABC photos and the model files (they also feed the first evaluation run); ABC's terminal make and model (OI-002); the webhook decision (Q-009); photos per check (Q-002, Q-008); gate fallback (Q-017); hosting provider and region (API-08-007); owner decisions TBD-PLT02-01, 03, 05, 06 and 15.
 
 ## Suggested next releases (to confirm; the full map with priority is `EPIC-RELEASE-SPRINT-MAP.md`)
-1. **R103 to R107:** done (R107 = the capture agent's head-turn step) (the P1 items of the gap analysis: 3D head pose, low-light relief, duplicate-face guard, head-turn challenge). **Pending from that analysis:** A5 tune the thresholds on ABC pictures (blocked by the pictures); P2 kiosk screen scope (not started, owner to decide).
+1. **R103 to R107:** done (R107 = the capture agent's head-turn step) (the P1 items of the gap analysis: 3D head pose, low-light relief, duplicate-face guard, head-turn challenge). **R108 to R113:** done (P2 and P3: ambiguous-match flag, screen-attack rules, trial runner, backup and restore test, group-photo identify, metrics and server setup script). **Pending from that analysis:** A5 tune the thresholds on ABC pictures (blocked by the pictures; a first local look is in `Docs/reports/LOCAL-PICTURE-CHECK-2026-12-10.md`); A8 kiosk screen deferred (R-3); A14 refused (R-5). Recommendations accepted by default: `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md`.
 2. **R62 to R102:** done (the admin epics, the device registry, the saved sign-in settings, the deployment with the production profile, removal of a tenant Administrator, the keep period per tenant, the capture agent, the dashboard extra panels, the evaluation command, the start and stop scripts).
 3. **Now (you):** put the release on a real server (`DEPLOY-ADMIN.md`, `START-STOP.md`), get the mail settings, run the acceptance round, and try the capture agent on a gate PC.
 4. **R75 (Priority 2):** the test packs; the policy refinements (reset to default, per-group value, policy-change section) once you decide whether they belong in Phase 1.

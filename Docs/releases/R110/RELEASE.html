@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R110 - Genuine and attack benchmark: the trial runner</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R110 - Genuine and attack benchmark: the trial runner</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (10 December 2026)</strong>. Change request: CR-FDAPI-0002 (gap A9, priority P2 of the gap analysis). Built while the owner was away, on the recommendations the owner accepted by default (<code>Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md</code>).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-TEN10-015</td>
+<td>Genuine and attack benchmark: the trial runner</td>
+<td>S219, S220</td>
+</tr>
+</tbody>
+</table>
+<p>Requirements (FRD v0.10, Suggested until ABC confirms):
+- FR-043.8: The platform shall offer a trial runner that scores a folder of genuine and attack pictures with the real models and writes only the labelled scores (kind and score) that the evaluation command stores; no picture, name or template leaves the run.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S219</td>
+<td>Tests first and the building</td>
+<td>4</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+<tr>
+<td>S220</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed</h2>
+<p><code>scripts/benchmark_pictures.py</code> runs the real models over a folder of test pictures and writes the two-column scores file that the evaluation command already stores, so the Accuracy page and its CSV export can show FAR, FRR, APCER and BPCER for ABC's pictures the day they arrive. Tried on four real pictures of the owner (two passed the gate).</p>
+<ul>
+<li>Tests first: genuine and impostor pairing, scores, refused and unreadable pictures, one-picture people, no names in the file, the file read by the evaluation command</li>
+<li>Build <code>scripts/benchmark_pictures.py</code> (<code>genuine/&lt;person&gt;/*.jpg</code>, <code>attacks/*.jpg</code>; counts-only summary; limit of 5000 pictures per folder)</li>
+<li>Tried with the real models on the owner's pictures (kept outside the project and not copied into it): 2 of 4 passed the gate, same-person similarity 0.773, live score 0.80 and 1.00</li>
+<li>Decision: the existing Accuracy page and its CSV export are the screen; no new screen is built</li>
+</ul>
+<p>LLD: <code>Docs/modules/</code> (v0.2 change list of EPIC-TEN-10). Stories and test cases: <code>Docs/modules/API/stories/STORIES-ADDENDUM-R108-R113-v0.1.md</code>.</p>
+<h2>Recommendations this release is built on (accepted by default)</h2>
+<ul>
+<li>R-9 Do not build a second benchmark screen: the Accuracy page and its CSV export already show the figures; the missing part was the program that makes the scores</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC's own pictures (A5): there are no ABC pictures yet; the values above are defaults. A first check on four real pictures of the owner is in <code>Docs/reports/LOCAL-PICTURE-CHECK-2026-12-10.md</code>.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>One person only is available, so no impostor pairs and no attack pictures were scored: FAR, FRR, APCER and BPCER cannot yet be stated</li>
+<li>A screen photographed again and printed photos of a face must be collected to score attacks</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3807 passed, 3 xfailed (libs, apps, tests); scripts 229 passed; capture agent 30 passed; structure check passes; the full suites were run once at the end of R113 and the new tests of each release were run when it was built)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (scripts suite: 209 passed)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Last run in R105 (101 passed); no database or migration change in this release</td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change in R108 to R113)</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Run only on four pictures of the owner (see above); not on ABC's people or on real attack material</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (10 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

@@ -25,6 +25,7 @@ from apps.recognition_api.runtime.saved_policy_reader import SavedPolicyReader
 from apps.recognition_api.runtime.warm_up_service import WarmUpService
 from config.liveness import LivenessSettings
 from config.models import ModelSettings
+from config.recognition import RecognitionSettings
 from config.security_settings import SecuritySettings
 from libs.cache import RedisChallengeStoreService, RedisTurnStoreService
 from libs.common import TenantScope
@@ -43,6 +44,7 @@ from libs.ml_runtime import (
     AlignedFaceEmbedderService,
     AuraFaceEmbedderService,
     FaceCropLivePersonService,
+    FaceCropperService,
     FakeFaceEmbedder,
     FakeImageDecoder,
     LandmarkHeadPoseService,
@@ -66,6 +68,7 @@ from libs.pipeline import (
     ImageFiguresService,
     LivenessOnlyPipelineService,
     LivePersonStageService,
+    MultiFaceIdentifyService,
     ProfileGateService,
 )
 from libs.policy import PolicyService, PolicyValueDatabaseRepository
@@ -92,11 +95,11 @@ def install_pipelines(app: FastAPI, settings: SecuritySettings) -> list[str]:
     challenges = ChallengeService(RedisChallengeStoreService(store_cache)) if store_cache is not None else None
     if settings.pipeline_stand_ins:
         decoder, embedder, live, gate = FakeImageDecoder(), FakeFaceEmbedder(), FakeLivePerson(), FakePresenceGate()
-        analysis, turn_check = None, None
+        analysis, turn_check, detector = None, None, None
     else:
         if challenges is None:
             return ["redis (the live-person challenge store)"]
-        decoder, embedder, live, gate, analysis, warm, turn_check = real_parts(ModelSettings(), challenges)
+        decoder, embedder, live, gate, analysis, warm, turn_check, detector = real_parts(ModelSettings(), challenges)
         state.warm_up = warm
     policy = SavedPolicyReader(PolicyService(uow, PolicyValueDatabaseRepository, None).values_for_checks)
     capture = CaptureStageService(decoder, gate, live, profile_for=policy.profile_for, pass_mark_for=policy.pass_mark_for)
@@ -118,8 +121,10 @@ def install_pipelines(app: FastAPI, settings: SecuritySettings) -> list[str]:
     turns = HeadTurnChallengeService(RedisTurnStoreService(store_cache)) if store_cache is not None and turn_check is not None and LivenessSettings().head_turn_enabled else None  # R106
     check = CheckPipelineService(live, policy, capture, embedder, VerifyService(uow, search), records,
                                  identifier=IdentifyService(uow, search, GroupSizeService(group_size)), turns=turns, turn_check=turn_check if turns else None)
+    recognition = RecognitionSettings()
+    multi = None if detector is None else MultiFaceIdentifyService(decoder, detector, FaceCropperService(), check, recognition.multi_face_max, recognition.multi_face_margin)  # R112
     state.pipelines = PipelineDependency(enrollment=enrol, verify=check, identify=check, liveness=LivenessOnlyPipelineService(capture, policy, records),
-                                         complete=check if turns else None)
+                                         complete=check if turns else None, multi=multi)
     if analysis is not None:
         state.inspect_frame = InspectFrameService(policy.limits(), analysis)
     state.call_records = records
@@ -131,7 +136,7 @@ def install_pipelines(app: FastAPI, settings: SecuritySettings) -> list[str]:
     return []
 
 
-def real_parts(models: ModelSettings, challenges: ChallengeService) -> tuple[Any, Any, Any, Any, Any, Any, Any]:
+def real_parts(models: ModelSettings, challenges: ChallengeService) -> tuple[Any, Any, Any, Any, Any, Any, Any, Any]:
     """
     The real model parts: decoder, aligned face embedder (YuNet, then AuraFace), live-person stage (MiniFASNet pair on face crops, challenge store),
     the presence gate (YuNet figures), the frame analysis the inspect-frame route uses, the warm-up and (R106) the head-turn check. Every model file is checked against `models.manifest.json` of the model folder before it is loaded; a missing
@@ -155,4 +160,4 @@ def real_parts(models: ModelSettings, challenges: ChallengeService) -> tuple[Any
     embedder = AlignedFaceEmbedderService(detector, recogniser)
     return (decoder, embedder, live,
             ProfileGateService(ImageFiguresService(detector, pose, OpenCvPictureStatsService())), FrameAnalysisService(decoder, detector, pose, integrity), warm,
-            HeadTurnCheckService(detector, pose, embedder))
+            HeadTurnCheckService(detector, pose, embedder), detector)

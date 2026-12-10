@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R109 - Richer burst signals: border movement and screen pattern</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R109 - Richer burst signals: border movement and screen pattern</h1>
+<p>Version 0.1 - cut 10 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (10 December 2026)</strong>. Change request: CR-FDAPI-0002 (gap A7, priority P2 of the gap analysis). Built while the owner was away, on the recommendations the owner accepted by default (<code>Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md</code>).</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API03-020</td>
+<td>Richer burst signals: border movement and screen pattern</td>
+<td>S217, S218</td>
+</tr>
+</tbody>
+</table>
+<p>Requirements (FRD v0.10, Suggested until ABC confirms):
+- FR-017.9: The burst check shall also refuse a burst whose face area moves together with the band around it (a held photo or phone) and a burst that shows a strong repeating pattern in every photo (a screen photographed again), when the score is not clearly real.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S217</td>
+<td>Tests first and the building</td>
+<td>5</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+<tr>
+<td>S218</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 10 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Rule: at most 10 tasks a sprint and 2 sprints a release (CD-16).</p>
+<h2>What changed</h2>
+<p>Two new signals join the burst check. The ring ratio compares the movement inside the face area with the band just outside it: a held photo or phone moves with its border, a real head moves against a still background. The pattern strength measures a repeating pattern in the face area (the pixel grid of a screen photographed again). New rules 6 and 7 use them, only on a burst whose score is not clearly real, and reuse the existing reason codes.</p>
+<ul>
+<li>Tests first: ring ratio on synthetic flow (with the border, against a still background, no movement, capped), pattern strength on synthetic grids, noise and blur, rules 6 and 7 including the edges, the order of the old rules, the switch</li>
+<li><code>BurstSignals</code> gets <code>ring_ratio</code> and <code>moire</code> (default 0, so nothing built before changes)</li>
+<li><code>OpenCvBurstSignalsService</code> measures both (ring band 0.12 to 0.88 of the picture outside the face area; frequency band 0.12 to 0.5 cycles per pixel)</li>
+<li><code>BurstDecisionPolicy</code> rules 6 and 7 (<code>PLANAR_MOTION_SPOOF_DETECTED</code>, <code>SCREEN_GLARE_SPOOF_SUSPECTED</code>); settings <code>rule6_*</code>, <code>rule7_moire_min</code> 30, <code>surround_rules_enabled</code></li>
+<li>Default of the pattern limit set from real pictures: natural pictures of the owner gave 4.5 to 10 (15 when blurred), synthetic screen grids 29 to 510</li>
+</ul>
+<p>LLD: <code>Docs/modules/</code> (v0.2 change list of EPIC-API-03). Stories and test cases: <code>Docs/modules/API/stories/STORIES-ADDENDUM-R108-R113-v0.1.md</code>.</p>
+<h2>Recommendations this release is built on (accepted by default)</h2>
+<ul>
+<li>R-7 Build the ring and pattern signals; do not build nose parallax or the flash colour response now (no hardware to test on); leave the flash colours as they are</li>
+<li>R-8 New rules only refuse a burst whose score is under 0.85 (not clearly real), and reuse old reason codes, so no reply contract changes</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC's own pictures (A5): there are no ABC pictures yet; the values above are defaults. A first check on four real pictures of the owner is in <code>Docs/reports/LOCAL-PICTURE-CHECK-2026-12-10.md</code>.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Nose parallax and the chromatic flash response of the colleague's design were not built: they need landmarks per photo or a lit screen that the capture agent does not have (see the recommendations)</li>
+<li>The limits (ring ratio 0.9, rigidity 0.80, pattern 30) are defaults from synthetic cases and four real still pictures; nothing was run on real spoof attacks (no attack material): calibrate on ABC pictures (A5)</li>
+<li>Flash colours stay as they are (issued, not a decision input)</li>
+<li><strong>Epics still pending:</strong> <code>Docs/Pipeline/PIPELINE-STATUS.html</code>, <code>Docs/releases/planned/PENDING-EPICS.md</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3807 passed, 3 xfailed (libs, apps, tests); scripts 229 passed; capture agent 30 passed; structure check passes; the full suites were run once at the end of R113 and the new tests of each release were run when it was built)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (liveness and ml_runtime suites: 259 passed)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Last run in R105 (101 passed); no database or migration change in this release</td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change in R108 to R113)</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Run only on four pictures of the owner (see above); not on ABC's people or on real attack material</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (10 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>
