@@ -1204,7 +1204,7 @@ Four additions found by comparing the service with another face-check design. No
 
 Privacy rules of the challenge: the stored record holds only the tenant, call, group, user, direction, number of results and threshold, with a time-to-live; no photo and no face record. The token is random, single-use (read and delete in one step) and bound to its tenant. A different person in the new burst is refused by a same-person check inside the burst. Turn direction is the person's own side on an unmirrored picture.
 
-Open points: a flat photo turned in front of the camera could fake a yaw change; the planar-motion rule and the single-photo model are the defence and must be calibrated on ABC's pictures (action A5, pending). The duplicate threshold 0.52 and the on-by-default choice are owner decisions (E.4).
+Open points: a flat photo turned in front of the camera could fake a yaw change; the planar-motion rule and the single-photo model are the defence and must be calibrated on ABC's pictures (action A5, pending). The duplicate threshold 0.52 is a default until tuned on ABC's pictures; on-by-default was decided by the owner (E.4).
 
 ## 13. Integration Architecture
 
@@ -2183,7 +2183,7 @@ New decisions are added to this appendix as they are confirmed; a changed decisi
 |---|---|---|
 | WV-60 | Head angle is measured by a 3D fit (`solvePnP`) with the earlier estimate as fallback | Built (R103) |
 | WV-61 | A dark picture never raises a pass; the pass mark may drop by a small amount, never below the platform floor | Built (R104) |
-| WV-62 | The duplicate-face guard is on by default with threshold 0.52, reaches all groups of the tenant, never names the other person, and has no per-request override | Built (R105); **owner to confirm** on or off, and per tenant or platform-wide |
-| WV-63 | The head-turn challenge stores no photo or face record, is single-use and tenant-bound, and the new burst is judged as a whole new check | Built (R106); **owner to confirm** the contract change (new reply code and route) |
+| WV-62 | The duplicate-face guard is on by default with threshold 0.52, reaches all groups of the tenant, never names the other person, and has no per-request override | Built (R105); **owner decided 10 Dec 2026: stays on**, platform-wide |
+| WV-63 | The head-turn challenge stores no photo or face record, is single-use and tenant-bound, and the new burst is judged as a whole new check | Built (R106); **owner accepted the contract change 10 Dec 2026** |
 | WV-64 | Threshold tuning of all four on ABC's own pictures | **Pending** (no ABC pictures yet; action A5) |
 

@@ -32,7 +32,7 @@ LLD: `Docs/modules/API/lld/EPIC-API-01/` (v0.2 change list). Stories and test ca
 
 ## Open points
 - A person cannot be enrolled twice under two IDs in the same tenant (any group)
-- On by default and platform-wide: owner to confirm; threshold 0.52 to be tuned on ABC's pictures (A5 pending)
+- On by default and platform-wide: owner decided 10 Dec 2026: stays on; threshold 0.52 to be tuned on ABC's pictures (A5 pending)
 - **Epics still pending:** `Docs/Pipeline/PIPELINE-STATUS.html`, `Docs/releases/planned/PENDING-EPICS.md`.
 
 ## Regression gate

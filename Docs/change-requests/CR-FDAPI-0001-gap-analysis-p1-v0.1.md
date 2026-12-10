@@ -1,6 +1,6 @@
 # CR-FDAPI-0001 - Strengthened live-person and enrolment checks (v0.1)
 
-Raised 10 December 2026 by the project team after a comparison with another face-check design (`Docs/reports/GAP-ANALYSIS-vs-colleague-biometric-api.html`). Status: **Built (R103 to R106); owner confirmation of the contract change and of two defaults outstanding.**
+Raised 10 December 2026 by the project team after a comparison with another face-check design (`Docs/reports/GAP-ANALYSIS-vs-colleague-biometric-api.html`). Status: **Built (R103 to R106); owner accepted the contract change and kept the duplicate guard on (10 December 2026).**
 
 ## 1. What is asked
 | Action | Story | Release | Change |
@@ -21,9 +21,9 @@ Raised 10 December 2026 by the project team after a comparison with another face
 - **Privacy:** no photo or face record is stored by the challenge; the duplicate reply does not name the other person.
 - **Cost and speed:** one extra search at enrolment; the challenge adds one call only for borderline bursts.
 
-## 3. Owner decisions needed
-1. Accept the contract change (the terminal needs a "turn your head" step).
-2. Duplicate guard: on or off by default; per tenant or platform-wide (now on, platform-wide, threshold 0.52).
+## 3. Owner decisions (10 December 2026)
+1. **Accepted:** the contract change (new reply code `HEAD_TURN_REQUIRED`, new route, the terminal gets a "turn your head" step).
+2. **Decided:** the duplicate guard stays **on** by default, platform-wide, threshold 0.52 (a per-tenant switch was not asked for).
 3. Kiosk screen scope (P2 of the gap analysis) is not in this change.
 
 ## 4. Pending

@@ -33,7 +33,7 @@ LLD: `Docs/modules/API/lld/EPIC-API-03/` (v0.2 change list). Stories and test ca
 
 ## Open points
 - A borderline real person is asked to turn the head once instead of being refused; identity and liveness come from the new photos only
-- The new reply code and route change the terminal contract: the terminal needs a 'turn your head' step (owner to confirm)
+- The new reply code and route change the terminal contract: the terminal needs a 'turn your head' step (accepted by the owner 10 Dec 2026)
 - A flat photo turned in front of the camera could fake a yaw change: calibration on ABC's pictures needed (A5 pending)
 - **Epics still pending:** `Docs/Pipeline/PIPELINE-STATUS.html`, `Docs/releases/planned/PENDING-EPICS.md`.
 
