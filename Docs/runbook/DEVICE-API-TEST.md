@@ -40,3 +40,5 @@ A different text (for example `face-bob`) is a different face: verify answers `n
 - `POST /v1/faces/liveness` with `{"frames": ["<base64>", "<base64>"]}`: the live-person check only. Needs the capability switched on for the tenant (Super Administrator, tenant page, Capabilities); otherwise 403 `FEATURE_NOT_ENABLED`.
 - Both read the tenant's saved policy values (30 seconds at most to take effect).
 - The helper `Docs/customer-testing/fdapi_test.py` has `inspect` and `liveness` actions.
+
+Deployed 10 December 2026 (R103 to R107): the Railway recognition API runs the new code (stand-in models): `/health/ready` is ready and `POST /v1/faces/challenge-complete` is in its OpenAPI and answers 401 without a key. The duplicate-face guard skips itself with stand-in models; the head-turn challenge and the 3D pose are proved by tests only, not on real faces.
