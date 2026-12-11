@@ -17,13 +17,13 @@ Requirement (FRD v0.10, Suggested until ABC confirms):
 | S228 | Gate and close | 3 | **Done 11 December 2026** |
 
 ## What changed
-Two signals that were missing from the burst check are now built. (1) Nose parallax: a real head is round, so when it moves the nose shifts differently from the eyes and mouth; a held photo or screen moves as one flat sheet. (2) Flash colours: the challenge can already hand the terminal four colours to show; the check now reads the colour of the face in each photo and refuses a face that does not take on the colour shown (a recording or a picture does not react to the light). The colours are now part of the challenge id (it starts with fl.), so nothing extra is stored.
+Two signals that were missing from the burst check are now built. (1) Nose parallax: a real head is round, so when it moves the nose shifts differently from the eyes and mouth; a held photo or screen moves as one flat sheet. (2) Flash colours: the challenge can already hand the terminal four colours to show; the check now reads the colour of the face in each photo and refuses a face that does not take on the colour shown (a recording or a picture does not react to the light). The colours are now part of the challenge id (it starts with fl-), so nothing extra is stored.
 
 - Tests first: parallax of flat and round heads, flash response of reacting, dull and wrong-order pictures, rules 8 and 9, the challenge id
 - Nose parallax service (affine fit of eyes and mouth corners; nose residual as a share of the eye distance)
 - Flash-colour response in the burst signals (face tint toward the colour shown)
 - Decision rules 8 (flat nose) and 9 (no flash response), new settings with ranges and off switches
-- Flash colours derived from the challenge id; id of a flash challenge starts with fl.; colours handed from the pipeline to the burst check
+- Flash colours derived from the challenge id; id of a flash challenge starts with fl-; colours handed from the pipeline to the burst check
 - Wiring of the parallax service with the real detector; existing fakes accept the new argument
 - Changed the text that said the colours were not part of the decision
 

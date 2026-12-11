@@ -2779,6 +2779,327 @@
         ]
       }
     },
+    "/v1/telemetry/evaluations": {
+      "get": {
+        "description": "The runs, the false-accept and false-reject curve and the spoof curve of the chosen or latest run, and the strictness in force. Read only.",
+        "operationId": "get_evaluations_v1_telemetry_evaluations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryResponse"
+                }
+              }
+            },
+            "description": "Done. The reply carries request_id, outcome and data."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body is not valid (an unknown field, a wrong value or a wrong number of photos). The reply names each field."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "No key, an unknown, revoked or malformed key. The reply is the same for every case."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The key has no right for this call, or the tenant is suspended (TENANT_SUSPENDED)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body or a picture is too large."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A photo was refused by the quality gate or the live-person check; the reply carries the reason code, a message and a hint."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many calls or too many wrong keys; see the Retry-After and X-RateLimit headers."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A service this call needs is not available; try again."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Standard failure body"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Stored evaluation runs and curves of the tenant",
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
+    "/v1/telemetry/export": {
+      "get": {
+        "description": "`panel` is parameters, threshold, spoof or steps; `run` is optional. The download is recorded in the audit log; at most 20 a minute.",
+        "operationId": "export_panel_v1_telemetry_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Done. The reply is a CSV file (UTF-8 with a byte-order mark)."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body is not valid (an unknown field, a wrong value or a wrong number of photos). The reply names each field."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "No key, an unknown, revoked or malformed key. The reply is the same for every case."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The key has no right for this call, or the tenant is suspended (TENANT_SUSPENDED)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body or a picture is too large."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A photo was refused by the quality gate or the live-person check; the reply carries the reason code, a message and a hint."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many calls or too many wrong keys; see the Retry-After and X-RateLimit headers."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A service this call needs is not available; try again."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Standard failure body"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Download one accuracy panel as CSV",
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
+    "/v1/telemetry/parameters": {
+      "get": {
+        "description": "The eight parameters with value, target and status, and the source line of the run (`run` a run number; default the latest). Read only; the tenant is the one of the key.",
+        "operationId": "get_parameters_v1_telemetry_parameters_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryResponse"
+                }
+              }
+            },
+            "description": "Done. The reply carries request_id, outcome and data."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body is not valid (an unknown field, a wrong value or a wrong number of photos). The reply names each field."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "No key, an unknown, revoked or malformed key. The reply is the same for every case."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The key has no right for this call, or the tenant is suspended (TENANT_SUSPENDED)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body or a picture is too large."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A photo was refused by the quality gate or the live-person check; the reply carries the reason code, a message and a hint."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many calls or too many wrong keys; see the Retry-After and X-RateLimit headers."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A service this call needs is not available; try again."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Standard failure body"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Accuracy and speed parameters of the tenant",
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
     "/v1/telemetry/series": {
       "get": {
         "description": "The points of the graphs for the period (`from`, `to`, `gate`, `step` day or hour). Read only; the tenant is the one of the key.",
@@ -2881,6 +3202,113 @@
           }
         ],
         "summary": "Dashboard graph points of the tenant",
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
+    "/v1/telemetry/steps": {
+      "get": {
+        "description": "The average time of each step of a check over the last 7 days and their total. Read only.",
+        "operationId": "get_steps_v1_telemetry_steps_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryResponse"
+                }
+              }
+            },
+            "description": "Done. The reply carries request_id, outcome and data."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body is not valid (an unknown field, a wrong value or a wrong number of photos). The reply names each field."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "No key, an unknown, revoked or malformed key. The reply is the same for every case."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The key has no right for this call, or the tenant is suspended (TENANT_SUSPENDED)."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The body or a picture is too large."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A photo was refused by the quality gate or the live-person check; the reply carries the reason code, a message and a hint."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many calls or too many wrong keys; see the Retry-After and X-RateLimit headers."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A service this call needs is not available; try again."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Standard failure body"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Time of each step of a check",
         "tags": [
           "telemetry"
         ]

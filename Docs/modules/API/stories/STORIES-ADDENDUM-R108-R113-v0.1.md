@@ -62,7 +62,7 @@ Known limits:
 # Completions (R114, R115)
 
 ## US-API03-021 - Nose parallax and a real flash-colour check  (R114, EPIC-API-03)
-Two signals that were missing from the burst check are now built. (1) Nose parallax: a real head is round, so when it moves the nose shifts differently from the eyes and mouth; a held photo or screen moves as one flat sheet. (2) Flash colours: the challenge can already hand the terminal four colours to show; the check now reads the colour of the face in each photo and refuses a face that does not take on the colour shown (a recording or a picture does not react to the light). The colours are now part of the challenge id (it starts with fl.), so nothing extra is stored.
+Two signals that were missing from the burst check are now built. (1) Nose parallax: a real head is round, so when it moves the nose shifts differently from the eyes and mouth; a held photo or screen moves as one flat sheet. (2) Flash colours: the challenge can already hand the terminal four colours to show; the check now reads the colour of the face in each photo and refuses a face that does not take on the colour shown (a recording or a picture does not react to the light). The colours are now part of the challenge id (it starts with fl-), so nothing extra is stored.
 
 Test cases: TC-API03-021-J01 to J12, P01 to P09, C01 to C04
 

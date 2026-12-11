@@ -26,3 +26,7 @@ All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R
 | R114 | S227, S228 | US-API03-021 | A7 (completion) | Nose parallax and a real flash-colour check |
 | R115 | S229, S230 | US-API08-017 | A13 (completion) | Setup script: Docker install, swap size and tunnel on request |
 | - | - | US-TEN10-015 | A9 | Closed without new code: the Accuracy page already has the curves and the CSV export; the runner came in R110 |
+| R117 | S231, S232 | US-API03-022 | A7 (agent side) | Capture agent flash-colour step; flash challenge id `fl-` |
+| R118 | S233, S234 | US-TEN10-005, 008 | A9 (routes) | Key-based accuracy routes and the test pack |
+| R119 | S235, S236 | US-PLT02-006 | - | Allowance counts the stand-alone live-person check; on by default |
+| R120 | S237, S238 | US-API06-013 | - | Report jobs, signed download links, schedules |

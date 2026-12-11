@@ -1,6 +1,6 @@
 # Pipeline status - FaceDetectAPI (FDAPI)
 
-Made 2026-12-11, after release R115 (R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 15 (8 with nothing open, 7 with small items open); mostly built 7; partly built 5.
+Made 2026-12-11, after release R120 (R117 to R120 built: capture agent flash step, key-based accuracy routes, allowance on the stand-alone check, report jobs; R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 15 (8 with nothing open, 7 with small items open); mostly built 7; partly built 5.
 
 Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small items open = the epic works and is tested; only the listed items are left.
 
@@ -17,7 +17,7 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 | EPIC-TEN-08 | - | ✔ Built | R47 to R56 | Small open items are in its release note | - |
 | EPIC-PLT-03 | - | ✔ Built | R47 to R56 | - | - |
 | EPIC-SEC-01 Platform security | - | ✔ Built | as a platform | Three unused services kept by the owner's decision; clean-up closed | - |
-| EPIC-TEN-10 Accuracy and speed dashboard | 14 | ✔ Built, small items open | R60, R73 | Key-based routes for the integrator (005), the story 008 check; the page shows "No evaluation run yet" until a real run is stored | Real models and ABC photos for a real run |
+| EPIC-TEN-10 Accuracy and speed dashboard | 14 | ✔ Built, small items open | R60, R73, R118 | The page shows "No evaluation run yet" until a real run is stored | Real models and ABC photos for a real run |
 | EPIC-PLT-05 Tenant parameters with approval | 15 | ✔ Built, small items open | R62 to R68 | The parameters of the backlog that only the platform sets | - |
 | EPIC-TEN-01 Tenant dashboard | 18 | ✔ Built, small items open | R58, R73, R76, R87 | Hourly roll-up job and latency histogram (measured in R97: needed only above about 10,000 checks a day) | - |
 | EPIC-PLT-04 Platform administrators | 16 | ✔ Built, small items open | R59, R71 | Test packs | - |
@@ -32,9 +32,9 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 | Epic | Stories | Status | Built in | What is left | Needs |
 |---|---|---|---|---|---|
 | EPIC-API-01 Enrolment | 15 | ◐ Mostly built | R77, R78, R105 | Calibration and measurement on ABC pictures (stand-in parts on Railway); duplicate-face guard built in R105 (owner decided: stays on) | ABC photos |
-| EPIC-API-02 Recognition | 17 | ◐ Mostly built | R77, R78, R84 | Measurement on ABC pictures; allowance read from tenant limits in the live path | ABC photos |
-| EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109, R114 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step built in the capture agent in R107 (other terminals still to add it) | ABC photos |
-| EPIC-API-06 Operations and reports | 11 | ◐ Mostly built | R86, R87, R91, R93, R95, R98 | Report jobs with status, signed download links, schedules (CSV reports and the console Reports page are built) | Queue and object storage for jobs and links |
+| EPIC-API-02 Recognition | 17 | ◐ Mostly built | R77, R78, R84, R119 | Measurement on ABC pictures | ABC photos |
+| EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109, R114, R117 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step (R107) and flash step (R117) built in the capture agent (other terminals still to add them) | ABC photos |
+| EPIC-API-06 Operations and reports | 11 | ◐ Mostly built | R86, R87, R91, R93, R95, R98, R120 | PostgreSQL run of migration 0036 before deploy; Playwright journey for the new Reports section | A PC or server with Docker |
 | EPIC-API-07 Privacy and data protection | 13 | ◐ Mostly built | R88 to R90, R96, R101 | The provider's written papers (encryption at rest, backups, restore test, region); a signed privacy statement | Hosting choice |
 | EPIC-API-04 Presence gate | 7 | ◔ Partly built | R78, R103 | Gate limits per group and their protected change; calibration on ABC pictures (3D head pose built in R103) | ABC photos |
 | EPIC-API-05 REST contract and terminal link | 15 | ◔ Partly built | R85, R92, R94 | The optional signed webhook | ABC answer Q-009 |

@@ -14,7 +14,7 @@ Version 0.1 - cut 11 December 2026. Status: **Done (11 December 2026)**.
 - [x] Task 4: Decision rules 8 (flat nose) and 9 (no flash response), new settings with ranges and off switches (P1)  [US-API03-021]
   - Completed: 11 December 2026 - built
 
-- [x] Task 5: Flash colours derived from the challenge id; id of a flash challenge starts with fl.; colours handed from the pipeline to the burst check (P1)  [US-API03-021]
+- [x] Task 5: Flash colours derived from the challenge id; id of a flash challenge starts with fl-; colours handed from the pipeline to the burst check (P1)  [US-API03-021]
   - Completed: 11 December 2026 - built
 
 - [x] Task 6: Wiring of the parallax service with the real detector; existing fakes accept the new argument (P1)  [US-API03-021]

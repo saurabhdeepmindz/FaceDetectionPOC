@@ -20,11 +20,11 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 
-from apps.admin_api.routers.monitoring import build_accuracy_router, build_kpis_router, build_reports_router
+from apps.admin_api.routers.monitoring import build_accuracy_router, build_kpis_router, build_report_jobs_router, build_reports_router
 from config.security_settings import SecuritySettings
 from libs.audit import AuditAction, AuditChainService, SessionAuditWriter
 from libs.common import ClockService, Principal
-from libs.database import UnitOfWorkService
+from libs.database import PerCallRepositoryService, UnitOfWorkService
 from libs.parameters import ParameterReaderService, ParameterStoreDatabaseRepository
 from libs.policy import PolicyService, PolicyValueDatabaseRepository
 from libs.telemetry import (
@@ -32,7 +32,11 @@ from libs.telemetry import (
     AccuracyReadDatabaseRepository,
     DashboardReadDatabaseRepository,
     DashboardService,
+    ReportJobDatabaseRepository,
+    ReportJobService,
     ReportService,
+    ReportWorkerService,
+    SignedLinkService,
 )
 from libs.tenants import DatabaseTenantStatus
 from libs.usage import IstDayService, UsageReadDatabaseRepository
@@ -78,4 +82,21 @@ class DashboardComposition:
 
         accuracy = AccuracyDashboardService(UnitOfWorkService(self._factory), AccuracyReadDatabaseRepository, strictness_of, audit, self._clock)
         reports = ReportService(UnitOfWorkService(self._factory), DashboardReadDatabaseRepository, audit, self._clock)
-        return [build_kpis_router(service, self._principal_of), build_accuracy_router(accuracy, self._principal_of), build_reports_router(reports, self._principal_of)]
+        jobs = ReportJobService(UnitOfWorkService(self._factory), ReportJobDatabaseRepository, reports, self._links(), audit, self._clock)
+        return [build_kpis_router(service, self._principal_of), build_accuracy_router(accuracy, self._principal_of), build_reports_router(reports, self._principal_of),
+                build_report_jobs_router(jobs, self._principal_of)]
+
+    def _links(self) -> SignedLinkService:
+        """The signer of the download links; its key is made from the audit key for this purpose alone."""
+        key = self._settings.audit_hmac_key
+        return SignedLinkService(b"" if key is None else key.get_secret_value().encode("utf-8"), self._clock)
+
+    def report_worker(self) -> ReportWorkerService:
+        """R120: the worker that builds queued reports, makes the jobs of due schedules and empties old reports, to run beside the API."""
+        writer = SessionAuditWriter(self._factory, AuditChainService(self._settings), self._clock)
+
+        async def audit(actor: Principal, tenant: uuid.UUID, event: str, details: dict[str, Any]) -> None:
+            await writer.record(actor=actor.subject_id, action=AuditAction.ADMIN_ACTION, target=str(tenant), result="success", tenant_id=tenant, details={"event": event, **details})
+
+        reports = ReportService(UnitOfWorkService(self._factory), DashboardReadDatabaseRepository, audit, self._clock)
+        return ReportWorkerService(UnitOfWorkService(self._factory), ReportJobDatabaseRepository, PerCallRepositoryService(self._factory, ReportJobDatabaseRepository), reports, audit, self._clock)

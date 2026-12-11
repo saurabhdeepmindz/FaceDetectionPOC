@@ -14,17 +14,22 @@
  * @subtask  ST-API06-001-FE-03
  * @contract C-API06-01
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Alert } from '../../../../components/ui/Alert';
 import { Button } from '../../../../components/ui/Button';
 import { REPORTS_TEXT as T, REPORT_TYPES } from '../../constants/reports.constants';
+import { ReportJobsPanel } from '../ReportJobsPanel';
 import { reportsService } from '../../services/reports.service';
+import type { ReportJobsService } from '../../services/reportJobs.service';
 import type { Gate, ReportsService } from '../../services/reports.service';
+
+type ReportJobsPanelService = Pick<ReportJobsService, 'request' | 'list' | 'fetchFile' | 'addSchedule' | 'schedules' | 'removeSchedule'>;
 
 export interface ReportsRouteProps {
   onSessionEnded: () => void;
   service?: Pick<ReportsService, 'download' | 'gates'>;
+  jobs?: ReportJobsPanelService;
   /** Hands the CSV to the browser; replaced in tests. */
   save?: (text: string, filename: string) => void;
 }
@@ -49,7 +54,7 @@ export function downloadAsFile(text: string, filename: string): void {
  * @owasp A01
  * In plain words: one form and one button; every refusal is shown as plain text.
  */
-export function ReportsRoute({ onSessionEnded, service = reportsService, save = downloadAsFile }: ReportsRouteProps) {
+export function ReportsRoute({ onSessionEnded, service = reportsService, jobs, save = downloadAsFile }: ReportsRouteProps) {
   const [type, setType] = useState<string>(REPORT_TYPES[0]);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -58,6 +63,7 @@ export function ReportsRoute({ onSessionEnded, service = reportsService, save = 
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [ended, setEnded] = useState(false);
+  const endSession = useCallback(() => setEnded(true), []);
   useEffect(() => {
     if (ended) onSessionEnded();
   }, [ended, onSessionEnded]);
@@ -125,6 +131,7 @@ export function ReportsRoute({ onSessionEnded, service = reportsService, save = 
           {note && !note.ok ? <Alert kind="danger" testId="reports-note">{note.text}</Alert> : null}
         </div>
       </div>
+      <ReportJobsPanel choice={{ type, from, to, gate }} onSessionEnded={endSession} service={jobs} save={save} />
     </section>
   );
 }

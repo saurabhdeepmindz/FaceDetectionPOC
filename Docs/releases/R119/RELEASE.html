@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R119 - Monthly allowance counts the stand-alone live-person check and is on by default</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R119 - Monthly allowance counts the stand-alone live-person check and is on by default</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>, code-complete and local; not yet pushed or deployed. Change request: CR-FDAPI-0002 addendum. Built after the owner said "Start with item 2, then 1, 3 and 5" from the list of epics that can be completed.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT02-006</td>
+<td>Monthly allowance counts the stand-alone live-person check and is on by default</td>
+<td>EPIC-API-02, EPIC-PLT-02</td>
+<td>S235, S236</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.11, Suggested until ABC confirms):
+- FR-030.4: The monthly allowance shall count every check that uses the live-person model, including the stand-alone live-person check; it shall warn at 80 per cent and stop at 100 per cent, unless the platform owner switches enforcement off.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S235</td>
+<td>Tests first and the building</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S236</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<p>The stand-alone /v1/faces/liveness route now goes through the allowance guard. The setting ENFORCE_MONTHLY_ALLOWANCE now defaults to on, as decided by the owner on 9 December (TBD-PLT02-03: warn at 80, stop at 100). Found while checking the pending list: the request limit and the allowance were already read from tenant limits in the live path (R70s), and the stand-alone route already existed, so those pending lines were stale and are removed.</p>
+<p>Files: apps/recognition_api/routers/liveness/liveness_router.py, config/security_settings.py, tests/api/test_tenant_limits_on_device_api.py</p>
+<p>Tests: TC-PLT02-006-J07..J09</p>
+<h2>Recommendations this release is built on</h2>
+<ul>
+<li>R-22 Allowance enforcement is on by default (owner decision TBD-PLT02-03); set ENFORCE_MONTHLY_ALLOWANCE=false to go back.</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC pictures (A5): still blocked on the pictures.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>A tenant with no limit set is unlimited, as before. Whoever deploys must know the setting is now on (.env.example and the runbook say so).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 4149 passed, 3 xfailed (libs, apps, tests, scripts); capture agent 42 passed; Vitest 1357 passed; structure checks pass for backend and front end)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (see Tests above)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Not run for R117 to R120 (no Docker on this PC); needed for migration 0036 (R120)</td>
+</tr>
+<tr>
+<td>Playwright</td>
+<td>Not re-run</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Not run on real attack material or real flash captures</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> for local use (11 December 2026); the PostgreSQL run comes before a deploy of R120</td>
+</tr>
+</tbody>
+</table></main></body></html>

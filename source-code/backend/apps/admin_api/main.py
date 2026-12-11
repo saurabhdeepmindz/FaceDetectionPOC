@@ -123,6 +123,7 @@ def create_app(settings: SecuritySettings | None = None, factory: Any = None, ca
         if (purge := tenants.purge_job()) is not None:
             workers.append(purge)
         workers.append(ParametersComposition(settings, factory, auth.principal_of).expiry_job())
+        workers.append(DashboardComposition(settings, factory, auth.principal_of).report_worker())  # R120: builds queued reports, makes scheduled ones, empties old ones
     # Added last = outermost: transport, request id, headers, then the allowed console origin.
     app.add_middleware(AdminBodySizeMiddleware, settings=settings)
     app.add_middleware(OriginAllowListMiddleware, settings=settings)

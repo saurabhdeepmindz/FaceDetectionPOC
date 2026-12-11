@@ -18,6 +18,8 @@ Made from the code by `scripts/privacy_proof.py`; do not edit by hand. Customer:
 | `invitation_links` | The hash of an invitation link. | `id`, `user_id`, `purpose`, `token_hash`, `expires_at`, `used_at`, `cancelled_at`, `created_at` | not a tenant table |
 | `mfa_factors` | The second-factor secret, encrypted. | `id`, `user_id`, `secret_encrypted`, `last_used_step`, `confirmed_at`, `created_at` | not a tenant table |
 | `password_history` | Earlier passwords as hashes, to stop reuse. | `id`, `user_id`, `password_hash`, `created_at` | not a tenant table |
+| `report_jobs` | An asked-for report: type, period, gate, state and, until it expires (7 days), the finished CSV of counts. No photo, no template, no person. | `id`, `tenant_id`, `requested_by`, `kind`, `first_day`, `last_day`, `gate`, `state`, `schedule_id`, `created_at`, `finished_at`, `expires_at`, `row_count`, `file_name`, `content`, `failure` | yes |
+| `report_schedules` | A repeating report request: type, rhythm, number of days and the next run time. | `id`, `tenant_id`, `created_by`, `kind`, `gate`, `every`, `days`, `active`, `next_run_at`, `last_job_id`, `created_at` | yes |
 | `reset_requests` | A password reset request. | `id`, `user_id`, `kind`, `state`, `requested_at`, `decided_at`, `approver_id` | not a tenant table |
 | `sites` | Groups (gates, sites). | `id`, `tenant_id`, `site_id`, `name`, `name_key`, `state`, `created_at`, `updated_at` | yes |
 | `tenant_features` | Switched-on capabilities. | `tenant_id`, `feature`, `enabled`, `updated_at` | yes |

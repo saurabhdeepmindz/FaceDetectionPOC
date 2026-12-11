@@ -36,6 +36,15 @@ The owner said "I will go with your recommendations" and went away while the P2 
 | R-10 Backups stay in India, 14 days, optionally encrypted | Erased people stay in backups until they expire: write the retention in the privacy statement | Small |
 | R-3 No kiosk screen | If ABC has no terminal software, a capture page is needed | Large (5 to 8 days) |
 
+## 2b. Added in R117 to R120
+| What | Why it matters | Cost to change |
+|---|---|---|
+| R-20 A flash challenge id starts with `fl-`; the agent's flash step is opt-in (`--flash`) | The request schema only allows letters, digits, `_` and `-` | Small |
+| R-21 A read key may export an accuracy panel as CSV (audited) | Same rights as a console Viewer | Small |
+| R-22 Monthly allowance enforcement is **on by default** (owner decision TBD-PLT02-03) | A tenant over 100 per cent is stopped; set ENFORCE_MONTHLY_ALLOWANCE=false to go back | Small |
+| R-23 A report file stays in the database 7 days, then is emptied | Counts only, no people; no object storage needed | Small |
+| R-24 Schedules run 02:00 India time and make one job when late, never a burst | Predictable load | Small |
+
 ## 3. Not built, on purpose
 - **A8 Kiosk screen:** deferred (R-3).
 - **A14 Platform face directory:** refused (R-5).

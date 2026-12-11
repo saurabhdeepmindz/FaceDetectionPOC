@@ -126,13 +126,23 @@ class ReportService:
         await self._unit.run(TenantScope.for_tenant(str(tenant), str(actor.subject_id)), [act])
         return [{"id": g.gate_id, "name": g.name} for g in found]
 
-    async def build(self, actor: Principal, query: dict[str, Any]) -> tuple[str, str]:
+    def plan(self, actor: Principal, query: dict[str, Any]) -> tuple[str, date, date, str | None]:
+        """R120: the checked type, the first and last day and the gate of a report request; nothing is built and nothing counted. Same refusals as `build`."""
+        self._tenant(actor)
+        kind = query.get("type")
+        if kind not in REPORTS:
+            raise InvalidRequestException([("type", "invalid")])
+        window, first, last = self._window(query)
+        return kind, first, last, window.gate
+
+    async def build(self, actor: Principal, query: dict[str, Any], *, rate_limited: bool = True, event: str = "report_downloaded") -> tuple[str, str]:
         tenant = self._tenant(actor)
         kind = query.get("type")
         if kind not in REPORTS:
             raise InvalidRequestException([("type", "invalid")])
         window, first, last = self._window(query)
-        self._limit(str(actor.subject_id))
+        if rate_limited:
+            self._limit(str(actor.subject_id))
         got: dict[str, Any] = {}
 
         async def act(session: Any) -> None:
@@ -160,5 +170,5 @@ class ReportService:
             header = ["Measure", "Value"]
             rows = [["Matched", f.matched], ["Not matched", f.not_matched], ["Refused", f.refused], ["Spoof blocked", f.spoof], ["All checks", calls], ["Average ms", "" if f.avg_ms is None else round(f.avg_ms)], ["p95 ms", "" if f.p95_ms is None else round(f.p95_ms)]]
         lines = [CsvSafeTextService.line(["Period", f"{first.isoformat()} to {last.isoformat()}", "Gate", window.gate or "all"]), CsvSafeTextService.line(header), *[CsvSafeTextService.line(r) for r in rows]]
-        await self._audit(actor, tenant, "report_downloaded", {"type": kind, "from": first.isoformat(), "to": last.isoformat(), "gate": window.gate, "rows": len(rows)})
+        await self._audit(actor, tenant, event, {"type": kind, "from": first.isoformat(), "to": last.isoformat(), "gate": window.gate, "rows": len(rows)})
         return "\ufeff" + "\r\n".join(lines) + "\r\n", f"report-{kind}-{first.isoformat()}-{last.isoformat()}.csv"
