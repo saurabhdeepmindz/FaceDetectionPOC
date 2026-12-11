@@ -18,6 +18,7 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from apps.admin_api.composition import (
@@ -92,6 +93,11 @@ def create_app(settings: SecuritySettings | None = None, factory: Any = None, ca
     )
     ErrorPresenter.register(app)
     app.include_router(build_health_router())
+    if docs_on:  # the base address shows the interactive page; with the pages closed (production) it stays a plain 404
+        @app.get("/", include_in_schema=False)
+        async def base_address() -> RedirectResponse:
+            return RedirectResponse("/docs")
+
     app.include_router(metrics_router)
     app.state.metrics = MetricsService()
     app.state.metrics_access = build_access(settings)

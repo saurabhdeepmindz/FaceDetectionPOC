@@ -21,6 +21,7 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from apps.recognition_api.documentation.openapi_enrichment import enrich
@@ -95,6 +96,11 @@ def create_app(settings: SecuritySettings | None = None, integrity: Any = None) 
 
     app.openapi = documented  # type: ignore[method-assign]
     app.include_router(health_router)
+    if docs_on:  # the base address shows the interactive page; with the pages closed (production) it stays a plain 404
+        @app.get("/", include_in_schema=False)
+        async def base_address() -> RedirectResponse:
+            return RedirectResponse("/docs")
+
     app.include_router(metrics_router)
     app.include_router(faces_router, prefix="/v1")
     app.include_router(verify_router, prefix="/v1")
