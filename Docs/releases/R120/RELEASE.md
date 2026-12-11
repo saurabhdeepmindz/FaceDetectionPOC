@@ -30,7 +30,7 @@ Tests: 20 service tests, 6 route tests, 5 migration tests (sqlite), 12 front-end
 - Threshold tuning on ABC pictures (A5): still blocked on the pictures.
 
 ## Open points
-- Migration 0036 and the widened purge function have NOT been run on PostgreSQL (Docker was not available on this PC); the PostgreSQL gate must be run before the admin API is deployed with it. The Playwright journey for the new section was not run. The admin API's Swagger file does not list the Reports routes (it never did).
+- Migration 0036 and the widened purge function passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with report rows and the isolation proof). The admin API is not yet deployed with it. The Playwright journey for the new section was not run. The admin API's Swagger file does not list the Reports routes (it never did).
 - **Epics still pending:** `Docs/releases/planned/PENDING-EPICS.md`, `Docs/Pipeline/PIPELINE-STATUS.html`.
 
 ## Regression gate
@@ -39,8 +39,8 @@ Tests: 20 service tests, 6 route tests, 5 migration tests (sqlite), 12 front-end
 | Regression of all earlier releases | Pass (backend 4149 passed, 3 xfailed (libs, apps, tests, scripts); capture agent 42 passed; Vitest 1357 passed; structure checks pass for backend and front end) |
 | Regression of this release | Pass (see Tests above) |
 | Security (S) cases | Pass (secrets scan, structure and security suites clean) |
-| PostgreSQL 16 run (PA-01) | Not run for R117 to R120 (no Docker on this PC); needed for migration 0036 (R120) |
+| PostgreSQL 16 run (PA-01) | Pass on 11 December 2026 (101 passed; migration 0036 up, down, up; purge test now seeds and deletes report_jobs and report_schedules) |
 | Playwright | Not re-run |
 | Real models and real people | Not run on real attack material or real flash captures |
 | Open S1 / S2 defects | 0 |
-| Go / no-go | **Go** for local use (11 December 2026); the PostgreSQL run comes before a deploy of R120 |
+| Go / no-go | **Go** for local use (11 December 2026) |

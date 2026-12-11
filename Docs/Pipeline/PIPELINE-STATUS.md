@@ -34,7 +34,7 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 | EPIC-API-01 Enrolment | 15 | ◐ Mostly built | R77, R78, R105 | Calibration and measurement on ABC pictures (stand-in parts on Railway); duplicate-face guard built in R105 (owner decided: stays on) | ABC photos |
 | EPIC-API-02 Recognition | 17 | ◐ Mostly built | R77, R78, R84, R119 | Measurement on ABC pictures | ABC photos |
 | EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109, R114, R117 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step (R107) and flash step (R117) built in the capture agent (other terminals still to add them) | ABC photos |
-| EPIC-API-06 Operations and reports | 11 | ◐ Mostly built | R86, R87, R91, R93, R95, R98, R120 | PostgreSQL run of migration 0036 before deploy; Playwright journey for the new Reports section | A PC or server with Docker |
+| EPIC-API-06 Operations and reports | 11 | ◐ Mostly built | R86, R87, R91, R93, R95, R98, R120 | Deploy of the admin API with migration 0036 (PostgreSQL gate passed); Playwright journey for the new Reports section | A PC or server with Docker |
 | EPIC-API-07 Privacy and data protection | 13 | ◐ Mostly built | R88 to R90, R96, R101 | The provider's written papers (encryption at rest, backups, restore test, region); a signed privacy statement | Hosting choice |
 | EPIC-API-04 Presence gate | 7 | ◔ Partly built | R78, R103 | Gate limits per group and their protected change; calibration on ABC pictures (3D head pose built in R103) | ABC photos |
 | EPIC-API-05 REST contract and terminal link | 15 | ◔ Partly built | R85, R92, R94 | The optional signed webhook | ABC answer Q-009 |
