@@ -26,11 +26,14 @@ Tests: 20 service tests, 6 route tests, 5 migration tests (sqlite), 12 front-end
 ## Recommendations this release is built on
 - R-23 A report file is kept in the database for 7 days and then emptied (report data holds counts only, no people). R-24 Schedules run at 02:00 India time, catch up with one job only, never a burst.
 
+## Customer testing
+The customer testing steps and checklist (`Docs/customer-testing/`, version 0.3) now have steps 24 to 29 for the newer features (duplicate guard, look-alike flag, Accuracy page, key-based figures, report made later, schedules). The head-turn and flash challenges, group-photo identify and the allowance are listed as not part of the customer test.
+
 ## Not in this release
 - Threshold tuning on ABC pictures (A5): still blocked on the pictures.
 
 ## Open points
-- Migration 0036 and the widened purge function passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with report rows and the isolation proof). The admin API is not yet deployed with it. The new section was proved in a browser against stubbed routes (not against the live worker); a real run on Railway (ask, wait for Done, download) is still to do. The admin API's Swagger file does not list the Reports routes (it never did).
+- Migration 0036 and the widened purge function passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with report rows and the isolation proof). The admin API is not yet deployed with it. The new section was proved in a browser against stubbed routes (not against the live worker); a real run on the live Railway console on 11 December 2026 (a tenant Administrator asked for a report, it was built by the worker and downloaded) worked; the first try was refused only because the period was 41 days (the limit is 31), and the refusal message now says so. The admin API's Swagger file does not list the Reports routes (it never did).
 - **Epics still pending:** `Docs/releases/planned/PENDING-EPICS.md`, `Docs/Pipeline/PIPELINE-STATUS.html`.
 
 ## Regression gate

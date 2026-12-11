@@ -5,9 +5,9 @@ h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
 th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
 .go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI - testing steps for the tenant</h1>
-<p>Version 0.2 - 10 December 2026. For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
+<p>Version 0.3 - 11 December 2026 (steps 24 to 29 added for the newer features; the old step 24 is now step 30). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
 <h2>1. What you will do</h2>
-<p>You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 90 minutes (steps 21, 22 and 23 are optional).</p>
+<p>You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 29 are optional).</p>
 <table>
 <thead>
 <tr>
@@ -150,8 +150,22 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <em>Expected:</em> Outcome <code>live</code>, <code>is_live: True</code>. Without the switch: HTTP 403, <code>FEATURE_NOT_ENABLED</code>.</p>
 <p><strong>Step 23.</strong> Reports (optional): in the console open <strong>Reports</strong>. Choose <em>Checks by day</em>, a <strong>From</strong> and <strong>To</strong> date of today (a period is at most 31 days), leave <strong>Gate</strong> as All gates, press <strong>Download CSV</strong>, and open the file.<br />
 <em>Expected:</em> A CSV file with counts and times of your test calls and no photos, names or keys. The file name holds the report type and the dates.</p>
-<h3>I. Report</h3>
-<p><strong>Step 24.</strong> Fill the Done column of the checklist (<code>TESTING-CHECKLIST.xlsx</code>), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).<br />
+<h3>I. Newer features (optional)</h3>
+<p><strong>Step 24.</strong> Same face under another id (duplicate guard): enrol person 1's second photo set under a new id: python fdapi_test.py enroll --user E-004 --name "Person Four" --group site-1 p1_x.jpg p1_y.jpg p1_z.jpg<br />
+<em>Expected:</em> On real models: HTTP 422 with code DUPLICATE_FACE_DETECTED and nothing is saved. This test service may use stand-in models, so write down exactly what you see (the code or enrolled).</p>
+<p><strong>Step 25.</strong> Look-alike flag: repeat step 13 and look in the full answer for ambiguous_match.<br />
+<em>Expected:</em> The field ambiguous_match is present. It is false for a clear match; it is true only when a second person is almost as close as the best match (you will not see it without two look-alikes).</p>
+<p><strong>Step 26.</strong> In the console open Accuracy and Speed Dashboard.<br />
+<em>Expected:</em> You see the tenant's settings in force and the timing of each step. Without a stored evaluation run it says No evaluation run yet (the accuracy figures need a run on your own pictures, which comes later).</p>
+<p><strong>Step 27.</strong> Read the same figures with the key: in the Swagger page press Authorize with your key, open the telemetry group and try GET /v1/telemetry/summary, /v1/telemetry/parameters, /v1/telemetry/evaluations and /v1/telemetry/steps.<br />
+<em>Expected:</em> Each answers HTTP 200 with figures of your tenant only and no photos, names or keys. Without the key: HTTP 401.</p>
+<p><strong>Step 28.</strong> Report made later: in the console open Reports. Choose Summary of the period and leave both dates empty (or choose at most 31 days). Under Reports made later press Make this report later.<br />
+<em>Expected:</em> A row appears as Waiting, then Done within about a minute (the list refreshes by itself). Dates over 31 days are refused with a message that says so.</p>
+<p><strong>Step 29.</strong> On the Done row press Download, then open the file. Then, under Schedules, choose Every day, 7 days, press Add schedule, and remove it again with Remove.<br />
+<em>Expected:</em> A CSV with counts and times only, saved through a link that works for 10 minutes. The schedule shows its next run (02:00 India time) and disappears when removed.</p>
+<p>Not part of this test (they need a gate terminal or the capture agent, or a switch that only the platform owner sets): the head-turn and flash-colour challenges, identifying several faces in one photo, and the monthly allowance (it warns at 80 per cent and stops at 100 per cent of your tenant's limit; ask us to set a small limit if you want to see it).</p>
+<h3>J. Report</h3>
+<p><strong>Step 30.</strong> Fill the Done column of the checklist (<code>TESTING-CHECKLIST.xlsx</code>), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).<br />
 <em>Expected:</em> We receive the checklist.</p>
 <h2>4. What the answers mean</h2>
 <table>

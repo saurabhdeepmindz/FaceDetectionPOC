@@ -1,9 +1,9 @@
 # FaceDetectAPI - testing steps for the tenant
 
-Version 0.2 - 10 December 2026. For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).
+Version 0.3 - 11 December 2026 (steps 24 to 29 added for the newer features; the old step 24 is now step 30). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).
 
 ## 1. What you will do
-You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 90 minutes (steps 21, 22 and 23 are optional).
+You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 29 are optional).
 
 | What | Address |
 |---|---|
@@ -127,9 +127,32 @@ Tick each step in `TESTING-CHECKLIST.xlsx` (column *Done*) as you finish it.
 *Expected:* A CSV file with counts and times of your test calls and no photos, names or keys. The file name holds the report type and the dates.
 
 
-### I. Report
+### I. Newer features (optional)
 
-**Step 24.** Fill the Done column of the checklist (`TESTING-CHECKLIST.xlsx`), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).  
+**Step 24.** Same face under another id (duplicate guard): enrol person 1's second photo set under a new id: python fdapi_test.py enroll --user E-004 --name "Person Four" --group site-1 p1_x.jpg p1_y.jpg p1_z.jpg  
+*Expected:* On real models: HTTP 422 with code DUPLICATE_FACE_DETECTED and nothing is saved. This test service may use stand-in models, so write down exactly what you see (the code or enrolled).
+
+**Step 25.** Look-alike flag: repeat step 13 and look in the full answer for ambiguous_match.  
+*Expected:* The field ambiguous_match is present. It is false for a clear match; it is true only when a second person is almost as close as the best match (you will not see it without two look-alikes).
+
+**Step 26.** In the console open Accuracy and Speed Dashboard.  
+*Expected:* You see the tenant's settings in force and the timing of each step. Without a stored evaluation run it says No evaluation run yet (the accuracy figures need a run on your own pictures, which comes later).
+
+**Step 27.** Read the same figures with the key: in the Swagger page press Authorize with your key, open the telemetry group and try GET /v1/telemetry/summary, /v1/telemetry/parameters, /v1/telemetry/evaluations and /v1/telemetry/steps.  
+*Expected:* Each answers HTTP 200 with figures of your tenant only and no photos, names or keys. Without the key: HTTP 401.
+
+**Step 28.** Report made later: in the console open Reports. Choose Summary of the period and leave both dates empty (or choose at most 31 days). Under Reports made later press Make this report later.  
+*Expected:* A row appears as Waiting, then Done within about a minute (the list refreshes by itself). Dates over 31 days are refused with a message that says so.
+
+**Step 29.** On the Done row press Download, then open the file. Then, under Schedules, choose Every day, 7 days, press Add schedule, and remove it again with Remove.  
+*Expected:* A CSV with counts and times only, saved through a link that works for 10 minutes. The schedule shows its next run (02:00 India time) and disappears when removed.
+
+Not part of this test (they need a gate terminal or the capture agent, or a switch that only the platform owner sets): the head-turn and flash-colour challenges, identifying several faces in one photo, and the monthly allowance (it warns at 80 per cent and stops at 100 per cent of your tenant's limit; ask us to set a small limit if you want to see it).
+
+
+### J. Report
+
+**Step 30.** Fill the Done column of the checklist (`TESTING-CHECKLIST.xlsx`), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).  
 *Expected:* We receive the checklist.
 
 ## 4. What the answers mean
