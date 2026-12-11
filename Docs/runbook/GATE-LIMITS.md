@@ -20,4 +20,4 @@ A group (a gate or entrance, the `group_id` of the device calls) can have its ow
 
 Every changed limit writes one audit entry: who, the group, the limit, the old and the new value. A change reaches the device API within 30 seconds.
 
-Not yet: the live capture check (enrol, verify, identify) reads the tenant's values, not the group's; there is no console page for these limits.
+Since R125 the photo gate of enrol, verify and identify also uses a group's limits (face height, centre offset and the three head angles) on top of the tenant's values; the stand-alone live-person call has no group and uses the tenant's. The limits are set on the console page Match Strictness and Policy, in the card "Gate limits for each group" (leave a box empty for the standard value).

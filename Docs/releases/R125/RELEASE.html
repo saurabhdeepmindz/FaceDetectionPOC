@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R125 - Gate limits of the group used by the live check, and a console section to set them</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R125 - Gate limits of the group used by the live check, and a console section to set them</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>, code-complete and local; not yet pushed or deployed. Change request: CR-FDAPI-0002 addendum. Built after the owner said "start with items 1 and 2" from the list of the next epics that do not depend on ABC.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API04-003, US-API04-004</td>
+<td>Gate limits per group used by the live check; console section</td>
+<td>EPIC-API-04</td>
+<td>S247, S248</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-021.6: The limits a group sets for itself shall be used by the photo gate of enrol, verify and identify for calls of that group, on top of the tenant's values; and a tenant Administrator shall be able to see, set and reset them on the Match Strictness and Policy page.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S247</td>
+<td>Tests first and the building</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S248</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<ul>
+<li><strong>The live check reads the group's limits (item 1).</strong> The capture stage is now told the group of the call (enrol, verify, identify). The group's limits go on top of the tenant's profile: face height (percent and pixels), distance from the centre, and the three head angles. What the group did not set stays the tenant's value, and another group, or a call with no group, is untouched. The group's limits are read with the same 30-second keep as the tenant's values; a failed read keeps the last ones. The two limits that belong only to the on-screen guide (how much larger the front face must be, and face detection confidence) are not used by the photo gate.</li>
+<li><strong>Console section (item 2).</strong> The Match Strictness and Policy page has a new card "Gate limits for each group" for the tenant Administrator: the groups that have limits of their own, a form with the eight limits (each box shows the standard value and the allowed range; an empty box means the standard), Edit, Save limits and "Use the standard values" (reset). A value out of range gets a plain message and nothing is saved; a 401 ends the session as on other pages. The change is audited by the server (R122).</li>
+</ul>
+<p>Files: libs/pipeline (services/capture_stage_service.py, check_pipeline_service.py, enrollment_pipeline_service.py), apps/recognition_api/runtime (saved_policy_reader.py, pipeline_wiring.py), frontend src/features/policy (services/groupLimits.service.ts, constants/groupLimits.constants.ts, components/GroupLimitsPanel, MatchPolicyRoute), tests/e2e/policy.spec.ts</p>
+<p>Tests: 2 reader tests and 1 pipeline test for the group in the live check (TC-API04-003-P05 to P07, S03); 6 service and 6 panel tests, 1 route test (TC-API04-003-F10, F11, J10); 2 Playwright journeys (TC-API04-003-J31, TC-API04-004-J31)</p>
+<h2>Not in this release</h2>
+<ul>
+<li>The stand-alone live-person check (<code>/v1/liveness</code>) has no group in its request, so it uses the tenant's values.</li>
+<li>Calibration of the limits on ABC pictures (A5): still blocked on the pictures.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Not pushed or deployed. The front end needs a console deploy and the recognition API a deploy for the group limits to take effect on Railway; no migration is needed (table from R122).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 4216 passed, 3 xfailed; capture agent 46 passed; Vitest 1370 passed; structure checks pass; typecheck and lint clean)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (see Tests above)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (a group never sees another group's limits; the tenant comes from the key)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run</td>
+<td>Not needed (no migration)</td>
+</tr>
+<tr>
+<td>Playwright</td>
+<td>Policy spec 10 passed (8 earlier, 2 new) with the admin API stood in for by stubbed routes</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> for local use (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

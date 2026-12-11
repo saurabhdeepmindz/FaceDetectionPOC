@@ -105,7 +105,7 @@ def install_pipelines(app: FastAPI, settings: SecuritySettings) -> list[str]:
         state.warm_up = warm
     policy = SavedPolicyReader(PolicyService(uow, PolicyValueDatabaseRepository, None).values_for_checks, base=DefaultPolicyReader(RecognitionSettings().photos_per_check),
                                group_limits_for=GroupGateLimitService(uow, GroupGateLimitDatabaseRepository, None).limits_for_checks)
-    capture = CaptureStageService(decoder, gate, live, profile_for=policy.profile_for, pass_mark_for=policy.pass_mark_for)
+    capture = CaptureStageService(decoder, gate, live, profile_for=policy.profile_for, pass_mark_for=policy.pass_mark_for, group_overrides_for=policy.profile_overrides)
     store = EnrollmentService(uow, DatabaseEmployeeRepository(), DatabaseFaceTemplateRepository())
     search = DatabaseVectorSearchRepository()
     duplicates = None if settings.pipeline_stand_ins else DuplicateFaceService(uow, search)  # R105: the stand-in embeddings are not real faces

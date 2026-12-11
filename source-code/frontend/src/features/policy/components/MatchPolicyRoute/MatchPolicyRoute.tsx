@@ -17,12 +17,15 @@
 import { useEffect } from 'react';
 
 import { usePolicy } from '../../hooks/usePolicy';
+import type { GroupLimitsService } from '../../services/groupLimits.service';
 import type { PolicyService } from '../../services/policy.service';
+import { GroupLimitsPanel } from '../GroupLimitsPanel';
 import { MatchPolicyPage } from '../MatchPolicyPage';
 
 export interface MatchPolicyRouteProps {
   onSessionEnded: () => void;
   service?: Pick<PolicyService, 'read' | 'request'>;
+  groupLimits?: Pick<GroupLimitsService, 'read' | 'save' | 'reset'>;
 }
 
 /**
@@ -31,10 +34,15 @@ export interface MatchPolicyRouteProps {
  * @subtask ST-TEN06-005-FE-05
  * @contract C-TEN06-01
  */
-export function MatchPolicyRoute({ onSessionEnded, service }: MatchPolicyRouteProps) {
+export function MatchPolicyRoute({ onSessionEnded, service, groupLimits }: MatchPolicyRouteProps) {
   const p = usePolicy(service);
   useEffect(() => {
     if (p.state.kind === 'session_ended') onSessionEnded();
   }, [p.state.kind, onSessionEnded]);
-  return <MatchPolicyPage state={p.state} draft={p.draft} errors={p.errors} changed={p.changed} valid={p.valid} note={p.note} reason={p.reason} onReason={p.setReason} onEdit={p.edit} onSave={() => void p.save()} onCancel={p.cancel} onRetry={p.retry} />;
+  return (
+    <>
+      <MatchPolicyPage state={p.state} draft={p.draft} errors={p.errors} changed={p.changed} valid={p.valid} note={p.note} reason={p.reason} onReason={p.setReason} onEdit={p.edit} onSave={() => void p.save()} onCancel={p.cancel} onRetry={p.retry} />
+      {p.state.kind === 'ready' ? <GroupLimitsPanel onSessionEnded={onSessionEnded} service={groupLimits} /> : null}
+    </>
+  );
 }

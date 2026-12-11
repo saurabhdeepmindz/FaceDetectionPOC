@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gate limits for each group</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Gate limits for each group</h1>
+<p>Version 0.1 - written 11 December 2026 (release R122). Audience: a tenant Administrator or the person who supports one.</p>
+<p>A group (a gate or entrance, the <code>group_id</code> of the device calls) can have its own limits for the guidance the person sees at the camera (the inspect-frame call). A group with no limits of its own uses the tenant's saved face size and head angle, then the platform standard.</p>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Standard</th>
+<th>Allowed range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>min_height_pct</code> face height as a share of the picture</td>
+<td>18</td>
+<td>5 to 60</td>
+</tr>
+<tr>
+<td><code>min_height_px</code> face height in pixels (whole number)</td>
+<td>80</td>
+<td>40 to 300</td>
+</tr>
+<tr>
+<td><code>max_centre_offset_pct</code> how far from the centre</td>
+<td>32</td>
+<td>10 to 50</td>
+</tr>
+<tr>
+<td><code>max_yaw</code>, <code>max_pitch</code>, <code>max_roll</code> head angles in degrees</td>
+<td>22, 22, 20</td>
+<td>5 to 45 each</td>
+</tr>
+<tr>
+<td><code>dominance_ratio</code> how much larger the front face must be</td>
+<td>1.8</td>
+<td>1.2 to 4.0</td>
+</tr>
+<tr>
+<td><code>min_confidence</code> face detection confidence</td>
+<td>0.72</td>
+<td>0.5 to 0.95</td>
+</tr>
+</tbody>
+</table>
+<h2>Routes (tenant Administrator only; a Viewer, a platform person and a device key get 403)</h2>
+<ul>
+<li><code>GET /admin/v1/policy/groups</code> lists the groups with their own limits, the standard values and the ranges.</li>
+<li><code>PUT /admin/v1/policy/groups/{group_id}</code> with <code>{"limits": {"max_yaw": 30}}</code> saves the set (the whole set replaces the old one; a limit left out goes back to the standard). A value outside its range, an unknown name, a text or a fractional pixel count gives 400 naming the field, nothing is saved and the refusal is audited.</li>
+<li><code>DELETE /admin/v1/policy/groups/{group_id}</code> goes back to the standard (404 when the group had none).</li>
+</ul>
+<p>Every changed limit writes one audit entry: who, the group, the limit, the old and the new value. A change reaches the device API within 30 seconds.</p>
+<p>Since R125 the photo gate of enrol, verify and identify also uses a group's limits (face height, centre offset and the three head angles) on top of the tenant's values; the stand-alone live-person call has no group and uses the tenant's. The limits are set on the console page Match Strictness and Policy, in the card "Gate limits for each group" (leave a box empty for the standard value).</p></main></body></html>

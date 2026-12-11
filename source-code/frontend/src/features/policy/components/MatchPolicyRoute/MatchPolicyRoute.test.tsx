@@ -22,10 +22,18 @@ const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40
 const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85 };
 const VIEW = { policy: DEFAULTS, defaults: DEFAULTS, ranges: RANGES, is_default: true, last_change: null };
 
+const STD = { min_height_pct: 18, min_height_px: 80, max_centre_offset_pct: 32, max_yaw: 22, max_pitch: 22, max_roll: 20, dominance_ratio: 1.8, min_confidence: 0.72 };
+const NO_GROUPS = { read: vi.fn().mockResolvedValue({ kind: 'ok', view: { groups: [], standard: STD, ranges: Object.fromEntries(Object.keys(STD).map((k) => [k, { min: 1, max: 100 }])) } }), save: vi.fn(), reset: vi.fn() };
+
 describe('MatchPolicyRoute (TC-TEN06-005-J22)', () => {
+  it('shows the gate limits for each group below the policy once the policy is loaded (TC-API04-003-J10)', async () => {
+    render(<MatchPolicyRoute onSessionEnded={vi.fn()} service={{ read: vi.fn().mockResolvedValue({ kind: 'ok', view: VIEW }), request: vi.fn() }} groupLimits={NO_GROUPS} />);
+    expect(await screen.findByTestId('group-limits')).toBeTruthy();
+    expect(await screen.findByText(/No group has limits of its own/)).toBeTruthy();
+  });
   it('shows the page, asks for a changed value with a reason and says it was sent for approval', async () => {
     const service = { read: vi.fn().mockResolvedValue({ kind: 'ok', view: VIEW }), request: vi.fn().mockResolvedValue({ kind: 'ok', asked: ['min_face_px'] }) };
-    render(<MatchPolicyRoute onSessionEnded={vi.fn()} service={service} />);
+    render(<MatchPolicyRoute onSessionEnded={vi.fn()} service={service} groupLimits={NO_GROUPS} />);
     const input = await screen.findByLabelText('Minimum face size (pixels)', { exact: true });
     fireEvent.change(input, { target: { value: '90' } });
     fireEvent.change(screen.getByTestId('policy-reason'), { target: { value: 'Poor cameras at the gate' } });
@@ -35,7 +43,7 @@ describe('MatchPolicyRoute (TC-TEN06-005-J22)', () => {
   });
   it('tells the page when the session has ended', async () => {
     const ended = vi.fn();
-    render(<MatchPolicyRoute onSessionEnded={ended} service={{ read: vi.fn().mockResolvedValue({ kind: 'session_ended' }), request: vi.fn() }} />);
+    render(<MatchPolicyRoute onSessionEnded={ended} service={{ read: vi.fn().mockResolvedValue({ kind: 'session_ended' }), request: vi.fn() }} groupLimits={NO_GROUPS} />);
     await waitFor(() => expect(ended).toHaveBeenCalled());
   });
 });

@@ -182,7 +182,7 @@ class CheckPipelineService:
         step = time.perf_counter()
         ask = self._turns is not None and turn is None and getattr(command, "allow_challenge", True)  # R106: a first call may be answered with a head-turn challenge; a resumed one may not
         flash = {"flash_key": command.challenge_id} if getattr(command, "challenge_id", None) else {}  # R114: the (already used) challenge id tells which flash colours were shown
-        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on, ask, **flash)
+        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on, ask, group_id=getattr(command, "group_id", None), **flash)
         timings["capture"] = round((time.perf_counter() - step) * 1000, 1)
         if turn is not None:
             self._check_turn(seen, turn, policy)

@@ -25,7 +25,16 @@ const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 2
 const view = (over: Record<string, unknown> = {}) => ({ policy: DEFAULTS, defaults: DEFAULTS, ranges: RANGES, is_default: true, last_change: null, ...over });
 const URLS = { timeout: 20_000 };
 
+const STD = { min_height_pct: 18, min_height_px: 80, max_centre_offset_pct: 32, max_yaw: 22, max_pitch: 22, max_roll: 20, dominance_ratio: 1.8, min_confidence: 0.72 };
+const RNG = Object.fromEntries(Object.keys(STD).map((k) => [k, { min: 5, max: 100 }]));
+const groups = (list: unknown[]) => ({ groups: list, standard: STD, ranges: RNG });
+
 test.describe('Match strictness and policy', () => {
+  test.beforeEach(async ({ page }) => {
+    // the group limits section loads its list on every visit; an empty answer keeps the older journeys quiet (a later, narrower route in a test wins)
+    await page.route(/\/admin\/v1\/policy\/groups$/, (route) => route.fulfill(json(200, groups([]))));
+  });
+
   test('TC-TEN06-005-J30: an administrator sees the four values with their ranges', async ({ page }) => {
     // @tc TC-TEN06-005-J30
     await asRole(page, 'tenant_admin');
@@ -127,5 +136,48 @@ test.describe('Match strictness and policy', () => {
     await page.route('**/admin/v1/policy', (route) => route.fulfill(json(403, { code: 'FORBIDDEN' })));
     await page.goto('/policy', { timeout: URLS.timeout });
     await expect(page.getByTestId('policy-forbidden')).toBeVisible(URLS);
+  });
+
+  test('TC-API04-003-J31: an administrator sets limits for one group, sees them listed and puts the group back to the standard values', async ({ page }) => {
+    // @tc TC-API04-003-J31
+    await asRole(page, 'tenant_admin');
+    await page.route('**/admin/v1/policy', (route) => route.fulfill(json(200, view())));
+    let list: unknown[] = [];
+    const sent: unknown[] = [];
+    await page.route(/\/admin\/v1\/policy\/groups$/, (route) => route.fulfill(json(200, groups(list))));
+    await page.route(/\/admin\/v1\/policy\/groups\/gate-a$/, (route) => {
+      if (route.request().method() === 'PUT') {
+        sent.push(route.request().postDataJSON());
+        list = [{ group_id: 'gate-a', limits: { max_yaw: 30 }, updated_by: 'user-1234567', updated_at: '2026-12-11T10:00:00+00:00' }];
+        return route.fulfill(json(200, { group_id: 'gate-a', limits: { max_yaw: 30 }, changed: ['max_yaw'] }));
+      }
+      list = [];
+      return route.fulfill({ status: 204 });
+    });
+    await page.goto('/policy', { timeout: URLS.timeout });
+    await expect(page.getByRole('heading', { name: 'Gate limits for each group' })).toBeVisible(URLS);
+    await expect(page.getByText('No group has limits of its own.')).toBeVisible(URLS);
+    await page.getByLabel('Group (as used by the terminal)').fill('gate-a');
+    await page.getByLabel('Head turned left or right (degrees)').fill('30');
+    await page.getByRole('button', { name: 'Save limits' }).click();
+    await expect(page.getByTestId('group-limits-note')).toContainText('Limits saved for gate-a.', URLS);
+    await expect(page.getByTestId('group-limits-row')).toContainText('gate-a');
+    expect(sent).toEqual([{ limits: { max_yaw: 30 } }]);
+    await page.screenshot({ path: 'tests/screenshots/policy-j31-group-limits.png', fullPage: true });
+    await page.getByRole('button', { name: 'Use the standard values' }).click();
+    await expect(page.getByTestId('group-limits-note')).toContainText('gate-a uses the standard values again.', URLS);
+    await expect(page.getByText('No group has limits of its own.')).toBeVisible(URLS);
+  });
+
+  test('TC-API04-004-J31: a limit outside its range is refused in words and nothing is changed', async ({ page }) => {
+    // @tc TC-API04-004-J31
+    await asRole(page, 'tenant_admin');
+    await page.route('**/admin/v1/policy', (route) => route.fulfill(json(200, view())));
+    await page.route(/\/admin\/v1\/policy\/groups\/gate-a$/, (route) => route.fulfill(json(400, { error: { code: 'INVALID_REQUEST' } })));
+    await page.goto('/policy', { timeout: URLS.timeout });
+    await page.getByLabel('Group (as used by the terminal)').fill('gate-a');
+    await page.getByLabel('Head turned left or right (degrees)').fill('90');
+    await page.getByRole('button', { name: 'Save limits' }).click();
+    await expect(page.getByTestId('group-limits-error')).toContainText('Nothing was saved', URLS);
   });
 });

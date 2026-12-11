@@ -107,6 +107,17 @@ class SavedPolicyReader:
         mine = held[1].get(group_id) if held is not None and isinstance(group_id, str) else None
         return {**base, **mine} if mine else base  # the group's own limits sit on top of the tenant's values (R122)
 
+    PROFILE_FIELDS = {"min_height_pct": "min_face_height_pct", "min_height_px": "min_face_height_px", "max_centre_offset_pct": "max_center_offset_pct",
+                      "max_yaw": "max_yaw", "max_pitch": "max_pitch", "max_roll": "max_roll"}  # group limit name -> GateProfile field (dominance and confidence belong to the guide only)
+
+    def profile_overrides(self, tenant_id: str, group_id: str | None) -> dict[str, float]:
+        """The limits the call's group set for itself, under the names of the capture gate's profile (R125); {} for no group or none set."""
+        held = self._groups.get(tenant_id)
+        mine = held[1].get(group_id) if held is not None and isinstance(group_id, str) else None
+        if not mine:
+            return {}
+        return {self.PROFILE_FIELDS[k]: (int(v) if k == "min_height_px" else float(v)) for k, v in mine.items() if k in self.PROFILE_FIELDS}
+
     def limits(self) -> "SavedGateLimits":
         """The inspect-frame view of the same saved values (a limits reader with `prepare` and `read`)."""
         return SavedGateLimits(self)

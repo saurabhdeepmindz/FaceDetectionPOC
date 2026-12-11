@@ -231,6 +231,34 @@ class TestPhotosPerCheck:
         assert asyncio.run(service.verify(Cmd(photos=("QUJD", "REVG", "R0hJ")))) is not None
 
 
+class TestGroupGoesToTheCaptureStage:
+    """
+    @class TestGroupGoesToTheCaptureStage
+    @story US-API04-003
+    @subtask ST-API04-003-BE-12
+    In plain words: the capture stage is told the group of the call, so the group's own gate limits can be used (R125).
+    """
+
+    def test_verify_hands_the_group_to_the_capture_stage(self):
+        """
+        @tc TC-API04-003-P07
+        @story US-API04-003
+        In plain words: the group of the command reaches `CaptureStageService.run`.
+        """
+        service, _, _, _ = make()
+        seen = []
+        real = service._capture.run
+
+        def spy(*args, **kwargs):
+            seen.append(kwargs.get("group_id"))
+            return real(*args, **kwargs)
+
+        service._capture.run = spy
+        with pytest.raises(UserNotEnrolledException):  # the person is enrolled in g1; the capture stage has run before the search says so
+            asyncio.run(service.verify(Cmd(group_id="gate-a")))
+        assert seen == ["gate-a"]
+
+
 class TestCheckPipelineIdentify:
     """
     @class TestCheckPipelineIdentify

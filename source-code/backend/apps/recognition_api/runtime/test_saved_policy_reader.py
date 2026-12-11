@@ -169,6 +169,48 @@ class TestCaptureStageProfile:
         assert seen[0].min_face_height_px == 150 and seen[0].max_yaw == 10
 
 
+class TestGroupLimitsInTheLiveCheck:
+    """R125: the capture gate of enrol, verify and identify reads the limits of the call's group."""
+
+    def test_the_reader_names_the_group_limits_as_gate_profile_fields(self):
+        """@tc TC-API04-003-P05"""
+        reader = SavedPolicyReader(Source(), group_limits_for=GroupSource({"gate-a": {"max_yaw": 30.0, "min_height_px": 100.0, "min_height_pct": 10.0, "dominance_ratio": 2.0, "min_confidence": 0.8}}))
+        run(prepare_policy(reader, TENANT))
+        assert reader.profile_overrides(TENANT, "gate-a") == {"max_yaw": 30.0, "min_face_height_px": 100, "min_face_height_pct": 10.0}
+        assert reader.profile_overrides(TENANT, "gate-b") == {} and reader.profile_overrides(TENANT, None) == {}
+
+    def _gate_seen(self, group_id, overrides):
+        seen = []
+
+        class Gate:
+            def assess(self, images, profile):
+                seen.append(profile)
+                raise StopIteration
+
+        class Decoder:
+            def decode(self, data):
+                return object()
+
+        capture = CaptureStageService(Decoder(), Gate(), object(), profile_for=lambda t: GateProfilePolicy().with_saved(150, 10),
+                                      group_overrides_for=lambda t, g: overrides.get(g, {}))
+        try:
+            capture.run(TENANT, ["aGk="], None, None, False, group_id=group_id)
+        except StopIteration:
+            pass
+        return seen[0]
+
+    def test_the_gate_uses_the_group_limit_on_top_of_the_tenant_profile(self):
+        """@tc TC-API04-003-P06"""
+        profile = self._gate_seen("gate-a", {"gate-a": {"max_yaw": 30.0, "min_face_height_px": 100}})
+        assert profile.max_yaw == 30.0 and profile.min_face_height_px == 100 and profile.max_pitch == 10  # what the group did not set stays the tenant's
+
+    def test_another_group_or_no_group_keeps_the_tenant_profile(self):
+        """@tc TC-API04-003-S03"""
+        for group in ("gate-b", None):
+            profile = self._gate_seen(group, {"gate-a": {"max_yaw": 30.0}})
+            assert profile.max_yaw == 10 and profile.min_face_height_px == 150
+
+
 class TestSavedPassMark:
     def test_the_saved_pass_mark_is_given_and_none_before_a_load(self):
         """@tc TC-TEN06-004-P54"""

@@ -18,7 +18,7 @@
 
 import base64
 import binascii
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from libs.ml_runtime import DecodedImage, ImageDecoderPort, InvalidImageException
@@ -54,14 +54,15 @@ class CaptureStageService:
     """
 
     def __init__(self, decoder: ImageDecoderPort, gate: PresenceGatePort, live: LivePersonPort, profile: GateProfilePolicy | None = None,
-                 profile_for: Any = None, pass_mark_for: Any = None) -> None:
+                 profile_for: Any = None, pass_mark_for: Any = None, group_overrides_for: Any = None) -> None:
         self._decoder, self._gate, self._live_port = decoder, gate, live
         self._profile = profile or GateProfilePolicy()
         self._profile_for = profile_for  # tenant_id -> GateProfile | None (the saved values of the tenant)
+        self._group_overrides_for = group_overrides_for  # (tenant_id, group_id) -> {GateProfile field: value} set by the group (R125)
         self._pass_mark_for = pass_mark_for  # tenant_id -> float | None (the saved live-person pass mark)
 
     def run(self, tenant_id: str, photos: list[str], ir_image: str | None, challenge_id: str | None, require_liveness: bool,
-            presence_on: bool = True, allow_challenge: bool = False, flash_key: str | None = None) -> CaptureResult:
+            presence_on: bool = True, allow_challenge: bool = False, flash_key: str | None = None, group_id: str | None = None) -> CaptureResult:
         """
         @method CaptureStageService.run
         @story US-API01-002
@@ -72,7 +73,7 @@ class CaptureStageService:
         images = [self._decode(text) for text in photos]
         ir = self._decode(ir_image) if ir_image else None
         tier = self._pick_tier(len(images), ir is not None)
-        verdict = self._gate.assess(images, self._tenant_profile(tenant_id)) if presence_on else GateVerdict(True, 0, figures={})
+        verdict = self._gate.assess(images, self._tenant_profile(tenant_id, group_id)) if presence_on else GateVerdict(True, 0, figures={})
         if not verdict.passed:
             raise PhotoRejectedException(verdict.code or "INVALID_IMAGE", verdict.message or "The photo is not good enough.", verdict.hint)
         best = verdict.best()
@@ -81,10 +82,12 @@ class CaptureStageService:
         live = self._live(images, ir, tier, self._pass_mark_for(tenant_id) if self._pass_mark_for is not None else None, allow_challenge, flash_key) if require_liveness else LiveVerdict(is_live=True, tier="none")
         return CaptureResult(best_image=images[best], best_index=best, figures=dict(verdict.figures), live=live, images=tuple(images))
 
-    def _tenant_profile(self, tenant_id: str) -> Any:
-        """The tenant's saved profile when the reader gives one; otherwise the platform enrolment profile."""
+    def _tenant_profile(self, tenant_id: str, group_id: str | None = None) -> Any:
+        """The tenant's saved profile when the reader gives one, otherwise the platform enrolment profile; then the limits the call's group set for itself (R125)."""
         saved = self._profile_for(tenant_id) if self._profile_for is not None else None
-        return saved or self._profile.enrol_profile()
+        base = saved or self._profile.enrol_profile()
+        mine = self._group_overrides_for(tenant_id, group_id) if self._group_overrides_for is not None and group_id else None
+        return replace(base, **mine) if mine else base
 
     @staticmethod
     def _pick_tier(count: int, has_ir: bool) -> Tier:
