@@ -18,14 +18,14 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 | EPIC-PLT-03 | - | ✔ Built | R47 to R56 | - | - |
 | EPIC-SEC-01 Platform security | - | ✔ Built | as a platform | Three unused services kept by the owner's decision; clean-up closed | - |
 | EPIC-TEN-10 Accuracy and speed dashboard | 14 | ✔ Built, small items open | R60, R73, R118 | The page shows "No evaluation run yet" until a real run is stored | Real models and ABC photos for a real run |
-| EPIC-PLT-05 Tenant parameters with approval | 15 | ✔ Built, small items open | R62 to R68 | The parameters of the backlog that only the platform sets | - |
+| EPIC-PLT-05 Tenant parameters with approval | 15 | ✔ Built, small items open | R62 to R68 | The platform-only parameters of the backlog: the list was never defined (owner decisions open since R75), so nothing can be built yet | Owner: name which parameters |
 | EPIC-TEN-01 Tenant dashboard | 18 | ✔ Built, small items open | R58, R73, R76, R87 | Hourly roll-up job and latency histogram (measured in R97: needed only above about 10,000 checks a day) | - |
 | EPIC-PLT-04 Platform administrators | 16 | ✔ Built, small items open | R59, R71 | Test packs | - |
 | EPIC-TEN-09 Tenant users and roles | 14 | ✔ Built, small items open | R61 | The test pack | - |
-| EPIC-TEN-06 Match strictness and policy | 14 | ✔ Built, small items open | R57, R84 | Reset to default; a value per group; the live-person pass mark applied from the saved value | ABC answer Q-004 (value per group) |
+| EPIC-TEN-06 Match strictness and policy | 14 | ✔ Built, small items open | R57, R84 | Reset to default (out of Phase 1, owner decision B7) and a value per group (waits for ABC answer Q-004). The live-person pass mark is applied from the saved value since R88 (checked 11 Dec 2026; this line was stale) | Owner decision on reset to default; ABC answer Q-004 |
 | EPIC-PLT-01 Tenant onboarding and lifecycle | 14 | ✔ Built, small items open | R61, R72, R80, R89, R99, R100 | The purge after the keep period is built but off until you set TENANT_PURGE_ENABLED | - |
 | EPIC-LGN-01 Sign-in and recovery | 23 | ◐ Mostly built | R67, R74, R79, R80 | The whole-console pack (022) and the sign-in security pack (023) | - |
-| EPIC-PLT-02 Tenant limits and features | 12 | ◐ Mostly built | R57 to R68 | The remaining story checks | - |
+| EPIC-PLT-02 Tenant limits and features | 12 | ◐ Mostly built | R57 to R68 | Owner decisions TBD-PLT02 accepted 9 Dec 2026 and built; no named story check is left (checked 11 Dec 2026) | - |
 
 ## B. Device API and SDK side
 
