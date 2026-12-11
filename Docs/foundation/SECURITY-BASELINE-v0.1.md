@@ -1,6 +1,6 @@
-# Secure coding baseline · FaceDetectAPI (FDAPI) (v0.1)
+# Secure coding baseline · FaceDetectAPI (FDAPI) (v0.2)
 
-Version 0.1 · 05 Dec 2026 · built with the skill `create-secure-coding-baseline`. Plain words, short sentences, tables. Blue text is "Suggested - to confirm".
+Version 0.2 · 11 Dec 2026 (section 7a added for R103 to R120; first version 05 Dec 2026) · built with the skill `create-secure-coding-baseline`. Plain words, short sentences, tables. Blue text is "Suggested - to confirm".
 
 [TOC]
 
@@ -147,6 +147,23 @@ The components that every module reuses (name, library or folder, what it does, 
 | Log retention | 3 months, cloud and on-premise | T-D4 |
 | Revoked key refused within | 60 seconds, at once on revoke | HLD section 11 |
 
+## 7a. Who may use which route (added 11 Dec 2026, R103 to R120)
+
+The rule is unchanged: every route has a guard except the public list above, the tenant comes from the credential and never from the request, and a failure of a check refuses. The table lists what the newer epics added. Each row is covered by a test.
+
+| Route | Credential and role | Refused when | Limits and audit |
+|---|---|---|---|
+| `POST /v1/faces/challenge`, `/v1/faces/challenge-complete` (head-turn and flash challenges, R106, R114) | API key with the recognition scope; the tenant from the key | no key 401; wrong scope 403 | The challenge id is random and used once; it carries no personal data; a flash id starts with `fl-` |
+| `POST /v1/faces/liveness` (stand-alone live-person check) | API key with the recognition scope **and** the tenant capability `standalone_liveness` | no capability 403 `FEATURE_NOT_ENABLED`; allowance used up 429 | Counts against the monthly allowance since R119 |
+| `POST /v1/faces/identify-multi` (several faces in one photo, R112) | API key with the recognition scope **and** the platform switch on | switch off: refused | One count and one log line per face; off by default |
+| `POST /v1/faces/enroll` duplicate-face guard (R105) | API key with the enrolment scope | the same face is on file for another id: 422 `DUPLICATE_FACE_DETECTED`, nothing saved | On for all tenants; the other person is never named to the caller |
+| Monthly allowance (R119) | Every check that uses the live-person model | at 100 per cent: refused; warning at 80 per cent | On by default (`ENFORCE_MONTHLY_ALLOWANCE`); owner decision TBD-PLT02-03 |
+| `GET /v1/telemetry/parameters`, `/evaluations`, `/steps`, `/export?panel=` (R118) | API key with the recognition scope; read as a Viewer of the key's tenant | no key 401; wrong scope 403; unknown panel 400 | Only the names `run` and `panel` are read from the request; each export writes an audit entry; no photo, name or key in any panel |
+| `POST/GET /admin/v1/reports/jobs`, `GET .../jobs/{id}`, `POST .../jobs/{id}/link`, `POST/GET/DELETE .../schedules` (R120) | Console session, **tenant Administrator only** | Viewer or platform role 403; no session 401; another tenant's job or schedule 404 | At most 3 waiting jobs and 5 schedules per tenant (409); a period of at most 31 days; a finished report kept 7 days; every link issue and download is audited |
+| `GET /admin/v1/reports/download?token=` (R120) | **The signed link is the credential** (no session): HMAC-signed, tenant and job inside, valid 10 minutes, key derived from the audit key and never the audit key itself | a bad, changed, old or expired link, or an expired report: one answer, 404 | `no-store`; the download is audited; it is the only route outside the session or key rule besides the public list, and it is guarded by the link check |
+
+Report files hold counts and times only. A file is built by the worker as the person who asked, with the same role check, and is readable only through a link for the same tenant.
+
 ## 8. Gaps and open points
 
 Controls that the existing design documents do not yet cover, each with a suggested answer. The owner decides.
@@ -169,3 +186,4 @@ The Security Baseline epic (`create-epics`), its stories (`create-user-stories`,
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 05 Dec 2026 | First version from the catalogue |
+| 0.2 | 11 Dec 2026 | Section 7a: who may use which route for the head-turn and flash challenges, the stand-alone live-person check, identify-multi, the duplicate guard, the allowance, the key-based accuracy routes, report jobs and the signed download link |
