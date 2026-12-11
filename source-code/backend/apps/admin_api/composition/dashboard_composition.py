@@ -20,7 +20,7 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 
-from apps.admin_api.routers.monitoring import build_accuracy_router, build_kpis_router, build_report_jobs_router, build_reports_router
+from apps.admin_api.routers.monitoring import build_accuracy_router, build_kpis_router, build_platform_dashboard_router, build_report_jobs_router, build_reports_router
 from config.security_settings import SecuritySettings
 from libs.audit import AuditAction, AuditChainService, SessionAuditWriter
 from libs.common import ClockService, Principal
@@ -32,6 +32,8 @@ from libs.telemetry import (
     AccuracyReadDatabaseRepository,
     DashboardReadDatabaseRepository,
     DashboardService,
+    PlatformDashboardReadDatabaseRepository,
+    PlatformDashboardService,
     ReportJobDatabaseRepository,
     ReportJobService,
     ReportService,
@@ -81,10 +83,11 @@ class DashboardComposition:
             return float((await policy.values_for_checks(tenant)).match_threshold)
 
         accuracy = AccuracyDashboardService(UnitOfWorkService(self._factory), AccuracyReadDatabaseRepository, strictness_of, audit, self._clock)
+        platform = PlatformDashboardService(UnitOfWorkService(self._factory), PlatformDashboardReadDatabaseRepository, self._clock)
         reports = ReportService(UnitOfWorkService(self._factory), DashboardReadDatabaseRepository, audit, self._clock)
         jobs = ReportJobService(UnitOfWorkService(self._factory), ReportJobDatabaseRepository, reports, self._links(), audit, self._clock)
         return [build_kpis_router(service, self._principal_of), build_accuracy_router(accuracy, self._principal_of), build_reports_router(reports, self._principal_of),
-                build_report_jobs_router(jobs, self._principal_of)]
+                build_report_jobs_router(jobs, self._principal_of), build_platform_dashboard_router(platform, self._principal_of)]
 
     def _links(self) -> SignedLinkService:
         """The signer of the download links; its key is made from the audit key for this purpose alone."""

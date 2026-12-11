@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R126 - Platform dashboard: platform-wide graphs on the Platform Overview page</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R126 - Platform dashboard: platform-wide graphs on the Platform Overview page</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>, code-complete and local; not yet pushed or deployed. Change request: CR-FDAPI-0002 addendum. Built after the owner asked whether the graphs in a sample screen (latency trend, decision mix, audit trail, tiles) could be made for the platform administrator, and then said "build the platform-wide version as release".</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT03-020, US-PLT03-021</td>
+<td>Platform-wide tiles, outcome mix, response-time and checks graphs, refusal reasons and busiest tenants; one tenant can be chosen</td>
+<td>EPIC-PLT-03</td>
+<td>S249, S250</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-052.1: A platform administrator or support person shall see, on the Platform Overview page, the checks of all tenants (or of one chosen tenant) for a period of up to 92 days as tiles, a decision mix, a response-time graph, a checks graph, refusals by reason and the busiest tenants; every figure shall be a count or a time and never a person, name, photo or face; a tenant person shall be refused.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S249</td>
+<td>Tests first and the building (back end and console)</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S250</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<ul>
+<li><strong>Two read-only routes</strong> <code>GET /admin/v1/platform/dashboard</code> (tiles, outcome mix, refusals by reason, busiest tenants, tenant list for the filter) and <code>GET /admin/v1/platform/dashboard/series</code> (points for the graphs, by hour or day). Filters: <code>from</code>, <code>to</code> (days, IST, up to 92 days back, default the last 7 days), <code>tenant</code> (one tenant) and <code>step</code>. Super Administrator and Support may read; a tenant person is 403; no session is 401; a bad filter is 400. Answers are no-store.</li>
+<li><strong>Numbers only.</strong> The read selects counts, times, refusal reason codes and tenant names. It never selects a person, an outside ID, a template, a photo or a request ID. A test (TC-PLT03-020-S03) checks the answer holds no such word. Test calls are never counted, and only verify and identify are counted, as on the tenant Dashboard.</li>
+<li><strong>Roaming told apart.</strong> A refusal for where the face stands (too far, off centre, head turned or tilted) is counted as "roaming filtered"; a refusal as a fake as "spoofs blocked"; the rest as "other refusals".</li>
+<li><strong>Console.</strong> The Platform Overview page has a new section "Platform dashboard": filters (From, To, Tenant), six tiles (checks, verified, spoofs blocked, roaming filtered, tenants with checks, response time p95), the Security decision mix donut with a legend that also gives each count in words, the response-time graph (average, p95, target line), the checks graph, refusals by reason and the busiest tenants table. Tenant names are plain text.</li>
+<li><strong>No migration.</strong> The platform role already reads the check log of every tenant (row-level security policy of R15); the PostgreSQL gate proved the read.</li>
+</ul>
+<p>Files: libs/telemetry (repositories/platform_dashboard_read, services/platform_dashboard_service.py), apps/admin_api (routers/monitoring/platform_dashboard_router.py, composition/dashboard_composition.py), frontend src/features/monitoring (types, services, constants, hooks/usePlatformDashboard.ts, components OutcomeDonut, PlatformDashboardPanel, PlatformDashboardRoute), src/app/(console)/platform/overview/page.tsx, tests/e2e/platform-overview.spec.ts</p>
+<p>Tests: 12 service tests, 2 route tests, 1 PostgreSQL test (TC-PLT03-020-F01, F02, S01 to S04, J01, P01; TC-PLT03-021-F01); 7 front-end service and reader tests, 5 panel, route and donut tests (TC-PLT03-020-F10 to F12, J20); 2 Playwright journeys (TC-PLT03-020-J30, J31)</p>
+<h2>Not in this release</h2>
+<ul>
+<li><strong>Enrolled profiles tile, person-level audit trail and the directory.</strong> The platform cannot read a tenant's people or per-person checks by design (privacy rule); those stay on the tenant console.</li>
+<li><strong>CSV export of the platform panels</strong> and per-hour roll-up tables: not needed at current volumes (the read goes to the check log directly).</li>
+<li>Gate Kiosk, Batch Lab, Developer and X-Ray drawer of the sample screen: not part of this console.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Not pushed or deployed. It needs a deploy of the admin API and of the console; no migration.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3995 passed, 3 xfailed; Vitest 1390 passed (185 files); structure checks pass; typecheck and lint clean)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (see Tests above)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (tenant people refused; the answer holds no person)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run</td>
+<td>Pass (102 passed; migrations up, down, up; the new cross-tenant read test passed)</td>
+</tr>
+<tr>
+<td>Playwright</td>
+<td>Platform overview spec 8 passed (6 earlier, 2 new) with the admin API stood in for by stubbed routes</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> for local use (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

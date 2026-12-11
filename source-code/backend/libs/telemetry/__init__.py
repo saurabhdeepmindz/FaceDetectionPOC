@@ -35,12 +35,22 @@ from libs.telemetry.repositories.dashboard_read import (
     Series,
     Window,
 )
+from libs.telemetry.repositories.platform_dashboard_read import (
+    PlatformDashboardReadDatabaseRepository,
+    PlatformDashboardReadRepository,
+    PlatformExtras,
+    PlatformFigures,
+    PlatformWindow,
+    TenantChoice,
+    TenantFigures,
+)
 from libs.telemetry.repositories.evaluation_write import (
     EvaluationWriteDatabaseRepository,
     EvaluationWriteRepository,
     RunToStore,
 )
 from libs.telemetry.services.accuracy_dashboard_service import AccuracyDashboardService
+from libs.telemetry.services.platform_dashboard_service import PlatformDashboardService
 from libs.telemetry.services.dashboard_service import DashboardService
 from libs.telemetry.services.evaluation_run_service import EvaluationRunService
 from libs.telemetry.services.evaluation_scoring_service import EvaluationScoringService, Scored, Trial
@@ -71,6 +81,14 @@ __all__ = [
     "DashboardReadDatabaseRepository",
     "DashboardReadRepository",
     "DashboardService",
+    "PlatformDashboardReadDatabaseRepository",
+    "PlatformDashboardReadRepository",
+    "PlatformDashboardService",
+    "PlatformExtras",
+    "PlatformFigures",
+    "PlatformWindow",
+    "TenantChoice",
+    "TenantFigures",
     "EvaluationRunService",
     "EvaluationScoringService",
     "EvaluationWriteDatabaseRepository",

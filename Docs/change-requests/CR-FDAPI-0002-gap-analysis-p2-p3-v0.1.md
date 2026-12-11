@@ -35,3 +35,4 @@ All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R
 | R123 | S243, S244 | US-API09-005, 006, 007 | - | Load and spike run, route inventory, scale-out and acceptance runbooks |
 | R124 | S245, S246 | US-API02-002 | - | Photos per check as a setting (one by default) |
 | R125 | S247, S248 | US-API04-003, 004 | - | Group gate limits used by the live check; console section |
+| R126 | S249, S250 | US-PLT03-020, 021 | - | Platform dashboard: platform-wide graphs on the Platform Overview page |

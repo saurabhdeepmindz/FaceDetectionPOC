@@ -23,3 +23,5 @@ export { API_KEYS_PATH, DASHBOARD_PATH } from './constants/dashboard.constants';
 export { AccuracyRoute } from './components/AccuracyRoute';
 export type { AccuracyRouteProps } from './components/AccuracyRoute';
 export { ACCURACY_PATH } from './constants/accuracy.constants';
+export { PlatformDashboardRoute } from './components/PlatformDashboardRoute';
+export type { PlatformDashboardRouteProps } from './components/PlatformDashboardRoute';

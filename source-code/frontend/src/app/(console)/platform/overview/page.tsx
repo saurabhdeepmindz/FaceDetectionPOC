@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useSyncExternalStore } from 'react';
 
 import { ROUTES } from '../../../../constants/addressMap';
+import { PlatformDashboardRoute } from '../../../../features/monitoring';
 import { PlatformOverviewRoute } from '../../../../features/tenants';
 import { sessionStore } from '../../../../store/sessionStore';
 
@@ -37,5 +38,10 @@ export default function PlatformOverviewScreen() {
   const view = useSyncExternalStore(subscribe, snapshot, snapshot);
   const go = useCallback((path: string) => router.push(path), [router]);
   const toEnded = useCallback(() => router.replace(`${ROUTES.sessionEnded}?return_to=${encodeURIComponent(ROUTES.platformOverview)}`), [router]);
-  return <PlatformOverviewRoute canCreate={view?.role === 'platform_super_admin'} onGo={go} onSessionEnded={toEnded} />;
+  return (
+    <>
+      <PlatformOverviewRoute canCreate={view?.role === 'platform_super_admin'} onGo={go} onSessionEnded={toEnded} />
+      <PlatformDashboardRoute onSessionEnded={toEnded} />
+    </>
+  );
 }

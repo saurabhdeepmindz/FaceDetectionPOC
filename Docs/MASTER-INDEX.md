@@ -66,7 +66,8 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Releases R117 to R120 (S231 to S238) | `releases/R117/` to `releases/R120/` | 11 Dec 2026 | Closed, Go; pushed and deployed |
 | Releases R121 to R123 (S239 to S244) | `releases/R121/` to `releases/R123/` | 11 Dec 2026 | Closed, Go; pushed and deployed |
 | Release R124 (S245, S246) | `releases/R124/` | 11 Dec 2026 | Closed, Go; pushed and deployed (recognition API) |
-| Release R125 (S247, S248) | `releases/R125/` | 11 Dec 2026 | Closed, Go locally; not pushed or deployed |
+| Release R125 (S247, S248) | `releases/R125/` | 11 Dec 2026 | Closed, Go; pushed and deployed |
+| Release R126 (S249, S250) | `releases/R126/` | 11 Dec 2026 | Closed, Go locally; not pushed or deployed |
 | Runbooks: signed requests, gate limits per group, scale-out, acceptance run | `runbook/SIGNED-REQUESTS.md`, `GATE-LIMITS.md`, `SCALE-OUT.md`, `ACCEPTANCE-RUN.md` | 11 Dec 2026 | New |
 | FRD addendum v0.12 | `FRD/FRD-ADDENDUM-v0.12.md` | 11 Dec 2026 | FR-047.1, FR-021.5, FR-043.2 |
 | FRD addendum v0.11 | `FRD/FRD-ADDENDUM-v0.11.md` | 11 Dec 2026 | Draft |
