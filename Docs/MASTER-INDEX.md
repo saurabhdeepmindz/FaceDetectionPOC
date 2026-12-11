@@ -68,7 +68,7 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Release R124 (S245, S246) | `releases/R124/` | 11 Dec 2026 | Closed, Go; pushed and deployed (recognition API) |
 | Release R125 (S247, S248) | `releases/R125/` | 11 Dec 2026 | Closed, Go; pushed and deployed |
 | Release R126 (S249, S250) | `releases/R126/` | 11 Dec 2026 | Closed, pushed and deployed |
-| Release R127 (S251, S252) | `releases/R127/` | 11 Dec 2026 | Closed, Go locally; not pushed or deployed |
+| Release R127 (S251, S252) | `releases/R127/` | 11 Dec 2026 | Closed, pushed and deployed |
 | Runbooks: signed requests, gate limits per group, scale-out, acceptance run | `runbook/SIGNED-REQUESTS.md`, `GATE-LIMITS.md`, `SCALE-OUT.md`, `ACCEPTANCE-RUN.md` | 11 Dec 2026 | New |
 | FRD addendum v0.12 | `FRD/FRD-ADDENDUM-v0.12.md` | 11 Dec 2026 | FR-047.1, FR-021.5, FR-043.2 |
 | FRD addendum v0.11 | `FRD/FRD-ADDENDUM-v0.11.md` | 11 Dec 2026 | Draft |
@@ -77,3 +77,4 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Swagger sprint R8/S16 (tasks, results) | `releases/R8/sprints/S16/` | /dev, 6 Dec 2026 | Built; 957 tests pass |
 | OpenAPI files and Swagger page | `openapi/` (published at `SOW-HTML/openapi/index.html`) | export_openapi.py, render_openapi_page.py | admin-api.json, recognition-api.json, index.html |
 | Sprint R8/S15 (carry-in) results | `releases/R8/sprints/S15/` | /dev, 6 Dec 2026 | 4 of 6 tasks done; PostgreSQL chain and owner rows open |
+| HLD v0.14 (dashboards 20.7 to 20.9), Annex C.8a, D.4, G; FRD addendum v0.12 (FR-052.2, FR-054.3, FR-054.4); LLD change records EPIC-TEN-01 and EPIC-PLT-03; runbook `runbook/DASHBOARDS.md` | `HLD/FDAPI_HLD-v0.14.md`, `HLD/Annexes/`, `FRD/`, `Epics/_work/`, `runbook/` | 11 Dec 2026 | Draft; platform and tenant dashboards (R126, R127) |

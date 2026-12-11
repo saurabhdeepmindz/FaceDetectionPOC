@@ -69,7 +69,8 @@ Photos: `frames` is a burst of 2 to 5 images about 300 ms apart (3 recommended, 
 | API keys | `GET/POST /admin/v1/api-keys`, `DELETE /api-keys/{id}` | tenant |
 | Employees | `GET/POST /admin/v1/employees`, `PATCH`, `DELETE`; `POST /employees/{id}/photos`; `POST /employees/bulk` (job) | tenant |
 | Jobs | `GET /admin/v1/jobs/{id}` (progress and per-photo results) | tenant |
-| Logs and KPIs | `GET /admin/v1/logs`, `GET /admin/v1/kpis` | tenant |
+| Logs and KPIs | `GET /admin/v1/logs` (filters `kind` = passed, spoof or roaming and `search`; rows carry `person` {id, name} and `match_percent`), `GET /admin/v1/kpis` (adds `roaming_filtered`, `enrolled_profiles` and `decision_mix`) | tenant |
+| Platform dashboard | `GET /admin/v1/platform/dashboard`, `GET /admin/v1/platform/dashboard/series` (filters `from`, `to`, `tenant`, `step`; numbers only; a tenant person is 403) | platform |
 | Reports | `POST /admin/v1/reports` (job), `GET /reports/{id}`, `GET /reports/{id}/download` | tenant |
 | Usage | `GET /admin/v1/usage` (own tenant) | tenant |
 

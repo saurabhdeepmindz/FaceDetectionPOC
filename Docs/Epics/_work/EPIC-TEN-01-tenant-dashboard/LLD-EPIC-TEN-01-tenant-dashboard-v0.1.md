@@ -538,3 +538,7 @@ The stories carry acceptance criteria but no separate test lists, so the counts 
 | v0.1 | 5 December 2026 | First draft, pass 1 (LLD document; no pseudo-code yet) |
 
 **Decision register (5 Dec 2026).** The cross-epic decisions DR-01 to DR-22 in `docs/foundation/DECISIONS-LLD-v0.1.md` bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.
+
+## Change record R127 (11 Dec 2026)
+
+Stories US-TEN01-030 (check keeps the matched person's outside ID and score; migration 0038; erasure clears the ID), US-TEN01-031 (new tiles Enrolled profiles and Roaming filtered, Security decision mix, Recent checks with person and match %, filters and search) and US-TEN01-032 (Registered directory with search, Add person and Delete with confirmation; Viewer read-only). Back end: `libs/pipeline` (writes the person and score), `libs/audit` (`person`, `match_percent`, `kind`, `search`), `libs/telemetry` (`roaming_filtered`, `enrolled_profiles`, `decision_mix`), `libs/employees` (erasure clears the ID), `libs/common` (`ROAMING_CODES`). Console: `AuditTrailPanel`, `DirectoryPanel`, `DashboardPage`, page `/dashboard`. Release note: `Docs/releases/R127/RELEASE.md`. HLD 20.8 and 20.9.

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboards runbook - platform administrator and tenant administrator</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Dashboards runbook - platform administrator and tenant administrator</h1>
+<p>Version 0.1 - 11 December 2026. Covers releases R126 (platform dashboard) and R127 (tenant dashboard additions). Design: HLD v0.14 sections 20.7 to 20.9. Requirements: FRD addendum v0.12 (FR-052.1, FR-052.2, FR-054.1 to FR-054.4).</p>
+<h2>Who sees what</h2>
+<table>
+<thead>
+<tr>
+<th>Person</th>
+<th>Page</th>
+<th>Sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform administrator, support person</td>
+<td>Platform Overview, section "Platform dashboard"</td>
+<td>Numbers for all tenants or one chosen tenant: checks, verified, spoofs blocked, roaming filtered, tenants with checks, response time p95, decision mix, response-time and checks graphs, refusals by reason, busiest tenants. <strong>Never a person, an outside ID, a name or a request ID.</strong></td>
+</tr>
+<tr>
+<td>Tenant administrator</td>
+<td>Dashboard</td>
+<td>The same figures for the own tenant, plus enrolled profiles, recent checks with person and match %, and the registered directory (add, delete).</td>
+</tr>
+<tr>
+<td>Tenant viewer</td>
+<td>Dashboard</td>
+<td>Reads everything above; has no Add or Delete.</td>
+</tr>
+</tbody>
+</table>
+<h2>Reading the figures</h2>
+<ul>
+<li>Only verify and identify calls are counted; test calls never.</li>
+<li><strong>Roaming filtered</strong> = refused for where the face stands: too far, off centre, head turned away, head tilted. <strong>Spoof blocked</strong> = refused as a fake. These are shown apart from other refusals.</li>
+<li><strong>Match %</strong> is the similarity of the best candidate (identify) or of the asked person (verify), 0 to 100. A check made before release R127 shows no person and no score ("Not recognised").</li>
+<li>Names are read from the tenant's own directory when the page is opened. The check record keeps only the outside ID and the score.</li>
+</ul>
+<h2>Erasing a person</h2>
+<p>Delete in the Registered directory asks first, then erases the person and every face for good. The person's outside ID is cleared from their earlier checks; the match score stays as a number with no link to anyone. A deletion record (outside ID, who asked, when) is kept.</p>
+<h2>Deploying (release R127 and later)</h2>
+<ol>
+<li>Admin API first: it applies migration 0038 on start (check the log line <code>Running upgrade 0037 -&gt; 0038</code>).</li>
+<li>Recognition API next: it writes the new columns.</li>
+<li>Console last.</li>
+</ol>
+<h2>If a panel is empty or fails</h2>
+<ul>
+<li>"No checks match": the filter or the search finds nothing; clear it.</li>
+<li>"Could not be loaded": try again; if it persists, check the admin API health and its log. A 401 sends the user to the Session ended page. A 403 on the platform dashboard means a tenant account was used.</li>
+<li>Platform dashboard empty for a tenant: that tenant made no verify or identify call in the period.</li>
+</ul></main></body></html>

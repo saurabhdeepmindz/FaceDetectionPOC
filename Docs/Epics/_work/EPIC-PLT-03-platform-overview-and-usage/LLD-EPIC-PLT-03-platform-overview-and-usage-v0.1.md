@@ -531,3 +531,7 @@ The stories carry acceptance criteria but no separate test lists, so the counts 
 | v0.1 | 5 December 2026 | First draft, pass 1 (LLD document; no pseudo-code yet) |
 
 **Decision register (5 Dec 2026).** The cross-epic decisions DR-01 to DR-22 in `docs/foundation/DECISIONS-LLD-v0.1.md` bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.
+
+## Change record R126 (11 Dec 2026)
+
+Stories US-PLT03-020 and US-PLT03-021: the platform dashboard on the Platform Overview page. Two read-only routes `GET /admin/v1/platform/dashboard` and `/series` (tiles, decision mix, response-time and checks graphs, refusals by reason, busiest tenants; filters `from`, `to`, `tenant`, `step`), numbers only, Super Administrator and Support only. Library `libs/telemetry` (`platform_dashboard_read`, `platform_dashboard_service`), router `platform_dashboard_router`, console `PlatformDashboardPanel`, `OutcomeDonut`. No migration. Release note: `Docs/releases/R126/RELEASE.md`. HLD 20.7.

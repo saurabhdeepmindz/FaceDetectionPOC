@@ -79,7 +79,7 @@ Keys are rotated on a schedule and on suspicion; rotation of a data key does not
 
 | Event | What is removed | When |
 |---|---|---|
-| An employee is deleted | templates, consent records, employee row; log rows keep the id by value unless erasure of logs is requested | at once, by a queued job; deletion record kept |
+| An employee is deleted | templates, consent records, employee row; the person's outside ID is cleared from earlier check rows of that tenant and group (R127), the match score stays as a number alone | at once, by a queued job; deletion record kept |
 | Consent withdrawn | same as above | on withdrawal |
 | Check logs reach 3 months | log partitions | daily job |
 | A tenant is offboarded | all tenant data after an agreed hand-over period (an export is offered first) | per agreement; ABC's rule is open (Q-016) |

@@ -108,6 +108,7 @@ A check writes its `verification_logs` row and its `usage_daily` increment in th
 | 0006 | security | row-level security policies on all tenant tables, grants |
 | 0007 | evaluation | `evaluation_runs`, `evaluation_results`, `evaluation_points` (row-level security as the other tenant tables) |
 | 0008 | seed | reason codes, roles, default policy values, sandbox tenant |
+| 0038 | check person (R127) | `check_log.external_user_id` (the matched person's outside ID, nullable) and `check_log.match_score` (a number, nullable); index on tenant, group and outside ID; a column-level UPDATE right on `external_user_id` only, so erasing a person can clear it; the table stays insert-and-read for every other column. In the built system the check record table is named `check_log` (the design name above is `verification_logs`) |
 | later | privacy | `consent_records`, `deletion_records` (Phase 3) |
 
 Rules: forward-only; additive for one release so a rollback works; run before the new version starts; tested on an empty database and on a copy of the previous version; no table is created or altered by application start-up.
@@ -121,6 +122,10 @@ Rules: forward-only; additive for one release so a rollback works; run before th
 | Credential | password hashes, MFA secrets, key hashes | hashed or encrypted, never logged, never returned |
 | Operational | logs without biometric data, usage, metrics | tenant isolation, retention |
 | Reference | reason codes, defaults | none special |
+
+## C.8a Check record and the person (release R127)
+
+The check record (`check_log`) now keeps, for a verify or an identify, the matched person's outside ID and the match score, and never a name, photo or embedding. The tenant dashboard reads the name from `employees` at the time of viewing. Erasing a person clears the outside ID from that person's earlier checks (same tenant and group); the score stays as a number. The platform role reads the same table for counts and times only (release R126, no new column used). See HLD 20.7 to 20.9.
 
 ## C.9 Open items
 
