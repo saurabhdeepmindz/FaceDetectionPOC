@@ -14,6 +14,7 @@
  * @subtask  ST-TEN06-001-FE-02
  * @contract C-TEN06-01, C-TEN06-02
  */
+import { CONSOLE_HEADER } from '../../../lib/api-client';
 import { FIELDS, PARAMETER_KEY, readPolicy } from '../types/policy.types';
 import type { PolicyField, PolicyValues, PolicyView } from '../types/policy.types';
 
@@ -27,7 +28,7 @@ export const fetchTransport: PolicyTransport = async (method, path, body) => {
     const response = await fetch(path, {
       method,
       credentials: 'include',
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: { ...(body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' }), ...(method === 'GET' ? {} : { [CONSOLE_HEADER]: '1' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
     });

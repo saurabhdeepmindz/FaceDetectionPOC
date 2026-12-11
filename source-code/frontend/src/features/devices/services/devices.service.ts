@@ -14,6 +14,7 @@
  * @subtask  ST-API10-003-FE-03
  * @contract C-API10-03
  */
+import { CONSOLE_HEADER } from '../../../lib/api-client';
 import { readDevice, readDevices, readIssued } from '../types/devices.types';
 import type { DeviceView, DevicesAnswer, IssuedCode } from '../types/devices.types';
 
@@ -29,7 +30,7 @@ export const fetchTransport: DevicesTransport = async (method, path, body) => {
     const response = await fetch(path, {
       method,
       credentials: 'include',
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: { ...(body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' }), ...(method === 'GET' ? {} : { [CONSOLE_HEADER]: '1' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
     });

@@ -14,6 +14,7 @@
  * @subtask  ST-LGN01-005-FE-01
  * @contract C-LGN01-05
  */
+import { CONSOLE_HEADER } from '../../../lib/api-client';
 import { AUTH_SETTINGS_API } from '../constants/authsettings.constants';
 import { readSettings } from '../types/authsettings.types';
 import type { AuthSettingsAnswer } from '../types/authsettings.types';
@@ -28,7 +29,7 @@ export const fetchTransport: AuthSettingsTransport = async (method, path, body) 
     const response = await fetch(path, {
       method,
       credentials: 'include',
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: { ...(body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' }), ...(method === 'GET' ? {} : { [CONSOLE_HEADER]: '1' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
     });

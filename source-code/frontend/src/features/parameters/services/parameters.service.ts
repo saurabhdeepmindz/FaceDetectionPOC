@@ -14,6 +14,7 @@
  * @subtask  ST-PLT05-003-FE-01
  * @contract C-PLT05-03, C-PLT05-04
  */
+import { CONSOLE_HEADER } from '../../../lib/api-client';
 import { readParameters, readRequest, readRequests, readTenantParameters } from '../types/parameters.types';
 import type { HistoryFilter, ParametersAnswer, RequestView, RequestsAnswer, TenantParametersAnswer } from '../types/parameters.types';
 
@@ -29,7 +30,7 @@ export const fetchTransport: ParametersTransport = async (method, path, body, cs
     const response = await fetch(path, {
       method,
       credentials: 'include',
-      headers: body === undefined ? { Accept: csv ? 'text/csv' : 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: { ...(body === undefined ? { Accept: csv ? 'text/csv' : 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' }), ...(method === 'GET' ? {} : { [CONSOLE_HEADER]: '1' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
     });
