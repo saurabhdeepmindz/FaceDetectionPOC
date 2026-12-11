@@ -88,3 +88,33 @@ class TestHeadTurnContract:
         assert result.status == "recognised" and said and "left" in said[0]
         assert [c[0] for c in calls] == ["v1/sessions/challenge", "v1/faces/identify", "v1/faces/challenge-complete"]
         ChallengeCompleteRequest.from_body(calls[2][1]).to_command("tenant-1", "key-1")
+
+
+class TestFlashContract:
+    """R117: the agent reads the real answer of the flash challenge and builds a body the real schema accepts."""
+
+    def test_the_agent_reads_a_real_flash_challenge_answer(self):
+        from datetime import UTC, datetime
+
+        from apps.recognition_api.schemas.liveness.challenge_response_schema import ChallengeResponse
+        from libs.common import FakeClock
+        from libs.liveness import ChallengeService
+        from tests.security.helpers.memory_challenge_store import MemoryChallengeStore
+
+        clock = FakeClock()
+        issued = ChallengeService(MemoryChallengeStore(clock), clock).issue("tenant-1", with_flash=True)
+        answer = ChallengeResponse.from_challenge(issued, "req-9").model_dump(mode="json")
+        seen = []
+
+        def transport(method, url, headers, body, timeout):
+            seen.append(url)
+            return 200, json.dumps(answer).encode()
+
+        challenge_id, colours = ApiClient(None, "https://api.example.org", "k", transport).challenge_with_flash()
+        assert seen[0].endswith("/v1/sessions/challenge?flash=true") and challenge_id == issued.challenge_id and colours == list(issued.flash_sequence)
+        assert datetime.now(UTC)  # the answer carries expires_at as text; the agent ignores it
+
+    def test_a_flash_burst_body_with_the_flash_challenge_id_is_accepted_by_the_real_schema(self):
+        pictures = [b"\xff\xd8\xff\xe0" + bytes([i]) * 40 for i in range(4)]
+        command = IdentifyRequest.from_body(identify_body(pictures, "fl-" + "c" * 32, "main")).to_command("tenant-1", "key-1")
+        assert command.challenge_id.startswith("fl-") and len(command.photos) == 4

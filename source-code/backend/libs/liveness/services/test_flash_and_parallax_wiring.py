@@ -31,13 +31,13 @@ class TestChallengeId:
     def test_a_flash_challenge_has_its_colours_in_its_id_and_they_never_change(self):
         """@tc TC-API03-021-C01"""
         issued = service().issue("t1", with_flash=True)
-        assert issued.challenge_id.startswith("fl.") and flash_sequence_for(issued.challenge_id) == issued.flash_sequence == flash_sequence_for(issued.challenge_id)
+        assert issued.challenge_id.startswith("fl-") and flash_sequence_for(issued.challenge_id) == issued.flash_sequence == flash_sequence_for(issued.challenge_id)
         assert len(issued.flash_sequence) == 4
 
     def test_a_plain_challenge_has_no_colours_and_other_ids_are_not_flash(self):
         """@tc TC-API03-021-C02"""
         plain = service().issue("t1")
-        assert not plain.challenge_id.startswith("fl.") and plain.flash_sequence is None
+        assert not plain.challenge_id.startswith("fl-") and plain.flash_sequence is None
         assert flash_sequence_for(plain.challenge_id) is None and flash_sequence_for(None) is None and flash_sequence_for("") is None
 
     def test_a_flash_challenge_still_works_once_for_its_own_tenant(self):
@@ -120,3 +120,25 @@ class TestBurstCheck:
     def test_a_clear_score_is_never_refused_by_either_rule(self):
         """@tc TC-API03-021-J12"""
         assert check(RecordingSignals(flash_response=0.0, flash_measured=True), Parallax(ParallaxReading(0.0, 0.5)), value=0.95).is_live is True
+
+
+class TestPlainIdNeverLooksLikeFlash:
+    def test_a_plain_challenge_whose_token_starts_like_a_flash_id_gets_a_new_token(self):
+        """@tc TC-API03-021-C05"""
+        class Tokens:
+            def __init__(self):
+                self.queue = ["fl-looksflash" + "x" * 11, "plain" + "y" * 19]
+
+            def new_token(self, nbytes=32):
+                return self.queue.pop(0)
+
+        clock = FakeClock()
+        issued = ChallengeService(MemoryChallengeStore(clock), clock, tokens=Tokens()).issue("t1")
+        assert issued.challenge_id.startswith("plain") and flash_sequence_for(issued.challenge_id) is None
+
+    def test_a_flash_id_uses_only_the_characters_the_request_schema_allows(self):
+        """@tc TC-API03-021-C06"""
+        import re
+
+        issued = service().issue("t1", with_flash=True)
+        assert re.fullmatch(r"[A-Za-z0-9_-]{16,128}", issued.challenge_id)

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from fdapi_agent.api_client import ApiClient, ApiError
+from fdapi_agent.flash_screen import COLOURS, FlashScreen, FlashScreenError
 from fdapi_agent.frame_source import FrameSource, FrameSourceError
 
 PHOTOS = 3
@@ -18,6 +19,7 @@ GAP_SECONDS = 0.3
 TURN_PHOTOS = 5  # a turn takes longer than a still burst: 5 photos 0.4 second apart cover about 1.6 seconds
 TURN_GAP_SECONDS = 0.4
 TURN_SETTLE_SECONDS = 1.0  # the person reads the instruction and starts to turn before the first photo
+FLASH_SETTLE_SECONDS = 0.35  # the camera needs a moment to adjust to the new colour before the photo
 TURN_REQUIRED = "HEAD_TURN_CHALLENGE_REQUIRED"
 TOKEN_FORM = re.compile(r"[A-Za-z0-9_-]{16,128}\Z", re.ASCII)
 DIRECTIONS = {"turn_left": "left", "turn_right": "right"}
@@ -35,28 +37,47 @@ class CheckResult:
 
 class CaptureAgent:
     def __init__(self, client: ApiClient, source: FrameSource, group_id: str, photos: int = PHOTOS, gap_seconds: float = GAP_SECONDS,
-                 say: Callable[[str], None] | None = None, settle_seconds: float = TURN_SETTLE_SECONDS) -> None:
+                 say: Callable[[str], None] | None = None, settle_seconds: float = TURN_SETTLE_SECONDS, flash: FlashScreen | None = None,
+                 flash_settle_seconds: float = FLASH_SETTLE_SECONDS) -> None:
+        self._flash, self._flash_settle = flash, flash_settle_seconds
         self._client, self._source, self._group, self._photos, self._gap = client, source, group_id, photos, gap_seconds
         self._tell, self._settle = say or (lambda _text: None), settle_seconds
 
     def check_once(self) -> CheckResult:
         started = time.monotonic()
         try:
-            challenge = self._client.challenge()
-            pictures = self._source.burst(self._photos, self._gap)
+            challenge, pictures = self._challenge_and_photos()
             try:
                 answer = self._client.identify(pictures, challenge, self._group)
             except ApiError as asked:
                 if asked.code != TURN_REQUIRED:
                     raise
                 answer = self._turn_head(asked)
-        except FrameSourceError as error:
+        except (FrameSourceError, FlashScreenError) as error:
             return CheckResult("error", str(error), seconds=time.monotonic() - started)
         except ApiError as error:
             if error.code == "HEAD_TURN_CHALLENGE_FAILED":  # a refusal of the person's check, not a fault: shown as not recognised, never retried here
                 return CheckResult("not_recognised", "Not recognised. The head turn could not be confirmed.", seconds=time.monotonic() - started)
             return CheckResult("error", _say(error), request_id=None, seconds=time.monotonic() - started)
         return _read(answer, time.monotonic() - started)
+
+    def _challenge_and_photos(self) -> tuple[str, list[bytes]]:
+        """Without a flash screen: one challenge and a plain burst. With one: a challenge that asks for colours, then one photo while each colour fills the screen."""
+        if self._flash is None:
+            return self._client.challenge(), self._source.burst(self._photos, self._gap)
+        challenge, colours = self._client.challenge_with_flash()
+        if any(c not in COLOURS for c in colours):
+            raise ApiError("failed", "The server sent a flash colour this program does not know.")
+        pictures: list[bytes] = []
+        try:
+            for colour in colours:
+                self._flash.show(colour)
+                if self._flash_settle > 0:
+                    time.sleep(self._flash_settle)
+                pictures.extend(self._source.burst(1, 0))
+        finally:
+            self._flash.close()
+        return challenge, pictures
 
     def _turn_head(self, asked: ApiError) -> dict[str, Any]:
         """

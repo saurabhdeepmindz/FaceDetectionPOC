@@ -52,6 +52,10 @@ CALLS = {
     "/v1/faces/inspect-frame": ("post", "Inspect one frame", "Tells the terminal if a frame is good enough to send (face present, size, position, light).", InspectFrameRequest, InspectFrameResponse, True),
     "/v1/telemetry/summary": ("get", "Dashboard figures of the tenant", "The tiles, outcome mix, refusals by reason, allowance and state for the period (`from`, `to` as dates, `gate` a group id). Read only; the tenant is the one of the key.", None, TelemetryResponse, True),
     "/v1/telemetry/series": ("get", "Dashboard graph points of the tenant", "The points of the graphs for the period (`from`, `to`, `gate`, `step` day or hour). Read only; the tenant is the one of the key.", None, TelemetryResponse, True),
+    "/v1/telemetry/parameters": ("get", "Accuracy and speed parameters of the tenant", "The eight parameters with value, target and status, and the source line of the run (`run` a run number; default the latest). Read only; the tenant is the one of the key.", None, TelemetryResponse, True),
+    "/v1/telemetry/evaluations": ("get", "Stored evaluation runs and curves of the tenant", "The runs, the false-accept and false-reject curve and the spoof curve of the chosen or latest run, and the strictness in force. Read only.", None, TelemetryResponse, True),
+    "/v1/telemetry/steps": ("get", "Time of each step of a check", "The average time of each step of a check over the last 7 days and their total. Read only.", None, TelemetryResponse, True),
+    "/v1/telemetry/export": ("get", "Download one accuracy panel as CSV", "`panel` is parameters, threshold, spoof or steps; `run` is optional. The download is recorded in the audit log; at most 20 a minute.", None, None, True),
     "/v1/sessions/challenge": ("post", "Get a one-time challenge", "A challenge id to send with the next check; it works once, for the tenant of the key.", None, ChallengeResponse, True),
 }
 
@@ -82,7 +86,10 @@ def enrich(spec: dict[str, Any]) -> dict[str, Any]:
         if request is not None:
             operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": _schema(request, shapes)}}}
         responses = operation.setdefault("responses", {})
-        responses["200"] = {"description": "Done. The reply carries request_id, outcome and data.", "content": {"application/json": {"schema": _schema(reply, shapes)}}}
+        if reply is None:  # R118: a file download (the CSV export)
+            responses["200"] = {"description": "Done. The reply is a CSV file (UTF-8 with a byte-order mark).", "content": {"text/csv": {"schema": {"type": "string"}}}}
+        else:
+            responses["200"] = {"description": "Done. The reply carries request_id, outcome and data.", "content": {"application/json": {"schema": _schema(reply, shapes)}}}
         for code, meaning in REFUSALS.items():
             responses.setdefault(code, {"description": meaning, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorBody"}}}})
     return spec

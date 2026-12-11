@@ -88,6 +88,14 @@ class ApiClient:
             raise ApiError("failed", "The server did not send a challenge.")
         return challenge_id
 
+    def challenge_with_flash(self) -> tuple[str, list[str]]:
+        """A challenge that asks for flash colours: its id and the colours to show, one per photo (the check refuses an answer in any other form)."""
+        data = self._call(self._recognition, "POST", "/v1/sessions/challenge?flash=true", None, key=True).get("data") or {}
+        challenge_id, sequence = data.get("challenge_id"), data.get("flash_sequence")
+        if not isinstance(challenge_id, str) or not isinstance(sequence, list) or not 2 <= len(sequence) <= 5 or not all(isinstance(c, str) for c in sequence):
+            raise ApiError("failed", "The server did not send the flash colours.")
+        return challenge_id, list(sequence)
+
     def identify(self, pictures: list[bytes], challenge_id: str, group_id: str) -> dict[str, Any]:
         return self._call(self._recognition, "POST", "/v1/faces/identify", identify_body(pictures, challenge_id, group_id), key=True)
 

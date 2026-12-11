@@ -88,7 +88,7 @@ class SecuritySettings(BaseSettings):
     rate_limit_per_minute: int = Field(default=600, ge=1)
     tenant_purge_enabled: bool = False  # off until the owner switches it on: deletes an offboarded tenant's records once its keep period is over (R99); cannot be undone
     held_photo_days: int = Field(default=7, ge=1, le=30)  # a photo held for an unfinished bulk upload is deleted after this many days (R96, setting since R98)
-    enforce_monthly_allowance: bool = Field(default=False)  # stop checks at 100 per cent of the allowance (the owner has not decided stop or warn only)
+    enforce_monthly_allowance: bool = Field(default=True)  # stop checks at 100 per cent of the allowance (owner decision TBD-PLT02-03, 9 Dec 2026: warn at 80, stop at 100); R119 turned it on by default
     max_page_size: int = Field(default=100, ge=1)
     password_hash_time_cost: int = Field(default=3, ge=1)
     password_hash_memory_kib: int = Field(default=65536, ge=8)

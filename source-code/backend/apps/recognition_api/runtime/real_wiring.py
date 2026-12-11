@@ -15,14 +15,16 @@
 @story    US-API01-011
 @subtask  ST-API01-011-BE-06
 """
+from typing import Any
+
 from fastapi import FastAPI
 
 from apps.recognition_api.dependencies.rate_limit_dependency import RateLimitDependency
 from apps.recognition_api.runtime.real_guards import install_guards
 from apps.recognition_api.runtime.runtime_profile import RuntimeProfile
-from apps.recognition_api.runtime.telemetry_wiring import build_dashboard
+from apps.recognition_api.runtime.telemetry_wiring import build_accuracy, build_dashboard
 from config.security_settings import SecuritySettings
-from libs.audit import AuditChainService, SessionAuditWriter
+from libs.audit import AuditAction, AuditChainService, SessionAuditWriter
 from libs.cache import RateLimitService, RedisCacheStoreService
 from libs.common import ClockService
 from libs.database import UnitOfWorkService, create_session_factory
@@ -56,6 +58,14 @@ def install_real_parts(app: FastAPI, settings: SecuritySettings, profile: Runtim
         app.state.usage_counter = UsageCounterDatabaseRepository(factory)
         app.state.unit_of_work = UnitOfWorkService(factory)
         app.state.dashboard = build_dashboard(factory)
+        audit_writer = None
+        if settings.audit_hmac_key is not None:
+            writer = SessionAuditWriter(factory, AuditChainService(settings), ClockService())
+
+            async def audit_writer(actor: Any, tenant: Any, event: str, details: dict[str, Any]) -> None:
+                await writer.record(actor=actor.subject_id, action=AuditAction.ADMIN_ACTION, target=str(tenant), result="success", tenant_id=tenant, details={"event": event, **details})
+
+        app.state.accuracy = build_accuracy(factory, audit_writer)
         if settings.audit_hmac_key is not None:
             app.state.erasure = EmployeeErasureService(app.state.unit_of_work, EmployeeErasureDatabaseRepository,
                                                        SessionAuditWriter(factory, AuditChainService(settings), ClockService()))

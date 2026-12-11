@@ -15,6 +15,9 @@ The device key can only make device calls (`recognize` scope). It cannot reach a
 4. Without a camera, to try it: `--from-folder <folder with .jpg files>`.
 5. To remove the key from this PC: `fdapi-agent forget` (then revoke the device in the console).
 
+### Flash colours (optional)
+`fdapi-agent check --group <group> --flash` asks the server for four colours, fills this PC's screen with each one in turn and takes one photo while it is lit. The server checks that the face took on each colour, which a recording or a held picture does not do. It needs a screen and tkinter (included with Python on Windows); use it where the person stands in front of the screen. Without `--flash` nothing changes.
+
 ## Rules it keeps
 - Only `https://` addresses (plain `http://` only for `localhost`).
 - The key is sent only in the `X-API-Key` header, never printed, logged or put on the command line.

@@ -47,7 +47,8 @@ class LivenessOnlyPipelineService:
         """
         if self._policies is not None and not self._policies.read(tenant_id).standalone_liveness_on:
             raise ForbiddenException("standalone check is off for this tenant")  # stand-in without a reader: on
-        seen = self._capture.run(tenant_id, photos, ir_image, challenge_id, True)
+        flash = {"flash_key": challenge_id} if challenge_id else {}  # R117: a flash challenge id makes the burst check read the flash colours
+        seen = self._capture.run(tenant_id, photos, ir_image, challenge_id, True, **flash)
         live = seen.live
         return {"is_live": live.is_live, "tier": live.tier, "score": live.score, "reason": None, "gate": dict(seen.figures), "pass_code": live.pass_code,
                 "weaker_tier": live.weaker_tier, "signals": dict(live.signals or {})}

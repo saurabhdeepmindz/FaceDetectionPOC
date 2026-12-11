@@ -23,7 +23,7 @@ from apps.recognition_api.dependencies.app_guard_dependency import AppGuard
 from apps.recognition_api.dependencies.pipeline_dependency import PipelineDependency
 from apps.recognition_api.dependencies.rate_limit_guard_dependency import RateLimitGuard, limit_headers
 from apps.recognition_api.dependencies.tenant_dependency import TenantDependency
-from apps.recognition_api.dependencies.tenant_limits_guard_dependency import FeatureGuard
+from apps.recognition_api.dependencies.tenant_limits_guard_dependency import AllowanceGuard, FeatureGuard
 from apps.recognition_api.presenters.liveness_response_presenter import LivenessResponsePresenter
 from apps.recognition_api.schemas.liveness.liveness_request_schema import LivenessRequest
 from libs.common import InvalidRequestException, Principal
@@ -43,6 +43,7 @@ async def check(request: Request, response: Response, principal: Principal = Dep
     scope = TenantDependency()(principal)
     await RateLimitGuard()(request, principal, response)
     await FeatureGuard()(request, scope.tenant_id, Feature.STANDALONE_LIVENESS)
+    await AllowanceGuard()(request, scope.tenant_id)  # R119: a standalone check is a check: it counts against the tenant's monthly allowance like verify and identify
     try:
         body = await request.json()
     except ValueError:

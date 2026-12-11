@@ -188,3 +188,21 @@ class TestCapabilities:
         """@tc TC-PLT02-007-E01"""
         c, pipe, _, _ = build(Reader(on("standalone_liveness"), fail=True))
         assert liveness(c).status_code == 503 and pipe.calls == 0
+
+
+class TestAllowanceR119:
+    def test_a_standalone_check_over_the_allowance_is_refused_429(self):
+        """@tc TC-PLT02-006-J07"""
+        c, pipe, _, _ = build(Reader(on("standalone_liveness", allowance=100), used=100), enforce=True)
+        r = liveness(c)
+        assert r.status_code == 429 and r.json()["error"]["code"] == "ALLOWANCE_EXCEEDED" and pipe.calls == 0
+
+    def test_a_standalone_check_with_room_left_runs(self):
+        """@tc TC-PLT02-006-J08"""
+        c, pipe, _, _ = build(Reader(on("standalone_liveness", allowance=100), used=99), enforce=True)
+        assert liveness(c).status_code == 200 and pipe.calls == 1
+
+    def test_the_allowance_is_enforced_unless_the_platform_switches_it_off(self):
+        """@tc TC-PLT02-006-J09"""
+        assert SecuritySettings(environment="test").enforce_monthly_allowance is True
+        assert SecuritySettings(environment="test", enforce_monthly_allowance=False).enforce_monthly_allowance is False

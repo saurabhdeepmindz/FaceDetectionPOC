@@ -16,6 +16,7 @@ from fdapi_agent import __version__
 from fdapi_agent.agent import CaptureAgent, CheckResult
 from fdapi_agent.api_client import ApiClient, ApiError
 from fdapi_agent.credential_store import CredentialStore, CredentialStoreError
+from fdapi_agent.flash_screen import FlashScreen, FlashScreenError, TkFlashScreen
 from fdapi_agent.frame_source import FolderSource, FrameSource, FrameSourceError, UsbCameraSource
 
 SourceFactory = Callable[[argparse.Namespace], FrameSource]
@@ -35,6 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
         run.add_argument("--group", required=True, help="the group to look in (as set in the console)")
         run.add_argument("--camera", type=int, default=0)
         run.add_argument("--photos", type=int, default=3, choices=range(2, 6))
+        run.add_argument("--flash", action="store_true", help="show four colours on this screen while the photos are taken (the server then checks that the face takes on each colour)")
         run.add_argument("--from-folder", help="use the .jpg files of a folder instead of the camera (demo)")
     sub.add_parser("forget", help="remove the stored device key")
     return parser
@@ -51,7 +53,7 @@ def _show(result: CheckResult, out) -> None:
 
 
 def main(argv: Sequence[str] | None = None, store: CredentialStore | None = None, client_factory: Callable[..., ApiClient] = ApiClient,
-         source_factory: SourceFactory = _source, ask: Callable[[str], str] = getpass.getpass, out=None, read_line: Callable[[], str] = input) -> int:
+         source_factory: SourceFactory = _source, flash_factory: Callable[[], FlashScreen] = TkFlashScreen, ask: Callable[[str], str] = getpass.getpass, out=None, read_line: Callable[[], str] = input) -> int:
     out = out or sys.stdout
     args = build_parser().parse_args(argv)
     store = store or CredentialStore()
@@ -72,7 +74,7 @@ def main(argv: Sequence[str] | None = None, store: CredentialStore | None = None
             return 2
         client = client_factory(None, args.recognition_url or record.get("recognition_url"), record["device_key"])
         source = source_factory(args)
-        agent = CaptureAgent(client, source, args.group, photos=args.photos, say=lambda text: print(text, file=out))
+        agent = CaptureAgent(client, source, args.group, photos=args.photos, say=lambda text: print(text, file=out), flash=flash_factory() if args.flash else None)
         try:
             if args.command == "check":
                 result = agent.check_once()
@@ -84,7 +86,7 @@ def main(argv: Sequence[str] | None = None, store: CredentialStore | None = None
             return 0
         finally:
             source.close()
-    except (ApiError, FrameSourceError, CredentialStoreError) as error:
+    except (ApiError, FrameSourceError, CredentialStoreError, FlashScreenError) as error:
         print(str(error), file=out)
         return 1
 

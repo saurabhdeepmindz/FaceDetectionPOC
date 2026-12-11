@@ -96,3 +96,29 @@ class TestStandaloneSwitch:
         """
         pipeline = LivenessOnlyPipelineService(CaptureStageService(OkDecoder(), OkGate(), OkLive()), Switch(True))
         assert pipeline.run("t", ["QUJD", "REVG"], None, None)["is_live"] is True
+
+
+class FlashLive(OkLive):
+    """A live-person stand-in that remembers the flash key it was given."""
+
+    def __init__(self):
+        super().__init__()
+        self.flash_keys = []
+
+    def check(self, images, tier, **extra):
+        self.flash_keys.append(extra.get("flash_key"))
+        return super().check(images, tier)
+
+
+class TestStandaloneFlash:
+    def test_a_challenge_id_is_handed_on_as_the_flash_key_of_a_burst(self):
+        """@tc TC-API03-021-J13"""
+        live = FlashLive()
+        service(live=live).run("t", ["QUJD", "REVG", "R0hJ"], None, "fl-" + "c" * 24)
+        assert live.flash_keys == ["fl-" + "c" * 24]
+
+    def test_without_a_challenge_nothing_is_handed_on(self):
+        """@tc TC-API03-021-J14"""
+        live = FlashLive()
+        service(live=live).run("t", ["QUJD", "REVG", "R0hJ"], None, None)
+        assert live.flash_keys == [None]

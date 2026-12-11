@@ -27,7 +27,7 @@ from libs.liveness.ports.challenge_store_port import ChallengeStorePort
 
 COLOURS = ("red", "green", "blue", "yellow", "white")
 FLASH_LENGTH = 4
-FLASH_PREFIX = "fl."  # R114: a challenge issued with flash colours starts with this, so the check knows, without a store change, that the colours were asked for
+FLASH_PREFIX = "fl-"  # R114: a challenge issued with flash colours starts with this, so the check knows, without a store change, that the colours were asked for
 
 
 def flash_sequence_for(challenge_id: str | None) -> tuple[str, ...] | None:
@@ -40,7 +40,7 @@ def flash_sequence_for(challenge_id: str | None) -> tuple[str, ...] | None:
 
 @dataclass(frozen=True)
 class IssuedChallenge:
-    """What the caller gets: the id, when it ends, and the optional flash colours (R114: with flash, the check measures whether the face takes on each colour; the colours are in the id, which then starts with "fl.")."""
+    """What the caller gets: the id, when it ends, and the optional flash colours (R114: with flash, the check measures whether the face takes on each colour; the colours are in the id, which then starts with "fl-")."""
 
     challenge_id: str
     expires_at: datetime
@@ -71,7 +71,10 @@ class ChallengeService:
         The tenant comes from the key, never from the caller's body. The store removes the challenge by itself after its life.
         """
         life = self._settings.challenge_life_seconds
-        challenge_id = (FLASH_PREFIX if with_flash else "") + self._tokens.new_token(24)
+        token = self._tokens.new_token(24)
+        while not with_flash and token.startswith(FLASH_PREFIX):  # a plain id never looks like a flash id
+            token = self._tokens.new_token(24)
+        challenge_id = (FLASH_PREFIX if with_flash else "") + token
         self._store.put(challenge_id, tenant_id, life)
         return IssuedChallenge(challenge_id, self._clock.now_utc() + timedelta(seconds=life), flash_sequence_for(challenge_id))
 

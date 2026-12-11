@@ -234,3 +234,112 @@ class TestStoreAndFolder:
 
     def test_body_builder(self):
         assert identify_body([b"x"], "c" * 20, "g") == {"frames": ["eA=="], "challenge_id": "c" * 20, "group_id": "g"}
+
+
+# ---- R117: flash colours
+from fdapi_agent.flash_screen import FlashScreenError, NullFlashScreen  # noqa: E402
+
+SEQUENCE = ["red", "green", "blue", "yellow"]
+
+
+class FlashServer(Server):
+    """The challenge route answers a flash request (`?flash=true`) with colours; identify records the frames."""
+
+    def __init__(self, identify=None, sequence=None, status=None):
+        super().__init__(identify, status)
+        self.sequence = SEQUENCE if sequence is None else sequence
+
+    def __call__(self, method, url, headers, body, timeout):
+        if "sessions/challenge?flash=true" in url:
+            self.calls.append((method, url, dict(headers), None))
+            data = {"challenge_id": "fl-" + "c" * 24, "expires_at": "x"}
+            if self.sequence is not False:
+                data["flash_sequence"] = self.sequence
+            return 200, json.dumps({"request_id": "r1", "data": data}).encode()
+        return super().__call__(method, url, headers, body, timeout)
+
+
+class Screen(NullFlashScreen):
+    def __init__(self):
+        self.shown, self.closed = [], 0
+
+    def show(self, colour):
+        super().show(colour)
+        self.shown.append(colour)
+
+    def close(self):
+        self.closed += 1
+
+
+class OneShotCamera(Camera):
+    def __init__(self, screen):
+        super().__init__()
+        self.screen, self.seen_colours = screen, []
+
+    def burst(self, count, gap_seconds):
+        self.seen_colours.append(self.screen.shown[-1] if self.screen.shown else None)
+        return super().burst(count, gap_seconds)
+
+
+def flashing(server, screen=None, camera=None):
+    screen = screen or Screen()
+    camera = camera or OneShotCamera(screen)
+    return CaptureAgent(ApiClient(None, "https://api.example.org", "fdd_secret", server), camera, "main", gap_seconds=0, flash=screen, flash_settle_seconds=0), screen, camera
+
+
+class TestFlash:
+    def test_one_photo_is_taken_while_each_colour_is_shown_and_all_are_sent_with_the_challenge(self):
+        server = FlashServer(MATCH)
+        agent_, screen, camera = flashing(server)
+        result = agent_.check_once()
+        assert result.status == "recognised" and screen.shown == SEQUENCE and screen.closed == 1
+        assert camera.seen_colours == SEQUENCE  # each photo was taken with its own colour on the screen
+        body = server.calls[1][3]
+        assert body["challenge_id"].startswith("fl-") and len(body["frames"]) == 4
+        assert server.calls[0][1].endswith("/v1/sessions/challenge?flash=true") and server.calls[0][2]["X-API-Key"] == "fdd_secret"
+
+    def test_without_a_flash_screen_nothing_changes(self):
+        server = Server(MATCH)
+        agent(server).check_once()
+        assert not any("flash" in c[1] for c in server.calls)
+
+    @pytest.mark.parametrize("sequence", [False, [], ["red"], ["red", 5], "red", ["red", "pink"]])
+    def test_an_answer_without_usable_colours_is_an_error_and_no_photo_is_sent(self, sequence):
+        server = FlashServer(MATCH, sequence=sequence)
+        agent_, screen, _ = flashing(server)
+        result = agent_.check_once()
+        assert result.status == "error" and all("faces/identify" not in c[1] for c in server.calls)
+
+    def test_a_screen_that_cannot_open_is_an_error_with_a_plain_message(self):
+        class Broken(Screen):
+            def show(self, colour):
+                raise FlashScreenError("No screen is available for the flash colours.")
+
+        agent_, _, _ = flashing(FlashServer(MATCH), screen=Broken())
+        result = agent_.check_once()
+        assert result.status == "error" and "No screen" in result.message
+
+    def test_the_screen_is_closed_even_when_the_camera_fails(self):
+        screen = Screen()
+        agent_, _, _ = flashing(FlashServer(MATCH), screen=screen, camera=Camera(fail=True))
+        assert agent_.check_once().status == "error" and screen.closed == 1
+
+    def test_a_head_turn_after_a_flash_burst_still_works(self):
+        class FlashTurn(TurnServer, FlashServer):
+            pass
+
+        server = FlashTurn()
+        screen = Screen()
+        agent_ = CaptureAgent(ApiClient(None, "https://api.example.org", "fdd_secret", server), Camera(), "main", gap_seconds=0, flash=screen, flash_settle_seconds=0, settle_seconds=0, say=lambda _t: None)
+        assert agent_.check_once().status == "recognised"
+        assert server.calls[-1][1].endswith("/faces/challenge-complete") and len(server.calls[-1][3]["frames"]) == 5
+
+    def test_the_command_line_flag_builds_the_screen_only_when_asked(self, tmp_path):
+        built = []
+        out = io.StringIO()
+        store = CredentialStore(tmp_path / "cred.json") if "path" in CredentialStore.__init__.__code__.co_varnames else CredentialStore()
+        store.save({"device_key": "fdd_secret", "recognition_url": "https://api.example.org"})
+        for flag in ([], ["--flash"]):
+            main(["check", "--group", "main", *flag], store=store, client_factory=lambda a, r, k=None: ApiClient(a, r, k, FlashServer(MATCH)),
+                 source_factory=lambda args: Camera(), flash_factory=lambda: built.append(1) or Screen(), out=out)
+        assert built == [1]
