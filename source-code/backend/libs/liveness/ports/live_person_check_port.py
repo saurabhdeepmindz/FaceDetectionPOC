@@ -33,6 +33,7 @@ class LivenessInput:
     challenge_used: bool = False
     infrared_on: bool = False
     pass_mark: float | None = None  # the tenant's saved live-person pass mark; None keeps the platform limits
+    flash: tuple[str, ...] | None = None  # R114: the colours shown on the terminal's screen for each photo, when the challenge asked for flash colours
     allow_challenge: bool = False  # R106: a borderline burst may be answered with HEAD_TURN_CHALLENGE_REQUIRED instead of a spoof refusal
 
 

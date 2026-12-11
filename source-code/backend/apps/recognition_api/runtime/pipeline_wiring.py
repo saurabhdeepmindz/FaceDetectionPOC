@@ -45,6 +45,7 @@ from libs.ml_runtime import (
     AuraFaceEmbedderService,
     FaceCropLivePersonService,
     FaceCropperService,
+    FaceParallaxService,
     FakeFaceEmbedder,
     FakeImageDecoder,
     LandmarkHeadPoseService,
@@ -153,7 +154,7 @@ def real_parts(models: ModelSettings, challenges: ChallengeService) -> tuple[Any
     model = FaceCropLivePersonService(detector, (folder / "MiniFASNetV2.onnx", folder / "MiniFASNetV1SE.onnx"), integrity,
                                       low_light=LowLightEnhancerService() if dim.low_light_enabled else None, dim_below=dim.low_light_face_brightness)  # R104
     infrared = InfraredHookService(OpenCvInfraredStatsService())
-    checker = LivenessCheckService(BurstLivenessService(model, OpenCvBurstSignalsService()), SinglePhotoLivenessService(model), infrared)
+    checker = LivenessCheckService(BurstLivenessService(model, OpenCvBurstSignalsService(), parallax=FaceParallaxService(detector)), SinglePhotoLivenessService(model), infrared)
     live = LivePersonStageService(checker, challenges, infrared)
     decoder = OpenCvImageDecoderService(max_side=models.max_image_side)
     warm = WarmUpService({"face detector": detector.warm_up, "face model": recogniser.warm_up, "live-person models": model.warm_up})

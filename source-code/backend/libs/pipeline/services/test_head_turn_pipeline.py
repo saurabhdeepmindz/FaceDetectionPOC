@@ -60,7 +60,7 @@ class Live:
     def consume_challenge(self, tenant_id, challenge_id):
         return True
 
-    def check(self, images, tier, pass_mark=None, allow_challenge=False):
+    def check(self, images, tier, pass_mark=None, allow_challenge=False, flash_key=None):
         self.asked.append(allow_challenge)
         if self.always or (self.borderline and allow_challenge):
             return LiveVerdict(False, tier, 0.5, "HEAD_TURN_CHALLENGE_REQUIRED", "A short turn.")

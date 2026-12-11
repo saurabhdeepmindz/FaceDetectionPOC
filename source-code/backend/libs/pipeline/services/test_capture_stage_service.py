@@ -56,7 +56,7 @@ class Live:
         self.used.append((tenant_id, challenge_id))
         return self.challenge_ok
 
-    def check(self, images, tier):
+    def check(self, images, tier, **_ignored):
         self.calls.append(tier)
         return self.ir_verdict if tier == "infrared" and self.ir_verdict else self.live_verdict
 

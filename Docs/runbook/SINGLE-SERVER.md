@@ -26,3 +26,12 @@ Then follow `DEPLOY-ADMIN.md` (start, smoke check, the first Super Administrator
 
 ## Not done
 Run on a real server (none yet): the script was tried as a dry run and its refusals tested.
+
+## Options added in R115
+| Flag | What it does | Needs |
+|---|---|---|
+| `--install-docker` | Installs `docker.io` and `docker-compose-v2` from the distribution and starts Docker | Debian or Ubuntu, root |
+| `--swap-gb N` | Size (1 to 64) of the swap file made when the machine has no swap; default 2 | root |
+| `--tunnel` | Registers a Cloudflare tunnel with `cloudflared service install` | `cloudflared` installed; `TUNNEL_TOKEN_FILE` names a file with the token; the token is never printed |
+
+Without a flag the script does none of these. Add `--dry-run` to see every step first. Using the tunnel sends the console's traffic through Cloudflare: write that in the privacy statement first.

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R115 - Setup script: Docker install, swap size and tunnel on request</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R115 - Setup script: Docker install, swap size and tunnel on request</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>. Change request: CR-FDAPI-0002 (gap A13 (completion)). Built after the owner asked for the partly built P2 and P3 items to be completed.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API08-017</td>
+<td>Setup script: Docker install, swap size and tunnel on request</td>
+<td>S229, S230</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD v0.10, Suggested until ABC confirms):
+- FR-040.6: The one-server setup script shall, only when asked for with a flag, install Docker from the distribution's packages, make a swap file of a chosen size and register a Cloudflare tunnel from a token file; without a flag it shall do none of these.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S229</td>
+<td>Tests first and the building</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S230</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<p>The setup script from R113 only checked for Docker, made a 2 GB swap file and never touched a tunnel. It now has three opt-in flags: --install-docker (Debian or Ubuntu, root, distribution packages), --swap-gb N (1 to 64) and --tunnel (a Cloudflare tunnel; needs cloudflared installed and a token file; the token is never printed). Without a flag it does exactly what it did before. Every flag shows its step in a dry run and changes nothing there.</p>
+<ul>
+<li>Tests first: dry run without flags shows none of the three steps, dry run with all flags shows them and changes nothing, bad options refused, a real tunnel run needs the program and a token file</li>
+<li>Flag handling and the three steps in the script; header comment updated</li>
+<li>Runbook SINGLE-SERVER.md updated</li>
+</ul>
+<p>Files: source-code/scripts/deploy/server_setup.sh; backend/scripts/test_server_setup_script.py; Docs/runbook/SINGLE-SERVER.md</p>
+<h2>Recommendations this release is built on</h2>
+<ul>
+<li>R-18 The tunnel is built because the owner asked for the partly built item to be completed. It is opt-in, uses the customer's own Cloudflare token file, and the script never installs cloudflared itself. This replaces R-14 (no third-party tunnel) only for customers who ask.</li>
+<li>R-19 Docker is installed only from the distribution's own packages (docker.io and docker-compose-v2), never from a downloaded script.</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC pictures (A5): still pending.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>The Docker install and the tunnel registration have not been run on a real Debian or Ubuntu server, nor with a real Cloudflare token; only the refusals, the dry run and the syntax are proved here.</li>
+<li>The tunnel needs a Cloudflare account of the customer; hosting and data stay in India but traffic then passes through Cloudflare (to be written in the privacy statement before use).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3838 passed, 3 xfailed (libs, apps, tests); scripts 237 passed; capture agent 30 (last run R113); structure check passes)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (8 new tests in the script suite (14 in all); the script was run in dry-run mode with every flag on this PC)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Last run in R105; no database or migration change</td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change)</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Not run on real attack material or real flash captures</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

@@ -1,6 +1,6 @@
 # Pipeline status - FaceDetectAPI (FDAPI)
 
-Made 2026-12-11, after release R113 (R108 to R113 built: P2 and P3 gap items; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 15 (8 with nothing open, 7 with small items open); mostly built 7; partly built 5.
+Made 2026-12-11, after release R115 (R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 15 (8 with nothing open, 7 with small items open); mostly built 7; partly built 5.
 
 Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small items open = the epic works and is tested; only the listed items are left.
 
@@ -33,7 +33,7 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 |---|---|---|---|---|---|
 | EPIC-API-01 Enrolment | 15 | ◐ Mostly built | R77, R78, R105 | Calibration and measurement on ABC pictures (stand-in parts on Railway); duplicate-face guard built in R105 (owner decided: stays on) | ABC photos |
 | EPIC-API-02 Recognition | 17 | ◐ Mostly built | R77, R78, R84 | Measurement on ABC pictures; allowance read from tenant limits in the live path | ABC photos |
-| EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step built in the capture agent in R107 (other terminals still to add it) | ABC photos |
+| EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109, R114 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step built in the capture agent in R107 (other terminals still to add it) | ABC photos |
 | EPIC-API-06 Operations and reports | 11 | ◐ Mostly built | R86, R87, R91, R93, R95, R98 | Report jobs with status, signed download links, schedules (CSV reports and the console Reports page are built) | Queue and object storage for jobs and links |
 | EPIC-API-07 Privacy and data protection | 13 | ◐ Mostly built | R88 to R90, R96, R101 | The provider's written papers (encryption at rest, backups, restore test, region); a signed privacy statement | Hosting choice |
 | EPIC-API-04 Presence gate | 7 | ◔ Partly built | R78, R103 | Gate limits per group and their protected change; calibration on ABC pictures (3D head pose built in R103) | ABC photos |

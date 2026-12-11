@@ -50,7 +50,7 @@ class BurstDecisionPolicy:
     @story US-API03-003
     @subtask ST-API03-003-BE-04
     @owasp A02 AC-SEC-API-03-17
-    In plain words: `decide(scores, signals)` applies rules 1 to 5 in order. Values come from `LivenessSettings`; a caller cannot change one.
+    In plain words: `decide(scores, signals)` applies rules 1 to 9 in order. Values come from `LivenessSettings`; a caller cannot change one.
     The reason code names the rule only; the numbers stay in the log and in administrator-scope replies.
     @dependencies LivenessSettings
     Class RTM: US-API03-003 | ST-API03-003-BE-04 | no contract | A02 AC-SEC-API-03-17
@@ -65,7 +65,7 @@ class BurstDecisionPolicy:
         @story US-API03-003
         """
         for number, rule in enumerate((self._rule_frozen, lambda a, b: self._rule_appearance(a, b, pass_mark), self._rule_planar, self._rule_borderline, self._rule_glare,
-                                       self._rule_moves_with_border, self._rule_repeating_pattern), 1):
+                                       self._rule_moves_with_border, self._rule_repeating_pattern, self._rule_flat_nose, self._rule_no_flash_response), 1):
             code = rule(scores, signals)
             if code is not None:
                 return BurstDecision(self._softened(code, scores, allow_challenge), number)
@@ -156,6 +156,28 @@ class BurstDecisionPolicy:
         """
         s = self._s
         return "SCREEN_GLARE_SPOOF_SUSPECTED" if s.surround_rules_enabled and signals.moire >= s.rule7_moire_min and scores.mean < s.rule3_mean_max else None
+
+    def _rule_flat_nose(self, scores: BurstScores, signals: BurstSignals) -> str | None:
+        """
+        @method BurstDecisionPolicy._rule_flat_nose
+        @story US-API03-021
+        Rule 8: the face moved between photos (at least `parallax_min_motion` of the eye distance) but the nose moved only as the flat eye and mouth points say (below
+        `rule8_parallax_min`), and the score is not clearly real. A flat picture does that; a round head does not. Same reason code as rule 3. Not measured: no refusal.
+        """
+        s = self._s
+        flat = (s.parallax_enabled and signals.parallax_measured and signals.parallax < s.rule8_parallax_min and scores.mean < s.rule3_mean_max)
+        return "PLANAR_MOTION_SPOOF_DETECTED" if flat else None
+
+    def _rule_no_flash_response(self, scores: BurstScores, signals: BurstSignals) -> str | None:
+        """
+        @method BurstDecisionPolicy._rule_no_flash_response
+        @story US-API03-021
+        Rule 9: the challenge asked for flash colours, one photo was taken per colour, and the face did not take on the colour shown (below `rule9_flash_response_min`),
+        and the score is not clearly real. Same reason code as rule 5. Only runs when the colours were asked for, so a terminal that does not flash never meets it.
+        """
+        s = self._s
+        dull = s.flash_check_enabled and signals.flash_measured and signals.flash_response < s.rule9_flash_response_min and scores.mean < s.rule3_mean_max
+        return "SCREEN_GLARE_SPOOF_SUSPECTED" if dull else None
 
     def _rule_glare(self, scores: BurstScores, signals: BurstSignals) -> str | None:
         """

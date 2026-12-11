@@ -58,6 +58,12 @@ class LivenessSettings(BaseSettings):
     rule6_flow_min: float = Field(default=1.2, ge=0.0, le=100.0)
     rule7_moire_min: float = Field(default=30.0, ge=1.0, le=10000.0)
     surround_rules_enabled: bool = True
+    # R114: nose parallax (rule 8) and the flash-colour response (rule 9); both only refuse a score that is not clearly real (below rule3_mean_max)
+    parallax_enabled: bool = True
+    rule8_parallax_min: float = Field(default=0.03, ge=0.0, le=1.0)  # the nose's leftover movement, as a share of the eye distance, below which the face is flat
+    parallax_min_motion: float = Field(default=0.15, ge=0.0, le=5.0)  # the face must move at least this much (share of the eye distance) between two photos for the test to mean anything
+    flash_check_enabled: bool = True
+    rule9_flash_response_min: float = Field(default=0.004, ge=0.0, le=1.0)  # the least tint toward the flash colours (share of colour) a real face shows
     # single photo and infrared
     single_pass_min: float = Field(default=0.58, ge=0.0, le=1.0)
     ir_contrast_min: float = Field(default=14.0, ge=0.0, le=255.0)

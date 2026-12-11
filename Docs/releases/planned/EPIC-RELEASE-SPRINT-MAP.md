@@ -84,7 +84,9 @@ Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: Fac
 | R111 | S221, S222 | Database backup and restore test (US-API08-016) | 2 | **Done** |
 | R112 | S223, S224 | Identify every face of one photo (US-API02-019) | 2 | **Done** |
 | R113 | S225, S226 | Extra metrics and the one-server setup script (US-API06-012, US-API08-017) | 2 | **Done** |
-| R114 onward | S227 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
+| R114 | S227, S228 | Nose parallax and a real flash-colour check (US-API03-021) | 2 | **Done** |
+| R115 | S229, S230 | Setup script: Docker install, swap size and tunnel on request (US-API08-017) | 2 | **Done** |
+| R116 onward | S231 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
 
 The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.
 

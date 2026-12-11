@@ -61,7 +61,7 @@ class CaptureStageService:
         self._pass_mark_for = pass_mark_for  # tenant_id -> float | None (the saved live-person pass mark)
 
     def run(self, tenant_id: str, photos: list[str], ir_image: str | None, challenge_id: str | None, require_liveness: bool,
-            presence_on: bool = True, allow_challenge: bool = False) -> CaptureResult:
+            presence_on: bool = True, allow_challenge: bool = False, flash_key: str | None = None) -> CaptureResult:
         """
         @method CaptureStageService.run
         @story US-API01-002
@@ -78,7 +78,7 @@ class CaptureStageService:
         best = verdict.best()
         if not 0 <= best < len(images):  # a gate that names a photo that does not exist is not trusted
             raise PhotoRejectedException("INVALID_IMAGE", "The photo could not be used.", "Retake.")
-        live = self._live(images, ir, tier, self._pass_mark_for(tenant_id) if self._pass_mark_for is not None else None, allow_challenge) if require_liveness else LiveVerdict(is_live=True, tier="none")
+        live = self._live(images, ir, tier, self._pass_mark_for(tenant_id) if self._pass_mark_for is not None else None, allow_challenge, flash_key) if require_liveness else LiveVerdict(is_live=True, tier="none")
         return CaptureResult(best_image=images[best], best_index=best, figures=dict(verdict.figures), live=live, images=tuple(images))
 
     def _tenant_profile(self, tenant_id: str) -> Any:
@@ -104,7 +104,8 @@ class CaptureStageService:
             raise InvalidImageException() from None
         return self._decoder.decode(data)
 
-    def _live(self, images: list[DecodedImage], ir: DecodedImage | None, tier: Tier, pass_mark: float | None = None, allow_challenge: bool = False) -> LiveVerdict:
+    def _live(self, images: list[DecodedImage], ir: DecodedImage | None, tier: Tier, pass_mark: float | None = None, allow_challenge: bool = False,
+              flash_key: str | None = None) -> LiveVerdict:
         """
         @method CaptureStageService._live
         @story US-API01-002
@@ -113,6 +114,8 @@ class CaptureStageService:
         extra: dict[str, Any] = {} if pass_mark is None else {"pass_mark": pass_mark}  # the saved pass mark goes only when there is one
         if allow_challenge and len(images) > 1:
             extra["allow_challenge"] = True  # R106: only a burst can be asked to turn the head
+        if flash_key and len(images) > 1:
+            extra["flash_key"] = flash_key  # R114: the challenge id says whether flash colours were asked for and which
         first = verdict = self._live_port.check(images, "burst" if len(images) > 1 else "single", **extra)
         if ir is not None and verdict.is_live:
             verdict = self._live_port.check([ir], "infrared")

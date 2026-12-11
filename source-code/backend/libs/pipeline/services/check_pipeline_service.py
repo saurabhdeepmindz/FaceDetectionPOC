@@ -179,7 +179,8 @@ class CheckPipelineService:
     def _capture_and_embed(self, command: Any, policy: TenantCheckPolicy, timings: dict, turn: Any = None) -> tuple[Any, Any]:
         step = time.perf_counter()
         ask = self._turns is not None and turn is None and getattr(command, "allow_challenge", True)  # R106: a first call may be answered with a head-turn challenge; a resumed one may not
-        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on, ask)
+        flash = {"flash_key": command.challenge_id} if getattr(command, "challenge_id", None) else {}  # R114: the (already used) challenge id tells which flash colours were shown
+        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, None, policy.liveness_check_on, policy.presence_check_on, ask, **flash)
         timings["capture"] = round((time.perf_counter() - step) * 1000, 1)
         if turn is not None:
             self._check_turn(seen, turn, policy)

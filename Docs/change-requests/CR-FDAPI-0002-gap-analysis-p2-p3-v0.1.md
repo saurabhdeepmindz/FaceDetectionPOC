@@ -19,3 +19,10 @@ Additive only: new reply field `ambiguous_match` on identify; new route `POST /v
 
 ## Decisions
 All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R-1 to R-15). The per-tenant switch for the duplicate guard comes later, not now (owner, 10 December 2026).
+
+## Completion of the partly built items (11 December 2026)
+| Release | Sprints | Story | Gap | What |
+|---|---|---|---|---|
+| R114 | S227, S228 | US-API03-021 | A7 (completion) | Nose parallax and a real flash-colour check |
+| R115 | S229, S230 | US-API08-017 | A13 (completion) | Setup script: Docker install, swap size and tunnel on request |
+| - | - | US-TEN10-015 | A9 | Closed without new code: the Accuracy page already has the curves and the CSV export; the runner came in R110 |

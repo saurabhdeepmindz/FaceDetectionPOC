@@ -20,6 +20,12 @@ The owner said "I will go with your recommendations" and went away while the P2 
 | R-13 | Identify every face of one photo | At most 8 faces per photo, each counted as one check | Accepted by default (owner away) | R112 |
 | R-14 | Extra metrics and the one-server setup script | No third-party tunnel in the setup script: data stays on the India-hosted server; a tunnel is a separate decision | Accepted by default (owner away) | R113 |
 | R-15 | Extra metrics and the one-server setup script | The setup script never installs software or opens a port and never overwrites an existing settings file | Accepted by default (owner away) | R113 |
+| R-16 | Nose parallax and a real flash-colour check | Flash colours are a real check now (the owner asked for the partly built items to be completed): it runs only when the terminal asked for flash colours with the challenge, so a terminal that does not flash is never judged by it. | Owner asked to complete the partly built items (11 Dec) | R114 |
+| R-17 | Nose parallax and a real flash-colour check | The new rules refuse only a score under 0.85 and reuse the reason codes PLANAR_MOTION_SPOOF_DETECTED and SCREEN_GLARE_SPOOF_SUSPECTED (no contract change); both have off switches (`FDAPI_LIVENESS_PARALLAX_ENABLED`, `FDAPI_LIVENESS_FLASH_CHECK_ENABLED`). | Owner asked to complete the partly built items (11 Dec) | R114 |
+| R-18 | Setup script: Docker install, swap size and tunnel on request | The tunnel is built because the owner asked for the partly built item to be completed. It is opt-in, uses the customer's own Cloudflare token file, and the script never installs cloudflared itself. This replaces R-14 (no third-party tunnel) only for customers who ask. | Owner asked to complete the partly built items (11 Dec) | R115 |
+| R-19 | Setup script: Docker install, swap size and tunnel on request | Docker is installed only from the distribution's own packages (docker.io and docker-compose-v2), never from a downloaded script. | Owner asked to complete the partly built items (11 Dec) | R115 |
+
+**Update 11 Dec 2026:** the owner asked for the partly built items to be completed, so R-7 (no nose parallax or flash check), R-9 (no screen) and R-14/R-15 (no tunnel or Docker install) are changed: see R-16 to R-19. For A9 no screen was added because the Accuracy page already has the curves and CSV export.
 
 ## 2. Things to check when you are back
 | What | Why it matters | Cost to change |
@@ -33,5 +39,4 @@ The owner said "I will go with your recommendations" and went away while the P2 
 ## 3. Not built, on purpose
 - **A8 Kiosk screen:** deferred (R-3).
 - **A14 Platform face directory:** refused (R-5).
-- **Nose parallax and the flash-colour check (part of A7):** no hardware to try them on; flash colours stay as they are (R-7).
 - **A5 tuning on ABC's pictures:** blocked; first look in `LOCAL-PICTURE-CHECK-2026-12-10.md`.

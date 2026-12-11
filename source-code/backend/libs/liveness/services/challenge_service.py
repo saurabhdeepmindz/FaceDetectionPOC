@@ -16,6 +16,7 @@
 @contract C-API03-02
 """
 
+import hashlib
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -26,11 +27,20 @@ from libs.liveness.ports.challenge_store_port import ChallengeStorePort
 
 COLOURS = ("red", "green", "blue", "yellow", "white")
 FLASH_LENGTH = 4
+FLASH_PREFIX = "fl."  # R114: a challenge issued with flash colours starts with this, so the check knows, without a store change, that the colours were asked for
+
+
+def flash_sequence_for(challenge_id: str | None) -> tuple[str, ...] | None:
+    """The flash colours of a challenge id that was issued with flash (four colours taken from a hash of the id), else None."""
+    if not challenge_id or not challenge_id.startswith(FLASH_PREFIX):
+        return None
+    digest = hashlib.sha256(challenge_id.encode("utf-8")).digest()
+    return tuple(COLOURS[digest[i] % len(COLOURS)] for i in range(FLASH_LENGTH))
 
 
 @dataclass(frozen=True)
 class IssuedChallenge:
-    """What the caller gets: the id, when it ends, and the optional flash colours (measured but not part of the decision)."""
+    """What the caller gets: the id, when it ends, and the optional flash colours (R114: with flash, the check measures whether the face takes on each colour; the colours are in the id, which then starts with "fl.")."""
 
     challenge_id: str
     expires_at: datetime
@@ -61,9 +71,9 @@ class ChallengeService:
         The tenant comes from the key, never from the caller's body. The store removes the challenge by itself after its life.
         """
         life = self._settings.challenge_life_seconds
-        challenge_id = self._tokens.new_token(24)
+        challenge_id = (FLASH_PREFIX if with_flash else "") + self._tokens.new_token(24)
         self._store.put(challenge_id, tenant_id, life)
-        return IssuedChallenge(challenge_id, self._clock.now_utc() + timedelta(seconds=life), self._flash_sequence() if with_flash else None)
+        return IssuedChallenge(challenge_id, self._clock.now_utc() + timedelta(seconds=life), flash_sequence_for(challenge_id))
 
     def consume(self, tenant_id: str, challenge_id: str) -> None:
         """
@@ -86,12 +96,3 @@ class ChallengeService:
         except InvalidChallengeException:
             return False
         return True
-
-    def _flash_sequence(self) -> tuple[str, ...]:
-        """
-        @method ChallengeService._flash_sequence
-        @story US-API03-006
-        Four colours chosen with the secure random source.
-        """
-        digits = self._tokens.new_digits(6)[:FLASH_LENGTH]
-        return tuple(COLOURS[int(d) % len(COLOURS)] for d in digits)

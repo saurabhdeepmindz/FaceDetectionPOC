@@ -45,12 +45,13 @@ def environment(**extra):
 
 
 class TestText:
-    def test_strict_private_and_it_installs_nothing_for_you(self):
+    def test_strict_private_and_every_install_or_tunnel_step_sits_behind_a_flag(self):
         """@tc TC-API08-017-S01"""
         text = SCRIPT.read_text(encoding="utf-8")
         assert "set -euo pipefail" in text and "umask 077" in text and "chmod 600 .env.deploy" in text
-        for forbidden in ("apt-get", "yum install", "curl ", "wget ", "cloudflared", "ufw ", "iptables", "docker compose up"):
+        for forbidden in ("yum install", "curl ", "wget ", "ufw ", "iptables", "docker compose up", "cloudflared tunnel run"):
             assert forbidden not in text.replace("docker compose -f docker-compose.deploy.yml -f docker-compose.production.yml --env-file .env.deploy up", "")
+        assert 'if [ "$TUNNEL" = 1 ]' in text and "elif [ \"$INSTALL_DOCKER\" = 1 ]" in text  # R116: the two optional steps are guarded by their flags
 
     def test_no_secret_is_printed(self):
         """@tc TC-API08-017-S02"""
@@ -85,3 +86,40 @@ class TestRun:
         (tmp_path / ".env.deploy").write_text("KEEP=me\n", encoding="utf-8")
         code, out, _ = run(["--dry-run"], environment(CONSOLE_BASE_URL="https://c.example.org"), tmp_path)
         assert code == 0 and "left as it is" in out and (tmp_path / ".env.deploy").read_text(encoding="utf-8") == "KEEP=me\n"
+
+
+@needs_bash
+class TestOptionalSteps:
+    """R116: the Docker install, the swap size and the tunnel exist only when asked for."""
+
+    def test_without_a_flag_none_of_the_three_steps_appears(self, tmp_path):
+        """@tc TC-API08-017-P05"""
+        folder(tmp_path)
+        code, out, _ = run(["--dry-run"], environment(CONSOLE_BASE_URL="https://c.example.org"), tmp_path)
+        assert code == 0 and "apt-get" not in out and "tunnel" not in out.lower().replace("no tunnel", "")
+
+    def test_the_flags_show_their_steps_in_a_dry_run_and_change_nothing(self, tmp_path):
+        """@tc TC-API08-017-P06"""
+        folder(tmp_path)
+        before = sorted(p.name for p in tmp_path.iterdir())
+        code, out, _ = run(["--dry-run", "--install-docker", "--tunnel", "--swap-gb", "4"], environment(CONSOLE_BASE_URL="https://c.example.org"), tmp_path)
+        assert code == 0 and "would register the tunnel" in out and sorted(p.name for p in tmp_path.iterdir()) == before
+        if "found:" not in out:
+            assert "apt-get install" in out
+
+    @pytest.mark.parametrize("args", [["--swap-gb", "0"], ["--swap-gb", "65"], ["--swap-gb", "x"], ["--swap-gb"], ["--nonsense"]])
+    def test_bad_options_are_refused(self, tmp_path, args):
+        """@tc TC-API08-017-P07"""
+        folder(tmp_path)
+        assert run(["--dry-run", *args], environment(CONSOLE_BASE_URL="https://c.example.org"), tmp_path)[0] == 2
+
+    def test_a_real_tunnel_run_needs_the_program_and_a_token_file(self, tmp_path):
+        """@tc TC-API08-017-S03"""
+        folder(tmp_path)
+        env = environment(CONSOLE_BASE_URL="https://c.example.org", PATH="/nonexistent-" + str(tmp_path))
+        # no cloudflared on this path, so a real run is refused before anything is changed (docker check comes first, so it is skipped by pre-made certs and .env.deploy)
+        (tmp_path / ".env.deploy").write_text("KEEP=me\n", encoding="utf-8")
+        (tmp_path / "certs").mkdir()
+        (tmp_path / "certs" / "ca.pem").write_text("x", encoding="utf-8")
+        code, _, _ = run(["--tunnel"], env, tmp_path)
+        assert code != 0 and (tmp_path / ".env.deploy").read_text(encoding="utf-8") == "KEEP=me\n"

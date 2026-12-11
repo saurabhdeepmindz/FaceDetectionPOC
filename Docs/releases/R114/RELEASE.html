@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R114 - Nose parallax and a real flash-colour check</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R114 - Nose parallax and a real flash-colour check</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>. Change request: CR-FDAPI-0002 (gap A7 (completion)). Built after the owner asked for the partly built P2 and P3 items to be completed.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API03-021</td>
+<td>Nose parallax and a real flash-colour check</td>
+<td>S227, S228</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD v0.10, Suggested until ABC confirms):
+- FR-017.10: The burst check shall also measure the nose against the eyes and mouth between photos (a flat picture leaves no nose movement of its own) and, when the challenge asked for flash colours, whether the face takes on each colour shown; a burst that fails either, with a score that is not clearly real, shall be refused with the existing reason codes.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S227</td>
+<td>Tests first and the building</td>
+<td>7</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S228</td>
+<td>Gate and close</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<p>Two signals that were missing from the burst check are now built. (1) Nose parallax: a real head is round, so when it moves the nose shifts differently from the eyes and mouth; a held photo or screen moves as one flat sheet. (2) Flash colours: the challenge can already hand the terminal four colours to show; the check now reads the colour of the face in each photo and refuses a face that does not take on the colour shown (a recording or a picture does not react to the light). The colours are now part of the challenge id (it starts with fl.), so nothing extra is stored.</p>
+<ul>
+<li>Tests first: parallax of flat and round heads, flash response of reacting, dull and wrong-order pictures, rules 8 and 9, the challenge id</li>
+<li>Nose parallax service (affine fit of eyes and mouth corners; nose residual as a share of the eye distance)</li>
+<li>Flash-colour response in the burst signals (face tint toward the colour shown)</li>
+<li>Decision rules 8 (flat nose) and 9 (no flash response), new settings with ranges and off switches</li>
+<li>Flash colours derived from the challenge id; id of a flash challenge starts with fl.; colours handed from the pipeline to the burst check</li>
+<li>Wiring of the parallax service with the real detector; existing fakes accept the new argument</li>
+<li>Changed the text that said the colours were not part of the decision</li>
+</ul>
+<p>Files: libs/ml_runtime/services/face_parallax_service.py (new); libs/ml_runtime/services/opencv_burst_signals_service.py; libs/liveness/policies/burst_decision_policy.py; libs/liveness/services/burst_liveness_service.py; libs/liveness/services/challenge_service.py; config/liveness.py; libs/pipeline/services/capture_stage_service.py, live_person_stage_service.py, check_pipeline_service.py; apps/recognition_api/runtime/pipeline_wiring.py</p>
+<h2>Recommendations this release is built on</h2>
+<ul>
+<li>R-16 Flash colours are a real check now (the owner asked for the partly built items to be completed): it runs only when the terminal asked for flash colours with the challenge, so a terminal that does not flash is never judged by it.</li>
+<li>R-17 The new rules refuse only a score under 0.85 and reuse the reason codes PLANAR_MOTION_SPOOF_DETECTED and SCREEN_GLARE_SPOOF_SUSPECTED (no contract change); both have off switches (<code>FDAPI_LIVENESS_PARALLAX_ENABLED</code>, <code>FDAPI_LIVENESS_FLASH_CHECK_ENABLED</code>).</li>
+</ul>
+<h2>Not in this release</h2>
+<ul>
+<li>Threshold tuning on ABC pictures (A5): still pending.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>The limits (parallax 0.03, flash response 0.004, motion 0.15) are not tuned: no real attack material and no real flash captures exist yet (A5). Made-up pictures prove the arithmetic only.</li>
+<li>A terminal must ask for the colours (<code>GET challenge?flash=true</code>), show them on its screen and take one photo per colour; the capture agent does not do this yet.</li>
+<li>A person in strong daylight may show a weak flash response: the rule only refuses when the score is also below 0.85.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 3838 passed, 3 xfailed (libs, apps, tests); scripts 237 passed; capture agent 30 (last run R113); structure check passes)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (31 new tests: rules 8 and 9 (6), parallax and flash measures (13), challenge id and wiring (12); the whole backend suite passed)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (secrets scan, structure and security suites clean)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run (PA-01)</td>
+<td>Last run in R105; no database or migration change</td>
+</tr>
+<tr>
+<td>Vitest and Playwright</td>
+<td>Not re-run (no console change)</td>
+</tr>
+<tr>
+<td>Real models and real people</td>
+<td>Not run on real attack material or real flash captures</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

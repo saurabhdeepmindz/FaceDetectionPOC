@@ -15,6 +15,7 @@ RING = (0.12, 0.88)  # the band just outside the face zone: from the edge of the
 MIN_FACE_MOVE = 0.3  # pixels of average movement inside the face zone below which the ring ratio is not measured
 MOIRE_BAND = (0.12, 0.5)  # cycles per pixel: the middle and high frequencies where the pixel grid of a screen shows
 MOIRE_BINS = 24
+FLASH_DIRECTIONS = {"red": (1, 0, 0), "green": (0, 1, 0), "blue": (0, 0, 1), "yellow": (1, 1, 0), "white": (1, 1, 1)}  # R, G, B of the colour the terminal shows
 POINTS = ((0.35, 0.40), (0.65, 0.40), (0.50, 0.55), (0.40, 0.70), (0.60, 0.70))  # eyes, nose, mouth corners as shares of the picture
 
 
@@ -32,7 +33,7 @@ class OpenCvBurstSignalsService:
     def __init__(self, flow: Callable[[Any, Any], Any] | None = None) -> None:
         self._flow_fn = flow
 
-    def burst_signals(self, images: list[DecodedImage]) -> BurstSignals:
+    def burst_signals(self, images: list[DecodedImage], flash: tuple[str, ...] | None = None) -> BurstSignals:
         """
         @method OpenCvBurstSignalsService.burst_signals
         @story US-API03-002
@@ -48,7 +49,7 @@ class OpenCvBurstSignalsService:
         busiest = flows[speeds.index(max(speeds))]
         return BurstSignals(face_change=max(self._face_change(a, b) for a, b in pairs), rigidity=min(self._rigidity(f) for f in flows),
                             flow_speed=max(speeds), landmark_motion=max(self._landmark_motion(f) for f in flows), glare=max(self._glare(g) for g in grays),
-                            ring_ratio=self._ring_ratio(busiest), moire=min(self._moire(g) for g in grays))
+                            ring_ratio=self._ring_ratio(busiest), moire=min(self._moire(g) for g in grays), **self._flash_fields(images, flash))
 
     @staticmethod
     def _gray(image: DecodedImage) -> Any:
@@ -127,6 +128,42 @@ class OpenCvBurstSignalsService:
         outer[int(h * FACE_ZONE[0]):int(h * FACE_ZONE[1]), int(w * FACE_ZONE[0]):int(w * FACE_ZONE[1])] = False
         around = float(magnitude[outer].mean()) if outer.any() else 0.0
         return float(min(2.0, around / inside))
+
+    def _flash_fields(self, images: list[DecodedImage], flash: tuple[str, ...] | None) -> dict[str, Any]:
+        """R114: `flash_response` and `flash_measured` when one coloured photo was taken for each flash colour; empty otherwise (the defaults say "not measured")."""
+        response = self._flash_response(images, flash)
+        return {} if response is None else {"flash_response": response, "flash_measured": True}
+
+    def _flash_response(self, images: list[DecodedImage], flash: tuple[str, ...] | None) -> float | None:
+        """The face zone's mean colour of each photo is turned into shares of red, green and blue; minus the burst's average share, it is the tint of that photo. The tint is
+        projected on the direction of the colour shown for that photo (its share minus an equal third each); white shows none and is skipped. The mean of those projections is
+        positive when the face takes on the colour of the screen, about zero for a picture that does not react to the light. None when it cannot be told."""
+        import numpy
+
+        if not flash or len(flash) != len(images):
+            return None
+        means = []
+        for image in images:
+            pixels = numpy.asarray(image.pixels, dtype=numpy.float32)
+            if pixels.ndim != 3 or pixels.shape[2] < 3:
+                return None
+            zone = self._zone(pixels)[..., :3].reshape(-1, 3).mean(axis=0)  # B, G, R order of the decoder
+            total = float(zone.sum())
+            if total <= 0.0:
+                return None
+            means.append(numpy.array([zone[2], zone[1], zone[0]]) / total)
+        average = numpy.mean(means, axis=0)
+        parts = []
+        for share, name in zip(means, flash, strict=True):
+            direction = FLASH_DIRECTIONS.get(name)
+            if direction is None:
+                return None
+            wanted = numpy.array(direction, dtype=float)
+            wanted = wanted / wanted.sum() - 1.0 / 3.0
+            size = float(numpy.linalg.norm(wanted))
+            if size > 1e-9:
+                parts.append(float(numpy.dot(share - average, wanted / size)))
+        return float(numpy.mean(parts)) if len(parts) >= 2 else None
 
     def _moire(self, gray: Any) -> float:
         """The strongest peak of the spectrum of the face zone in the middle and high frequencies, divided by the average level at the same frequency (so the natural fall of

@@ -20,7 +20,7 @@ from dataclasses import replace
 from typing import Any
 
 from libs.common import ForbiddenException, RejectionReplyPolicy, ServiceUnavailableException
-from libs.liveness import LivenessInput, WeakerTierPolicy
+from libs.liveness import LivenessInput, WeakerTierPolicy, flash_sequence_for
 from libs.ml_runtime import DecodedImage
 from libs.pipeline.ports.live_person_port import LiveVerdict, Tier
 
@@ -56,7 +56,7 @@ class LivePersonStageService:
                 raise ServiceUnavailableException() from None
             return False  # only reached if a changed policy allowed it; a challenge that could not be checked is still not accepted
 
-    def check(self, images: list[DecodedImage], tier: Tier, pass_mark: float | None = None, allow_challenge: bool = False) -> LiveVerdict:
+    def check(self, images: list[DecodedImage], tier: Tier, pass_mark: float | None = None, allow_challenge: bool = False, flash_key: str | None = None) -> LiveVerdict:
         """
         @method LivePersonStageService.check
         @story US-API03-002
@@ -67,7 +67,7 @@ class LivePersonStageService:
             return self._verdict(code is None, "infrared", None, code)
         if not self._policy.allow(tier, False, True, self._weaker_allowed):
             raise ForbiddenException("single photo is not allowed for this tenant")
-        seen = self._checker.check(LivenessInput(list(images), pass_mark=pass_mark, allow_challenge=allow_challenge))
+        seen = self._checker.check(LivenessInput(list(images), pass_mark=pass_mark, allow_challenge=allow_challenge, flash=flash_sequence_for(flash_key)))
         out = self._verdict(seen.is_live, seen.tier, seen.score, None if seen.is_live else seen.code)
         return replace(out, pass_code=seen.code if seen.is_live else None, weaker_tier=seen.weaker_tier, signals=dict(seen.signals))
 

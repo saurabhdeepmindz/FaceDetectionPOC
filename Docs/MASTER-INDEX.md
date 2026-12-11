@@ -62,7 +62,7 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | LLD v0.2 change lists, API-01, API-03, API-04 | `modules/API/lld/EPIC-API-0{1,3,4}/*-v0.2.md` | 10 Dec 2026 | Written; pseudo-code not extended |
 | Stories addendum R103 to R106 | `modules/API/stories/STORIES-ADDENDUM-R103-R106-v0.1.md` | 10 Dec 2026 | Four stories; epic stories.json not regenerated |
 | Releases R103 to R107 (S205 to S214) | `releases/R103/` to `releases/R107/` | 10 Dec 2026 | Closed, Go |
-| Releases R108 to R113 (S215 to S226) | `releases/R108/` to `releases/R113/` | 11 Dec 2026 | Closed, Go |
+| Releases R108 to R115 (S215 to S230) | `releases/R108/` to `releases/R115/` | 11 Dec 2026 | Closed, Go |
 | Recommendations accepted by default | `reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` | 11 Dec 2026 | For owner review |
 | HLD v0.12, FRD addendum v0.10, CR-FDAPI-0002 | `HLD/`, `FRD/`, `change-requests/` | 11 Dec 2026 | Draft |
 | Swagger sprint R8/S16 (tasks, results) | `releases/R8/sprints/S16/` | /dev, 6 Dec 2026 | Built; 957 tests pass |

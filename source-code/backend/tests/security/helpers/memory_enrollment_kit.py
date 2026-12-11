@@ -132,7 +132,7 @@ class OkLive:
     def consume_challenge(self, tenant_id, challenge_id):
         return True
 
-    def check(self, images, tier):
+    def check(self, images, tier, **_ignored):
         self.calls += 1
         return LiveVerdict(self.ok, tier, 0.9, None if self.ok else "SPOOF_DETECTED_PASSIVE_PAD")
 

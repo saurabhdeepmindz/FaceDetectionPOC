@@ -31,6 +31,10 @@ class BurstSignals:
     landmark_motion: float
     glare: float
     ring_ratio: float = 0.0  # R109: movement just outside the face zone as a share of the movement inside it (a held photo moves with its border); 0 when the face does not move
+    parallax: float = 0.0  # R114: the nose's movement left over after the eyes and mouth corners are fitted, as a share of the eye distance (a flat picture leaves almost none)
+    parallax_measured: bool = False  # R114: False when a face or its landmarks were missing in a photo, or the face hardly moved
+    flash_response: float = 0.0  # R114: the average tint of the face toward the colour shown on the screen for each photo (share of colour)
+    flash_measured: bool = False  # R114: False unless the challenge asked for flash colours and there is one photo per colour
     moire: float = 0.0  # R109: strength of the sharpest repeating pattern in the face zone, as a multiple of the usual level at that frequency (a screen shows one)
 
 
@@ -44,4 +48,4 @@ class BurstSignalsPort(Protocol):
     Class RTM: US-API03-002 | ST-API03-002-BE-02 | no contract
     """
 
-    def burst_signals(self, images: list[DecodedImage]) -> BurstSignals: ...
+    def burst_signals(self, images: list[DecodedImage], flash: tuple[str, ...] | None = None) -> BurstSignals: ...
