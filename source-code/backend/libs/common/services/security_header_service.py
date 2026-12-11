@@ -29,6 +29,14 @@ API_SET = {
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
     "Referrer-Policy": "no-referrer",
 }
+# The interactive API pages (Swagger and ReDoc) load their script and style from one public CDN and run one small inline start-up script,
+# so only those two paths get a wider policy. Every other route keeps `default-src 'none'`. Nothing else is opened: no other host, no frames.
+DOCS_PATHS = ("/docs", "/redoc")
+DOCS_POLICY = (
+    "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; "
+    "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.redoc.ly; font-src https://fonts.gstatic.com; worker-src blob:; connect-src 'self'; "
+    "frame-ancestors 'none'; base-uri 'none'"
+)
 CONSOLE_POLICY = (
     "default-src 'self'; script-src 'self' 'nonce-{n}'; style-src 'self' 'nonce-{n}'; img-src 'self' data:; "
     "connect-src 'self'{api}; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
@@ -59,6 +67,8 @@ class SecurityHeaderService:
         """
         if kind == "api":
             headers = {**API_SET, **COMMON}
+            if path in DOCS_PATHS:
+                headers["Content-Security-Policy"] = DOCS_POLICY
         elif kind == "console":
             headers = {**self._console_set(nonce, api_origin), **COMMON}
         else:

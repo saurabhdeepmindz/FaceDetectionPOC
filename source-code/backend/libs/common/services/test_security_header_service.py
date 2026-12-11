@@ -112,3 +112,22 @@ class TestSecurityHeaderService:
         headers = SecurityHeaderService().headers_for("api", path=path)
         for name, value in API_SET.items():
             assert headers[name] == value
+
+    @pytest.mark.parametrize("path", ["/docs", "/redoc"])
+    def test_the_api_pages_may_load_their_viewer_from_the_cdn(self, path):
+        """
+        @story US-SEC01-021
+        In plain words: /docs and /redoc may load the viewer script from the one CDN, still no frames, and everything else keeps the strict policy.
+        """
+        policy = SecurityHeaderService().headers_for("api", path=path)["Content-Security-Policy"]
+        assert "script-src 'self' https://cdn.jsdelivr.net" in policy
+        assert "frame-ancestors 'none'" in policy and "default-src 'none'" in policy
+        assert "*" not in policy
+
+    @pytest.mark.parametrize("path", ["/", "/docs/x", "/v1/docs", "/openapi.json", "/admin/v1/auth/sign-in"])
+    def test_other_routes_keep_the_strict_policy(self, path):
+        """
+        @story US-SEC01-021
+        In plain words: only the two viewer pages are widened; any other path, even a similar one, keeps the strict policy.
+        """
+        assert SecurityHeaderService().headers_for("api", path=path)["Content-Security-Policy"] == API_SET["Content-Security-Policy"]
