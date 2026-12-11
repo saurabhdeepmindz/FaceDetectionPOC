@@ -154,6 +154,7 @@ class DashboardService:
             got["has_data"] = await repo.has_data()
             if with_extras:
                 got["extras"] = await repo.extras(window)
+                got["enrolled"] = await repo.enrolled()
             got["usage"] = await self._usage_of(session, tenant)
             if step is not None:
                 got["series"] = await repo.series(window, step)
@@ -165,6 +166,13 @@ class DashboardService:
     def _mix(f: Figures) -> list[dict[str, Any]]:
         calls = f.matched + f.not_matched + f.refused + f.spoof
         return [{"outcome": k, "count": n, "share_percent": _share(n, calls)} for k, n in (("matched", f.matched), ("not_matched", f.not_matched), ("refused", f.refused), ("spoof", f.spoof))]
+
+    @staticmethod
+    def _decision_mix(f: Figures) -> list[dict[str, Any]]:
+        """R127: the five-part mix of the tenant dashboard donut; roaming is told apart from the other refusals, so the parts add up to the same total as `outcome_mix`."""
+        calls = f.matched + f.not_matched + f.refused + f.spoof
+        other = max(0, f.refused - f.roaming)
+        return [{"outcome": k, "count": n, "share_percent": _share(n, calls)} for k, n in (("matched", f.matched), ("not_matched", f.not_matched), ("refused", other), ("roaming", f.roaming), ("spoof", f.spoof))]
 
     @staticmethod
     def _reasons(rows: list[ReasonCount]) -> list[dict[str, Any]]:
@@ -193,8 +201,9 @@ class DashboardService:
         limit, used = got["usage"]
         return {
             "from": first.isoformat(), "to": last.isoformat(), "gate": window.gate,
-            "tiles": {"checks": checks, "spoofs_blocked": f.spoof, "refused": refused, "refused_percent": _share(refused, checks + refused), "latency_p95_ms": f.p95_ms, "latency_avg_ms": f.avg_ms, "target_ms": TARGET_MS},
-            "outcome_mix": self._mix(f), "reasons": self._reasons(got["reasons"]),
+            "tiles": {"checks": checks, "spoofs_blocked": f.spoof, "refused": refused, "refused_percent": _share(refused, checks + refused), "latency_p95_ms": f.p95_ms, "latency_avg_ms": f.avg_ms, "target_ms": TARGET_MS,
+                      "roaming_filtered": f.roaming, "enrolled_profiles": int(got.get("enrolled", 0))},
+            "outcome_mix": self._mix(f), "decision_mix": self._decision_mix(f), "reasons": self._reasons(got["reasons"]),
             "allowance": {"limit": limit or 0, "used": used, "percent": _share(used, limit or 0)},
             "extras": self._extras(got["extras"]),
             "has_data": bool(got["has_data"]), "tenant_status": await self._status_of(tenant) or "active",

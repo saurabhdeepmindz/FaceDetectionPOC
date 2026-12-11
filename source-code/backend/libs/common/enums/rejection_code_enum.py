@@ -19,6 +19,10 @@
 from enum import StrEnum
 
 
+# R126/R127: the refusals that say where the face stood (too far, off centre, head turned or tilted); the dashboards count them as "roaming filtered".
+ROAMING_CODES = ("ROAMING_TOO_FAR", "FACE_OFF_CENTER", "HEAD_TURNED_AWAY", "HEAD_TILTED_AWAY", "HEAD_TILTED_ROLL")
+
+
 class RejectionCode(StrEnum):
     """
     @class RejectionCode

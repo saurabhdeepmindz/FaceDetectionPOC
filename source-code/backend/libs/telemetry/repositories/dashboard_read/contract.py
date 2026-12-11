@@ -29,6 +29,7 @@ class Figures:
     spoof: int = 0
     p95_ms: float | None = None
     avg_ms: float | None = None
+    roaming: int = 0  # R127: refusals for where the face stood; they are also part of `refused`
 
 
 @dataclass(frozen=True)
@@ -109,6 +110,10 @@ class DashboardReadRepository(ABC):
     @abstractmethod
     async def gates(self) -> list[Gate]:
         """The active groups of the tenant."""
+
+    async def enrolled(self) -> int:
+        """R127: the number of active people (enrolled profiles) of the tenant."""
+        return 0
 
     @abstractmethod
     async def has_data(self) -> bool:

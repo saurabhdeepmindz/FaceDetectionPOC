@@ -36,3 +36,4 @@ All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R
 | R124 | S245, S246 | US-API02-002 | - | Photos per check as a setting (one by default) |
 | R125 | S247, S248 | US-API04-003, 004 | - | Group gate limits used by the live check; console section |
 | R126 | S249, S250 | US-PLT03-020, 021 | - | Platform dashboard: platform-wide graphs on the Platform Overview page |
+| R127 | S251, S252 | US-TEN01-030 to 032 | 0038 | Tenant dashboard: decision mix, recent checks with person and match %, registered directory |

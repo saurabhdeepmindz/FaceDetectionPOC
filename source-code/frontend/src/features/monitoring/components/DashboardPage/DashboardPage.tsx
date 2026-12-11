@@ -19,6 +19,7 @@ import { Button } from '../../../../components/ui/Button';
 import { DASHBOARD_TEXT as T } from '../../constants/dashboard.constants';
 import type { DashboardState, PanelNote } from '../../hooks/useDashboard';
 import type { KpiExtras, KpiFilter, KpiSeries, KpiSummary, PanelMetric } from '../../types/kpis.types';
+import { OutcomeDonut } from '../OutcomeDonut/OutcomeDonut';
 import { PanelCard } from '../PanelCard';
 import { SeriesChart } from '../SeriesChart';
 
@@ -76,6 +77,8 @@ function Tiles({ s }: { s: KpiSummary }) {
       <div className="card" data-testid="tile-spoofs"><div className="card-body"><h2>{T.tiles.spoofs}</h2><strong>{T.figure(s.tiles.spoofs_blocked)}</strong></div></div>
       <div className="card" data-testid="tile-refused"><div className="card-body"><h2>{T.tiles.refused}</h2><strong>{T.figure(s.tiles.refused)}</strong><p className="help">{T.refusedOf(s.tiles.refused_percent)}</p></div></div>
       <div className="card" data-testid="tile-latency"><div className="card-body"><h2>{T.tiles.latency}</h2><strong>{T.latency(s.tiles.latency_p95_ms)}</strong><p className={slow ? 'alert warning' : 'help'}>{T.target(s.tiles.target_ms)}</p></div></div>
+      <div className="card" data-testid="tile-enrolled"><div className="card-body"><h2>{T.tiles.enrolled}</h2><strong>{T.figure(s.tiles.enrolled_profiles ?? 0)}</strong><p className="help">{T.enrolledHelp}</p></div></div>
+      <div className="card" data-testid="tile-roaming"><div className="card-body"><h2>{T.tiles.roaming}</h2><strong>{T.figure(s.tiles.roaming_filtered ?? 0)}</strong><p className="help">{T.roamingHelp}</p></div></div>
     </div>
   );
 }
@@ -125,6 +128,12 @@ function Panels({ s, series, note, onExport }: { s: KpiSummary; series: KpiSerie
   const pts = series.points;
   return (
     <>
+      <div className="card" data-testid="dashboard-decisions">
+        <div className="card-body">
+          <h2>{T.decisionTitle}</h2>
+          <OutcomeDonut label={T.decisionTitle} slices={(s.decision_mix ?? s.outcome_mix).map((m) => ({ key: m.outcome, label: T.decisionNames[m.outcome] ?? T.outcomeNames[m.outcome] ?? m.outcome, count: m.count }))} />
+        </div>
+      </div>
       <PanelCard metric="outcome" note={note} onExport={onExport} graph={<Bars rows={mix} empty={T.noPoints} />} table={<Table head={T.columns.outcome} rows={mix.map((m) => [m.label, m.count, T.share(m.share)])} empty={T.noPoints} />} />
       <PanelCard metric="reason" note={note} onExport={onExport} graph={<Bars rows={reasons} empty={T.noReasons} />} table={<Table head={T.columns.reason} rows={reasons.map((r) => [r.label, r.count, T.share(r.share)])} empty={T.noReasons} />} />
       <PanelCard metric="checks" note={note} onExport={onExport} graph={pts.length === 0 ? <p className="help">{T.noPoints}</p> : <SeriesChart kind="checks" points={pts} target={series.target_ms} label={T.panels.checks} />} table={<Table head={T.columns.checks} rows={pts.map((p) => [T.slot(p.at), p.checks])} empty={T.noPoints} />} />

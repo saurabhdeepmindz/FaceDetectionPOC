@@ -17,3 +17,5 @@
 export { EmployeesRoute } from './components/EmployeesRoute';
 export type { EmployeesRouteProps } from './components/EmployeesRoute';
 export { EMPLOYEES_PATH } from './constants/employees.constants';
+export { DirectoryPanel } from './components/DirectoryPanel';
+export type { DirectoryPanelProps } from './components/DirectoryPanel';

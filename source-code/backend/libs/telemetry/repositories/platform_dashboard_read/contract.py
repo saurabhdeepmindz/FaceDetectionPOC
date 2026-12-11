@@ -20,9 +20,10 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from libs.common import ROAMING_CODES
 from libs.telemetry.repositories.dashboard_read.contract import Series
 
-ROAMING_REASONS = ("ROAMING_TOO_FAR", "FACE_OFF_CENTER", "HEAD_TURNED_AWAY", "HEAD_TILTED_AWAY", "HEAD_TILTED_ROLL")
+ROAMING_REASONS = ROAMING_CODES
 
 
 @dataclass(frozen=True)

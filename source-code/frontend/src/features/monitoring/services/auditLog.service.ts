@@ -34,6 +34,8 @@ export const fetchTransport: AuditLogTransport = async (path, kind) => {
 export const LOGS_API = '/admin/v1/logs';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const WORD = /^[A-Za-z0-9_.-]{1,100}$/;
+const KIND = /^(passed|spoof|roaming)$/;
+const SEARCH = /^[A-Za-z0-9 _.@-]{1,60}$/;
 const CURSOR = /^[A-Za-z0-9_-]{1,120}$/;
 
 type Refusal = { kind: 'invalid' } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'rate_limited' } | { kind: 'not_found' } | { kind: 'failed' };
@@ -81,6 +83,16 @@ export class AuditLogService {
       if (value === '') continue;
       if (!WORD.test(value)) return null;
       params.set(name, value);
+    }
+    const kind = (filter.kind ?? '').trim();
+    if (kind !== '') {
+      if (!KIND.test(kind)) return null;
+      params.set('kind', kind);
+    }
+    const search = (filter.search ?? '').trim();
+    if (search !== '') {
+      if (!SEARCH.test(search)) return null;
+      params.set('search', search);
     }
     for (const [k, v] of Object.entries(extra)) params.set(k, v);
     const q = params.toString();

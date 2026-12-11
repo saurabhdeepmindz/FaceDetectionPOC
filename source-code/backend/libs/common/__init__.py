@@ -15,6 +15,7 @@
 @subtask  ST-SEC01-005-BE-08
 """
 from libs.common.enums.permission_code_enum import PermissionCode
+from libs.common.enums.rejection_code_enum import ROAMING_CODES
 from libs.common.enums.role_code_enum import RoleCode
 from libs.common.errors.base_exception import BaseApiException
 from libs.common.errors.conflict_exception import ConflictException
@@ -54,4 +55,5 @@ from libs.common.services.security_header_service import SecurityHeaderService
 from libs.common.services.transport_guard_service import TransportGuardService
 from libs.common.services.validation_error_service import ValidationErrorService
 
-__all__ = ['FAIL_TEXT', 'KIND_KEY', 'KIND_USER', 'MASK', 'SANDBOX_KEY_PREFIX', 'BaseApiException', 'CircuitBreakerService', 'ClockService', 'ConflictException', 'CsvSafeTextService', 'DbBase', 'ErrorBodyModel', 'ErrorBodyService', 'FakeClock', 'ForbiddenException', 'IdentifierPolicy', 'InvalidRequestException', 'LineBreakSanitizerService', 'ListQueryModel', 'MailHeaderService', 'NoStorePolicy', 'OutsideCallService', 'OutsideSystemException', 'OutsideSystemFake', 'OutsideSystemPort', 'PayloadTooLargeException', 'PermissionCode', 'Principal', 'RejectionReply', 'RejectionReplyPolicy', 'RequestLimitService', 'RetryPolicy', 'RoleCode', 'SandboxKeyPolicy', 'SecretCipherService', 'SecureTokenService', 'SecurityHeaderService', 'SensitiveFieldPolicy', 'ServiceUnavailableException', 'StatusTransitionPolicy', 'StrictRequestModel', 'TenantScope', 'TransportGuardService', 'UnauthorizedException', 'ValidationErrorService']
+__all__ = [
+    "ROAMING_CODES",'FAIL_TEXT', 'KIND_KEY', 'KIND_USER', 'MASK', 'SANDBOX_KEY_PREFIX', 'BaseApiException', 'CircuitBreakerService', 'ClockService', 'ConflictException', 'CsvSafeTextService', 'DbBase', 'ErrorBodyModel', 'ErrorBodyService', 'FakeClock', 'ForbiddenException', 'IdentifierPolicy', 'InvalidRequestException', 'LineBreakSanitizerService', 'ListQueryModel', 'MailHeaderService', 'NoStorePolicy', 'OutsideCallService', 'OutsideSystemException', 'OutsideSystemFake', 'OutsideSystemPort', 'PayloadTooLargeException', 'PermissionCode', 'Principal', 'RejectionReply', 'RejectionReplyPolicy', 'RequestLimitService', 'RetryPolicy', 'RoleCode', 'SandboxKeyPolicy', 'SecretCipherService', 'SecureTokenService', 'SecurityHeaderService', 'SensitiveFieldPolicy', 'ServiceUnavailableException', 'StatusTransitionPolicy', 'StrictRequestModel', 'TenantScope', 'TransportGuardService', 'UnauthorizedException', 'ValidationErrorService']

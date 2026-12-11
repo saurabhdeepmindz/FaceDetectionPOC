@@ -46,6 +46,9 @@ class FakeRead:
         self.windows = []
         self.steps = []
 
+    async def enrolled(self):
+        return 42
+
     def __call__(self, session):
         return self
 
@@ -99,7 +102,7 @@ class TestSummary:
         """@tc TC-TEN01-003-P01"""
         svc, read, _ = make()
         r = run(svc.summary(actor(RoleCode.VIEWER), {}))
-        assert r["tiles"] == {"checks": 90, "spoofs_blocked": 3, "refused": 10, "refused_percent": 10, "latency_p95_ms": 180.5, "latency_avg_ms": 120.0, "target_ms": 250}
+        assert r["tiles"] == {"checks": 90, "spoofs_blocked": 3, "refused": 10, "refused_percent": 10, "latency_p95_ms": 180.5, "latency_avg_ms": 120.0, "target_ms": 250, "roaming_filtered": 0, "enrolled_profiles": 42}
         assert (r["from"], r["to"], r["gate"]) == ("2026-12-02", "2026-12-08", None)
         assert svc._unit.scopes[0].tenant_id == TENANT
         assert read.windows[0].start.utcoffset().total_seconds() == 19800
@@ -205,3 +208,13 @@ class TestExport:
         with pytest.raises(RateLimitedException):
             run(svc.export_csv(actor(), {"metric": "outcome"}))
         run(svc.export_csv(actor(subject="u-2"), {"metric": "outcome"}))
+
+
+class TestDecisionMixAndEnrolled:
+    def test_the_decision_mix_tells_roaming_apart_and_adds_up_and_the_tile_counts_enrolled_people(self):
+        """@tc TC-TEN01-020-F01"""
+        svc, _, _ = make(FakeRead(figures=Figures(60, 30, 7, 3, 180.5, 120.0, 4)))
+        r = run(svc.summary(actor(RoleCode.VIEWER), {}))
+        mix = {m["outcome"]: m["count"] for m in r["decision_mix"]}
+        assert mix == {"matched": 60, "not_matched": 30, "refused": 3, "roaming": 4, "spoof": 3}
+        assert sum(mix.values()) == sum(m["count"] for m in r["outcome_mix"]) and r["tiles"]["roaming_filtered"] == 4 and r["tiles"]["enrolled_profiles"] == 42

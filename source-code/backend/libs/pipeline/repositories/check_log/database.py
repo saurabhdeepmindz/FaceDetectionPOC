@@ -27,9 +27,9 @@ from libs.pipeline.ports.check_log_port import CallRow
 BIND = text("SELECT set_config('app.tenant_id', :tenant_id, true)")
 INSERT = text(
     "INSERT INTO check_log (occurred_at, tenant_id, key_prefix, group_id, call, outcome, reason_code, request_id, timings_ms, "
-    "gate_figures, strictness_used, liveness_pass_mark, photos_count, is_test, old_template_version, new_template_version) "
+    "gate_figures, strictness_used, liveness_pass_mark, photos_count, is_test, old_template_version, new_template_version, external_user_id, match_score) "
     "VALUES (:occurred_at, :tenant_id, :key_prefix, :group_id, :call, :outcome, :reason_code, :request_id, CAST(:timings_ms AS json), "
-    "CAST(:gate_figures AS json), :strictness_used, :liveness_pass_mark, :photos_count, :is_test, :old_template_version, :new_template_version)"
+    "CAST(:gate_figures AS json), :strictness_used, :liveness_pass_mark, :photos_count, :is_test, :old_template_version, :new_template_version, :external_user_id, :match_score)"
 )
 
 

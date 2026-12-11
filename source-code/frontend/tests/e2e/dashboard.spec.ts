@@ -38,7 +38,21 @@ async function serve(page: Page, over: { summary?: unknown; seriesBody?: unknown
   });
 }
 
+const TRAIL_ROW = { check_id: 'req-1', time: '2026-12-08T04:00:00Z', key_prefix: 'k', group: 'Main gate', call: 'identify', outcome: 'matched', reason_code: null, total_ms: 120, photos: 1, device: null, person: { id: 'E-1001', name: 'Asha Rao' }, match_percent: 93 };
+const PERSON_ID = '00000000-0000-4000-8000-000000000001';
+async function serveDetails(page: Page, calls: string[] = []) {
+  await page.route('**/admin/v1/logs?*', (route) => {
+    calls.push(route.request().url());
+    return route.fulfill(json(200, { rows: [TRAIL_ROW], next_cursor: null, from: '2026-12-02', to: '2026-12-08', retention_days: 92, empty: false }));
+  });
+  await page.route('**/admin/v1/employees?*', (route) => route.fulfill(json(200, { items: [{ id: PERSON_ID, employee_id: 'E-1001', name: 'Asha Rao', group_id: 'grp_a', group_name: 'Main gate', active: true, has_face_data: true, custom_details: '', version: 'v1' }], next_cursor: null })));
+}
+
 test.describe('Tenant dashboard', () => {
+  test.beforeEach(async ({ page }) => {
+    await serveDetails(page);
+  });
+
   test('TC-TEN01-008-J30: an administrator sees the tiles, the allowance and the panels', async ({ page }) => {
     // @tc TC-TEN01-008-J30
     await asRole(page, 'tenant_admin');
@@ -193,5 +207,35 @@ test.describe('Tenant dashboard', () => {
     await page.route('**/admin/v1/kpis**', (route) => route.fulfill(json(401, {})));
     await page.goto('/dashboard', { timeout: URLS.timeout });
     await expect(page).toHaveURL(/session-ended\?return_to=%2Fdashboard/, URLS);
+  });
+
+  test('TC-TEN01-030-J40: the new tiles, the decision mix, the recent checks with the person and the registered directory', async ({ page }) => {
+    // @tc TC-TEN01-030-J40
+    const calls: string[] = [];
+    await serveDetails(page, calls);
+    await asRole(page, 'tenant_admin');
+    await serve(page, { summary: summary({ tiles: { checks: 90, spoofs_blocked: 3, refused: 10, refused_percent: 10, latency_p95_ms: 180.5, latency_avg_ms: 120, target_ms: 250, roaming_filtered: 4, enrolled_profiles: 42 }, decision_mix: [{ outcome: 'matched', count: 60, share_percent: 60 }, { outcome: 'not_matched', count: 30, share_percent: 30 }, { outcome: 'refused', count: 3, share_percent: 3 }, { outcome: 'roaming', count: 4, share_percent: 4 }, { outcome: 'spoof', count: 3, share_percent: 3 }] }) });
+    await page.goto('/dashboard', { timeout: URLS.timeout });
+    await expect(page.getByTestId('tile-enrolled')).toContainText('42', URLS);
+    await expect(page.getByTestId('tile-roaming')).toContainText('4');
+    await expect(page.getByTestId('dashboard-decisions')).toContainText('Roaming filtered');
+    await expect(page.getByTestId('trail-row')).toContainText('Asha Rao', URLS);
+    await expect(page.getByTestId('trail-row')).toContainText('93% match');
+    await page.getByRole('button', { name: 'Spoof' }).click();
+    await expect.poll(() => calls.some((u) => u.includes('kind=spoof'))).toBe(true);
+    await expect(page.getByTestId('directory-row')).toContainText('E-1001');
+    await page.getByRole('button', { name: 'Delete Asha Rao' }).click();
+    await expect(page.getByTestId('directory-confirm')).toBeVisible();
+    await page.screenshot({ path: 'tests/screenshots/dashboard-j40-tenant.png', fullPage: true });
+  });
+
+  test('TC-TEN01-032-S41: a Viewer reads the directory but has no Add or Delete', async ({ page }) => {
+    // @tc TC-TEN01-032-S41
+    await asRole(page, 'tenant_viewer');
+    await serve(page);
+    await page.goto('/dashboard', { timeout: URLS.timeout });
+    await expect(page.getByTestId('directory-row')).toContainText('Asha Rao', URLS);
+    await expect(page.getByRole('button', { name: 'Add person' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Delete Asha Rao' })).toHaveCount(0);
   });
 });

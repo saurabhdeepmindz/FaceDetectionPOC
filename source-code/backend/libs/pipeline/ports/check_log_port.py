@@ -39,6 +39,8 @@ class CallRow:
     is_test: bool = False
     old_template_version: int | None = None
     new_template_version: int | None = None
+    external_user_id: str | None = None  # R127: the outside ID of the person the call matched (or claimed, for a verify); never a name
+    match_score: float | None = None  # R127: the best similarity of the comparison, 0 to 1
 
 
 class CheckLogPort(Protocol):

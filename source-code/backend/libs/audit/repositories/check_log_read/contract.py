@@ -32,6 +32,8 @@ class CheckLogFilter:
     group_id: str | None = None
     key_prefix: str | None = None
     request_id: str | None = None
+    kind: str | None = None  # R127: passed, spoof or roaming
+    search: str | None = None  # R127: part of a person's outside ID or name, a reason code or a check id
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,9 @@ class CheckLogEntry:
     liveness_pass_mark: float | None = None
     photos_count: int = 0
     device_name: str | None = None
+    external_user_id: str | None = None  # R127: the outside ID of the matched person; None for no person or an erased person
+    match_score: float | None = None
+    person_name: str | None = None  # read from the directory at the time of reading; None once the person is erased
 
 
 class CheckLogReadRepository(ABC):

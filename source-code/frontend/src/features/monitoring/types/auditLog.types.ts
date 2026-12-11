@@ -27,6 +27,10 @@ export interface LogRow {
   photos: number;
   /** The name of the device whose key made the call, when it was a device. */
   device: string | null;
+  /** The person the check was about (outside ID and name), when the check kept one. */
+  person?: { id: string; name: string | null } | null;
+  /** How close the match was, 0 to 100, when the check scored one. */
+  match_percent?: number | null;
 }
 
 export interface LogPage {
@@ -52,6 +56,10 @@ export interface LogFilter {
   group: string;
   key: string;
   check: string;
+  /** Quick view: passed, spoof or roaming. Optional so older callers stay valid. */
+  kind?: string;
+  /** Free text: request id, reason code, outside ID or name. */
+  search?: string;
 }
 
 export const EMPTY_FILTER: LogFilter = { from: '', to: '', outcome: '', call: '', group: '', key: '', check: '' };
@@ -60,11 +68,16 @@ const bag = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v
 const text = (v: unknown): v is string => typeof v === 'string';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+function readPerson(v: unknown): { id: string; name: string | null } | null {
+  const p = bag(v);
+  return text(p.id) ? { id: p.id, name: text(p.name) ? p.name : null } : null;
+}
+
 function readRow(raw: unknown): LogRow | null {
   const r = bag(raw);
   if (!text(r.check_id) || !text(r.time) || !text(r.key_prefix) || !text(r.group) || !text(r.call) || !text(r.outcome)) return null;
   if (!(r.reason_code === null || text(r.reason_code)) || !(r.total_ms === null || typeof r.total_ms === 'number') || typeof r.photos !== 'number') return null;
-  return { check_id: r.check_id, time: r.time, key_prefix: r.key_prefix, group: r.group, call: r.call, outcome: r.outcome, reason_code: r.reason_code, total_ms: r.total_ms, photos: r.photos, device: text(r.device) ? r.device : null };
+  return { check_id: r.check_id, time: r.time, key_prefix: r.key_prefix, group: r.group, call: r.call, outcome: r.outcome, reason_code: r.reason_code, total_ms: r.total_ms, photos: r.photos, device: text(r.device) ? r.device : null, person: readPerson(r.person), match_percent: typeof r.match_percent === 'number' ? r.match_percent : null };
 }
 
 /** A page of the audit log, or null when anything is missing or of the wrong kind. */

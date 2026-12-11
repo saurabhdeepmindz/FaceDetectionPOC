@@ -96,7 +96,8 @@ Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: Fac
 | R124 | S245, S246 | Photos per check as a setting (EPIC-API-02) | 2 | **Done** (11 Dec 2026, local) |
 | R125 | S247, S248 | Group gate limits used by the live check; console section (EPIC-API-04) | 2 | **Done** (11 Dec 2026, pushed and deployed) |
 | R126 | S249, S250 | Platform dashboard: platform-wide graphs on the Platform Overview page (EPIC-PLT-03) | 2 | **Done** (11 Dec 2026, local) |
-| R126 onward | S249 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
+| R127 | S251, S252 | Tenant dashboard: decision mix, recent checks with person and match %, registered directory (EPIC-TEN-01) | 2 | **Done** (11 Dec 2026, local) |
+| R127 onward | S253 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
 
 The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.
 

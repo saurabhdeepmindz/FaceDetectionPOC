@@ -20,7 +20,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useSyncExternalStore } from 'react';
 
 import { ROUTES } from '../../../constants/addressMap';
-import { API_KEYS_PATH, DASHBOARD_PATH, DashboardRoute } from '../../../features/monitoring';
+import { DirectoryPanel, EMPLOYEES_PATH } from '../../../features/employees';
+import { API_KEYS_PATH, AUDIT_PATH, AuditTrailPanel, DASHBOARD_PATH, DashboardRoute } from '../../../features/monitoring';
 import { sessionStore } from '../../../store/sessionStore';
 
 const subscribe = (notify: () => void) => sessionStore.subscribe(notify);
@@ -37,5 +38,14 @@ export default function DashboardScreen() {
   const view = useSyncExternalStore(subscribe, snapshot, snapshot);
   const toEnded = useCallback(() => router.replace(`${ROUTES.sessionEnded}?return_to=${encodeURIComponent(DASHBOARD_PATH)}`), [router]);
   const toKeys = useCallback(() => router.push(API_KEYS_PATH), [router]);
-  return <DashboardRoute isViewer={view?.role === 'tenant_viewer'} onSessionEnded={toEnded} onOpenKeys={toKeys} />;
+  const toAudit = useCallback(() => router.push(AUDIT_PATH), [router]);
+  const toEmployees = useCallback(() => router.push(EMPLOYEES_PATH), [router]);
+  const isViewer = view?.role === 'tenant_viewer';
+  return (
+    <>
+      <DashboardRoute isViewer={isViewer} onSessionEnded={toEnded} onOpenKeys={toKeys} />
+      <AuditTrailPanel onSessionEnded={toEnded} onOpenFull={toAudit} />
+      <DirectoryPanel canChange={!isViewer} onSessionEnded={toEnded} onAdd={toEmployees} />
+    </>
+  );
 }

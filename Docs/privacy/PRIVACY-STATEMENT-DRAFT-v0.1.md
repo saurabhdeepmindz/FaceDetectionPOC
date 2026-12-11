@@ -12,6 +12,7 @@ Source of every claim: `PRIVACY-PROOF-PACK.md` (made from the code) and `Docs/re
 - A photo or video frame from a check, an enrolment or a live-person test. It lives in memory for one call.
 - Passwords, device keys, invitation links or session tokens in readable form (hashes only).
 - A name or face data in the audit log, the deletion record or any log.
+- What a check does keep: the matched person's outside ID and the match score (a number). Never the name. Erasing the person clears the outside ID from earlier checks; the score stays as a number alone.
 - One exception: a photo of an unfinished bulk upload is held sealed (encrypted) and deleted when its row is processed, after 7 days at most, or when the tenant is offboarded.
 
 ## 3. Erasing

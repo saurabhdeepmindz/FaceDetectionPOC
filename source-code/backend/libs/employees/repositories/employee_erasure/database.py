@@ -29,6 +29,9 @@ E, T, D = EmployeeModel, FaceTemplateModel, DeletionRecordModel
 HELD_PHOTOS = table("upload_job_photos", column("tenant_id"))  # photos of a bulk upload that is not finished (sealed); a table, not the model, so this library stays below bulk_upload
 
 
+CHECK_LOG = table("check_log", column("tenant_id"), column("group_id"), column("external_user_id"))  # R127: earlier checks hold the person's outside ID; erasing the person clears it (the one column the application may update)
+
+
 class EmployeeErasureDatabaseRepository(EmployeeErasureRepository):
     """
     @class EmployeeErasureDatabaseRepository
@@ -55,12 +58,14 @@ class EmployeeErasureDatabaseRepository(EmployeeErasureRepository):
         removed = await self._session.execute(delete(T).where(T.tenant_id == tenant_id))
         held = await self._session.execute(delete(HELD_PHOTOS).where(HELD_PHOTOS.c.tenant_id == tenant_id))
         await self._session.execute(update(E).where(E.tenant_id == tenant_id).values(is_active=False))
+        await self._session.execute(update(CHECK_LOG).where(CHECK_LOG.c.tenant_id == tenant_id).values(external_user_id=None))
         return int(removed.rowcount or 0) + int(held.rowcount or 0)
 
     async def erase(self, tenant_id: uuid.UUID, employee_uuid: uuid.UUID, requested_by: str, channel: str) -> uuid.UUID:
         who = (await self._session.execute(select(E.group_id, E.external_user_id).where(E.tenant_id == tenant_id, E.id == employee_uuid))).one()
         await self._session.execute(delete(T).where(T.tenant_id == tenant_id, T.employee_id == employee_uuid))
         await self._session.execute(delete(E).where(E.tenant_id == tenant_id, E.id == employee_uuid))
+        await self._session.execute(update(CHECK_LOG).where(CHECK_LOG.c.tenant_id == tenant_id, CHECK_LOG.c.group_id == who[0], CHECK_LOG.c.external_user_id == who[1]).values(external_user_id=None))
         record = D(tenant_id=tenant_id, group_id=who[0], external_user_id=who[1], requested_by=requested_by, channel=channel)
         self._session.add(record)
         await self._session.flush()

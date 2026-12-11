@@ -210,3 +210,22 @@ class TestExport:
         with pytest.raises(ForbiddenException):
             run(svc.export_csv(actor(RoleCode.PLATFORM_SUPPORT, None), {}))
         assert audited == []
+
+
+class TestPersonOnTheAuditTrail:
+    def test_a_row_names_the_person_and_the_match_percent_and_an_erased_person_leaves_none(self):
+        """@tc TC-TEN01-021-F01"""
+        from dataclasses import replace
+        svc, _, _ = make([replace(entry(1), external_user_id="E-1", match_score=0.934, person_name="Raja"), replace(entry(2), external_user_id=None, match_score=0.54, outcome="not_matched"), entry(3)])
+        rows = {x["check_id"]: x for x in run(svc.list_checks(actor(), {}))["rows"]}
+        assert rows["req-1"]["person"] == {"id": "E-1", "name": "Raja"} and rows["req-1"]["match_percent"] == 93
+        assert rows["req-2"]["person"] is None and rows["req-2"]["match_percent"] == 54 and rows["req-3"]["match_percent"] is None
+
+    def test_the_kind_and_search_filters_are_passed_on_and_a_bad_one_is_400(self):
+        """@tc TC-TEN01-021-S01"""
+        svc, read, _ = make([entry(1)])
+        run(svc.list_checks(actor(), {"kind": "spoof", "search": "Raja Kumar"}))
+        assert read.filters[-1].kind == "spoof" and read.filters[-1].search == "Raja Kumar"
+        for bad in ({"kind": "other"}, {"search": "x'; drop table"}, {"search": "a" * 61}):
+            with pytest.raises(InvalidRequestException):
+                run(svc.list_checks(actor(), bad))

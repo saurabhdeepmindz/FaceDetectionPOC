@@ -79,9 +79,12 @@ class TestCheckRecordRows:
         """
         kit = self._run()
         kit.verify(person="E-1", face="face-1")
-        text = str(kit.log.rows[0].__dict__)
-        for leak in (photo("face-1"), "Asha", "E-1", "vector", "embedding"):
+        row = kit.log.rows[0]
+        text = str(row.__dict__)
+        for leak in (photo("face-1"), "Asha", "vector", "embedding"):
             assert leak not in text
+        # R127 (owner decision of 11 December 2026): the outside ID of the person and the match score are kept for the tenant's audit trail; never the name.
+        assert row.external_user_id == "E-1" and isinstance(row.match_score, float)
 
     def test_row_and_count_commit_together(self):
         """

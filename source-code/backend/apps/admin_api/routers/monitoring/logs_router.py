@@ -25,7 +25,7 @@ from libs.audit import CheckLogQueryService, PolicyChangeQueryService
 from libs.common import InvalidRequestException, Principal
 
 PREFIX = "/admin/v1/logs"
-NAMES = ("from", "to", "outcome", "call", "group", "key", "check", "cursor", "limit", "format")
+NAMES = ("from", "to", "outcome", "call", "group", "key", "check", "kind", "search", "cursor", "limit", "format")
 
 
 def build_logs_router(logs: CheckLogQueryService, principal_of: Callable[[Request], Awaitable[Principal]], policy_changes: PolicyChangeQueryService | None = None) -> APIRouter:

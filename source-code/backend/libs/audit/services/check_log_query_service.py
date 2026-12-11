@@ -39,6 +39,8 @@ from libs.common import (
 DAY_FORM = re.compile(r"\d{4}-\d{2}-\d{2}\Z", re.ASCII)
 WORD = re.compile(r"[a-z_]{1,30}\Z", re.ASCII)
 ID_FORM = re.compile(r"[A-Za-z0-9_.-]{1,100}\Z", re.ASCII)
+KIND = re.compile(r"(passed|spoof|roaming)\Z", re.ASCII)
+SEARCH = re.compile(r"[A-Za-z0-9 _.@-]{1,60}\Z", re.ASCII)
 IST = timezone(timedelta(hours=5, minutes=30))
 KEPT_DAYS = 92
 DEFAULT_DAYS = 7
@@ -103,7 +105,7 @@ class CheckLogQueryService:
             else:
                 problems.append((name, "invalid"))
         words = {}
-        for name, form in (("outcome", WORD), ("call", WORD), ("group", ID_FORM), ("key", ID_FORM), ("check", ID_FORM)):
+        for name, form in (("outcome", WORD), ("call", WORD), ("group", ID_FORM), ("key", ID_FORM), ("check", ID_FORM), ("kind", KIND), ("search", SEARCH)):
             value = query.get(name)
             if value is None or value == "":
                 words[name] = None
@@ -122,7 +124,7 @@ class CheckLogQueryService:
             raise InvalidRequestException([("to", "too_long")])
         flt = CheckLogFilter(
             datetime.combine(first, time.min, IST), datetime.combine(last + timedelta(days=1), time.min, IST),
-            words["outcome"], words["call"], words["group"], words["key"], words["check"],
+            words["outcome"], words["call"], words["group"], words["key"], words["check"], words["kind"], words["search"],
         )
         return flt, first, last
 
@@ -157,7 +159,9 @@ class CheckLogQueryService:
     @staticmethod
     def _row(e: CheckLogEntry) -> dict[str, Any]:
         return {"check_id": e.request_id, "time": e.occurred_at.isoformat(), "key_prefix": e.key_prefix, "group": e.group_id, "call": e.call, "outcome": e.outcome,
-                "reason_code": e.reason_code, "total_ms": _total(e.timings_ms), "photos": e.photos_count, "device": e.device_name}
+                "reason_code": e.reason_code, "total_ms": _total(e.timings_ms), "photos": e.photos_count, "device": e.device_name,
+                "person": None if e.external_user_id is None else {"id": e.external_user_id, "name": e.person_name},
+                "match_percent": None if e.match_score is None else round(max(0.0, min(1.0, e.match_score)) * 100)}
 
     async def list_checks(self, actor: Principal, query: dict[str, Any]) -> dict[str, Any]:
         tenant = self._tenant(actor)

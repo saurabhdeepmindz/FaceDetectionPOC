@@ -19,6 +19,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from libs.common import ROAMING_CODES
 from libs.telemetry.repositories.dashboard_read.contract import (
     DashboardReadRepository,
     Extras,
@@ -30,11 +31,13 @@ from libs.telemetry.repositories.dashboard_read.contract import (
     Window,
 )
 
+_ROAMING = "(" + ", ".join(f"'{r}'" for r in ROAMING_CODES) + ")"
 FIGURES = text(
     "SELECT count(*) FILTER (WHERE outcome = 'matched'), count(*) FILTER (WHERE outcome = 'not_matched'), "
     "count(*) FILTER (WHERE outcome = 'refused' AND upper(coalesce(reason_code, '')) NOT LIKE '%SPOOF%'), "
     "count(*) FILTER (WHERE outcome = 'refused' AND upper(coalesce(reason_code, '')) LIKE '%SPOOF%'), "
-    "percentile_cont(0.95) WITHIN GROUP (ORDER BY (timings_ms->>'total')::float), avg((timings_ms->>'total')::float) "
+    "percentile_cont(0.95) WITHIN GROUP (ORDER BY (timings_ms->>'total')::float), avg((timings_ms->>'total')::float), "
+    f"count(*) FILTER (WHERE outcome = 'refused' AND coalesce(reason_code, '') IN {_ROAMING}) "
     "FROM check_log WHERE occurred_at >= :start AND occurred_at < :end AND is_test = false AND call IN ('verify', 'identify') AND (CAST(:gate AS text) IS NULL OR group_id = :gate)"
 )
 REASONS = text(
@@ -60,6 +63,7 @@ SERIES_DAY = text(
 )
 SERIES = {"hour": SERIES_HOUR, "day": SERIES_DAY}
 GATES = text("SELECT site_id, name FROM sites WHERE state = 'active' ORDER BY name_key, site_id")
+ENROLLED = text("SELECT count(*) FROM employees WHERE is_active = true")
 HAS = text("SELECT EXISTS (SELECT 1 FROM check_log WHERE is_test = false AND call IN ('verify', 'identify'))")
 
 
@@ -86,7 +90,7 @@ class DashboardReadDatabaseRepository(DashboardReadRepository):
 
     async def figures(self, window: Window) -> Figures:
         r = (await self._session.execute(FIGURES, _args(window))).one()
-        return Figures(int(r[0] or 0), int(r[1] or 0), int(r[2] or 0), int(r[3] or 0), _num(r[4]), _num(r[5]))
+        return Figures(int(r[0] or 0), int(r[1] or 0), int(r[2] or 0), int(r[3] or 0), _num(r[4]), _num(r[5]), int(r[6] or 0))
 
     async def reasons(self, window: Window, limit: int) -> list[ReasonCount]:
         rows = (await self._session.execute(REASONS, {**_args(window), "limit": limit})).all()
@@ -105,6 +109,9 @@ class DashboardReadDatabaseRepository(DashboardReadRepository):
 
     async def gates(self) -> list[Gate]:
         return [Gate(str(r[0]), str(r[1])) for r in (await self._session.execute(GATES)).all()]
+
+    async def enrolled(self) -> int:
+        return int((await self._session.execute(ENROLLED)).scalar() or 0)
 
     async def has_data(self) -> bool:
         return bool((await self._session.execute(HAS)).scalar())

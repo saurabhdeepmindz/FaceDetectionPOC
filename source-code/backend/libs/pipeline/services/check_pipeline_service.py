@@ -239,9 +239,26 @@ class CheckPipelineService:
         """
         return [name for name, on in (("presence", policy.presence_check_on), ("liveness", policy.liveness_check_on)) if not on]
 
+    @staticmethod
+    def _person_of(result: dict | None) -> dict:
+        """
+        @method CheckPipelineService._person_of
+        @story US-TEN01-020
+        R127: who the call matched and how well, for the tenant's own audit trail. A verify keeps the outside ID it asked about and its similarity; an identify keeps the best
+        candidate's score, and that candidate's outside ID only when the call matched. No name, no template, no image.
+        """
+        if result is None:
+            return {}
+        if "similarity" in result:
+            return {"external_user_id": result.get("external_user_id"), "match_score": result["similarity"]}
+        best = (result.get("candidates") or [None])[0]
+        if best is None:
+            return {}
+        return {"external_user_id": best["external_user_id"] if result.get("matched") else None, "match_score": best["similarity"]}
+
     async def _write(self, command: Any, outcome: str, code: str | None, timings: dict, policy: TenantCheckPolicy | None, call: str,
                      figures: dict | None = None, result: dict | None = None) -> None:
         extra = {"gate_figures": {**(figures or {}), "checks_not_run": self.skipped_checks(policy) if policy else []},
-                 "strictness_used": None if result is None else str(result["threshold_used"]), "photos_count": len(command.photos)}
+                 "strictness_used": None if result is None else str(result["threshold_used"]), "photos_count": len(command.photos), **self._person_of(result)}
         await self._records.record(command.tenant_id, command.key_id, command.group_id, outcome, self._request_id(), timings, code,
                                    call=call, **extra)

@@ -34,8 +34,10 @@ export interface KpiSummary {
   from: string;
   to: string;
   gate: string | null;
-  tiles: { checks: number; spoofs_blocked: number; refused: number; refused_percent: number; latency_p95_ms: number | null; latency_avg_ms: number | null; target_ms: number };
+  tiles: { checks: number; spoofs_blocked: number; refused: number; refused_percent: number; latency_p95_ms: number | null; latency_avg_ms: number | null; target_ms: number; roaming_filtered: number; enrolled_profiles: number };
   outcome_mix: MixRow[];
+  /** Security decision mix: matched, not matched, refused, roaming filtered, spoof. Older servers send none; then the outcome mix stands in. */
+  decision_mix: MixRow[];
   reasons: ReasonRow[];
   allowance: { limit: number; used: number; percent: number };
   extras: KpiExtras | null;
@@ -102,13 +104,14 @@ export function readKpiSummary(body: unknown): KpiSummary | null {
   const mix = rows<MixRow>(b.outcome_mix, (r) => (text(r.outcome) && whole(r.count) && whole(r.share_percent) ? { outcome: r.outcome, count: r.count, share_percent: r.share_percent } : null));
   const reasons = rows<ReasonRow>(b.reasons, (r) => (text(r.reason) && whole(r.count) && whole(r.share_percent) ? { reason: r.reason, count: r.count, share_percent: r.share_percent } : null));
   const gates = rows<{ id: string; name: string }>(b.gates, (r) => (text(r.id) && text(r.name) ? { id: r.id, name: r.name } : null));
-  if (!mix || !reasons || !gates) return null;
+  const decision = b.decision_mix === undefined ? mix : rows<MixRow>(b.decision_mix, (r) => (text(r.outcome) && whole(r.count) && whole(r.share_percent) ? { outcome: r.outcome, count: r.count, share_percent: r.share_percent } : null));
+  if (!mix || !decision || !reasons || !gates) return null;
   if (!text(b.from) || !DAY.test(b.from) || !text(b.to) || !DAY.test(b.to) || !(b.gate === null || text(b.gate)) || !text(b.tenant_status) || !text(b.data_to) || typeof b.has_data !== 'boolean') return null;
   if (!whole(t.checks) || !whole(t.spoofs_blocked) || !whole(t.refused) || !whole(t.refused_percent) || !whole(t.target_ms) || !orNull(t.latency_p95_ms) || !orNull(t.latency_avg_ms)) return null;
   if (!whole(a.limit) || !whole(a.used) || !whole(a.percent)) return null;
   return {
-    from: b.from, to: b.to, gate: b.gate, tiles: { checks: t.checks, spoofs_blocked: t.spoofs_blocked, refused: t.refused, refused_percent: t.refused_percent, latency_p95_ms: t.latency_p95_ms, latency_avg_ms: t.latency_avg_ms, target_ms: t.target_ms },
-    outcome_mix: mix, reasons, extras: readExtras(b.extras), allowance: { limit: a.limit, used: a.used, percent: a.percent }, has_data: b.has_data, tenant_status: b.tenant_status, gates, data_to: b.data_to,
+    from: b.from, to: b.to, gate: b.gate, tiles: { checks: t.checks, spoofs_blocked: t.spoofs_blocked, refused: t.refused, refused_percent: t.refused_percent, latency_p95_ms: t.latency_p95_ms, latency_avg_ms: t.latency_avg_ms, target_ms: t.target_ms, roaming_filtered: whole(t.roaming_filtered) ? t.roaming_filtered : 0, enrolled_profiles: whole(t.enrolled_profiles) ? t.enrolled_profiles : 0 },
+    outcome_mix: mix, decision_mix: decision, reasons, extras: readExtras(b.extras), allowance: { limit: a.limit, used: a.used, percent: a.percent }, has_data: b.has_data, tenant_status: b.tenant_status, gates, data_to: b.data_to,
   };
 }
 

@@ -17,6 +17,8 @@
 export { AuditLogRoute } from './components/AuditLogRoute';
 export type { AuditLogRouteProps } from './components/AuditLogRoute';
 export { AUDIT_PATH } from './constants/auditLog.constants';
+export { AuditTrailPanel } from './components/AuditTrailPanel';
+export type { AuditTrailPanelProps } from './components/AuditTrailPanel';
 export { DashboardRoute } from './components/DashboardRoute';
 export type { DashboardRouteProps } from './components/DashboardRoute';
 export { API_KEYS_PATH, DASHBOARD_PATH } from './constants/dashboard.constants';

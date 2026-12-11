@@ -1,4 +1,4 @@
-# Epics still pending after R126
+# Epics still pending after R127
 
 Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R123 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
 
@@ -14,7 +14,7 @@ Written 2026-12-08, refreshed after every release (the owner's standing request)
 | EPIC-LGN-01 Sign-in and recovery (23) | Mostly (lock and idle limits kept and changed by the platform owner in R67) | The whole-console pack (022), the sign-in security pack (023); the recovery notice (017) is built in R74; sending mail (012): the mail login works since 9 December, the sending of invitation and reset mails can now be tried on the deployed console |
 | EPIC-PLT-02 Tenant limits and features (12) | Mostly | Owner decisions below were accepted 9 Dec and are built; no named story check is left |
 | EPIC-TEN-06 Match strictness and policy (14) | Built in R57 except the open items | Reset to default, a per-group value, the policy-change section of the Audit Log Viewer, the live-person pass mark applied from the saved value (the checks read the saved strictness, face size and head angle since R84) |
-| EPIC-TEN-02, 03, 04, 05, 07, 08 and EPIC-PLT-03 | Built (R47 to R56); the platform dashboard with platform-wide graphs was added in R126 | Small open items are in each release note |
+| EPIC-TEN-02, 03, 04, 05, 07, 08 and EPIC-PLT-03 | Built (R47 to R56); the platform dashboard with platform-wide graphs was added in R126; the tenant dashboard gained the person, match % and directory in R127 (local) | Small open items are in each release note |
 | EPIC-SEC-01 Platform security | Built as a platform | The owner decided to keep the three unused services (`PasswordService.request_reset`, `SignInService`, `UserService.change_role`); clean-up closed |
 
 ## Device API and SDK side (stand-ins only, no real models yet)

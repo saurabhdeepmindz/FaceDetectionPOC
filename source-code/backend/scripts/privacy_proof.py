@@ -30,6 +30,7 @@ KEPT = {
     "upload_jobs": "The counts of a bulk upload.",
     "report_jobs": "An asked-for report: type, period, gate, state and, until it expires (7 days), the finished CSV of counts. No photo, no template, no person.",
     "group_gate_limits": "The gate limits one group set for itself: face height, centre offset, head angles. Numbers only; no photo, no template, no person.",
+    "check_log": "One line per verify, identify or enrol call: time, key and device, group, outcome, reason code, timings, photo count and, since R127, the matched person's outside ID and the match score. Never a name, photo or template. Erasing the person clears the outside ID from every line (the score stays as a number alone).",
     "report_schedules": "A repeating report request: type, rhythm, number of days and the next run time.",
     "api_keys": "The hash of a device key, never the key itself.",
     "admin_users": "Console accounts: user name, role, password as a hash.",
@@ -55,6 +56,7 @@ PROOFS = (
     ("No described reply names a template, vector, image, password or key hash", "`tests/security/test_reply_has_no_template.py`; the console employee list is checked field by field in `test_employees_router.py`"),
     ("A person can be erased for good, from the device API and the console", "`libs/employees/services/test_employee_erasure_service.py`, `tests/api/test_erase_face_route.py`, `apps/admin_api/routers/employees/test_employee_erase_route.py`, `tests/postgres/test_erasure_on_postgres.py`"),
     ("A held photo of an unfinished bulk upload is deleted after 7 days", "`libs/bulk_upload/services/test_held_photo_purge_service.py`, `tests/postgres/test_held_photo_purge_on_postgres.py`"),
+    ("A check keeps the matched person's outside ID and score, never a name; erasing the person clears the outside ID from earlier checks, and the application may update that one column only", "`libs/pipeline/services/test_check_record_rows.py`, `tests/postgres/test_check_log_person_on_postgres.py`"),
     ("Offboarding a tenant deletes its face data and its held photos", "`libs/tenants/services/test_offboarding_erases_faces.py`, `tests/postgres/test_erasure_on_postgres.py`"),
     ("Plain HTTP is refused or redirected; links to the database, cache and outside calls are secure", "`tests/security/test_transport.py`, `config/test_production_profile.py`"),
     ("One tenant never sees another tenant's rows", "`tests/security/test_tenant_boundary*.py`, `tests/postgres/test_rls_on_postgres.py`"),
@@ -76,10 +78,15 @@ NOT_YET = (
 )
 
 
+# Tables written with plain SQL, so they have no model in the metadata (columns as of migration 0038).
+SQL_ONLY = {"check_log": ["id", "occurred_at", "tenant_id", "key_prefix", "group_id", "call", "outcome", "reason_code", "request_id", "timings_ms", "gate_figures", "strictness_used", "liveness_pass_mark", "photos_count", "is_test", "old_template_version", "new_template_version", "external_user_id", "match_score"]}
+
+
 def _tables() -> dict[str, list[str]]:
     build_app("admin-api")
     build_app("recognition-api")
-    return {t.name: [c.name for c in t.columns] for t in sorted(DbBase.metadata.tables.values(), key=lambda t: t.name)}
+    found = {t.name: [c.name for c in t.columns] for t in DbBase.metadata.tables.values()}
+    return dict(sorted({**SQL_ONLY, **found}.items()))
 
 
 def render() -> str:
