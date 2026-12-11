@@ -56,3 +56,4 @@ Real ABC photos and the model files (they also feed the first evaluation run); A
 3. **Now (you):** put the release on a real server (`DEPLOY-ADMIN.md`, `START-STOP.md`), get the mail settings, run the acceptance round, and try the capture agent on a gate PC.
 4. **R75 (Priority 2):** the test packs; the policy refinements (reset to default, per-group value, policy-change section) once you decide whether they belong in Phase 1.
 5. **R107 onward:** real models on a server or Railway if you want them there; ABC photos to measure accuracy and spoof detection; then the last of the privacy epic (hosting evidence, a signed privacy statement).
+

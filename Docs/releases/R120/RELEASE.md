@@ -30,7 +30,7 @@ Tests: 20 service tests, 6 route tests, 5 migration tests (sqlite), 12 front-end
 - Threshold tuning on ABC pictures (A5): still blocked on the pictures.
 
 ## Open points
-- Migration 0036 and the widened purge function passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with report rows and the isolation proof). The admin API is not yet deployed with it. The Playwright journey for the new section was not run. The admin API's Swagger file does not list the Reports routes (it never did).
+- Migration 0036 and the widened purge function passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with report rows and the isolation proof). The admin API is not yet deployed with it. The new section was proved in a browser against stubbed routes (not against the live worker); a real run on Railway (ask, wait for Done, download) is still to do. The admin API's Swagger file does not list the Reports routes (it never did).
 - **Epics still pending:** `Docs/releases/planned/PENDING-EPICS.md`, `Docs/Pipeline/PIPELINE-STATUS.html`.
 
 ## Regression gate
@@ -40,7 +40,7 @@ Tests: 20 service tests, 6 route tests, 5 migration tests (sqlite), 12 front-end
 | Regression of this release | Pass (see Tests above) |
 | Security (S) cases | Pass (secrets scan, structure and security suites clean) |
 | PostgreSQL 16 run (PA-01) | Pass on 11 December 2026 (101 passed; migration 0036 up, down, up; purge test now seeds and deletes report_jobs and report_schedules) |
-| Playwright | Not re-run |
+| Playwright | Reports spec 5 passed on 11 December 2026 (3 earlier, J43 job and signed link, J44 schedules and refusals); the admin API stood in for by stubbed routes |
 | Real models and real people | Not run on real attack material or real flash captures |
 | Open S1 / S2 defects | 0 |
 | Go / no-go | **Go** for local use (11 December 2026) |
