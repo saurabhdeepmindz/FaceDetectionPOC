@@ -33,3 +33,4 @@ All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R
 | R121 | S239, S240 | US-API10-009 | - | Signed requests for paired devices (EPIC-API-10) |
 | R122 | S241, S242 | US-API04-003, 004 | - | Gate limits for each group with a protected change (EPIC-API-04) |
 | R123 | S243, S244 | US-API09-005, 006, 007 | - | Load and spike run, route inventory, scale-out and acceptance runbooks |
+| R124 | S245, S246 | US-API02-002 | - | Photos per check as a setting (one by default) |

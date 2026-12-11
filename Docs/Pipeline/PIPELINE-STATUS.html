@@ -5,7 +5,7 @@ h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
 th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
 .go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Pipeline status - FaceDetectAPI (FDAPI)</h1>
-<p>Made 2026-12-11, after release R123 (R121 to R123 built, the epics that do not wait for ABC: signed requests for paired devices, gate limits per group with a protected change, load run, route inventory and the scale-out and acceptance runbooks; R117 to R120 built: capture agent flash step, key-based accuracy routes, allowance on the stand-alone check, report jobs; R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 16 (9 with nothing open, 7 with small items open); mostly built 8; partly built 3.</p>
+<p>Made 2026-12-11, after release R124 (R124 built: photos per check as a setting, one photo by default; R121 to R123 built, the epics that do not wait for ABC: signed requests for paired devices, gate limits per group with a protected change, load run, route inventory and the scale-out and acceptance runbooks; R117 to R120 built: capture agent flash step, key-based accuracy routes, allowance on the stand-alone check, report jobs; R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 17 (10 with nothing open, 7 with small items open); mostly built 8; partly built 2. Owner decisions of 11 December 2026 are listed under Blockers.</p>
 <p>Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small items open = the epic works and is tested; only the listed items are left.</p>
 <h2>A. Admin application (the console)</h2>
 <table>
@@ -216,24 +216,24 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <td>7</td>
 <td>◐ Mostly built</td>
 <td>R78, R103, R122</td>
-<td>Gate limits per group and their protected change are built (R122: routes, platform ranges, audit, 30-second read by the device API for the inspect-frame call). Left: the live capture check reading the group's limits (the capture stage is not told the group), a console page, calibration on ABC pictures</td>
+<td>Gate limits per group and their protected change are built (R122; the inspect-frame call reads them). Gate fallback decided: deny with a clear message (Q-017). Left: the live capture check reading the group's limits (the capture stage is not told the group), a console page, calibration on ABC pictures</td>
 <td>ABC photos</td>
 </tr>
 <tr>
 <td>EPIC-API-05 REST contract and terminal link</td>
 <td>15</td>
-<td>◔ Partly built</td>
+<td>✔ Built</td>
 <td>R85, R92, R94</td>
-<td>The optional signed webhook</td>
-<td>ABC answer Q-009</td>
+<td>Nothing: the optional signed webhook was declined by the owner on 11 December 2026 (Q-009 closed; the terminal passes the result on)</td>
+<td>-</td>
 </tr>
 <tr>
 <td>EPIC-API-08 Deployment and tenancy</td>
 <td>15</td>
 <td>◔ Partly built</td>
 <td>R69, R78, R123</td>
-<td>The device API is in the one-server package (since R78); scale-out written down in R123 (<code>SCALE-OUT.md</code>, with one finding: used signed calls are remembered per server). Left: cloud service in India, a real second-copy test, the hosting test pack run on the chosen host</td>
-<td>Hosting choice (AWS Mumbai)</td>
+<td>The device API is in the one-server package (since R78); scale-out written down in R123 (<code>SCALE-OUT.md</code>). Hosting is local and Railway for now (AWS maybe later), so the India cloud service and a second-copy test wait for that decision; the hosting test pack can be run on Railway</td>
+<td>-</td>
 </tr>
 <tr>
 <td>EPIC-API-09 NFR and acceptance</td>
@@ -263,15 +263,16 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <td>-</td>
 <td>◐ Mostly built</td>
 <td>R65 to R67, R72, R121</td>
-<td>Signed requests built in R121 (signing secret at pairing, signed calls, agent signs). Left: the client certificate credential (checked by the reverse proxy; needs ABC's network design), the first real run on a gate PC</td>
-<td>A gate PC; ABC network answer</td>
+<td>Signed requests built in R121. The client certificate credential is not needed now (ABC's terminal is a PC with the capture agent). Left: the first real run on a gate PC</td>
+<td>A gate PC</td>
 </tr>
 </tbody>
 </table>
 <h2>Blockers that are not code</h2>
 <ul>
-<li>Real ABC photos and the model files (they also feed the first evaluation run); ABC's terminal make and model (OI-002); photos per check (Q-002, Q-008); gate fallback (Q-017); the webhook decision (Q-009).</li>
-<li>Hosting: provider and region (AWS Mumbai preferred for production; Railway is the demo and test place).</li>
+<li>Still open: real ABC photos (about 200 labelled pictures and some attack pictures) for the first evaluation run and threshold tuning. The two models (AuraFace, MiniFASNet) are public and are fetched by us; they are not an ABC input. Real models run on the owner's PC; <strong>Railway still runs stand-ins</strong>.</li>
+<li><strong>Decided by the owner on 11 December 2026:</strong> ABC's terminal is a normal PC with a built-in webcam (the capture agent applies; no vendor terminal, no client certificate needed for now); the webhook is <strong>not built</strong> (Q-009 closed); <strong>photos per check: one</strong>, kept as a setting (platform setting <code>FDAPI_RECOGNITION_PHOTOS_PER_CHECK</code>, agent <code>--photos</code> or <code>FDAPI_PHOTOS_PER_CHECK</code>; R124); gate fallback: <strong>deny with a clear message</strong> (Q-017 closed).</li>
+<li><strong>Hosting (owner, 11 December 2026): local and Railway for now (Railway already deployed); AWS (Mumbai) possibly later.</strong> No AWS work is planned.</li>
 </ul>
 <h2>Releases done</h2>
-<p>R14 to R115 and R117 to R123 (the admin epics, the device registry, deployment, the real models, privacy, metrics, result block, conformance pack, reports, the head pose, low-light, duplicate guard, head-turn and flash steps, the P2 and P3 gap items, key-based accuracy routes, allowance on the stand-alone check, report jobs, signed requests for paired devices, gate limits per group, load run and route inventory). R116 is not used. Not pushed or deployed: R121 to R123 are local (migration 0037 for R122). Mail from Railway works (Office 365, 10 December 2026). The full map is <code>Docs/releases/planned/EPIC-RELEASE-SPRINT-MAP.md</code>; the detail is <code>Docs/releases/planned/PENDING-EPICS.md</code>.</p></main></body></html>
+<p>R14 to R115 and R117 to R124 (the admin epics, the device registry, deployment, the real models, privacy, metrics, result block, conformance pack, reports, the head pose, low-light, duplicate guard, head-turn and flash steps, the P2 and P3 gap items, key-based accuracy routes, allowance on the stand-alone check, report jobs, signed requests for paired devices, gate limits per group, load run and route inventory). R116 is not used. R121 to R123 were pushed and deployed to Railway on 11 December 2026 (migration 0037 applied); R124 is local. Mail from Railway works (Office 365, 10 December 2026). The full map is <code>Docs/releases/planned/EPIC-RELEASE-SPRINT-MAP.md</code>; the detail is <code>Docs/releases/planned/PENDING-EPICS.md</code>.</p></main></body></html>

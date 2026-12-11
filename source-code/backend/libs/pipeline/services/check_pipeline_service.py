@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from libs.common import BaseApiException, RejectionReplyPolicy, ServiceUnavailableException, TenantScope
+from libs.common import BaseApiException, InvalidRequestException, RejectionReplyPolicy, ServiceUnavailableException, TenantScope
 from libs.ml_runtime import FaceEmbedderPort
 from libs.pipeline.errors.head_turn_required_exception import HeadTurnRequiredException
 from libs.pipeline.errors.photo_rejected_exception import PhotoRejectedException
@@ -177,6 +177,8 @@ class CheckPipelineService:
         return HeadTurnRequiredException(issued.token, issued.direction, issued.required_yaw_change, issued.expires_in_seconds, issued.instruction)
 
     def _capture_and_embed(self, command: Any, policy: TenantCheckPolicy, timings: dict, turn: Any = None) -> tuple[Any, Any]:
+        if turn is None and len(command.photos) < policy.check_photos:  # R124: the platform setting 'photos per check'; a resumed head turn sends its own burst
+            raise InvalidRequestException([("frames", "too_few")])
         step = time.perf_counter()
         ask = self._turns is not None and turn is None and getattr(command, "allow_challenge", True)  # R106: a first call may be answered with a head-turn challenge; a resumed one may not
         flash = {"flash_key": command.challenge_id} if getattr(command, "challenge_id", None) else {}  # R114: the (already used) challenge id tells which flash colours were shown

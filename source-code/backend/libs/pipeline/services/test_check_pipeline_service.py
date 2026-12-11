@@ -54,8 +54,8 @@ class Cmd:
 
 
 class Policies:
-    def __init__(self, presence=True, liveness=True) -> None:
-        self.policy = TenantCheckPolicy(0.42, 0.3, presence, liveness, 1, False, False, False, False)
+    def __init__(self, presence=True, liveness=True, check_photos=1) -> None:
+        self.policy = TenantCheckPolicy(0.42, 0.3, presence, liveness, 1, False, False, False, False, check_photos=check_photos)
 
     def read(self, tenant_id):
         return self.policy
@@ -197,6 +197,38 @@ class TestCheckPipeline:
         service, log, _, _ = make()
         result = asyncio.run(service.verify(Cmd(threshold=0.99)))
         assert result["threshold_used"] == 0.99 and result["request_threshold_used"] is True and log.rows[0].strictness_used == "0.99"
+
+
+class TestPhotosPerCheck:
+    """
+    @class TestPhotosPerCheck
+    @story US-API02-002
+    @subtask ST-API02-002-BE-03
+    In plain words: the platform setting 'photos per check' (R124): one photo is enough by default; a higher setting refuses a call with fewer photos.
+    """
+
+    def test_one_photo_is_enough_by_default(self):
+        """
+        @tc TC-API02-002-P40
+        @story US-API02-002
+        In plain words: with the default setting a single photo is checked.
+        """
+        service, _, _, _ = make()
+        assert asyncio.run(service.verify(Cmd(photos=("QUJD",)))) is not None
+
+    def test_fewer_photos_than_the_setting_are_refused_with_400_naming_frames(self):
+        """
+        @tc TC-API02-002-P41
+        @story US-API02-002
+        In plain words: with the setting at 3, one or two photos give 400 INVALID_REQUEST for `frames`, before any picture is opened; three are accepted.
+        """
+        from libs.common import InvalidRequestException
+        service, log, live, _ = make(policies=Policies(check_photos=3))
+        for photos in (("QUJD",), ("QUJD", "REVG")):
+            with pytest.raises(InvalidRequestException) as refused:
+                asyncio.run(service.verify(Cmd(photos=photos)))
+            assert refused.value.issues == [{"field": "frames", "rule": "too_few"}]
+        assert asyncio.run(service.verify(Cmd(photos=("QUJD", "REVG", "R0hJ")))) is not None
 
 
 class TestCheckPipelineIdentify:

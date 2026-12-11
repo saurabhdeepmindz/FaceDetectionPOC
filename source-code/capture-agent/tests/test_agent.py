@@ -48,14 +48,14 @@ class Camera(FrameSource):
 MATCH = {"request_id": "r2", "data": {"matched": True, "best_match": {"external_user_id": "emp-7", "similarity": 0.91}, "best_similarity": 0.91, "liveness": {"is_live": True}}}
 
 
-def agent(server, camera=None):
-    return CaptureAgent(ApiClient(None, "https://api.example.org", "fdd_secret", server), camera or Camera(), "main", gap_seconds=0)
+def agent(server, camera=None, photos=1):
+    return CaptureAgent(ApiClient(None, "https://api.example.org", "fdd_secret", server), camera or Camera(), "main", photos=photos, gap_seconds=0)
 
 
 class TestCheck:
     def test_challenge_then_burst_then_identify_with_the_key_only_in_the_header(self):
         server = Server(MATCH)
-        result = agent(server).check_once()
+        result = agent(server, photos=3).check_once()
         assert result.status == "recognised" and result.employee_id == "emp-7" and result.score == 0.91
         assert [c[1].rsplit("/v1", 1)[1] for c in server.calls] == ["/sessions/challenge", "/faces/identify"]
         assert all(c[2]["X-API-Key"] == "fdd_secret" for c in server.calls)
@@ -87,6 +87,26 @@ class TestCheck:
         with pytest.raises(ApiError) as caught:
             client.challenge()
         assert caught.value.kind == "not_paired"
+
+
+class TestPhotosPerCheck:
+    def test_one_photo_goes_as_image_and_several_as_frames(self):
+        from fdapi_agent.api_client import identify_body
+        one, many = identify_body([b"a"], "c" * 20, "g"), identify_body([b"a", b"b"], "c" * 20, "g")
+        assert "image" in one and "frames" not in one and "frames" in many and "image" not in many
+
+    def test_the_default_is_one_photo_and_the_environment_can_change_it(self, monkeypatch):
+        from fdapi_agent.cli import photos_default
+        monkeypatch.delenv("FDAPI_PHOTOS_PER_CHECK", raising=False)
+        assert photos_default() == 1
+        for given, wanted in (("3", 3), ("0", 1), ("9", 1), ("x", 1)):
+            monkeypatch.setenv("FDAPI_PHOTOS_PER_CHECK", given)
+            assert photos_default() == wanted
+
+    def test_a_single_photo_check_takes_one_picture(self):
+        server = Server()
+        agent(server, Camera()).check_once()
+        assert server.calls[-1][3]["image"] and "frames" not in server.calls[-1][3]
 
 
 class TestSignedCalls:
@@ -243,7 +263,8 @@ class TestStoreAndFolder:
             FolderSource(tmp_path / "empty")
 
     def test_body_builder(self):
-        assert identify_body([b"x"], "c" * 20, "g") == {"frames": ["eA=="], "challenge_id": "c" * 20, "group_id": "g"}
+        assert identify_body([b"x"], "c" * 20, "g") == {"image": "eA==", "challenge_id": "c" * 20, "group_id": "g"}
+        assert identify_body([b"x", b"y"], "c" * 20, "g")["frames"] == ["eA==", "eQ=="]
 
 
 # ---- R117: flash colours

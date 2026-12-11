@@ -126,4 +126,6 @@ def complete_body(pictures: list[bytes], token: str) -> dict[str, Any]:
 
 def identify_body(pictures: list[bytes], challenge_id: str, group_id: str) -> dict[str, Any]:
     """The request body of the identify call (checked against the real schema in the server's tests)."""
-    return {"frames": [base64.b64encode(p).decode("ascii") for p in pictures], "challenge_id": challenge_id, "group_id": group_id}
+    encoded = [base64.b64encode(p).decode("ascii") for p in pictures]
+    # one photo goes as `image` (the server takes 2 to 5 as `frames`); the server then judges the live-person check on a single photo (a weaker tier)
+    return {"image": encoded[0], "challenge_id": challenge_id, "group_id": group_id} if len(encoded) == 1 else {"frames": encoded, "challenge_id": challenge_id, "group_id": group_id}

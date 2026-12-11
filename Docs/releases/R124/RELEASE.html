@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R124 - Photos per check as a setting (one by default)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R124 - Photos per check as a setting (one by default)</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>, code-complete and local; not yet pushed or deployed. Change request: CR-FDAPI-0002 addendum. Built after the owner said ABC's terminal is a normal PC with a built-in webcam that sends one photo for each check, and asked for the number to be a setting.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API02-002</td>
+<td>Photos per check as a setting</td>
+<td>EPIC-API-02</td>
+<td>S245, S246</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-030.5: The number of photos a terminal sends for each check shall be a setting (one by default, 1 to 5); a verify or identify call with fewer photos than the setting shall be refused with 400 naming <code>frames</code>.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S245</td>
+<td>Tests first and the building</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S246</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<ul>
+<li><strong>Server:</strong> new platform setting <code>FDAPI_RECOGNITION_PHOTOS_PER_CHECK</code> (1 to 5, default 1) in <code>RecognitionSettings.photos_per_check</code>. It is the fewest photos a verify or identify call must hold. At 1 (the default) any number from 1 to 5 is accepted, and a single photo is judged by the single-photo live-person check, which the result marks as the weaker tier. A call below the setting gets 400 INVALID_REQUEST for <code>frames</code> before any picture is opened. A head-turn answer carries its own burst and is not counted. Enrolment keeps its own rule.</li>
+<li><strong>Capture agent:</strong> <code>--photos</code> now takes 1 to 5; the default is 1, or the value of the environment variable <code>FDAPI_PHOTOS_PER_CHECK</code>. One photo is sent as <code>image</code> (the server takes two to five as <code>frames</code>). With one photo the head-turn challenge cannot be asked (it needs a burst); the flash check takes its own four photos when <code>--flash</code> is given.</li>
+<li><strong>How to change it:</strong> server: set <code>FDAPI_RECOGNITION_PHOTOS_PER_CHECK</code> on the recognition API and restart; PC: <code>fdapi-agent check --group &lt;g&gt; --photos 3</code> or set <code>FDAPI_PHOTOS_PER_CHECK=3</code>.</li>
+</ul>
+<p>Files: config/recognition.py, libs/pipeline (ports/policy_reader_port.py, ports/policy_fakes.py, services/check_pipeline_service.py), apps/recognition_api/runtime/pipeline_wiring.py, capture-agent fdapi_agent (agent.py, api_client.py, cli.py)</p>
+<p>Tests: 3 pipeline tests, 2 setting tests, 1 contract test, 3 capture agent tests (TC-API02-002-P40, P41, C40 to C42)</p>
+<h2>Owner decisions recorded with this release (11 December 2026)</h2>
+<p>ABC's terminal is a normal PC with a built-in webcam (the capture agent applies); the webhook is not built (Q-009 closed); photos per check: one, as a setting; gate fallback: deny with a clear message (Q-017); hosting: local and Railway for now, AWS maybe later. The pipeline status, pending epics and open-decisions pages record them.</p>
+<h2>Not in this release</h2>
+<ul>
+<li><strong>A single photo is a weaker live-person check.</strong> The result says so; a spoof measured on ABC's pictures is still to be done (A5).</li>
+<li>The setting is for the whole platform, not for one tenant.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Railway runs the old setting (default one photo) until the recognition API is deployed with this release.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 4212 passed, 3 xfailed (libs, apps, tests, scripts); capture agent 46 passed; structure check pass)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (see Tests above)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run</td>
+<td>Not needed (no migration)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> for local use (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

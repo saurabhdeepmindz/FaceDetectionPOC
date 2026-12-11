@@ -44,6 +44,12 @@ class TestAgentContract:
         assert command.group_id == "main"
         assert [base64.b64decode(f) for f in identify_body(pictures, CHALLENGE, "main")["frames"]] == pictures
 
+    def test_a_one_photo_body_is_accepted_by_the_real_schema(self):
+        """@tc TC-API02-002-C42  R124: ABC's terminal sends one photo for each check."""
+        picture = b"\xff\xd8\xff\xe0" + b"\x07" * 40
+        command = IdentifyRequest.from_body(identify_body([picture], CHALLENGE, "main")).to_command("tenant-1", "key-1")
+        assert len(command.photos) == 1 and base64.b64decode(command.photos[0]) == picture
+
     def test_the_agent_reads_a_real_matched_answer(self):
         result = {"matched": True, "candidates": [{"tenant_id": "tenant-1", "group_id": "main", "external_user_id": "emp-7", "similarity": 0.93}],
                   "liveness": {"is_live": True, "tier": "burst", "score": 0.9, "reason": None}, "timings_ms": {}, "checks_not_run": []}

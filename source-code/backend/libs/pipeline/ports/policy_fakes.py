@@ -15,6 +15,8 @@
 @subtask  ST-API01-003-BE-04
 """
 
+from dataclasses import replace
+
 from libs.pipeline.ports.policy_reader_port import TenantCheckPolicy
 
 
@@ -32,9 +34,12 @@ class DefaultPolicyReader:
     POLICY = TenantCheckPolicy(threshold=0.42, min_threshold=0.30, presence_check_on=True, liveness_check_on=True, min_photos=1, standalone_liveness_on=True,
                                infrared_on=False, weaker_tier_allowed=True, candidates_to_device=False)
 
+    def __init__(self, check_photos: int = 1) -> None:
+        self._check_photos = check_photos
+
     def read(self, tenant_id: str) -> TenantCheckPolicy:
         """
         @method DefaultPolicyReader.read
         @story US-API01-003
         """
-        return self.POLICY
+        return self.POLICY if self._check_photos == 1 else replace(self.POLICY, check_photos=self._check_photos)

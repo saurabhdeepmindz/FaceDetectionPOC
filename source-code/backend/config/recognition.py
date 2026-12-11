@@ -45,6 +45,7 @@ class RecognitionSettings(BaseSettings):
     multi_face_max: int = Field(default=8, ge=1, le=20)  # faces checked in one photo; the biggest come first, the rest are counted and not checked
     multi_face_margin: float = Field(default=0.3, ge=0.0, le=1.0)  # share of the face box added on every side before the face is checked on its own
     ambiguous_margin: float = Field(default=0.04, ge=0.0, le=0.3)  # R108: a match whose runner-up is within this similarity is flagged ambiguous (0 switches the flag off)
+    photos_per_check: int = Field(default=1, ge=1, le=5)  # R124: the fewest photos a check (verify, identify) must hold; ABC's terminal sends one, 1 means any number from 1 to 5 is accepted
     duplicate_threshold: float = Field(default=0.52, gt=0.0, lt=1.0)  # cosine similarity at or above which two faces count as one person
 
     @model_validator(mode="after")

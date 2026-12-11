@@ -2,7 +2,7 @@
 
 Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: FaceDetectAPI (FDAPI). Audience: the person who installs the agent on a gate PC, and the Tenant Administrator who pairs it.
 
-The agent is a small Python program in `source-code/capture-agent/` (readme there). It does the same steps for every person: ask the device API for a one-time challenge, take a burst of 3 photos, send them with the challenge, show the result.
+The agent is a small Python program in `source-code/capture-agent/` (readme there). It does the same steps for every person: ask the device API for a one-time challenge, take the photos (one by default; `--photos 1` to `5`, or the environment value `FDAPI_PHOTOS_PER_CHECK`; the server's own minimum is `FDAPI_RECOGNITION_PHOTOS_PER_CHECK`, R124), send them with the challenge, show the result.
 
 ## What you need
 - A PC (Windows or Linux) with a USB camera and Python 3.10 or newer.

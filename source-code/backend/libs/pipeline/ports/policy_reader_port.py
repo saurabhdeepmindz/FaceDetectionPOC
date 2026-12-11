@@ -34,6 +34,7 @@ class TenantCheckPolicy:
     candidates_to_device: bool
     min_face_px: int | None = None  # saved value of the tenant; None = the platform profile applies
     max_head_angle_deg: int | None = None
+    check_photos: int = 1  # R124: the fewest photos a verify or identify call must send (platform setting; 1 = one photo is enough)
 
 
 async def prepare_policy(reader: object, tenant_id: str) -> None:

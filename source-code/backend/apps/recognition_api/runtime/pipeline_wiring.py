@@ -62,6 +62,7 @@ from libs.pipeline import (
     CallRecordService,
     CaptureStageService,
     CheckPipelineService,
+    DefaultPolicyReader,
     EnrollmentPipelineService,
     EnrolRequirementPolicy,
     FakeLivePerson,
@@ -102,7 +103,7 @@ def install_pipelines(app: FastAPI, settings: SecuritySettings) -> list[str]:
             return ["redis (the live-person challenge store)"]
         decoder, embedder, live, gate, analysis, warm, turn_check, detector = real_parts(ModelSettings(), challenges)
         state.warm_up = warm
-    policy = SavedPolicyReader(PolicyService(uow, PolicyValueDatabaseRepository, None).values_for_checks,
+    policy = SavedPolicyReader(PolicyService(uow, PolicyValueDatabaseRepository, None).values_for_checks, base=DefaultPolicyReader(RecognitionSettings().photos_per_check),
                                group_limits_for=GroupGateLimitService(uow, GroupGateLimitDatabaseRepository, None).limits_for_checks)
     capture = CaptureStageService(decoder, gate, live, profile_for=policy.profile_for, pass_mark_for=policy.pass_mark_for)
     store = EnrollmentService(uow, DatabaseEmployeeRepository(), DatabaseFaceTemplateRepository())

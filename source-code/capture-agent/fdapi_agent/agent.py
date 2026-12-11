@@ -14,7 +14,7 @@ from fdapi_agent.api_client import ApiClient, ApiError
 from fdapi_agent.flash_screen import COLOURS, FlashScreen, FlashScreenError
 from fdapi_agent.frame_source import FrameSource, FrameSourceError
 
-PHOTOS = 3
+PHOTOS = 1  # ABC's terminal sends one photo for each check; --photos or FDAPI_PHOTOS_PER_CHECK raises it (1 to 5)
 GAP_SECONDS = 0.3
 TURN_PHOTOS = 5  # a turn takes longer than a still burst: 5 photos 0.4 second apart cover about 1.6 seconds
 TURN_GAP_SECONDS = 0.4

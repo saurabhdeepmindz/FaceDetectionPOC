@@ -1,6 +1,6 @@
 # FaceDetectAPI capture agent (USB camera)
 
-A small Python program for the gate PC. It pairs once with the **pairing code** shown in the console (Devices page), keeps its own **device key** in the operating system's credential store, and for each person runs: one-time challenge, a burst of 3 photos, one identify call, the result on screen. If the server finds the burst borderline it asks for one **head turn**: the agent prints which way to turn, waits a second, takes 5 photos 0.4 second apart while the head turns, and sends them once with the one-time token (R107).
+A small Python program for the gate PC. It pairs once with the **pairing code** shown in the console (Devices page), keeps its own **device key** in the operating system's credential store, and for each person runs: one-time challenge, the photos (one by default; `--photos 1` to `5` or the environment value `FDAPI_PHOTOS_PER_CHECK`), one identify call, the result on screen. If the server finds the burst borderline it asks for one **head turn**: the agent prints which way to turn, waits a second, takes 5 photos 0.4 second apart while the head turns, and sends them once with the one-time token (R107).
 
 The device key can only make device calls (`recognize` scope). It cannot reach any administrator route. If the PC is lost, revoke the device in the console; the key stops working within about a minute.
 

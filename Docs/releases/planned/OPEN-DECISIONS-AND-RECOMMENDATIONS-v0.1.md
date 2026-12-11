@@ -136,3 +136,10 @@ EPIC-PLT-04 (015, 016), EPIC-TEN-09, EPIC-PLT-01 (014), EPIC-LGN-01 (022, 023), 
 7. Allowance: warn at 80%, stop at 100% for cloud tenants?
 8. Mail: can Deepmindz IT enable SMTP AUTH or give an app password?
 9. ABC: please ask for the terminal make and the 200 labelled pictures.
+
+## Answered by the owner on 11 December 2026
+- Terminal (OI-002): a normal PC with a built-in webcam, so the capture agent is the terminal software.
+- Webhook (Q-009): not built; the terminal passes the result on.
+- Photos per check (Q-002, Q-008): one; kept as a setting (R124).
+- Gate fallback (Q-017): deny with a clear message.
+- Hosting: local and Railway for now; AWS maybe later.

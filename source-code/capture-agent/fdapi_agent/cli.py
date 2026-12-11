@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import os
 import sys
 from collections.abc import Callable, Sequence
 
@@ -20,6 +21,15 @@ from fdapi_agent.flash_screen import FlashScreen, FlashScreenError, TkFlashScree
 from fdapi_agent.frame_source import FolderSource, FrameSource, FrameSourceError, UsbCameraSource
 
 SourceFactory = Callable[[argparse.Namespace], FrameSource]
+
+
+def photos_default() -> int:
+    """The photos for each check when `--photos` is not given: FDAPI_PHOTOS_PER_CHECK (1 to 5) or 1 (ABC's terminal sends one photo). A bad value is ignored."""
+    try:
+        wanted = int(os.environ.get("FDAPI_PHOTOS_PER_CHECK", "1"))
+    except ValueError:
+        return 1
+    return wanted if 1 <= wanted <= 5 else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,7 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
         run.add_argument("--recognition-url", help="defaults to the address stored at pairing")
         run.add_argument("--group", required=True, help="the group to look in (as set in the console)")
         run.add_argument("--camera", type=int, default=0)
-        run.add_argument("--photos", type=int, default=3, choices=range(2, 6))
+        run.add_argument("--photos", type=int, default=photos_default(), choices=range(1, 6), help="photos taken for each check (1 to 5); the default is 1 or the value of FDAPI_PHOTOS_PER_CHECK")
         run.add_argument("--flash", action="store_true", help="show four colours on this screen while the photos are taken (the server then checks that the face takes on each colour)")
         run.add_argument("--from-folder", help="use the .jpg files of a folder instead of the camera (demo)")
     sub.add_parser("forget", help="remove the stored device key")

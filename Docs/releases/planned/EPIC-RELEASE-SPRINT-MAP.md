@@ -93,7 +93,8 @@ Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: Fac
 | R121 | S239, S240 | Signed requests for paired devices (EPIC-API-10) | 2 | **Done** (11 Dec 2026, local) |
 | R122 | S241, S242 | Gate limits per group with a protected change (EPIC-API-04) | 2 | **Done** (11 Dec 2026, local; migration 0037) |
 | R123 | S243, S244 | Load and spike run, route inventory, scale-out and acceptance runbooks (EPIC-API-09, API-08) | 2 | **Done** (11 Dec 2026, local) |
-| R124 onward | S245 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
+| R124 | S245, S246 | Photos per check as a setting (EPIC-API-02) | 2 | **Done** (11 Dec 2026, local) |
+| R125 onward | S247 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
 
 The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.
 
