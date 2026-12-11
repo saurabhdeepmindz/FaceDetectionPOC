@@ -95,6 +95,45 @@ class TestSavedPolicyReader:
         assert reader.read(str(uuid.uuid4())).threshold == 0.42
 
 
+class GroupSource:
+    def __init__(self, groups=None, fail=False) -> None:
+        self.groups, self.fail, self.calls = groups or {}, fail, 0
+
+    async def __call__(self, tenant: uuid.UUID):
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("database down")
+        return self.groups
+
+
+class TestGroupGateLimits:
+    def test_a_group_limit_sits_on_top_of_the_tenant_values_and_other_groups_are_untouched(self):
+        """@tc TC-API04-003-P03"""
+        reader = SavedPolicyReader(Source(), group_limits_for=GroupSource({"gate-a": {"max_yaw": 30.0, "min_height_px": 100.0}}))
+        run(prepare_policy(reader, TENANT))
+        assert reader.limits().read(TENANT, "gate-a") == {"min_height_px": 100.0, "max_yaw": 30.0, "max_pitch": 15.0}
+        assert reader.limits().read(TENANT, "gate-b") == {"min_height_px": 120.0, "max_yaw": 15.0, "max_pitch": 15.0}
+        assert reader.limits().read(TENANT, None) == {"min_height_px": 120.0, "max_yaw": 15.0, "max_pitch": 15.0}
+
+    def test_one_group_read_in_30_seconds_and_a_failed_read_keeps_the_last_limits(self):
+        """@tc TC-API04-003-P04"""
+        clock, groups = Clock(), GroupSource({"g": {"max_yaw": 30.0}})
+        reader = SavedPolicyReader(Source(), clock=clock, group_limits_for=groups)
+        run(prepare_policy(reader, TENANT))
+        run(prepare_policy(reader, TENANT))
+        assert groups.calls == 1
+        clock.now += 31
+        groups.fail = True
+        run(prepare_policy(reader, TENANT))
+        assert reader.limits().read(TENANT, "g")["max_yaw"] == 30.0
+
+    def test_a_failed_first_read_never_stops_a_check(self):
+        """@tc TC-API04-003-F01"""
+        reader = SavedPolicyReader(Source(), group_limits_for=GroupSource(fail=True))
+        run(prepare_policy(reader, TENANT))
+        assert reader.limits().read(TENANT, "g") == {"min_height_px": 120.0, "max_yaw": 15.0, "max_pitch": 15.0}
+
+
 class TestGateProfileWithSavedValues:
     def test_defaults_keep_the_platform_profile(self):
         """@tc TC-TEN06-003-P30"""

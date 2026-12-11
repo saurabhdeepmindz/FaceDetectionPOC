@@ -39,8 +39,9 @@ class DevicePairingService:
     Class RTM: US-API10-004 | ST-API10-004-BE-01 | C-API10-04 | A02 A04 A07 A09
     """
 
-    def __init__(self, unit: Any, store: Callable[[Any], Any], audit: Any, clock: ClockService | None = None) -> None:
+    def __init__(self, unit: Any, store: Callable[[Any], Any], audit: Any, clock: ClockService | None = None, signing: Any = None) -> None:
         self._unit, self._store, self._audit, self._clock = unit, store, audit, clock or ClockService()
+        self._signing = signing  # optional: when given, the answer also holds the signing secret (shown once)
         self._tries: dict[str, list[Any]] = {}
 
     def _slow_down(self, client: str) -> None:
@@ -73,4 +74,5 @@ class DevicePairingService:
             raise InvalidRequestException([("code", "invalid")])
         await self._audit.record(actor=None, action=AuditAction.ADMIN_ACTION, target=str(found.device_id), result="success", tenant_id=found.tenant_id, details={"event": "device_paired", "key_id": key_id})
         kind = DeviceTypePolicy.find(found.device_type)
-        return {"device_key": raw, "device_id": str(found.device_id), "name": found.name, "type": found.device_type, "profile": None if kind is None else kind.as_dict()}
+        extra = {} if self._signing is None else {"signing_secret": self._signing.secret_for(key_id)}
+        return {**extra, "device_key": raw, "device_id": str(found.device_id), "name": found.name, "type": found.device_type, "profile": None if kind is None else kind.as_dict()}

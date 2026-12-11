@@ -65,14 +65,18 @@ def main(argv: Sequence[str] | None = None, store: CredentialStore | None = None
         if args.command == "pair":
             code = args.code or ask("Pairing code: ")
             answer = client_factory(args.admin_url, None).pair(code)
-            store.save({"device_key": answer["device_key"], "recognition_url": args.recognition_url, "device_id": str(answer.get("device_id", "")), "name": str(answer.get("name", ""))})
+            record = {"device_key": answer["device_key"], "recognition_url": args.recognition_url, "device_id": str(answer.get("device_id", "")), "name": str(answer.get("name", ""))}
+            if isinstance(answer.get("signing_secret"), str):
+                record["signing_secret"] = answer["signing_secret"]  # kept beside the key; later calls are signed
+            store.save(record)
             print(f"Paired as '{answer.get('name', '')}'. The key is kept in {store.where}.", file=out)
             return 0
         record = store.load()
         if record is None:
             print("This PC is not paired. Run: fdapi-agent pair", file=out)
             return 2
-        client = client_factory(None, args.recognition_url or record.get("recognition_url"), record["device_key"])
+        extra = {"signing_secret": record["signing_secret"]} if record.get("signing_secret") else {}
+        client = client_factory(None, args.recognition_url or record.get("recognition_url"), record["device_key"], **extra)
         source = source_factory(args)
         agent = CaptureAgent(client, source, args.group, photos=args.photos, say=lambda text: print(text, file=out), flash=flash_factory() if args.flash else None)
         try:

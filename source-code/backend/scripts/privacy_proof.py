@@ -29,6 +29,7 @@ KEPT = {
     "upload_job_rows": "One line of a bulk upload: employee ID, name, group, result.",
     "upload_jobs": "The counts of a bulk upload.",
     "report_jobs": "An asked-for report: type, period, gate, state and, until it expires (7 days), the finished CSV of counts. No photo, no template, no person.",
+    "group_gate_limits": "The gate limits one group set for itself: face height, centre offset, head angles. Numbers only; no photo, no template, no person.",
     "report_schedules": "A repeating report request: type, rhythm, number of days and the next run time.",
     "api_keys": "The hash of a device key, never the key itself.",
     "admin_users": "Console accounts: user name, role, password as a hash.",

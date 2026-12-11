@@ -26,7 +26,7 @@ from libs.audit import AuditChainService, SessionAuditWriter
 from libs.cache import KeyCacheService
 from libs.common import ClockService, Principal
 from libs.database import UnitOfWorkService
-from libs.devices import DevicePairingService, DeviceService, DeviceStoreDatabaseRepository
+from libs.devices import DevicePairingService, DeviceService, DeviceSigningService, DeviceStoreDatabaseRepository
 
 
 class DevicesComposition:
@@ -47,4 +47,6 @@ class DevicesComposition:
         audit = SessionAuditWriter(self._factory, AuditChainService(self._settings), self._clock)
         unit = UnitOfWorkService(self._factory)
         store = DeviceStoreDatabaseRepository
-        return [build_devices_router(DeviceService(unit, store, audit, self._clock, None if self._cache is None else KeyCacheService(self._cache).evict), DevicePairingService(unit, store, audit, self._clock), self._principal_of)]
+        key = self._settings.audit_hmac_key
+        signing = None if key is None else DeviceSigningService(key.get_secret_value().encode("utf-8"), None, self._clock)  # only the secret is made here; the checking happens on the device API
+        return [build_devices_router(DeviceService(unit, store, audit, self._clock, None if self._cache is None else KeyCacheService(self._cache).evict), DevicePairingService(unit, store, audit, self._clock, signing), self._principal_of)]

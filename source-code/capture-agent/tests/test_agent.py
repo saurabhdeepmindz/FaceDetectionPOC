@@ -89,6 +89,16 @@ class TestCheck:
         assert caught.value.kind == "not_paired"
 
 
+class TestSignedCalls:
+    def test_a_device_with_a_signing_secret_sends_a_signature_and_never_the_key(self):
+        server = Server()
+        client = ApiClient(None, "https://api.example.org", "fdd_abc.secretpart", server, signing_secret="s3cret")
+        client.challenge()
+        headers = server.calls[0][2] if isinstance(server.calls[0], tuple) else {}
+        assert headers.get("X-Device-Key-Id") == "fdd_abc" and len(headers.get("X-Signature", "")) == 64
+        assert "X-API-Key" not in headers and "secretpart" not in str(headers)
+
+
 def turn_error(direction="turn_left", token="t" * 32):
     return json.dumps({"request_id": "r", "error": {"code": "HEAD_TURN_CHALLENGE_REQUIRED", "message": "m", "details": {"challenge_token": token, "direction": direction}}}).encode()
 

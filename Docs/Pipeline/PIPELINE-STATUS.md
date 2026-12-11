@@ -1,6 +1,6 @@
 # Pipeline status - FaceDetectAPI (FDAPI)
 
-Made 2026-12-11, after release R120 (R117 to R120 built: capture agent flash step, key-based accuracy routes, allowance on the stand-alone check, report jobs; R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 16 (9 with nothing open, 7 with small items open); mostly built 6; partly built 5.
+Made 2026-12-11, after release R123 (R121 to R123 built, the epics that do not wait for ABC: signed requests for paired devices, gate limits per group with a protected change, load run, route inventory and the scale-out and acceptance runbooks; R117 to R120 built: capture agent flash step, key-based accuracy routes, allowance on the stand-alone check, report jobs; R108 to R115 built: P2 and P3 gap items, partly built ones completed in R114 and R115; A5 tuning, A8 kiosk deferred, A14 refused). Epics: 27 rows; built 16 (9 with nothing open, 7 with small items open); mostly built 8; partly built 3.
 
 Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small items open = the epic works and is tested; only the listed items are left.
 
@@ -36,20 +36,20 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 | EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109, R114, R117 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step (R107) and flash step (R117) built in the capture agent (other terminals still to add them) | ABC photos |
 | EPIC-API-06 Operations and reports | 11 | ✔ Built | R86, R87, R91, R93, R95, R98, R120 | Nothing: the admin API with migration 0036 and the console run on Railway since 11 Dec, and a real report job was run and worked | - |
 | EPIC-API-07 Privacy and data protection | 13 | ◐ Mostly built | R88 to R90, R96, R101 | The provider's written papers (encryption at rest, backups, restore test, region); a signed privacy statement | Hosting choice |
-| EPIC-API-04 Presence gate | 7 | ◔ Partly built | R78, R103 | Gate limits per group and their protected change; calibration on ABC pictures (3D head pose built in R103) | ABC photos |
+| EPIC-API-04 Presence gate | 7 | ◐ Mostly built | R78, R103, R122 | Gate limits per group and their protected change are built (R122: routes, platform ranges, audit, 30-second read by the device API for the inspect-frame call). Left: the live capture check reading the group's limits (the capture stage is not told the group), a console page, calibration on ABC pictures | ABC photos |
 | EPIC-API-05 REST contract and terminal link | 15 | ◔ Partly built | R85, R92, R94 | The optional signed webhook | ABC answer Q-009 |
-| EPIC-API-08 Deployment and tenancy | 15 | ◔ Partly built | R69 | Cloud service in India, scale-out, the device API in the package, load run, hosting test pack | Hosting choice (AWS Mumbai) |
-| EPIC-API-09 NFR and acceptance | 19 | ◔ Partly built | - | Accuracy and spoof evaluation on ABC photos, load runs, throughput on 8-core and T4 servers, acceptance reports | ABC photos; a sized server |
+| EPIC-API-08 Deployment and tenancy | 15 | ◔ Partly built | R69, R78, R123 | The device API is in the one-server package (since R78); scale-out written down in R123 (`SCALE-OUT.md`, with one finding: used signed calls are remembered per server). Left: cloud service in India, a real second-copy test, the hosting test pack run on the chosen host | Hosting choice (AWS Mumbai) |
+| EPIC-API-09 NFR and acceptance | 19 | ◔ Partly built | R123 | Built in R123: load and spike run (`scripts/load_run.py`), route inventory report, acceptance runbook; tried only on a local test server. Left: real load figures, throughput on 8-core and T4 servers, accuracy and spoof evaluation on ABC photos, acceptance reports | ABC photos; a sized server |
 
 ## C. New epic recommended
 
 | Epic | Stories | Status | Built in | What is left | Needs |
 |---|---|---|---|---|---|
-| EPIC-API-10 Device registry and access | - | ◔ Partly built | R65 to R67, R72 | Later client certificate and signed request; the first real run on a gate PC | A gate PC |
+| EPIC-API-10 Device registry and access | - | ◐ Mostly built | R65 to R67, R72, R121 | Signed requests built in R121 (signing secret at pairing, signed calls, agent signs). Left: the client certificate credential (checked by the reverse proxy; needs ABC's network design), the first real run on a gate PC | A gate PC; ABC network answer |
 
 ## Blockers that are not code
 - Real ABC photos and the model files (they also feed the first evaluation run); ABC's terminal make and model (OI-002); photos per check (Q-002, Q-008); gate fallback (Q-017); the webhook decision (Q-009).
 - Hosting: provider and region (AWS Mumbai preferred for production; Railway is the demo and test place).
 
 ## Releases done
-R14 to R115 and R117 to R120 (the admin epics, the device registry, deployment, the real models, privacy, metrics, result block, conformance pack, reports, the head pose, low-light, duplicate guard, head-turn and flash steps, the P2 and P3 gap items, key-based accuracy routes, allowance on the stand-alone check, report jobs). R116 is not used. Mail from Railway works (Office 365, 10 December 2026). The full map is `Docs/releases/planned/EPIC-RELEASE-SPRINT-MAP.md`; the detail is `Docs/releases/planned/PENDING-EPICS.md`.
+R14 to R115 and R117 to R123 (the admin epics, the device registry, deployment, the real models, privacy, metrics, result block, conformance pack, reports, the head pose, low-light, duplicate guard, head-turn and flash steps, the P2 and P3 gap items, key-based accuracy routes, allowance on the stand-alone check, report jobs, signed requests for paired devices, gate limits per group, load run and route inventory). R116 is not used. Not pushed or deployed: R121 to R123 are local (migration 0037 for R122). Mail from Railway works (Office 365, 10 December 2026). The full map is `Docs/releases/planned/EPIC-RELEASE-SPRINT-MAP.md`; the detail is `Docs/releases/planned/PENDING-EPICS.md`.

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R121 - Signed requests for paired devices</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R121 - Signed requests for paired devices</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>, code-complete and local; not yet pushed or deployed. Change request: CR-FDAPI-0002 addendum. Built after the owner asked for the epics that do not depend on ABC to be implemented.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API10-009</td>
+<td>Signed requests for paired devices</td>
+<td>EPIC-API-10</td>
+<td>S239, S240</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-047.1: A paired device shall be able to sign each call to the device API with a secret made for it, instead of sending its key, and a changed, old, repeated or revoked-device call shall be refused with one answer.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S239</td>
+<td>Tests first and the building</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S240</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<p>A device that pairs now also gets a <strong>signing secret</strong> (shown once, with its key). The server works the secret out again from the audit key and the device key id (HMAC with a purpose label), so nothing new is stored. A call may carry <code>X-Device-Key-Id</code>, <code>X-Timestamp</code> and <code>X-Signature</code> instead of <code>X-API-Key</code>; the signature is HMAC-SHA256 over the time, the method, the path with its query and the SHA-256 of the body. The call is refused with the same 401 when the signature is wrong, the time is more than five minutes away, the same signature was already used, or the device is revoked or not yet paired. A signed call has the same scope as a key call (recognise only; an enrol route gives 403) and a refusal is written to the security log and audit like a wrong key. The key path is unchanged. The capture agent keeps the signing secret next to the key and then signs every call (it sends the key id, never the key).</p>
+<p>Files: libs/devices/services/device_signing_service.py, device_pairing_service.py, apps/recognition_api/dependencies/api_key_dependency.py, runtime/real_guards.py, apps/admin_api/composition/devices_composition.py, capture-agent fdapi_agent/api_client.py and cli.py</p>
+<p>Tests: 12 service tests, 4 route-guard tests, 1 capture agent test (TC-API10-009-P01, P02, S01..S05, F01, J01..J04)</p>
+<h2>Not in this release</h2>
+<ul>
+<li><strong>Client certificate (mutual TLS):</strong> not built. The certificate is checked by the reverse proxy, not by the application, and the Railway setup has no such proxy; it needs the customer's network design (OI-002). The credential list in <code>DEVICE-ACCESS-DESIGN-v0.1.md</code> still shows it as later.</li>
+<li>A repeated signed call is remembered inside one server process only. With more than one device API server, the single-use challenge still stops a copied check (see <code>Docs/runbook/SCALE-OUT.md</code>).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Migration 0037 (R122) passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with group_gate_limits). Nothing of R121 to R123 is pushed or deployed yet; the admin API needs migration 0037 on Railway before R122 works there.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 4207 passed, 3 xfailed (libs, apps, tests, scripts); capture agent 43 passed; structure check pass)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run</td>
+<td>Pass on 11 December 2026 (101 passed; migration 0037 up, down, up)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (see Tests above)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (structure and security suites clean; route inventory has no open route)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> for local use (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

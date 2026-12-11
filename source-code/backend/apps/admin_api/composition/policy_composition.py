@@ -24,7 +24,7 @@ from config.security_settings import SecuritySettings
 from libs.audit import AuditChainService, SessionAuditWriter
 from libs.common import ClockService, Principal
 from libs.database import UnitOfWorkService
-from libs.policy import PolicyService, PolicyValueDatabaseRepository
+from libs.policy import GroupGateLimitDatabaseRepository, GroupGateLimitService, PolicyService, PolicyValueDatabaseRepository
 
 
 class PolicyComposition:
@@ -44,4 +44,5 @@ class PolicyComposition:
     def routers(self) -> list[APIRouter]:
         audit = SessionAuditWriter(self._factory, AuditChainService(self._settings), self._clock)
         service = PolicyService(UnitOfWorkService(self._factory), PolicyValueDatabaseRepository, audit, self._clock)
-        return [build_policy_router(service, self._principal_of)]
+        groups = GroupGateLimitService(UnitOfWorkService(self._factory), GroupGateLimitDatabaseRepository, audit, self._clock)
+        return [build_policy_router(service, self._principal_of, groups)]

@@ -30,3 +30,6 @@ All choices are in `Docs/reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` (R
 | R118 | S233, S234 | US-TEN10-005, 008 | A9 (routes) | Key-based accuracy routes and the test pack |
 | R119 | S235, S236 | US-PLT02-006 | - | Allowance counts the stand-alone live-person check; on by default |
 | R120 | S237, S238 | US-API06-013 | - | Report jobs, signed download links, schedules |
+| R121 | S239, S240 | US-API10-009 | - | Signed requests for paired devices (EPIC-API-10) |
+| R122 | S241, S242 | US-API04-003, 004 | - | Gate limits for each group with a protected change (EPIC-API-04) |
+| R123 | S243, S244 | US-API09-005, 006, 007 | - | Load and spike run, route inventory, scale-out and acceptance runbooks |

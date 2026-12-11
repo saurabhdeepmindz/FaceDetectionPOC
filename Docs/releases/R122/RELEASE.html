@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R122 - Gate limits for each group, with a protected change</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R122 - Gate limits for each group, with a protected change</h1>
+<p>Version 0.1 - cut 11 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (11 December 2026)</strong>, code-complete and local; not yet pushed or deployed. Change request: CR-FDAPI-0002 addendum. Built after the owner asked for the epics that do not depend on ABC to be implemented.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API04-003, US-API04-004</td>
+<td>Gate limits for each group, with a protected change</td>
+<td>EPIC-API-04</td>
+<td>S241, S242</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-021.5: A tenant Administrator shall be able to set gate limits for each group inside a platform range, with the standard values where none are set; every change shall be recorded with who, which limit, the old and the new value, and a limit outside the range shall stop the whole save.</p>
+<h2>Sprints</h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Content</th>
+<th>Tasks</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S241</td>
+<td>Tests first and the building</td>
+<td>3</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+<tr>
+<td>S242</td>
+<td>Gate and close</td>
+<td>2</td>
+<td><strong>Done 11 December 2026</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<p>New table group_gate_limits (migration 0037, row-level security, one row for each tenant and group, the tenant purge function widened). Routes under /admin/v1/policy/groups: GET lists the groups that set their own limits with the standard values and the platform ranges; PUT /{group_id} saves a set of limits; DELETE /{group_id} makes the group use the standard values again (404 when it had none). Only a tenant Administrator may use them (a Viewer, a platform person and any device key are refused). Ranges: face height 5 to 60 per cent, 40 to 300 pixels, centre offset 10 to 50 per cent, yaw, pitch and roll 5 to 45 degrees, dominance 1.2 to 4.0, confidence 0.5 to 0.95; an unknown name, a text, true/false, a number that is not finite or fractional pixels is refused with the field name and the old values stay. Each changed limit writes one audit entry (the old value is the standard the first time); a refusal is audited too. The device API reads the group's limits for the inspect-frame call (30-second keep, like the policy; a failed read keeps the last limits), on top of the tenant's saved face size and head angle.</p>
+<p>Files: libs/policy (models/group_gate_limit_model, repositories/group_gate_limit, services/group_gate_limit_service, errors), libs/presence_gate/policies/gate_limit_range_policy.py, apps/admin_api (routers/workspace/policy_router.py, schemas/policy, composition), apps/recognition_api/runtime/saved_policy_reader.py and pipeline_wiring.py, migrations/versions/0037_group_gate_limits.py, scripts/privacy_proof.py</p>
+<p>Tests: 22 service tests, 4 route tests, 4 migration tests (sqlite), 3 reader tests (TC-API04-003-P01..P04, S01, S02, F01, J01, C01..C04; TC-API04-004-P01, S01..S03, C01, J01..J03)</p>
+<h2>Not in this release</h2>
+<ul>
+<li><strong>The live capture check</strong> (enrol, verify, identify) still reads the tenant's saved values, not the group's: the capture stage is not told the group yet. The inspect-frame call (the guide shown to the person) does read them.</li>
+<li>A console screen for the group limits: the routes exist; the page is a later release.</li>
+<li>Calibration of the values on ABC pictures (A5): still blocked on the pictures.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Migration 0037 (R122) passed the PostgreSQL 16 gate on 11 December 2026 (migrations up, down, up; 101 tests, including the tenant purge with group_gate_limits). Nothing of R121 to R123 is pushed or deployed yet; the admin API needs migration 0037 on Railway before R122 works there.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend 4207 passed, 3 xfailed (libs, apps, tests, scripts); capture agent 43 passed; structure check pass)</td>
+</tr>
+<tr>
+<td>PostgreSQL 16 run</td>
+<td>Pass on 11 December 2026 (101 passed; migration 0037 up, down, up)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass (see Tests above)</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (structure and security suites clean; route inventory has no open route)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> for local use (11 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

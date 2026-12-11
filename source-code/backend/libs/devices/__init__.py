@@ -30,6 +30,7 @@ from libs.devices.services.device_key_lookup_service import (
     DeviceLimitReader,
 )
 from libs.devices.services.device_pairing_service import DevicePairingService
+from libs.devices.services.device_signing_service import DeviceSigningService
 from libs.devices.services.device_service import DeviceService
 
 __all__ = [
@@ -43,6 +44,7 @@ __all__ = [
     "DeviceNotFoundException",
     "DevicePairingService",
     "DeviceService",
+    "DeviceSigningService",
     "DeviceStoreDatabaseRepository",
     "DeviceStoreRepository",
     "DeviceType",

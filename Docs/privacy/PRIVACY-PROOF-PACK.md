@@ -14,6 +14,7 @@ Made from the code by `scripts/privacy_proof.py`; do not edit by hand. Customer:
 | `deletion_records` | That a person was erased: outside ID, who asked, which door, when. No name, no face data. | `id`, `tenant_id`, `group_id`, `external_user_id`, `requested_by`, `channel`, `completed_at` | yes |
 | `employees` | Name, outside employee ID, group and custom details of a person. No photo. | `id`, `tenant_id`, `group_id`, `external_user_id`, `full_name`, `metadata`, `is_active`, `created_at`, `updated_at` | yes |
 | `face_templates` | The face as a list of 512 numbers (a template) with the model version. Never a photo. Older versions are kept as history until the person is erased. | `id`, `tenant_id`, `employee_id`, `version`, `embedding`, `model_version`, `quality`, `is_current`, `created_at` | yes |
+| `group_gate_limits` | The gate limits one group set for itself: face height, centre offset, head angles. Numbers only; no photo, no template, no person. | `id`, `tenant_id`, `group_id`, `limits`, `updated_by`, `updated_at` | yes |
 | `idempotency_keys` | A repeat-protection key and the hash of the request. | `id`, `tenant_id`, `key`, `request_hash`, `response_json`, `status`, `created_at`, `expires_at` | yes |
 | `invitation_links` | The hash of an invitation link. | `id`, `user_id`, `purpose`, `token_hash`, `expires_at`, `used_at`, `cancelled_at`, `created_at` | not a tenant table |
 | `mfa_factors` | The second-factor secret, encrypted. | `id`, `user_id`, `secret_encrypted`, `last_used_step`, `confirmed_at`, `created_at` | not a tenant table |

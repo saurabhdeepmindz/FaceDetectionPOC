@@ -1,6 +1,6 @@
-# Epics still pending after R120
+# Epics still pending after R123
 
-Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R120 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
+Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R123 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
 
 ## Admin application (the console)
 | Epic | Status | What is left |
@@ -23,17 +23,17 @@ Written 2026-12-08, refreshed after every release (the owner's standing request)
 | EPIC-API-01 Enrolment (15) | Real models on your PC since R78 (stand-ins on Railway); duplicate-face guard built in R105 | Calibration and measurement on ABC pictures (also the duplicate threshold 0.52); owner decided 10 Dec: guard stays on |
 | EPIC-API-02 Recognition (17) | Real models on your PC since R78 | Measurement on ABC pictures (the allowance and request limit have been read from tenant limits in the live path for a long time; the stand-alone live-person check counts against the allowance since R119, and enforcement is on by default) |
 | EPIC-API-03 Live-person check (16) | Real model (MiniFASNet) on your PC since R78; low-light relief built in R104; head-turn challenge and `/v1/faces/challenge-complete` built in R106 | Infrared option, spoof measurement and calibration of the challenge and low-light values on ABC pictures; the capture agent follows the head turn since R107 and the flash colours since R117 (`--flash`, needs a screen); other terminals (ABC's make unknown) must add the same step; a try with a real camera and person |
-| EPIC-API-04 Presence gate (7) | Real measurements since R78; 3D head pose built in R103; Partly | Gate limits per group and their protected change, calibration on ABC pictures |
+| EPIC-API-04 Presence gate (7) | Real measurements since R78; 3D head pose built in R103; **gate limits per group with a protected change built in R122**; Mostly | The live capture check reading the group's limits (the capture stage is not told the group yet), a console page for the limits, calibration on ABC pictures |
 | EPIC-API-05 REST contract and terminal link (15) | Partly | The optional signed webhook (Q-009) (the reason code list, OpenAPI files and the integration guide were made in R85; the terminal result block and the conformance pack in R92) |
 | EPIC-API-06 Operations and reports (11) | Mostly | Built in R120 (jobs, signed links, schedules, console section); migration 0036 passed the PostgreSQL gate and the admin API and console run it on Railway since 11 Dec; a real report job was run there and worked (CSV reports as one request were built in R93, the console Reports page in R95) (the metrics route and monitoring hook-up were built in R91) (readiness and stage timings built in R86) (loading the models at start was built in R87) |
 | EPIC-API-07 Privacy and data protection (13) | Mostly (R88 to R90: erase a person, deletion record, audit, offboarding deletion, proof tests, privacy proof pack) | The provider's written papers (encryption at rest, backups with a restore test, region, backup deletion) and a signed privacy statement; the script for TLS, headers and database encryption was built in R101 (the proofs as tests and the privacy proof pack were built in R90; the purge of stale held photos after 7 days in R96) |
-| EPIC-API-08 Deployment and tenancy (15) | Partly (R69: single-server deployment of the admin application) | Cloud service in India, scale-out, the device API in the package, load run, hosting test pack |
-| EPIC-API-09 NFR and acceptance (19) | Partly | Accuracy and spoof evaluation on ABC photos, load runs, throughput on 8-core and T4 servers, acceptance reports |
+| EPIC-API-08 Deployment and tenancy (15) | Partly (R69: single-server deployment of the admin application; the device API has been in the package since R78; scale-out written down in R123, `Docs/runbook/SCALE-OUT.md`) | Cloud service in India, a real test with a second copy, the hosting test pack run on the chosen host |
+| EPIC-API-09 NFR and acceptance (19) | Partly (R123: load and spike run, route inventory report, acceptance runbook; tried only on a local test server) | Real load figures, throughput on 8-core and T4 servers, accuracy and spoof evaluation on ABC photos, acceptance reports |
 
 ## New epic recommended
 | Epic | Status | What it is |
 |---|---|---|
-| EPIC-API-10 Device registry and access | **Parts 1 to 3 built (R65, R66, R67): registry, pairing, Devices page, device key on the device API, device in the check log, limit per device** | Each physical device has its own identity; sign-in by several kinds of credential (API key, paired device key, later client certificate and signed request); the USB camera first. R72 built the capture agent for the USB camera (a small Python program). Left: later client certificate and signed request; the first real run on a gate PC. See `Docs/modules/API/DEVICE-ACCESS-DESIGN-v0.1.md` |
+| EPIC-API-10 Device registry and access | **Parts 1 to 3 built (R65, R66, R67) and signed requests built in R121** | Each physical device has its own identity; sign-in by API key, paired device key or a signed request (the device signs each call; R121). R72 built the capture agent. Left: the client certificate credential (checked by the reverse proxy; needs ABC's network design) and the first real run on a gate PC. See `Docs/modules/API/DEVICE-ACCESS-DESIGN-v0.1.md` and `Docs/runbook/SIGNED-REQUESTS.md` |
 
 ## Deferred by the owner (9 December 2026)
 | Item | Epic | Why deferred |

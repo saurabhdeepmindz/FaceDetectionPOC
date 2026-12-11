@@ -20,6 +20,7 @@ from libs.presence_gate.models.frame_faces_model import FaceBox, FrameFaces
 from libs.presence_gate.models.gate_limits_model import GateLimits
 from libs.presence_gate.models.gate_result_model import GateFigures, GateResult
 from libs.presence_gate.policies.gate_hint_policy import GateHintPolicy
+from libs.presence_gate.policies.gate_limit_range_policy import GateLimitRangePolicy
 from libs.presence_gate.policies.gate_rules_policy import GateRulesPolicy
 from libs.presence_gate.policies.presence_limits_policy import PresenceLimitsPolicy
 from libs.presence_gate.ports.gate_limits_port import GateLimitsPort
@@ -29,4 +30,4 @@ from libs.presence_gate.services.frame_analysis_service import FrameAnalysisServ
 from libs.presence_gate.services.inspect_frame_service import InspectFrameService, InspectResult
 from libs.presence_gate.services.presence_gate_service import PresenceGateService
 
-__all__ = ['DefaultGateLimitsService', 'FaceBox', 'FaceFiguresService', 'FaceOffCenterException', 'FrameAnalysisService', 'FrameFaces', 'GateFigures', 'GateHintPolicy', 'GateLimits', 'GateLimitsPort', 'GateModelUnavailableException', 'GateRefusalException', 'GateResult', 'GateRulesPolicy', 'HeadTiltedAwayException', 'HeadTiltedRollException', 'HeadTurnedAwayException', 'InspectFrameService', 'InspectResult', 'MultipleForegroundFacesException', 'NoFaceException', 'PresenceGateService', 'PresenceLimitsPolicy', 'RoamingTooFarException']
+__all__ = ['DefaultGateLimitsService', 'FaceBox', 'FaceFiguresService', 'FaceOffCenterException', 'FrameAnalysisService', 'FrameFaces', 'GateFigures', 'GateHintPolicy', 'GateLimitRangePolicy', 'GateLimits', 'GateLimitsPort', 'GateModelUnavailableException', 'GateRefusalException', 'GateResult', 'GateRulesPolicy', 'HeadTiltedAwayException', 'HeadTiltedRollException', 'HeadTurnedAwayException', 'InspectFrameService', 'InspectResult', 'MultipleForegroundFacesException', 'NoFaceException', 'PresenceGateService', 'PresenceLimitsPolicy', 'RoamingTooFarException']

@@ -45,6 +45,13 @@ The owner said "I will go with your recommendations" and went away while the P2 
 | R-23 A report file stays in the database 7 days, then is emptied | Counts only, no people; no object storage needed | Small |
 | R-24 Schedules run 02:00 India time and make one job when late, never a burst | Predictable load | Small |
 
+## 2c. Added in R121 to R123
+| What | Why it matters | Cost to change |
+|---|---|---|
+| R-25 A device signing secret is worked out from the audit key and the device key id, not stored; the signature covers time, method, path and body hash; the window is 5 minutes | Nothing new to protect in the database; a copied or changed call is refused | Small |
+| R-26 A group's gate limits sit inside fixed platform ranges and only the tenant Administrator may change them; the live capture check still reads the tenant's values | A limit can never switch the gate off; the group is not yet known to the capture stage | Medium |
+| R-27 The client certificate credential is not built (the reverse proxy checks it, and ABC's network is unknown) | Avoids a design that may not fit the terminal | Medium |
+
 ## 3. Not built, on purpose
 - **A8 Kiosk screen:** deferred (R-3).
 - **A14 Platform face directory:** refused (R-5).

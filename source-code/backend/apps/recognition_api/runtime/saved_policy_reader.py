@@ -40,12 +40,28 @@ class SavedPolicyReader:
     """
 
     def __init__(self, values_for: Callable[[uuid.UUID], Any], base: DefaultPolicyReader | None = None, clock: Callable[[], float] = time.monotonic,
-                 keep_seconds: float = KEEP_SECONDS) -> None:
+                 keep_seconds: float = KEEP_SECONDS, group_limits_for: Callable[[uuid.UUID], Any] | None = None) -> None:
         self._values_for, self._base, self._clock, self._keep = values_for, base or DefaultPolicyReader(), clock, keep_seconds
         self._seen: dict[str, tuple[float, Any]] = {}
+        self._group_limits_for = group_limits_for  # R122: tenant id -> {group id: {limit: value}}, read with the same 30-second keep
+        self._groups: dict[str, tuple[float, dict[str, dict[str, float]]]] = {}
+
+    async def _prepare_groups(self, tenant_id: str) -> None:
+        """Loads the tenant's group limits on the same 30-second rhythm; a failed read keeps the last ones (or none) and tries again in 5 seconds."""
+        if self._group_limits_for is None:
+            return
+        held, now = self._groups.get(tenant_id), self._clock()
+        if held is not None and now - held[0] < self._keep:
+            return
+        try:
+            self._groups[tenant_id] = (now, await self._group_limits_for(uuid.UUID(tenant_id)))
+        except Exception:  # noqa: BLE001 - a failed read must never stop a check; the last or standard limits are used
+            log.warning("group gate limits read failed; the last or standard limits are used")
+            self._groups[tenant_id] = (now - self._keep + 5.0, held[1] if held else {})
 
     async def prepare(self, tenant_id: str) -> None:
         """Loads the saved values when none are held or they are older than 30 seconds; a failed read keeps the last values (or none)."""
+        await self._prepare_groups(tenant_id)
         held = self._seen.get(tenant_id)
         now = self._clock()
         if held is not None and now - held[0] < self._keep:
@@ -81,12 +97,15 @@ class SavedPolicyReader:
         return None if values is None else float(values.liveness_threshold)
 
     def gate_limits(self, tenant_id: str, group_id: str | None) -> dict[str, float]:
-        """Overrides for the inspect-frame limits: the saved face size and head angle (the rules a tenant can set)."""
+        """Overrides for the inspect-frame limits: the tenant's saved face size and head angle, then the limits the group set for itself."""
         values = self._values(tenant_id)
-        if values is None:
-            return {}
-        angle = float(values.max_head_angle_deg)
-        return {"min_height_px": float(values.min_face_px), "max_yaw": angle, "max_pitch": angle}
+        base: dict[str, float] = {}
+        if values is not None:
+            angle = float(values.max_head_angle_deg)
+            base = {"min_height_px": float(values.min_face_px), "max_yaw": angle, "max_pitch": angle}
+        held = self._groups.get(tenant_id)
+        mine = held[1].get(group_id) if held is not None and isinstance(group_id, str) else None
+        return {**base, **mine} if mine else base  # the group's own limits sit on top of the tenant's values (R122)
 
     def limits(self) -> "SavedGateLimits":
         """The inspect-frame view of the same saved values (a limits reader with `prepare` and `read`)."""

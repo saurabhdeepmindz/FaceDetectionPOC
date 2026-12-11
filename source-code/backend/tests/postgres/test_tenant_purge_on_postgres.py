@@ -45,12 +45,13 @@ from libs.tenants import TenantPurgeDatabaseRepository, TenantPurgeService
 pytestmark = pytest.mark.skipif("FDAPI_PG_PLATFORM_URL" not in os.environ, reason="needs the PostgreSQL gate")
 MIGRATION = importlib.import_module("migrations.versions.0035_tenant_purge")
 REPORTS = importlib.import_module("migrations.versions.0036_report_jobs")  # widens the purge function with report_jobs and report_schedules (R120)
+LIMITS = importlib.import_module("migrations.versions.0037_group_gate_limits")  # widens it again with group_gate_limits (R122)
 KEPT = {"audit_log", "deletion_records"}
 OFFBOARDED, EARLY, ACTIVE, SUSPENDED = (uuid.uuid4() for _ in range(4))
 ALL = (OFFBOARDED, EARLY, ACTIVE, SUSPENDED)
 SEED_ORDER = ("sites", "admin_users", "admin_sessions", "invitation_links", "mfa_factors", "password_history", "reset_requests", "employees", "face_templates", "upload_jobs", "upload_job_rows", "upload_job_photos",
               "evaluation_runs", "evaluation_results", "evaluation_points", "check_log", "usage_daily", "usage_monthly", "allowance_warnings", "devices", "api_keys", "parameter_requests", "parameter_values",
-              "report_jobs", "report_schedules", "tenant_policy", "tenant_limits", "tenant_features", "idempotency_keys", "audit_log", "deletion_records")
+              "report_jobs", "report_schedules", "group_gate_limits", "tenant_policy", "tenant_limits", "tenant_features", "idempotency_keys", "audit_log", "deletion_records")
 
 
 def run(coro):
@@ -189,14 +190,14 @@ class TestTenantPurgeOnPostgres:
         owner, meta = world
         with owner.begin() as c:
             tables = {r[0] for r in c.execute(text("SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'tenant_id'"))}
-        covered = set(MIGRATION.BY_TENANT) | set(REPORTS.NEW_TABLES) | {"admin_users", "sites"} | KEPT | {"tenants"}
+        covered = set(MIGRATION.BY_TENANT) | set(REPORTS.NEW_TABLES) | set(LIMITS.NEW_TABLES) | {"admin_users", "sites"} | KEPT | {"tenants"}
         assert tables - covered == set(), f"classify these tables in the purge: {tables - covered}"
 
     def test_a_due_tenant_loses_every_record_and_keeps_its_row_the_audit_and_the_deletion_records(self, world):
         """@tc TC-PLT01-015-P70"""
         owner, meta = world
         before = _left(owner, meta, OFFBOARDED)
-        assert {"employees", "face_templates", "api_keys", "check_log", "admin_users", "sites", "report_jobs", "report_schedules"} <= set(before)
+        assert {"employees", "face_templates", "api_keys", "check_log", "admin_users", "sites", "report_jobs", "report_schedules", "group_gate_limits"} <= set(before)
         audit = Audit()
         assert run(_service(audit).run()) == 1
         after = _left(owner, meta, OFFBOARDED)

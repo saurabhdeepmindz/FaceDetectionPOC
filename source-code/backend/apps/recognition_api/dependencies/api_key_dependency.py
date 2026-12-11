@@ -19,7 +19,7 @@ from typing import Any
 
 from fastapi import Request
 
-from libs.common import Principal
+from libs.common import ForbiddenException, Principal, UnauthorizedException
 
 
 class ApiKeyDependency:
@@ -36,8 +36,11 @@ class ApiKeyDependency:
     is_access_guard = True  # the route inventory looks for this mark
     HEADER = "X-API-Key"
 
-    def __init__(self, guard: Any, permission: str) -> None:
+    SIGNED_HEADERS = ("X-Device-Key-Id", "X-Timestamp", "X-Signature")
+
+    def __init__(self, guard: Any, permission: str, signed: Any = None, refuse: Any = None) -> None:
         self._guard, self._permission = guard, permission
+        self._signed, self._refuse = signed, refuse  # optional: the signed-request check and the refusal recorder
 
     async def __call__(self, request: Request) -> Principal:
         """
@@ -46,8 +49,30 @@ class ApiKeyDependency:
         One call to `AccessGuardService.authorize_key`; a missing header goes in as None and is refused there.
         The principal is kept on `request.state` for the tenant dependency.
         """
+        if self._signed is not None and request.headers.get("X-Signature") is not None:
+            return await self._signed_call(request)
         guard = self._guard if hasattr(self._guard, "authorize_key") else self._guard()
         principal = await guard.authorize_key(request.headers.get(self.HEADER), self._permission, _context(request))
+        request.state.principal = principal
+        return principal
+
+    async def _signed_call(self, request: Request) -> Principal:
+        """
+        @method ApiKeyDependency._signed_call
+        @story US-API10-009
+        A call with X-Signature is checked as a signed request (the device key is not sent); it needs the same permission as a key call, and a refusal is recorded like a wrong key.
+        """
+        h = request.headers
+        query = request.url.query
+        path = request.url.path + (f"?{query}" if query else "")
+        try:
+            principal = await self._signed.authenticate(h.get("X-Device-Key-Id"), h.get("X-Timestamp"), h.get("X-Signature"), request.method, path, await request.body())
+            if not principal.has_scope(str(self._permission)):
+                raise ForbiddenException("key_without_scope")
+        except (UnauthorizedException, ForbiddenException) as exc:
+            if self._refuse is not None:
+                await self._refuse(exc.reason or exc.code, _context(request))
+            raise
         request.state.principal = principal
         return principal
 

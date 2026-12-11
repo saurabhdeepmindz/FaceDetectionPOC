@@ -1,11 +1,14 @@
 """
 Talks to the two APIs with the standard library only. Every failure becomes `ApiError` with a plain message and a kind the agent can act on.
-The device key goes in the X-API-Key header and nowhere else.
+The device key goes in the X-API-Key header and nowhere else. A device that holds a signing secret (R121) sends no key at all: it signs each call (X-Device-Key-Id, X-Timestamp, X-Signature).
 """
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -43,8 +46,17 @@ def checked_base(url: str) -> str:
     raise ApiError("address", "Use an https:// address (plain http is only allowed for localhost).")
 
 
+def _signed_headers(key_id_and_secret: str, secret: str, method: str, path: str, body: bytes) -> dict[str, str]:
+    """The three headers of a signed call. Only the key id (the part before the dot) is sent; the signature covers the time, method, path and a hash of the body."""
+    stamp = int(time.time())
+    text = f"{stamp}\n{method.upper()}\n{path}\n{hashlib.sha256(body).hexdigest()}"
+    return {"X-Device-Key-Id": key_id_and_secret.split(".")[0], "X-Timestamp": str(stamp),
+            "X-Signature": hmac.new(secret.encode("utf8"), text.encode("utf8"), hashlib.sha256).hexdigest()}
+
+
 class ApiClient:
-    def __init__(self, admin_url: str | None, recognition_url: str | None, device_key: str | None = None, transport: Transport = urllib_transport, timeout: float = 20.0) -> None:
+    def __init__(self, admin_url: str | None, recognition_url: str | None, device_key: str | None = None, transport: Transport = urllib_transport, timeout: float = 20.0, signing_secret: str | None = None) -> None:
+        self._signing = signing_secret
         self._admin = checked_base(admin_url) if admin_url else None
         self._recognition = checked_base(recognition_url) if recognition_url else None
         self._key, self._transport, self._timeout = device_key, transport, timeout
@@ -60,7 +72,10 @@ class ApiClient:
         if key:
             if not self._key:
                 raise ApiError("not_paired", "This PC is not paired. Run: fdapi-agent pair")
-            headers["X-API-Key"] = self._key
+            if self._signing:
+                headers.update(_signed_headers(self._key, self._signing, method, path, data or b""))
+            else:
+                headers["X-API-Key"] = self._key
         status, raw = self._transport(method, base + path, headers, data, self._timeout)
         try:
             payload = json.loads(raw.decode("utf8")) if raw else {}

@@ -63,7 +63,10 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Stories addendum R103 to R106 | `modules/API/stories/STORIES-ADDENDUM-R103-R106-v0.1.md` | 10 Dec 2026 | Four stories; epic stories.json not regenerated |
 | Releases R103 to R107 (S205 to S214) | `releases/R103/` to `releases/R107/` | 10 Dec 2026 | Closed, Go |
 | Releases R108 to R115 (S215 to S230) | `releases/R108/` to `releases/R115/` | 11 Dec 2026 | Closed, Go |
-| Releases R117 to R120 (S231 to S238) | `releases/R117/` to `releases/R120/` | 11 Dec 2026 | Closed, Go locally; not pushed or deployed |
+| Releases R117 to R120 (S231 to S238) | `releases/R117/` to `releases/R120/` | 11 Dec 2026 | Closed, Go; pushed and deployed |
+| Releases R121 to R123 (S239 to S244) | `releases/R121/` to `releases/R123/` | 11 Dec 2026 | Closed, Go locally; not pushed or deployed |
+| Runbooks: signed requests, gate limits per group, scale-out, acceptance run | `runbook/SIGNED-REQUESTS.md`, `GATE-LIMITS.md`, `SCALE-OUT.md`, `ACCEPTANCE-RUN.md` | 11 Dec 2026 | New |
+| FRD addendum v0.12 | `FRD/FRD-ADDENDUM-v0.12.md` | 11 Dec 2026 | FR-047.1, FR-021.5, FR-043.2 |
 | FRD addendum v0.11 | `FRD/FRD-ADDENDUM-v0.11.md` | 11 Dec 2026 | Draft |
 | Recommendations accepted by default | `reports/RECOMMENDATIONS-ACCEPTED-BY-DEFAULT-v0.1.md` | 11 Dec 2026 | For owner review |
 | HLD v0.12, FRD addendum v0.10, CR-FDAPI-0002 | `HLD/`, `FRD/`, `change-requests/` | 11 Dec 2026 | Draft |

@@ -31,7 +31,7 @@ from libs.api_keys import DatabaseKeyLookup, KeyVerificationService
 from libs.audit import AuditChainService, SessionAuditWriter
 from libs.cache import KeyCacheService
 from libs.common import ClockService
-from libs.devices import ChainedKeyLookup, DeviceKeyLookup, DeviceStoreDatabaseRepository
+from libs.devices import ChainedKeyLookup, DeviceKeyLookup, DeviceSigningService, DeviceStoreDatabaseRepository
 from libs.observability import MetricsService, SecurityLogService, StdoutLogSink
 
 PERMISSION = {"enroll_guard": "enroll", "verify_guard": "recognize", "identify_guard": "recognize",
@@ -45,5 +45,7 @@ def install_guards(app: FastAPI, settings: SecuritySettings, factory, store) -> 
     auth = ApiKeyAuthenticationService(KeyVerificationService(ChainedKeyLookup(DatabaseKeyLookup(factory), DeviceKeyLookup(factory, DeviceStoreDatabaseRepository))), KeyCacheService(store))
     inner = AccessGuardService(auth, auth, RolePermissionPolicy(), recorder)
     chain = FailedKeyGuardService(inner, store, lambda alert: log.warning("failed-key burst %s", alert))
+    key = settings.audit_hmac_key
+    signed = None if key is None else DeviceSigningService(key.get_secret_value().encode("utf-8"), DeviceKeyLookup(factory, DeviceStoreDatabaseRepository))
     for name, permission in PERMISSION.items():
-        setattr(app.state, name, ApiKeyDependency(chain, permission))
+        setattr(app.state, name, ApiKeyDependency(chain, permission, signed, inner.refuse))
