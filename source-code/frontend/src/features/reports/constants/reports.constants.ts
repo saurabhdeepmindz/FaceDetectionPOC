@@ -59,7 +59,7 @@ export const REPORTS_TEXT = {
   scheduleRemove: 'Remove',
   schedulesNone: 'No schedules.',
   jobErrors: {
-    invalid: 'That report, period or schedule cannot be made.',
+    invalid: 'That report, period or schedule cannot be made. Check the days: at most 31 days, none in the future, none older than 92 days. A schedule covers 1 to 31 days.',
     forbidden: 'Reports are for the tenant Administrator.',
     too_many: 'Too many waiting reports or schedules. Wait for one to finish, or remove one.',
     gone: 'That report is no longer available. Ask for it again.',
