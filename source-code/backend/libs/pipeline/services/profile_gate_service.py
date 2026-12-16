@@ -29,7 +29,7 @@ class ProfileGateService:
     In plain words: `assess(images, profile)` measures every photo and checks, in this order: a face is there (NO_FACE), no second face of
     `max_second_face_pct` or more (MULTIPLE_FACES), the face is tall enough in percent and pixels (ROAMING_TOO_FAR), centred (FACE_OFF_CENTER),
     not turned, tilted or rolled too far (HEAD_TURNED_AWAY, HEAD_TILTED_AWAY, HEAD_TILTED_ROLL), sharp enough (TOO_BLURRY), not too dark (TOO_DARK)
-    and not too bright (TOO_BRIGHT). The photos that pass compete on sharpness; the sharpest is the best. If none passes, the verdict is the refusal of the first photo.
+    and not too bright (TOO_BRIGHT). The photos that pass compete on sharpness; the sharpest is the best. If none passes, the verdict is the refusal of the first photo, with that photo's figures (the guidance call shows them).
     @dependencies ImageFiguresPort, RejectionReplyPolicy
     Class RTM: US-API01-002 | ST-API01-002-BE-14 | C-API01-01
     """
@@ -47,7 +47,8 @@ class ProfileGateService:
         judged = [self._judge(self._figures.measure(image), profile) for image in images]
         passing = [(index, seen) for index, (code, seen) in enumerate(judged) if code is None]
         if not passing:
-            return self._refuse(judged[0][0] or "NO_FACE")
+            code, (face, seen) = judged[0]
+            return self._refuse(code or "NO_FACE", self._report(face, len(seen.faces)))
         best = max(passing, key=lambda item: item[1][1].sharpness)
         index, (face, figures) = best[0], best[1]
         return GateVerdict(True, best_index=index, figures=self._report(face, len(figures.faces)))
@@ -75,9 +76,9 @@ class ProfileGateService:
         )
         return next((code for failed, code in checks if failed), None)
 
-    def _refuse(self, code: str) -> GateVerdict:
+    def _refuse(self, code: str, figures: dict | None = None) -> GateVerdict:
         reply = self._replies.reply_for(code)
-        return GateVerdict(False, reply.code, reply.message, reply.hint)
+        return GateVerdict(False, reply.code, reply.message, reply.hint, figures=figures or {})
 
     @staticmethod
     def _report(main: FaceFigure | None, faces_found: int) -> dict:

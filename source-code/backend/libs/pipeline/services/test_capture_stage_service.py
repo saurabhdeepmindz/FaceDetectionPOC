@@ -172,3 +172,14 @@ class TestCaptureStage:
         """
         pick = CaptureStageService._pick_tier
         assert (pick(3, False), pick(1, False), pick(1, True)) == ("burst", "single", "infrared")
+
+    def test_inspect_uses_the_gate_and_the_profile_of_a_check_without_raising(self):
+        """
+        @tc -
+        @story US-API04-005
+        In plain words: the guide asks the same gate with the same limits as a check, and a refusal is an answer, not an error.
+        """
+        refused = GateVerdict(False, "TOO_BLURRY", "m", "h")
+        assert stage(refused).inspect("t", b"a").code == "TOO_BLURRY"
+        with pytest.raises(InvalidImageException):
+            stage(refused).inspect("t", b"bad")

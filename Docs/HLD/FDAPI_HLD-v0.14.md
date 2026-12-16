@@ -1875,6 +1875,10 @@ flowchart LR
 - The privacy statement is a draft; it is not signed.
 - A template is not a picture, but whether it is "personal data" in law is for ABC's data-protection contact; we treat it as biometric personal data throughout.
 
+### 21.8 Frame guidance and the checks use one gate (R128)
+
+`POST /v1/faces/inspect-frame` tells the capture agent whether one picture is good enough to send. Since R128 it asks the same gate, with the same limits (the tenant's saved values, then a group's overrides), as verify, identify and enrol, so a picture the guide calls ready is not refused by the check for head tilt, blur, brightness, a second face, size or position. A refusal still returns the measured figures. The picture is held in memory for the call only, as for every device call (section 21). Not yet: the request carries no group, so a group's own limits are not applied to the guide (FR-022.3, release R128).
+
 ## Gaps & Assumptions
 
 ### G.1 Open design decisions

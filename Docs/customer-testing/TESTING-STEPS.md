@@ -55,7 +55,7 @@ Tick each step in `TESTING-CHECKLIST.xlsx` (column *Done*) as you finish it.
 *Expected:* The key is stored by you. (If lost, make a new one and revoke the old.)
 
 **Step 6.** Optional: open https://recognition-api-production-85723788.up.railway.app/docs (the Swagger page). Press **Authorize**, paste the key, and look at the calls under *faces*. Use **enroll**, **verify** and **identify** for the main test; **inspect-frame** and **liveness** are optional (steps 21 and 22). The challenge call is not part of this test.  
-*Expected:* The page lists the calls; you can try them there instead of the helper.
+*Expected:* The page lists the calls; you can try them there instead of the helper. If Swagger does not work for you, use section 7: it gives the exact address and body of every step for Postman or curl.
 
 
 ### C. Prepare
@@ -203,3 +203,75 @@ Settings that only the platform owner changes, so they are not tested here: the 
 
 ## 6. If something goes wrong
 Send us: the step number, the full answer text, and the `request_id`. Do not send the key.
+
+## 7. Testing the API without Swagger (exact address and body for every step)
+
+The API address is **https://recognition-api-production-85723788.up.railway.app**. Every call to `/v1/...` needs the header `X-API-Key: <your key>`. The calls that send photos need `Content-Type: application/json`. A photo is sent as **base64 text** inside the JSON (no line breaks, no `data:` prefix), written `<B64>` below. You do not have to make the base64 yourself: run the helper with `--save-body body.json` and it writes the exact body to a file and sends nothing; then send that file with Postman (Body, raw, JSON) or curl:
+
+```
+python fdapi_test.py verify --user E-001 --group site-1 --save-body body.json p1_x.jpg p1_y.jpg p1_z.jpg
+curl -X POST "$FDAPI_URL/v1/faces/verify" -H "X-API-Key: $FDAPI_KEY" -H "Content-Type: application/json" --data @body.json
+```
+
+The same two columns are in the checklist (`TESTING-CHECKLIST.xlsx`, columns G and H).
+
+### 7.1 Per step
+
+| Step | API to call | Payload, values or approach |
+|---|---|---|
+| P1 | No API: this step is in the console (browser). | Nothing to send. |
+| P2 | No API: this step is in the console (browser). | Nothing to send. |
+| P3 | No API: this step is in the console (browser). | Nothing to send. |
+| P4 | No API. | Check: python --version |
+| P5 | No API. | Consent from each person. |
+| P6 | No API. | Photos: 2 to 5 per call, same size, JPEG or PNG. |
+| P7 | No API. | Keep: a tiny-face photo, a blank or black picture, two photos of different sizes. |
+| P8 | No API. | Ids such as E-001; group site-1 (letters, digits, - and _). |
+| P9 | No API. | Ask us to switch on the live-person capability for step 22. |
+| P10 | No API. | Information for us only. |
+| 1 | No API: this step is in the console (browser). | Nothing to send. |
+| 2 | No API: this step is in the console (browser). | Nothing to send. |
+| 3 | No API: this step is in the console (browser). | Nothing to send. |
+| 4 | No API: this step is in the console (browser). | Nothing to send. |
+| 5 | No API: this step is in the console (browser). | Nothing to send. |
+| 6 | GET https://recognition-api-production-85723788.up.railway.app/docs (Swagger). If Swagger does not work for you, skip it and use Postman, curl or the helper in the next rows. | Swagger only shows the calls. Every row below gives the exact URL and body to use without it. |
+| 7 | No API. Sets FDAPI_URL to https://recognition-api-production-85723788.up.railway.app | Check the helper: python fdapi_test.py -h. Check the service is alive: GET https://recognition-api-production-85723788.up.railway.app/health/live (no key needed) answers 200. |
+| 8 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/enroll | Header X-API-Key: <your key>. Header Content-Type: application/json. Header Idempotency-Key: any new text per call. Body: {"external_user_id":"E-001","full_name":"Person One","group_id":"site-1","frames":["<B64>","<B64>","<B64>"]}. <B64> = one photo as base64 text (no line breaks, no data: prefix). Easiest: run the helper with --save-body body.json and it writes the whole body for you. |
+| 9 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/enroll | As step 8 with the ids E-002 and E-003 and their own photos, a new Idempotency-Key each. |
+| 10 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | Header X-API-Key: <your key>. Header Content-Type: application/json. Body: {"external_user_id":"E-001","group_id":"site-1","frames":["<B64>","<B64>","<B64>"]} (2 to 5 frames). <B64> = one photo as base64 text (no line breaks, no data: prefix). Easiest: run the helper with --save-body body.json and it writes the whole body for you. |
+| 11 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | As step 10 but frames are person 2's photos while external_user_id stays E-001. |
+| 12 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | As step 10 with "external_user_id":"E-999" (never enrolled). |
+| 13 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/identify | Header X-API-Key: <your key>. Header Content-Type: application/json. Body: {"group_id":"site-1","frames":["<B64>","<B64>","<B64>"]}. Optional "top_k" and "threshold". |
+| 14 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/identify | As step 13 with the photos of a person who is not enrolled. |
+| 15 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | As step 10 with the very small face photos in frames. |
+| 16 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | As step 10 with the blank or dark picture sent twice in frames (2 frames needed). |
+| 17 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | As step 10 with two photos of different pixel sizes in frames. |
+| 18 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/verify | Any call, with one character of the X-API-Key header changed (or the header left out): 401. |
+| 19 | No API. Console: Dashboard and Tenant Usage. | Press refresh. |
+| 20 | No API. | Read the time printed by the helper (or the time your tool shows). |
+| 21 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/inspect-frame | Header X-API-Key: <your key>. Header Content-Type: application/json. Body: {"image":"<B64>","mode":"verify"} (ONE photo, in the field image, not frames; mode is verify or enroll). Answer: ready true or false, code, hint and figures. It uses the same limits as verify since R128. <B64> = one photo as base64 text (no line breaks, no data: prefix). Easiest: run the helper with --save-body body.json and it writes the whole body for you. |
+| 22 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/liveness   (the live-person check on its own) | Header X-API-Key: <your key>. Header Content-Type: application/json. Body: {"frames":["<B64>","<B64>","<B64>"]}: 2 to 5 photos taken one after another of a live face, ideally with a small movement. Answer: is_live true or false and a reason. Needs the capability switched on (P9), otherwise 403 FEATURE_NOT_ENABLED. Other ways to a live check: (a) every verify and identify (steps 10 and 13) checks liveness itself on the burst you send, nothing extra to call; (b) the head-turn challenge, see section 7 of the steps. |
+| 23 | No API. Console: Reports. | Choose the report, dates, Download CSV. |
+| 24 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/enroll | As step 8 with external_user_id E-004 and person 1's second photo set. Expect HTTP 422 DUPLICATE_FACE_DETECTED. |
+| 25 | POST https://recognition-api-production-85723788.up.railway.app/v1/faces/identify | As step 13; look for ambiguous_match in the answer data. |
+| 26 | No API. Console: Accuracy and Speed Dashboard. | Read the figures. |
+| 27 | GET https://recognition-api-production-85723788.up.railway.app/v1/telemetry/summary ; GET https://recognition-api-production-85723788.up.railway.app/v1/telemetry/parameters ; GET https://recognition-api-production-85723788.up.railway.app/v1/telemetry/evaluations ; GET https://recognition-api-production-85723788.up.railway.app/v1/telemetry/steps | Header X-API-Key only, no body. Without the header: 401. curl -H "X-API-Key: $FDAPI_KEY" https://recognition-api-production-85723788.up.railway.app/v1/telemetry/summary |
+| 28 | No API. Console: Reports, Make this report later. | Summary of the period, both dates empty. |
+| 29 | No API. Console: Reports. | Download, then add and remove a schedule. |
+| 30 | No API. Console: Dashboard. | Read the tiles and the decision mix. |
+| 31 | No API. Console: Dashboard, Recent checks. | Press a row. |
+| 32 | No API. Console: Dashboard filters. | Press Passed, Roaming, All; search E-003. |
+| 33 | No API. Console: Dashboard, Registered directory. | Search, Add person. |
+| 34 | Console: Dashboard, Delete. By API: DELETE https://recognition-api-production-85723788.up.railway.app/v1/faces/E-003 | Console needs no key. The API needs a key with the erase scope (a normal enrolment and recognition key answers 403). Header X-API-Key, no body. |
+| 35 | No API. Console as a Viewer. | Sign in as a Viewer. |
+| 36 | No API. | Send the checklist. |
+
+### 7.2 How to test a live photo
+
+There are three ways; the first needs no extra call.
+
+1. **Inside every check.** `verify` and `identify` look at the burst you send (2 to 5 photos taken one after another) and answer with the liveness result in the same reply. Nothing else to call.
+2. **On its own:** `POST /v1/faces/liveness` with `{"frames":["<B64>","<B64>","<B64>"]}`. It answers `is_live` true or false. It needs the capability switched on for your tenant (otherwise 403 FEATURE_NOT_ENABLED).
+3. **With a challenge.** `POST /v1/sessions/challenge` (add `?flash=true` for a flash sequence) answers a `challenge_id` that you pass as `"challenge_id"` in the body of liveness, verify or identify. If a check is refused with **422 HEAD_TURN_CHALLENGE_REQUIRED**, the answer holds a `challenge_token`; send `POST /v1/faces/challenge-complete` with `{"challenge_token":"...","frames":[2 to 5 new photos taken while the head turns]}` within about 35 seconds. The token works once and the answer is the answer of the check that was refused.
+
+Helper: `python fdapi_test.py liveness a.jpg b.jpg c.jpg`, `python fdapi_test.py challenge`, `python fdapi_test.py complete --token <token> t1.jpg t2.jpg t3.jpg`.

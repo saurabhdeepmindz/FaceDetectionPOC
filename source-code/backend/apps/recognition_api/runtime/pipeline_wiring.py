@@ -20,6 +20,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from apps.recognition_api.dependencies.pipeline_dependency import PipelineDependency
+from apps.recognition_api.runtime.capture_inspect_service import CaptureInspectService
 from apps.recognition_api.runtime.readiness_wiring import install_readiness  # noqa: E402
 from apps.recognition_api.runtime.saved_policy_reader import SavedPolicyReader
 from apps.recognition_api.runtime.warm_up_service import WarmUpService
@@ -74,7 +75,7 @@ from libs.pipeline import (
     ProfileGateService,
 )
 from libs.policy import GroupGateLimitDatabaseRepository, GroupGateLimitService, PolicyService, PolicyValueDatabaseRepository
-from libs.presence_gate import FrameAnalysisService, InspectFrameService
+from libs.presence_gate import FrameAnalysisService
 from libs.recognition import DatabaseVectorSearchRepository, DuplicateFaceService, GroupSizeService, IdentifyService, VerifyService
 
 STAND_IN_NOTE = "stand-in parts: made-up results, never a real face"
@@ -129,7 +130,7 @@ def install_pipelines(app: FastAPI, settings: SecuritySettings) -> list[str]:
     state.pipelines = PipelineDependency(enrollment=enrol, verify=check, identify=check, liveness=LivenessOnlyPipelineService(capture, policy, records),
                                          complete=check if turns else None, multi=multi)
     if analysis is not None:
-        state.inspect_frame = InspectFrameService(policy.limits(), analysis)
+        state.inspect_frame = CaptureInspectService(capture, policy)  # the guide uses the gate and limits of the checks themselves
     state.call_records = records
     install_readiness(app, settings)
     if challenges is not None:

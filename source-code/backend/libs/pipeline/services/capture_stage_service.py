@@ -82,6 +82,15 @@ class CaptureStageService:
         live = self._live(images, ir, tier, self._pass_mark_for(tenant_id) if self._pass_mark_for is not None else None, allow_challenge, flash_key) if require_liveness else LiveVerdict(is_live=True, tier="none")
         return CaptureResult(best_image=images[best], best_index=best, figures=dict(verdict.figures), live=live, images=tuple(images))
 
+    def inspect(self, tenant_id: str, data: bytes, group_id: str | None = None) -> GateVerdict:
+        """
+        @method CaptureStageService.inspect
+        @story US-API04-005
+        Judges one frame with the same decoder, gate and profile (saved values, then the group's own limits) as a check, and returns the verdict without raising for a refusal.
+        Nothing is logged, counted or kept; a picture that cannot be read raises INVALID_IMAGE.
+        """
+        return self._gate.assess([self._decoder.decode(data)], self._tenant_profile(tenant_id, group_id))
+
     def _tenant_profile(self, tenant_id: str, group_id: str | None = None) -> Any:
         """The tenant's saved profile when the reader gives one, otherwise the platform enrolment profile; then the limits the call's group set for itself (R125)."""
         saved = self._profile_for(tenant_id) if self._profile_for is not None else None

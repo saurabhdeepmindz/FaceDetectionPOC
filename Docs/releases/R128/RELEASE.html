@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R128 - The frame guide uses the same limits as the checks; API testing columns for customer testing</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R128 - The frame guide uses the same limits as the checks; API testing columns for customer testing</h1>
+<p>Version 0.1 - cut 16 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (16 December 2026)</strong>. Change request: CR-FDAPI-0002 addendum. Found in round 2 of the Railway device API test (16 December 2026): <code>POST /v1/faces/inspect-frame</code> answered "ready" for photos that verify and identify then refused. The owner asked that the guide use the same limits as verify.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-API04-005</td>
+<td>Frame guidance uses the gate and limits of the checks</td>
+<td>EPIC-API-04</td>
+<td>S253</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-022.3: the answer of <code>inspect-frame</code> shall agree with what a check would do with the same photo: the same gate, the same limits (the tenant's saved values, then the group's overrides), so a photo that verify, identify or enrol would refuse for head turn or tilt, blur, brightness, a second face, size or position is never "ready". A refusal shall still return the measured figures.</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>One gate for the guide and the checks.</strong> <code>inspect-frame</code> now asks the capture stage's own gate (<code>CaptureStageService.inspect</code>) with the same profile as a check. Before, it used a looser presence gate: the saved head angle was used as the pitch limit (a pitch of 20.7 to 24.6 degrees was "ready" while checks refuse above 20), and it had no blur, brightness or second-face rule. It also did not see the spoof flag.</li>
+<li><strong>Figures on a refusal.</strong> A refused verdict carries the measured figures of the first photo (pitch, yaw, roll, size, sharpness, brightness, faces found), so the guide can show them. Checks ignore them, their behaviour is unchanged.</li>
+<li><strong>New piece</strong> <code>CaptureInspectService</code> (device API runtime): maps the verdict to the guide's answer (ready, code, hint, figures), a bad mode is refused, a model failure is "model unavailable" (503), an unreadable photo is INVALID_IMAGE.</li>
+<li><strong>Customer testing.</strong> The checklist (and the results workbook) has two new columns, <strong>API to call (method and exact URL)</strong> and <strong>Payload, values or approach</strong>, on every step; a new section 7 of the testing steps ("Testing the API without Swagger") gives the exact address and body per step and <strong>how to test a live photo</strong> (three ways: inside every check; <code>POST /v1/faces/liveness</code>; the challenge <code>POST /v1/sessions/challenge</code> and <code>POST /v1/faces/challenge-complete</code>). The helper <code>fdapi_test.py</code> gains <code>--save-body body.json</code> (writes the JSON for Postman or curl and sends nothing), <code>challenge</code>, <code>complete</code> and <code>--challenge-id</code>.</li>
+</ul>
+<p>Files: libs/pipeline/services/profile_gate_service.py, capture_stage_service.py; apps/recognition_api/runtime/capture_inspect_service.py, pipeline_wiring.py; Docs/customer-testing (TESTING-STEPS, both checklists, fdapi_test.py)</p>
+<p>Tests: new <code>test_capture_inspect_service.py</code> (ready with figures; head tilt, blur, dark, two faces and no face each refused with the same code as <code>capture.run</code> on the same photo; saved limits are honoured; bad mode, unreadable photo, failing model; prepare), a refusal-figures test and an inspect test in the pipeline service tests.</p>
+<h2>Not in this release</h2>
+<ul>
+<li>A group in the <code>inspect-frame</code> request: the guide uses the tenant's saved limits, not a group's own overrides (the checks do use them). Suggested follow-up.</li>
+<li>Removal of the old <code>InspectFrameService</code> (unused now; its tests still pass).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Deployed to the Railway recognition API only (no migration, no console or admin change). After deploy, rerun step 21 with a photo that verify refuses; the guide should refuse it too.</li>
+<li>The test key printed once by mistake on 16 December must be revoked by the owner.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (backend libs, apps, tests/security, tests/api, scripts: 4169 passed, 3 xfailed; pipeline and device API suites 346 passed after the last two tests; structure check pass)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (no new input; the guide still needs the key and counts a call)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (16 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

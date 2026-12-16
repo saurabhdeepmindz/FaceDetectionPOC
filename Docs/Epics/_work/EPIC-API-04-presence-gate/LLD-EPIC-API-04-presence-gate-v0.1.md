@@ -489,5 +489,6 @@ Each has a suggested answer (blue) until confirmed. Points 1, 2, 3, 6, 7, 10 and
 | Version | Date | Change | Author |
 |---|---|---|---|
 | v0.1 | 5 December 2026 | First draft (pass 1): sections 1 to 12, 7a control table | Deepmindz |
+| change record R128 | 16 December 2026 | `inspect-frame` uses the capture stage's gate and profile (`CaptureInspectService` over `CaptureStageService.inspect`) instead of the separate presence gate limits, so it agrees with verify, identify and enrol; refusals carry the figures (FR-022.3). The old `InspectFrameService` is no longer wired. Open: an optional group in the request. | Deepmindz |
 
 **Decision register (5 Dec 2026).** The cross-epic decisions DR-01 to DR-22 in `docs/foundation/DECISIONS-LLD-v0.1.md` bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.

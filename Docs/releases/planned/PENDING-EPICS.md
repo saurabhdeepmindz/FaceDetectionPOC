@@ -1,4 +1,4 @@
-# Epics still pending after R127
+# Epics still pending after R128 (R128 = frame guide uses the checks' limits; no epic opened or closed)
 
 Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R123 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
 

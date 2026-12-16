@@ -114,3 +114,12 @@ class TestProfileGateService:
         assert ProfileGateService(Port()).assess([], PROFILE).code == "NO_FACE"
         with pytest.raises(IndexError):
             ProfileGateService(Port()).assess([IMG], PROFILE)
+
+    def test_a_refusal_still_carries_the_figures_of_the_first_photo(self):
+        """
+        @tc -
+        @story US-API04-005
+        In plain words: the guide shows the measured numbers even when the picture is refused.
+        """
+        verdict = assess(figures(face(pitch=21.0)))
+        assert verdict.code == "HEAD_TILTED_AWAY" and verdict.figures.get("pitch") == 21.0
