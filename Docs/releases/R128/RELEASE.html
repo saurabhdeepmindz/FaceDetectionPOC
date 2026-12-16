@@ -26,10 +26,10 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 </tbody>
 </table>
 <p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
-- FR-022.3: the answer of <code>inspect-frame</code> shall agree with what a check would do with the same photo: the same gate, the same limits (the tenant's saved values, then the group's overrides), so a photo that verify, identify or enrol would refuse for head turn or tilt, blur, brightness, a second face, size or position is never "ready". A refusal shall still return the measured figures.</p>
+- FR-022.3: the answer of <code>inspect-frame</code> shall agree with what a check would do with the same photo: the same gate, the same limits (the tenant's saved values, then the group's overrides), so a photo that verify, identify or enrol would refuse for head turn or tilt, blur, brightness, a second face, size or position is never "ready" (live-person results need a burst and stay outside the guide). A refusal shall still return the measured figures.</p>
 <h2>What changed</h2>
 <ul>
-<li><strong>One gate for the guide and the checks.</strong> <code>inspect-frame</code> now asks the capture stage's own gate (<code>CaptureStageService.inspect</code>) with the same profile as a check. Before, it used a looser presence gate: the saved head angle was used as the pitch limit (a pitch of 20.7 to 24.6 degrees was "ready" while checks refuse above 20), and it had no blur, brightness or second-face rule. It also did not see the spoof flag.</li>
+<li><strong>One gate for the guide and the checks.</strong> <code>inspect-frame</code> now asks the capture stage's own gate (<code>CaptureStageService.inspect</code>) with the same profile as a check. Before, it used a looser presence gate: the saved head angle was used as the pitch limit (a pitch of 20.7 to 24.6 degrees was "ready" while checks refuse above 20), and it had no blur, brightness or second-face rule. (The spoof flag is a live-person result that needs the burst; it is not part of the one-photo guide, so a photo flagged as spoof in a check can still be "ready" here. Use the liveness call for that.)</li>
 <li><strong>Figures on a refusal.</strong> A refused verdict carries the measured figures of the first photo (pitch, yaw, roll, size, sharpness, brightness, faces found), so the guide can show them. Checks ignore them, their behaviour is unchanged.</li>
 <li><strong>New piece</strong> <code>CaptureInspectService</code> (device API runtime): maps the verdict to the guide's answer (ready, code, hint, figures), a bad mode is refused, a model failure is "model unavailable" (503), an unreadable photo is INVALID_IMAGE.</li>
 <li><strong>Customer testing.</strong> The checklist (and the results workbook) has two new columns, <strong>API to call (method and exact URL)</strong> and <strong>Payload, values or approach</strong>, on every step; a new section 7 of the testing steps ("Testing the API without Swagger") gives the exact address and body per step and <strong>how to test a live photo</strong> (three ways: inside every check; <code>POST /v1/faces/liveness</code>; the challenge <code>POST /v1/sessions/challenge</code> and <code>POST /v1/faces/challenge-complete</code>). The helper <code>fdapi_test.py</code> gains <code>--save-body body.json</code> (writes the JSON for Postman or curl and sends nothing), <code>challenge</code>, <code>complete</code> and <code>--challenge-id</code>.</li>
@@ -43,7 +43,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 </ul>
 <h2>Open points</h2>
 <ul>
-<li>Deployed to the Railway recognition API only (no migration, no console or admin change). After deploy, rerun step 21 with a photo that verify refuses; the guide should refuse it too.</li>
+<li>Deployed to the Railway recognition API only (no migration, no console or admin change), deployment 5b8e2bfc SUCCESS. Checked live on the round 2 photos: head tilt (8 photos), blur, two faces refused as "not ready" with the same code as verify; good photos ready.</li>
 <li>The test key printed once by mistake on 16 December must be revoked by the owner.</li>
 <li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
 </ul>
