@@ -1,15 +1,15 @@
 # FaceDetectAPI - testing steps for the tenant
 
-Version 0.3 - 11 December 2026 (steps 24 to 29 added for the newer features; the old step 24 is now step 30). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).
+Version 0.4 - 16 December 2026 (steps 30 to 35 added for the new Dashboard panels; the old step 30 is now step 36; steps 1 to 29 are unchanged). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).
 
 ## 1. What you will do
-You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 29 are optional).
+You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 35 are optional).
 
 | What | Address |
 |---|---|
 | Console (sign in, keys, dashboard) | https://console-production-57a0ab39.up.railway.app |
 | Device API (the calls) | https://recognition-api-production-85723788.up.railway.app |
-| Swagger page of the API | https://recognition-api-production-85723788.up.railway.app/docs |
+| Swagger page of the API | https://recognition-api-production-85723788.up.railway.app/docs (the plain address without `/docs` also opens this page) |
 
 This is a **test service**. Results here (speed and accuracy) show how the service works; they are not the figures of your production setup.
 
@@ -112,7 +112,7 @@ Tick each step in `TESTING-CHECKLIST.xlsx` (column *Done*) as you finish it.
 ### H. Look-back
 
 **Step 19.** In the console open **Dashboard** and **Tenant Usage**. Press refresh if needed.  
-*Expected:* Your calls are counted; matched and not matched appear.
+*Expected:* Your calls are counted; matched and not matched appear. (The new panels of the Dashboard are tried in steps 30 to 35.)
 
 **Step 20.** Note the time each call took (the helper prints it) and any call that surprised you.  
 *Expected:* Usually a few seconds per call on this test service (the first call after a quiet period can be slower).
@@ -150,9 +150,30 @@ Tick each step in `TESTING-CHECKLIST.xlsx` (column *Done*) as you finish it.
 Not part of this test (they need a gate terminal or the capture agent, or a switch that only the platform owner sets): the head-turn and flash-colour challenges, identifying several faces in one photo, and the monthly allowance (it warns at 80 per cent and stops at 100 per cent of your tenant's limit; ask us to set a small limit if you want to see it).
 
 
+**Step 30.** Dashboard, new figures: open **Dashboard** after your test calls (steps 8 to 18). Look at the tiles and at **Security decision mix**.  
+*Expected:* The tile **Enrolled profiles** shows the number of people you enrolled (3, or 4 if step 24 saved a fourth). The tile **Roaming filtered** counts the small-face refusals of step 15. **Security decision mix** is a ring with Matched, Not matched, Refused, Roaming filtered and Spoof blocked; each count is also written next to its colour.
+
+**Step 31.** Recent checks with the person: scroll to **Recent checks**.  
+*Expected:* One row for each verify or identify call you made, newest first: the time (India time), the **person** (name and outside ID), the status (Verified, No match, Refused), the detail such as `93% match - verify` or the reason code (for example `ROAMING_TOO_FAR`), and the response time. The identify call of step 13 shows E-003 with a high match. The refusal of step 15 shows the reason and no match percentage. Press a row to see the request id, group and number of photos. Checks made before 16 December 2026 show *Not recognised* (they have no person).
+
+**Step 32.** Filters and search: press **Passed**, then **Roaming**, then **All**. Then type `E-003` (or a name) in the search box and press **Search**.  
+*Expected:* **Passed** lists only the matched checks, **Roaming** only the roaming refusals of step 15, **Spoof** none unless a photo was marked not live. The search lists only that person's checks. A search with odd characters (for example a quote mark) is refused with a message and nothing is sent.
+
+**Step 33.** Registered directory: scroll to **Registered directory**.  
+*Expected:* The people you enrolled, with name, outside ID, group and state. The search box finds one by name or ID. **Add person** opens the Employee List page. Check that no photo is shown anywhere.
+
+**Step 34.** Delete a person from the directory (use person 4 from step 24, or a person you can afford to lose): press **Delete** on the row, read the question, press **Keep** once, then press **Delete** again and **Yes, erase**.  
+*Expected:* **Keep** changes nothing. **Yes, erase** removes the person from the directory with the note "The person was erased." Open **Recent checks** again: the earlier checks of that person now say *Not recognised*, because erasing clears the outside ID from the check record. A verify for that ID answers `USER_NOT_ENROLLED`.
+
+**Step 35.** Viewer (optional, needs a second account that we make for you as a Viewer): sign in as the Viewer and open **Dashboard**.  
+*Expected:* The same panels are readable, but there is **no Add person and no Delete** button, and the page says you are a Viewer.
+
+Settings that only the platform owner changes, so they are not tested here: the idle sign-out time (now 60 minutes), the photos per check (one by default; a call with fewer photos than the setting is refused with `INVALID_IMAGE`), and the gate limits you may set for your own groups on **Match Strictness and Policy** (card *Gate limits for each group*; a value outside the allowed range stops the whole save).
+
+
 ### J. Report
 
-**Step 30.** Fill the Done column of the checklist (`TESTING-CHECKLIST.xlsx`), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).  
+**Step 36.** Fill the Done column of the checklist (`TESTING-CHECKLIST.xlsx`), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).  
 *Expected:* We receive the checklist.
 
 ## 4. What the answers mean
@@ -169,11 +190,15 @@ Not part of this test (they need a gate terminal or the capture agent, or a swit
 | `UNAUTHORIZED` (401) | The key is wrong, revoked or missing. |
 | 429 | Too many calls in a minute for the key; wait a minute. |
 | `USER_NOT_ENROLLED` | That employee id has no saved face. |
+| *Not recognised* (Recent checks) | The check has no person: it was refused before a match, it did not match anyone, it was made before 16 December 2026, or the person was erased. |
+| `93% match` (Recent checks) | How close the best candidate (identify) or the asked person (verify) was, 0 to 100. It is a number, not a photo. |
+| Roaming filtered | A refusal because of where the face stands (too far, off centre, head turned or tilted), counted apart from spoofs. |
 
 ## 5. Tips for good results
 - Take the three photos one after another, a moment apart, with the same camera.
 - Do not crop or resize one photo of a set differently from the others.
 - A photo of a printed photo or a screen is expected to be refused or marked not live. This is the protection working.
+- What the service keeps: your people as 512 numbers (not photos) and, for each check, the person's outside ID and the match score. Photos are never kept after the call. Erasing a person removes their numbers and clears their ID from earlier checks.
 - Keep the key secret. If it leaks, open **API Keys** and revoke it.
 
 ## 6. If something goes wrong

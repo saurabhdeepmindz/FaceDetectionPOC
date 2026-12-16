@@ -5,9 +5,9 @@ h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
 th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
 .go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI - testing steps for the tenant</h1>
-<p>Version 0.3 - 11 December 2026 (steps 24 to 29 added for the newer features; the old step 24 is now step 30). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
+<p>Version 0.4 - 16 December 2026 (steps 30 to 35 added for the new Dashboard panels; the old step 30 is now step 36; steps 1 to 29 are unchanged). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
 <h2>1. What you will do</h2>
-<p>You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 29 are optional).</p>
+<p>You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 35 are optional).</p>
 <table>
 <thead>
 <tr>
@@ -26,7 +26,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 </tr>
 <tr>
 <td>Swagger page of the API</td>
-<td>https://recognition-api-production-85723788.up.railway.app/docs</td>
+<td>https://recognition-api-production-85723788.up.railway.app/docs (the plain address without <code>/docs</code> also opens this page)</td>
 </tr>
 </tbody>
 </table>
@@ -141,7 +141,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <em>Expected:</em> HTTP 401, <code>UNAUTHORIZED</code>. Put the correct key back.</p>
 <h3>H. Look-back</h3>
 <p><strong>Step 19.</strong> In the console open <strong>Dashboard</strong> and <strong>Tenant Usage</strong>. Press refresh if needed.<br />
-<em>Expected:</em> Your calls are counted; matched and not matched appear.</p>
+<em>Expected:</em> Your calls are counted; matched and not matched appear. (The new panels of the Dashboard are tried in steps 30 to 35.)</p>
 <p><strong>Step 20.</strong> Note the time each call took (the helper prints it) and any call that surprised you.<br />
 <em>Expected:</em> Usually a few seconds per call on this test service (the first call after a quiet period can be slower).</p>
 <p><strong>Step 21.</strong> Frame guidance: ask whether one picture is good enough before sending it: <code>python fdapi_test.py inspect --mode verify p1_x.jpg</code>, then the same with the very small face photo.<br />
@@ -164,8 +164,21 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <p><strong>Step 29.</strong> On the Done row press Download, then open the file. Then, under Schedules, choose Every day, 7 days, press Add schedule, and remove it again with Remove.<br />
 <em>Expected:</em> A CSV with counts and times only, saved through a link that works for 10 minutes. The schedule shows its next run (02:00 India time) and disappears when removed.</p>
 <p>Not part of this test (they need a gate terminal or the capture agent, or a switch that only the platform owner sets): the head-turn and flash-colour challenges, identifying several faces in one photo, and the monthly allowance (it warns at 80 per cent and stops at 100 per cent of your tenant's limit; ask us to set a small limit if you want to see it).</p>
+<p><strong>Step 30.</strong> Dashboard, new figures: open <strong>Dashboard</strong> after your test calls (steps 8 to 18). Look at the tiles and at <strong>Security decision mix</strong>.<br />
+<em>Expected:</em> The tile <strong>Enrolled profiles</strong> shows the number of people you enrolled (3, or 4 if step 24 saved a fourth). The tile <strong>Roaming filtered</strong> counts the small-face refusals of step 15. <strong>Security decision mix</strong> is a ring with Matched, Not matched, Refused, Roaming filtered and Spoof blocked; each count is also written next to its colour.</p>
+<p><strong>Step 31.</strong> Recent checks with the person: scroll to <strong>Recent checks</strong>.<br />
+<em>Expected:</em> One row for each verify or identify call you made, newest first: the time (India time), the <strong>person</strong> (name and outside ID), the status (Verified, No match, Refused), the detail such as <code>93% match - verify</code> or the reason code (for example <code>ROAMING_TOO_FAR</code>), and the response time. The identify call of step 13 shows E-003 with a high match. The refusal of step 15 shows the reason and no match percentage. Press a row to see the request id, group and number of photos. Checks made before 16 December 2026 show <em>Not recognised</em> (they have no person).</p>
+<p><strong>Step 32.</strong> Filters and search: press <strong>Passed</strong>, then <strong>Roaming</strong>, then <strong>All</strong>. Then type <code>E-003</code> (or a name) in the search box and press <strong>Search</strong>.<br />
+<em>Expected:</em> <strong>Passed</strong> lists only the matched checks, <strong>Roaming</strong> only the roaming refusals of step 15, <strong>Spoof</strong> none unless a photo was marked not live. The search lists only that person's checks. A search with odd characters (for example a quote mark) is refused with a message and nothing is sent.</p>
+<p><strong>Step 33.</strong> Registered directory: scroll to <strong>Registered directory</strong>.<br />
+<em>Expected:</em> The people you enrolled, with name, outside ID, group and state. The search box finds one by name or ID. <strong>Add person</strong> opens the Employee List page. Check that no photo is shown anywhere.</p>
+<p><strong>Step 34.</strong> Delete a person from the directory (use person 4 from step 24, or a person you can afford to lose): press <strong>Delete</strong> on the row, read the question, press <strong>Keep</strong> once, then press <strong>Delete</strong> again and <strong>Yes, erase</strong>.<br />
+<em>Expected:</em> <strong>Keep</strong> changes nothing. <strong>Yes, erase</strong> removes the person from the directory with the note "The person was erased." Open <strong>Recent checks</strong> again: the earlier checks of that person now say <em>Not recognised</em>, because erasing clears the outside ID from the check record. A verify for that ID answers <code>USER_NOT_ENROLLED</code>.</p>
+<p><strong>Step 35.</strong> Viewer (optional, needs a second account that we make for you as a Viewer): sign in as the Viewer and open <strong>Dashboard</strong>.<br />
+<em>Expected:</em> The same panels are readable, but there is <strong>no Add person and no Delete</strong> button, and the page says you are a Viewer.</p>
+<p>Settings that only the platform owner changes, so they are not tested here: the idle sign-out time (now 60 minutes), the photos per check (one by default; a call with fewer photos than the setting is refused with <code>INVALID_IMAGE</code>), and the gate limits you may set for your own groups on <strong>Match Strictness and Policy</strong> (card <em>Gate limits for each group</em>; a value outside the allowed range stops the whole save).</p>
 <h3>J. Report</h3>
-<p><strong>Step 30.</strong> Fill the Done column of the checklist (<code>TESTING-CHECKLIST.xlsx</code>), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).<br />
+<p><strong>Step 36.</strong> Fill the Done column of the checklist (<code>TESTING-CHECKLIST.xlsx</code>), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).<br />
 <em>Expected:</em> We receive the checklist.</p>
 <h2>4. What the answers mean</h2>
 <table>
@@ -216,6 +229,18 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <td><code>USER_NOT_ENROLLED</code></td>
 <td>That employee id has no saved face.</td>
 </tr>
+<tr>
+<td><em>Not recognised</em> (Recent checks)</td>
+<td>The check has no person: it was refused before a match, it did not match anyone, it was made before 16 December 2026, or the person was erased.</td>
+</tr>
+<tr>
+<td><code>93% match</code> (Recent checks)</td>
+<td>How close the best candidate (identify) or the asked person (verify) was, 0 to 100. It is a number, not a photo.</td>
+</tr>
+<tr>
+<td>Roaming filtered</td>
+<td>A refusal because of where the face stands (too far, off centre, head turned or tilted), counted apart from spoofs.</td>
+</tr>
 </tbody>
 </table>
 <h2>5. Tips for good results</h2>
@@ -223,6 +248,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <li>Take the three photos one after another, a moment apart, with the same camera.</li>
 <li>Do not crop or resize one photo of a set differently from the others.</li>
 <li>A photo of a printed photo or a screen is expected to be refused or marked not live. This is the protection working.</li>
+<li>What the service keeps: your people as 512 numbers (not photos) and, for each check, the person's outside ID and the match score. Photos are never kept after the call. Erasing a person removes their numbers and clears their ID from earlier checks.</li>
 <li>Keep the key secret. If it leaks, open <strong>API Keys</strong> and revoke it.</li>
 </ul>
 <h2>6. If something goes wrong</h2>
