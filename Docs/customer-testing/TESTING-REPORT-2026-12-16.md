@@ -1,4 +1,4 @@
-# Device API test report - Railway, 16 December 2026
+# Device API test report - Railway, 16 December 2026 (round 1 and round 2)
 
 Run by Claude against the device API on Railway (https://recognition-api-production-85723788.up.railway.app) with a key of the test tenant "kesri". The local PC run was skipped by the owner. Console steps were not run (no browser tool). Results per step are in `TESTING-CHECKLIST-RESULTS-2026-12-16.xlsx`; every call is on its second sheet.
 
@@ -34,3 +34,24 @@ Run by Claude against the device API on Railway (https://recognition-api-product
 
 ## Test data left in the kesri tenant
 Enrolled people E-T01, E-T02, E-T03, E-T05, E-T06 and E-T07 in group site-1, and about 130 check calls from my runs. They show on the tenant's Dashboard (Recent checks, decision mix) and in Usage. Delete the people from the Registered directory, or offboard the tenant, when you are done.
+
+## Round 2: new photos, independent accuracy (16 December 2026, later)
+The owner added more straight photos for Akhil, Baldev, Dharmendra, Samarth, Saurabh and Shubham. Each is a different photo from the enrolment photos, so these results are independent. 26 photos passed the quick check; each was used on verify against every enrolled id (6 ids) and on identify: 182 calls. 13 calls hit the per-minute limit and were repeated after a pause.
+
+| Measure | Result |
+|---|---|
+| Same person, new photo, passed the gate | 12 of 12 matched; similarity 0.515 to 0.79, mean 0.69, against the 0.42 threshold |
+| Different person, passed the gate | 60 calls, 0 accepted; highest similarity 0.261, mean 0.098 |
+| Identify, passed the gate | 12 of 12 right person, 0 wrong |
+| Look-alike flag | `ambiguous_match` false in every answer (no look-alikes in the group) |
+| Speed | average 0.92 s, 95th percentile 1.35 s |
+
+The gap between the lowest same-person similarity (0.515) and the highest different-person one (0.261) is wide, and the threshold 0.42 sits inside it. This is a small sample (5 people, 12 genuine and 60 impostor comparisons that reached matching), not the ABC evaluation.
+
+**Photos refused by the gate (about half of the new ones).** 13 of the 25 genuine verify calls and 14 of 26 identify calls were refused before matching: 8 HEAD_TILTED_AWAY (head tilted up or down about 21 to 25 degrees; photos up to 19.9 degrees passed), 4 TOO_BLURRY, 1 MULTIPLE_FACES (a second face in the background), 1 SPOOF_DETECTED_PASSIVE_PAD. The last is a real photo of Saurabh flagged as a fake by the single-photo live-person model: one false rejection in 13 checks of that kind, to be watched when the ABC photos are measured. Camera at eye level and chin level would avoid most of these.
+
+**Finding: the quick check is more lenient than the real check.** `inspect-frame` answered ready for photos with a head tilt of 20.7 to 24.6 degrees (and for blurry, two-face and flagged photos), which verify and identify then refused. A terminal that uses the quick check to decide when to send would send photos that fail. To review: make inspect-frame use the same limits and the same blur, face-count and live checks as the real call, or say in the guide that it is only a guide.
+
+**Still not shown:** an unknown person (Baldev) answered `not_matched`, because all four of his photos have the head tilted up or down more than about 20 degrees. One photo of him with the chin level, and one for Naresh (not enrolled yet), would complete the picture.
+
+**Test data in the kesri tenant** is now about 330 check calls in all.

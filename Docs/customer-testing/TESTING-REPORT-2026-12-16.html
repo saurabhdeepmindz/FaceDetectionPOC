@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Device API test report - Railway, 16 December 2026 (round 1 and round 2)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Device API test report - Railway, 16 December 2026 (round 1 and round 2)</h1>
+<p>Run by Claude against the device API on Railway (https://recognition-api-production-85723788.up.railway.app) with a key of the test tenant "kesri". The local PC run was skipped by the owner. Console steps were not run (no browser tool). Results per step are in <code>TESTING-CHECKLIST-RESULTS-2026-12-16.xlsx</code>; every call is on its second sheet.</p>
+<h2>Result in one line</h2>
+<p>27 steps Done, 19 Not possible (console and e-mail steps, or a photo that the gate refuses), 0 Failed. No wrong person was accepted in 42 impostor calls.</p>
+<h2>What was proven</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enrol</td>
+<td>6 of 7 people enrolled; the seventh (Naresh) refused HEAD_TILTED_AWAY on every combination of his photos (frontal photo tilted up or down about 21 degrees)</td>
+</tr>
+<tr>
+<td>Verify</td>
+<td>Matched with similarity 1.0 (threshold 0.42) for the same file used at enrolment; also with a 2-photo burst</td>
+</tr>
+<tr>
+<td>Wrong person</td>
+<td>42 impostor calls: 25 <code>not_matched</code> (highest similarity 0.366), 17 refused by the gate, 0 accepted</td>
+</tr>
+<tr>
+<td>Identify</td>
+<td>Right person for 5 of 6; <code>ambiguous_match</code> field present and false</td>
+</tr>
+<tr>
+<td>Refusals</td>
+<td>Tiny face ROAMING_TOO_FAR; blank and black pictures NO_FACE; head turned about 62 degrees HEAD_TURNED_AWAY; mismatched sizes INVALID_IMAGE; wrong or missing key 401; id never enrolled USER_NOT_ENROLLED</td>
+</tr>
+<tr>
+<td>Frame guidance</td>
+<td>Good picture ready; tiny face not ready with the hint "Step closer."</td>
+</tr>
+<tr>
+<td>Live-person</td>
+<td><code>live</code>, LIVE_MULTI_FRAME_VERIFIED</td>
+</tr>
+<tr>
+<td>Duplicate guard</td>
+<td>DUPLICATE_FACE_DETECTED, nothing saved</td>
+</tr>
+<tr>
+<td>Telemetry</td>
+<td>summary, parameters, evaluations and steps answer 200 with the key and 401 without</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>79 calls: average 1.15 s, 95th percentile 2.25 s, slowest 3.9 s on the small Railway server</td>
+</tr>
+</tbody>
+</table>
+<h2>What this does not prove</h2>
+<ul>
+<li>The 1.0 similarities use the same photo as at enrolment. Each person has only one frontal photo, so an independent same-person match could not be measured. The only independent same-person sample, Saurabh's webcam photo, was refused as too blurry, and his phone photo has the face too small.</li>
+<li>An unknown person identified as <code>not_matched</code> could not be shown: Baldev's only frontal photo is refused for head tilt.</li>
+<li>Accuracy figures (false accept and false reject rates) need ABC photos and the evaluation run.</li>
+</ul>
+<h2>Findings to act on</h2>
+<ol>
+<li><strong>Railway runs real models</strong> (<code>PIPELINE_STAND_INS=false</code>). Our documents still say Railway runs stand-ins: the pending-epics list, the pipeline status, <code>Docs/runbook/DEVICE-API-TEST.md</code> and the note in step 24 of the testing steps. They need a correction.</li>
+<li><strong>The helper cannot send one photo.</strong> <code>fdapi_test.py</code> always sends <code>frames</code>, which needs 2 to 5 photos. A one-photo check (the gate PC case) uses the field <code>image</code>. Suggest a <code>--single</code> option and a line in the steps.</li>
+<li><strong>The three photos per person are a head-turn sequence</strong> (frontal, left, right). Good for the head-turn challenge, but a single-photo check needs a second frontal photo of each person to measure accuracy.</li>
+<li><strong>A key without the erase permission gets 403</strong> on <code>DELETE /v1/faces/{id}</code>. The testing steps should say which key scopes the erase test needs.</li>
+<li><strong>Credential note:</strong> during the run, the kesri key was shown once in my working output (a mistake in a command that was meant to hide values). It is a test key; please revoke it in the console now. The folder <code>Docs/customer-testing/testing-keys/</code> is excluded from git on this machine and must never be committed.</li>
+<li><strong>Local stack:</strong> the local device API served a blank <code>/docs</code> page because its image was from 10 December. I rebuilt it from the current code (migrated to 0038). <code>/docs</code> now has the corrected content policy. Local console sign-in needs a new Super Admin set-up link, as the old one expired.</li>
+</ol>
+<h2>Test data left in the kesri tenant</h2>
+<p>Enrolled people E-T01, E-T02, E-T03, E-T05, E-T06 and E-T07 in group site-1, and about 130 check calls from my runs. They show on the tenant's Dashboard (Recent checks, decision mix) and in Usage. Delete the people from the Registered directory, or offboard the tenant, when you are done.</p>
+<h2>Round 2: new photos, independent accuracy (16 December 2026, later)</h2>
+<p>The owner added more straight photos for Akhil, Baldev, Dharmendra, Samarth, Saurabh and Shubham. Each is a different photo from the enrolment photos, so these results are independent. 26 photos passed the quick check; each was used on verify against every enrolled id (6 ids) and on identify: 182 calls. 13 calls hit the per-minute limit and were repeated after a pause.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same person, new photo, passed the gate</td>
+<td>12 of 12 matched; similarity 0.515 to 0.79, mean 0.69, against the 0.42 threshold</td>
+</tr>
+<tr>
+<td>Different person, passed the gate</td>
+<td>60 calls, 0 accepted; highest similarity 0.261, mean 0.098</td>
+</tr>
+<tr>
+<td>Identify, passed the gate</td>
+<td>12 of 12 right person, 0 wrong</td>
+</tr>
+<tr>
+<td>Look-alike flag</td>
+<td><code>ambiguous_match</code> false in every answer (no look-alikes in the group)</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>average 0.92 s, 95th percentile 1.35 s</td>
+</tr>
+</tbody>
+</table>
+<p>The gap between the lowest same-person similarity (0.515) and the highest different-person one (0.261) is wide, and the threshold 0.42 sits inside it. This is a small sample (5 people, 12 genuine and 60 impostor comparisons that reached matching), not the ABC evaluation.</p>
+<p><strong>Photos refused by the gate (about half of the new ones).</strong> 13 of the 25 genuine verify calls and 14 of 26 identify calls were refused before matching: 8 HEAD_TILTED_AWAY (head tilted up or down about 21 to 25 degrees; photos up to 19.9 degrees passed), 4 TOO_BLURRY, 1 MULTIPLE_FACES (a second face in the background), 1 SPOOF_DETECTED_PASSIVE_PAD. The last is a real photo of Saurabh flagged as a fake by the single-photo live-person model: one false rejection in 13 checks of that kind, to be watched when the ABC photos are measured. Camera at eye level and chin level would avoid most of these.</p>
+<p><strong>Finding: the quick check is more lenient than the real check.</strong> <code>inspect-frame</code> answered ready for photos with a head tilt of 20.7 to 24.6 degrees (and for blurry, two-face and flagged photos), which verify and identify then refused. A terminal that uses the quick check to decide when to send would send photos that fail. To review: make inspect-frame use the same limits and the same blur, face-count and live checks as the real call, or say in the guide that it is only a guide.</p>
+<p><strong>Still not shown:</strong> an unknown person (Baldev) answered <code>not_matched</code>, because all four of his photos have the head tilted up or down more than about 20 degrees. One photo of him with the chin level, and one for Naresh (not enrolled yet), would complete the picture.</p>
+<p><strong>Test data in the kesri tenant</strong> is now about 330 check calls in all.</p></main></body></html>
