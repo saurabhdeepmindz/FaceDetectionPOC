@@ -53,7 +53,7 @@ engagement: discovery
 | 0.9 | Sat, 5 Dec 2026 | Deepmindz presales | Client queries now 18: Q-018 (independent penetration test) added and tied to section 11; MFA text follows decision L-D4 (no recovery codes in Phase 1); the penetration-test sentence points at Q-018 |
 | 0.10 | Mon, 7 Dec 2026 | Deepmindz presales | New Appendix E: decisions confirmed during development (with the parameters they set), and the plan to make them administrator settings. No other section changed |
 | 0.11 | Thu, 10 Dec 2026 | Deepmindz presales | New 12.6 (four strengthened checks: 3D head pose, low-light relief, head-turn challenge, duplicate-face guard) and E.4 (their decisions); one new route `POST /v1/faces/challenge-complete` in 13.1; change request CR-FDAPI-0001 |
-| 0.14 | Fri, 11 Dec 2026 | Deepmindz presales | Dashboards brought up to date with releases R126 and R127: new 20.7 (platform dashboard, numbers only), 20.8 (tenant dashboard additions: person and match %, recent checks, directory), 20.9 (data, security and deployment effects); 20.1 and 20.2 rows updated; 20.5 rule on personal data made precise. The version history of 0.12 and 0.13 (12.7 and later additions) is in the release notes under `Docs/releases` |
+| 0.14 | Fri, 11 Dec 2026 | Deepmindz presales | Dashboards brought up to date with releases R126 and R127: new 20.7 (platform dashboard, numbers only), 20.8 (tenant dashboard additions: person and match %, recent checks, directory), 20.9 (data, security and deployment effects); 20.1 and 20.2 rows updated; 20.5 rule on personal data made precise. New section 21 (face data, images and privacy: where a face is kept, how a photo is compared, figures F06 and F07, how privacy is implemented for the image and for the tenant). The version history of 0.12 and 0.13 (12.7 and later additions) is in the release notes under `Docs/releases` |
 
 ### 1.2 Inputs used
 
@@ -1780,6 +1780,100 @@ Older servers still work: the console defaults the new figures. The search accep
 - **Security.** The tenant is always the session's, never a parameter; row-level security keeps another tenant's checks out of the read; the names shown come from the tenant's own directory; Add and Delete are not offered to a Viewer and the server decides again on every call.
 - **Privacy statement and proof pack.** Both now say the check log keeps a person's outside ID and match score, never the name, and that erasing clears the ID (`Docs/privacy`).
 - **Deployment order.** Admin API first (it applies migration 0038 on start), then the recognition API (it writes the new columns), then the console.
+
+## 21. Face data, images and privacy
+
+**Overview** This section explains where a face is kept, how a live photo is compared with it, and how privacy is built in for the tenant and for the image. It is written from the code and the privacy proof pack (`Docs/privacy/PRIVACY-PROOF-PACK.md`, made by `scripts/privacy_proof.py`), not from intentions.
+
+### 21.1 The rule in one line
+
+**A photo is never the base information.** The base information is a *template*: a list of 512 numbers made from the face by the face model, kept in the database against the tenant, group and person. The photo exists only in the memory of the call that carries it and is dropped when the call ends.
+
+### 21.2 What is kept, and where
+
+| What | Where | Notes |
+|---|---|---|
+| Name, outside employee ID, group, custom details | `employees` | No photo. Unique per tenant and group. |
+| The face as 512 numbers (the template), the model version and quality figures | `face_templates`, column `embedding vector(512)` (pgvector) | Normalised before storing; versioned; the current version is searched, older versions stay as history until the person is erased. |
+| One line per check: time, key and device, group, outcome, reason code, timings, photo count, and (R127) the matched person's outside ID and the match score | `check_log` | Never a name, photo or template. |
+| That a person was erased | `deletion_records` | Outside ID, who asked, which door, when. No name, no face data. |
+| A photo of a bulk upload not yet processed | `upload_job_photos`, sealed (encrypted) with the platform secret | The only place a photo is held: deleted when its row is processed, after 7 days at most, or when the tenant is offboarded. |
+
+### 21.3 Figure F06 - How a face is stored (enrolment) and compared (check)
+
+<!-- diagram: F06 | Enrolment and check: from photo to template to result -->
+```mermaid
+flowchart TD
+  subgraph ENROL[Enrolment: photo in, template stored, photo dropped]
+    E1[Photo of the employee<br/>console, bulk upload or device API] --> E2[Photo gate<br/>size, angle, light]
+    E2 --> E3[Live-person check]
+    E3 --> E4[Face model<br/>photo becomes 512 numbers]
+    E4 --> E5[(face_templates<br/>tenant, group, person, version, embedding)]
+    E4 -.-> E6[Photo dropped from memory]
+  end
+  subgraph CHECK[Check: latest photo in, compared, photo dropped]
+    C1[Latest photo from the terminal] --> C2[Photo gate]
+    C2 --> C3[Live-person check<br/>burst, head turn, flash]
+    C3 --> C4[Face model<br/>photo becomes 512 numbers]
+    C4 --> C5{Verify or identify}
+    C5 -->|verify: one person| C6[Compare with that person's template]
+    C5 -->|identify: who is this| C7[Search the templates of this tenant and group<br/>closest by cosine similarity, HNSW index]
+    E5 --> C6
+    E5 --> C7
+    C6 --> C8[Threshold on the similarity]
+    C7 --> C8
+    C8 --> C9[Result to the terminal<br/>outcome, similarity, outside ID]
+    C8 --> C10[(check_log<br/>outside ID and score only)]
+    C4 -.-> C11[Photo dropped from memory]
+  end
+```
+
+Reading the figure: the two flows meet only at the stored template. Nothing in the check flow reads or keeps a photo after the model has turned it into numbers. A second enrolment of the same person adds a new template version and marks it current; if the model changes, new rows carry the new model version and both can be searched during the move (Annex C.4).
+
+### 21.4 Figure F07 - Life of a photo and of a template
+
+<!-- diagram: F07 | Life of a photo and of a template -->
+```mermaid
+flowchart LR
+  P[Photo arrives over TLS] --> M[Held in memory<br/>for one call]
+  M --> N[512 numbers made]
+  M --> X[Dropped at the end of the call<br/>never written to disk, database or log]
+  N --> T[(Template in the database<br/>tenant and group locked)]
+  M -. bulk upload only .-> S[(Sealed copy<br/>deleted when the row is processed,<br/>7 days at most)]
+  T --> D[Erase person or offboard tenant<br/>all template versions deleted]
+  S --> D
+  D --> R[Deletion record: outside ID, who, when<br/>outside ID cleared from earlier checks]
+```
+
+### 21.5 How privacy is implemented for the image
+
+| Rule | How it is done | Proof |
+|---|---|---|
+| A photo is never stored | The photo is read from the request into memory, passed through the gate, the live-person check and the face model, and released. No repository writes it; the check record has no column for it. | Test `test_row_holds_no_image_name_or_vector`; privacy proof pack section 2 |
+| A photo never reaches a log | The log, audit and metrics code receive counts, codes and ids only; a pipeline gate scans the logs of a test run for base64 images, face vectors, keys and tokens and fails the build on any finding | `scripts/gate_log_scan.py`; privacy proof tests |
+| Photos travel encrypted | TLS 1.2 or newer, TLS 1.1 refused, security headers on every answer | Hosting evidence on Railway, 15 of 15 checks passed (11 Dec 2026) |
+| The one held photo (bulk upload) is protected | Sealed with the platform secret, tied to its job and row number, deleted when the row is processed, purged after 7 days, removed at offboarding | `HeldPhotoPurgeService`; erasure and offboarding tests |
+| A template is not a picture | It is 512 numbers; it cannot be shown as an image. It is still treated as biometric personal data: tenant-locked, erased on request, never copied to a log | Annex C.8 data classes |
+| A reply never gives a face away | Replies carry outcome, reason code, similarity, outside ID and name where the key's scope allows; never a photo or a template; the runner-up in an ambiguous match is shown only to an administrator-scope key | Contract tests of the device API |
+| Erasing is complete | `DELETE /v1/faces/{id}` or the console deletes every template version of the person, writes a deletion record, and clears the outside ID from earlier checks; the match score stays as a number with no link to anyone | Erasure tests, PostgreSQL gate |
+
+### 21.6 How privacy is implemented for the tenant
+
+| Rule | How it is done | Proof |
+|---|---|---|
+| One tenant never sees another's faces | Every table except `tenants` carries `tenant_id`. The tenant comes from the signed-in session or the device key, never from a request field. Every query filters by tenant (and group) in the repository, and PostgreSQL row-level security applies the same rule again; the app role does not own the tables and cannot bypass it | Cross-tenant tests on a real PostgreSQL (separation pack, R100) |
+| A search never leaves its group | The identify search filters by tenant and group before ranking, so a person of another group or tenant cannot be matched | Search tests; Annex C.4 |
+| The platform cannot read faces | The platform administrator sees tenants, limits, usage and, since R126, counts and times only; the platform dashboard selects no person, outside ID, name or template. A platform person asking a tenant route is refused | TC-PLT03-020-S03; route tests |
+| Tenant staff see only their own people | Names and match percentages on the tenant dashboard come from the tenant's own directory; a Viewer reads but cannot add or delete | Dashboard tests (R127) |
+| A device can only do what its key allows | Keys are stored as hashes; a key has a scope (device or administrator) and belongs to one tenant, and the group of a call is checked against that tenant; paired devices can sign each request | Key and signed-request tests (R121) |
+| Leaving a tenant removes its faces | Offboarding deletes every template version and held photo at once; the other records stay inactive for the keep period, and the purge after it is built and off until switched on | Offboarding and purge tests, PostgreSQL gate |
+| What the tenant can ask for | Erase a person; see the privacy statement (`Docs/privacy/PRIVACY-STATEMENT-DRAFT-v0.1.md`); read the check trail of its own people | Console and device API |
+
+### 21.7 What is not yet proven
+
+- Encryption of the database at rest and the provider's backups (frequency, retention, place, deletion) depend on the hosting provider's written papers (`Docs/privacy/PROVIDER-PAPERS-CHECKLIST-v0.1.md`). A backup made before an erasure still holds the person until it expires, and the privacy statement must say so.
+- The privacy statement is a draft; it is not signed.
+- A template is not a picture, but whether it is "personal data" in law is for ABC's data-protection contact; we treat it as biometric personal data throughout.
 
 ## Gaps & Assumptions
 
