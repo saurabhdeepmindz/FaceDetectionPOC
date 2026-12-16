@@ -130,7 +130,7 @@ Tick each step in `TESTING-CHECKLIST.xlsx` (column *Done*) as you finish it.
 ### I. Newer features (optional)
 
 **Step 24.** Same face under another id (duplicate guard): enrol person 1's second photo set under a new id: python fdapi_test.py enroll --user E-004 --name "Person Four" --group site-1 p1_x.jpg p1_y.jpg p1_z.jpg  
-*Expected:* On real models: HTTP 422 with code DUPLICATE_FACE_DETECTED and nothing is saved. This test service may use stand-in models, so write down exactly what you see (the code or enrolled).
+*Expected:* On real models: HTTP 422 with code DUPLICATE_FACE_DETECTED and nothing is saved. The test service runs the real models (checked 16 December 2026), so the duplicate should be refused; write down exactly what you see (the code or enrolled).
 
 **Step 25.** Look-alike flag: repeat step 13 and look in the full answer for ambiguous_match.  
 *Expected:* The field ambiguous_match is present. It is false for a clear match; it is true only when a second person is almost as close as the best match (you will not see it without two look-alikes).

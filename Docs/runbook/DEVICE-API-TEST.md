@@ -1,9 +1,9 @@
-# Trying the device (recognition) API (R77 stand-ins, R78 real models)
+# Trying the device (recognition) API (R77 stand-ins, R78 real models; Railway on real models, checked 16 Dec 2026)
 
 **What it is.** The device API (`/v1/faces/enroll`, `/verify`, `/identify`) runs on the real database, real API keys, real limits and real call logs. Two modes:
 
 - **Your PC (since R78): REAL models.** Send real photos (JPEG or PNG, base64). YuNet finds the face, the presence gate judges size, position, angle, sharpness and light, AuraFace makes the template, MiniFASNet checks it is a live person. Download the model files once with `bash models/fetch-models.sh`. A burst needs **2 or more frames of the same size** from the same camera.
-- **Railway: STAND-INS.** Nothing looks at a face: the "picture" is any text encoded as base64 and the same text is the same face. Real photos are not understood there (the real models are not deployed to Railway).
+- **Railway: REAL models (checked 16 December 2026).** `PIPELINE_STAND_INS=false` is set on the Railway recognition API and a test with real photos showed real gate figures, a live-person verdict, the duplicate-face guard and similarities between different people below the threshold. Earlier notes (to 11 December) said Railway ran stand-ins; that is no longer true. Speed on Railway is that of a small server, not the production figures. Stand-ins (text as the picture) remain available by setting `PIPELINE_STAND_INS=true`.
 
 Switch on your PC: `PIPELINE_STAND_INS=true` in `~/.fdapi/.env.deploy` gives stand-ins; empty or false gives the real models.
 
@@ -33,7 +33,7 @@ A different text (for example `face-bob`) is a different face: verify answers `n
 - A good photo: `enrolled` or `matched` with a similarity (about 0.9 or higher for the same person in one session on a public sample face).
 - No face: `NO_FACE`; face too small or too far: `ROAMING_TOO_FAR`; other gate codes: off-centre, turned, tilted, blurry, too dark or too bright; frames of different sizes: `INVALID_IMAGE`.
 - **Open:** the head-angle figures are estimated from the landmarks (calibrate on ABC photos); the saved tenant policy (strictness, face size, head angle, live-person pass mark) is read since R84 and R88; `/v1/faces/inspect-frame` and `/v1/faces/liveness` work since R83 with the real models (liveness needs the tenant capability *Standalone live-person check*; inspect-frame is not available in stand-in mode); accuracy and speed on ABC pictures are not measured.
-- With the stand-ins, speed and accuracy figures mean nothing.
+- With the stand-ins, speed and accuracy figures mean nothing. A check with only one photo uses the field `image`; `frames` needs 2 to 5 photos (the helper `fdapi_test.py` always sends `frames`).
 
 ## 4. The two standalone calls (R83)
 - `POST /v1/faces/inspect-frame` with `{"image": "<base64>", "mode": "verify"}` (or `enroll`): tells whether one picture is good enough (`ready`, `code`, `hint`, `figures`). No log row is written.
@@ -41,4 +41,4 @@ A different text (for example `face-bob`) is a different face: verify answers `n
 - Both read the tenant's saved policy values (30 seconds at most to take effect).
 - The helper `Docs/customer-testing/fdapi_test.py` has `inspect` and `liveness` actions.
 
-Deployed 10 December 2026 (R103 to R107): the Railway recognition API runs the new code (stand-in models): `/health/ready` is ready and `POST /v1/faces/challenge-complete` is in its OpenAPI and answers 401 without a key. The duplicate-face guard skips itself with stand-in models; the head-turn challenge and the 3D pose are proved by tests only, not on real faces.
+Deployed 10 December 2026 (R103 to R107): the Railway recognition API runs the new code (stand-in models at that date; real models since a later change, see the first section): `/health/ready` is ready and `POST /v1/faces/challenge-complete` is in its OpenAPI and answers 401 without a key. The duplicate-face guard skips itself with stand-in models; the head-turn challenge and the 3D pose are proved by tests only, not on real faces.

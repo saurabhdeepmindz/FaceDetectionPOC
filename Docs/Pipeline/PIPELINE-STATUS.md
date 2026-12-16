@@ -31,7 +31,7 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 
 | Epic | Stories | Status | Built in | What is left | Needs |
 |---|---|---|---|---|---|
-| EPIC-API-01 Enrolment | 15 | ◐ Mostly built | R77, R78, R105 | Calibration and measurement on ABC pictures (stand-in parts on Railway); duplicate-face guard built in R105 (owner decided: stays on) | ABC photos |
+| EPIC-API-01 Enrolment | 15 | ◐ Mostly built | R77, R78, R105 | Calibration and measurement on ABC pictures (real models on Railway too, checked 16 Dec 2026); duplicate-face guard built in R105 (owner decided: stays on) | ABC photos |
 | EPIC-API-02 Recognition | 17 | ◐ Mostly built | R77, R78, R84, R119 | Measurement on ABC pictures | ABC photos |
 | EPIC-API-03 Live-person check | 16 | ◐ Mostly built | R78, R83, R104, R106, R107, R109, R114, R117 | Infrared option; spoof measurement and calibration of low-light (R104) and head-turn (R106) values on ABC pictures; head-turn step (R107) and flash step (R117) built in the capture agent (other terminals still to add them) | ABC photos |
 | EPIC-API-06 Operations and reports | 11 | ✔ Built | R86, R87, R91, R93, R95, R98, R120 | Nothing: the admin API with migration 0036 and the console run on Railway since 11 Dec, and a real report job was run and worked | - |
@@ -48,7 +48,7 @@ Legend: ✔ built, ◐ mostly built (some stories open), ◔ partly built, small
 | EPIC-API-10 Device registry and access | - | ◐ Mostly built | R65 to R67, R72, R121 | Signed requests built in R121. The client certificate credential is not needed now (ABC's terminal is a PC with the capture agent). Left: the first real run on a gate PC | A gate PC |
 
 ## Blockers that are not code
-- Still open: real ABC photos (about 200 labelled pictures and some attack pictures) for the first evaluation run and threshold tuning. The two models (AuraFace, MiniFASNet) are public and are fetched by us; they are not an ABC input. Real models run on the owner's PC; **Railway still runs stand-ins**.
+- Still open: real ABC photos (about 200 labelled pictures and some attack pictures) for the first evaluation run and threshold tuning. The two models (AuraFace, MiniFASNet) are public and are fetched by us; they are not an ABC input. Real models run on the owner's PC and on Railway (`PIPELINE_STAND_INS=false`, checked 16 December 2026; a device API test with real photos passed, see `Docs/customer-testing/TESTING-REPORT-2026-12-16.md`).
 - **Decided by the owner on 11 December 2026:** ABC's terminal is a normal PC with a built-in webcam (the capture agent applies; no vendor terminal, no client certificate needed for now); the webhook is **not built** (Q-009 closed); **photos per check: one**, kept as a setting (platform setting `FDAPI_RECOGNITION_PHOTOS_PER_CHECK`, agent `--photos` or `FDAPI_PHOTOS_PER_CHECK`; R124); gate fallback: **deny with a clear message** (Q-017 closed).
 - **Hosting (owner, 11 December 2026): local and Railway for now (Railway already deployed); AWS (Mumbai) possibly later.** No AWS work is planned.
 

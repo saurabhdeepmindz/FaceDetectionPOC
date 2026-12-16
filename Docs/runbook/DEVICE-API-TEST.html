@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trying the device (recognition) API (R77 stand-ins, R78 real models)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trying the device (recognition) API (R77 stand-ins, R78 real models; Railway on real models, checked 16 Dec 2026)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
 main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
 h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
 th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
-.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Trying the device (recognition) API (R77 stand-ins, R78 real models)</h1>
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Trying the device (recognition) API (R77 stand-ins, R78 real models; Railway on real models, checked 16 Dec 2026)</h1>
 <p><strong>What it is.</strong> The device API (<code>/v1/faces/enroll</code>, <code>/verify</code>, <code>/identify</code>) runs on the real database, real API keys, real limits and real call logs. Two modes:</p>
 <ul>
 <li><strong>Your PC (since R78): REAL models.</strong> Send real photos (JPEG or PNG, base64). YuNet finds the face, the presence gate judges size, position, angle, sharpness and light, AuraFace makes the template, MiniFASNet checks it is a live person. Download the model files once with <code>bash models/fetch-models.sh</code>. A burst needs <strong>2 or more frames of the same size</strong> from the same camera.</li>
-<li><strong>Railway: STAND-INS.</strong> Nothing looks at a face: the "picture" is any text encoded as base64 and the same text is the same face. Real photos are not understood there (the real models are not deployed to Railway).</li>
+<li><strong>Railway: REAL models (checked 16 December 2026).</strong> <code>PIPELINE_STAND_INS=false</code> is set on the Railway recognition API and a test with real photos showed real gate figures, a live-person verdict, the duplicate-face guard and similarities between different people below the threshold. Earlier notes (to 11 December) said Railway ran stand-ins; that is no longer true. Speed on Railway is that of a small server, not the production figures. Stand-ins (text as the picture) remain available by setting <code>PIPELINE_STAND_INS=true</code>.</li>
 </ul>
 <p>Switch on your PC: <code>PIPELINE_STAND_INS=true</code> in <code>~/.fdapi/.env.deploy</code> gives stand-ins; empty or false gives the real models.</p>
 <table>
@@ -48,6 +48,14 @@ A different text (for example <code>face-bob</code>) is a different face: verify
 <ul>
 <li>A good photo: <code>enrolled</code> or <code>matched</code> with a similarity (about 0.9 or higher for the same person in one session on a public sample face).</li>
 <li>No face: <code>NO_FACE</code>; face too small or too far: <code>ROAMING_TOO_FAR</code>; other gate codes: off-centre, turned, tilted, blurry, too dark or too bright; frames of different sizes: <code>INVALID_IMAGE</code>.</li>
-<li><strong>Open:</strong> the head-angle figures are estimated from the landmarks (calibrate on ABC photos); the policy values are the platform defaults (the saved tenant policy is not read yet); <code>/v1/faces/liveness</code> and <code>/v1/faces/inspect-frame</code> still answer 503; accuracy and speed on ABC pictures are not measured.</li>
-<li>With the stand-ins, speed and accuracy figures mean nothing.</li>
-</ul></main></body></html>
+<li><strong>Open:</strong> the head-angle figures are estimated from the landmarks (calibrate on ABC photos); the saved tenant policy (strictness, face size, head angle, live-person pass mark) is read since R84 and R88; <code>/v1/faces/inspect-frame</code> and <code>/v1/faces/liveness</code> work since R83 with the real models (liveness needs the tenant capability <em>Standalone live-person check</em>; inspect-frame is not available in stand-in mode); accuracy and speed on ABC pictures are not measured.</li>
+<li>With the stand-ins, speed and accuracy figures mean nothing. A check with only one photo uses the field <code>image</code>; <code>frames</code> needs 2 to 5 photos (the helper <code>fdapi_test.py</code> always sends <code>frames</code>).</li>
+</ul>
+<h2>4. The two standalone calls (R83)</h2>
+<ul>
+<li><code>POST /v1/faces/inspect-frame</code> with <code>{"image": "&lt;base64&gt;", "mode": "verify"}</code> (or <code>enroll</code>): tells whether one picture is good enough (<code>ready</code>, <code>code</code>, <code>hint</code>, <code>figures</code>). No log row is written.</li>
+<li><code>POST /v1/faces/liveness</code> with <code>{"frames": ["&lt;base64&gt;", "&lt;base64&gt;"]}</code>: the live-person check only. Needs the capability switched on for the tenant (Super Administrator, tenant page, Capabilities); otherwise 403 <code>FEATURE_NOT_ENABLED</code>.</li>
+<li>Both read the tenant's saved policy values (30 seconds at most to take effect).</li>
+<li>The helper <code>Docs/customer-testing/fdapi_test.py</code> has <code>inspect</code> and <code>liveness</code> actions.</li>
+</ul>
+<p>Deployed 10 December 2026 (R103 to R107): the Railway recognition API runs the new code (stand-in models at that date; real models since a later change, see the first section): <code>/health/ready</code> is ready and <code>POST /v1/faces/challenge-complete</code> is in its OpenAPI and answers 401 without a key. The duplicate-face guard skips itself with stand-in models; the head-turn challenge and the 3D pose are proved by tests only, not on real faces.</p></main></body></html>
