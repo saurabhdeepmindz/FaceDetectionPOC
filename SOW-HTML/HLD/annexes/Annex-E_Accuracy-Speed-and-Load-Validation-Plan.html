@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex E — Accuracy, speed and load validation plan (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#e1-planning-volume-assumption">E.1 Planning volume (assumption)</a></li>
+<li><a href="#e2-what-is-measured">E.2 What is measured</a></li>
+<li><a href="#e3-test-sets">E.3 Test sets</a></li>
+<li><a href="#e4-recognition-far-and-frr">E.4 Recognition (FAR and FRR)</a></li>
+<li><a href="#e5-live-person-apcer-and-bpcer">E.5 Live-person (APCER and BPCER)</a></li>
+<li><a href="#e6-speed">E.6 Speed</a></li>
+<li><a href="#e7-load-and-soak">E.7 Load and soak</a></li>
+<li><a href="#e8-environments-to-run-on">E.8 Environments to run on</a></li>
+<li><a href="#e9-acceptance-and-reporting">E.9 Acceptance and reporting</a></li>
+<li><a href="#e10-open-items">E.10 Open items</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-e-accuracy-speed-and-load-validation-plan-fdapi">Annex E — Accuracy, speed and load validation plan (FDAPI)</h1>
+<p><strong>Version:</strong> v0.1 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft, input to the HLD
+<strong>Targets come from:</strong> FRD FR-042 and FR-043. All targets are to be <strong>validated on ABC's own pictures</strong> before they are commitments (FR-043.1).</p>
+<h2 id="e1-planning-volume-assumption">E.1 Planning volume (assumption)</h2>
+<p>ABC's planning figure is <strong>300,000 images a month</strong>. The FRD (FR-042) read this as 300,000 checks of 3 photos each; the product owner's latest wording is "images". Both readings are sized, so the design holds either way. This is still open as OI-001 / Q-001.</p>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Checks a month</th>
+<th>Photos a month</th>
+<th>Checks a day (30 days)</th>
+<th>Average rate</th>
+<th>Planning peak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. 300,000 photos, 3 photos per check</strong> (base case)</td>
+<td>100,000</td>
+<td>300,000</td>
+<td>about 3,300</td>
+<td>0.04 checks/s</td>
+<td>10 to 15 checks/s at shift start (FRD)</td>
+</tr>
+<tr>
+<td><strong>B. 300,000 checks, 3 photos each</strong> (FRD planning basis, safe case)</td>
+<td>300,000</td>
+<td>900,000</td>
+<td>10,000</td>
+<td>0.12 checks/s</td>
+<td>10 to 15 checks/s</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>peak</strong>, not the monthly total, decides the number of servers. One 8-core CPU server is planned for 15 to 25 checks/s (FR-042.2), so one server covers the peak in both readings; two are run for availability. Storage is small: a 512-dimension template is 2 KB, so 10,000 employees need about 20 MB plus the index; 300,000 log rows a month at about 1 KB are 0.3 GB a month, about 1 GB for the 3-month retention.</p>
+<h2 id="e2-what-is-measured">E.2 What is measured</h2>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Meaning</th>
+<th>Target (FR-043)</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FAR</td>
+<td>wrong person accepted</td>
+<td>below 0.01%</td>
+<td>E.4 recognition</td>
+</tr>
+<tr>
+<td>FRR</td>
+<td>genuine person refused</td>
+<td>below 1.5%</td>
+<td>E.4 recognition</td>
+</tr>
+<tr>
+<td>APCER</td>
+<td>attack accepted as live</td>
+<td>below 2 to 5% (burst)</td>
+<td>E.5 live-person</td>
+</tr>
+<tr>
+<td>BPCER</td>
+<td>live person refused</td>
+<td>below 2%</td>
+<td>E.5 live-person</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>request to reply</td>
+<td>about 32 / 61 / 104 ms (live / 1:1 / 1:N, 3 photos, CPU)</td>
+<td>E.6 speed</td>
+</tr>
+<tr>
+<td>p95 latency</td>
+<td>95 of 100 beat it</td>
+<td>under 250 ms</td>
+<td>E.6 speed</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>checks per second</td>
+<td>15 to 25 per 8-core; 40 to 60 per T4 GPU</td>
+<td>E.7 load</td>
+</tr>
+<tr>
+<td>Server errors</td>
+<td>failures of the service</td>
+<td>none under load</td>
+<td>E.7 load</td>
+</tr>
+</tbody>
+</table>
+<h2 id="e3-test-sets">E.3 Test sets</h2>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Content</th>
+<th>Source</th>
+<th>Size to ask for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Golden set (customer)</strong></td>
+<td>Employee photos in office, corridor and sunlight; several per person</td>
+<td>ABC (FRD example: about 200 employees)</td>
+<td>at least 200 people, 5 or more photos each</td>
+</tr>
+<tr>
+<td><strong>Attack set (customer people)</strong></td>
+<td>Printed photos, phone and tablet screens, a cut-out or mask where in scope, of the same people</td>
+<td>Deepmindz records on site</td>
+<td>at least 300 attacks per type</td>
+</tr>
+<tr>
+<td><strong>Public benchmark</strong></td>
+<td>Labelled face pairs and spoof videos, for the pre-pilot run</td>
+<td>public research sets used <strong>for internal measurement only</strong>; their licences forbid shipping them</td>
+<td>as available</td>
+</tr>
+<tr>
+<td><strong>Load script data</strong></td>
+<td>Synthetic enrolment of 1,000 to 100,000 templates, replayed images</td>
+<td>generated</td>
+<td>per E.7</td>
+</tr>
+</tbody>
+</table>
+<p>Customer pictures are personal data: they are used only under a signed test agreement, kept in the test environment, and deleted after the report (Annex G).</p>
+<h2 id="e4-recognition-far-and-frr">E.4 Recognition (FAR and FRR)</h2>
+<ol>
+<li>Enrol one or more photos per person (separate photos for enrolment and for testing).</li>
+<li><strong>Genuine trials:</strong> each test photo against its own person. <strong>Impostor trials:</strong> each test photo against every other person (1:1) and against the whole gallery (1:N).</li>
+<li>Sweep the match threshold and record FAR and FRR at each point; plot the curve; choose the threshold that gives FAR below 0.01% and report the FRR there.</li>
+<li><strong>How many trials.</strong> With zero errors seen, a claim of "below p" at 95% confidence needs about 3 / p trials. For FAR below 0.01% that is <strong>at least 30,000 impostor trials</strong>, which 200 people easily give (200 x 199 pairs and more). For FRR below 1.5% it is at least 200 genuine trials with no errors; ask for <strong>1,000 or more</strong> so a few errors still leave a clear answer.</li>
+<li>Report by condition: lighting, distance, glasses, mask, angle.</li>
+</ol>
+<h2 id="e5-live-person-apcer-and-bpcer">E.5 Live-person (APCER and BPCER)</h2>
+<ol>
+<li><strong>Attack trials:</strong> each attack type shown to the terminal camera in the same way the burst check is used. <strong>Live trials:</strong> genuine employees in normal use.</li>
+<li>Report APCER per attack type and the worst one, and BPCER overall. The standard method is ISO/IEC 30107-3; the attack level the customer needs (Annex of open queries) decides what is in scope.</li>
+<li><strong>How many trials.</strong> For APCER below 2% with zero accepted attacks about 150 attacks per type; ask for <strong>300 or more</strong>. For BPCER below 2%, <strong>500 or more</strong> live trials.</li>
+<li>Run the burst (3 photos), single-photo and, where the device has it, the infrared tier separately.</li>
+</ol>
+<h2 id="e6-speed">E.6 Speed</h2>
+<ul>
+<li>Warm service (models loaded), one request at a time, 1,000 requests per operation: live check, 1:1, 1:N with 3 photos, enrol.</li>
+<li>Report the mean, p50, p95 and p99, and the time of each stage (decode, gate, live-person, embed, search) from the stage timings the service already records.</li>
+<li>Run on the same hardware class as the sizing statement (8-core CPU) and on a T4 GPU where claimed.</li>
+</ul>
+<h2 id="e7-load-and-soak">E.7 Load and soak</h2>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Shape</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ramp</td>
+<td>1 to 15 checks/s over 10 minutes, then hold 20 minutes</td>
+<td>p95 under 250 ms, no server errors</td>
+</tr>
+<tr>
+<td>Peak</td>
+<td>15 checks/s for 30 minutes with 100,000 enrolled templates</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Spike</td>
+<td>quiet, then 6 times in 1 minute (shift start)</td>
+<td>autoscaling brings up capacity; no failed checks</td>
+</tr>
+<tr>
+<td>Soak</td>
+<td>3 checks/s for 8 hours</td>
+<td>no memory growth; log writes keep up</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>stop one app instance, then Redis, then the database</td>
+<td>clear error codes; recovery without manual data repair</td>
+</tr>
+<tr>
+<td>Index scale</td>
+<td>10,000, 100,000 and 1,000,000 templates</td>
+<td>search time grows slowly (FR-042.3)</td>
+</tr>
+</tbody>
+</table>
+<p>Tooling: a load tool that can send images (for example k6 or Locust) driven from the <code>tests/load</code> folder; results kept as numbers in the repository.</p>
+<h2 id="e8-environments-to-run-on">E.8 Environments to run on</h2>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Developer laptop (compose)</td>
+<td>functional and first accuracy runs</td>
+</tr>
+<tr>
+<td>A cloud preview (Railway)</td>
+<td>quick demos and early speed numbers on small CPUs</td>
+</tr>
+<tr>
+<td>The production-like cloud (AWS, region Mumbai)</td>
+<td>the reference load and soak runs</td>
+</tr>
+<tr>
+<td>Burst compute (Modal or a spot GPU)</td>
+<td>optional: large benchmark sweeps and the GPU throughput claim, run once and shut down</td>
+</tr>
+</tbody>
+</table>
+<h2 id="e9-acceptance-and-reporting">E.9 Acceptance and reporting</h2>
+<ul>
+<li>One report per run: dataset, model versions, threshold, results table, curves, conditions, and every miss with its picture ID.</li>
+<li><strong>Gate for go-live:</strong> every target in E.2 met on ABC's golden and attack sets, or the target agreed again in writing.</li>
+<li>Re-run the accuracy tests whenever a model, a threshold default or the image pipeline changes (a "model change" is a release item).</li>
+<li>The test cases belong in the test-case skills later; this annex is their source for the accuracy and load family.</li>
+</ul>
+<h2 id="e10-open-items">E.10 Open items</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Needed from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Is 300,000 counted as checks or photos (OI-001)?</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Golden set and attack set: who supplies and records them, and when</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Required attack level (print, screen, mask)</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Busiest minutes at the gates, number of gates</td>
+<td>ABC</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Is a GPU claim needed, or is CPU enough</td>
+<td>Deepmindz</td>
+</tr>
+</tbody>
+</table></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annex A — POC-to-product gap analysis (FDAPI)</title><style>
+:root{--navy:#1F3864;--blue:#2E75B6;--ink:#1d2430;--muted:#5b6675;--line:#d9e0ea;--bg:#fff;--soft:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex}
+nav{width:300px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:20px 16px;font-size:13.5px}
+nav b{color:var(--navy);display:block;margin-bottom:10px;font-size:15px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding-left:0}nav a{color:var(--ink);text-decoration:none;display:block;padding:3px 0}nav a:hover{color:var(--blue)}
+main{flex:1;min-width:0;max-width:1100px;padding:32px 48px 80px}
+h1{color:var(--navy);font-size:28px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+h2{color:var(--navy);font-size:22px;margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--blue);font-size:17px;margin-top:28px}h4{color:var(--navy)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+th{background:var(--navy);color:#fff;text-align:left}th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;background:#eef2f8;padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;color:#1f2937;border:1px solid #d0d7de;padding:14px 16px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--soft);border-left:4px solid var(--blue);color:#27344a}
+a{color:var(--blue)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;overflow:auto;text-align:center}
+@media(max-width:900px){nav{display:none}main{padding:20px}}
+@media print{nav{display:none}main{max-width:none}}
+</style></head><body>
+<nav><b>Contents</b><div><div class="toc">
+<ul>
+<li><a href="#a1-what-the-poc-proves">A.1 What the POC proves</a></li>
+<li><a href="#a2-module-by-module">A.2 Module by module</a></li>
+<li><a href="#a3-technical-debt-in-the-poc-that-the-product-must-not-copy">A.3 Technical debt in the POC that the product must not copy</a></li>
+<li><a href="#a4-what-to-take-from-the-other-two-sources">A.4 What to take from the other two sources</a></li>
+<li><a href="#a5-effect-on-the-plan">A.5 Effect on the plan</a></li>
+</ul>
+</div>
+</div></nav><main><h1 id="annex-a-poc-to-product-gap-analysis-fdapi">Annex A — POC-to-product gap analysis (FDAPI)</h1>
+<p><strong>Version:</strong> v0.1 · <strong>Date:</strong> Fri, 4 Dec 2026 · <strong>Status:</strong> Draft, input to the HLD
+<strong>Read with:</strong> FDAPI FRD v0.4, the proof of concept (<code>FaceDetection-Sarthak/biometric-api</code>, about 3,300 lines of Python), the Smartin service (<code>biometric-prod</code>), Project Structure v0.2.</p>
+<p><strong>Purpose.</strong> The FRD describes a product. The proof of concept (POC) proves the recognition engine. This annex lists, module by module, what the POC already does, what it lacks, and what the product must add, so that the HLD only promises what is real and the estimate counts the right work.</p>
+<p><strong>Legend.</strong> <strong>Reuse</strong> = move the POC code into the structure with tests. <strong>Extend</strong> = the POC has a part of it. <strong>New</strong> = no code exists.</p>
+<h2 id="a1-what-the-poc-proves">A.1 What the POC proves</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Evidence in the POC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Face detection and 5-point landmarks</td>
+<td>OpenCV YuNet (ONNX) in <code>pipeline/detector.py</code></td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>AuraFace, ResNet-100, 512 dimensions, 112 x 112 aligned crop, cosine similarity (<code>recognizer.py</code>)</td>
+</tr>
+<tr>
+<td>Live-person check</td>
+<td>MiniFASNetV2 + MiniFASNetV1SE ensemble, three-photo burst analysis (static replay, glare, optical flow), single-use challenge nonce in Redis, infrared hook (<code>liveness.py</code>, <code>core/auth.py</code>)</td>
+</tr>
+<tr>
+<td>Presence gate</td>
+<td>Head pose by <code>solvePnP</code> (yaw, pitch, roll), face-height ratio, foreground ratio, background faces ignored (<code>detector.py</code>)</td>
+</tr>
+<tr>
+<td>Vector search</td>
+<td>PostgreSQL 16 + <code>pgvector</code>, HNSW index, tenant and group filter (<code>core/database.py</code>)</td>
+</tr>
+<tr>
+<td>Keys and limits</td>
+<td>SHA-256 hashed keys, Redis key cache, per-key requests-per-minute (<code>core/auth.py</code>)</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td><code>/health/live</code>, <code>/health/ready</code>, Prometheus histograms per stage, request id, stage timings in each log row</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>docker-compose with db, redis, api, demo console; models pre-baked; works offline</td>
+</tr>
+<tr>
+<td>Measured speed (CPU)</td>
+<td>about 32 ms live check, 61 ms 1:1, 104 ms 1:N with 3 photos (FRD FR-043)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a2-module-by-module">A.2 Module by module</h2>
+<table>
+<thead>
+<tr>
+<th>FRD module</th>
+<th>What the POC has</th>
+<th>What is missing</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M001 Platform and tenant management</strong> (onboarding, lifecycle, limits, usage metering, platform users)</td>
+<td>A <code>tenant_id</code> text column and one bootstrap key</td>
+<td>No tenants table, lifecycle states, limits, feature switches, metering, platform users or sign-in</td>
+<td><strong>New</strong></td>
+</tr>
+<tr>
+<td><strong>M002 Tenant workspace</strong> (sign-in with MFA, roles, sites, keys, policy, usage view)</td>
+<td>Key create, list, revoke (<code>/v1/api-keys</code>)</td>
+<td>Administrator accounts, MFA, roles and sessions; sites; per-site policy (thresholds are global settings today); console</td>
+<td><strong>Extend</strong> keys, <strong>New</strong> the rest</td>
+</tr>
+<tr>
+<td><strong>M003 Enrollment</strong> (quality check, upload, employee management)</td>
+<td><code>/v1/faces/enroll</code> with quality gate, liveness and upsert; list; delete</td>
+<td>Bulk and photo-upload jobs; multiple templates per person; employee edit and status; the coded quality errors of the other face project (no face, many faces, blurred, dark) as a shared contract</td>
+<td><strong>Extend</strong></td>
+</tr>
+<tr>
+<td><strong>M004 Recognition</strong> (1:1, 1:N, decision)</td>
+<td><code>/verify</code>, <code>/identify</code>, HNSW search, threshold</td>
+<td>Per-site thresholds from policy; threshold calibration on the customer's data; a re-index plan at scale</td>
+<td><strong>Reuse</strong> + <strong>Extend</strong></td>
+</tr>
+<tr>
+<td><strong>M005 Live-person</strong></td>
+<td>Tier 1, Tier 2 burst, Tier 3 infrared hook, standalone <code>/liveness</code>, challenge</td>
+<td>Measured APCER and BPCER; a documented attack level; model fine-tuning is not in scope</td>
+<td><strong>Reuse</strong>; <strong>New</strong> validation</td>
+</tr>
+<tr>
+<td><strong>M006 Presence gate</strong></td>
+<td>Pose, size and foreground gates, <code>inspect-frame</code></td>
+<td>Per-site tuning; device-side dwell trigger depends on the terminal</td>
+<td><strong>Reuse</strong></td>
+</tr>
+<tr>
+<td><strong>M007 Audit, monitoring, reporting</strong></td>
+<td><code>verification_logs</code>, summary, logs, metrics</td>
+<td>3-month retention job, administrator action audit, console views, report export, usage roll-up, alerts; the log queue is an in-process thread (lost on a crash)</td>
+<td><strong>Extend</strong></td>
+</tr>
+<tr>
+<td><strong>M008 Privacy</strong></td>
+<td>Images processed in memory, templates only, delete by employee</td>
+<td>Consent record, retention rules, deletion certificate, template encryption at rest with key management, versioned templates on model change, DPDP roadmap</td>
+<td><strong>Extend</strong></td>
+</tr>
+<tr>
+<td><strong>M009 Integration</strong></td>
+<td>Unified REST contract, OpenAPI, rejection codes</td>
+<td>Developer guide, sandbox and test keys, webhook, the terminal integration (depends on the customer's device, OI-002)</td>
+<td><strong>Extend</strong></td>
+</tr>
+<tr>
+<td><strong>M010 End-user web apps</strong></td>
+<td>A demo console (Next.js and a static demo)</td>
+<td>Phase 2: not planned here</td>
+<td><strong>New</strong>, later</td>
+</tr>
+<tr>
+<td><strong>M011 Deployment and tenancy</strong></td>
+<td>docker-compose, offline start</td>
+<td>Tenant isolation (filter plus row-level security), infrastructure as code, hosted setup, on-premise installer and update bundle</td>
+<td><strong>New</strong></td>
+</tr>
+<tr>
+<td><strong>M012 Non-functional</strong></td>
+<td>Metrics, a measured speed</td>
+<td>Load test at the planning volume, accuracy test on the customer's set, backup and recovery, security tests</td>
+<td><strong>New</strong> validation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a3-technical-debt-in-the-poc-that-the-product-must-not-copy">A.3 Technical debt in the POC that the product must not copy</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Action in the product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tables are created from code at start-up, with a hand-written "drop table if the vector size changed" step</td>
+<td><code>init_db()</code> in <code>core/database.py</code></td>
+<td>Alembic migrations; never drop data silently; a template-version column and a re-embed job instead</td>
+</tr>
+<tr>
+<td>2</td>
+<td>One 577-line database module holds keys, faces, logs and telemetry</td>
+<td><code>core/database.py</code></td>
+<td>Repositories per entity behind ports (structure rule B5)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Logging uses an in-process thread queue</td>
+<td><code>core/log_queue.py</code></td>
+<td>A real queue, or a transactional outbox, so a crash loses no audit record</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Default database password and a published demo API key in compose and settings</td>
+<td><code>docker-compose.yml</code>, <code>core/config.py</code></td>
+<td>Secrets only from the environment; no default key outside the sandbox tenant (rule G11)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Business logic inside routes (<code>faces.py</code>, 879 lines)</td>
+<td><code>routes/faces.py</code></td>
+<td>Move the order of steps into one <code>pipeline</code> library; thin routers (B4)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>README describes SFace 128-D; the code runs AuraFace 512-D</td>
+<td><code>README.md</code> vs <code>config.py</code></td>
+<td>One source of truth: the model card in the HLD (Annex B)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Synchronous psycopg calls inside async routes, one worker</td>
+<td><code>database.py</code>, compose</td>
+<td>Run blocking work in a bounded pool (rule B16) or use an async driver; several workers</td>
+</tr>
+<tr>
+<td>8</td>
+<td>No automated tests or accuracy figures</td>
+<td>repository</td>
+<td>Unit, API, accuracy and load tests (Annex E)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a4-what-to-take-from-the-other-two-sources">A.4 What to take from the other two sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Take</th>
+<th>Leave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Book chapters 28 to 30</td>
+<td>The method (detect, align, embed, cosine compare) and the idea of measuring on a labelled set</td>
+<td>Keras/TensorFlow code, SVM classifier on a fixed list of people, VGGFace and FaceNet weights (licence, size)</td>
+</tr>
+<tr>
+<td>Smartin (<code>biometric-prod</code>)</td>
+<td>RBAC roles and scopes, key verification between services, webhook, device token idea, provider factory and quality error codes</td>
+<td>MongoDB embedding arrays, TensorFlow runtime downloads, hard-coded secrets, duplicated front ends</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a5-effect-on-the-plan">A.5 Effect on the plan</h2>
+<ul>
+<li>The recognition engine is about <strong>one third</strong> of the product by feature count; the larger part is tenancy, administrator sign-in, console, metering, retention, privacy and delivery. The estimate must not treat the POC as "mostly done".</li>
+<li>The first build step is <strong>move and harden</strong> the POC into the structure (libraries <code>ml_runtime</code>, <code>recognition</code>, <code>liveness</code>, <code>presence_gate</code>, <code>pipeline</code>, <code>access</code>) with tests, before any console work.</li>
+<li>Accuracy and load tests (Annex E) start in the first sprint, because they decide the thresholds the console exposes.</li>
+</ul></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral'});}</script>
+</body></html>

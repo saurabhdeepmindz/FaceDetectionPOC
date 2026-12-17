@@ -45,7 +45,7 @@ SECTIONS = [
 # the pages that were on the site before (the cards of the old landing page)
 EXISTING = [
     ("frd", "Feature list (FRD)", "Features in plain language with a technical description, workflows, information architecture and the questions for ABC.", [("Open the FRD site", "FRD/index.html")]),
-    ("hld", "High-level design (HLD)", "How FDAPI is built and hosted: architecture, computer-vision models, live-person design, security, deployment and data.", [("Open the HLD site", "HLD/index.html"), ("HLD annexes (data model, API contract, capacity, security and privacy)", "HLD/annexes/index.html")]),
+    ("hld", "High-level design (HLD)", "How FDAPI is built and hosted: architecture, computer-vision models, live-person design, security, deployment and data.", [("Open the HLD site", "HLD/index.html"), ("HLD annexes A to G (gap analysis, models and licences, data model, API contract, validation plan, capacity, security and privacy)", "HLD/annexes/index.html")]),
     ("api", "API documentation (Swagger)", "The admin API and the recognition API as generated from the code.", [("Open the API pages", "openapi/index.html")]),
     ("mockups", "High-fidelity mockups", "Clickable screens of the sign-in, platform administrator and tenant administrator areas, with every state.", [("Open the mockups", "HF-Mockups/index.html")]),
     ("design", "System design", "Visual style guide for the admin console wireframes.", [("Open system design", "system-design/index.html")]),
