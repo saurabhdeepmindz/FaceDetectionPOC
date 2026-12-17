@@ -38,7 +38,7 @@ SECTIONS = [
     ("modules", "Modules", "Per module (API, LGN, PLT, SEC, TEN): epics, stories, sub-tasks, test cases, traceability and coverage.", ["modules"], "Modules"),
     ("reports", "Reports", "Gap analysis, recommendations, picture check, defect trends and security defect reports.", ["reports"], "Reports"),
     ("project-structure", "Project structure", "How the code is organised: folders, layers, rules and the check that enforces them.", ["ProjectStructure"], "ProjectStructure"),
-    ("aws", "AWS cloud deployment", "Step-by-step guide to deploy FDAPI on AWS (Mumbai) with a 76-step checklist workbook.", ["AWS-Cloud-Deployment"], "AWS-Cloud-Deployment"),
+    ("aws", "Cloud deployment (AWS and Azure)", "Step-by-step guides to deploy FDAPI on AWS (Mumbai) and on Azure (Central India), each with a checklist workbook.", ["AWS-Cloud-Deployment"], "AWS-Cloud-Deployment"),
     ("releases", "Releases", "Release notes, sprint papers, test results and defect reports of every release, newest last.", ["releases"], "Releases"),
     ("pipeline", "Pipeline status", "Which epics are built, partly built or pending, and what is next.", ["Pipeline"], "Pipeline"),
 ]
