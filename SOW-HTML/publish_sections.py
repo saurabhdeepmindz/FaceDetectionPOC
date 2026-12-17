@@ -39,13 +39,13 @@ SECTIONS = [
     ("reports", "Reports", "Gap analysis, recommendations, picture check, defect trends and security defect reports.", ["reports"], "Reports"),
     ("project-structure", "Project structure", "How the code is organised: folders, layers, rules and the check that enforces them.", ["ProjectStructure"], "ProjectStructure"),
     ("aws", "AWS cloud deployment", "Step-by-step guide to deploy FDAPI on AWS (Mumbai) with a 76-step checklist workbook.", ["AWS-Cloud-Deployment"], "AWS-Cloud-Deployment"),
+    ("releases", "Releases", "Release notes, sprint papers, test results and defect reports of every release, newest last.", ["releases"], "Releases"),
     ("pipeline", "Pipeline status", "Which epics are built, partly built or pending, and what is next.", ["Pipeline"], "Pipeline"),
 ]
 # the pages that were on the site before (the cards of the old landing page)
 EXISTING = [
     ("frd", "Feature list (FRD)", "Features in plain language with a technical description, workflows, information architecture and the questions for ABC.", [("Open the FRD site", "FRD/index.html")]),
     ("hld", "High-level design (HLD)", "How FDAPI is built and hosted: architecture, computer-vision models, live-person design, security, deployment and data.", [("Open the HLD site", "HLD/index.html"), ("HLD annexes (data model, API contract, capacity, security and privacy)", "HLD/annexes/index.html")]),
-    ("releases", "Releases", "Release plans, sprint papers, test results and the defect reports of each release.", [("Open the releases", "Releases/index.html")]),
     ("api", "API documentation (Swagger)", "The admin API and the recognition API as generated from the code.", [("Open the API pages", "openapi/index.html")]),
     ("mockups", "High-fidelity mockups", "Clickable screens of the sign-in, platform administrator and tenant administrator areas, with every state.", [("Open the mockups", "HF-Mockups/index.html")]),
     ("design", "System design", "Visual style guide for the admin console wireframes.", [("Open system design", "system-design/index.html")]),
@@ -138,7 +138,7 @@ def main():
         groups = {}
         for rel, t in items:
             groups.setdefault(group_of(key, rel), []).append({"t": t, "h": f"{folder}/{rel}"})
-        order = sorted(groups, key=lambda g: (g not in ("Main", "Overview", "Epic low-level designs"), g))
+        order = sorted(groups, key=lambda g: (g not in ("Main", "Overview", "Epic low-level designs"), [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", g)]))
         menu.append({"id": key, "title": title, "desc": desc, "groups": [{"name": g, "links": sorted(groups[g], key=lambda x: x["h"])} for g in order]})
         print(f"{title}: {len(items)} files -> {folder}/")
     page = LANDING.replace("__MENU__", json.dumps(menu, ensure_ascii=False).replace("</", "<\\/"))
