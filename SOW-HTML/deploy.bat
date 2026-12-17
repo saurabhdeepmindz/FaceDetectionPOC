@@ -4,4 +4,5 @@ rem Set SITE_PASSWORD once: npx vercel env add SITE_PASSWORD production
 setlocal
 cd /d "%~dp0"
 python publish.py
+python publish_sections.py
 npx vercel deploy --prod
