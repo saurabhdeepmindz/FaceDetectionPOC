@@ -18,6 +18,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
@@ -47,6 +48,7 @@ from apps.recognition_api.routers.recognition.verify_router import router as ver
 from apps.recognition_api.routers.telemetry.telemetry_router import router as telemetry_router
 from apps.recognition_api.runtime import RuntimeProfile
 from apps.recognition_api.runtime.real_wiring import install_real_parts
+from config.models import ModelSettings
 from config.security_settings import SecuritySettings
 from libs.ml_runtime import ModelIntegrityService
 from libs.observability import MetricsService
@@ -60,7 +62,11 @@ def create_app(settings: SecuritySettings | None = None, integrity: Any = None) 
     """
     settings = settings if settings is not None else SecuritySettings.from_environment()
     profile = RuntimeProfile.from_settings(settings)  # production with stand-ins or without services raises StartupRefused here
-    checker = integrity if integrity is not None else ModelIntegrityService()
+    if integrity is not None:
+        checker = integrity
+    else:
+        model_dir = ModelSettings().model_dir
+        checker = ModelIntegrityService() if model_dir == "models" else ModelIntegrityService(Path(model_dir) / "models.manifest.json", Path(model_dir))
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:

@@ -14,6 +14,9 @@
 @subtask  ST-API01-011-BE-06
 """
 from apps.recognition_api.main import create_app
+from config.production_profile import ProductionProfileValidator
 from config.security_settings import SecuritySettings
 
-app = create_app(SecuritySettings.from_environment())
+_settings = SecuritySettings.from_environment()
+ProductionProfileValidator().validate(_settings)  # production with an open setting does not start
+app = create_app(_settings)

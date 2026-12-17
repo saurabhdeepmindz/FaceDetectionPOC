@@ -116,3 +116,24 @@ class TestProductionOverlay:
     def test_the_console_has_the_trusted_address(self) -> None:
         base = _compose()["services"]
         assert base["console"]["networks"]["default"]["ipv4_address"] in base["admin-api"]["environment"]["TRUSTED_PROXIES"]
+
+    def test_the_recognition_api_runs_the_production_profile_with_full_checks(self) -> None:
+        env = self._overlay()["recognition-api"]["environment"]
+        assert env["ENVIRONMENT"] == "production"
+        assert env["DOCS_ENABLED"] == "false"
+        assert env["HSTS_ENABLED"] == "true"
+        assert env["DATABASE_SSL_MODE"] == "verify-full"
+        assert env["REDIS_TLS"] == "true" and env["REDIS_URL"].startswith("rediss://")
+        assert env["TLS_CA_FILE"] == "/certs/ca.pem"
+
+    def test_both_apis_mount_models_read_only_for_enrolment(self) -> None:
+        base = _compose()["services"]
+        for name in ("admin-api", "recognition-api"):
+            assert any(str(v).endswith("/app/models:ro") for v in base[name]["volumes"])
+        assert "127.0.0.1" in base["recognition-api"]["environment"]["TRUSTED_PROXIES"]
+
+    def test_nginx_reverse_proxy_config_exists_with_https_and_body_cap(self) -> None:
+        conf = (SOURCE / "deploy" / "nginx" / "fdapi.conf").read_text(encoding="utf8")
+        assert "X-Forwarded-Proto https;" in conf
+        assert "client_max_body_size 50m;" in conf
+        assert "127.0.0.1:3000" in conf and "127.0.0.1:8020" in conf

@@ -16,6 +16,7 @@
 @contract C-API01-01
 """
 
+import asyncio
 import time
 from typing import Any, Protocol
 
@@ -83,10 +84,14 @@ class EnrollmentPipelineService:
         await self._req.prepare(command.tenant_id)
         need = self._req.effective(command.tenant_id, command.require_liveness, len(command.photos))
         step = time.perf_counter()
-        seen = self._capture.run(command.tenant_id, list(command.photos), command.ir_image, command.challenge_id, need.liveness_on, group_id=command.group_id)
+        seen = await asyncio.to_thread(
+            self._capture.run,
+            command.tenant_id, list(command.photos), command.ir_image, command.challenge_id, need.liveness_on,
+            group_id=command.group_id,
+        )
         timings["capture"] = round((time.perf_counter() - step) * 1000, 1)
         step = time.perf_counter()
-        embedding = self._embedder.embed(seen.best_image)
+        embedding = await asyncio.to_thread(self._embedder.embed, seen.best_image)
         timings["embed"] = round((time.perf_counter() - step) * 1000, 1)
         await self._refuse_duplicate(command, embedding.vector)
         step = time.perf_counter()

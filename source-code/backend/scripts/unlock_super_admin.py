@@ -38,7 +38,7 @@ async def unlock(settings: SecuritySettings, username: str, factory: Any = None)
     if factory is None:
         if link is None:
             raise SystemExit("PLATFORM_DATABASE_URL is not set.")
-        factory = create_session_factory(link.get_secret_value())
+        factory = create_session_factory(link.get_secret_value(), settings.database_ssl_mode, settings.tls_ca_file)
     audit = AuthAuditService(SessionAuditWriter(factory, AuditChainService(settings), ClockService()))
     done: list[bool] = []
 

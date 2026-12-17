@@ -18,6 +18,7 @@
 @owasp    A04 AC-SEC-API-02-19
 @owasp    A09 AC-SEC-API-02-17
 """
+import asyncio
 import time
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -133,7 +134,7 @@ class CheckPipelineService:
             self.consume_challenge(command.tenant_id, command.challenge_id)
             await prepare_policy(self._policies, command.tenant_id)
             policy = self._policies.read(command.tenant_id)
-            seen, embedding = self._capture_and_embed(command, policy, timings, turn)
+            seen, embedding = await asyncio.to_thread(self._capture_and_embed, command, policy, timings, turn)
             match_started = time.perf_counter()
             result = await work(command, TenantScope.for_tenant(command.tenant_id, command.key_id), embedding.vector, policy, seen)
             timings["match"] = round((time.perf_counter() - match_started) * 1000, 1)

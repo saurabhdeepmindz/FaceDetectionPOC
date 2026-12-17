@@ -24,9 +24,22 @@ services:
     command: ["alembic", "-x", "owner_url=postgresql+psycopg://fdapi:${POSTGRES_PASSWORD}@postgres:5432/fdapi?sslmode=verify-full&sslrootcert=/certs/ca.pem", "upgrade", "head"]
   admin-api:
     volumes:
+      - ./models:/app/models:ro
       - ./certs:/certs:ro
     environment:
       ENVIRONMENT: production
+      DATABASE_SSL_MODE: verify-full
+      REDIS_TLS: "true"
+      REDIS_URL: rediss://redis:6379/0
+      TLS_CA_FILE: /certs/ca.pem
+  recognition-api:
+    volumes:
+      - ./models:/app/models:ro
+      - ./certs:/certs:ro
+    environment:
+      ENVIRONMENT: production
+      DOCS_ENABLED: "false"
+      HSTS_ENABLED: "true"
       DATABASE_SSL_MODE: verify-full
       REDIS_TLS: "true"
       REDIS_URL: rediss://redis:6379/0

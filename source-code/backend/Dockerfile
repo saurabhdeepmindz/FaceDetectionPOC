@@ -22,9 +22,10 @@ COPY --chown=fdapi:fdapi libs ./libs
 COPY --chown=fdapi:fdapi config ./config
 COPY --chown=fdapi:fdapi migrations ./migrations
 COPY --chown=fdapi:fdapi models ./models
-# The first Super Administrator is made once with this script (docker compose run, see Docs/runbook/DEPLOY-ADMIN.md).
+# The first Super Administrator seed and host unlock scripts (docker compose run, see Docs/runbook/DEPLOY-ADMIN.md).
 COPY --chown=fdapi:fdapi scripts/seed_platform_admin.py ./scripts/seed_platform_admin.py
+COPY --chown=fdapi:fdapi scripts/unlock_super_admin.py ./scripts/unlock_super_admin.py
 USER fdapi
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2).status == 200 else 1)"]
-CMD ["uvicorn", "apps.recognition_api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 CMD ["python", "-c", "import urllib.request,sys; r=urllib.request.Request('http://127.0.0.1:8000/health/live', headers={'X-Forwarded-Proto': 'https'}); sys.exit(0 if urllib.request.urlopen(r, timeout=2).status == 200 else 1)"]
+CMD ["uvicorn", "apps.recognition_api.asgi:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

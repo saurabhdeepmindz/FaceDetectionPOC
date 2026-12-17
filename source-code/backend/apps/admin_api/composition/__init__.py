@@ -19,6 +19,7 @@ from apps.admin_api.composition.bulk_uploads_composition import BulkUploadsCompo
 from apps.admin_api.composition.dashboard_composition import DashboardComposition
 from apps.admin_api.composition.devices_composition import DevicesComposition
 from apps.admin_api.composition.employees_composition import EmployeesComposition
+from apps.admin_api.composition.enrolment_composition import EnrolmentComposition
 from apps.admin_api.composition.keys_composition import KeysComposition
 from apps.admin_api.composition.logs_composition import LogsComposition
 from apps.admin_api.composition.mail_composition import MailComposition
@@ -29,4 +30,4 @@ from apps.admin_api.composition.sites_composition import SitesComposition
 from apps.admin_api.composition.tenant_composition import TenantComposition
 from apps.admin_api.composition.usage_composition import UsageComposition
 
-__all__ = ["AuthComposition", "AuthSettingsComposition", "BulkUploadsComposition", "DashboardComposition", "DevicesComposition", "EmployeesComposition", "KeysComposition", "LogsComposition", "PolicyComposition", "MailComposition", "ModelsComposition", "ParametersComposition", "SitesComposition", "TenantComposition", "UsageComposition"]
+__all__ = ["AuthComposition", "AuthSettingsComposition", "BulkUploadsComposition", "DashboardComposition", "DevicesComposition", "EmployeesComposition", "EnrolmentComposition", "KeysComposition", "LogsComposition", "PolicyComposition", "MailComposition", "ModelsComposition", "ParametersComposition", "SitesComposition", "TenantComposition", "UsageComposition"]

@@ -28,6 +28,7 @@ from apps.admin_api.composition import (
     DashboardComposition,
     DevicesComposition,
     EmployeesComposition,
+    EnrolmentComposition,
     KeysComposition,
     LogsComposition,
     ModelsComposition,
@@ -71,16 +72,21 @@ def create_app(settings: SecuritySettings | None = None, factory: Any = None, ca
     # Live documentation pages only when switched on outside production; production keeps them closed (404).
     docs_on = settings.docs_enabled and settings.environment != "production"
     workers: list[Any] = []
+    warm_ups: list[Any] = []
 
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         # The bulk upload worker runs beside the API; with no enrolment pipeline installed it takes nothing and the jobs stay queued.
         stop = asyncio.Event()
         tasks = [asyncio.create_task(w.run_forever(stop)) for w in workers]
+        warm_tasks = [asyncio.create_task(run_in_threadpool(fn)) for fn in warm_ups]
         try:
             yield
         finally:
             stop.set()
+            for task in warm_tasks:
+                if not task.done():
+                    task.cancel()
             for task in tasks:
                 await task
 
@@ -115,6 +121,11 @@ def create_app(settings: SecuritySettings | None = None, factory: Any = None, ca
     app.state.readiness = ReadinessService(probes)
     if factory is not None:
         auth = AuthComposition(settings, factory, cache, mail=mail)
+        pipeline, warm_up = EnrolmentComposition(settings, factory, cache, app.state.metrics).build()
+        if pipeline is not None:
+            app.state.enrolment_pipeline = pipeline
+        if warm_up is not None:
+            warm_ups.append(warm_up)
 
         def pipeline_of() -> Any:
             return getattr(app.state, "enrolment_pipeline", None)
