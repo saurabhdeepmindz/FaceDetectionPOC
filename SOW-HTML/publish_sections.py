@@ -38,6 +38,7 @@ SECTIONS = [
     ("modules", "Modules", "Per module (API, LGN, PLT, SEC, TEN): epics, stories, sub-tasks, test cases, traceability and coverage.", ["modules"], "Modules"),
     ("reports", "Reports", "Gap analysis, recommendations, picture check, defect trends and security defect reports.", ["reports"], "Reports"),
     ("project-structure", "Project structure", "How the code is organised: folders, layers, rules and the check that enforces them.", ["ProjectStructure"], "ProjectStructure"),
+    ("aws", "AWS cloud deployment", "Step-by-step guide to deploy FDAPI on AWS (Mumbai) with a 76-step checklist workbook.", ["AWS-Cloud-Deployment"], "AWS-Cloud-Deployment"),
     ("pipeline", "Pipeline status", "Which epics are built, partly built or pending, and what is next.", ["Pipeline"], "Pipeline"),
 ]
 # the pages that were on the site before (the cards of the old landing page)
