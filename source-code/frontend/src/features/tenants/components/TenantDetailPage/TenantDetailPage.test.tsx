@@ -41,7 +41,7 @@ describe('TenantDetailPage', () => {
     expect(screen.getByTestId('status-question').textContent).toContain('API calls stop at once and nothing is deleted');
     const go = screen.getByRole('button', { name: 'Suspend this tenant' }) as HTMLButtonElement;
     expect(go.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'ab' } });
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'too short' } });
     expect(go.disabled).toBe(true);
     expect(screen.getByTestId('reason-required')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: '  Invoice unpaid ' } });
@@ -55,9 +55,9 @@ describe('TenantDetailPage', () => {
     const q = props({ state: { kind: 'ready', tenant: { ...TENANT, status: 'suspended' } as never } });
     render(<TenantDetailPage {...q} />);
     fireEvent.click(screen.getByRole('button', { name: 'Reactivate' }));
-    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Paid' } });
+    fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Payment received' } });
     fireEvent.click(screen.getByRole('button', { name: 'Reactivate this tenant' }));
-    expect(q.onStatus).toHaveBeenCalledWith('active', 'Paid', undefined, 'The tenant is active again.');
+    expect(q.onStatus).toHaveBeenCalledWith('active', 'Payment received', undefined, 'The tenant is active again.');
   });
 
   it('an offboard says it cannot be undone and needs the reason and the short code typed again (TC-PLT01-009-J18)', () => {
@@ -67,9 +67,14 @@ describe('TenantDetailPage', () => {
     expect(screen.getByTestId('status-question').textContent).toContain('cannot be undone');
     const confirm = screen.getByRole('button', { name: 'Offboard this tenant' }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Type the short code to confirm'), { target: { value: 'acme' } });
+    expect(screen.getByTestId('reason-left').textContent).toBe('500 characters left');
+    fireEvent.change(screen.getByLabelText('Type the short code to confirm (ACME)'), { target: { value: 'TEN-007' } });
+    expect(screen.getByTestId('code-mismatch').textContent).toContain('Type exactly: ACME');
+    fireEvent.change(screen.getByLabelText('Type the short code to confirm (ACME)'), { target: { value: 'acme' } });
+    expect(screen.queryByTestId('code-mismatch')).toBeNull();
     expect(confirm.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Contract ended' } });
+    expect(screen.getByTestId('reason-left').textContent).toBe('486 characters left');
     expect(confirm.disabled).toBe(false);
     fireEvent.click(confirm);
     expect(p.onStatus).toHaveBeenCalledWith('offboarded', 'Contract ended', 'acme', 'The tenant is offboarded.');

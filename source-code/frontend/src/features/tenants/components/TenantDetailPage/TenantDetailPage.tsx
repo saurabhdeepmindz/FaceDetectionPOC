@@ -21,7 +21,7 @@ import { Alert } from '../../../../components/ui/Alert';
 import { Button } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
 import { SafeText } from '../../../../components/ui/SafeText';
-import { ALLOWANCE_RANGE, RPM_RANGE, TENANT_DETAIL_TEXT as T, TENANT_LIST_TEXT as L } from '../../constants/tenant.constants';
+import { ALLOWANCE_RANGE, REASON_MAX, REASON_MIN, RPM_RANGE, TENANT_DETAIL_TEXT as T, TENANT_LIST_TEXT as L } from '../../constants/tenant.constants';
 import type { DetailState, Note } from '../../hooks/useTenantDetail';
 import type { TenantStatus } from '../../types/tenant.types';
 
@@ -63,7 +63,7 @@ function StateCard({ tenant, canChange, note, onStatus }: { tenant: { status: Te
     setReason('');
     setTyped('');
   };
-  const reasonOk = reason.trim().length >= 3;
+  const reasonOk = reason.trim().length >= REASON_MIN;
   const codeOk = asking !== 'offboarded' || typed.trim().toLowerCase() === tenant.short_code.toLowerCase();
   const question = asking === 'suspended' ? S.suspendQuestion : asking === 'active' ? S.reactivateQuestion : S.offboardNote;
   const confirmText = asking === 'suspended' ? S.confirmSuspend : asking === 'active' ? S.confirmReactivate : S.confirmOffboard;
@@ -97,9 +97,11 @@ function StateCard({ tenant, canChange, note, onStatus }: { tenant: { status: Te
             {asking ? (
               <div data-testid="status-dialog" role="group" aria-label={confirmText}>
                 <p className="help" data-testid="status-question">{question}</p>
-                <Input label={S.reasonLabel} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+                <Input label={S.reasonLabel} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} />
+                <p className="help" data-testid="reason-left">{S.reasonLeft(REASON_MAX - reason.length)}</p>
                 {reason !== '' && !reasonOk ? <p className="help" data-testid="reason-required">{S.reasonRequired}</p> : null}
-                {asking === 'offboarded' ? <Input label={S.confirmLabel} value={typed} maxLength={16} onChange={(e) => setTyped(e.target.value)} /> : null}
+                {asking === 'offboarded' ? <Input label={`${S.confirmLabel} (${tenant.short_code})`} value={typed} maxLength={16} onChange={(e) => setTyped(e.target.value)} /> : null}
+                {asking === 'offboarded' && typed !== '' && !codeOk ? <p className="help" data-testid="code-mismatch" role="alert">{S.codeMismatch(tenant.short_code)}</p> : null}
                 <Button
                   variant={asking === 'offboarded' ? 'danger' : 'primary'}
                   busy={busy}

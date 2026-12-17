@@ -26,7 +26,7 @@ from libs.tenants.policies.tenant_status_policy import TenantStatusPolicy
 RPM_RANGE = (1, 6000)
 ALLOWANCE_RANGE = (1, 100_000_000)
 STATES = {s.value for s in TenantStatus}
-REASON_LENGTH = (3, 300)
+REASON_LENGTH = (10, 500)
 KEEP_RANGE = (1, 120)  # months a tenant's usage records are kept after offboarding; 12 unless the platform sets another per tenant (TBD-PLT01-01)
 
 

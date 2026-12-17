@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R129 - Tenant state change: clearer short-code check, a longer reason with a character counter</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R129 - Tenant state change: clearer short-code check, a longer reason with a character counter</h1>
+<p>Version 0.1 - cut 17 December 2026. Customer: ABC (placeholder). Status: <strong>Closed - Go (17 December 2026)</strong>. Change request: CR-FDAPI-0002 addendum. Found when the owner tried to offboard the test tenant on Railway: the red "Offboard this tenant" button stayed disabled and nothing was sent, because the owner typed the tenant number (TEN-006) and the page needs the short code (kesri); nothing on the page said so. The owner also asked for a longer reason field with the characters left shown.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-PLT01-004, US-PLT01-009</td>
+<td>State change of a tenant (suspend, reactivate, offboard): confirmation help and the reason</td>
+<td>EPIC-PLT-01</td>
+<td>S254</td>
+</tr>
+</tbody>
+</table>
+<p>Requirement (FRD addendum v0.12, Suggested until ABC confirms):
+- FR-002.4: the confirmation of a tenant state change shall name the short code to type and say plainly when what was typed does not match (the tenant number is not the short code); the written reason shall be 10 to 500 characters, with the characters left shown while typing, checked on the page and again by the server.</p>
+<h2>What changed</h2>
+<ul>
+<li><strong>Confirm field</strong> (offboard): its label names the code, for example "Type the short code to confirm (kesri)". A typed text that does not match shows "Type exactly: kesri. (The tenant number such as TEN-006 is not the short code.)". The button still stays disabled until the code and the reason are right.</li>
+<li><strong>Reason</strong> (suspend, reactivate, offboard): 10 to 500 characters (was 3 to 300), "N characters left" shown while typing; the admin API refuses anything outside 10 to 500 with HTTP 400. The reason still goes into the audit entry.</li>
+<li>Not changed: the reason fields of parameter requests and approvals (3 to 300).</li>
+</ul>
+<p>Files: backend libs/tenants/services/tenant_lifecycle_service.py; frontend src/features/tenants (constants/tenant.constants.ts, components/TenantDetailPage)</p>
+<p>Tests: Vitest for the tenant page (counter, mismatch message, 10-character minimum); router test (too short and 501 characters refused, 500 accepted).</p>
+<h2>Not in this release</h2>
+<ul>
+<li>The reason limits of other screens (parameter requests and approvals).</li>
+<li>Full removal of an offboarded tenant (the purge stays off by default, TENANT_PURGE_ENABLED, PLT-01).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li>Deployed to the Railway admin API and console (no migration, no device API change).</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (tenant, admin API, API and security backend tests 1523 passed, 3 xfailed; tenant Vitest 172 passed; lint, typecheck and structure checks clean)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (the server still checks the short code and the reason; Super Administrator only)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (17 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

@@ -17,6 +17,9 @@
  */
 
 /** The tenant list page (EPIC-PLT-01 story 007; not built yet): where Cancel and Back to Tenant List go. */
+export const REASON_MIN = 10;
+export const REASON_MAX = 500;
+
 export const TENANT_LIST_PATH = '/platform/tenants';
 export const SHORT_CODE_MIN = 2;
 export const SHORT_CODE_MAX = 8; // owner decision CD-14: up to 8, as the high-fidelity page says; the server holds the same limit
@@ -146,7 +149,9 @@ export const TENANT_DETAIL_TEXT = {
     reactivateQuestion: 'Reactivate this tenant? Its API calls work again.',
     offboardNote: 'Offboarding cannot be undone. Face templates and API keys are deleted; the usage record is kept for the agreed period. Type the short code to confirm.',
     reasonLabel: 'Reason (required)',
-    reasonRequired: 'Give a reason of at least 3 characters.',
+    reasonRequired: `Give a reason of at least ${REASON_MIN} characters.`,
+    reasonLeft: (n: number) => `${n} characters left`,
+    codeMismatch: (code: string) => `The short code is not the same yet. Type exactly: ${code}. (The tenant number such as TEN-006 is not the short code.)`,
     confirmSuspend: 'Suspend this tenant',
     confirmReactivate: 'Reactivate this tenant',
     confirmLabel: 'Type the short code to confirm',

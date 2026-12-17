@@ -696,5 +696,6 @@ From Appendix B of the epic (suggested answers in blue) and the design questions
 | Version | Date | Change | Author |
 |---|---|---|---|
 | v0.1 | 5 Dec 2026 | First draft of the epic LLD, pass 1 (no pseudo-code) | Deepmindz |
+| change record R129 | 17 Dec 2026 | State change of a tenant: the written reason is 10 to 500 characters (was 3 to 300) with the characters left shown; the offboard confirmation names the short code and says when the typed text does not match (FR-002.4). | Deepmindz |
 
 **Decision register (5 Dec 2026).** The cross-epic decisions DR-01 to DR-22 in `docs/foundation/DECISIONS-LLD-v0.1.md` bind the sub-tasks and the next version of this LLD (v0.2). Where this document differs from the register (migration numbers, owners of shared classes, routes, table columns, names), the register applies.

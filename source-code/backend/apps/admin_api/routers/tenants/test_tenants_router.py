@@ -104,11 +104,12 @@ class TestLifecycleRoutes:
         """@tc TC-PLT01-008-J01"""
         k = TenantKit()
         tenant = k.seed()
-        for body in ({"status": "suspended"}, {"status": "suspended", "reason": ""}, {"status": "suspended", "reason": "   "}, {"status": "suspended", "reason": "ab"}, {"status": "suspended", "reason": "x" * 301}, {"status": "suspended", "reason": 7}):
+        for body in ({"status": "suspended"}, {"status": "suspended", "reason": ""}, {"status": "suspended", "reason": "   "}, {"status": "suspended", "reason": "ab"}, {"status": "suspended", "reason": "too short"}, {"status": "suspended", "reason": "x" * 501}, {"status": "suspended", "reason": 7}):
             assert k.call("POST", f"/{tenant.id}/status", body).status_code in (400, 422), body
         assert tenant.status == "active" and not k.audits
         r = k.call("POST", f"/{tenant.id}/status", {"status": "suspended", "reason": "  Invoice unpaid  "})
         assert r.status_code == 200 and k.audits[0][3]["reason"] == "Invoice unpaid"
+        assert k.call("POST", f"/{tenant.id}/status", {"status": "active", "reason": "x" * 500}).status_code == 200  # 500 characters is the longest reason; 10 the shortest
 
     def test_a_super_administrator_suspends_reactivates_and_offboards_and_each_is_audited(self):
         """@tc TC-PLT01-004-J02"""
