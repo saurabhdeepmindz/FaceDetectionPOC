@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FDAPI on Azure: step-by-step deployment guide</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FDAPI on Azure: step-by-step deployment guide</h1>
+<p>Version 0.1 · 17 December 2026 · Region Central India (Pune), pair South India (Chennai) · Written for the person who will build and hand over the Azure environment (a cloud or DevOps engineer, with the owner approving the decisions in section 1). It mirrors the AWS guide in this folder so the two can be compared.</p>
+<p>Companion files: <code>AZURE-DEPLOYMENT-CHECKLIST.xlsx</code> (the same steps as a tick-sheet with Done and Notes) and <code>AZURE-DEPLOYMENT-GUIDE.html</code> (this guide for easy reading). The application facts (settings, health checks, models, migrations, backups) are the same as in <code>AWS-DEPLOYMENT-GUIDE.md</code>; this guide repeats only what changes on Azure.</p>
+<blockquote>
+<p><strong>What is verified and what is not.</strong> The application side comes from the repository and runbooks and has run on Railway and on a laptop. <strong>Nothing has been run on Azure yet.</strong> The HLD (section 7) draws the cloud option on AWS only, so this Azure mapping is new work: a plan, not a tested design. Steps marked <strong>[verify]</strong> are the likeliest places for the first real run to need a change. Service names, limits and the Redis product line change often at Microsoft: check the current Azure documentation for each service before ordering it.</p>
+</blockquote>
+<hr />
+<h2>1. Decisions to take before starting</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Recommended default</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Region</td>
+<td>Central India (Pune), with South India (Chennai) as the paired region for backup copies. Owner decision is "hosting in India". Check that every service you need is offered in the region (Application Gateway, PostgreSQL flexible server with zone-redundant high availability, your Redis choice) <strong>[verify]</strong>.</td>
+<td>Owner</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Tenant and subscription</td>
+<td>A subscription used only for FDAPI, owned by the party that will run it; the customer's own subscription is possible with the same design.</td>
+<td>Owner</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Path</td>
+<td><strong>Path A</strong>: one Linux virtual machine running the existing compose stack (fast, cheapest). <strong>Path B</strong>: managed services: Azure Container Apps (or AKS), Azure Database for PostgreSQL flexible server, a managed Redis, Application Gateway. Start with A for a pilot, B for production with availability targets.</td>
+<td>Owner</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Public names</td>
+<td><code>fdapi.&lt;company-domain&gt;</code> for the console and <code>device.&lt;company-domain&gt;</code> for the device API.</td>
+<td>Owner</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Mail</td>
+<td>Office 365 SMTP (owner decision 10 Dec). Azure Communication Services e-mail is the alternative.</td>
+<td>Owner</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Open product decisions</td>
+<td>PLT-05, TEN-06, PLT-01 and the provider papers stay open; they do not block the build.</td>
+<td>Owner</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Backups</td>
+<td>Kept in India (Central India, copy to South India), encrypted. They hold face templates.</td>
+<td>Owner</td>
+</tr>
+</tbody>
+</table>
+<h2>2. What runs where</h2>
+<p>Same parts and sizes as the AWS guide (Annex F): console 0.5 vCPU / 1 GB; admin API 1 vCPU / 2 GB; recognition API 4 vCPU / 8 GB per copy (2 copies for availability, up to 6); PostgreSQL 16 with pgvector; Redis; a one-off <code>migrate</code> step. Models (4 ONNX files, about 0.3 GB) are copied into the backend image; fetch them once with <code>bash models/fetch-models.sh</code> and check against <code>models/models.manifest.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>AWS</th>
+<th>Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPC, subnets, security groups</td>
+<td>Virtual network, subnets, network security groups (NSG)</td>
+</tr>
+<tr>
+<td>EC2</td>
+<td>Virtual machine (Linux), for example D4s_v5 (4 vCPU, 16 GB) or D8s_v5 (8 vCPU, 32 GB)</td>
+</tr>
+<tr>
+<td>ECS Fargate</td>
+<td>Azure Container Apps (workload profiles), or AKS</td>
+</tr>
+<tr>
+<td>ECR</td>
+<td>Azure Container Registry (ACR)</td>
+</tr>
+<tr>
+<td>RDS PostgreSQL 16 + pgvector</td>
+<td>Azure Database for PostgreSQL flexible server 16 + <code>vector</code> extension</td>
+</tr>
+<tr>
+<td>ElastiCache Redis</td>
+<td>Azure Managed Redis or Azure Cache for Redis (TLS only) <strong>[verify which is offered for new orders]</strong></td>
+</tr>
+<tr>
+<td>ALB + ACM + WAF</td>
+<td>Application Gateway v2 with WAF (or Front Door) + Key Vault certificate</td>
+</tr>
+<tr>
+<td>Route 53</td>
+<td>Azure DNS</td>
+</tr>
+<tr>
+<td>Secrets Manager + KMS</td>
+<td>Key Vault (secrets and keys)</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Blob Storage (private container, soft delete)</td>
+</tr>
+<tr>
+<td>CloudWatch</td>
+<td>Azure Monitor, Log Analytics</td>
+</tr>
+<tr>
+<td>IAM roles</td>
+<td>Managed identities and Azure RBAC</td>
+</tr>
+<tr>
+<td>SES / Office 365</td>
+<td>Office 365 SMTP or Azure Communication Services</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Settings you will need (names only; never paste values into chat, tickets or git)</h2>
+<p>The same list as in the AWS guide section 3: <code>RELEASE</code>, <code>CONSOLE_BASE_URL</code>, <code>POSTGRES_PASSWORD</code>, <code>FDAPI_APP_PASSWORD</code>, <code>FDAPI_PLATFORM_PASSWORD</code>, <code>FDAPI_RETENTION_PASSWORD</code>, <code>AUDIT_HMAC_KEY</code> (cannot be recovered; same on every copy), <code>SECRET_CIPHER_KEY</code> (32 bytes base64, cannot be recovered), the SMTP settings, and the production profile (<code>ENVIRONMENT=production</code>, <code>DATABASE_SSL_MODE=verify-full</code>, <code>REDIS_TLS=true</code>, <code>HSTS_ENABLED=true</code>, <code>DEBUG=false</code>, admin API <code>DOCS_ENABLED=false</code>), <code>DATABASE_URL</code>, <code>PLATFORM_DATABASE_URL</code>, <code>REDIS_URL</code> (<code>rediss://</code>), <code>TLS_CA_FILE</code>, <code>TRUSTED_PROXIES</code>, <code>PIPELINE_STAND_INS=false</code>. Keep a copy of the two unrecoverable keys in a second store with a different owner.</p>
+<hr />
+<h1>PART 1. Common steps (both paths)</h1>
+<h2>Phase 0. Subscription and access</h2>
+<ol>
+<li>Create or choose the subscription (D2); name it for example <code>fdapi-prod</code>. Enable MFA for every user and use Conditional Access for administrators.</li>
+<li>Give engineers Azure RBAC roles through groups (Contributor on the resource group, not on the subscription). Use Privileged Identity Management for owner rights if the licence allows.</li>
+<li>Export the Activity Log to a Log Analytics workspace in Central India; decide on Microsoft Defender for Cloud (at least the free tier) if the customer wants it.</li>
+<li>Create a budget with alerts at 80 and 100 percent.</li>
+<li>Create one resource group per environment, for example <code>rg-fdapi-prod-cin</code>, in Central India. Assign an Azure Policy "allowed locations" = Central India and South India so nothing leaves India.</li>
+<li>Check quotas early: vCPU for the VM family (or Container Apps cores) in the region.</li>
+</ol>
+<h2>Phase 1. Network</h2>
+<ol>
+<li>One virtual network (for example 10.30.0.0/16) in Central India with subnets: <code>snet-gw</code> (Application Gateway, /24), <code>snet-app</code> (VM or Container Apps environment, /23 for Container Apps), <code>snet-data</code> (database and cache; delegated for PostgreSQL flexible server private access).</li>
+<li>NSGs: <code>snet-gw</code> allows 443 from the internet (or only the customer's address ranges if the gates are at fixed sites) plus the Application Gateway management ports; <code>snet-app</code> allows 3000 and 8000 only from <code>snet-gw</code>; <code>snet-data</code> allows 5432 and the Redis TLS port only from <code>snet-app</code>. Nothing public on the data subnet.</li>
+<li>Outbound for the app subnet: a NAT gateway so servers can pull updates and send mail.</li>
+<li>Private DNS zones for the database (and the cache if private endpoints are used) linked to the virtual network.</li>
+<li>Service or private endpoints for Key Vault, ACR and Storage (optional; keeps traffic inside Azure).</li>
+</ol>
+<h2>Phase 2. DNS and certificate</h2>
+<ol>
+<li>Azure DNS zone for the company domain (or delegate a sub-domain).</li>
+<li>Put the certificate in Key Vault (import a company certificate, or use a Key Vault integrated certificate authority). The Application Gateway reads it through a user-assigned managed identity <strong>[verify the current certificate options]</strong>.</li>
+<li>Plan two names (console, device), as in the AWS guide.</li>
+</ol>
+<h2>Phase 3. Secrets</h2>
+<ol>
+<li>Generate each secret on a trusted machine: <code>openssl rand -base64 24</code> for passwords, <code>openssl rand -base64 48</code> for <code>AUDIT_HMAC_KEY</code>, <code>openssl rand -base64 32</code> for <code>SECRET_CIPHER_KEY</code>.</li>
+<li>Store them in Key Vault <code>kv-fdapi-prod</code> (RBAC authorisation, soft delete and purge protection on, private access). Path A may also keep a mode-600 <code>.env.deploy</code> on the server, with a copy in Key Vault.</li>
+<li>Grant read to the VM or app managed identity only; record who can read each secret.</li>
+</ol>
+<h2>Phase 4. Images and models</h2>
+<ol>
+<li>Fetch the models once: <code>cd source-code &amp;&amp; bash models/fetch-models.sh</code>. Every hash must match <code>models/models.manifest.json</code>. Licence confirmation by legal (HLD Annex B.5) is open; note it.</li>
+<li>Create Azure Container Registry <code>acrfdapi&lt;unique&gt;</code> (Standard, or Premium for private link and geo-replication). Turn the admin user off; use managed identities with <code>AcrPull</code>.</li>
+<li>Build and push, tagged with the release: <code>az acr build -r &lt;acr&gt; -t fdapi/backend:R129 source-code/backend</code> and <code>az acr build -r &lt;acr&gt; -t fdapi/console:R129 --build-arg ADMIN_API_ORIGIN=&lt;admin address as the console sees it&gt; source-code/frontend</code>. The admin address is written into the console image at build time (<code>http://admin-api:8000</code> on Path A; on Path B the internal name of the admin Container App). <strong>A different address needs a rebuild.</strong></li>
+<li>Read the vulnerability scan (Defender for Containers or your scanner); fix or accept high findings in writing.</li>
+</ol>
+<hr />
+<h1>PART 2A. Path A: one Azure virtual machine with the compose stack</h1>
+<ol>
+<li><strong>VM.</strong> Linux (Ubuntu 24.04 LTS), size D4s_v5 for a pilot or D8s_v5 for production, in <code>snet-app</code>, <strong>no public IP</strong>, premium SSD 128 GB with encryption at host (or a disk encryption set with a Key Vault key), managed identity on, access through Azure Bastion or Run Command (no password SSH). Add 2 to 4 GB swap.</li>
+<li><strong>Docker.</strong> Install Docker 24+ and the compose plugin (<code>bash scripts/deploy/server_setup.sh --install-docker</code>).</li>
+<li><strong>Project files.</strong> Copy the release to <code>/opt/fdapi/source-code</code> (git tag or signed archive; no <code>.env</code> files). Run <code>bash scripts/deploy/server_setup.sh --dry-run</code>, then for real: it writes <code>.env.deploy</code> (mode 600) and makes certificates in <code>./certs</code>. Copy <code>.env.deploy</code> to Key Vault and a second store; move <code>certs/ca.key</code> off the server. Set <code>RELEASE</code>, <code>CONSOLE_BASE_URL</code>, SMTP, <code>ENVIRONMENT=production</code>, <code>PIPELINE_STAND_INS=false</code>.</li>
+<li><strong>Start.</strong> <code>docker compose -f docker-compose.deploy.yml -f docker-compose.production.yml --env-file .env.deploy up -d --build</code>. postgres and redis healthy, <code>migrate</code> exits 0, then the three services healthy. The first readiness call after start takes 10 to 15 s.</li>
+<li><strong>HTTPS in front.</strong> Application Gateway v2 (WAF_v2) in <code>snet-gw</code>: HTTPS listeners for both names with the Key Vault certificate; backend pools: the VM on port 3000 (probe <code>/login</code>) and port 8020 (probe <code>/health/ready</code>); HTTP to HTTPS redirect; request timeout 60 s (the capture agent times out at 20 s, so the gateway must wait longer). The compose file publishes ports on <code>127.0.0.1</code>, so either publish them on the VM's private address in a copy of the compose file, or run nginx on the VM. The connection must carry <code>X-Forwarded-Proto: https</code> (Application Gateway adds it) <strong>[verify]</strong>. <code>TRUSTED_PROXIES</code> takes exact addresses and the gateway uses a range: set uvicorn <code>FORWARDED_ALLOW_IPS</code> to the gateway subnet range (uvicorn 0.55 accepts ranges) <strong>[verify]</strong>, or use nginx at a fixed address you list. Add the DNS records in Azure DNS.</li>
+<li><strong>First Super Administrator.</strong> <code>docker compose ... run --rm --no-deps admin-api python scripts/seed_platform_admin.py you@your-company.org</code> prints a one-time link; open it and set a password and second factor. Do not paste the link in chat.</li>
+<li><strong>Backups.</strong> A storage account in Central India (private, soft delete, versioning, encryption with a Key Vault key, lifecycle rule for the agreed retention; ZRS or GRS to South India if the owner agrees). Nightly <code>scripts/deploy/backup_db.sh</code> with <code>BACKUP_PASSPHRASE_FILE</code>, then <code>azcopy sync</code> using the VM's managed identity. Monthly <code>scripts/deploy/restore_test.sh</code> with a dated record. Azure Backup for the VM disk as a second layer.</li>
+</ol>
+<p>Go on at <strong>PART 3</strong>.</p>
+<hr />
+<h1>PART 2B. Path B: managed services</h1>
+<h3>B-1. Database (Azure Database for PostgreSQL flexible server)</h3>
+<ol>
+<li>Flexible server, PostgreSQL <strong>16</strong>, General Purpose 2 vCores to start (compare Annex F: <code>db.m6g.large</code> is 2 vCPU, 8 GB), zone-redundant high availability, 7 to 35 days backup retention, <strong>private access</strong> (virtual network integration into <code>snet-data</code>), <code>require_secure_transport</code> ON, TLS 1.2 minimum.</li>
+<li>Allow the extension: set the server parameter <code>azure.extensions</code> to include <code>VECTOR</code>, then in the <code>fdapi</code> database run <code>CREATE EXTENSION IF NOT EXISTS vector;</code> <strong>[verify the migrations need no other extension]</strong>.</li>
+<li>Create the three roles with <code>scripts/db/init_roles.sql</code> (psql 15+ reads the passwords from your own shell environment: <code>FDAPI_APP_PASSWORD</code>, <code>FDAPI_PLATFORM_PASSWORD</code>, <code>FDAPI_RETENTION_PASSWORD</code>), connected as the administrator. The platform role needs <code>BYPASSRLS</code>; the server administrator must be allowed to create it <strong>[verify]</strong>. If Azure refuses, record a blocker and stop; do not give the app role more rights.</li>
+<li>TLS trust: <code>verify-full</code> needs the CA that signed the server certificate. Download the current Azure root certificates (per Microsoft's current guidance) and build one PEM for <code>TLS_CA_FILE</code>; the same file must also cover the Redis certificate chain <strong>[verify]</strong>.</li>
+</ol>
+<h3>B-2. Cache</h3>
+<p>Azure Managed Redis (or Azure Cache for Redis, depending on what Microsoft offers for new orders) at a small size, TLS only (non-TLS port disabled), private endpoint into <code>snet-data</code>, minimum TLS 1.2. The TLS port differs by product (6380 for Azure Cache for Redis, 10000 for Azure Managed Redis): the URL is <code>rediss://:&lt;key&gt;@&lt;host&gt;:&lt;port&gt;/0</code> and the key stays in Key Vault <strong>[verify the port and URL form for the product you order]</strong>.</p>
+<h3>B-3. Container Apps environment</h3>
+<ol>
+<li>Create a Container Apps environment in <code>snet-app</code> (workload profiles, virtual network, internal only), logs to Log Analytics.</li>
+<li>Create the apps from the ACR images with a user-assigned managed identity that has <code>AcrPull</code> and Key Vault secret read; set secrets as Key Vault references, not plain values:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Image</th>
+<th>Command</th>
+<th>CPU / memory</th>
+<th>Ingress</th>
+<th>Replicas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>migrate</code> (job, run once per release)</td>
+<td>backend</td>
+<td><code>alembic -x owner_url=postgresql+psycopg://fdapi:&lt;owner password&gt;@&lt;server&gt;:5432/fdapi?sslmode=verify-full&amp;sslrootcert=/certs/ca.pem upgrade head</code></td>
+<td>1 / 2 GB</td>
+<td>none</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>admin-api</code></td>
+<td>backend</td>
+<td><code>uvicorn apps.admin_api.asgi:app --host 0.0.0.0 --port 8000 --proxy-headers</code></td>
+<td>1 / 2 GB</td>
+<td>internal, port 8000</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>recognition-api</code></td>
+<td>backend</td>
+<td>image default</td>
+<td>4 / 8 GB (the largest size of the plan)</td>
+<td>internal, port 8000, reached through the gateway</td>
+<td>2, up to 6</td>
+</tr>
+<tr>
+<td><code>console</code></td>
+<td>console</td>
+<td>image default</td>
+<td>0.5 / 1 GB</td>
+<td>internal, port 3000, reached through the gateway</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>Mount <code>ca.pem</code> as a secret volume at <code>/certs</code>. Probes: liveness <code>/health/live</code>, readiness <code>/health/ready</code> (admin and recognition), <code>/login</code> for the console. Recognition scales on HTTP concurrency or CPU with a minimum of 2 replicas, so models stay loaded (a model load takes seconds; do not scale to zero).</li>
+<li><strong>Console to admin API:</strong> apps in the same environment reach each other by app name (<code>http://admin-api</code>) <strong>[verify the port form]</strong>; build the console image with that address. The admin API sees changing replica addresses, so set <code>FORWARDED_ALLOW_IPS</code> to the app subnet range <strong>[verify]</strong>. Every copy uses the same <code>AUDIT_HMAC_KEY</code>.</li>
+<li>Memory check: real models need about 2 GB at least per copy; 8 GB is the working figure from Annex F.</li>
+</ol>
+<h3>B-4. Public entry</h3>
+<p>Application Gateway v2 with WAF in front of the internal Container Apps environment (its static address as backend): listeners for both names with the Key Vault certificate, probes as above, timeout 60 s, HTTP redirect. WAF in detection mode for a week to see false alarms, then prevention, with the rate rules and request size caps of HLD section 7.1. Azure Front Door is the alternative if a global edge is wanted; Application Gateway keeps traffic in the region. <strong>[verify the routing from the gateway into a private Container Apps environment and the host header handling]</strong></p>
+<h3>B-5. Migrations and first administrator</h3>
+<p>Run the <code>migrate</code> job with the new tag and wait for exit 0 <strong>before</strong> updating the apps. First Super Administrator: run a one-off job with <code>python scripts/seed_platform_admin.py you@your-company.org</code> and read the one-time link from the job log, or set <code>FIRST_ADMIN_EMAIL</code> for the first start and remove it afterwards.</p>
+<h3>B-6. Backups</h3>
+<p>Automated backups with point-in-time restore are the main layer (geo-redundant backup to South India if the owner agrees). Add a nightly <code>scripts/deploy/backup_db.sh</code> job writing encrypted dumps to the storage account of Path A step 7, and the monthly restore test into a throwaway server.</p>
+<h3>B-7. Worker and scheduler</h3>
+<p>The compose file does not start them. If the release needs them (<code>apps/worker</code>, <code>apps/scheduler</code>), add a <code>worker</code> app (2 vCPU, 4 GB) and a scheduled Container Apps job. <strong>[verify against the release notes which jobs are required]</strong></p>
+<hr />
+<h1>PART 3. Checks after the build (both paths)</h1>
+<h2>Phase 5. Smoke tests</h2>
+<ol>
+<li><code>https://fdapi.&lt;domain&gt;/login</code> loads; HTTP redirects to HTTPS.</li>
+<li><code>https://device.&lt;domain&gt;/health/live</code> is 200; <code>/health/ready</code> is 200 with database, cache and models ok.</li>
+<li>Admin API documentation pages return 404. The device API's <code>/docs</code> is on in the current compose file; decide with the owner whether to switch it off.</li>
+<li>Sign in as the Super Administrator; create a test tenant and administrator; the invitation mail arrives (proves SMTP).</li>
+<li>With a throwaway tenant, enrol 2 people and run checks with one photo each (<code>Docs/customer-testing/TESTING-STEPS.md</code>); the key stays in your own shell. Revoke the key and offboard the tenant afterwards.</li>
+<li>TLS evidence: <code>python -m scripts.hosting_evidence https://&lt;console&gt; https://&lt;admin-api&gt; https://&lt;device-api&gt;</code> (see <code>Docs/runbook/HOSTING-EVIDENCE.md</code>); file the report with the privacy statement.</li>
+<li>Confirm the database and cache have no public address, NSGs match phase 1, storage allows no public access, Key Vault has purge protection.</li>
+</ol>
+<h2>Phase 6. Performance and availability</h2>
+<ol>
+<li><code>scripts/load_run.py</code> before and after changes (<code>Docs/runbook/SCALE-OUT.md</code>); target 15 to 25 checks a second per 8 cores.</li>
+<li>Stop one recognition copy: the service keeps answering.</li>
+<li>Restart test: everything returns healthy by itself.</li>
+</ol>
+<h2>Phase 7. Monitoring and alerts</h2>
+<ol>
+<li>Log Analytics retention agreed with the owner (for example 90 days); queries on 5xx and failed probes.</li>
+<li>Azure Monitor alerts: Application Gateway 5xx and unhealthy hosts, CPU and memory above 90 percent, database storage and CPU, Redis memory, backup job missing for 26 h.</li>
+<li>The apps expose Prometheus metrics (<code>Docs/runbook/METRICS.md</code>; restrict with <code>METRICS_ALLOWED_NETWORKS</code>); alert rules are in <code>source-code/deploy/monitoring/*.rules.yml</code>. Azure Managed Prometheus and Grafana can use them.</li>
+<li>Alerts go to an action group with the support e-mail and phone numbers.</li>
+</ol>
+<h2>Phase 8. Handover</h2>
+<ol>
+<li>Fill the checklist; keep the hosting evidence report, the restore-test record and the table of who can read which secret.</li>
+<li>Hand over the architecture picture, the resource list, the runbooks, support contacts and the rollback steps.</li>
+<li>After two weeks compare Cost Management with the budget of phase 0.</li>
+</ol>
+<hr />
+<h1>PART 4. Operations</h1>
+<p><strong>Release update.</strong> Path A: pull the release, <code>docker compose ... up -d --build</code> (migrate runs first). Path B: push images to ACR, run the <code>migrate</code> job, then create new revisions of the apps one by one. After every update run smoke tests 1 to 3.</p>
+<p><strong>Rollback.</strong> Deploy the previous image tag (Container Apps: activate the previous revision). <strong>A migration that has already run is not undone by an older image</strong>: take a backup before every release and follow <code>Docs/runbook/BACKUP-RESTORE.md</code> if data must go back (<code>init_roles.sql</code>, <code>pg_restore --no-owner --exit-on-error</code>, <code>alembic upgrade head</code>).</p>
+<p><strong>Scaling.</strong> Several copies of each API are safe (state is in PostgreSQL and one Redis); each copy needs the same <code>AUDIT_HMAC_KEY</code>, <code>DATABASE_URL</code>, <code>REDIS_URL</code>. Policy changes reach all copies within a minute. Add recognition copies first, then watch database memory (Annex F: 3 times the images means 3 to 4 copies; 10 times means 6 to 8 copies or a GPU node).</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily</td>
+<td>backup ran; alerts quiet</td>
+</tr>
+<tr>
+<td>Monthly</td>
+<td>restore test; patch the VM (Path A) or rebuild images on a new base (Path B); review NSG changes</td>
+</tr>
+<tr>
+<td>Before 825 days</td>
+<td>renew the private certificates of the compose production profile (Path A)</td>
+</tr>
+<tr>
+<td>Every release</td>
+<td>scan results on the images; migrations before apps</td>
+</tr>
+</tbody>
+</table>
+<h2>Known open points</h2>
+<ul>
+<li>Nothing here has been run on Azure; the <strong>[verify]</strong> items are the likeliest places for changes.</li>
+<li>The HLD describes AWS only (section 7). If Azure is chosen, the HLD deployment view and hosting row need an Azure option; the Annex F figures are reused here without Azure-specific measurements.</li>
+<li>Azure Redis offerings and ports, the Application Gateway route into Container Apps, and <code>BYPASSRLS</code> on the flexible server are the three points to prove first.</li>
+<li>The device API <code>/docs</code> page is on in the compose file; licence confirmation for the models is open (HLD Annex B.5).</li>
+<li>Production hosting provider is an owner decision (API-08-007). Cost is not estimated; use the Azure pricing calculator with the sizes in section 2.</li>
+</ul></main></body></html>
