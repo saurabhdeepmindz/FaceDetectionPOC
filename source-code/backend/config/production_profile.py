@@ -52,25 +52,26 @@ class ProductionProfileValidator:
     Class RTM: US-SEC01-022, US-SEC01-020 | ST-SEC01-022-BE-01 | no contract | A05 AC-SEC-PLT-27
     """
 
-    def validate(self, settings: SecuritySettings) -> None:
+    def validate(self, settings: SecuritySettings, *, allow_docs: bool = False) -> None:
         """
         @method ProductionProfileValidator.validate
         @story US-SEC01-022, US-SEC01-020
         Step 1: in production, stop start-up (ProductionProfileError) when debug is on; documentation pages are
-        on; a secret is an example value; an origin is a wildcard; the database mode is below verify-full;
-        Redis has no TLS; HSTS is off. The error names settings, never values. Other environments pass.
+        on (unless explicitly permitted for a public API via allow_docs=True); a secret is an example value; an
+        origin is a wildcard; the database mode is below verify-full; Redis has no TLS; HSTS is off. The error
+        names settings, never values. Other environments pass.
         """
         if settings.environment != "production":
             return
-        problems = self.problems(settings)
+        problems = self.problems(settings, allow_docs=allow_docs)
         if problems:
             raise ProductionProfileError(problems)
 
-    def problems(self, settings: SecuritySettings) -> list[str]:
+    def problems(self, settings: SecuritySettings, *, allow_docs: bool = False) -> list[str]:
         """Every open setting by name (empty when the profile is closed)."""
         open_switches = {
             "debug": settings.debug,
-            "docs_enabled": settings.docs_enabled,
+            "docs_enabled": settings.docs_enabled and not allow_docs,
             "hsts_enabled": not settings.hsts_enabled,
             "redis_tls": not settings.redis_tls,
             "database_ssl_mode": settings.database_ssl_mode != "verify-full",

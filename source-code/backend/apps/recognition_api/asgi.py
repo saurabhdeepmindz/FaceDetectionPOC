@@ -18,5 +18,5 @@ from config.production_profile import ProductionProfileValidator
 from config.security_settings import SecuritySettings
 
 _settings = SecuritySettings.from_environment()
-ProductionProfileValidator().validate(_settings)  # production with an open setting does not start
+ProductionProfileValidator().validate(_settings, allow_docs=True)  # production enforces all security rules while permitting public Swagger when DOCS_ENABLED=true
 app = create_app(_settings)

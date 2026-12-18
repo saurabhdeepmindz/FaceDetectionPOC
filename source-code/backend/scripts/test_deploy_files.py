@@ -120,7 +120,7 @@ class TestProductionOverlay:
     def test_the_recognition_api_runs_the_production_profile_with_full_checks(self) -> None:
         env = self._overlay()["recognition-api"]["environment"]
         assert env["ENVIRONMENT"] == "production"
-        assert env["DOCS_ENABLED"] == "false"
+        assert env["DOCS_ENABLED"] == "${RECOGNITION_DOCS_ENABLED:-true}"
         assert env["HSTS_ENABLED"] == "true"
         assert env["DATABASE_SSL_MODE"] == "verify-full"
         assert env["REDIS_TLS"] == "true" and env["REDIS_URL"].startswith("rediss://")

@@ -77,8 +77,8 @@ def create_app(settings: SecuritySettings | None = None, integrity: Any = None) 
         if task is not None and not task.done():
             task.cancel()
 
-    # Live documentation pages only when switched on outside production; production keeps them closed (404).
-    docs_on = settings.docs_enabled and settings.environment != "production"
+    # Live documentation pages follow DOCS_ENABLED (defaults to False in SecuritySettings; can be enabled in production for integrators).
+    docs_on = settings.docs_enabled
     app = FastAPI(
         title="FaceDetectAPI recognition API",
         docs_url="/docs" if docs_on else None,

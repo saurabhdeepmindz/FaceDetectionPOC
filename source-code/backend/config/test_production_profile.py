@@ -115,3 +115,13 @@ class TestProductionProfileValidator:
         In plain words: on a laptop or in tests the open switches are allowed.
         """
         ProductionProfileValidator().validate(_settings(environment=environment, debug=True, redis_tls=False))
+
+    def test_allow_docs_permits_swagger_while_keeping_other_rules_enforced(self):
+        """
+        @story US-SEC01-022
+        In plain words: a public API opting into allow_docs may serve Swagger in production, while debug and weak TLS remain blocked.
+        """
+        ProductionProfileValidator().validate(_settings(docs_enabled=True), allow_docs=True)
+        with pytest.raises(ProductionProfileError) as caught:
+            ProductionProfileValidator().validate(_settings(docs_enabled=True, debug=True, redis_tls=False), allow_docs=True)
+        assert "debug" in str(caught.value) and "redis_tls" in str(caught.value) and "docs_enabled" not in str(caught.value)

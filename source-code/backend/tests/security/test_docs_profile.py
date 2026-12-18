@@ -41,10 +41,13 @@ class TestDocsProfile:
     def test_production_answers_404(self, module, page):
         assert _client(module, environment="production").get(page).status_code == 404
 
-    @pytest.mark.parametrize("module", MODULES)
     @pytest.mark.parametrize("page", PAGES)
-    def test_production_answers_404_even_when_docs_enabled_is_set(self, module, page):
-        assert _client(module, environment="production", docs_enabled=True).get(page).status_code == 404
+    def test_admin_production_answers_404_even_when_docs_enabled_is_set(self, page):
+        assert _client("apps.admin_api.main", environment="production", docs_enabled=True).get(page).status_code == 404
+
+    def test_recognition_production_serves_docs_when_explicitly_enabled(self):
+        client = _client("apps.recognition_api.main", environment="production", docs_enabled=True)
+        assert all(client.get(page).status_code == 200 for page in PAGES)
 
     @pytest.mark.parametrize("module", MODULES)
     def test_test_profile_with_docs_enabled_serves_the_pages(self, module):
