@@ -68,17 +68,24 @@ COMMANDS = {
     "/v1/faces/inspect-frame": "python img2b64.py --body inspect --mode verify e1.jpg",
     "/v1/faces/challenge-complete": "python img2b64.py --body complete --token <challenge_token> t1.jpg t2.jpg t3.jpg",
 }
-NOTE = (" The photo text in the example box is only a placeholder. To make the real body: put your photos (JPG or PNG) in the folder `photos`, "
-        "then run the helper `img2b64.py` of the customer testing pack, for example: `{command}`. It writes `base64/<call>-body.json`; "
-        "paste the content of that file into the box below (or send it with curl: `--data @base64/<call>-body.json`). "
-        "Other places can be given with `--photos <folder>` (the photos) and `--out <folder>` (the generated files). "
-        "To get one photo as base64 text only, run `python img2b64.py a.jpg`; the text is in `base64/a.jpg.b64.txt`. "
-        "Steps: customer testing checklist, sheet Photos to base64.")
+NOTE = ("**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. "
+        "2) Run: `{command}`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below "
+        "(or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. "
+        "**Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). "
+        "To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). "
+        "Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.")
 
 
-PHOTO_GUIDE = """
+PHOTO_GUIDE = """## UTILITIES TO RUN FIRST (to put photos into a call)
 
-## How to put a photo into a call (img2b64.py)
+| Utility | What it does | Run | Path to define |
+|---|---|---|---|
+| **`img2b64.py`** | Turns your photos into base64 text, or builds the whole JSON body of a call, for you to paste into Swagger or send with curl. Needs no key; sends nothing. | `python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg` | Photos IN: folder `photos` (change with `--photos <folder>` or `FDAPI_PHOTOS`). Files OUT: folder `base64` (change with `--out <folder>` or `FDAPI_BASE64`). |
+| **`fdapi_test.py`** | Sends the call for you (it encodes the photos itself) and prints the answer. Needs your key. | `python fdapi_test.py enroll --user E-001 --name "Person One" --group site-1 photos/p1_a.jpg photos/p1_b.jpg photos/p1_c.jpg` | Key in `FDAPI_KEY`, address in `FDAPI_URL` (your own shell, never in a file). Photos are read from the paths you write. |
+
+Both utilities are in the customer testing pack (one folder, for example `C:\\fdapi-pack`). The steps follow.
+
+### How to put a photo into a call (img2b64.py), step by step
 
 A photo goes into the body as **base64 text**, never as a file or an address. The helper `img2b64.py` (in the customer testing pack, next to `fdapi_test.py`) makes that text for you. It needs only Python 3.8 or newer, no key, and sends nothing.
 
@@ -120,7 +127,7 @@ def apply(spec: dict[str, Any]) -> dict[str, Any]:
     """Puts the field texts, the example values and the example bodies on the document (in place) and returns it."""
     info = spec.setdefault("info", {})
     if PHOTO_GUIDE not in str(info.get("description", "")):
-        info["description"] = str(info.get("description", "")) + PHOTO_GUIDE
+        info["description"] = PHOTO_GUIDE.strip() + "\n\n---\n\n" + str(info.get("description", ""))
     schemas = spec.get("components", {}).get("schemas", {})
     for model, fields in FIELDS.items():
         properties = schemas.get(model, {}).get("properties", {})
@@ -133,7 +140,7 @@ def apply(spec: dict[str, Any]) -> dict[str, Any]:
         if operation is None or "requestBody" not in operation:
             continue
         operation["requestBody"]["content"]["application/json"]["example"] = body
-        operation["description"] = str(operation.get("description", "")) + NOTE.replace("{command}", COMMANDS[path])
+        operation["description"] = NOTE.replace("{command}", COMMANDS[path]) + "\n\n" + str(operation.get("description", ""))
     _challenge_and_erase(spec)
     return spec
 
