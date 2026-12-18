@@ -71,6 +71,7 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Release R127 (S251, S252) | `releases/R127/` | 11 Dec 2026 | Closed, pushed and deployed |
 | Release R128 (S253) | `releases/R128/` | 16 Dec 2026 | Closed, pushed and deployed |
 | Release R129 (S254) | `releases/R129/` | 17 Dec 2026 | Closed, pushed and deployed |
+| Release R130 (S255) | `releases/R130/` | 18 Dec 2026 | Built and tested; committed, deploy of Swagger pending |
 | Runbooks: signed requests, gate limits per group, scale-out, acceptance run | `runbook/SIGNED-REQUESTS.md`, `GATE-LIMITS.md`, `SCALE-OUT.md`, `ACCEPTANCE-RUN.md` | 11 Dec 2026 | New |
 | FRD addendum v0.12 | `FRD/FRD-ADDENDUM-v0.12.md` | 11 Dec 2026 | FR-047.1, FR-021.5, FR-043.2 |
 | FRD addendum v0.11 | `FRD/FRD-ADDENDUM-v0.11.md` | 11 Dec 2026 | Draft |

@@ -16,6 +16,7 @@
 """
 from typing import Any
 
+from apps.recognition_api.documentation.openapi_field_docs import apply as add_field_docs
 from apps.recognition_api.schemas.enrollment.enroll_request_schema import EnrollRequest
 from apps.recognition_api.schemas.enrollment.enroll_response_schema import EnrollResponse
 from apps.recognition_api.schemas.liveness.challenge_complete_request_schema import ChallengeCompleteRequest
@@ -24,9 +25,9 @@ from apps.recognition_api.schemas.liveness.liveness_request_schema import Livene
 from apps.recognition_api.schemas.liveness.liveness_response_schema import LivenessResponse
 from apps.recognition_api.schemas.presence_gate.inspect_frame_request_schema import InspectFrameRequest
 from apps.recognition_api.schemas.presence_gate.inspect_frame_response_schema import InspectFrameResponse
-from apps.recognition_api.schemas.recognition.identify_request_schema import IdentifyRequest
 from apps.recognition_api.schemas.recognition.identify_multi_request_schema import IdentifyMultiRequest
 from apps.recognition_api.schemas.recognition.identify_multi_response_schema import IdentifyMultiResponse
+from apps.recognition_api.schemas.recognition.identify_request_schema import IdentifyRequest
 from apps.recognition_api.schemas.recognition.identify_response_schema import IdentifyResponse
 from apps.recognition_api.schemas.recognition.verify_request_schema import VerifyRequest
 from apps.recognition_api.schemas.recognition.verify_response_schema import VerifyResponse
@@ -92,4 +93,4 @@ def enrich(spec: dict[str, Any]) -> dict[str, Any]:
             responses["200"] = {"description": "Done. The reply carries request_id, outcome and data.", "content": {"application/json": {"schema": _schema(reply, shapes)}}}
         for code, meaning in REFUSALS.items():
             responses.setdefault(code, {"description": meaning, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorBody"}}}})
-    return spec
+    return add_field_docs(spec)

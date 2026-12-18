@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R130 - Swagger shows what to type: field meanings, allowed values and a ready example body for each call</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R130 - Swagger shows what to type: field meanings, allowed values and a ready example body for each call</h1>
+<p>Version 0.1 - cut 18 December 2026. Customer: ABC (placeholder). Status: <strong>Built and tested; Swagger on Railway changes only when the recognition API is deployed</strong> (deployment not yet done). Asked by the owner while reading the customer testing checklist: Swagger filled every body with <code>null</code> and the word "string", which does not work and does not say what to enter.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-SEC01-026</td>
+<td>Swagger page usable by a person: field texts and example bodies</td>
+<td>EPIC-SEC-01</td>
+<td>S255</td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<ul>
+<li><strong>Every request field</strong> of enrol, verify, identify, liveness, inspect-frame and challenge-complete now carries a plain-words meaning (allowed characters, lengths and ranges, what null means) and an example value.</li>
+<li><strong>Edit Value box:</strong> each call starts with a ready example body (for example <code>{"external_user_id": "E-001", "full_name": "Person One", "group_id": "site-1", "frames": [...]}</code>) instead of <code>null</code> and "string". The photo text in the example is a short placeholder; a real call needs real photos written as base64 (see the customer testing sheet "How to send a photo").</li>
+<li><strong>Challenge:</strong> the <code>flash</code> query value is described (<code>?flash=true</code>; no body). <strong>Erase:</strong> the call now has a title and text, and the person id in the address is described; it needs a key with the erase permission.</li>
+<li>The same wording is in <code>Docs/customer-testing/TESTING-CHECKLIST.xlsx</code> (one sheet per call: Enrol, Verify, Identify, Inspect frame, Liveness, Challenge, Challenge-complete, Erase), with an Example column.</li>
+<li><code>Docs/openapi/recognition-api.json</code> and the static Swagger page <code>Docs/openapi/index.html</code> were exported again (admin API file unchanged).</li>
+</ul>
+<p>Files: backend apps/recognition_api/documentation/openapi_field_docs.py (new), openapi_enrichment.py (one call added), test_openapi_field_docs.py (new). No route, schema rule or behaviour changed; no migration.</p>
+<p>Tests: three new tests (every documented field has a meaning and an example; every example body uses real fields of its schema; the flash and erase inputs are described). Documentation and security backend tests 573 passed, 3 xfailed; lint and structure checks clean.</p>
+<h2>Not in this release</h2>
+<ul>
+<li>Real photos in the example (too long for a page; the checklist sheet explains base64).</li>
+<li>Swagger texts for the admin API and for the telemetry calls (they have no body).</li>
+<li><code>identify-multi</code>: the call is documented as before; its fields have no new texts yet.</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>Deploy:</strong> the live Swagger at the Railway recognition API shows the new texts only after the recognition API is deployed; the review site (Vercel) shows them after its next deploy.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (documentation and security backend tests 573 passed, 3 xfailed; ruff and structure checks clean)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (documentation only; production still answers 404 for /docs)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (18 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>
