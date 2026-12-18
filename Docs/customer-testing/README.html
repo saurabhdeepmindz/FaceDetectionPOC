@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>customer-testing</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>customer-testing</h1>
+<p>Everything a customer needs to test the FDAPI device API on the hosted service, and the record of the test runs. Written for the customer's tester and for the person at Deepmindz who supports them.</p>
+<h2>Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TESTING-STEPS.md</code> / <code>.html</code></td>
+<td>The steps in plain words: sign in, make a key, enrol, verify, identify, refusals, look-back, newer features. Section 7 tests the API without Swagger: the address, headers and body of every step (7.1), the enrol fields (7.1a), how a photo goes into a call (7.0, 7.0a) and how to test a live photo (7.2).</td>
+</tr>
+<tr>
+<td><code>TESTING-CHECKLIST.xlsx</code></td>
+<td>The blank checklist to fill in. Sheet <strong>Checklist</strong>: one row per step with the Method, Full URL, Headers, Body, Values, plain words, <strong>Utility to run</strong>, <strong>Steps to run the utility</strong>, <strong>Path to define</strong>, then <strong>Done</strong> (dropdown) and <strong>Notes</strong>. One sheet per call with its fields, plain meaning and an example: <strong>Enrol body fields</strong>, <strong>Verify fields</strong>, <strong>Identify fields</strong>, <strong>Inspect frame fields</strong>, <strong>Liveness fields</strong>, <strong>Challenge fields</strong>, <strong>Challenge-complete fields</strong>, <strong>Erase fields</strong>. Also <strong>How to send a photo</strong>, <strong>Photos to base64</strong> and <strong>Summary</strong> (counts of Done, Failed, Not possible).</td>
+</tr>
+<tr>
+<td><code>TESTING-CHECKLIST-RESULTS-2026-12-16.xlsx</code></td>
+<td>The same workbook as filled in for the run of 16 December 2026 (a record; keep it as it is).</td>
+</tr>
+<tr>
+<td><code>TESTING-REPORT-2026-12-16.md</code> / <code>.html</code></td>
+<td>The report of that run: what passed, what was refused and why, and what we changed because of it.</td>
+</tr>
+<tr>
+<td><code>fdapi_test.py</code></td>
+<td>Helper that sends the calls for you (it encodes the photos itself): <code>enroll</code>, <code>verify</code>, <code>identify</code>, <code>liveness</code>, <code>inspect</code>, <code>challenge</code>, <code>complete</code>. Needs your key in <code>FDAPI_KEY</code> and the address in <code>FDAPI_URL</code>. <code>--save-body body.json</code> writes the body and sends nothing.</td>
+</tr>
+<tr>
+<td><code>img2b64.py</code></td>
+<td>Helper that turns photos into base64 text, or builds the whole JSON body of a call (<code>--body enroll</code>, <code>verify</code>, <code>identify</code>, <code>liveness</code>, <code>inspect</code>, <code>complete</code>). Needs no key and sends nothing.</td>
+</tr>
+<tr>
+<td><code>testing-keys/</code></td>
+<td>Never published or committed (excluded in the repository and on the review site). Keep any key file here and nowhere else.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick start</h2>
+<ol>
+<li>Make a folder (for example <code>C:\fdapi-pack</code>) and put <code>fdapi_test.py</code> and <code>img2b64.py</code> in it. Make a folder <code>photos</code> inside it and copy your JPG or PNG photos there.</li>
+<li>Set the key and address in your own shell (never in a file, chat or e-mail): PowerShell <code>$env:FDAPI_KEY = "fdk_..."</code> and <code>$env:FDAPI_URL = "https://recognition-api-production-85723788.up.railway.app"</code>.</li>
+<li>Follow <code>TESTING-STEPS.html</code> and tick <code>TESTING-CHECKLIST.xlsx</code> as you go (Done and Notes are the last columns).</li>
+</ol>
+<h2>Where the photos and the generated files go</h2>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Default</th>
+<th>Change it with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your photos (input)</td>
+<td><code>photos</code> next to the helper</td>
+<td><code>--photos &lt;folder&gt;</code> or the setting <code>FDAPI_PHOTOS</code></td>
+</tr>
+<tr>
+<td>Generated base64 and body files (output)</td>
+<td><code>base64</code> next to the helper</td>
+<td><code>--out &lt;folder&gt;</code> or the setting <code>FDAPI_BASE64</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example: <code>python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg</code> writes <code>base64/enroll-body.json</code>; paste its content into Swagger <strong>Edit Value</strong> or send it with curl <code>--data @base64/enroll-body.json</code>.</p>
+<h2>Rules for this folder</h2>
+<ul>
+<li>No key, password or token is ever written in these files. The checklist and the steps say where to put a key (your own shell); a key that was shown by mistake is revoked.</li>
+<li>Edit the workbook with Excel closed on the other side: a file open in Excel cannot be saved by a script, and its lock file <code>~$...xlsx</code> must never be committed.</li>
+<li>After a change here, copy the folder to the review site with <code>python SOW-HTML/publish_sections.py</code> and deploy (<code>Docs/publish-site/README.md</code>).</li>
+</ul>
+<h2>Related</h2>
+<ul>
+<li>Swagger of the device API: <code>https://recognition-api-production-85723788.up.railway.app/docs</code> (it starts with the utilities to run first); static copy in <code>Docs/openapi/</code>.</li>
+<li>Release notes of the changes to this pack: R128 to R132 in <code>Docs/releases/</code>.</li>
+<li>Cloud set-up guides: <code>Docs/AWS-Cloud-Deployment/</code>.</li>
+</ul></main></body></html>
