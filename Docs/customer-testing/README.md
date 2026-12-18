@@ -6,8 +6,9 @@ Everything a customer needs to test the FDAPI device API on the hosted service, 
 
 | File | What it is |
 |---|---|
-| `TESTING-STEPS.md` / `.html` | The steps in plain words: sign in, make a key, enrol, verify, identify, refusals, look-back, newer features. Section 7 tests the API without Swagger: the address, headers and body of every step (7.1), the enrol fields (7.1a), how a photo goes into a call (7.0, 7.0a) and how to test a live photo (7.2). |
-| `TESTING-CHECKLIST.xlsx` | The blank checklist to fill in. Sheet **Checklist**: one row per step with the Method, Full URL, Headers, Body, Values, plain words, **Utility to run**, **Steps to run the utility**, **Path to define**, then **Done** (dropdown) and **Notes**. One sheet per call with its fields, plain meaning and an example: **Enrol body fields**, **Verify fields**, **Identify fields**, **Inspect frame fields**, **Liveness fields**, **Challenge fields**, **Challenge-complete fields**, **Erase fields**. Also **How to send a photo**, **Photos to base64** and **Summary** (counts of Done, Failed, Not possible). |
+| `TESTING-STEPS.md` / `.html` | The steps in plain words (the addresses shown are the Railway demo ones; on Azure use `https://fdapi.deepmindz.ai`): sign in, make a key, enrol, verify, identify, refusals, look-back, newer features. Section 7 tests the API without Swagger: the address, headers and body of every step (7.1), the enrol fields (7.1a), how a photo goes into a call (7.0, 7.0a) and how to test a live photo (7.2). |
+| `TESTING-CHECKLIST.xlsx` | The blank checklist for the **Railway (demo)** service, `https://recognition-api-production-85723788.up.railway.app` (console `https://console-production-57a0ab39.up.railway.app`). Sheet **Checklist**: one row per step with the Method, Full URL, Headers, Body, Values, plain words, **Utility to run**, **Steps to run the utility**, **Path to define**, then **Done** (dropdown) and **Notes**. One sheet per call with its fields, plain meaning and an example: **Enrol body fields**, **Verify fields**, **Identify fields**, **Inspect frame fields**, **Liveness fields**, **Challenge fields**, **Challenge-complete fields**, **Erase fields**. Also **How to send a photo**, **Photos to base64** and **Summary** (counts of Done, Failed, Not possible). |
+| `TESTING-CHECKLIST-AZURE.xlsx` | The same checklist, step for step, for the **Azure (production)** server `https://fdapi.deepmindz.ai` (Swagger `https://fdapi.deepmindz.ai/docs`; the console and the device API share that one address). Every address is changed; the sheets, columns and steps are the same. It has one extra sheet, **Azure server check 2026-12-18**, with what Deepmindz checked on the server before handing it over (alive, ready, Swagger, console page, calls without a key refused, metrics closed, certificate). A key made on the Railway demo does not work on Azure: make a new one there. |
 | `TESTING-CHECKLIST-RESULTS-2026-12-16.xlsx` | The same workbook as filled in for the run of 16 December 2026 (a record; keep it as it is). |
 | `TESTING-REPORT-2026-12-16.md` / `.html` | The report of that run: what passed, what was refused and why, and what we changed because of it. |
 | `fdapi_test.py` | Helper that sends the calls for you (it encodes the photos itself): `enroll`, `verify`, `identify`, `liveness`, `inspect`, `challenge`, `complete`. Needs your key in `FDAPI_KEY` and the address in `FDAPI_URL`. `--save-body body.json` writes the body and sends nothing. |
@@ -17,8 +18,8 @@ Everything a customer needs to test the FDAPI device API on the hosted service, 
 ## Quick start
 
 1. Make a folder (for example `C:\fdapi-pack`) and put `fdapi_test.py` and `img2b64.py` in it. Make a folder `photos` inside it and copy your JPG or PNG photos there.
-2. Set the key and address in your own shell (never in a file, chat or e-mail): PowerShell `$env:FDAPI_KEY = "fdk_..."` and `$env:FDAPI_URL = "https://recognition-api-production-85723788.up.railway.app"`.
-3. Follow `TESTING-STEPS.html` and tick `TESTING-CHECKLIST.xlsx` as you go (Done and Notes are the last columns).
+2. Set the key and address in your own shell (never in a file, chat or e-mail): PowerShell `$env:FDAPI_KEY = "fdk_..."` and `$env:FDAPI_URL = "https://recognition-api-production-85723788.up.railway.app"` for the Railway demo, or `$env:FDAPI_URL = "https://fdapi.deepmindz.ai"` for Azure.
+3. Follow `TESTING-STEPS.html` and tick the checklist of your server as you go: `TESTING-CHECKLIST.xlsx` (Railway demo) or `TESTING-CHECKLIST-AZURE.xlsx` (Azure production) (Done and Notes are the last columns).
 
 ## Where the photos and the generated files go
 
@@ -37,6 +38,6 @@ Example: `python img2b64.py --body enroll --user E-001 --name "Person One" --gro
 
 ## Related
 
-- Swagger of the device API: `https://recognition-api-production-85723788.up.railway.app/docs` (it starts with the utilities to run first); static copy in `Docs/openapi/`.
+- Swagger of the device API: Railway demo `https://recognition-api-production-85723788.up.railway.app/docs`, Azure production `https://fdapi.deepmindz.ai/docs` (both start with the utilities to run first); static copy in `Docs/openapi/`.
 - Release notes of the changes to this pack: R128 to R132 in `Docs/releases/`.
 - Cloud set-up guides: `Docs/AWS-Cloud-Deployment/`.
