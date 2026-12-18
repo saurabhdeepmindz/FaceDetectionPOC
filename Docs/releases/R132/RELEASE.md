@@ -1,6 +1,6 @@
 # Release R132 - The photo utilities made visible: three new checklist columns and a "utilities to run first" block in Swagger
 
-Version 0.1 - cut 18 December 2026. Customer: ABC (placeholder). Status: **Built and tested; the Swagger on Railway and the review site change only when deployed** (not yet done). Asked by the owner: the utilities (R131) were "hidden somewhere in the text, not very clearly visible".
+Version 0.1 - cut 18 December 2026. Customer: ABC (placeholder). Status: **Closed - pushed and deployed (Railway recognition API and Vercel review site, 18 December 2026)**. Asked by the owner: the utilities (R131) were "hidden somewhere in the text, not very clearly visible".
 
 ## Scope
 | Story | Title | Epic | Sprint |
@@ -21,7 +21,7 @@ Tests: documentation and security backend tests 571 passed, 3 xfailed; lint and 
 - Section 7.1 of TESTING-STEPS keeps its six columns (the utilities are in 7.0a).
 
 ## Open points
-- **Deploy:** Railway recognition API and the Vercel review site.
+- Deployed to the Railway recognition API and the Vercel review site.
 - **Epics still pending:** `Docs/releases/planned/PENDING-EPICS.md`, `Docs/Pipeline/PIPELINE-STATUS.html`.
 
 ## Regression gate

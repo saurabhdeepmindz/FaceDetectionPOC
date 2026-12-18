@@ -68,7 +68,7 @@
               }
             ],
             "default": null,
-            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address). Send frames or image. If both are sent, frames wins.",
+            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address); make the text with img2b64.py. Send frames or image. If both are sent, frames wins.",
             "examples": [
               [
                 "/9j/4AAQSkZJRgABAQAAAQABAAD...",
@@ -321,7 +321,7 @@
               }
             ],
             "default": null,
-            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address). Send frames or image. If both are sent, frames wins.",
+            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address); make the text with img2b64.py. Send frames or image. If both are sent, frames wins.",
             "examples": [
               [
                 "/9j/4AAQSkZJRgABAQAAAQABAAD...",
@@ -952,7 +952,7 @@
               }
             ],
             "default": null,
-            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address). Send frames or image. If both are sent, frames wins.",
+            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address); make the text with img2b64.py. Send frames or image. If both are sent, frames wins.",
             "examples": [
               [
                 "/9j/4AAQSkZJRgABAQAAAQABAAD...",
@@ -1328,7 +1328,7 @@
               }
             ],
             "default": null,
-            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address). Send frames or image. If both are sent, frames wins.",
+            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address); make the text with img2b64.py. Send frames or image. If both are sent, frames wins.",
             "examples": [
               [
                 "/9j/4AAQSkZJRgABAQAAAQABAAD...",
@@ -1708,7 +1708,7 @@
               }
             ],
             "default": null,
-            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address). Send frames or image. If both are sent, frames wins.",
+            "description": "The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address); make the text with img2b64.py. Send frames or image. If both are sent, frames wins.",
             "examples": [
               [
                 "/9j/4AAQSkZJRgABAQAAAQABAAD...",
@@ -1833,6 +1833,7 @@
     }
   },
   "info": {
+    "description": "## UTILITIES TO RUN FIRST (to put photos into a call)\n\n| Utility | What it does | Run | Path to define |\n|---|---|---|---|\n| **`img2b64.py`** | Turns your photos into base64 text, or builds the whole JSON body of a call, for you to paste into Swagger or send with curl. Needs no key; sends nothing. | `python img2b64.py --body enroll --user E-001 --name \"Person One\" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg` | Photos IN: folder `photos` (change with `--photos <folder>` or `FDAPI_PHOTOS`). Files OUT: folder `base64` (change with `--out <folder>` or `FDAPI_BASE64`). |\n| **`fdapi_test.py`** | Sends the call for you (it encodes the photos itself) and prints the answer. Needs your key. | `python fdapi_test.py enroll --user E-001 --name \"Person One\" --group site-1 photos/p1_a.jpg photos/p1_b.jpg photos/p1_c.jpg` | Key in `FDAPI_KEY`, address in `FDAPI_URL` (your own shell, never in a file). Photos are read from the paths you write. |\n\nBoth utilities are in the customer testing pack (one folder, for example `C:\\fdapi-pack`). The steps follow.\n\n### How to put a photo into a call (img2b64.py), step by step\n\nA photo goes into the body as **base64 text**, never as a file or an address. The helper `img2b64.py` (in the customer testing pack, next to `fdapi_test.py`) makes that text for you. It needs only Python 3.8 or newer, no key, and sends nothing.\n\n**1. Put the photos in a folder.** The helper looks in `photos` (next to the helper) for JPG, JPEG or PNG files up to 12 MB. Change the place with `--photos <folder>` (or the setting `FDAPI_PHOTOS`).\n\n**2. Make the text or the whole body.** Generated files go to `base64` (change with `--out <folder>` or the setting `FDAPI_BASE64`).\n\n| What you want | Command | File written |\n|---|---|---|\n| One text file per photo | `python img2b64.py` (all photos) or `python img2b64.py p1_a.jpg` | `base64/p1_a.jpg.b64.txt` |\n| The whole enrol body | `python img2b64.py --body enroll --user E-001 --name \"Person One\" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg` | `base64/enroll-body.json` |\n| The whole verify body | `python img2b64.py --body verify --user E-001 --group site-1 b1.jpg b2.jpg b3.jpg` | `base64/verify-body.json` |\n| The whole identify body | `python img2b64.py --body identify --group site-1 c1.jpg c2.jpg c3.jpg` | `base64/identify-body.json` |\n| Live-person check | `python img2b64.py --body liveness d1.jpg d2.jpg d3.jpg` | `base64/liveness-body.json` |\n| One frame to inspect | `python img2b64.py --body inspect --mode verify e1.jpg` | `base64/inspect-body.json` |\n| Finish a head-turn challenge | `python img2b64.py --body complete --token <challenge_token> t1.jpg t2.jpg t3.jpg` | `base64/complete-body.json` |\n\n**3. Use it.** In Swagger open the call, click **Try it out**, delete the text in **Edit Value**, paste the content of the `...-body.json` file and click **Execute** (authorize with your key first). With curl: `curl -X POST \"$FDAPI_URL/v1/faces/enroll\" -H \"X-API-Key: $FDAPI_KEY\" -H \"Content-Type: application/json\" --data @base64/enroll-body.json`.\n\n**Example.** Photos `p1_a.jpg`, `p1_b.jpg`, `p1_c.jpg` are in `photos`:\n\n```\n> python img2b64.py --body enroll --user E-001 --name \"Person One\" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg\nBody written: C:\\fdapi-pack\\base64\\enroll-body.json  (412874 bytes)\nSend it to /v1/faces/enroll (Swagger: paste the file content into Edit Value; curl: --data @base64/enroll-body.json).\n```\n\nThe file starts like this (the photo text is very long; shortened here):\n\n```\n{\"external_user_id\": \"E-001\", \"full_name\": \"Person One\", \"group_id\": \"site-1\", \"frames\": [\"/9j/4AAQSkZJRgABAQAAAQABAAD...\", \"/9j/4AAQSkZJRgABAQAAAQABAAD...\", \"/9j/4AAQSkZJRgABAQAAAQABAAD...\"]}\n```\n\nA file that is not really a JPEG or PNG, a picture above 12 MB, or a wrong number of photos (2 to 5 for a burst) is refused by the helper with a plain message before anything is sent.\n\n---\n\n",
     "title": "FaceDetectAPI recognition API",
     "version": "0.1.0"
   },
@@ -1934,7 +1935,7 @@
     },
     "/v1/faces/challenge-complete": {
       "post": {
-        "description": "When verify or identify answers 422 HEAD_TURN_CHALLENGE_REQUIRED, send the token from `error.details` and 2 to 5 new photos taken while the head turns in the asked direction. The reply is the reply of the call that was refused (verify or identify). The token works once, for the tenant of the key, for about 35 seconds. In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo).",
+        "description": "**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. 2) Run: `python img2b64.py --body complete --token <challenge_token> t1.jpg t2.jpg t3.jpg`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below (or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. **Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.\n\nWhen verify or identify answers 422 HEAD_TURN_CHALLENGE_REQUIRED, send the token from `error.details` and 2 to 5 new photos taken while the head turns in the asked direction. The reply is the reply of the call that was refused (verify or identify). The token works once, for the tenant of the key, for about 35 seconds.",
         "operationId": "complete_v1_faces_challenge_complete_post",
         "requestBody": {
           "content": {
@@ -2059,7 +2060,7 @@
     },
     "/v1/faces/enroll": {
       "post": {
-        "description": "Checks 2 to 5 photos, keeps one face for the person (a second enrolment replaces the first, version +1) and returns the quality figures. In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo).",
+        "description": "**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. 2) Run: `python img2b64.py --body enroll --user E-001 --name \"Person One\" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below (or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. **Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.\n\nChecks 2 to 5 photos, keeps one face for the person (a second enrolment replaces the first, version +1) and returns the quality figures.",
         "operationId": "enroll_v1_faces_enroll_post",
         "requestBody": {
           "content": {
@@ -2186,7 +2187,7 @@
     },
     "/v1/faces/identify": {
       "post": {
-        "description": "One-to-many: who in the group is this? Returns the best match and up to top_k candidates. A non-match is HTTP 200. In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo).",
+        "description": "**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. 2) Run: `python img2b64.py --body identify --group site-1 c1.jpg c2.jpg c3.jpg`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below (or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. **Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.\n\nOne-to-many: who in the group is this? Returns the best match and up to top_k candidates. A non-match is HTTP 200.",
         "operationId": "identify_v1_faces_identify_post",
         "requestBody": {
           "content": {
@@ -2428,7 +2429,7 @@
     },
     "/v1/faces/inspect-frame": {
       "post": {
-        "description": "Tells the terminal if a frame is good enough to send (face present, size, position, light). In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo).",
+        "description": "**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. 2) Run: `python img2b64.py --body inspect --mode verify e1.jpg`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below (or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. **Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.\n\nTells the terminal if a frame is good enough to send (face present, size, position, light).",
         "operationId": "post_inspect_frame_v1_faces_inspect_frame_post",
         "requestBody": {
           "content": {
@@ -2549,7 +2550,7 @@
     },
     "/v1/faces/liveness": {
       "post": {
-        "description": "Runs the live-person check on 1 to 5 photos without any recognition. In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo).",
+        "description": "**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. 2) Run: `python img2b64.py --body liveness d1.jpg d2.jpg d3.jpg`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below (or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. **Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.\n\nRuns the live-person check on 1 to 5 photos without any recognition.",
         "operationId": "check_v1_faces_liveness_post",
         "requestBody": {
           "content": {
@@ -2673,7 +2674,7 @@
     },
     "/v1/faces/verify": {
       "post": {
-        "description": "One-to-one: is this the person with that outside ID in that group? A non-match is HTTP 200 with matched false. In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo).",
+        "description": "**UTILITY TO RUN FIRST: `img2b64.py`** (customer testing pack). 1) Put your photos (JPG or PNG) in the folder `photos`. 2) Run: `python img2b64.py --body verify --user E-001 --group site-1 b1.jpg b2.jpg b3.jpg`. 3) Open the file it writes, `base64/<call>-body.json`, copy all its text and paste it into **Edit Value** below (or send it with curl: `--data @base64/<call>-body.json`). The photo text in the example box is only a placeholder. **Paths:** photos IN `photos` (or `--photos <folder>`); files OUT `base64` (or `--out <folder>`). To get one photo as base64 text only: `python img2b64.py a.jpg` (text in `base64/a.jpg.b64.txt`). Alternative: `fdapi_test.py` sends the call for you. Steps: customer testing checklist, sheet Photos to base64.\n\nOne-to-one: is this the person with that outside ID in that group? A non-match is HTTP 200 with matched false.",
         "operationId": "verify_v1_faces_verify_post",
         "requestBody": {
           "content": {
