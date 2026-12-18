@@ -300,6 +300,24 @@ Six columns for every step: the **Method** and the **Full URL** to use, the **He
 | Live photo 2 | POST | https://recognition-api-production-85723788.up.railway.app/v1/sessions/challenge | X-API-Key: <your key> | (none, or {}) | Add ?flash=true to the URL for a flash sequence. Answer holds data.challenge_id. Then put "challenge_id":"<that id>" in the body of liveness, verify or identify. Helper: python fdapi_test.py challenge | Ask the service for a one-time ticket for this capture session, then quote it in the next call. |
 | Live photo 3 | POST | https://recognition-api-production-85723788.up.railway.app/v1/faces/challenge-complete | X-API-Key: <your key>; Content-Type: application/json | {"challenge_token":"<token from the refusal>","frames":["<B64>","<B64>","<B64>"]} | Only after a check was refused with HTTP 422 HEAD_TURN_CHALLENGE_REQUIRED. The token is in error.details.challenge_token. Send 2 to 5 NEW photos taken while the head turns, within about 35 seconds; the token works once. Helper: python fdapi_test.py complete --token <token> t1.jpg t2.jpg t3.jpg | The service asked the person to turn their head. Send the photos taken during the turn to finish the check. |
 
+### 7.1a The enrol body, field by field (steps 8 and 9)
+
+Swagger (`/docs`, section **faces**, `POST /v1/faces/enroll`) fills the body with `null` and the word `"string"`. That body does not work as it is: it has no photo and the three required fields hold the word "string". Replace each field as below. A field set to `null` is the same as leaving it out. The same table is in the sheet **Enrol body fields** of `TESTING-CHECKLIST.xlsx`.
+
+| Parameter | Value to enter | Required? | In plain words |
+|---|---|---|---|
+| `frames` | `["<base64 of photo 1>", "<base64 of photo 2>", "<base64 of photo 3>"]` | One of `frames` or `image` | The enrolment photos of one person: 2 to 5 photos (the test uses 3), each written as base64 text. If both `frames` and `image` are sent, `frames` wins. |
+| `image` | `null` (or one base64 text, when you send a single photo instead of `frames`) | One of `frames` or `image` | A single photo as base64 text; use it only when you do not send `frames`. |
+| `ir_image` | `null` | No | An infrared photo from a second camera. The test PC has none, so leave it null. |
+| `challenge_id` | `null` | No | The number of a live-person challenge (from `POST /v1/sessions/challenge`) when the photos were taken under it. Not used in the enrolment test. If used: 16 to 128 letters, digits, dash or underscore. |
+| `external_user_id` | `E-001` (then `E-002`, `E-003`) | Yes | The employee id in your own system. 1 to 64 characters; starts with a letter or digit; then letters, digits and `. _ : @ -` only. The same id cannot be enrolled twice in a tenant. |
+| `full_name` | `Person One` | Yes | The name as it should appear in lists. 1 to 200 characters of plain text. |
+| `group_id` | `site-1` | Yes | The site or gate group. 1 to 64 characters: letters, digits, dash or underscore (no spaces). Use the same text for every person of the same site. |
+| `metadata` | `null` (or for example `{"department": "Finance", "badge": "B-17"}`) | No | Extra details kept with the person: up to 20 entries; each name 1 to 40 characters (letters, digits `. _ -`); each value up to 200 characters; under 4000 bytes in all. |
+| `require_liveness` | `null` (or `true` / `false`, without quotes) | No | `null` follows the tenant's own setting; `true` forces the live-person check for this enrolment; `false` skips it. It must be the word true or false, not the text "true". |
+
+Ready to use (3 photos, no extras): `{"external_user_id": "E-001", "full_name": "Person One", "group_id": "site-1", "frames": ["<B64>", "<B64>", "<B64>"]}`. Replace each `<B64>` with one photo as base64 text. The headers are `X-API-Key`, `Idempotency-Key` (a new text for every enrol call) and `Content-Type: application/json`.
+
 ### 7.2 How to test a live photo
 
 There are three ways; the first needs no extra call.

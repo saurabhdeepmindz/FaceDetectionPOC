@@ -95,7 +95,7 @@ a{color:var(--blue)}
 <a class="l2" href="#s-6-2-design-patterns-visible-in-this-view">6.2 Design patterns visible in this view</a>
 <a class="l2" href="#s-6-3-the-3-tier-module-pattern">6.3 The 3-Tier Module Pattern</a>
 <a class="l1" href="#s-7-deployment-view">7. Deployment View</a>
-<a class="l2" href="#s-7-1-service-mapping-hld-layer-to-cloud-service">7.1 Service mapping (HLD layer to cloud service)</a>
+<a class="l2" href="#s-7-1-service-mapping-hld-layer-to-cloud-service-aws-and-azure">7.1 Service mapping (HLD layer to cloud service, AWS and Azure)</a>
 <a class="l2" href="#s-7-2-serverless-choices">7.2 Serverless choices</a>
 <a class="l2" href="#s-7-3-deliberately-not-in-this-view">7.3 Deliberately not in this view</a>
 <a class="l2" href="#s-7-4-how-this-view-evolves">7.4 How this view evolves</a>
@@ -208,9 +208,9 @@ a{color:var(--blue)}
 </div>
 <h1 id="s-1-document-control">1. Document Control</h1>
 <p><b>Title</b> FaceDetectAPI (FDAPI) - High-Level Design (HLD)</p>
-<p><b>Version</b> 0.14</p>
+<p><b>Version</b> 0.15</p>
 <p><b>Status</b> Draft, for review</p>
-<p><b>Date</b> Fri, 11 Dec 2026</p>
+<p><b>Date</b> Thu, 17 Dec 2026</p>
 <p><b>Audience</b> Product owner, engineering, QA, DevOps, security, and the customer&#x27;s technical reviewers.</p>
 <p><b>Source PRD</b> FDAPI Feature Requirements (FRD) v0.6, 5 Dec 2026, with its workflows, Information Architectures and wireframes.</p>
 <p><b>Summary</b> This HLD describes how FDAPI, a multi-tenant service that recognises faces and checks that a person is live, is built and run: as one Python service split into deployable units, a Next.js administration console, PostgreSQL with vector search, and Redis. It covers a cloud-hosted option and an on-premise option from the same container images. With the FRD it is the basis for the effort estimate and a fixed-bid offer, and it becomes the baseline when the customer signs it off.</p>
@@ -228,6 +228,7 @@ a{color:var(--blue)}
 <tr><td>0.10</td><td>Mon, 7 Dec 2026</td><td>Deepmindz presales</td><td>New Appendix E: decisions confirmed during development (with the parameters they set), and the plan to make them administrator settings. No other section changed</td></tr>
 <tr><td>0.11</td><td>Thu, 10 Dec 2026</td><td>Deepmindz presales</td><td>New 12.6 (four strengthened checks: 3D head pose, low-light relief, head-turn challenge, duplicate-face guard) and E.4 (their decisions); one new route <code>POST /v1/faces/challenge-complete</code> in 13.1; change request CR-FDAPI-0001</td></tr>
 <tr><td>0.14</td><td>Fri, 11 Dec 2026</td><td>Deepmindz presales</td><td>Dashboards brought up to date with releases R126 and R127: new 20.7 (platform dashboard, numbers only), 20.8 (tenant dashboard additions: person and match %, recent checks, directory), 20.9 (data, security and deployment effects); 20.1 and 20.2 rows updated; 20.5 rule on personal data made precise. New section 21 (face data, images and privacy: where a face is kept, how a photo is compared, figures F06 and F07, how privacy is implemented for the image and for the tenant). The version history of 0.12 and 0.13 (12.7 and later additions) is in the release notes under <code>Docs/releases</code></td></tr>
+<tr><td>0.15</td><td>Thu, 17 Dec 2026</td><td>Deepmindz presales</td><td>Deployment view (section 7) now offers two cloud options: Option A1 on AWS (Mumbai, as before) and new Option A2 on Azure (Central India), both from the same containers. New: Azure column in 7.1 (service mapping), Azure network view H10b (7.6.2), Azure column in the option comparison (7.6.4), Azure row in 7.6.5, Azure sizing equivalents in 7.11, hosting decision G.5-04 now AWS or Azure. Step-by-step guides: <code>Docs/AWS-Cloud-Deployment/</code>. Section 7.6.2 (on-premise) is now 7.6.3, and 7.6.3 (Railway and Modal) is now 7.6.5; nothing else is renumbered. Azure is a plan, not yet run</td></tr>
 </tbody></table></div>
 <h2 id="s-1-2-inputs-used">1.2 Inputs used</h2>
 <div class="tw"><table><thead><tr><th>Input</th><th>Version</th><th>Used for</th></tr></thead><tbody>
@@ -243,9 +244,10 @@ a{color:var(--blue)}
 <div class="tw"><table><thead><tr><th>Slot</th><th>Value used</th><th>Source</th></tr></thead><tbody>
 <tr><td>Engagement</td><td>Discovery (no contract yet; HLD feeds the estimate)</td><td>Deepmindz</td></tr>
 <tr><td>Stack</td><td>Python 3.12, FastAPI, ONNX Runtime, PostgreSQL 16 with pgvector, Redis 7, Alembic, Next.js admin console</td><td>Deepmindz, proof of concept</td></tr>
-<tr><td>Cloud (Option A)</td><td>AWS, region ap-south-1 (Mumbai)</td><td>Deepmindz, FRD (data centre in India)</td></tr>
+<tr><td>Cloud (Option A1)</td><td>AWS, region ap-south-1 (Mumbai)</td><td>Deepmindz, FRD (data centre in India)</td></tr>
+<tr><td>Cloud (Option A2)</td><td class="sug">Azure, region Central India (Pune), pair South India (Chennai)</td><td>Deepmindz, FRD (data centre in India); see 7.6.2</td></tr>
 <tr><td>Second option (Option B)</td><td>On-premise, one 8-core server reference</td><td>FRD FR-040</td></tr>
-<tr><td>Preview and burst compute</td><td>Railway for previews; Modal for burst benchmark runs</td><td>User (access); see 7.6.3</td></tr>
+<tr><td>Preview and burst compute</td><td>Railway for previews; Modal for burst benchmark runs</td><td>User (access); see 7.6.5</td></tr>
 <tr><td>CI/CD</td><td>Jenkins, alternative GitHub Actions</td><td class="sug"></td></tr>
 <tr><td>Structure</td><td>Project Structure v0.2</td><td>Existing work (proof of concept)</td></tr>
 <tr><td>Style</td><td>Modular monolith, several deployable units</td><td>Deepmindz</td></tr>
@@ -285,7 +287,7 @@ a{color:var(--blue)}
 </li>
 <li>Auth: two separate sign-in paths: API keys for terminals, local sign-in with a second factor for administrators (section 11).
 </li>
-<li>Hosting: AWS Mumbai (Option A) and on-premise (Option B) from the same containers; Railway for previews; Modal for burst benchmarks (section 7).
+<li>Hosting: AWS Mumbai (Option A1), Azure Central India (Option A2, <span class="sug">) and on-premise (Option B) from the same containers; Railway for previews; Modal for burst benchmarks (section 7).</span>
 </li>
 <li>Privacy: images are processed in memory only; only templates are stored; right-to-delete and 3-month log retention are built in (sections 11 and 19).
 </li>
@@ -477,7 +479,7 @@ a{color:var(--blue)}
 <div class="tw"><table><thead><tr><th>Layer</th><th>What lives here</th><th>Key technology / pattern</th></tr></thead><tbody>
 <tr><td>Users and roles</td><td>Two administrator roles, terminals with API keys, integrators who read the API reference.</td><td>RBAC with tenant scope</td></tr>
 <tr><td>Presentation and client</td><td>The admin console with a platform shell and a tenant shell, the OpenAPI reference, and a demo page that uses a webcam for sandbox tests.</td><td>Next.js (App Router), React, TypeScript, Tailwind</td></tr>
-<tr><td>Edge, API gateway, security</td><td>TLS, web application firewall, load balancing, request size caps and gzip, a request id on every call.</td><td>AWS ALB and WAF (Option A); Nginx (Option B)</td></tr>
+<tr><td>Edge, API gateway, security</td><td>TLS, web application firewall, load balancing, request size caps and gzip, a request id on every call.</td><td>AWS ALB and WAF (Option A1); Azure Application Gateway with WAF (Option A2); Nginx (Option B)</td></tr>
 <tr><td>Authentication and authorisation</td><td>API-key check for terminals (hash, cache); password plus second factor for administrators; role and tenant scope on every call.</td><td>SHA-256 key hashes, TOTP, short-lived tokens</td></tr>
 <tr><td>Application services</td><td>The device API, the console API, a worker, a scheduler and a command-line tool, built from shared libraries.</td><td>Python 3.12, FastAPI, Pydantic, SQLAlchemy 2</td></tr>
 <tr><td>AI and ML layer</td><td>Detector, gate, embedder and live-person models in one library with one bounded thread pool.</td><td>ONNX Runtime (CPU), OpenCV, NumPy</td></tr>
@@ -800,8 +802,8 @@ a{color:var(--blue)}
 <tr><td>usage metering</td><td>a billing system needs its own store and release cycle</td></tr>
 </tbody></table></div>
 <h1 id="s-7-deployment-view">7. Deployment View</h1>
-<p><b>AWS · Region: ap-south-1 (Mumbai) · Account: vendor production account (placeholder)</b></p>
-<p class="note">FDAPI is cloud-agnostic by design: it ships as containers plus a managed PostgreSQL, Redis and object store. This view is one instantiation on AWS, chosen because it offers an Indian region (data stays in India, FR-039), managed PostgreSQL with <code>pgvector</code>, and a path to the customer&#x27;s own AWS account. The region is assumed and is G.5-04.</p>
+<p><b>Option A1: AWS · Region: ap-south-1 (Mumbai) · Option A2: Azure · Region: Central India (Pune) · Account: vendor production account (placeholder)</b></p>
+<p class="note">FDAPI is cloud-agnostic by design: it ships as containers plus a managed PostgreSQL, Redis and object store. The diagrams in this section show AWS (Option A1), chosen first because it offers an Indian region (data stays in India, FR-039), managed PostgreSQL with <code>pgvector</code>, and a path to the customer&#x27;s own AWS account. <b>Azure (Option A2)</b> offers the same in Central India, with its own Indian region pair, and is mapped service by service in 7.1 and drawn in 7.6.2; the customer may already hold an Azure agreement. Both run the same containers and the same settings; only the surrounding services change. The provider and region are assumed and are G.5-04. Step-by-step set-up guides for both are in <code>Docs/AWS-Cloud-Deployment/</code>; neither has been run in a cloud account yet.</p>
 <p class="note">Scope note: network layout, autoscaling rules, security-group rules, multi-region and disaster-recovery topology are deliberately outside this view and listed in 7.3.</p>
 <div class="bandwrap" id="fig-h08"><div class="hb-card"><div class="hb-title">FDAPI on AWS Mumbai</div>
 <div class="hb-band"><div class="hb-band-title">1. Users, edge, API</div>
@@ -860,28 +862,28 @@ a{color:var(--blue)}
   WK --&gt; S3[(S3)]
   EB[EventBridge] --&gt; SC[scheduler task]
   SC --&gt; DB</pre>
-<h2 id="s-7-1-service-mapping-hld-layer-to-cloud-service">7.1 Service mapping (HLD layer to cloud service)</h2>
-<div class="tw"><table><thead><tr><th>HLD layer</th><th>Component</th><th>Cloud service</th><th>Rationale and trade-offs</th></tr></thead><tbody>
-<tr><td>Edge</td><td>DNS, TLS</td><td>Route 53, ACM</td><td>managed certificates</td></tr>
-<tr><td>Edge</td><td>Web firewall</td><td>AWS WAF</td><td>rate and pattern rules; on-premise uses ModSecurity</td></tr>
-<tr><td>Edge</td><td>Load balancer</td><td>Application Load Balancer</td><td>health-checked targets; Nginx on-premise</td></tr>
-<tr><td>Edge</td><td>Console assets</td><td>CloudFront</td><td>caches static files only</td></tr>
-<tr><td>Compute</td><td>recognition_api, admin_api, console, worker</td><td>ECS on Fargate</td><td>no servers to patch; EKS is the alternative if the customer standardises on Kubernetes</td></tr>
-<tr><td>Compute</td><td>scheduler</td><td>EventBridge Scheduler starting one task</td><td>a single run at a time; avoids a leader election</td></tr>
-<tr><td>Compute</td><td>ML inference</td><td>same Fargate tasks, CPU</td><td>meets FR-043 on CPU; GPU nodes (g4dn on ECS or EKS) only if a GPU claim is needed</td></tr>
-<tr><td>Async</td><td>Queue</td><td>ElastiCache Redis (queue port)</td><td>one fewer service; SQS is the managed alternative</td></tr>
-<tr><td>Async</td><td>E-mail</td><td>Amazon SES</td><td>invitations, alerts, reports</td></tr>
-<tr><td>Data</td><td>Database</td><td>RDS PostgreSQL 16 with pgvector, Multi-AZ</td><td>managed backups, point-in-time recovery; self-hosted needs Patroni</td></tr>
-<tr><td>Data</td><td>Cache</td><td>ElastiCache for Redis</td><td>key cache, limits, nonces</td></tr>
-<tr><td>Data</td><td>Files</td><td>S3</td><td>exports, model bundle, backups</td></tr>
-<tr><td>Security</td><td>Secrets</td><td>Secrets Manager</td><td>no secrets in images</td></tr>
-<tr><td>Security</td><td>Encryption keys</td><td>KMS</td><td>disk and backup encryption</td></tr>
-<tr><td>Platform</td><td>Images</td><td>ECR</td><td>scanned on push</td></tr>
-<tr><td>Platform</td><td>Infrastructure as code</td><td>Terraform</td><td>repeatable environments</td></tr>
-<tr><td>Platform</td><td>Logs and metrics</td><td>CloudWatch, Prometheus exporters</td><td>alarms; Grafana optional</td></tr>
+<h2 id="s-7-1-service-mapping-hld-layer-to-cloud-service-aws-and-azure">7.1 Service mapping (HLD layer to cloud service, AWS and Azure)</h2>
+<div class="tw"><table><thead><tr><th>HLD layer</th><th>Component</th><th>Cloud service (AWS, A1)</th><th>Rationale and trade-offs</th><th>Azure equivalent (A2)</th></tr></thead><tbody>
+<tr><td>Edge</td><td>DNS, TLS</td><td>Route 53, ACM</td><td>managed certificates</td><td>Azure DNS, Key Vault certificate</td></tr>
+<tr><td>Edge</td><td>Web firewall</td><td>AWS WAF</td><td>rate and pattern rules; on-premise uses ModSecurity</td><td>Application Gateway WAF</td></tr>
+<tr><td>Edge</td><td>Load balancer</td><td>Application Load Balancer</td><td>health-checked targets; Nginx on-premise</td><td>Application Gateway v2</td></tr>
+<tr><td>Edge</td><td>Console assets</td><td>CloudFront</td><td>caches static files only</td><td>Front Door or Azure CDN (optional)</td></tr>
+<tr><td>Compute</td><td>recognition_api, admin_api, console, worker</td><td>ECS on Fargate</td><td>no servers to patch; EKS is the alternative if the customer standardises on Kubernetes</td><td>Azure Container Apps (AKS if the customer standardises on Kubernetes)</td></tr>
+<tr><td>Compute</td><td>scheduler</td><td>EventBridge Scheduler starting one task</td><td>a single run at a time; avoids a leader election</td><td>Container Apps scheduled job</td></tr>
+<tr><td>Compute</td><td>ML inference</td><td>same Fargate tasks, CPU</td><td>meets FR-043 on CPU; GPU nodes (g4dn on ECS or EKS) only if a GPU claim is needed</td><td>same Container Apps, CPU (GPU workload profile only if a GPU claim is needed)</td></tr>
+<tr><td>Async</td><td>Queue</td><td>ElastiCache Redis (queue port)</td><td>one fewer service; SQS is the managed alternative</td><td>Azure Managed Redis or Azure Cache for Redis (queue port)</td></tr>
+<tr><td>Async</td><td>E-mail</td><td>Amazon SES</td><td>invitations, alerts, reports</td><td>Office 365 SMTP or Azure Communication Services</td></tr>
+<tr><td>Data</td><td>Database</td><td>RDS PostgreSQL 16 with pgvector, Multi-AZ</td><td>managed backups, point-in-time recovery; self-hosted needs Patroni</td><td>Azure Database for PostgreSQL flexible server 16 with the vector extension, zone-redundant</td></tr>
+<tr><td>Data</td><td>Cache</td><td>ElastiCache for Redis</td><td>key cache, limits, nonces</td><td>Azure Managed Redis or Azure Cache for Redis, TLS only</td></tr>
+<tr><td>Data</td><td>Files</td><td>S3</td><td>exports, model bundle, backups</td><td>Blob Storage</td></tr>
+<tr><td>Security</td><td>Secrets</td><td>Secrets Manager</td><td>no secrets in images</td><td>Key Vault</td></tr>
+<tr><td>Security</td><td>Encryption keys</td><td>KMS</td><td>disk and backup encryption</td><td>Key Vault keys</td></tr>
+<tr><td>Platform</td><td>Images</td><td>ECR</td><td>scanned on push</td><td>Azure Container Registry</td></tr>
+<tr><td>Platform</td><td>Infrastructure as code</td><td>Terraform</td><td>repeatable environments</td><td>Terraform or Bicep</td></tr>
+<tr><td>Platform</td><td>Logs and metrics</td><td>CloudWatch, Prometheus exporters</td><td>alarms; Grafana optional</td><td>Azure Monitor, Log Analytics, Prometheus exporters</td></tr>
 </tbody></table></div>
 <h2 id="s-7-2-serverless-choices">7.2 Serverless choices</h2>
-<p class="note">Long-running and model-holding services stay on containers because a model takes seconds to load and cold starts would break the latency target. Serverless is used only where it fits: <b>EventBridge Scheduler</b> starts the scheduler task; <b>S3 events</b> may trigger an export notification. Modal-style serverless GPU is not used for the request path (see 7.6.3).</p>
+<p class="note">Long-running and model-holding services stay on containers because a model takes seconds to load and cold starts would break the latency target. Serverless is used only where it fits: <b>EventBridge Scheduler</b> starts the scheduler task; <b>S3 events</b> may trigger an export notification. Modal-style serverless GPU is not used for the request path (see 7.6.5).</p>
 <h2 id="s-7-3-deliberately-not-in-this-view">7.3 Deliberately not in this view</h2>
 <ul>
 <li><b>Network zones and security groups</b> - decided in the infrastructure plan.
@@ -995,9 +997,9 @@ a{color:var(--blue)}
 <text x="511.0" y="115.0" text-anchor="middle" font-size="10" fill="#374151">5</text>
 </svg><div class="hb-caption">1 upload. 2 job queued. 3 worker takes it. 4 templates and results written. 5 error list stored.</div></div></div><div class="bandcap">Figure F02 - Flow of a queued job &middot; <a href="diagrams/f02-flow-of-a-queued-job.html" target="_blank">open on its own page</a></div>
 <h2 id="s-7-6-hosting-options">7.6 Hosting options</h2>
-<h3 id="s-7-6-1-option-a-cloud-hosted-on-aws-mumbai">7.6.1 Option A - cloud-hosted on AWS (Mumbai)</h3>
+<h3 id="s-7-6-1-option-a1-cloud-hosted-on-aws-mumbai">7.6.1 Option A1 - cloud-hosted on AWS (Mumbai)</h3>
 <p>Chosen as the primary option: the FRD requires a data centre in India, many tenants side by side, and scaling from about 2 instances to 6 to 8 for the rush (FR-039).</p>
-<div class="bandwrap" id="fig-h10"><div class="hb-card"><div class="hb-title">Option A - AWS network zones</div>
+<div class="bandwrap" id="fig-h10"><div class="hb-card"><div class="hb-title">Option A1 - AWS network zones</div>
 <div class="hb-band"><div class="hb-band-title">Public zone</div>
 <div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Route 53 and WAF</div><div class="hb-sub">internet edge</div></div>
@@ -1021,8 +1023,35 @@ a{color:var(--blue)}
 <div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">S3 endpoint</div><div class="hb-sub">private access</div></div>
 </div>
 </div>
-<div class="hb-caption">Only the load balancer is public; data stores accept traffic from the application zone only.</div></div></div><div class="bandcap">Figure H10 - Option A network view &middot; <a href="diagrams/h10-option-a-network-view.html" target="_blank">open on its own page</a></div>
-<h3 id="s-7-6-2-option-b-on-premise">7.6.2 Option B - on-premise</h3>
+<div class="hb-caption">Only the load balancer is public; data stores accept traffic from the application zone only.</div></div></div><div class="bandcap">Figure H10 - Option A1 network view &middot; <a href="diagrams/h10-option-a1-network-view.html" target="_blank">open on its own page</a></div>
+<h3 id="s-7-6-2-option-a2-cloud-hosted-on-azure-central-india">7.6.2 Option A2 - cloud-hosted on Azure (Central India)</h3>
+<p class="note">The same containers on Azure, for a customer or a vendor that already works in Azure. The Indian regions are Central India (Pune) and South India (Chennai); backups can be copied to the pair region. Open points to prove on a first build (not yet run): the managed Redis product and its TLS port, the route from the Application Gateway into a private Container Apps environment, and whether the database administrator may create the platform role that skips row-level security.</p>
+<div class="bandwrap" id="fig-h10b"><div class="hb-card"><div class="hb-title">Option A2 - Azure network zones</div>
+<div class="hb-band"><div class="hb-band-title">Public zone</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Azure DNS and WAF</div><div class="hb-sub">internet edge</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">Application Gateway</div><div class="hb-sub">gateway subnet, zone redundant</div></div>
+<div class="hb-tile" style="background:#F3F2EF;border-color:#CFCBC4;color:#55524C"><div class="hb-name">NAT gateway</div><div class="hb-sub">outbound only</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Private application zone</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Container Apps</div><div class="hb-sub">recognition_api, admin_api, console, worker</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Scheduled job</div><div class="hb-sub">Container Apps job</div></div>
+<div class="hb-tile" style="background:#E3F5EC;border-color:#A6DCC4;color:#2F8A60"><div class="hb-name">Model bundle</div><div class="hb-sub">baked into the image</div></div>
+</div>
+</div>
+<div class="hb-conn"></div>
+<div class="hb-band"><div class="hb-band-title">Private data zone</div>
+<div class="hb-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">PostgreSQL flexible server</div><div class="hb-sub">zone redundant</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Managed Redis</div><div class="hb-sub">TLS only</div></div>
+<div class="hb-tile" style="background:#E8F1FB;border-color:#ABCAE9;color:#2F62A6"><div class="hb-name">Blob Storage</div><div class="hb-sub">private endpoint</div></div>
+</div>
+</div>
+<div class="hb-caption">Only the gateway is public; data stores accept traffic from the application zone only.</div></div></div><div class="bandcap">Figure H10b - Option A2 network view &middot; <a href="diagrams/h10b-option-a2-network-view.html" target="_blank">open on its own page</a></div>
+<h3 id="s-7-6-3-option-b-on-premise">7.6.3 Option B - on-premise</h3>
 <p>For customers that keep face data in their own building (FR-040). One reference server: 8 cores, 16 GB memory, optional GPU, running the same containers.</p>
 <div class="bandwrap" id="fig-h11"><div class="hb-card"><div class="hb-title">Option B - customer server room</div>
 <div class="hb-band"><div class="hb-band-title">Customer network</div>
@@ -1050,24 +1079,26 @@ a{color:var(--blue)}
 </div>
 </div>
 <div class="hb-caption">No outside connection is needed; updates arrive as a signed bundle file the customer installs.</div></div></div><div class="bandcap">Figure H11 - Option B network view &middot; <a href="diagrams/h11-option-b-network-view.html" target="_blank">open on its own page</a></div>
-<div class="tw"><table><thead><tr><th>Topic</th><th>Option A (AWS Mumbai)</th><th>Option B (on-premise)</th><th>Contract status</th></tr></thead><tbody>
-<tr><td>Compute</td><td>ECS Fargate, scaling 2 to 6 or 8 instances</td><td>One 8-core server; add a second for availability</td><td>Not contracted</td></tr>
-<tr><td>Database</td><td>RDS PostgreSQL 16 Multi-AZ with pgvector</td><td>PostgreSQL 16 with pgvector, HA with Patroni if required</td><td>Not contracted</td></tr>
-<tr><td>Files</td><td>S3</td><td>local disk or MinIO</td><td>Not contracted</td></tr>
-<tr><td>Load balancer / WAF</td><td>ALB, WAF</td><td>Nginx, ModSecurity</td><td>Not contracted</td></tr>
-<tr><td>Queue and cache</td><td>ElastiCache Redis</td><td>Redis</td><td>Not contracted</td></tr>
-<tr><td>E-mail</td><td>SES</td><td>the customer&#x27;s mail relay</td><td>Not contracted</td></tr>
-<tr><td>Monitoring</td><td>CloudWatch, Prometheus</td><td>Prometheus, Grafana, Loki</td><td>Not contracted</td></tr>
-<tr><td>Backup</td><td>RDS automated backups and PITR; S3 copies</td><td>customer&#x27;s backup tool; scripts provided</td><td class="sug"></td></tr>
-<tr><td>Connectivity</td><td>internet or VPN to terminals</td><td>customer LAN</td><td>Open (Q-011, OI-002)</td></tr>
-<tr><td>Who provides and operates</td><td>vendor</td><td>customer, with vendor support</td><td>to confirm</td></tr>
-<tr><td>Effect on NFR</td><td>availability from Multi-AZ</td><td>availability depends on the customer&#x27;s setup</td><td>to confirm</td></tr>
-<tr><td>Effect on cost and plan</td><td>usage-based hosting cost carried by the vendor</td><td>hardware and operations carried by the customer</td><td>to confirm</td></tr>
+<h3 id="s-7-6-4-comparison-of-the-options">7.6.4 Comparison of the options</h3>
+<div class="tw"><table><thead><tr><th>Topic</th><th>Option A1 (AWS Mumbai)</th><th>Option A2 (Azure Central India)</th><th>Option B (on-premise)</th><th>Contract status</th></tr></thead><tbody>
+<tr><td>Compute</td><td>ECS Fargate, scaling 2 to 6 or 8 instances</td><td>Container Apps, scaling 2 to 6 or 8 replicas</td><td>One 8-core server; add a second for availability</td><td>Not contracted</td></tr>
+<tr><td>Database</td><td>RDS PostgreSQL 16 Multi-AZ with pgvector</td><td>PostgreSQL flexible server 16 zone-redundant with pgvector</td><td>PostgreSQL 16 with pgvector, HA with Patroni if required</td><td>Not contracted</td></tr>
+<tr><td>Files</td><td>S3</td><td>Blob Storage</td><td>local disk or MinIO</td><td>Not contracted</td></tr>
+<tr><td>Load balancer / WAF</td><td>ALB, WAF</td><td>Application Gateway, WAF</td><td>Nginx, ModSecurity</td><td>Not contracted</td></tr>
+<tr><td>Queue and cache</td><td>ElastiCache Redis</td><td>Managed Redis (Azure Managed Redis or Azure Cache for Redis)</td><td>Redis</td><td>Not contracted</td></tr>
+<tr><td>E-mail</td><td>SES</td><td>Office 365 SMTP or Azure Communication Services</td><td>the customer&#x27;s mail relay</td><td>Not contracted</td></tr>
+<tr><td>Monitoring</td><td>CloudWatch, Prometheus</td><td>Azure Monitor, Prometheus</td><td>Prometheus, Grafana, Loki</td><td>Not contracted</td></tr>
+<tr><td>Backup</td><td>RDS automated backups and PITR; S3 copies</td><td>automated backups and point-in-time restore; Blob copies, optionally to the pair region</td><td>customer&#x27;s backup tool; scripts provided</td><td class="sug"></td></tr>
+<tr><td>Connectivity</td><td>internet or VPN to terminals</td><td>internet or VPN to terminals</td><td>customer LAN</td><td>Open (Q-011, OI-002)</td></tr>
+<tr><td>Who provides and operates</td><td>vendor</td><td>vendor</td><td>customer, with vendor support</td><td>to confirm</td></tr>
+<tr><td>Effect on NFR</td><td>availability from Multi-AZ</td><td>availability from zone redundancy</td><td>availability depends on the customer&#x27;s setup</td><td>to confirm</td></tr>
+<tr><td>Effect on cost and plan</td><td>usage-based hosting cost carried by the vendor</td><td>usage-based hosting cost carried by the vendor</td><td>hardware and operations carried by the customer</td><td>to confirm</td></tr>
 </tbody></table></div>
-<h3 id="s-7-6-3-where-railway-and-modal-fit">7.6.3 Where Railway and Modal fit</h3>
-<p>Deepmindz can use Railway, Modal and AWS. This is how each is used in this plan.</p>
+<h3 id="s-7-6-5-where-railway-and-modal-fit">7.6.5 Where Railway and Modal fit</h3>
+<p>Deepmindz can use Railway, Modal, AWS and Azure. This is how each is used in this plan.</p>
 <div class="tw"><table><thead><tr><th>Platform</th><th>Fits</th><th>Does not fit</th><th>Use in this plan</th></tr></thead><tbody>
-<tr><td><b>AWS</b></td><td>Production for ABC: Indian region, managed PostgreSQL with pgvector, WAF, KMS, VPC, Multi-AZ, a path to the customer&#x27;s own account</td><td>More set-up work than a developer platform</td><td><b>Option A: production and the reference load test</b></td></tr>
+<tr><td><b>AWS</b></td><td>Production for ABC: Indian region, managed PostgreSQL with pgvector, WAF, KMS, VPC, Multi-AZ, a path to the customer&#x27;s own account</td><td>More set-up work than a developer platform</td><td><b>Option A1: production and the reference load test</b></td></tr>
+<tr><td><b>Azure</b></td><td class="sug">Production alternative to AWS: Indian regions, managed PostgreSQL with pgvector, WAF, Key Vault, zone redundancy, a path to a customer Azure subscription</td><td>Not yet built or measured; the Redis product and the gateway route need a first run</td><td><b>Option A2: production alternative, same images</b></td></tr>
 <tr><td><b>Railway</b></td><td>Fast previews: containers, managed PostgreSQL and Redis from a repository, low cost, quick to share a demo</td><td>No private link to a customer network, limited region and compliance controls, thinner high availability</td><td><b>Development and demo previews</b> from the same images; not for customer production data</td></tr>
 <tr><td><b>Modal</b></td><td>Short, bursty compute and GPU on demand with per-second billing, ideal for large benchmark sweeps and GPU throughput tests</td><td>Cold starts and a model load of seconds fit a real-time gate badly; no managed PostgreSQL; cannot be used on-premise</td><td><b>Burst benchmark runs</b> (15.3) and optional bulk re-embedding; <b>not</b> the request path</td></tr>
 </tbody></table></div>
@@ -1075,8 +1106,8 @@ a{color:var(--blue)}
 <div class="tw"><table><thead><tr><th>Environment</th><th>Purpose</th><th>Data</th><th>Integrations connected</th><th>Sizing</th><th>Access</th></tr></thead><tbody>
 <tr><td>Developer</td><td>build and unit test</td><td>synthetic</td><td>none</td><td>laptop, Docker Compose</td><td>developers</td></tr>
 <tr><td>Preview</td><td>demos, early speed numbers</td><td>synthetic, one demo tenant</td><td>none</td><td>Railway small CPUs</td><td>team, customer on invitation</td></tr>
-<tr><td>Test / UAT</td><td>acceptance, accuracy and load tests</td><td>customer test set under agreement</td><td>customer terminal sandbox</td><td>AWS, 50% of production</td><td>team, customer testers</td></tr>
-<tr><td>Production</td><td>live service</td><td>live tenants</td><td>customer terminals</td><td>AWS Option A, or on-premise</td><td>operations; administrators of each tenant</td></tr>
+<tr><td>Test / UAT</td><td>acceptance, accuracy and load tests</td><td>customer test set under agreement</td><td>customer terminal sandbox</td><td>AWS or Azure, 50% of production</td><td>team, customer testers</td></tr>
+<tr><td>Production</td><td>live service</td><td>live tenants</td><td>customer terminals</td><td>AWS Option A1, Azure Option A2, or on-premise</td><td>operations; administrators of each tenant</td></tr>
 <tr><td>Training</td><td class="sug">not planned</td><td>-</td><td>-</td><td>-</td><td>Not required - the sandbox tenant serves this</td></tr>
 </tbody></table></div>
 <h2 id="s-7-8-connectivity-to-client-and-external-systems">7.8 Connectivity to client and external systems</h2>
@@ -1128,7 +1159,7 @@ a{color:var(--blue)}
 <p>Availability target: 99.5% a month for the device API, support hours business days. The customer&#x27;s own figures are asked in Q-017 and replace these.</p>
 <h2 id="s-7-11-indicative-sizing">7.11 Indicative sizing</h2>
 <p><b>Basis.</b> 300,000 images a month (section 15.3): 100,000 checks of 3 photos (base case) up to 300,000 checks of 3 photos (safe case); planning peak 10 to 15 checks a second; up to 10,000 enrolled employees to start; 3-month log retention. Indicative only; final sizes come from the load test.</p>
-<div class="tw"><table><thead><tr><th>Service</th><th>Production (Option A)</th><th>Test</th><th>Preview</th></tr></thead><tbody>
+<div class="tw"><table><thead><tr><th>Service</th><th>Production (Option A1, AWS)</th><th>Test</th><th>Preview</th></tr></thead><tbody>
 <tr><td>recognition_api</td><td>2 tasks of 4 vCPU, 8 GB; scale to 6</td><td>1 task of 4 vCPU</td><td>1 small container</td></tr>
 <tr><td>admin_api</td><td>2 tasks of 1 vCPU, 2 GB</td><td>1 task</td><td>1 small container</td></tr>
 <tr><td>console</td><td>2 tasks of 0.5 vCPU, 1 GB</td><td>1 task</td><td>1 small container</td></tr>
@@ -1137,6 +1168,7 @@ a{color:var(--blue)}
 <tr><td>Redis</td><td>cache.t4g.small, one replica</td><td>cache.t4g.micro</td><td>managed small</td></tr>
 <tr><td>Storage growth</td><td>about 0.3 GB a month of check logs; templates 2 KB each</td><td>-</td><td>-</td></tr>
 </tbody></table></div>
+<p class="note">On Azure (Option A2) the same sizes apply: two replicas of 4 vCPU and 8 GB for recognition_api, PostgreSQL flexible server General Purpose with 2 vCores (about the same as db.m6g.large), a small managed Redis, and for one virtual machine a D4s_v5 (4 vCPU, 16 GB) to start or a D8s_v5 (8 vCPU, 32 GB); Azure prices are not estimated here.</p>
 <p>One 8-core server is expected to sustain 15 to 25 checks a second (FR-042.2), so two tasks cover the peak with headroom in both volume readings. How these sizes were reached, and what happens as volume grows, is in Annex F (see 1.4).</p>
 <h1 id="s-8-architecture-style-decision">8. Architecture Style Decision</h1>
 <p><b>Options evaluated</b></p>
@@ -1167,7 +1199,7 @@ a{color:var(--blue)}
 <ul>
 <li><b>Presentation</b> Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS; the look follows the ABC brand tokens in one place.
 </li>
-<li><b>Edge</b> AWS ALB and WAF with CloudFront for assets (Option A); Nginx and ModSecurity (Option B).
+<li><b>Edge</b> AWS ALB and WAF with CloudFront for assets (Option A1); Azure Application Gateway with WAF (Option A2); Nginx and ModSecurity (Option B).
 </li>
 <li class="sug"><b>Auth</b> SHA-256 hashed API keys with Redis cache; password hashing with Argon2id; TOTP second factor; short-lived tokens in HTTP-only cookies .
 </li>
@@ -1253,7 +1285,7 @@ a{color:var(--blue)}
 <ul>
 <li>A face template is personal biometric data. Images are processed in memory and not stored (FR-028); only the template and its quality figures are kept.
 </li>
-<li>In transit: TLS 1.2 or higher. At rest: database and backup encryption with KMS keys (Option A) or disk encryption (Option B).
+<li>In transit: TLS 1.2 or higher. At rest: database and backup encryption with KMS keys (Option A1) or Key Vault keys (Option A2) or disk encryption (Option B).
 </li>
 <li>A template is stored as a plaintext vector so the index can search it; protection is encryption at rest, row-level security, least-privilege database roles and audit. Application-level encryption of the vector is not possible without breaking search - recorded as decision G.1-03.
 </li>
@@ -2209,7 +2241,7 @@ a{color:var(--blue)}
 <tr><td>G.5-01</td><td>15</td><td>Monthly volume and unit</td><td>300,000 images; 3 photos a check</td><td>Deepmindz</td><td>sizing, metering, price</td></tr>
 <tr><td>G.5-02</td><td>15</td><td>Peak rate</td><td>10 to 15 checks a second</td><td>FRD</td><td>instances</td></tr>
 <tr><td>G.5-03</td><td>7.10</td><td>Availability, RPO, RTO</td><td class="sug">99.5%, 15 minutes, 4 hours</td><td>Deepmindz standard</td><td>Multi-AZ, standby, second region</td></tr>
-<tr><td>G.5-04</td><td>7</td><td>Hosting and region</td><td class="sug">AWS Mumbai, vendor account</td><td>Deepmindz</td><td>cost and responsibility</td></tr>
+<tr><td>G.5-04</td><td>7</td><td>Hosting and region</td><td class="sug">AWS Mumbai (A1) or Azure Central India (A2), vendor account</td><td>Deepmindz</td><td>cost and responsibility</td></tr>
 <tr><td>G.5-05</td><td>11</td><td>Sign-in and password policy</td><td>local, TOTP, 5 failures, 15 minutes</td><td>FRD assumption</td><td>effort</td></tr>
 <tr><td>G.5-06</td><td>19</td><td>Log retention</td><td>3 months cloud</td><td>FRD</td><td>storage and job</td></tr>
 <tr><td>G.5-07</td><td>19</td><td>Template and audit retention</td><td class="sug">12 months audit, 24 months usage</td><td>Deepmindz standard</td><td>storage</td></tr>
@@ -2411,7 +2443,7 @@ a{color:var(--blue)}
 <h1 id="s-appendix-c-client-questionnaire">Appendix C. Client questionnaire</h1>
 <p>Status: <b>Answered</b>, <b>Assumed</b> (value in G.5), or <b>Open</b> (in G.3).</p>
 <div class="tw"><table><thead><tr><th>ID</th><th>Question</th><th>Status</th><th>Answer or value used</th></tr></thead><tbody>
-<tr><td>Q-HOST-01</td><td>Where to host</td><td>Assumed</td><td>AWS Mumbai, vendor account (G.5-04)</td></tr>
+<tr><td>Q-HOST-01</td><td>Where to host</td><td>Assumed</td><td>AWS Mumbai or Azure Central India, vendor account (G.5-04); both are described in section 7</td></tr>
 <tr><td>Q-HOST-02</td><td>Region and residency</td><td>Assumed</td><td>India; confirm (Q-011)</td></tr>
 <tr><td>Q-HOST-03</td><td>Who pays and operates</td><td>Assumed</td><td>vendor for cloud; customer for on-premise</td></tr>
 <tr><td>Q-HOST-04</td><td>Internet or VPN</td><td>Open</td><td>Q-002</td></tr>

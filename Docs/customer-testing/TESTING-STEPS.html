@@ -736,6 +736,75 @@ print(urllib.request.urlopen(req).read())</code></p>
 </tr>
 </tbody>
 </table>
+<h3>7.1a The enrol body, field by field (steps 8 and 9)</h3>
+<p>Swagger (<code>/docs</code>, section <strong>faces</strong>, <code>POST /v1/faces/enroll</code>) fills the body with <code>null</code> and the word <code>"string"</code>. That body does not work as it is: it has no photo and the three required fields hold the word "string". Replace each field as below. A field set to <code>null</code> is the same as leaving it out. The same table is in the sheet <strong>Enrol body fields</strong> of <code>TESTING-CHECKLIST.xlsx</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value to enter</th>
+<th>Required?</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frames</code></td>
+<td><code>["&lt;base64 of photo 1&gt;", "&lt;base64 of photo 2&gt;", "&lt;base64 of photo 3&gt;"]</code></td>
+<td>One of <code>frames</code> or <code>image</code></td>
+<td>The enrolment photos of one person: 2 to 5 photos (the test uses 3), each written as base64 text. If both <code>frames</code> and <code>image</code> are sent, <code>frames</code> wins.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>null</code> (or one base64 text, when you send a single photo instead of <code>frames</code>)</td>
+<td>One of <code>frames</code> or <code>image</code></td>
+<td>A single photo as base64 text; use it only when you do not send <code>frames</code>.</td>
+</tr>
+<tr>
+<td><code>ir_image</code></td>
+<td><code>null</code></td>
+<td>No</td>
+<td>An infrared photo from a second camera. The test PC has none, so leave it null.</td>
+</tr>
+<tr>
+<td><code>challenge_id</code></td>
+<td><code>null</code></td>
+<td>No</td>
+<td>The number of a live-person challenge (from <code>POST /v1/sessions/challenge</code>) when the photos were taken under it. Not used in the enrolment test. If used: 16 to 128 letters, digits, dash or underscore.</td>
+</tr>
+<tr>
+<td><code>external_user_id</code></td>
+<td><code>E-001</code> (then <code>E-002</code>, <code>E-003</code>)</td>
+<td>Yes</td>
+<td>The employee id in your own system. 1 to 64 characters; starts with a letter or digit; then letters, digits and <code>. _ : @ -</code> only. The same id cannot be enrolled twice in a tenant.</td>
+</tr>
+<tr>
+<td><code>full_name</code></td>
+<td><code>Person One</code></td>
+<td>Yes</td>
+<td>The name as it should appear in lists. 1 to 200 characters of plain text.</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td><code>site-1</code></td>
+<td>Yes</td>
+<td>The site or gate group. 1 to 64 characters: letters, digits, dash or underscore (no spaces). Use the same text for every person of the same site.</td>
+</tr>
+<tr>
+<td><code>metadata</code></td>
+<td><code>null</code> (or for example <code>{"department": "Finance", "badge": "B-17"}</code>)</td>
+<td>No</td>
+<td>Extra details kept with the person: up to 20 entries; each name 1 to 40 characters (letters, digits <code>. _ -</code>); each value up to 200 characters; under 4000 bytes in all.</td>
+</tr>
+<tr>
+<td><code>require_liveness</code></td>
+<td><code>null</code> (or <code>true</code> / <code>false</code>, without quotes)</td>
+<td>No</td>
+<td><code>null</code> follows the tenant's own setting; <code>true</code> forces the live-person check for this enrolment; <code>false</code> skips it. It must be the word true or false, not the text "true".</td>
+</tr>
+</tbody>
+</table>
+<p>Ready to use (3 photos, no extras): <code>{"external_user_id": "E-001", "full_name": "Person One", "group_id": "site-1", "frames": ["&lt;B64&gt;", "&lt;B64&gt;", "&lt;B64&gt;"]}</code>. Replace each <code>&lt;B64&gt;</code> with one photo as base64 text. The headers are <code>X-API-Key</code>, <code>Idempotency-Key</code> (a new text for every enrol call) and <code>Content-Type: application/json</code>.</p>
 <h3>7.2 How to test a live photo</h3>
 <p>There are three ways; the first needs no extra call.</p>
 <ol>
