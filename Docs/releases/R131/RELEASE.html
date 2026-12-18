@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R131 - Photo to base64 helper (img2b64.py), with steps in the checklist, the testing steps and Swagger</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R131 - Photo to base64 helper (img2b64.py), with steps in the checklist, the testing steps and Swagger</h1>
+<p>Version 0.1 - cut 18 December 2026. Customer: ABC (placeholder). Status: <strong>Built and tested; the Swagger text on Railway changes only when the recognition API is deployed</strong> (deployment not yet done). Asked by the owner: testers could not tell how to turn a photo into base64 or where to keep the photos and the generated files.</p>
+<h2>Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Title</th>
+<th>Epic</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-SEC01-026</td>
+<td>Swagger and the customer testing pack explain how to put a photo into a call</td>
+<td>EPIC-SEC-01</td>
+<td>S256</td>
+</tr>
+</tbody>
+</table>
+<h2>What changed</h2>
+<ul>
+<li><strong>New helper</strong> <code>Docs/customer-testing/img2b64.py</code> (Python 3.8+, standard library only, no key, sends nothing): turns JPG, JPEG and PNG photos into base64 text files, or builds the whole JSON body of a call (<code>--body enroll | verify | identify | liveness | inspect | complete</code>).</li>
+<li><strong>Where the files go:</strong> photos in a folder <code>photos</code>, generated files in <code>base64</code>, both next to the helper; both places can be changed with <code>--photos &lt;folder&gt;</code> and <code>--out &lt;folder&gt;</code> (or the settings <code>FDAPI_PHOTOS</code> and <code>FDAPI_BASE64</code>); a photo can also be given by full path.</li>
+<li><strong>Safety checks before anything is sent:</strong> the type is read from the content (JPEG or PNG), a picture above 12 MB is refused, a burst must have 2 to 5 photos (inspect exactly 1), and the options a call needs must be given.</li>
+<li><strong>Checklist</strong> (<code>TESTING-CHECKLIST.xlsx</code>): new sheet "Photos to base64" (folder layout, every command, how to use the file in Swagger or curl, the two location parameters, what each message means); the steps that carry photos point to it; the sheet "How to send a photo" mentions the helper.</li>
+<li><strong>TESTING-STEPS</strong> (md and html): new 7.0a with the same steps and an example run; step 7 now names the helper.</li>
+<li><strong>Swagger:</strong> the page now opens with the section "How to put a photo into a call (img2b64.py)" (steps, command table, example run and the start of the file written), and each call's text carries its own exact command. <code>Docs/openapi/recognition-api.json</code> and <code>index.html</code> exported again.</li>
+</ul>
+<p>Files: Docs/customer-testing/img2b64.py (new); backend apps/recognition_api/documentation/openapi_field_docs.py.</p>
+<p>Tests: helper tried by hand on sample files (all photos, some photos, each body kind, a text file renamed .jpg refused, empty folder, missing options, folders from settings); documentation and security backend tests pass (571 passed, 3 xfailed); lint and structure checks clean.</p>
+<h2>Not in this release</h2>
+<ul>
+<li>A graphical tool; the helper is a command line program.</li>
+<li>Resizing large pictures for the user (the helper only refuses above 12 MB).</li>
+</ul>
+<h2>Open points</h2>
+<ul>
+<li><strong>Deploy:</strong> the Railway recognition API shows the new Swagger text after its next deployment.</li>
+<li><strong>Epics still pending:</strong> <code>Docs/releases/planned/PENDING-EPICS.md</code>, <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</li>
+</ul>
+<h2>Regression gate</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression of all earlier releases</td>
+<td>Pass (documentation and security backend tests 571 passed, 3 xfailed; ruff and structure checks clean)</td>
+</tr>
+<tr>
+<td>Regression of this release</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Security (S) cases</td>
+<td>Pass (documentation and a local helper only; nothing is sent, no key is read)</td>
+</tr>
+<tr>
+<td>Open S1 / S2 defects</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Go / no-go</td>
+<td><strong>Go</strong> (18 December 2026)</td>
+</tr>
+</tbody>
+</table></main></body></html>

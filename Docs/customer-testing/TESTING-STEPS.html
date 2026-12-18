@@ -111,7 +111,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <p><strong>Step 6.</strong> Optional: open https://recognition-api-production-85723788.up.railway.app/docs (the Swagger page). Press <strong>Authorize</strong>, paste the key, and look at the calls under <em>faces</em>. Use <strong>enroll</strong>, <strong>verify</strong> and <strong>identify</strong> for the main test; <strong>inspect-frame</strong> and <strong>liveness</strong> are optional (steps 21 and 22). The challenge call is not part of this test.<br />
 <em>Expected:</em> The page lists the calls; you can try them there instead of the helper. If Swagger does not work for you, use section 7: it gives the exact address and body of every step for Postman or curl.</p>
 <h3>C. Prepare</h3>
-<p><strong>Step 7.</strong> Download the pack (<code>fdapi_test.py</code> and your photos in one folder). Set the key and address: PowerShell <code>$env:FDAPI_KEY = "fdk_..."</code> and <code>$env:FDAPI_URL = "https://recognition-api-production-85723788.up.railway.app"</code>; Linux, Mac or Git Bash <code>export FDAPI_KEY="fdk_..."</code> and <code>export FDAPI_URL="https://recognition-api-production-85723788.up.railway.app"</code>.<br />
+<p><strong>Step 7.</strong> Download the pack (<code>fdapi_test.py</code>, the photo helper <code>img2b64.py</code> and your photos in one folder; photos go in a folder <code>photos</code>, see 7.0a). Set the key and address: PowerShell <code>$env:FDAPI_KEY = "fdk_..."</code> and <code>$env:FDAPI_URL = "https://recognition-api-production-85723788.up.railway.app"</code>; Linux, Mac or Git Bash <code>export FDAPI_KEY="fdk_..."</code> and <code>export FDAPI_URL="https://recognition-api-production-85723788.up.railway.app"</code>.<br />
 <em>Expected:</em> <code>python fdapi_test.py -h</code> prints the help.</p>
 <h3>D. Enrol</h3>
 <p><strong>Step 8.</strong> Enrol person 1 with the three enrolment photos: <code>python fdapi_test.py enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg</code><br />
@@ -278,6 +278,93 @@ body = {"external_user_id": "E-001", "group_id": "site-1", "frames": [b64("a.jpg
 req = urllib.request.Request("https://recognition-api-production-85723788.up.railway.app/v1/faces/verify", json.dumps(body).encode(), {"X-API-Key": KEY, "Content-Type": "application/json"})
 print(urllib.request.urlopen(req).read())</code></p>
 <p>A <strong>live photo</strong> is not a different file: it is a burst of 2 to 5 photos taken one after another from the camera, all in <code>frames</code> (see 7.2). A gate terminal does the same in its own software. Swagger cannot pick a file, so use way 1 or 2. Answers: HTTP 200 with <code>matched</code> or <code>not_matched</code>, or a documented refusal; HTTP 400 <code>INVALID_IMAGE</code> means a photo was not plain base64 or two photos had different sizes; HTTP 401 means the key is missing or wrong.</p>
+<h3>7.0a Turning photos into base64 with the helper img2b64.py</h3>
+<p>The helper <code>img2b64.py</code> (in the same folder as <code>fdapi_test.py</code>; Python 3.8 or newer, standard library only) makes the base64 text of your photos, or the whole JSON body of a call. It needs no key and sends nothing. The same steps are in the sheet <strong>Photos to base64</strong> of <code>TESTING-CHECKLIST.xlsx</code> and at the top of the Swagger page.</p>
+<p><strong>Where things go.</strong> Put the photos (JPG, JPEG or PNG, each up to 12 MB) in a folder called <code>photos</code> next to the helper; the generated files are written to a folder called <code>base64</code> next to it (both folders are made for you if missing). You can use other places:</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Default</th>
+<th>How to change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your photos (input)</td>
+<td><code>photos</code> next to the helper</td>
+<td><code>--photos &lt;folder&gt;</code> or the setting <code>FDAPI_PHOTOS</code></td>
+</tr>
+<tr>
+<td>Generated files (output)</td>
+<td><code>base64</code> next to the helper</td>
+<td><code>--out &lt;folder&gt;</code> or the setting <code>FDAPI_BASE64</code></td>
+</tr>
+<tr>
+<td>One photo anywhere</td>
+<td>-</td>
+<td>give its full path instead of its name</td>
+</tr>
+</tbody>
+</table>
+<p>Example folder (<code>C:\fdapi-pack</code>): <code>img2b64.py</code>, <code>fdapi_test.py</code>, <code>photos\p1_a.jpg</code>, <code>photos\p1_b.jpg</code>, <code>photos\p1_c.jpg</code>; after running, <code>base64\p1_a.jpg.b64.txt</code> and so on.</p>
+<p><strong>Steps</strong>
+1. Open a terminal in the pack folder; <code>python img2b64.py -h</code> prints the help.
+2. One text file per photo: <code>python img2b64.py</code> (all photos of the folder) or <code>python img2b64.py p1_a.jpg p1_b.jpg</code>. Each file <code>base64\&lt;photo&gt;.b64.txt</code> is one long line starting <code>/9j/</code> (JPEG) or <code>iVBOR</code> (PNG).
+3. Or the whole body of a call, with the photos inside:</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Command</th>
+<th>File written</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enrol</td>
+<td><code>python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg</code></td>
+<td><code>base64\enroll-body.json</code></td>
+</tr>
+<tr>
+<td>Verify</td>
+<td><code>python img2b64.py --body verify --user E-001 --group site-1 b1.jpg b2.jpg b3.jpg</code></td>
+<td><code>base64\verify-body.json</code></td>
+</tr>
+<tr>
+<td>Identify</td>
+<td><code>python img2b64.py --body identify --group site-1 c1.jpg c2.jpg c3.jpg</code></td>
+<td><code>base64\identify-body.json</code></td>
+</tr>
+<tr>
+<td>Live-person check</td>
+<td><code>python img2b64.py --body liveness d1.jpg d2.jpg d3.jpg</code></td>
+<td><code>base64\liveness-body.json</code></td>
+</tr>
+<tr>
+<td>Inspect one frame</td>
+<td><code>python img2b64.py --body inspect --mode verify e1.jpg</code></td>
+<td><code>base64\inspect-body.json</code></td>
+</tr>
+<tr>
+<td>Finish a head turn</td>
+<td><code>python img2b64.py --body complete --token &lt;challenge_token&gt; t1.jpg t2.jpg t3.jpg</code></td>
+<td><code>base64\complete-body.json</code></td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li><strong>Swagger:</strong> open the call, click <strong>Try it out</strong>, authorize with your key, delete the text in <strong>Edit Value</strong>, paste the whole content of the <code>...-body.json</code> file, click <strong>Execute</strong>. <strong>curl or Postman:</strong> <code>curl -X POST "$FDAPI_URL/v1/faces/enroll" -H "X-API-Key: $FDAPI_KEY" -H "Content-Type: application/json" -H "Idempotency-Key: &lt;new text&gt;" --data @base64/enroll-body.json</code>.</li>
+</ol>
+<p>Example run:</p>
+<p>```</p>
+<blockquote>
+<p>python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg
+Body written: C:\fdapi-pack\base64\enroll-body.json  (412874 bytes)
+Send it to /v1/faces/enroll (Swagger: paste the file content into Edit Value; curl: --data @base64/enroll-body.json).
+```</p>
+</blockquote>
+<p>If the helper stops: <em>Photo not found</em> (copy the photo into the photos folder or give its full path); <em>not a JPEG or PNG picture</em> (export the picture as JPG or PNG); <em>takes pictures up to 12 MB</em> (make it smaller); <em>takes 2 to 5 photos</em> (inspect takes exactly 1); <em>also give --user ...</em> (add the named options).</p>
 <h3>7.1 Per step</h3>
 <p>Six columns for every step: the <strong>Method</strong> and the <strong>Full URL</strong> to use, the <strong>Headers</strong> to send, the <strong>Body (JSON)</strong>, the <strong>Values and approach</strong>, and <strong>In plain words</strong> what you are doing. The same table is in the checklist (<code>TESTING-CHECKLIST.xlsx</code>, columns E to J; Done and Notes are the last two columns).</p>
 <table>

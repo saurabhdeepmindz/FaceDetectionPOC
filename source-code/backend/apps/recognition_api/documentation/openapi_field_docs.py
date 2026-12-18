@@ -17,7 +17,7 @@
 from typing import Any
 
 PHOTO = "/9j/4AAQSkZJRgABAQAAAQABAAD..."  # the start of a JPEG written as base64; a real photo is a very long text
-FRAMES = (("The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address). "
+FRAMES = (("The photos of one burst, taken one after another from the camera: 2 to 5, each written as base64 text (never an address); make the text with img2b64.py. "
            "Send frames or image. If both are sent, frames wins."), [PHOTO, PHOTO, PHOTO])
 IMAGE = ("One photo as base64 text. Use it only when you do not send frames; leave it out otherwise.", PHOTO)
 IR_IMAGE = ("An infrared photo from a second camera, as base64 text. Leave it out when there is no infrared camera.", PHOTO)
@@ -60,11 +60,67 @@ BODIES = {
     "/v1/faces/inspect-frame": {"image": PHOTO, "mode": "verify"},
     "/v1/faces/challenge-complete": {"challenge_token": "Kf3x9Qz1Lm8Vb2Nc7Rt4Yh6Uj0Wd5Sa", "frames": [PHOTO, PHOTO, PHOTO]},
 }
-NOTE = " In the box below, replace the short photo text with real photos written as base64 (see the customer testing sheet How to send a photo)."
+COMMANDS = {
+    "/v1/faces/enroll": 'python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg',
+    "/v1/faces/verify": "python img2b64.py --body verify --user E-001 --group site-1 b1.jpg b2.jpg b3.jpg",
+    "/v1/faces/identify": "python img2b64.py --body identify --group site-1 c1.jpg c2.jpg c3.jpg",
+    "/v1/faces/liveness": "python img2b64.py --body liveness d1.jpg d2.jpg d3.jpg",
+    "/v1/faces/inspect-frame": "python img2b64.py --body inspect --mode verify e1.jpg",
+    "/v1/faces/challenge-complete": "python img2b64.py --body complete --token <challenge_token> t1.jpg t2.jpg t3.jpg",
+}
+NOTE = (" The photo text in the example box is only a placeholder. To make the real body: put your photos (JPG or PNG) in the folder `photos`, "
+        "then run the helper `img2b64.py` of the customer testing pack, for example: `{command}`. It writes `base64/<call>-body.json`; "
+        "paste the content of that file into the box below (or send it with curl: `--data @base64/<call>-body.json`). "
+        "Other places can be given with `--photos <folder>` (the photos) and `--out <folder>` (the generated files). "
+        "To get one photo as base64 text only, run `python img2b64.py a.jpg`; the text is in `base64/a.jpg.b64.txt`. "
+        "Steps: customer testing checklist, sheet Photos to base64.")
+
+
+PHOTO_GUIDE = """
+
+## How to put a photo into a call (img2b64.py)
+
+A photo goes into the body as **base64 text**, never as a file or an address. The helper `img2b64.py` (in the customer testing pack, next to `fdapi_test.py`) makes that text for you. It needs only Python 3.8 or newer, no key, and sends nothing.
+
+**1. Put the photos in a folder.** The helper looks in `photos` (next to the helper) for JPG, JPEG or PNG files up to 12 MB. Change the place with `--photos <folder>` (or the setting `FDAPI_PHOTOS`).
+
+**2. Make the text or the whole body.** Generated files go to `base64` (change with `--out <folder>` or the setting `FDAPI_BASE64`).
+
+| What you want | Command | File written |
+|---|---|---|
+| One text file per photo | `python img2b64.py` (all photos) or `python img2b64.py p1_a.jpg` | `base64/p1_a.jpg.b64.txt` |
+| The whole enrol body | `python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg` | `base64/enroll-body.json` |
+| The whole verify body | `python img2b64.py --body verify --user E-001 --group site-1 b1.jpg b2.jpg b3.jpg` | `base64/verify-body.json` |
+| The whole identify body | `python img2b64.py --body identify --group site-1 c1.jpg c2.jpg c3.jpg` | `base64/identify-body.json` |
+| Live-person check | `python img2b64.py --body liveness d1.jpg d2.jpg d3.jpg` | `base64/liveness-body.json` |
+| One frame to inspect | `python img2b64.py --body inspect --mode verify e1.jpg` | `base64/inspect-body.json` |
+| Finish a head-turn challenge | `python img2b64.py --body complete --token <challenge_token> t1.jpg t2.jpg t3.jpg` | `base64/complete-body.json` |
+
+**3. Use it.** In Swagger open the call, click **Try it out**, delete the text in **Edit Value**, paste the content of the `...-body.json` file and click **Execute** (authorize with your key first). With curl: `curl -X POST "$FDAPI_URL/v1/faces/enroll" -H "X-API-Key: $FDAPI_KEY" -H "Content-Type: application/json" --data @base64/enroll-body.json`.
+
+**Example.** Photos `p1_a.jpg`, `p1_b.jpg`, `p1_c.jpg` are in `photos`:
+
+```
+> python img2b64.py --body enroll --user E-001 --name "Person One" --group site-1 p1_a.jpg p1_b.jpg p1_c.jpg
+Body written: C:\\fdapi-pack\\base64\\enroll-body.json  (412874 bytes)
+Send it to /v1/faces/enroll (Swagger: paste the file content into Edit Value; curl: --data @base64/enroll-body.json).
+```
+
+The file starts like this (the photo text is very long; shortened here):
+
+```
+{"external_user_id": "E-001", "full_name": "Person One", "group_id": "site-1", "frames": ["/9j/4AAQSkZJRgABAQAAAQABAAD...", "/9j/4AAQSkZJRgABAQAAAQABAAD...", "/9j/4AAQSkZJRgABAQAAAQABAAD..."]}
+```
+
+A file that is not really a JPEG or PNG, a picture above 12 MB, or a wrong number of photos (2 to 5 for a burst) is refused by the helper with a plain message before anything is sent.
+"""
 
 
 def apply(spec: dict[str, Any]) -> dict[str, Any]:
     """Puts the field texts, the example values and the example bodies on the document (in place) and returns it."""
+    info = spec.setdefault("info", {})
+    if PHOTO_GUIDE not in str(info.get("description", "")):
+        info["description"] = str(info.get("description", "")) + PHOTO_GUIDE
     schemas = spec.get("components", {}).get("schemas", {})
     for model, fields in FIELDS.items():
         properties = schemas.get(model, {}).get("properties", {})
@@ -77,7 +133,7 @@ def apply(spec: dict[str, Any]) -> dict[str, Any]:
         if operation is None or "requestBody" not in operation:
             continue
         operation["requestBody"]["content"]["application/json"]["example"] = body
-        operation["description"] = str(operation.get("description", "")) + NOTE
+        operation["description"] = str(operation.get("description", "")) + NOTE.replace("{command}", COMMANDS[path])
     _challenge_and_erase(spec)
     return spec
 
