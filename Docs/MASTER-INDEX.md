@@ -74,7 +74,7 @@ Every document set sits under `docs/modules/<MODULE>/<set>/<EPIC>/`. Modules: LG
 | Release R130 (S255) | `releases/R130/` | 18 Dec 2026 | Closed, pushed and deployed (Railway recognition API) |
 | Release R131 (S256) | `releases/R131/` | 18 Dec 2026 | Closed, pushed and deployed (Railway recognition API, Vercel) |
 | Release R132 (S257) | `releases/R132/` | 18 Dec 2026 | Closed, pushed and deployed (Railway recognition API, Vercel) |
-| Release R133 (S258, S259) | `releases/R133/` | 23 Dec 2026 | Built and tested on branch `release/R133-stored-photo-tuning`; not merged, not deployed |
+| Release R133 (S258, S259) | `releases/R133/` | 23 Dec 2026 | Closed, merged to main and deployed 23 Dec 2026 (Railway admin API with migration 0039, recognition API, console) |
 | Customer Release Notes R133, runbook `runbook/TENANT-PHOTO-LIMITS.md` | `releases/R133/CUSTOMER-RELEASE-NOTE-R133.md` | 23 Dec 2026 | New; customer name placeholder XYZ |
 | FRD addendum v0.13, HLD v0.16, CR-FDAPI-0003 | `FRD/FRD-ADDENDUM-v0.13.md`, `HLD/FDAPI_HLD-v0.16.md`, `change-requests/CR-FDAPI-0003-customer-testing-photo-limits-v0.1.md` | 23 Dec 2026 | FR-021.7 to 021.9, FR-017.12, FR-009.5, FR-045.4 |
 | Customer feedback analysis and acceptance replay | `reports/CUSTOMER-FEEDBACK-ANALYSIS-2026-12-23.md`, `reports/R133-ACCEPTANCE-REPLAY-2026-12-23.md` | 23 Dec 2026 | New |

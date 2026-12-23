@@ -1,6 +1,6 @@
 # Release R133 - Stored-photo tuning (sprints S258, S259)
 
-Branch `release/R133-stored-photo-tuning`, built on tag `R132`. Not merged, not deployed.
+Built on tag `R132` on branch `release/R133-stored-photo-tuning`, merged into main (f4d8d74) and pushed on 23 Dec 2026. Deployed to Railway on 23 Dec 2026 from main 5de19dc: admin-api (migration 0039 ran), recognition-api and console, all SUCCESS. No tenant has the preset yet.
 
 ## Why
 Customer testing of 22 Dec 2026 refused many photos for head tilt, face size and position, and the live-person check. Evidence: `Docs/reports/CUSTOMER-FEEDBACK-ANALYSIS-2026-12-23.md`. Change request: CR-FDAPI-0003.
