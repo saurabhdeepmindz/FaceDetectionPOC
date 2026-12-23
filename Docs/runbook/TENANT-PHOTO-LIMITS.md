@@ -29,7 +29,7 @@ All steps need the Super Administrator role. A Support person can read only.
 2. **Set directly.** Console page **Change a Parameter Directly** (`/platform/parameter-direct`): choose the tenant and the key, enter the value and a reason. API: `PUT /admin/v1/platform/tenants/{tenant_id}/parameters/{key}`. It records a request that is approved at once, so it appears in **Parameter History**. Use it when the customer asks for the preset by e-mail or the Administrator cannot reach the page.
 3. **Look at what a tenant has.** `GET /admin/v1/platform/tenants/{tenant_id}/parameters` returns each key with its range, default and the value in force. **Parameter History** (`/platform/parameter-history`) lists who asked, who decided, when, the old and the new value.
 
-Every step is audited. The five photo keys are saved in the tenant's policy row (migration 0039) and read by the device API within about 30 seconds; no restart is needed.
+Every step is audited and listed in Parameter History (the "Policy changes" table in the Audit Log Viewer does not show changes made through approval). The five photo keys are saved in the tenant's policy row (migration 0039) and read by the device API within about 30 seconds; no restart is needed.
 
 ## Tenant Administrator: the policy page
 Console page **Match Strictness and Policy** (`/policy`; only the tenant Administrator, a Viewer and a platform person get 403).

@@ -89,7 +89,7 @@ The exact steps are in "Test for strangers and fake photos" (section 9) of `TEST
 Your test passes when no stranger is accepted and no printed or screen photo is accepted as live. If one is accepted, we will not switch the new values on for those two settings. We will talk with you first.
 
 ## 8. How the values are applied, and how to go back
-**To apply.** Your Administrator opens Match Strictness and Policy, presses "Fill in the values for photos from phones", changes any value if needed, writes a reason and asks for approval. Our platform administrator approves it. Or, on your request, our platform administrator sets the values for your tenant directly. The new values are in use within about 30 seconds of the approval. Every change is recorded: who asked, who decided, when, the old and the new value.
+**To apply.** Your Administrator opens Match Strictness and Policy, presses "Fill in the values for photos from phones", changes any value if needed, writes a reason and asks for approval. Our platform administrator approves it. Or, on your request, our platform administrator sets the values for your tenant directly. The new values are in use within about 30 seconds of the approval. Every change is recorded and listed in **Parameter History**: who asked, who decided, when, the old and the new value, the reason and the note. (The "Policy changes" table in the Audit Log Viewer does not list these changes.)
 
 **To go back.** Ask us for the standard values (the old column in section 4). We set them and they are in use within about 30 seconds. Nothing is lost: people already enrolled stay enrolled.
 

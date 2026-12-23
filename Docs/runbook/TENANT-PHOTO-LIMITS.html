@@ -94,7 +94,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <li><strong>Set directly.</strong> Console page <strong>Change a Parameter Directly</strong> (<code>/platform/parameter-direct</code>): choose the tenant and the key, enter the value and a reason. API: <code>PUT /admin/v1/platform/tenants/{tenant_id}/parameters/{key}</code>. It records a request that is approved at once, so it appears in <strong>Parameter History</strong>. Use it when the customer asks for the preset by e-mail or the Administrator cannot reach the page.</li>
 <li><strong>Look at what a tenant has.</strong> <code>GET /admin/v1/platform/tenants/{tenant_id}/parameters</code> returns each key with its range, default and the value in force. <strong>Parameter History</strong> (<code>/platform/parameter-history</code>) lists who asked, who decided, when, the old and the new value.</li>
 </ol>
-<p>Every step is audited. The five photo keys are saved in the tenant's policy row (migration 0039) and read by the device API within about 30 seconds; no restart is needed.</p>
+<p>Every step is audited and listed in Parameter History (the "Policy changes" table in the Audit Log Viewer does not show changes made through approval). The five photo keys are saved in the tenant's policy row (migration 0039) and read by the device API within about 30 seconds; no restart is needed.</p>
 <h2>Tenant Administrator: the policy page</h2>
 <p>Console page <strong>Match Strictness and Policy</strong> (<code>/policy</code>; only the tenant Administrator, a Viewer and a platform person get 403).</p>
 <ol>
@@ -107,7 +107,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <ul>
 <li>Tenant side: <code>GET /admin/v1/policy</code> (tenant Administrator session) returns <code>policy</code> (the nine values in force), <code>defaults</code> (nine) and <code>ranges</code> (nine) and the last change. Before R133 it returned four values; clients that read four keep working.</li>
 <li>Platform side: <code>GET /admin/v1/platform/tenants/{tenant_id}/parameters</code>.</li>
-<li>A device API call answers with the limit that refused a photo in its hint; compare it with the value above. If a value was changed less than 30 seconds ago, wait and try again.</li>
+<li>If a value was changed less than 30 seconds ago, wait and read it again.</li>
 </ul>
 <h2>The floor of the live-person pass mark (platform setting)</h2>
 <p>The lowest pass mark a tenant may hold is a platform setting, not a console value.</p>
@@ -131,10 +131,10 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 </table>
 <p>The standard pass mark stays 0.58. The floor only widens what a tenant may ask for.</p>
 <p>Set it on <strong>both</strong> apps that read the catalogue, <code>admin-api</code> and <code>recognition-api</code>, to the same value:
-- <strong>Railway:</strong> service variable <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code> on each service (for example <code>railway variables --service admin-api --set FDAPI_POLICY_LIVENESS_FLOOR_PCT=45</code>), then redeploy or restart the service. Railway restarts a service when a variable changes.
+- <strong>Railway:</strong> service variable <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code> on each service (for example <code>railway variable set FDAPI_POLICY_LIVENESS_FLOOR_PCT=45 --service admin-api</code>), then redeploy or restart the service so it is read.
 - <strong>Docker compose (single server or production):</strong> add <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT: "45"</code> under <code>environment</code> of <code>admin-api</code> and <code>recognition-api</code> (a commented example is in <code>source-code/docker-compose.production.yml</code>), then <code>docker compose up -d admin-api recognition-api</code>.
 - <strong>Local run:</strong> set it in the shell before the start script.</p>
-<p>If the floor is raised above a value a tenant already holds, that tenant's saved value stays in the database but a request below the new floor is refused. Do not raise the floor above a value in use without first checking the tenants (step "Look at what a tenant has").</p>
+<p>Before raising the floor, check which tenants hold a live-person pass mark below the new floor (step "Look at what a tenant has"); a value must lie inside the allowed range.</p>
 <h2>Roll back</h2>
 <ul>
 <li><strong>One tenant:</strong> set the standard values with <strong>Change a Parameter Directly</strong> (or ask for them on the policy page and approve). In use within about 30 seconds. People already enrolled stay enrolled.</li>
