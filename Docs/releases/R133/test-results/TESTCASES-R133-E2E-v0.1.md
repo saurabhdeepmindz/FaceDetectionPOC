@@ -1,6 +1,6 @@
 # R133 end-to-end test cases and results
 
-Version 0.1, 23 December 2026. Release R133 (S258, S259). Run by the project team on a complete copy of the release built from the R133 code: PostgreSQL 16 with migrations to 0039, Redis, admin API, recognition API with the real models, and the console in a browser. A new test tenant was used (not a customer tenant). The photos are the customer's originals of 22 December 2026; they are customer data and are not in the repository. The script is `Docs/customer-testing-feedback/analysis/e2e_r133.py`.
+Version 0.1, 23 December 2026. Release R133 (S258, S259). Run twice by the project team: first on a complete local copy of the release, then (23 December 2026, evening) on the deployed Railway services with a test tenant `R133E2E` that was offboarded afterwards. The local copy had: PostgreSQL 16 with migrations to 0039, Redis, admin API, recognition API with the real models, and the console in a browser. A new test tenant was used each time (not a customer tenant). The photos are the customer's originals of 22 December 2026; they are customer data and are not in the repository. The script is `Docs/customer-testing-feedback/analysis/e2e_r133.py`.
 
 Method: the tenant started with the platform standard values. The 40 first-dataset enrolment photos and the 59 search photos were sent through the device API. The tenant Administrator then pressed the preset, asked for approval, a platform administrator approved, and the same photos were sent again after 45 seconds (the check reads saved values within 30 seconds). 29 of the 59 people were enrolled (the stored photo of each); the other 30 were not enrolled and act as strangers.
 
@@ -18,9 +18,10 @@ Method: the tenant started with the platform standard values. The 40 first-datas
 | TC-SEC01-030-E01 | US-SEC01-030 | The customer release note holds the nine values with old value and range, the measured results, the cautions and risks (section 10) and the end-to-end results (section 11). | Passed (document review) |
 | TC-API03-030-E90 | US-API03-030 | Fake photos (printed, on a phone screen) are not accepted as live at pass mark 0.50. | **Not run.** This is the customer's acceptance test (section 7 of the release note). No fake photos were available to us. |
 | TC-TEN06-020-E90 | US-TEN06-020 | About 100 independent strangers are not accepted at match line 0.50. | **Not run.** The people used here are other people from the customer's own sheet. |
-| TC-API04-020-E90 | US-API04-020 | The checks read the values on the deployed Railway service. | **Not run.** The Railway services were deployed and answer (console 200, recognition API ready); the end-to-end run was done on the local copy. |
+| TC-API04-020-E04 | US-API04-020 | The same run on the deployed Railway services (console, admin API, recognition API) with a new test tenant: standard values, preset, approval, same photos. | Passed: identical to the local run: standard 0 of 40 enrolled and 0 of 29 found; after approval 28 of 40 enrolled, 23 of 29 found as the right person, 0 wrong person, 0 of 30 non-enrolled people accepted; range error shown; 9 of 9 approved and in force on the page |
 
 ## Findings
+- **Railway gave the same figures as the local run**, photo by photo.
 - **Live check is the largest remaining refuser.** With the new values 4 of 40 enrolment photos and 5 of 29 search photos still fail the live check, 6 genuine people in the 29 searches were not found for that reason or for several faces.
 - **No wrong person was found** before or after, and none of the 30 non-enrolled people was accepted.
 - The audit "Policy changes" table in the Audit Log Viewer stays empty for changes made through approval; they are listed in Parameter History. The release note and the runbook say so.

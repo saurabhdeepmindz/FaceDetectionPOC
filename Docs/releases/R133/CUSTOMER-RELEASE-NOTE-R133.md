@@ -123,7 +123,7 @@ You asked for more tolerance on head tilt, distance and position, and for an eas
 **How to lower the risk.** Start with one gate or one group; keep the standard values on gates where a wrong acceptance matters most (a group can hold its own stricter limits); review the first two weeks of results with us; and go back to the standard values if anything looks wrong (section 8).
 
 ## 11. Test of the new version before release (23 December 2026)
-We ran your photos through a complete copy of the new version: console, approval, device API and database. We used a test tenant, not yours. The service started with the standard values; then the tenant asked for the section 4 values and the platform administrator approved them.
+We ran your photos through a complete copy of the new version: console, approval, device API and database. We used a test tenant, not yours, first on a local copy and then on the live platform; both gave the same results. The service started with the standard values; then the tenant asked for the section 4 values and the platform administrator approved them.
 
 | | With the standard values | With the section 4 values |
 |---|---|---|
