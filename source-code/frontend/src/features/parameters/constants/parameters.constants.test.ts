@@ -26,7 +26,7 @@ describe('constants (TC-PLT05-003-C01)', () => {
   it('names every strictness key', () => {
     for (const k of STRICTNESS_KEYS) expect(PARAMETER_NAMES[k]).toBeTruthy();
   });
-  it('lists the five photo-quality limits with the strictness keys and shows them as whole numbers (TC-PLT05-021-C01)', () => {
+  it('lists the five photo-quality limits with the strictness keys and shows them as whole numbers (TC-PLT05-030-C01)', () => {
     for (const k of ['min_face_height_percent', 'max_centre_offset_percent', 'max_yaw_deg', 'max_pitch_deg', 'max_roll_deg']) {
       expect(STRICTNESS_KEYS).toContain(k);
       expect(showValue(k, 35)).toBe('35');

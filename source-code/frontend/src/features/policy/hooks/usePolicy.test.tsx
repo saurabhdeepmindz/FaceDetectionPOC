@@ -143,7 +143,7 @@ describe('usePolicy (TC-TEN06-005-H01)', () => {
   });
 });
 
-describe('the gate limits and the preset (TC-TEN06-014-H01, TC-TEN06-015-H01)', () => {
+describe('the gate limits and the preset (TC-TEN06-020-H01, TC-TEN06-021-H01)', () => {
   it('a gate limit must be a whole number inside its range', () => {
     expect(fieldError('max_pitch_deg', '35', VIEW as never)).toBeNull();
     expect(fieldError('max_pitch_deg', '35.5', VIEW as never)).toBe('Enter a whole number.');

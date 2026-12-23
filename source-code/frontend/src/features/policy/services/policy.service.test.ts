@@ -75,7 +75,7 @@ describe('PolicyService (TC-TEN06-001-F02, TC-PLT05-020-F01)', () => {
     }
     expect((await svc(200, { nonsense: true }).service.read()).kind).toBe('failed');
   });
-  it('asks for the gate limits with their own keys in whole numbers, and shows their waiting changes (TC-TEN06-014-F02)', async () => {
+  it('asks for the gate limits with their own keys in whole numbers, and shows their waiting changes (TC-TEN06-020-F02)', async () => {
     const t = vi.fn().mockResolvedValue({ status: 201, body: {} });
     const r = await new PolicyService(t).request({ max_pitch_deg: 35, min_face_height_percent: 15 }, 'Phone photos');
     expect(r).toEqual({ kind: 'ok', asked: ['min_face_height_percent', 'max_pitch_deg'] });

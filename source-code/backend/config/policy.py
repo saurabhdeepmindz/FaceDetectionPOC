@@ -10,8 +10,8 @@
 @pseudo-source none (R133)
 @lld-synced v0.1
 @status   built
-@story    US-API03-005
-@subtask  ST-API03-005-BE-01
+@story    US-API03-030
+@subtask  ST-API03-030-BE-01
 """
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,11 +20,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class PolicySettings(BaseSettings):
     """
     @class PolicySettings
-    @story US-API03-005
-    @subtask ST-API03-005-BE-01
+    @story US-API03-030
+    @subtask ST-API03-030-BE-01
     In plain words: read once when the service starts (the catalogue and the policy ranges use the same value); a value outside 30 to 58 stops the start.
     @dependencies pydantic-settings
-    Class RTM: US-API03-005 | ST-API03-005-BE-01 | no contract
+    Class RTM: US-API03-030 | ST-API03-030-BE-01 | no contract
     """
 
     model_config = SettingsConfigDict(env_prefix="FDAPI_POLICY_", env_file=None, extra="ignore", case_sensitive=False, frozen=True)

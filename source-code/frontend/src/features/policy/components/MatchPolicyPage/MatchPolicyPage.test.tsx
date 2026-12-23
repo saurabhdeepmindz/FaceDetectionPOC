@@ -96,13 +96,13 @@ describe('MatchPolicyPage (TC-TEN06-005-J21)', () => {
     expect(screen.getByTestId('policy-waiting-min_face_px').textContent).toContain('A change to 90 is waiting for approval');
     expect(screen.queryByTestId('policy-waiting-match_threshold')).toBeNull();
   });
-  it('shows the five photo-quality limits with their ranges after the four older values (TC-TEN06-014-J21)', () => {
+  it('shows the five photo-quality limits with their ranges after the four older values (TC-TEN06-020-J21)', () => {
     show();
     for (const label of ['Smallest face height (percent of the picture)', 'Largest distance from the centre (percent)', 'Largest head turn left or right (degrees)', 'Largest head nod up or down (degrees)', 'Largest head roll (degrees)']) expect(screen.getByLabelText(label, { exact: true })).toBeTruthy();
     expect(screen.getByText(/Allowed range 5 to 60/)).toBeTruthy();
     expect(screen.getByTestId('policy-group-photo')).toBeTruthy();
   });
-  it('the preset button asks the page to fill the form (TC-TEN06-015-J21)', () => {
+  it('the preset button asks the page to fill the form (TC-TEN06-021-J21)', () => {
     const p = show();
     fireEvent.click(screen.getByRole('button', { name: 'Fill in the values for photos from phones' }));
     expect(p.onPreset).toHaveBeenCalled();

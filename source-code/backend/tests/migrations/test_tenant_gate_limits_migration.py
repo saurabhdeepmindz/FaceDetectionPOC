@@ -7,8 +7,8 @@
 @author   Project team
 @version  0.1.0
 @status   built
-@story    US-TEN06-014
-@subtask  ST-TEN06-014-BE-02
+@story    US-TEN06-020
+@subtask  ST-TEN06-020-BE-02
 """
 import uuid
 
@@ -32,13 +32,13 @@ def _open():
 
 
 def test_the_chain_links_0038_to_0039():
-    """@tc TC-TEN06-014-C01"""
+    """@tc TC-TEN06-020-C01"""
     m = load_migration(FILE)
     assert (m.revision, m.down_revision) == ("0039", "0038")
 
 
 def test_up_down_up_adds_and_removes_the_five_columns():
-    """@tc TC-TEN06-014-C02"""
+    """@tc TC-TEN06-020-C02"""
     connection, transaction = _open()
     try:
         names = lambda: {c["name"] for c in inspect(connection).get_columns("tenant_policy")}
@@ -55,7 +55,7 @@ def test_up_down_up_adds_and_removes_the_five_columns():
 
 
 def test_the_columns_are_nullable_and_an_old_row_stays_valid():
-    """@tc TC-TEN06-014-C03"""
+    """@tc TC-TEN06-020-C03"""
     connection, transaction = _open()
     try:
         tenant = str(uuid.uuid4())

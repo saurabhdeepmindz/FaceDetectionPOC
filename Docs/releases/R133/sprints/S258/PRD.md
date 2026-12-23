@@ -13,11 +13,11 @@ The customer tested 558 people and 30.6 percent were refused at enrolment (head 
 - Every change is audited with the old and the new value; a Viewer, a platform person without the right and a device key cannot change a tenant's values.
 
 ## 3. User stories
-- US-TEN06-014: As a tenant Administrator I want to ask for my own face height, centre and head angle limits so that photos taken on phones and at gates are not refused for small differences.
-- US-TEN06-015: As a tenant Administrator I want a one-click "stored photos" preset that fills the form with tested values so that I do not have to find the numbers myself.
-- US-PLT05-021: As a platform administrator I want the five new limits in the parameter catalogue, with ranges, so that I approve or set them like the other values.
-- US-API04-005: As a device I want the photo gate to use my tenant's saved limits so that the refusals match what my tenant asked for.
-- US-API03-005: As an operator I want the live-person pass mark floor to be a platform setting so that it can be tightened or loosened without code.
+- US-TEN06-020: As a tenant Administrator I want to ask for my own face height, centre and head angle limits so that photos taken on phones and at gates are not refused for small differences.
+- US-TEN06-021: As a tenant Administrator I want a one-click "stored photos" preset that fills the form with tested values so that I do not have to find the numbers myself.
+- US-PLT05-030: As a platform administrator I want the five new limits in the parameter catalogue, with ranges, so that I approve or set them like the other values.
+- US-API04-020: As a device I want the photo gate to use my tenant's saved limits so that the refusals match what my tenant asked for.
+- US-API03-030: As an operator I want the live-person pass mark floor to be a platform setting so that it can be tightened or loosened without code.
 
 ## 4. Technical architecture
 ```

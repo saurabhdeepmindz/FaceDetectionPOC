@@ -41,7 +41,7 @@ class GateProfilePolicy:
     def with_saved(self, min_face_px: int | None, max_head_angle_deg: int | None, limits: Mapping[str, float] | None = None) -> GateProfile:
         """
         @method GateProfilePolicy.with_saved
-        @story US-TEN06-003, US-API04-005
+        @story US-TEN06-003, US-API04-020
         The enrolment profile with the tenant's saved face size (pixels) and head angle (degrees). The one angle can only tighten pitch and roll, never loosen them.
         R133: a limit the tenant set for itself (`limits`: face height percent, distance from the centre, yaw, pitch, roll) is applied last and may loosen or tighten that one value.
         """

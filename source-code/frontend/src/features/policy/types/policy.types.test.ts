@@ -32,7 +32,7 @@ describe('readPolicy (TC-TEN06-001-F01)', () => {
   });
 });
 
-describe('readPolicy with the five gate limits (TC-TEN06-014-F01)', () => {
+describe('readPolicy with the five gate limits (TC-TEN06-020-F01)', () => {
   it('reads nine values, defaults and ranges', () => {
     const v = readPolicy({ ...VIEW, policy: { ...DEFAULTS, max_pitch_deg: 35 } });
     expect(v?.policy.max_pitch_deg).toBe(35);

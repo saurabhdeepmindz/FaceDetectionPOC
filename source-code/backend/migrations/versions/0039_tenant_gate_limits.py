@@ -11,8 +11,8 @@
 @pseudo-source none (R133)
 @lld-synced v0.1
 @status   built
-@story    US-TEN06-014
-@subtask  ST-TEN06-014-BE-02
+@story    US-TEN06-020
+@subtask  ST-TEN06-020-BE-02
 @owasp    A01 A03 A04
 """
 import sqlalchemy as sa

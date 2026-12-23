@@ -251,24 +251,24 @@ class TestTenantGateLimits:
     SET = PolicyValues(0.5, 80, 25, 0.5, min_face_height_percent=15, max_centre_offset_percent=35, max_yaw_deg=35, max_pitch_deg=35, max_roll_deg=25)
 
     def test_a_saved_limit_loosens_the_gate_profile_and_the_rest_keeps_the_standard(self):
-        """@tc TC-API04-005-P01"""
+        """@tc TC-API04-020-P01"""
         profile = GateProfilePolicy().with_saved(None, None, {"max_pitch_deg": 35, "min_face_height_percent": 15})
         standard = GateProfilePolicy().enrol_profile()
         assert profile.max_pitch == 35 and profile.min_face_height_pct == 15
         assert (profile.max_yaw, profile.max_roll, profile.max_center_offset_pct, profile.min_face_height_px) == (standard.max_yaw, standard.max_roll, standard.max_center_offset_pct, standard.min_face_height_px)
 
     def test_a_per_axis_limit_overrides_the_single_head_angle_and_may_loosen_it(self):
-        """@tc TC-API04-005-P02"""
+        """@tc TC-API04-020-P02"""
         profile = GateProfilePolicy().with_saved(None, 15, {"max_pitch_deg": 35})
         assert (profile.max_yaw, profile.max_pitch, profile.max_roll) == (15, 35, 15)
 
     def test_no_saved_limit_gives_the_behaviour_of_before(self):
-        """@tc TC-API04-005-P03"""
+        """@tc TC-API04-020-P03"""
         policy = GateProfilePolicy()
         assert policy.with_saved(80, 25, {}) == policy.with_saved(80, 25) == policy.enrol_profile()
 
     def test_the_reader_gives_the_gate_the_saved_limits_and_the_frame_guide_too(self):
-        """@tc TC-API04-005-P04"""
+        """@tc TC-API04-020-P04"""
         reader = SavedPolicyReader(Source(self.SET))
         run(prepare_policy(reader, TENANT))
         p = reader.profile_for(TENANT)
@@ -276,14 +276,14 @@ class TestTenantGateLimits:
         assert reader.limits().read(TENANT, None) == {"min_height_px": 80.0, "max_yaw": 35.0, "max_pitch": 35.0, "max_roll": 25.0, "min_height_pct": 15.0, "max_centre_offset_pct": 35.0}
 
     def test_a_group_limit_still_wins_over_the_tenant_limit(self):
-        """@tc TC-API04-005-P05"""
+        """@tc TC-API04-020-P05"""
         reader = SavedPolicyReader(Source(self.SET), group_limits_for=GroupSource({"g1": {"max_pitch": 28.0}}))
         run(prepare_policy(reader, TENANT))
         assert reader.limits().read(TENANT, "g1")["max_pitch"] == 28.0 and reader.limits().read(TENANT, "other")["max_pitch"] == 35.0
         assert reader.profile_overrides(TENANT, "g1") == {"max_pitch": 28.0}
 
     def test_the_limits_set_by_one_tenant_never_reach_another(self):
-        """@tc TC-API04-005-S01"""
+        """@tc TC-API04-020-S01"""
         reader = SavedPolicyReader(Source(self.SET))
         run(prepare_policy(reader, TENANT))
         other = str(uuid.uuid4())

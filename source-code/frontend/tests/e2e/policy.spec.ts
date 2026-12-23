@@ -9,7 +9,7 @@
  * @pseudo-source none
  * @lld-synced v0.1
  * @status   built
- * @story    US-TEN06-005, US-TEN06-007, US-TEN06-008
+ * @story    US-TEN06-005, US-TEN06-007, US-TEN06-008, US-TEN06-020, US-TEN06-021
  * @subtask  ST-TEN06-005-FE-08
  * @contract C-TEN06-01, C-TEN06-02
  *
@@ -20,8 +20,8 @@ import type { Page } from '@playwright/test';
 
 const json = (status: number, body: unknown) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
 const asRole = (page: Page, role: string) => page.route('**/admin/v1/auth/me', (route) => route.fulfill(json(200, { role })));
-const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.5, max: 0.95 } };
-const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85 };
+const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.45, max: 0.95 }, min_face_height_percent: { min: 5, max: 60 }, max_centre_offset_percent: { min: 10, max: 50 }, max_yaw_deg: { min: 5, max: 45 }, max_pitch_deg: { min: 5, max: 45 }, max_roll_deg: { min: 5, max: 45 } };
+const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85, min_face_height_percent: 20, max_centre_offset_percent: 25, max_yaw_deg: 25, max_pitch_deg: 20, max_roll_deg: 20 };
 const view = (over: Record<string, unknown> = {}) => ({ policy: DEFAULTS, defaults: DEFAULTS, ranges: RANGES, is_default: true, last_change: null, ...over });
 const URLS = { timeout: 20_000 };
 
@@ -67,6 +67,46 @@ test.describe('Match strictness and policy', () => {
     await expect(page.getByTestId('policy-note')).toContainText('Asked for approval: Minimum face size (pixels)', URLS);
     expect(sent).toEqual([{ key: 'min_face_px', value: 90, reason: 'Poor cameras' }]);
     await expect(page.getByLabel('Minimum face size (pixels)', { exact: true })).toHaveValue('80');
+  });
+
+  test('TC-TEN06-021-J30: the preset fills the whole form, sends nothing, and the five limits are then asked for with one reason', async ({ page }) => {
+    // @tc TC-TEN06-021-J30
+    await asRole(page, 'tenant_admin');
+    const sent: Array<{ key: string; value: number; reason: string }> = [];
+    await page.route('**/admin/v1/policy', (route) => route.fulfill(json(200, view())));
+    await page.route('**/admin/v1/parameters', (route) => route.fulfill(json(200, { items: [], read_only: false })));
+    await page.route('**/admin/v1/parameter-requests', (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill(json(201, { id: sent.length, state: 'waiting' }));
+    });
+    await page.goto('/policy', { timeout: URLS.timeout });
+    await expect(page.getByTestId('policy-group-photo')).toBeVisible(URLS);
+    await page.getByRole('button', { name: 'Fill in the values for photos from phones' }).click();
+    expect(sent).toEqual([]);
+    await expect(page.getByLabel('Largest head nod up or down (degrees)', { exact: true })).toHaveValue('35');
+    await expect(page.getByLabel('Smallest face height (percent of the picture)', { exact: true })).toHaveValue('15');
+    await expect(page.getByLabel('Live-person pass mark', { exact: true })).toHaveValue('0.5');
+    await page.getByTestId('policy-reason').fill('Photos from phones in the field');
+    await page.getByRole('button', { name: 'Ask for approval' }).click();
+    await expect(page.getByTestId('policy-note')).toContainText('Asked for approval', URLS);
+    const byKey = Object.fromEntries(sent.map((r) => [r.key, r.value]));
+    expect(byKey).toMatchObject({ min_face_height_percent: 15, max_centre_offset_percent: 35, max_yaw_deg: 35, max_pitch_deg: 35, max_roll_deg: 25, match_threshold_pct: 50, liveness_threshold_pct: 50, min_face_px: 60, max_head_angle_deg: 35 });
+    expect(sent.every((r) => r.reason === 'Photos from phones in the field')).toBe(true);
+    await page.screenshot({ path: 'tests/screenshots/policy-j30-preset.png', fullPage: true });
+  });
+
+  test('TC-TEN06-020-J30: a photo limit outside its range is said in words and cannot be asked for', async ({ page }) => {
+    // @tc TC-TEN06-020-J30
+    await asRole(page, 'tenant_admin');
+    await page.route('**/admin/v1/policy', (route) => route.fulfill(json(200, view())));
+    await page.goto('/policy', { timeout: URLS.timeout });
+    await expect(page.getByTestId('policy-form')).toBeVisible(URLS);
+    await page.getByLabel('Largest head nod up or down (degrees)', { exact: true }).fill('60');
+    await expect(page.getByTestId('policy-error-max_pitch_deg')).toHaveText('Value outside the allowed range. Choose a value from 5 to 45.');
+    await page.getByLabel('Largest head nod up or down (degrees)', { exact: true }).fill('30.5');
+    await expect(page.getByTestId('policy-error-max_pitch_deg')).toHaveText('Enter a whole number.');
+    await page.getByTestId('policy-reason').fill('Phone photos');
+    await expect(page.getByRole('button', { name: 'Ask for approval' })).toBeDisabled();
   });
 
   test('TC-PLT05-020-J30: a change that is waiting for approval is shown under its value', async ({ page }) => {
