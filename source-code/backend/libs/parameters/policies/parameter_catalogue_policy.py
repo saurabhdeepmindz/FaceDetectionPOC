@@ -17,6 +17,8 @@
 """
 from dataclasses import dataclass
 
+from config.policy import PolicySettings
+
 
 @dataclass(frozen=True)
 class Parameter:
@@ -42,9 +44,16 @@ CATALOGUE: tuple[Parameter, ...] = (
     Parameter("match_threshold_pct", "Match threshold (hundredths)", "hundredths", 42, 30, 60),
     Parameter("min_face_px", "Smallest face (pixels)", "pixels", 80, 40, 300),
     Parameter("max_head_angle_deg", "Largest head angle (degrees)", "degrees", 25, 5, 45),
-    Parameter("liveness_threshold_pct", "Liveness threshold (hundredths)", "hundredths", 58, 58, 95),
+    Parameter("liveness_threshold_pct", "Liveness threshold (hundredths)", "hundredths", 58, PolicySettings().liveness_floor_pct, 95),  # R133: the lowest value is the platform floor (default 45)
+    # R133: the gate limits a tenant may hold (whole numbers; the keys do not end in _pct so the console shows them as they are). The ranges equal the group-limit ranges.
+    Parameter("min_face_height_percent", "Smallest face height (percent of the picture)", "percent", 20, 5, 60),
+    Parameter("max_centre_offset_percent", "Largest distance from the centre (percent)", "percent", 25, 10, 50),
+    Parameter("max_yaw_deg", "Largest head turn left or right (degrees)", "degrees", 25, 5, 45),
+    Parameter("max_pitch_deg", "Largest head nod up or down (degrees)", "degrees", 20, 5, 45),
+    Parameter("max_roll_deg", "Largest head roll (degrees)", "degrees", 20, 5, 45),
 )
 POLICY_KEYS = ("match_threshold_pct", "min_face_px", "max_head_angle_deg", "liveness_threshold_pct")
+GATE_KEYS = ("min_face_height_percent", "max_centre_offset_percent", "max_yaw_deg", "max_pitch_deg", "max_roll_deg")  # R133: kept in tenant_policy columns too
 BY_KEY = {p.key: p for p in CATALOGUE}
 
 

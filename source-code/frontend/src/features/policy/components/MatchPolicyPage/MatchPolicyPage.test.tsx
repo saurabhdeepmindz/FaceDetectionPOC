@@ -19,13 +19,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { MatchPolicyPage } from './MatchPolicyPage';
 import type { MatchPolicyPageProps } from './MatchPolicyPage';
 
-const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.5, max: 0.95 } };
-const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85 };
+const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.45, max: 0.95 }, min_face_height_percent: { min: 5, max: 60 }, max_centre_offset_percent: { min: 10, max: 50 }, max_yaw_deg: { min: 5, max: 45 }, max_pitch_deg: { min: 5, max: 45 }, max_roll_deg: { min: 5, max: 45 } };
+const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85, min_face_height_percent: 20, max_centre_offset_percent: 25, max_yaw_deg: 25, max_pitch_deg: 20, max_roll_deg: 20 };
 const VIEW = { policy: DEFAULTS, defaults: DEFAULTS, ranges: RANGES, is_default: true, last_change: null };
-const DRAFT = { match_threshold: '0.42', min_face_px: '80', max_head_angle_deg: '25', liveness_threshold: '0.85' };
-const NO_ERRORS = { match_threshold: null, min_face_px: null, max_head_angle_deg: null, liveness_threshold: null };
+const DRAFT = { match_threshold: '0.42', min_face_px: '80', max_head_angle_deg: '25', liveness_threshold: '0.85', min_face_height_percent: '20', max_centre_offset_percent: '25', max_yaw_deg: '25', max_pitch_deg: '20', max_roll_deg: '20' };
+const NO_ERRORS = { match_threshold: null, min_face_px: null, max_head_angle_deg: null, liveness_threshold: null, min_face_height_percent: null, max_centre_offset_percent: null, max_yaw_deg: null, max_pitch_deg: null, max_roll_deg: null };
 function show(over: Partial<MatchPolicyPageProps> = {}) {
-  const props: MatchPolicyPageProps = { state: { kind: 'ready', view: VIEW }, draft: DRAFT, errors: NO_ERRORS, changed: false, valid: true, note: null, reason: '', onReason: vi.fn(), onEdit: vi.fn(), onSave: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn(), ...over };
+  const props: MatchPolicyPageProps = { state: { kind: 'ready', view: VIEW }, draft: DRAFT, errors: NO_ERRORS, changed: false, valid: true, note: null, reason: '', onReason: vi.fn(), onEdit: vi.fn(), onPreset: vi.fn(), onSave: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn(), ...over };
   render(<MatchPolicyPage {...props} />);
   return props;
 }
@@ -81,7 +81,7 @@ describe('MatchPolicyPage (TC-TEN06-005-J21)', () => {
   });
   it('shows each way the read can end', () => {
     for (const [kind, id] of [['loading', 'policy-loading'], ['forbidden', 'policy-forbidden'], ['failed', 'policy-failed']] as const) {
-      const { unmount } = render(<MatchPolicyPage {...({ state: { kind }, draft: null, errors: null, changed: false, valid: false, note: null, reason: '', onReason: vi.fn(), onEdit: vi.fn(), onSave: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn() } as MatchPolicyPageProps)} />);
+      const { unmount } = render(<MatchPolicyPage {...({ state: { kind }, draft: null, errors: null, changed: false, valid: false, note: null, reason: '', onReason: vi.fn(), onEdit: vi.fn(), onPreset: vi.fn(), onSave: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn() } as MatchPolicyPageProps)} />);
       expect(screen.getByTestId(id)).toBeTruthy();
       unmount();
     }
@@ -95,5 +95,23 @@ describe('MatchPolicyPage (TC-TEN06-005-J21)', () => {
     show({ state: { kind: 'ready', view: { ...VIEW, waiting: { min_face_px: { id: 7, value: 90 } } } } });
     expect(screen.getByTestId('policy-waiting-min_face_px').textContent).toContain('A change to 90 is waiting for approval');
     expect(screen.queryByTestId('policy-waiting-match_threshold')).toBeNull();
+  });
+  it('shows the five photo-quality limits with their ranges after the four older values (TC-TEN06-014-J21)', () => {
+    show();
+    for (const label of ['Smallest face height (percent of the picture)', 'Largest distance from the centre (percent)', 'Largest head turn left or right (degrees)', 'Largest head nod up or down (degrees)', 'Largest head roll (degrees)']) expect(screen.getByLabelText(label, { exact: true })).toBeTruthy();
+    expect(screen.getByText(/Allowed range 5 to 60/)).toBeTruthy();
+    expect(screen.getByTestId('policy-group-photo')).toBeTruthy();
+  });
+  it('the preset button asks the page to fill the form (TC-TEN06-015-J21)', () => {
+    const p = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in the values for photos from phones' }));
+    expect(p.onPreset).toHaveBeenCalled();
+    expect(screen.getByTestId('policy-preset-note').textContent).toContain('Nothing is sent until you ask for approval');
+  });
+  it('shows a waiting change of a gate limit and sends an edit of it to onEdit', () => {
+    const p = show({ state: { kind: 'ready', view: { ...VIEW, waiting: { max_pitch_deg: { id: 4, value: 35 } } } } });
+    expect(screen.getByTestId('policy-waiting-max_pitch_deg').textContent).toContain('35');
+    fireEvent.change(screen.getByLabelText('Largest head nod up or down (degrees)', { exact: true }), { target: { value: '30' } });
+    expect(p.onEdit).toHaveBeenCalledWith('max_pitch_deg', '30');
   });
 });

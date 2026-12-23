@@ -91,6 +91,11 @@ export const POLICY_CHANGES_TEXT = {
     min_face_px: 'Minimum face size (pixels)',
     max_head_angle_deg: 'Largest head angle (degrees)',
     liveness_threshold: 'Live-person pass mark',
+    min_face_height_percent: 'Smallest face height (percent)',
+    max_centre_offset_percent: 'Largest distance from the centre (percent)',
+    max_yaw_deg: 'Largest head turn (degrees)',
+    max_pitch_deg: 'Largest head nod (degrees)',
+    max_roll_deg: 'Largest head roll (degrees)',
   } as Record<string, string>,
   clock: (iso: string): string => iso.replace('T', ' ').slice(0, 16),
 } as const;

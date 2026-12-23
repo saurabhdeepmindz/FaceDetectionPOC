@@ -21,9 +21,19 @@ export const PARAMETER_KEY: Record<PolicyField, { key: string; scale: number }> 
   min_face_px: { key: 'min_face_px', scale: 1 },
   max_head_angle_deg: { key: 'max_head_angle_deg', scale: 1 },
   liveness_threshold: { key: 'liveness_threshold_pct', scale: 100 },
+  // R133: the five photo-quality limits are whole numbers and keep their own names.
+  min_face_height_percent: { key: 'min_face_height_percent', scale: 1 },
+  max_centre_offset_percent: { key: 'max_centre_offset_percent', scale: 1 },
+  max_yaw_deg: { key: 'max_yaw_deg', scale: 1 },
+  max_pitch_deg: { key: 'max_pitch_deg', scale: 1 },
+  max_roll_deg: { key: 'max_roll_deg', scale: 1 },
 };
 
-export const FIELDS = ['match_threshold', 'min_face_px', 'max_head_angle_deg', 'liveness_threshold'] as const;
+export const FIELDS = ['match_threshold', 'min_face_px', 'max_head_angle_deg', 'liveness_threshold', 'min_face_height_percent', 'max_centre_offset_percent', 'max_yaw_deg', 'max_pitch_deg', 'max_roll_deg'] as const;
+/** The five photo-quality limits (R133); the first four fields are the match and live-person values. */
+export const PHOTO_FIELDS = ['min_face_height_percent', 'max_centre_offset_percent', 'max_yaw_deg', 'max_pitch_deg', 'max_roll_deg'] as const;
+/** The fields that must be whole numbers. */
+export const WHOLE_FIELDS: ReadonlySet<string> = new Set(['min_face_px', 'max_head_angle_deg', ...PHOTO_FIELDS]);
 export type PolicyField = (typeof FIELDS)[number];
 export type PolicyValues = Record<PolicyField, number>;
 export type PolicyRanges = Record<PolicyField, { min: number; max: number }>;

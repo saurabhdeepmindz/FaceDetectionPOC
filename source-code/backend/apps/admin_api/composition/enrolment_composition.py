@@ -137,7 +137,8 @@ class _SavedConsolePolicyReader:
         values = self._values(tenant_id)
         if values is None:
             return None
-        return GateProfilePolicy().with_saved(int(values.min_face_px), int(values.max_head_angle_deg))
+        limits = getattr(values, "gate_limits", None)  # R133: the limits the tenant set for itself (face height, centre, yaw, pitch, roll)
+        return GateProfilePolicy().with_saved(int(values.min_face_px), int(values.max_head_angle_deg), limits() if callable(limits) else None)
 
     def pass_mark_for(self, tenant_id: str) -> float | None:
         values = self._values(tenant_id)

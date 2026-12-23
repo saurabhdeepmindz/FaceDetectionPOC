@@ -18,6 +18,19 @@ import type { PolicyField } from '../types/policy.types';
 
 export const POLICY_PATH = '/policy';
 
+/** R133: the values filled in by the preset button (tested on the photos of the December 2026 customer testing); each is inside the platform range. */
+export const PHONE_PHOTO_PRESET: Record<PolicyField, number> = {
+  match_threshold: 0.5,
+  min_face_px: 60,
+  max_head_angle_deg: 35,
+  liveness_threshold: 0.5,
+  min_face_height_percent: 15,
+  max_centre_offset_percent: 35,
+  max_yaw_deg: 35,
+  max_pitch_deg: 35,
+  max_roll_deg: 25,
+};
+
 export const POLICY_TEXT = {
   title: 'Match Strictness and Policy',
   intro: 'Ask for different check values within the limits the platform administrator set. A change takes effect when the platform administrator approves it. The values are for the whole tenant.',
@@ -33,7 +46,17 @@ export const POLICY_TEXT = {
     min_face_px: { label: 'Minimum face size (pixels)', help: 'A smaller face is refused.', step: 1 },
     max_head_angle_deg: { label: 'Largest head angle (degrees)', help: 'A head turned further is refused.', step: 1 },
     liveness_threshold: { label: 'Live-person pass mark', help: 'How sure the live-person check must be before a face counts.', step: 0.01 },
+    min_face_height_percent: { label: 'Smallest face height (percent of the picture)', help: 'A face that fills less of the picture height is refused as too far.', step: 1 },
+    max_centre_offset_percent: { label: 'Largest distance from the centre (percent)', help: 'A face further from the middle of the picture is refused.', step: 1 },
+    max_yaw_deg: { label: 'Largest head turn left or right (degrees)', help: 'A head turned further to a side is refused.', step: 1 },
+    max_pitch_deg: { label: 'Largest head nod up or down (degrees)', help: 'A head tilted further up or down is refused.', step: 1 },
+    max_roll_deg: { label: 'Largest head roll (degrees)', help: 'A head tilted further towards a shoulder is refused.', step: 1 },
   } as Record<PolicyField, { label: string; help: string; step: number }>,
+  groupMatch: 'Matching and the live-person check',
+  groupPhoto: 'Photo quality limits',
+  groupPhotoHelp: 'These decide which photos are refused before a face is matched. The standard values suit a person standing at a terminal; photos taken on phones or by a wall camera usually need wider limits.',
+  presetButton: 'Fill in the values for photos from phones',
+  presetNote: 'Fills the form with values tested on photos taken on phones in the field. Nothing is sent until you ask for approval; you can change any value first.',
   slider: (label: string): string => `${label} slider`,
   range: (min: number, max: number): string => `Allowed range ${min} to ${max}, set by the platform administrator.`,
   notNumber: 'Enter a number.',
