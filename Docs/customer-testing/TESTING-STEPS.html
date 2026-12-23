@@ -5,7 +5,7 @@ h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
 th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
 .go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>FaceDetectAPI - testing steps for the tenant</h1>
-<p>Version 0.4 - 16 December 2026 (steps 30 to 35 added for the new Dashboard panels; the old step 30 is now step 36; steps 1 to 29 are unchanged). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
+<p>Version 0.5 - 23 December 2026 (release R133: sections 8 and 9 added, steps 8.1 to 8.8 and 9.1 to 9.6; steps 1 to 36 are unchanged). Version 0.4 of 16 December 2026 added steps 30 to 35 for the Dashboard panels. For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).</p>
 <h2>1. What you will do</h2>
 <p>You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 35 are optional).</p>
 <table>
@@ -176,7 +176,7 @@ th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;
 <em>Expected:</em> <strong>Keep</strong> changes nothing. <strong>Yes, erase</strong> removes the person from the directory with the note "The person was erased." Open <strong>Recent checks</strong> again: the earlier checks of that person now say <em>Not recognised</em>, because erasing clears the outside ID from the check record. A verify for that ID answers <code>USER_NOT_ENROLLED</code>.</p>
 <p><strong>Step 35.</strong> Viewer (optional, needs a second account that we make for you as a Viewer): sign in as the Viewer and open <strong>Dashboard</strong>.<br />
 <em>Expected:</em> The same panels are readable, but there is <strong>no Add person and no Delete</strong> button, and the page says you are a Viewer.</p>
-<p>Settings that only the platform owner changes, so they are not tested here: the idle sign-out time (now 60 minutes), the photos per check (one by default; a call with fewer photos than the setting is refused with <code>INVALID_IMAGE</code>), and the gate limits you may set for your own groups on <strong>Match Strictness and Policy</strong> (card <em>Gate limits for each group</em>; a value outside the allowed range stops the whole save).</p>
+<p>Settings that only the platform owner changes, so they are not tested here: the idle sign-out time (now 60 minutes), the photos per check (one by default; a call with fewer photos than the setting is refused with <code>INVALID_IMAGE</code>), and the gate limits you may set for your own groups on <strong>Match Strictness and Policy</strong> (card <em>Gate limits for each group</em>; a value outside the allowed range stops the whole save). The nine tenant values of the same page are tested in section 8.</p>
 <h3>J. Report</h3>
 <p><strong>Step 36.</strong> Fill the Done column of the checklist (<code>TESTING-CHECKLIST.xlsx</code>), add notes for anything that failed, and send it to us together with the request_id of any failed call (the helper prints it).<br />
 <em>Expected:</em> We receive the checklist.</p>
@@ -899,4 +899,140 @@ Send it to /v1/faces/enroll (Swagger: paste the file content into Edit Value; cu
 <li><strong>On its own:</strong> <code>POST /v1/faces/liveness</code> with <code>{"frames":["&lt;B64&gt;","&lt;B64&gt;","&lt;B64&gt;"]}</code>. It answers <code>is_live</code> true or false. It needs the capability switched on for your tenant (otherwise 403 FEATURE_NOT_ENABLED).</li>
 <li><strong>With a challenge.</strong> <code>POST /v1/sessions/challenge</code> (add <code>?flash=true</code> for a flash sequence) answers a <code>challenge_id</code> that you pass as <code>"challenge_id"</code> in the body of liveness, verify or identify. If a check is refused with <strong>422 HEAD_TURN_CHALLENGE_REQUIRED</strong>, the answer holds a <code>challenge_token</code>; send <code>POST /v1/faces/challenge-complete</code> with <code>{"challenge_token":"...","frames":[2 to 5 new photos taken while the head turns]}</code> within about 35 seconds. The token works once and the answer is the answer of the check that was refused.</li>
 </ol>
-<p>Helper: <code>python fdapi_test.py liveness a.jpg b.jpg c.jpg</code>, <code>python fdapi_test.py challenge</code>, <code>python fdapi_test.py complete --token &lt;token&gt; t1.jpg t2.jpg t3.jpg</code>.</p></main></body></html>
+<p>Helper: <code>python fdapi_test.py liveness a.jpg b.jpg c.jpg</code>, <code>python fdapi_test.py challenge</code>, <code>python fdapi_test.py complete --token &lt;token&gt; t1.jpg t2.jpg t3.jpg</code>.</p>
+<h2>8. Match Strictness and Policy page: the nine values (release R133)</h2>
+<p>For the tenant Administrator. The page is <strong>Match Strictness and Policy</strong> in the console. Since 23 December 2026 (release R133) it holds nine values in two groups. Your values are applied after your own test (section 9); see <code>Docs/releases/R133/CUSTOMER-RELEASE-NOTE-R133.html</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Name on the page</th>
+<th>Standard</th>
+<th>Allowed range</th>
+<th>Values prepared for your tenant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matching and the live-person check</td>
+<td>Match strictness</td>
+<td>0.42</td>
+<td>0.30 to 0.60</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td></td>
+<td>Minimum face size (pixels)</td>
+<td>80</td>
+<td>40 to 300</td>
+<td>60</td>
+</tr>
+<tr>
+<td></td>
+<td>Largest head angle (degrees)</td>
+<td>25</td>
+<td>5 to 45</td>
+<td>35</td>
+</tr>
+<tr>
+<td></td>
+<td>Live-person pass mark</td>
+<td>0.58</td>
+<td>0.45 to 0.95</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>Photo quality limits</td>
+<td>Smallest face height (percent of the picture)</td>
+<td>20</td>
+<td>5 to 60</td>
+<td>15</td>
+</tr>
+<tr>
+<td></td>
+<td>Largest distance from the centre (percent)</td>
+<td>25</td>
+<td>10 to 50</td>
+<td>35</td>
+</tr>
+<tr>
+<td></td>
+<td>Largest head turn left or right (degrees)</td>
+<td>25</td>
+<td>5 to 45</td>
+<td>35</td>
+</tr>
+<tr>
+<td></td>
+<td>Largest head nod up or down (degrees)</td>
+<td>20</td>
+<td>5 to 45</td>
+<td>35</td>
+</tr>
+<tr>
+<td></td>
+<td>Largest head roll (degrees)</td>
+<td>20</td>
+<td>5 to 45</td>
+<td>25</td>
+</tr>
+</tbody>
+</table>
+<p>The lowest live-person pass mark is 0.45 (before R133 it was 0.58). It is a platform setting that only the platform owner changes.</p>
+<p><strong>Step 8.1.</strong> Sign in as the tenant Administrator and open <strong>Match Strictness and Policy</strong>.<br />
+<em>Expected:</em> two groups, "Matching and the live-person check" (four fields) and "Photo quality limits" (five fields). Each field shows its allowed range. A Viewer sees the page as read-only or is refused.</p>
+<p><strong>Step 8.2.</strong> Before anything is saved, check that the page shows the standard values from the table above (the line "No change has been saved yet. The standard values are in use.").<br />
+<em>Expected:</em> nine values equal to the Standard column.</p>
+<p><strong>Step 8.3.</strong> Press <strong>Fill in the values for photos from phones</strong>.<br />
+<em>Expected:</em> the form fills with the values of the last column (0.50, 60, 35, 0.50, 15, 35, 35, 35, 25). The note says that nothing is sent until you ask for approval. Do not ask yet unless we agreed that you may.</p>
+<p><strong>Step 8.4.</strong> Change one value to a number outside its range (for example Smallest face height 70, or Live-person pass mark 0.40).<br />
+<em>Expected:</em> the page names the field and stops; nothing is sent.</p>
+<p><strong>Step 8.5.</strong> Change one value inside its range, write a reason (3 to 300 characters) and press the button to ask for approval.<br />
+<em>Expected:</em> a request is made and the page says it waits for the platform administrator. The values in use do not change yet.</p>
+<p><strong>Step 8.6.</strong> After the platform administrator approves (or sets) the values, reload the page.<br />
+<em>Expected:</em> the page shows the new values and "Last changed on ... (IST)". The change reaches the device API within about 30 seconds. Who asked, who decided and the old and new values are recorded and listed in <strong>Parameter history</strong>.</p>
+<p><strong>Step 8.7.</strong> Send a photo that was refused before (for example head tilted up by about 30 degrees, or a face that fills about 17 percent of the picture height) once the new values are in use.<br />
+<em>Expected:</em> it passes the photo checks. A blurry photo, a photo with two faces and a face under 60 pixels are still refused.</p>
+<p><strong>Step 8.8.</strong> To go back, ask us for the standard values.<br />
+<em>Expected:</em> the page shows the standard values within about 30 seconds of our approval; people already enrolled stay enrolled.</p>
+<h2>9. Test for strangers and fake photos</h2>
+<p>Purpose: to show that the lower live-person pass mark (0.50) and the match line (0.50) accept no stranger and no fake photo. We switch these two values on for your tenant after you send us this result. Use only people who agreed to be photographed.</p>
+<p>What you need: your key (steps 7 to 9), a group id, about 100 people who are <strong>not enrolled</strong> (strangers), about 50 <strong>fake attempts</strong>, and the helper <code>fdapi_test.py</code> (or the Swagger page).</p>
+<p><strong>Strangers (about 100 people not enrolled)</strong></p>
+<p><strong>Step 9.1.</strong> Take two to five photos of each stranger, one after another, from the same phone. Send them as an identify: <code>python fdapi_test.py identify --group site-1 s001_a.jpg s001_b.jpg s001_c.jpg</code>.<br />
+<em>Expected:</em> outcome <code>not_matched</code> for every stranger. Write down any person for whom the outcome is <code>matched</code> (a wrong accept) with the request_id.</p>
+<p><strong>Step 9.2.</strong> Send the same strangers as a verify against an enrolled person's ID (use one fixed enrolled person, or the next person in the list): <code>python fdapi_test.py verify --user E-001 --group site-1 s001_a.jpg s001_b.jpg s001_c.jpg</code>.<br />
+<em>Expected:</em> outcome <code>not_matched</code> for every stranger. A look-alike family member is a useful test; write the result.</p>
+<p><strong>Fake photos (about 50 attempts)</strong></p>
+<p><strong>Step 9.3.</strong> Print a photo of an enrolled person (normal paper, about the size of a face). Hold it in front of the camera and take two to five photos. Make about 25 attempts, with different people, different print sizes and different hands holding it. Send each as a verify for that person: <code>python fdapi_test.py verify --user E-001 --group site-1 f001_a.jpg f001_b.jpg f001_c.jpg</code>.<br />
+<em>Expected:</em> every attempt is refused or marked not live (for example <code>is_live</code> false, or a refusal that names a spoof reason such as <code>SPOOF_DETECTED_MULTI_FRAME_PAD</code>, or a request to turn the head (<code>HEAD_TURN_CHALLENGE_REQUIRED</code>) that the fake photo cannot answer). None is <code>matched</code>.</p>
+<p><strong>Step 9.4.</strong> Show a photo of an enrolled person on a phone or tablet screen. Take two to five photos of the screen. Make about 25 attempts, with different screens and different brightness. Send each as a verify for that person.<br />
+<em>Expected:</em> every attempt is refused or marked not live. None is <code>matched</code>.</p>
+<p><strong>Step 9.5.</strong> Optional, if the live-person capability is switched on for your tenant (prerequisite P9): send three fake photos to the stand-alone call <code>python fdapi_test.py liveness f001_a.jpg f001_b.jpg f001_c.jpg</code>.<br />
+<em>Expected:</em> <code>is_live</code> is false.</p>
+<p><strong>Step 9.6.</strong> Control: send a few real live photos of enrolled people (for example 20 of those you enrolled) as verify.<br />
+<em>Expected:</em> most pass. This shows the checks are not simply refusing everything.</p>
+<p><strong>Pass criteria</strong></p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Pass when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strangers (steps 9.1, 9.2)</td>
+<td>No stranger is accepted: 0 <code>matched</code> in about 100 people.</td>
+</tr>
+<tr>
+<td>Printed photos (step 9.3)</td>
+<td>None is accepted as live, and none is <code>matched</code>.</td>
+</tr>
+<tr>
+<td>Phone or screen photos (step 9.4)</td>
+<td>None is accepted as live, and none is <code>matched</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Send us the filled checklist (write the counts and any notes for steps 9.1 to 9.6 in the <strong>Notes</strong> column of the rows R133-8.1 to R133-9.6 of the checklist, or in a copy of the pass table above), the count of each kind of attempt and the request_id of any call that was accepted when it should not have been. If any stranger or fake photo is accepted, we do not switch on the lower live-person pass mark and we talk with you first.</p></main></body></html>

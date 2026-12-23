@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLD change list EPIC-PLT-05 R133 v0.1 (23 December 2026)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>LLD change list EPIC-PLT-05 R133 v0.1 (23 December 2026)</h1>
+<p>Change request CR-FDAPI-0003. Stories US-PLT05-030. The base design is no LLD file of its own (EPIC-PLT-05 has stories and a test pack; its design is in <code>Docs/releases/R62</code> to <code>R68</code>); it is not rewritten. This file is the change list for release R133 (sprints S258 and S259) and the code headers of the new files point to it.</p>
+<h3>R133 - US-PLT05-030</h3>
+<h4>What changed, file by file</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libs/parameters/policies/parameter_catalogue_policy.py</code></td>
+<td>five new entries (<code>min_face_height_percent</code> 20 with range 5 to 60, <code>max_centre_offset_percent</code> 25 with 10 to 50, <code>max_yaw_deg</code> 25, <code>max_pitch_deg</code> 20, <code>max_roll_deg</code> 20 with 5 to 45), <code>GATE_KEYS</code>; the catalogue has twelve entries. No key ends in <code>_pct</code>.</td>
+</tr>
+<tr>
+<td><code>libs/parameters/repositories/parameter_store/database.py</code></td>
+<td>the mirror into <code>tenant_policy</code> for the five keys (fixed catalogue keys only, never taken from the request).</td>
+</tr>
+<tr>
+<td>front end <code>features/parameters/constants/parameters.constants.ts</code> and <code>features/monitoring/constants/auditLog.constants.ts</code></td>
+<td>names of the five keys on the platform parameter pages and in the audit log; shown as whole numbers.</td>
+</tr>
+</tbody>
+</table>
+<h4>Contract change</h4>
+<p>Four more <code>key</code> values accepted by <code>/admin/v1/parameters</code> and <code>/admin/v1/parameter-requests</code> (five new keys in all, whole numbers). Nothing else changes.</p>
+<h4>Data change</h4>
+<p>The values are stored in <code>parameter_values</code> as for the other keys and mirrored into the five columns of <code>tenant_policy</code> (migration 0039).</p>
+<h4>Sequence of a check with the tenant limits</h4>
+<ol>
+<li>A tenant asks for a key with a reason.</li>
+<li>The service checks the key against the catalogue (range and kind).</li>
+<li>The platform administrator approves or sets directly.</li>
+<li>The store writes the value and mirrors it; the audit log records who, key, old and new value.</li>
+</ol>
+<h4>Tests</h4>
+<p>Test case ids: TC-PLT05-030-P01, TC-PLT05-030-P02, TC-PLT05-030-P03, TC-PLT05-030-P04, TC-PLT05-030-P05, TC-PLT05-030-C01. Results: see <code>Docs/releases/R133/RELEASE.md</code>.</p></main></body></html>

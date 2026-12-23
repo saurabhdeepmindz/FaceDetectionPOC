@@ -17,8 +17,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PolicyService } from './policy.service';
 
-const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.5, max: 0.95 } };
-const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85 };
+const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.45, max: 0.95 }, min_face_height_percent: { min: 5, max: 60 }, max_centre_offset_percent: { min: 10, max: 50 }, max_yaw_deg: { min: 5, max: 45 }, max_pitch_deg: { min: 5, max: 45 }, max_roll_deg: { min: 5, max: 45 } };
+const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85, min_face_height_percent: 20, max_centre_offset_percent: 25, max_yaw_deg: 25, max_pitch_deg: 20, max_roll_deg: 20 };
 const VIEW = { policy: DEFAULTS, defaults: DEFAULTS, ranges: RANGES, is_default: true, last_change: null };
 const svc = (status: number, body: unknown) => {
   const t = vi.fn().mockResolvedValue({ status, body });
@@ -74,5 +74,15 @@ describe('PolicyService (TC-TEN06-001-F02, TC-PLT05-020-F01)', () => {
       expect((await svc(status, undefined).service.request({ min_face_px: 90 }, 'Poor cameras')).kind).toBe(kind);
     }
     expect((await svc(200, { nonsense: true }).service.read()).kind).toBe('failed');
+  });
+  it('asks for the gate limits with their own keys in whole numbers, and shows their waiting changes (TC-TEN06-020-F02)', async () => {
+    const t = vi.fn().mockResolvedValue({ status: 201, body: {} });
+    const r = await new PolicyService(t).request({ max_pitch_deg: 35, min_face_height_percent: 15 }, 'Phone photos');
+    expect(r).toEqual({ kind: 'ok', asked: ['min_face_height_percent', 'max_pitch_deg'] });
+    expect(t).toHaveBeenNthCalledWith(1, 'POST', '/admin/v1/parameter-requests', { key: 'min_face_height_percent', value: 15, reason: 'Phone photos' });
+    expect(t).toHaveBeenNthCalledWith(2, 'POST', '/admin/v1/parameter-requests', { key: 'max_pitch_deg', value: 35, reason: 'Phone photos' });
+    const params = { items: [{ key: 'max_pitch_deg', waiting: { id: 11, new_value: 35 } }] };
+    const read = await new PolicyService(both(VIEW, params)).read();
+    expect(read.kind === 'ok' && read.view.waiting).toEqual({ max_pitch_deg: { id: 11, value: 35 } });
   });
 });

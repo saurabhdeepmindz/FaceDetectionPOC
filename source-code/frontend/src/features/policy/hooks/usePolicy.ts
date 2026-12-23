@@ -19,7 +19,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { POLICY_TEXT as T } from '../constants/policy.constants';
 import { policyService } from '../services/policy.service';
 import type { PolicyService } from '../services/policy.service';
-import { FIELDS } from '../types/policy.types';
+import { PHONE_PHOTO_PRESET } from '../constants/policy.constants';
+import { FIELDS, WHOLE_FIELDS } from '../types/policy.types';
 import type { PolicyField, PolicyValues, PolicyView } from '../types/policy.types';
 
 export type PolicyState = { kind: 'loading' } | { kind: 'ready'; view: PolicyView } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'failed' };
@@ -35,7 +36,7 @@ const asDraft = (v: PolicyValues): Draft => Object.fromEntries(FIELDS.map((f) =>
 export function fieldError(field: PolicyField, text: string, view: PolicyView): string | null {
   if (text.trim() === '' || !Number.isFinite(Number(text))) return T.notNumber;
   const n = Number(text);
-  if ((field === 'min_face_px' || field === 'max_head_angle_deg') && !Number.isInteger(n)) return T.whole;
+  if (WHOLE_FIELDS.has(field) && !Number.isInteger(n)) return T.whole;
   const { min, max } = view.ranges[field];
   return n < min || n > max ? T.outside(min, max) : null;
 }
@@ -46,7 +47,7 @@ export function fieldError(field: PolicyField, text: string, view: PolicyView): 
  * @subtask ST-TEN06-005-FE-03
  * @contract C-TEN06-01, C-TEN06-02
  * @owasp A01
- * In plain words: `edit` types a value, `cancel` goes back to the values in force, `save` asks the platform administrator for each changed value (with the reason) when the values are good; nothing changes until it is approved.
+ * In plain words: `edit` types a value, `preset` fills the form with the phone-photo values, `cancel` goes back to the values in force, `save` asks the platform administrator for each changed value (with the reason) when the values are good; nothing changes until it is approved.
  */
 export function usePolicy(service: Service = policyService) {
   const [state, setState] = useState<PolicyState>({ kind: 'loading' });
@@ -96,6 +97,11 @@ export function usePolicy(service: Service = policyService) {
     if (view) setDraft(asDraft(view.policy));
   }, [view]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  /** R133: fills the whole form with the preset values; nothing is sent until the Administrator asks. */
+  const preset = useCallback(() => {
+    setNote(null);
+    setDraft(asDraft(PHONE_PHOTO_PRESET));
+  }, []);
 
   const save = useCallback(async (): Promise<void> => {
     if (busy.current || !view || !draft || !valid || !changed) return;
@@ -121,5 +127,5 @@ export function usePolicy(service: Service = policyService) {
     }
   }, [service, view, draft, valid, changed, reason]);
 
-  return { state, draft, errors, changed, valid, note, reason, setReason, edit, cancel, save, retry };
+  return { state, draft, errors, changed, valid, note, reason, setReason, edit, preset, cancel, save, retry };
 }

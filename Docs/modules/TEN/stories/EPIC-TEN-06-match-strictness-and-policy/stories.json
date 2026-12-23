@@ -1614,6 +1614,219 @@
         ]
       },
       "test_pack": true
-    }
+    },
+  {
+    "id": "US-TEN06-020",
+    "name": "Tenant asks for, and sees, five photo-quality limits",
+    "type": "BE",
+    "status": "CONFIRMED",
+    "basis": "Mixed",
+    "frd": [
+      "FR-021.7",
+      "FR-009.3"
+    ],
+    "workflow": "W11",
+    "wf_steps": "W11 steps 2, 3, 5",
+    "screens": [
+      "TEN-13"
+    ],
+    "pictures": [],
+    "owns": [],
+    "uses": [
+      "C-TEN06-01",
+      "C-TEN06-02"
+    ],
+    "goal": "As a tenant Administrator I want to see and ask for my own limits for face height, distance from the centre and head turn, nod and roll, so that photos taken on phones and at gates are not refused for small differences.",
+    "actor": "Tenant Administrator",
+    "trigger": "Many genuine people are refused at the photo gate (head tilt, face too far, face off centre) and the Administrator opens Match Strictness and Policy.",
+    "flow": [
+      "Open Match Strictness and Policy: nine values are shown in two sections, \"Matching and the live-person check\" and \"Photo quality limits\", each with its platform standard and allowed range.",
+      "Change one or more of the five photo-quality limits (smallest face height in percent, largest distance from the centre in percent, largest head turn, nod and roll in degrees).",
+      "Write one reason and ask for approval: each changed value goes into the parameter approval flow under its own key (PLT-05).",
+      "The value shows as waiting under its field until the platform administrator approves or rejects it; an approved value is mirrored into the tenant's saved policy and used by the next check."
+    ],
+    "alt": [
+      "A value outside its range or of the wrong kind: the whole request is stopped, nothing changes, the refusal is recorded and the page says it in words.",
+      "A value left out of a save keeps its saved value; a value sent as null goes back to the platform standard.",
+      "A Viewer reads the nine values and cannot ask for a change."
+    ],
+    "states": "Each limit is either the platform standard (nothing saved, stored as NULL) or a saved tenant value; a requested change waits for approval.",
+    "fields": [
+      [
+        "min_face_height_percent",
+        "whole number, 5 to 60, standard 20",
+        "request, reply"
+      ],
+      [
+        "max_centre_offset_percent",
+        "whole number, 10 to 50, standard 25",
+        "request, reply"
+      ],
+      [
+        "max_yaw_deg",
+        "whole number, 5 to 45, standard 25",
+        "request, reply"
+      ],
+      [
+        "max_pitch_deg",
+        "whole number, 5 to 45, standard 20",
+        "request, reply"
+      ],
+      [
+        "max_roll_deg",
+        "whole number, 5 to 45, standard 20",
+        "request, reply"
+      ]
+    ],
+    "entities": [
+      "`tenant_policy` (five new nullable columns, migration 0039)",
+      "`parameter_values`, `parameter_requests` (PLT-05)",
+      "`admin_audit_log`"
+    ],
+    "rules": [
+      "The ranges are the same as the ranges of the group limits (R125); the range is the ceiling.",
+      "A tenant that saves nothing behaves exactly as before R133 (platform standard).",
+      "Every request, approval and direct change records who, the key, the old and the new value; a Viewer, a platform person without the approval right and a device key cannot change a tenant's values; the tenant always comes from the session.",
+      "The five keys do not end in `_pct`, so the console never divides them by 100 (whole numbers)."
+    ],
+    "vals": [
+      [
+        "each of the five limits",
+        "whole number inside its range (not true or false, not a decimal)",
+        "the whole request is stopped and the refusal is recorded"
+      ]
+    ],
+    "integ": [
+      "PLT-05 approval flow carries the request (US-PLT05-030); the device API reads the saved values through the saved-policy reader (US-API04-020)."
+    ],
+    "algo": [
+      "Read the stored policy row; show NULL as the platform standard.",
+      "On a request: check each value against its range, then send each changed value to the parameter flow with one reason.",
+      "On approval: write the value to the parameter store and mirror it into its column of `tenant_policy`."
+    ],
+    "errors": [
+      [
+        "INVALID_REQUEST",
+        "a limit outside its range or of the wrong kind",
+        "request stopped, nothing saved, entry in the audit log"
+      ],
+      [
+        "FORBIDDEN",
+        "Viewer, platform person without the right, device key",
+        "refused with the standard error, entry in the audit log"
+      ]
+    ],
+    "ac": [
+      [
+        "TEN06-020-AC01",
+        "AC-TEN-13-13",
+        "Given a tenant Administrator, when the policy is read, then the reply holds nine values with nine standard values and nine ranges, and a limit that nobody set shows the platform standard; the page shows the five photo-quality limits with their ranges after the four older values."
+      ],
+      [
+        "TEN06-020-AC02",
+        "AC-TEN-13-14",
+        "Given an Administrator who changes any of the five limits and writes a reason, when they ask for approval, then each changed value goes into the approval flow under its own key in whole numbers, shows as waiting under its field, and every step is recorded with the old and the new value; a limit left out keeps its value and null goes back to the standard."
+      ],
+      [
+        "TEN06-020-AC03",
+        "AC-TEN-13-15",
+        "Given a limit outside its range or of the wrong kind, when the request is made, then the whole request is stopped, nothing changes, the refusal is recorded and the page says it in words."
+      ],
+      [
+        "TEN06-020-AC04",
+        "AC-TEN-13-16",
+        "Given migration 0039, when it runs up, down and up again, then five nullable columns appear on `tenant_policy` and go; an existing row stays valid and means the platform standard."
+      ]
+    ],
+    "cls": "`policy_values_model`, `platform_limits_policy`, `policy_service`, policy repository, migration `0039_tenant_gate_limits`, parameter store mirror; front end `policy.types`, `policy.service`, `usePolicy`, `MatchPolicyPage`.",
+    "size": "Medium",
+    "owasp": {
+      "AC-TEN-13-13": [
+        "A01",
+        "A03",
+        "A04"
+      ]
+    },
+    "release": "R133",
+    "change_request": "CR-FDAPI-0003"
+  },
+  {
+    "id": "US-TEN06-021",
+    "name": "One-click preset for photos from phones",
+    "type": "FE",
+    "status": "CONFIRMED",
+    "basis": "Mixed",
+    "frd": [
+      "FR-021.9"
+    ],
+    "workflow": "W11",
+    "wf_steps": "W11 steps 2, 3",
+    "screens": [
+      "TEN-13"
+    ],
+    "pictures": [],
+    "owns": [],
+    "uses": [
+      "C-TEN06-01"
+    ],
+    "goal": "As a tenant Administrator I want a button that fills the form with tested values for photos taken on phones, so that I do not have to find the numbers myself.",
+    "actor": "Tenant Administrator",
+    "trigger": "The Administrator opens Match Strictness and Policy and wants the values that suit phone photos.",
+    "flow": [
+      "Press \"Fill in the values for photos from phones\".",
+      "All nine fields take the phone values (match line 0.50, live-person pass mark 0.50, smallest face 60 px, head angle 35, face height 15 percent, distance from the centre 35 percent, yaw 35, pitch 35, roll 25). Nothing is sent to the server.",
+      "Check the values, write a reason and ask for approval, or press Cancel to go back to the values in force."
+    ],
+    "alt": [
+      "Cancel after the preset returns every field to the values in force.",
+      "The preset is not offered to a Viewer."
+    ],
+    "states": "The form is either at the values in force or filled with the preset (unsent); only asking for approval sends anything.",
+    "fields": [
+      [
+        "preset values",
+        "nine numbers kept in `policy.constants.ts`; every value lies inside its range",
+        "page"
+      ]
+    ],
+    "entities": [
+      "None written by this story (the preset values are constants of the page)."
+    ],
+    "rules": [
+      "The preset is a convenience; the platform administrator still approves every changed value.",
+      "The preset values are set for the customer's tenant after the customer's stranger and fake-photo test (customer release note R133); the platform standard for other tenants does not change."
+    ],
+    "vals": [],
+    "integ": [
+      "Uses the nine-field form and the approval request of US-TEN06-020."
+    ],
+    "algo": [
+      "On the click, copy the nine preset values into the form state.",
+      "Send nothing.",
+      "On Cancel, restore the values in force."
+    ],
+    "errors": [],
+    "ac": [
+      [
+        "TEN06-021-AC01",
+        "AC-TEN-13-17",
+        "Given an Administrator on the page, when they press \"Fill in the values for photos from phones\", then all nine fields take the phone values and nothing is sent to the server."
+      ],
+      [
+        "TEN06-021-AC02",
+        "AC-TEN-13-18",
+        "Given the form filled by the preset, when the Administrator presses Cancel, then every field goes back to the values in force; when they write one reason and ask for approval, then the five photo-quality limits are asked for with that one reason."
+      ]
+    ],
+    "cls": "`policy.constants.ts` (preset), `usePolicy` (fill and cancel), `MatchPolicyPage` (button).",
+    "size": "Low",
+    "owasp": {
+      "AC-TEN-13-17": [
+        "A04"
+      ]
+    },
+    "release": "R133",
+    "change_request": "CR-FDAPI-0003"
+  }
   ]
 }

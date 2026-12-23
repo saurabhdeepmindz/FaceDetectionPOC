@@ -357,7 +357,7 @@ class TestStrictnessKeys:
         s = make()
         ranges = {p.key: (p.low, p.high, p.default) for p in CATALOGUE}
         assert ranges["match_threshold_pct"] == (30, 60, 42) and ranges["min_face_px"] == (40, 300, 80)
-        assert ranges["max_head_angle_deg"] == (5, 45, 25) and ranges["liveness_threshold_pct"] == (58, 95, 58)
+        assert ranges["max_head_angle_deg"] == (5, 45, 25) and ranges["liveness_threshold_pct"] == (45, 95, 58)  # R133: the floor is 45
         shown = await s["ask"].ask(ADMIN, {"key": "match_threshold_pct", "value": 45, "reason": "Fewer false rejections"})
         assert shown["state"] == "waiting"
         with pytest.raises(InvalidRequestException):
@@ -368,7 +368,8 @@ class TestReader:
     async def test_the_default_until_an_approval_and_an_unknown_key_is_an_error(self):
         """@tc TC-PLT05-007-J01"""
         s = make()
-        assert await s["reader"].effective(A) == {"check_retention_days": 92, "dashboard_default_days": 7, "export_row_limit": 100_000, "match_threshold_pct": 42, "min_face_px": 80, "max_head_angle_deg": 25, "liveness_threshold_pct": 58}
+        assert await s["reader"].effective(A) == {"check_retention_days": 92, "dashboard_default_days": 7, "export_row_limit": 100_000, "match_threshold_pct": 42, "min_face_px": 80, "max_head_angle_deg": 25, "liveness_threshold_pct": 58,
+                                                      "min_face_height_percent": 20, "max_centre_offset_percent": 25, "max_yaw_deg": 25, "max_pitch_deg": 20, "max_roll_deg": 20}  # R133: five gate limits
         with pytest.raises(KeyError):
             await s["reader"].value_for(A, "nope")
 

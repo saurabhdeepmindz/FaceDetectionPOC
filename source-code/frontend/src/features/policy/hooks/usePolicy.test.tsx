@@ -18,8 +18,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fieldError, usePolicy } from './usePolicy';
 
-const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.5, max: 0.95 } };
-const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85 };
+const RANGES = { match_threshold: { min: 0.3, max: 0.6 }, min_face_px: { min: 40, max: 300 }, max_head_angle_deg: { min: 5, max: 45 }, liveness_threshold: { min: 0.45, max: 0.95 }, min_face_height_percent: { min: 5, max: 60 }, max_centre_offset_percent: { min: 10, max: 50 }, max_yaw_deg: { min: 5, max: 45 }, max_pitch_deg: { min: 5, max: 45 }, max_roll_deg: { min: 5, max: 45 } };
+const DEFAULTS = { match_threshold: 0.42, min_face_px: 80, max_head_angle_deg: 25, liveness_threshold: 0.85, min_face_height_percent: 20, max_centre_offset_percent: 25, max_yaw_deg: 25, max_pitch_deg: 20, max_roll_deg: 20 };
 const VIEW = { policy: DEFAULTS, defaults: DEFAULTS, ranges: RANGES, is_default: true, last_change: null };
 const make = (over: Record<string, unknown> = {}) => ({
   read: vi.fn().mockResolvedValue({ kind: 'ok', view: VIEW }),
@@ -140,5 +140,35 @@ describe('usePolicy (TC-TEN06-005-H01)', () => {
     await waitFor(() => expect(result.current.state.kind).toBe('failed'));
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+  });
+});
+
+describe('the gate limits and the preset (TC-TEN06-020-H01, TC-TEN06-021-H01)', () => {
+  it('a gate limit must be a whole number inside its range', () => {
+    expect(fieldError('max_pitch_deg', '35', VIEW as never)).toBeNull();
+    expect(fieldError('max_pitch_deg', '35.5', VIEW as never)).toBe('Enter a whole number.');
+    expect(fieldError('max_pitch_deg', '46', VIEW as never)).toBe('Value outside the allowed range. Choose a value from 5 to 45.');
+    expect(fieldError('min_face_height_percent', '4', VIEW as never)).toContain('5 to 60');
+  });
+  it('the preset fills the whole form, changes nothing on the server and every value is good', async () => {
+    const service = make();
+    const { result } = hook(service);
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    act(() => result.current.preset());
+    expect(result.current.draft).toEqual({ match_threshold: '0.5', min_face_px: '60', max_head_angle_deg: '35', liveness_threshold: '0.5', min_face_height_percent: '15', max_centre_offset_percent: '35', max_yaw_deg: '35', max_pitch_deg: '35', max_roll_deg: '25' });
+    expect(result.current.changed).toBe(true);
+    expect(Object.values(result.current.errors ?? {}).every((e) => e === null)).toBe(true);
+    expect(service.request).not.toHaveBeenCalled();
+    act(() => result.current.setReason('Phone photos'));
+    await act(async () => result.current.save());
+    expect(service.request).toHaveBeenCalledWith({ match_threshold: 0.5, min_face_px: 60, max_head_angle_deg: 35, liveness_threshold: 0.5, min_face_height_percent: 15, max_centre_offset_percent: 35, max_yaw_deg: 35, max_pitch_deg: 35, max_roll_deg: 25 }, 'Phone photos');
+  });
+  it('cancel after the preset goes back to the values in force', async () => {
+    const { result } = hook(make());
+    await waitFor(() => expect(result.current.state.kind).toBe('ready'));
+    act(() => result.current.preset());
+    act(() => result.current.cancel());
+    expect(result.current.draft?.max_pitch_deg).toBe('20');
+    expect(result.current.changed).toBe(false);
   });
 });

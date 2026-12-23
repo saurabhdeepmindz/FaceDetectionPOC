@@ -21,8 +21,8 @@ export const PLATFORM_HISTORY_PATH = '/platform/parameter-history';
 export const APPROVALS_PATH = '/platform/parameter-approvals';
 export const DIRECT_PATH = '/platform/parameter-direct';
 
-/** The four strictness values are changed on their own page; they are not listed on Parameters. */
-export const STRICTNESS_KEYS: readonly string[] = ['match_threshold_pct', 'min_face_px', 'max_head_angle_deg', 'liveness_threshold_pct'];
+/** The four strictness values and (R133) the five photo-quality limits are changed on their own page; they are not listed on Parameters. */
+export const STRICTNESS_KEYS: readonly string[] = ['match_threshold_pct', 'min_face_px', 'max_head_angle_deg', 'liveness_threshold_pct', 'min_face_height_percent', 'max_centre_offset_percent', 'max_yaw_deg', 'max_pitch_deg', 'max_roll_deg'];
 
 export const PARAMETER_NAMES: Record<string, string> = {
   check_retention_days: 'Days the check log is kept',
@@ -32,6 +32,11 @@ export const PARAMETER_NAMES: Record<string, string> = {
   min_face_px: 'Minimum face size (pixels)',
   max_head_angle_deg: 'Largest head angle (degrees)',
   liveness_threshold_pct: 'Live-person pass mark',
+  min_face_height_percent: 'Smallest face height (percent of the picture)',
+  max_centre_offset_percent: 'Largest distance from the centre (percent)',
+  max_yaw_deg: 'Largest head turn left or right (degrees)',
+  max_pitch_deg: 'Largest head nod up or down (degrees)',
+  max_roll_deg: 'Largest head roll (degrees)',
 };
 
 /** A value as the person reads it: the two thresholds are kept in hundredths. */

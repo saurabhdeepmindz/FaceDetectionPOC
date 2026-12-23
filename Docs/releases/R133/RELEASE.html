@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R133 - Stored-photo tuning (sprints S258, S259)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R133 - Stored-photo tuning (sprints S258, S259)</h1>
+<p>Branch <code>release/R133-stored-photo-tuning</code>, built on tag <code>R132</code>. Not merged, not deployed.</p>
+<h2>Why</h2>
+<p>Customer testing of 22 Dec 2026 refused many photos for head tilt, face size and position, and the live-person check. Evidence: <code>Docs/reports/CUSTOMER-FEEDBACK-ANALYSIS-2026-12-23.md</code>. Change request: CR-FDAPI-0003.</p>
+<h2>Scope</h2>
+<ul>
+<li>Five tenant gate limits (face height, centre offset, yaw, pitch, roll) as catalogue parameters, mirrored into <code>tenant_policy</code> (migration 0039). Set only through the parameters flow; the platform range stays the ceiling.</li>
+<li>Live-person pass-mark floor lowered from 0.58 to 0.45 (platform setting <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code>); the default stays 0.58.</li>
+<li>Console: nine values on the Match Strictness and Policy page and a "photos from phones" preset. Every change is audited.</li>
+<li>Customer release note with the parameter values, runbook, testing steps and checklist rows R133-8.1 to R133-9.6.</li>
+<li>Stories US-TEN06-020, US-TEN06-021, US-PLT05-030, US-API04-020, US-API03-030, US-SEC01-030 (36 mapped test cases). FRD addendum v0.13, HLD v0.16, epics, LLD changes, RTM updated.</li>
+</ul>
+<h2>Test results</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend full suite</td>
+<td>all pass. The one earlier failure (<code>test_create_app_sets_enrolment_pipeline_when_stand_ins_enabled</code>) was a test fixture missing a valid cipher key; fixed, test now passes</td>
+</tr>
+<tr>
+<td>Frontend vitest</td>
+<td>1411 passed</td>
+</tr>
+<tr>
+<td>Frontend typecheck, unsafe-html lint, structure check</td>
+<td>clean</td>
+</tr>
+<tr>
+<td>Backend structure check</td>
+<td>0 violations</td>
+</tr>
+<tr>
+<td>Playwright <code>policy.spec.ts</code></td>
+<td>12 passed</td>
+</tr>
+<tr>
+<td>PostgreSQL gate (migrations up/down/up, tests/postgres)</td>
+<td>106 passed on the re-run. The earlier timing failure (<code>test_recall_and_search_time</code>, 5.16 ms against 5.0 ms) was machine noise and did not repeat; the limit is unchanged</td>
+</tr>
+<tr>
+<td>Acceptance replay on the customer's original photos</td>
+<td>see <code>Docs/reports/R133-ACCEPTANCE-REPLAY-2026-12-23.md</code>: with the preset, 141 of 171 enrolled and 46 of 59 found, 0 wrong person</td>
+</tr>
+</tbody>
+</table>
+<h2>Open points</h2>
+<ul>
+<li>The preset is not applied to the customer's tenant until they run the stranger and fake-photo test.</li>
+<li>Wireframe WF-13 still shows four values; regenerate after review.</li>
+<li>Generated story, test-case and RTM files were appended to by hand because the generators are not in the repo. Epic .docx files were not rebuilt.</li>
+<li>Customer release note uses the placeholder "Customer Name: XYZ"; replace it by hand before sending.</li>
+<li>Tag <code>R132</code> is local until pushed.</li>
+</ul>
+<h2>Pending epics</h2>
+<p>See <code>Docs/releases/planned/PENDING-EPICS.md</code> and <code>Docs/Pipeline/PIPELINE-STATUS.html</code>.</p></main></body></html>

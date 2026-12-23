@@ -16,7 +16,9 @@
 @contract C-API01-01
 """
 
+from collections.abc import Mapping
 from dataclasses import replace
+from typing import ClassVar
 
 from libs.pipeline.ports.presence_gate_port import GateProfile
 
@@ -33,18 +35,23 @@ class GateProfilePolicy:
     Class RTM: US-API01-002 | ST-API01-002-BE-12 | C-API01-01
     """
 
-    def with_saved(self, min_face_px: int | None, max_head_angle_deg: int | None) -> GateProfile:
+    TENANT_LIMITS: ClassVar[dict[str, str]] = {"min_face_height_percent": "min_face_height_pct", "max_centre_offset_percent": "max_center_offset_pct", "max_yaw_deg": "max_yaw",
+                     "max_pitch_deg": "max_pitch", "max_roll_deg": "max_roll"}  # R133: the tenant's gate limit (catalogue key) -> the GateProfile field
+
+    def with_saved(self, min_face_px: int | None, max_head_angle_deg: int | None, limits: Mapping[str, float] | None = None) -> GateProfile:
         """
         @method GateProfilePolicy.with_saved
-        @story US-TEN06-003
-        The enrolment profile with the tenant's saved face size (pixels) and head angle (degrees). The angle can only tighten pitch and roll, never loosen them.
+        @story US-TEN06-003, US-API04-020
+        The enrolment profile with the tenant's saved face size (pixels) and head angle (degrees). The one angle can only tighten pitch and roll, never loosen them.
+        R133: a limit the tenant set for itself (`limits`: face height percent, distance from the centre, yaw, pitch, roll) is applied last and may loosen or tighten that one value.
         """
         base = self.enrol_profile()
-        if min_face_px is None and max_head_angle_deg is None:
-            return base
-        angle = float(max_head_angle_deg) if max_head_angle_deg is not None else base.max_yaw
-        return replace(base, min_face_height_px=int(min_face_px) if min_face_px is not None else base.min_face_height_px,
-                       max_yaw=angle, max_pitch=min(base.max_pitch, angle), max_roll=min(base.max_roll, angle))
+        if min_face_px is not None or max_head_angle_deg is not None:
+            angle = float(max_head_angle_deg) if max_head_angle_deg is not None else base.max_yaw
+            base = replace(base, min_face_height_px=int(min_face_px) if min_face_px is not None else base.min_face_height_px,
+                           max_yaw=angle, max_pitch=min(base.max_pitch, angle), max_roll=min(base.max_roll, angle))
+        own = {self.TENANT_LIMITS[k]: float(v) for k, v in (limits or {}).items() if k in self.TENANT_LIMITS and v is not None}
+        return replace(base, **own) if own else base  # type: ignore[arg-type]
 
     def enrol_profile(self) -> GateProfile:
         """

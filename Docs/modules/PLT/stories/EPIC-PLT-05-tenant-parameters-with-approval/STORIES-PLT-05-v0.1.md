@@ -160,3 +160,13 @@ Allowance for sprints: 10 backend and 5 front-end stories fit three sprints (abo
 - The catalogue holds three tenant settings and the four strictness values (US-PLT05-020). The two thresholds are kept in hundredths. The platform-only settings of the backlog are not in the catalogue yet.
 - The expiry after 14 days is a service method; nothing calls it on a schedule yet.
 
+## Added in R133 (CR-FDAPI-0003)
+
+### US-PLT05-030 (BE, FE) Five photo-quality limits in the parameter catalogue
+- FRD: FR-009.5. Sub-tasks: ST-PLT05-030-BE-01, ST-PLT05-030-FE-01.
+- Keys: `min_face_height_percent` 20 (5 to 60), `max_centre_offset_percent` 25 (10 to 50), `max_yaw_deg` 25 (5 to 45), `max_pitch_deg` 20 (5 to 45), `max_roll_deg` 20 (5 to 45). The ranges equal the group-limit ranges. The catalogue has twelve entries.
+- AC-PLT05-030.1 Given the catalogue, when it is read, then it holds the five keys with the platform standard as default, none of the keys ends in `_pct`, and the catalogue has twelve entries.
+- AC-PLT05-030.2 Given a value for one of the five keys, when it is checked, then a whole number inside the range (equal to the group-limit range) is accepted either way and a value outside or of the wrong kind is refused.
+- AC-PLT05-030.3 Given the platform parameter pages, when they list names, then the five keys have their names and show as whole numbers.
+- Test cases: TC-PLT05-030-P01, TC-PLT05-030-P02, TC-PLT05-030-P03, TC-PLT05-030-P04, TC-PLT05-030-P05, TC-PLT05-030-C01.
+- The live-person pass mark may now go down to the platform floor (0.45, US-API03-030); the default stays 0.58.

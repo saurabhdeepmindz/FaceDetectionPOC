@@ -41,7 +41,7 @@ export function MatchPolicyRoute({ onSessionEnded, service, groupLimits }: Match
   }, [p.state.kind, onSessionEnded]);
   return (
     <>
-      <MatchPolicyPage state={p.state} draft={p.draft} errors={p.errors} changed={p.changed} valid={p.valid} note={p.note} reason={p.reason} onReason={p.setReason} onEdit={p.edit} onSave={() => void p.save()} onCancel={p.cancel} onRetry={p.retry} />
+      <MatchPolicyPage state={p.state} draft={p.draft} errors={p.errors} changed={p.changed} valid={p.valid} note={p.note} reason={p.reason} onReason={p.setReason} onEdit={p.edit} onPreset={p.preset} onSave={() => void p.save()} onCancel={p.cancel} onRetry={p.retry} />
       {p.state.kind === 'ready' ? <GroupLimitsPanel onSessionEnded={onSessionEnded} service={groupLimits} /> : null}
     </>
   );

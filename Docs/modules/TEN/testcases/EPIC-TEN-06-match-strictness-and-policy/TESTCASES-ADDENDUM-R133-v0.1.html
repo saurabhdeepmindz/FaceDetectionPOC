@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test cases addendum R133 - EPIC-TEN-06 Match strictness and policy (v0.1, 23 December 2026)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Test cases addendum R133 - EPIC-TEN-06 Match strictness and policy (v0.1, 23 December 2026)</h1>
+<p>Change request CR-FDAPI-0003. The generated file of this epic (<code>TESTCASES-EPIC-TEN-06-v0.4</code>) is not edited by hand; this addendum lists the cases of release R133. Every case below is an automated test whose <code>@tc</code> tag is in the code. Results: see <code>Docs/releases/R133/RELEASE.md</code>.</p>
+<p>Letters: J unit or journey, P API test, E end-to-end test, S security test, C contract test, F front-end service or type test, H hook test.</p>
+<h2>US-TEN06-020 - Tenant asks for, and sees, five photo-quality limits</h2>
+<p>FRD FR-021.7, FR-009.3 | release R133</p>
+<h3>Acceptance criteria to test cases</h3>
+<table>
+<thead>
+<tr>
+<th>AC</th>
+<th>Criterion</th>
+<th>Test cases</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN06-020-AC01 (AC-TEN-13-13)</td>
+<td>Given a tenant Administrator, when the policy is read, then the reply holds nine values with nine standard values and nine ranges, and a limit that nobody set shows the platform standard; the page shows the five photo-quality limits with their ranges after the four older values.</td>
+<td>TC-TEN06-020-P01, TC-TEN06-020-P02, TC-TEN06-020-P03, TC-TEN06-020-P04, TC-TEN06-020-P07, TC-TEN06-020-F01, TC-TEN06-020-J21</td>
+<td>Automated</td>
+</tr>
+<tr>
+<td>TEN06-020-AC02 (AC-TEN-13-14)</td>
+<td>Given an Administrator who changes any of the five limits and writes a reason, when they ask for approval, then each changed value goes into the approval flow under its own key in whole numbers, shows as waiting under its field, and every step is recorded with the old and the new value; a limit left out keeps its value and null goes back to the standard.</td>
+<td>TC-TEN06-020-P05, TC-TEN06-020-P06, TC-TEN06-020-F02, TC-TEN06-020-H01</td>
+<td>Automated</td>
+</tr>
+<tr>
+<td>TEN06-020-AC03 (AC-TEN-13-15)</td>
+<td>Given a limit outside its range or of the wrong kind, when the request is made, then the whole request is stopped, nothing changes, the refusal is recorded and the page says it in words.</td>
+<td>TC-TEN06-020-S01, TC-TEN06-020-H01, TC-TEN06-020-J30</td>
+<td>Automated</td>
+</tr>
+<tr>
+<td>TEN06-020-AC04 (AC-TEN-13-16)</td>
+<td>Given migration 0039, when it runs up, down and up again, then five nullable columns appear on <code>tenant_policy</code> and go; an existing row stays valid and means the platform standard.</td>
+<td>TC-TEN06-020-C01, TC-TEN06-020-C02, TC-TEN06-020-C03</td>
+<td>Automated</td>
+</tr>
+</tbody>
+</table>
+<h3>Test cases</h3>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>What it checks</th>
+<th>Test file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TEN06-020-P01</td>
+<td>pytest API: a tenant that saved nothing sees the standard for all nine values</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-P02</td>
+<td>pytest API: ranges cover nine values and the pass mark may go to the floor</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-P03</td>
+<td>pytest API: a saved limit is shown and an unset one shows the standard</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-P04</td>
+<td>pytest API: the checks read none for a limit nobody set</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-P05</td>
+<td>pytest API: the five limits are saved and each change is audited with old and new value</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-P06</td>
+<td>pytest API: a limit left out keeps its value, null goes back to the standard</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-P07</td>
+<td>pytest API: the default ranges keep the old upper bounds</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-S01</td>
+<td>security: a limit outside its range or of the wrong kind stops the whole save and is recorded</td>
+<td><code>backend/libs/policy/services/test_policy_gate_limits.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-C01</td>
+<td>contract: migration chain links 0038 to 0039</td>
+<td><code>backend/tests/migrations/test_tenant_gate_limits_migration.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-C02</td>
+<td>contract: up, down, up adds and removes the five columns</td>
+<td><code>backend/tests/migrations/test_tenant_gate_limits_migration.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-C03</td>
+<td>contract: columns are nullable and an old row stays valid</td>
+<td><code>backend/tests/migrations/test_tenant_gate_limits_migration.py</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-F01</td>
+<td>front-end unit: readPolicy reads nine values, defaults and ranges</td>
+<td><code>frontend/src/features/policy/types/policy.types.test.ts</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-F02</td>
+<td>front-end unit: service maps each limit to its catalogue key in whole numbers and shows waiting changes</td>
+<td><code>frontend/src/features/policy/services/policy.service.test.ts</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-H01</td>
+<td>front-end hook: gate limits must be whole numbers inside the range</td>
+<td><code>frontend/src/features/policy/hooks/usePolicy.test.tsx</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-J21</td>
+<td>front-end component: page shows the five limits with their ranges after the four older values</td>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.test.tsx</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-020-J30</td>
+<td>Playwright: a limit outside its range is said in words and cannot be asked for</td>
+<td><code>frontend/tests/e2e/policy.spec.ts</code></td>
+</tr>
+</tbody>
+</table>
+<h2>US-TEN06-021 - One-click preset for photos from phones</h2>
+<p>FRD FR-021.9 | release R133</p>
+<h3>Acceptance criteria to test cases</h3>
+<table>
+<thead>
+<tr>
+<th>AC</th>
+<th>Criterion</th>
+<th>Test cases</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN06-021-AC01 (AC-TEN-13-17)</td>
+<td>Given an Administrator on the page, when they press "Fill in the values for photos from phones", then all nine fields take the phone values and nothing is sent to the server.</td>
+<td>TC-TEN06-021-H01, TC-TEN06-021-J21, TC-TEN06-021-J30</td>
+<td>Automated</td>
+</tr>
+<tr>
+<td>TEN06-021-AC02 (AC-TEN-13-18)</td>
+<td>Given the form filled by the preset, when the Administrator presses Cancel, then every field goes back to the values in force; when they write one reason and ask for approval, then the five photo-quality limits are asked for with that one reason.</td>
+<td>TC-TEN06-021-H01, TC-TEN06-021-J30</td>
+<td>Automated</td>
+</tr>
+</tbody>
+</table>
+<h3>Test cases</h3>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>What it checks</th>
+<th>Test file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TEN06-021-H01</td>
+<td>front-end hook: the preset fills the whole form, changes nothing on the server, every value is good; cancel goes back</td>
+<td><code>frontend/src/features/policy/hooks/usePolicy.test.tsx</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-021-J21</td>
+<td>front-end component: the preset button asks the page to fill the form</td>
+<td><code>frontend/src/features/policy/components/MatchPolicyPage/MatchPolicyPage.test.tsx</code></td>
+</tr>
+<tr>
+<td>TC-TEN06-021-J30</td>
+<td>Playwright: the preset fills the whole form, sends nothing, then the five limits are asked for with one reason</td>
+<td><code>frontend/tests/e2e/policy.spec.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p>Count: 19 test cases in this addendum.</p></main></body></html>

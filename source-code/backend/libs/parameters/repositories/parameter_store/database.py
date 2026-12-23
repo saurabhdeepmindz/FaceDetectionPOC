@@ -22,7 +22,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from libs.parameters.policies.parameter_catalogue_policy import BY_KEY
+from libs.parameters.policies.parameter_catalogue_policy import BY_KEY, GATE_KEYS
 from libs.parameters.repositories.parameter_store.contract import (
     ParameterRequest,
     ParameterStoreRepository,
@@ -62,6 +62,13 @@ POLICY_PUT = {
         "ON CONFLICT (tenant_id) DO UPDATE SET liveness_threshold = :v / 100.0, updated_by = :by, updated_at = now()"
     ),
 }
+# R133: the five gate limits are mirrored into their own columns of tenant_policy (the other columns keep their values; a row is made from the defaults when none exists). The key is a fixed catalogue key, never text from the request.
+for _key in GATE_KEYS:
+    POLICY_PUT[_key] = text(
+        f"INSERT INTO tenant_policy (tenant_id, match_threshold, min_face_px, max_head_angle_deg, liveness_threshold, updated_by, updated_at, {_key}) "
+        "VALUES (:t, :dm / 100.0, :dpx, :dang, :dlv / 100.0, :by, now(), :v) "
+        f"ON CONFLICT (tenant_id) DO UPDATE SET {_key} = :v, updated_by = :by, updated_at = now()"
+    )
 PUT = text(
     "INSERT INTO parameter_values (tenant_id, key, value, request_id, set_by, set_at) VALUES (:t, :k, :v, :r, :by, now()) "
     "ON CONFLICT (tenant_id, key) DO UPDATE SET value = :v, request_id = :r, set_by = :by, set_at = now()"

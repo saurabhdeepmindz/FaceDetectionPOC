@@ -5200,7 +5200,8 @@
           "FR-011.1",
           "FR-011.2",
           "FR-011.3",
-          "FR-011.4"
+          "FR-011.4",
+          "FR-021.8"
         ],
         "description": "The customer's application sends one employee's photo; FDAPI checks it and stores the face record or returns the reason it was refused.",
         "trigger": "The customer's application has an employee ID and a photo.",
@@ -5214,6 +5215,9 @@
         "alternatives": [
           {
             "text": "Photo refused - the reply carries a reason code such as TOO_BLURRY."
+          },
+          {
+            "text": "Photo refused by a tenant limit (face too small or too far, off centre, head tilted or turned) - the reply names the reason and the measured figure; the tenant's limits are read after the platform standard and before the group's own limits."
           }
         ],
         "module": "M003",
@@ -5302,8 +5306,8 @@
             "col": 4,
             "lane": "s",
             "kind": "decision",
-            "text": "Photo passes quality and live-person checks?",
-            "refs": "FR-011.2",
+            "text": "Photo passes quality (the tenant's and the group's limits) and live-person checks?",
+            "refs": "FR-011.2 · FR-021.8",
             "next": [
               {
                 "to": "s5",
@@ -5381,7 +5385,9 @@
           "FR-016.1",
           "FR-017.1",
           "FR-021.1",
-          "FR-044.1"
+          "FR-044.1",
+          "FR-021.8",
+          "FR-017.12"
         ],
         "description": "The person walks up; the terminal sends the photos; FDAPI runs the presence and live-person checks, finds the closest stored face and replies in real time.",
         "trigger": "A person stands at the terminal.",
@@ -5390,13 +5396,13 @@
         "main_path": [
           "Terminal waits for the person to be in position and sends the photos",
           "FDAPI checks the key and the limits",
-          "FDAPI applies the presence gate and the live-person check",
+          "FDAPI applies the presence gate (with the tenant's limits) and the live-person check",
           "FDAPI searches the group and replies",
           "FDAPI records the check"
         ],
         "alternatives": [
           {
-            "text": "Presence refused - reply with the reason (too far, off-centre, turned away)."
+            "text": "Presence refused - reply with the reason (too far, off-centre, turned away, tilted); the limits are the platform standard, then the tenant's values, then the group's own limits."
           },
           {
             "text": "Live-person refused - reply with the spoof reason."
@@ -5509,8 +5515,8 @@
             "col": 5,
             "lane": "s",
             "kind": "decision",
-            "text": "Presence gate passed (size, centre, facing)?",
-            "refs": "FR-021.1",
+            "text": "Presence gate passed (size, centre, facing) under the tenant's limits?",
+            "refs": "FR-021.1 · FR-021.8",
             "next": [
               {
                 "to": "s6",
@@ -5527,8 +5533,8 @@
             "col": 6,
             "lane": "s",
             "kind": "decision",
-            "text": "Live person, not a photo or screen?",
-            "refs": "FR-017.1",
+            "text": "Live person, not a photo or screen (pass mark not below the platform floor)?",
+            "refs": "FR-017.1 · FR-017.12",
             "next": [
               {
                 "to": "s7",
@@ -5681,7 +5687,8 @@
         "fr_ids": [
           "FR-014.1",
           "FR-014.2",
-          "FR-014.4"
+          "FR-014.4",
+          "FR-021.8"
         ],
         "description": "The person first gives an employee ID (card or number); FDAPI compares the live photos with that one employee.",
         "trigger": "A person taps a card or enters an employee number.",
@@ -5922,7 +5929,8 @@
         ],
         "fr_ids": [
           "FR-022.1",
-          "FR-022.2"
+          "FR-022.2",
+          "FR-021.8"
         ],
         "description": "Before a real check, the terminal asks FDAPI for quick position guidance and fires the check only once the face has stayed in place for about 0.6 second.",
         "trigger": "A person approaches the terminal.",
@@ -6011,8 +6019,8 @@
             "col": 3,
             "lane": "s",
             "kind": "auto",
-            "text": "Returns position guidance in about 15 ms",
-            "refs": "FR-022.1",
+            "text": "Returns position guidance in about 15 ms, using the same limits as a check",
+            "refs": "FR-022.1 · FR-021.8",
             "next": [
               {
                 "to": "s4"
@@ -6362,27 +6370,36 @@
       {
         "id": "W11",
         "kind": "module",
-        "title": "Adjust match strictness for a group",
+        "title": "Adjust match strictness and photo limits",
         "actors": [
           "A2"
         ],
         "fr_ids": [
           "FR-009.1",
           "FR-009.2",
-          "FR-009.4"
+          "FR-009.4",
+          "FR-009.5",
+          "FR-021.7",
+          "FR-021.9",
+          "FR-017.12"
         ],
-        "description": "The administrator changes how strict the match is for a group, within limits the platform sets; the change is recorded.",
-        "trigger": "Genuine employees are refused too often at a site.",
+        "description": "The administrator changes how strict the match and the photo checks are, within limits the platform sets, or fills in the values for photos from phones with one button; the tenant's values are asked for, approved by the platform administrator and recorded; the gate of every check then uses them.",
+        "trigger": "Genuine employees are refused too often at a site, or photos taken with phones are refused.",
         "preconditions": "Group exists.",
-        "outcome": "New strictness saved and recorded.",
+        "outcome": "New values approved, saved and recorded; the gate and the frame guide use them.",
         "main_path": [
-          "Administrator opens the policy screen and changes the value",
-          "System checks the limits",
-          "System saves and records the old and new value"
+          "Administrator opens the policy screen, changes a value or presses the button for photos from phones (nothing is sent)",
+          "Administrator asks for approval of the changed values with one reason",
+          "System checks the ranges, records the request, and the platform administrator approves or sets the value",
+          "System saves the value (empty means the platform standard) and records the old and new value",
+          "The gate of enrol, verify and identify and the frame guide use the new values"
         ],
         "alternatives": [
           {
-            "text": "The value is outside the platform limits - the change is refused and the limit shown."
+            "text": "The value is outside the platform range (for the live-person pass mark, below the platform floor) - the change is refused and the range shown."
+          },
+          {
+            "text": "The platform administrator rejects the request - the old value stays and the reason is recorded."
           }
         ],
         "module": "M002",
@@ -6426,7 +6443,7 @@
             "col": 1,
             "lane": "a",
             "kind": "start",
-            "text": "Genuine employees are refused too often",
+            "text": "Genuine employees or phone photos are refused too often",
             "next": [
               {
                 "to": "s2"
@@ -6438,8 +6455,21 @@
             "col": 2,
             "lane": "a",
             "kind": "human",
-            "text": "Selects the group and changes the match strictness",
-            "refs": "Match Strictness and Policy · FR-009.2",
+            "text": "Changes a value, or presses Fill in the values for photos from phones (nothing sent yet)",
+            "refs": "Match Strictness and Policy · FR-009.2 · FR-021.9",
+            "next": [
+              {
+                "to": "s2b"
+              }
+            ]
+          },
+          {
+            "id": "s2b",
+            "col": 3,
+            "lane": "a",
+            "kind": "human",
+            "text": "Asks for approval of the changed values with one reason",
+            "refs": "FR-009.5 · FR-021.7",
             "next": [
               {
                 "to": "s3"
@@ -6448,11 +6478,11 @@
           },
           {
             "id": "s3",
-            "col": 3,
+            "col": 4,
             "lane": "s",
             "kind": "decision",
-            "text": "Within the limits set by the platform?",
-            "refs": "FR-009.1",
+            "text": "Within the platform ranges and the live-person floor?",
+            "refs": "FR-009.1 · FR-017.12",
             "next": [
               {
                 "to": "s4",
@@ -6466,18 +6496,18 @@
           },
           {
             "id": "d3",
-            "col": 3,
+            "col": 4,
             "lane": "d",
             "kind": "data",
             "text": "reads M2 limits"
           },
           {
             "id": "s4",
-            "col": 4,
+            "col": 5,
             "lane": "s",
             "kind": "auto",
-            "text": "Saves the value; records old and new",
-            "refs": "FR-009.4",
+            "text": "Platform administrator approves; saves the value; records old and new",
+            "refs": "FR-009.4 · FR-021.7",
             "next": [
               {
                 "to": "s6"
@@ -6486,7 +6516,7 @@
           },
           {
             "id": "d4",
-            "col": 4,
+            "col": 5,
             "lane": "d",
             "kind": "data",
             "text": "writes M2 · T3"
@@ -6496,7 +6526,7 @@
             "col": 5,
             "lane": "s",
             "kind": "auto",
-            "text": "Refuses the change and shows the limit",
+            "text": "Refuses the change and shows the range",
             "refs": "FR-009.1",
             "next": [
               {
@@ -6509,8 +6539,8 @@
             "col": 6,
             "lane": "a",
             "kind": "end",
-            "text": "Effect reviewed on the KPI Dashboard",
-            "refs": "KPI Dashboard · FR-024.1"
+            "text": "Gate uses the new values (W5, W6, W7, W8); effect reviewed on the KPI Dashboard",
+            "refs": "KPI Dashboard · FR-024.1 · FR-021.8"
           }
         ],
         "uses": [],

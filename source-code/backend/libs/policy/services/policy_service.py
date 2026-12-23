@@ -30,9 +30,11 @@ from libs.common import (
     TenantScope,
 )
 from libs.policy.models.policy_values_model import (
+    ALL_FIELDS,
     DEFAULT_RANGES,
     DEFAULT_VALUES,
     FIELDS,
+    GATE_FIELDS,
     PolicyRanges,
     PolicyValues,
 )
@@ -69,7 +71,7 @@ class PolicyService:
     def _view(self, stored: StoredPolicy | None) -> dict[str, Any]:
         values = stored.values if stored else self._defaults
         last = None if stored is None else {"by": stored.updated_by, "at": _iso(stored.updated_at)}
-        return {"policy": values.as_dict(), "defaults": self._defaults.as_dict(), "ranges": self._ranges.as_dict(), "is_default": stored is None, "last_change": last}
+        return {"policy": values.shown(), "defaults": self._defaults.shown(), "ranges": self._ranges.as_dict(), "is_default": stored is None, "last_change": last}  # R133: nine values; a gate limit nobody set shows the standard
 
     async def _stored(self, scope: TenantScope, tenant: uuid.UUID) -> StoredPolicy | None:
         got: list[StoredPolicy | None] = []
@@ -93,24 +95,31 @@ class PolicyService:
         tenant = self._tenant(actor)
         scope = TenantScope.for_tenant(str(tenant), str(actor.subject_id))
         sent = {f: body.get(f) for f in FIELDS}
-        problems = PlatformLimitsPolicy.check(sent, self._ranges)
+        gate_sent = {f: body[f] for f in GATE_FIELDS if f in body}  # R133: a limit left out keeps its saved value; None sends it back to the standard
+        problems = PlatformLimitsPolicy.check({**sent, **gate_sent}, self._ranges)
         if problems:
             await self._record(actor, tenant, "policy_change_refused", {"fields": [f for f, _ in problems], "reasons": [r for _, r in problems]}, "refused")
             raise InvalidRequestException(problems)
-        new = PlatformLimitsPolicy.clean(sent)
+        base = PlatformLimitsPolicy.clean(sent)
+        gate_new = PlatformLimitsPolicy.clean_gate(gate_sent)
         old_box: list[PolicyValues] = []
+        new_box: list[PolicyValues] = []
 
         async def act(session: Any) -> None:
             repo = self._repo(session)
             before = await repo.get(tenant)
-            old_box.append(before.values if before else self._defaults)
+            old = before.values if before else self._defaults
+            old_box.append(old)
+            new = base.with_gate({f: getattr(old, f) for f in GATE_FIELDS}).with_gate(gate_new)
+            new_box.append(new)
             if before is None or before.values != new:
                 await repo.put(tenant, new, str(actor.subject_id))
 
         await self._unit.run(scope, [act])
-        changed = [f for f in FIELDS if getattr(old_box[0], f) != getattr(new, f)]
+        old_shown, new_shown = old_box[0].shown(), new_box[0].shown()
+        changed = [f for f in ALL_FIELDS if old_shown[f] != new_shown[f]]
         for f in changed:
-            await self._record(actor, tenant, "policy_changed", {"field": f, "old": getattr(old_box[0], f), "new": getattr(new, f)}, "success")
+            await self._record(actor, tenant, "policy_changed", {"field": f, "old": old_shown[f], "new": new_shown[f]}, "success")
         view = self._view(await self._stored(scope, tenant))
         return {**view, "changed": changed}
 

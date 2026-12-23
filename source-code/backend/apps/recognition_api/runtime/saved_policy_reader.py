@@ -27,6 +27,15 @@ log = logging.getLogger("fdapi.saved_policy")
 KEEP_SECONDS = 30.0
 
 
+FRAME_NAMES = {"min_face_height_percent": "min_height_pct", "max_centre_offset_percent": "max_centre_offset_pct", "max_yaw_deg": "max_yaw", "max_pitch_deg": "max_pitch", "max_roll_deg": "max_roll"}  # R133: tenant limit -> inspect-frame limit
+
+
+def _tenant_limits(values: Any) -> dict[str, int]:
+    """The gate limits the tenant set for itself (R133); none when the values carry none."""
+    getter = getattr(values, "gate_limits", None)
+    return getter() if callable(getter) else {}
+
+
 class SavedPolicyReader:
     """
     @class SavedPolicyReader
@@ -89,7 +98,7 @@ class SavedPolicyReader:
         values = self._values(tenant_id)
         if values is None:
             return None
-        return GateProfilePolicy().with_saved(int(values.min_face_px), int(values.max_head_angle_deg))
+        return GateProfilePolicy().with_saved(int(values.min_face_px), int(values.max_head_angle_deg), _tenant_limits(values))
 
     def pass_mark_for(self, tenant_id: str) -> float | None:
         """The tenant's saved live-person pass mark, or None when nothing is saved (the platform limits apply)."""
@@ -103,6 +112,7 @@ class SavedPolicyReader:
         if values is not None:
             angle = float(values.max_head_angle_deg)
             base = {"min_height_px": float(values.min_face_px), "max_yaw": angle, "max_pitch": angle}
+            base.update({FRAME_NAMES[k]: float(v) for k, v in _tenant_limits(values).items()})  # R133: the limits the tenant set for itself replace the one angle where they are set
         held = self._groups.get(tenant_id)
         mine = held[1].get(group_id) if held is not None and isinstance(group_id, str) else None
         return {**base, **mine} if mine else base  # the group's own limits sit on top of the tenant's values (R122)

@@ -18,7 +18,7 @@ import { Alert } from '../../../../components/ui/Alert';
 import { Button } from '../../../../components/ui/Button';
 import { POLICY_TEXT as T } from '../../constants/policy.constants';
 import type { Draft, PolicyState, SaveNote } from '../../hooks/usePolicy';
-import { FIELDS } from '../../types/policy.types';
+import { FIELDS, PHOTO_FIELDS } from '../../types/policy.types';
 import type { PolicyField, PolicyView } from '../../types/policy.types';
 
 export interface MatchPolicyPageProps {
@@ -31,11 +31,13 @@ export interface MatchPolicyPageProps {
   reason: string;
   onReason: (text: string) => void;
   onEdit: (field: PolicyField, text: string) => void;
+  onPreset: () => void;
   onSave: () => void;
   onCancel: () => void;
   onRetry: () => void;
 }
 
+const MATCH_FIELDS = FIELDS.filter((f) => !(PHOTO_FIELDS as readonly string[]).includes(f));
 const SLIDERS: ReadonlySet<PolicyField> = new Set<PolicyField>(['match_threshold', 'liveness_threshold']);
 
 function Field({ field, view, text, error, onEdit }: { field: PolicyField; view: PolicyView; text: string; error: string | null; onEdit: (f: PolicyField, t: string) => void }) {
@@ -67,7 +69,7 @@ function Field({ field, view, text, error, onEdit }: { field: PolicyField; view:
  * @owasp A01 A03
  * In plain words: the browser checks the same ranges as a convenience; the server decides; text from the server is shown as text.
  */
-export function MatchPolicyPage({ state, draft, errors, changed, valid, note, reason, onReason, onEdit, onSave, onCancel, onRetry }: MatchPolicyPageProps) {
+export function MatchPolicyPage({ state, draft, errors, changed, valid, note, reason, onReason, onEdit, onPreset, onSave, onCancel, onRetry }: MatchPolicyPageProps) {
   const saving = note?.kind === 'saving';
   return (
     <section data-testid="policy-page">
@@ -94,9 +96,23 @@ export function MatchPolicyPage({ state, draft, errors, changed, valid, note, re
           <p className="help" data-testid="policy-status">
             {state.view.is_default || !state.view.last_change ? T.defaultsInUse : T.lastChange(T.clock(state.view.last_change.at))}
           </p>
-          {FIELDS.map((f) => (
+          <h2>{T.groupMatch}</h2>
+          {MATCH_FIELDS.map((f) => (
             <Field key={f} field={f} view={state.view} text={draft[f]} error={errors[f]} onEdit={onEdit} />
           ))}
+          <section data-testid="policy-group-photo" aria-labelledby="policy-photo-heading">
+            <h2 id="policy-photo-heading">{T.groupPhoto}</h2>
+            <p className="help">{T.groupPhotoHelp}</p>
+            <p>
+              <Button variant="outline" disabled={saving} onClick={onPreset}>
+                {T.presetButton}
+              </Button>
+            </p>
+            <p className="help" data-testid="policy-preset-note">{T.presetNote}</p>
+            {PHOTO_FIELDS.map((f) => (
+              <Field key={f} field={f} view={state.view} text={draft[f]} error={errors[f]} onEdit={onEdit} />
+            ))}
+          </section>
           <div className="card">
             <div className="card-body">
               <label htmlFor="policy-reason">{T.reasonLabel}</label>

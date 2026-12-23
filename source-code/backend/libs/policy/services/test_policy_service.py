@@ -77,7 +77,7 @@ class TestRead:
         svc, _, _ = make()
         r = run(svc.read(actor()))
         assert r["is_default"] is True and r["last_change"] is None
-        assert r["policy"] == {"match_threshold": 0.42, "min_face_px": 80, "max_head_angle_deg": 25, "liveness_threshold": 0.58} == r["defaults"]
+        assert r["policy"] == {"match_threshold": 0.42, "min_face_px": 80, "max_head_angle_deg": 25, "liveness_threshold": 0.58, "min_face_height_percent": 20, "max_centre_offset_percent": 25, "max_yaw_deg": 25, "max_pitch_deg": 20, "max_roll_deg": 20} == r["defaults"]  # R133: nine values
         assert r["ranges"]["match_threshold"] == {"min": 0.3, "max": 0.6}
         assert svc._unit.scopes[0].tenant_id == TENANT
 
