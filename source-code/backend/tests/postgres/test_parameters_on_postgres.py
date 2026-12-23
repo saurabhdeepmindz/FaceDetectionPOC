@@ -209,6 +209,27 @@ class TestParametersOnPostgres:
         assert (checks.match_threshold, checks.min_face_px, checks.max_head_angle_deg, checks.liveness_threshold) == (0.48, 120, 25, 0.58)
         assert (effective["match_threshold_pct"], effective["min_face_px"], effective["liveness_threshold_pct"]) == (48, 120, 58)
 
+    def test_an_approved_gate_limit_is_mirrored_into_its_column_and_read_by_a_check(self, owner):
+        """@tc TC-PLT05-030-P01 - approval and a direct set write the tenant_policy column; the four older values keep their defaults; the liveness floor is 45"""
+        from libs.policy import PolicyService, PolicyValueDatabaseRepository
+
+        a = run(_create(f"PK{MARK}"))
+        asking, deciding, _, reader, _, unit = _services()
+
+        async def flow():
+            first = await asking.ask(_admin(a, "u-7"), {"key": "max_pitch_deg", "value": 35, "reason": "Photos from phones"})
+            await deciding.approve(SUPER, first["id"])
+            await deciding.set_direct(SUPER, a, "min_face_height_percent", 15, "Photos from phones in the field")
+            low = await deciding.set_direct(SUPER, a, "liveness_threshold_pct", 45, "Floor of the platform")
+            checks = await PolicyService(unit, PolicyValueDatabaseRepository, Audit()).values_for_checks(a)
+            return low, checks, await reader.effective(a)
+
+        low, checks, effective = run(flow())
+        assert low["new_value"] == 45
+        assert (checks.max_pitch_deg, checks.min_face_height_percent, checks.max_yaw_deg) == (35, 15, None)
+        assert (checks.match_threshold, checks.min_face_px, checks.max_head_angle_deg, checks.liveness_threshold) == (0.42, 80, 25, 0.45)
+        assert (effective["max_pitch_deg"], effective["min_face_height_percent"], effective["max_roll_deg"]) == (35, 15, 20)
+
 
 class TestDecisionNoticeOnPostgres:
     def test_the_notice_belongs_to_the_asker_and_is_dismissed_once(self, owner):

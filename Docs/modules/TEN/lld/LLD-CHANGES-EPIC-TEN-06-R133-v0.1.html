@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLD change list EPIC-TEN-06 R133 v0.1 (23 December 2026)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>LLD change list EPIC-TEN-06 R133 v0.1 (23 December 2026)</h1>
+<p>Change request CR-FDAPI-0003. Stories US-TEN06-020, US-TEN06-021. The base design is LLD-EPIC-TEN-06-match-strictness-and-policy-v0.1.md; it is not rewritten. This file is the change list for release R133 (sprints S258 and S259) and the code headers of the new files point to it.</p>
+<h3>R133 - US-TEN06-020, US-TEN06-021</h3>
+<h4>What changed, file by file</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libs/policy/models/policy_values_model.py</code></td>
+<td><code>PolicyValues</code> gains five optional whole-number fields (<code>min_face_height_percent</code>, <code>max_centre_offset_percent</code>, <code>max_yaw_deg</code>, <code>max_pitch_deg</code>, <code>max_roll_deg</code>), <code>GATE_FIELDS</code>, <code>gate_limits()</code> (only the limits that are set) and the standard values; <code>PolicyRanges</code> gains the five ranges (equal to the group-limit ranges); the live-person low bound reads the platform floor.</td>
+</tr>
+<tr>
+<td><code>libs/policy/policies/platform_limits_policy.py</code></td>
+<td><code>check</code> also checks each gate limit that was sent (whole number, inside its range; null means back to the standard); <code>clean_gate</code> returns the limits as whole numbers.</td>
+</tr>
+<tr>
+<td><code>libs/policy/repositories/policy_value/database.py</code></td>
+<td>reads and writes the five nullable columns; NULL is shown as the platform standard.</td>
+</tr>
+<tr>
+<td><code>libs/policy/services/policy_service.py</code></td>
+<td><code>read</code> returns nine values, nine defaults and nine ranges; <code>save</code> takes the five optional limits (a limit left out keeps its saved value, null clears it), refuses the whole request on one bad value and records the old and the new value of every change.</td>
+</tr>
+<tr>
+<td><code>libs/parameters/repositories/parameter_store/database.py</code></td>
+<td>an approved or directly set value of one of the five catalogue keys is mirrored into its column of <code>tenant_policy</code> (a row is made from the defaults when none exists).</td>
+</tr>
+<tr>
+<td><code>migrations/versions/0039_tenant_gate_limits.py</code></td>
+<td>adds the five nullable columns; downgrade drops them.</td>
+</tr>
+<tr>
+<td>front end <code>features/policy</code> (<code>policy.types.ts</code>, <code>policy.service.ts</code>, <code>usePolicy.ts</code>, <code>policy.constants.ts</code>, <code>MatchPolicyPage.tsx</code>, <code>MatchPolicyRoute.tsx</code>)</td>
+<td>reads nine values; maps each limit to its catalogue key in whole numbers; the page shows two sections ("Matching and the live-person check", "Photo quality limits"), waiting changes under each field, and the button "Fill in the values for photos from phones" (US-TEN06-021: fills the form from constants, sends nothing, Cancel restores).</td>
+</tr>
+</tbody>
+</table>
+<h4>Contract change</h4>
+<p><code>GET /admin/v1/policy</code> returns four more values in <code>policy</code>, <code>defaults</code> and <code>ranges</code> (nine in all). The save asks for each changed value under its catalogue key (<code>/admin/v1/parameter-requests</code>, <code>key</code> values) in whole numbers. Clients that read four keys keep working. No device-API change.</p>
+<h4>Data change</h4>
+<p>Migration 0039: <code>tenant_policy</code> gets <code>min_face_height_percent</code>, <code>max_centre_offset_percent</code>, <code>max_yaw_deg</code>, <code>max_pitch_deg</code>, <code>max_roll_deg</code>, all nullable integers (NULL = platform standard). Down: drops them. Row-level security and grants are unchanged.</p>
+<h4>Sequence of a check with the tenant limits</h4>
+<ol>
+<li>The Administrator opens the page: <code>GET /admin/v1/policy</code> returns nine values (NULL as standard), defaults and ranges.</li>
+<li>The Administrator changes a limit, writes a reason and asks: one request per changed key goes to the approval flow (PLT-05).</li>
+<li>The platform administrator approves; the parameter store writes the value and mirrors it into <code>tenant_policy</code>.</li>
+<li>Within 30 seconds the saved-policy reader of the device API holds the new value; the next check builds its gate profile from it (see LLD-CHANGES-EPIC-API-04-R133).</li>
+<li>A check from a tenant that saved nothing uses the platform standard, as in R132.</li>
+</ol>
+<h4>Tests</h4>
+<p>Test case ids: TC-TEN06-020-P01, TC-TEN06-020-P02, TC-TEN06-020-P03, TC-TEN06-020-P04, TC-TEN06-020-P05, TC-TEN06-020-P06, TC-TEN06-020-P07, TC-TEN06-020-S01, TC-TEN06-020-C01, TC-TEN06-020-C02, TC-TEN06-020-C03, TC-TEN06-020-F01, TC-TEN06-020-F02, TC-TEN06-020-H01, TC-TEN06-020-J21, TC-TEN06-020-J30, TC-TEN06-021-H01, TC-TEN06-021-J21, TC-TEN06-021-J30. Results: see <code>Docs/releases/R133/RELEASE.md</code>.</p></main></body></html>

@@ -99,6 +99,7 @@ Version 0.1 - written 9 December 2026. Customer: ABC (placeholder). Product: Fac
 | R127 | S251, S252 | Tenant dashboard: decision mix, recent checks with person and match %, registered directory (EPIC-TEN-01) | 2 | **Done** (11 Dec 2026, local) |
 | R128 | S253 | inspect-frame uses the same gate and limits as the checks (EPIC-API-04); API columns in the customer testing | 1 | **Done** (16 Dec 2026, deployed) |
 | R129 | S254 | Tenant state change: short code named, reason 10 to 500 characters with a counter (EPIC-PLT-01) | 1 | **Done** (17 Dec 2026, deployed) |
+| R133 | S258, S259 | Customer testing feedback: five photo-quality limits per tenant (EPIC-TEN-06, EPIC-PLT-05, EPIC-API-04), live-person floor 0.45 as a platform setting (EPIC-API-03), phone preset, customer release note (EPIC-SEC-01); CR-FDAPI-0003 | 2 | **Built and tested on the branch** `release/R133-stored-photo-tuning`; merge after the owner's review; not deployed |
 | R129 onward | S255 onward | Measurement on ABC photos; real models on a server | 2 | Needs ABC photos and your hosting choice |
 
 The order inside Priority 1 is the order of the table. If the test round shows nothing serious, R70 shrinks and R71 starts earlier. Priority 2 may be reordered at any time; it blocks nothing.

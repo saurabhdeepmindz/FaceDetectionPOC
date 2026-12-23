@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tenant photo limits and the live-person floor</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Tenant photo limits and the live-person floor</h1>
+<p>Version 0.1 - written 23 December 2026 (release R133, change request CR-FDAPI-0003). Audience: the platform administrator and the tenant Administrator, and the person who supports them.</p>
+<p>A tenant holds nine values that decide which photos are refused and how strict the match is. Each is optional: a value that is not saved uses the platform standard. Release R133 added five photo limits and lowered the floor of the live-person pass mark. Tenants that save nothing behave as before R133.</p>
+<h2>The nine values</h2>
+<table>
+<thead>
+<tr>
+<th>Name on the console</th>
+<th>Key in the parameter pages</th>
+<th>Standard</th>
+<th>Allowed range</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Match strictness</td>
+<td><code>match_threshold_pct</code> (hundredths)</td>
+<td>0.42 (42)</td>
+<td>0.30 to 0.60 (30 to 60)</td>
+<td>Two faces are the same person at or above this similarity. Higher is stricter.</td>
+</tr>
+<tr>
+<td>Minimum face size (pixels)</td>
+<td><code>min_face_px</code></td>
+<td>80</td>
+<td>40 to 300</td>
+<td>A face with fewer pixels in height is refused as too small or too far.</td>
+</tr>
+<tr>
+<td>Largest head angle (degrees)</td>
+<td><code>max_head_angle_deg</code></td>
+<td>25</td>
+<td>5 to 45</td>
+<td>One head angle for turn, nod and roll; a per-axis value below overrides it for that axis.</td>
+</tr>
+<tr>
+<td>Live-person pass mark</td>
+<td><code>liveness_threshold_pct</code> (hundredths)</td>
+<td>0.58 (58)</td>
+<td>floor to 0.95 (floor to 95); floor 0.45 (45) unless the platform setting below is changed</td>
+<td>The live-person check must be at least this sure before a face counts. A lower value passes more real faces and can also pass more fakes.</td>
+</tr>
+<tr>
+<td>Smallest face height (percent of the picture)</td>
+<td><code>min_face_height_percent</code></td>
+<td>20</td>
+<td>5 to 60</td>
+<td>A face that fills less of the picture height is refused as too far.</td>
+</tr>
+<tr>
+<td>Largest distance from the centre (percent)</td>
+<td><code>max_centre_offset_percent</code></td>
+<td>25</td>
+<td>10 to 50</td>
+<td>A face further from the middle of the picture is refused.</td>
+</tr>
+<tr>
+<td>Largest head turn left or right (degrees)</td>
+<td><code>max_yaw_deg</code></td>
+<td>25</td>
+<td>5 to 45</td>
+<td>A head turned further to a side is refused.</td>
+</tr>
+<tr>
+<td>Largest head nod up or down (degrees)</td>
+<td><code>max_pitch_deg</code></td>
+<td>20</td>
+<td>5 to 45</td>
+<td>A head tilted further up or down is refused.</td>
+</tr>
+<tr>
+<td>Largest head roll (degrees)</td>
+<td><code>max_roll_deg</code></td>
+<td>20</td>
+<td>5 to 45</td>
+<td>A head tilted towards a shoulder is refused.</td>
+</tr>
+</tbody>
+</table>
+<p>Rules: all values are whole numbers (the two ending in <code>_pct</code> are in hundredths, so 50 means 0.50). A value outside its range is refused and nothing is saved. A group's own limits (card "Gate limits for each group", <code>GATE-LIMITS.md</code>) are applied after the tenant's values. The photo checks of enrol, verify and identify and the frame guide (<code>inspect-frame</code>) all use these values.</p>
+<h2>Values prepared for the December 2026 customer tenant (phone preset)</h2>
+<p>Match strictness 0.50, minimum face size 60, largest head angle 35, live-person pass mark 0.50, smallest face height 15, distance from the centre 35, head turn 35, head nod 35, head roll 25. The customer's tenant gets them after their test with strangers and fake photos (<code>Docs/customer-testing/TESTING-STEPS.md</code> section 9). The standard values of other tenants do not change.</p>
+<h2>Platform administrator: set or approve the values</h2>
+<p>All steps need the Super Administrator role. A Support person can read only.</p>
+<ol>
+<li><strong>Approve a request.</strong> Console page <strong>Parameter Approvals</strong> (<code>/platform/parameter-approvals</code>). Each request names the tenant, the key, the value, the reason and the old value. Approve, or reject with a reason. API: <code>GET /admin/v1/platform/parameter-requests</code>, then <code>POST .../{request_id}/approve</code> or <code>.../reject</code>. An approved value is in use within about 30 seconds. A value that no longer fits its range gives 409.</li>
+<li><strong>Set directly.</strong> Console page <strong>Change a Parameter Directly</strong> (<code>/platform/parameter-direct</code>): choose the tenant and the key, enter the value and a reason. API: <code>PUT /admin/v1/platform/tenants/{tenant_id}/parameters/{key}</code>. It records a request that is approved at once, so it appears in <strong>Parameter History</strong>. Use it when the customer asks for the preset by e-mail or the Administrator cannot reach the page.</li>
+<li><strong>Look at what a tenant has.</strong> <code>GET /admin/v1/platform/tenants/{tenant_id}/parameters</code> returns each key with its range, default and the value in force. <strong>Parameter History</strong> (<code>/platform/parameter-history</code>) lists who asked, who decided, when, the old and the new value.</li>
+</ol>
+<p>Every step is audited. The five photo keys are saved in the tenant's policy row (migration 0039) and read by the device API within about 30 seconds; no restart is needed.</p>
+<h2>Tenant Administrator: the policy page</h2>
+<p>Console page <strong>Match Strictness and Policy</strong> (<code>/policy</code>; only the tenant Administrator, a Viewer and a platform person get 403).</p>
+<ol>
+<li>The page shows the nine values in two groups, "Matching and the live-person check" and "Photo quality limits", each with its standard value and range.</li>
+<li>The button <strong>Fill in the values for photos from phones</strong> fills the form with the preset above. It sends nothing. The Administrator can change any value first.</li>
+<li>The Administrator writes a reason (3 to 300 characters) and asks for approval. The request waits for the platform administrator (section above).</li>
+<li>After approval the page shows the new values and "Last changed on ... (IST)".</li>
+</ol>
+<h2>Check what a tenant really uses</h2>
+<ul>
+<li>Tenant side: <code>GET /admin/v1/policy</code> (tenant Administrator session) returns <code>policy</code> (the nine values in force), <code>defaults</code> (nine) and <code>ranges</code> (nine) and the last change. Before R133 it returned four values; clients that read four keep working.</li>
+<li>Platform side: <code>GET /admin/v1/platform/tenants/{tenant_id}/parameters</code>.</li>
+<li>A device API call answers with the limit that refused a photo in its hint; compare it with the value above. If a value was changed less than 30 seconds ago, wait and try again.</li>
+</ul>
+<h2>The floor of the live-person pass mark (platform setting)</h2>
+<p>The lowest pass mark a tenant may hold is a platform setting, not a console value.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code></td>
+<td>45 (0.45)</td>
+<td>30 to 58</td>
+<td>Once at start; a restart is needed after a change. A value outside 30 to 58 stops the start.</td>
+</tr>
+</tbody>
+</table>
+<p>The standard pass mark stays 0.58. The floor only widens what a tenant may ask for.</p>
+<p>Set it on <strong>both</strong> apps that read the catalogue, <code>admin-api</code> and <code>recognition-api</code>, to the same value:
+- <strong>Railway:</strong> service variable <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code> on each service (for example <code>railway variables --service admin-api --set FDAPI_POLICY_LIVENESS_FLOOR_PCT=45</code>), then redeploy or restart the service. Railway restarts a service when a variable changes.
+- <strong>Docker compose (single server or production):</strong> add <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT: "45"</code> under <code>environment</code> of <code>admin-api</code> and <code>recognition-api</code> (a commented example is in <code>source-code/docker-compose.production.yml</code>), then <code>docker compose up -d admin-api recognition-api</code>.
+- <strong>Local run:</strong> set it in the shell before the start script.</p>
+<p>If the floor is raised above a value a tenant already holds, that tenant's saved value stays in the database but a request below the new floor is refused. Do not raise the floor above a value in use without first checking the tenants (step "Look at what a tenant has").</p>
+<h2>Roll back</h2>
+<ul>
+<li><strong>One tenant:</strong> set the standard values with <strong>Change a Parameter Directly</strong> (or ask for them on the policy page and approve). In use within about 30 seconds. People already enrolled stay enrolled.</li>
+<li><strong>The floor:</strong> set <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code> back to 58 and restart the two apps. No tenant can then hold a pass mark below 0.58.</li>
+<li><strong>The release:</strong> the migration 0039 down step drops the five columns; the previous release (tag R132) does not read them.</li>
+</ul>
+<h2>Safety notes</h2>
+<ul>
+<li>Only the live-person pass mark below 0.58 can raise false accepts; set it per tenant and only after the stranger and fake-photo test.</li>
+<li>A tenant Viewer, a platform person without the approval right and a device key cannot change a tenant's values; the tenant always comes from the session or key.</li>
+</ul></main></body></html>

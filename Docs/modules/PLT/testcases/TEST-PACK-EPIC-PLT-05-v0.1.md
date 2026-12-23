@@ -48,3 +48,7 @@ The results of every run are in the release folders under `Docs/releases/R<n>/te
 ## Not covered by a test in the code (owner action or manual)
 - Reading the screens with a real mailbox (the SMTP login is refused with 535, so mail links are printed on the host console).
 - A walk-through of the wording by ABC (all wording marked `[S]` is suggested).
+
+## R133 addendum
+
+US-PLT05-030 (five photo-quality limits in the catalogue): 6 cases, all in code: TC-PLT05-030-P01, TC-PLT05-030-P02, TC-PLT05-030-P03, TC-PLT05-030-P04, TC-PLT05-030-P05, TC-PLT05-030-C01. Details: `TEST-PACK-EPIC-PLT-05-R133-v0.1.md`. The live-person floor cases are listed under US-API03-030.

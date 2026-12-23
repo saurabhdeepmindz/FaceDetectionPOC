@@ -23,6 +23,8 @@ Then watch `railway deployment list --service <name>` until SUCCESS. On Git Bash
 ## Secrets and settings
 All are Railway service variables, never in the repository. The random secrets were generated on this PC and kept in `~/.fdapi/railway.secrets` (outside the repository). The mail settings (SMTP) are copied from `source-code/.env`. Change a value with `railway variable set NAME=value --service admin-api`.
 
+Optional (R133): `FDAPI_POLICY_LIVENESS_FLOOR_PCT` (default 45, allowed 30 to 58) is the lowest live-person pass mark a tenant may hold; set it to the same value on `admin-api` and the recognition service and restart them. See `TENANT-PHOTO-LIMITS.md`.
+
 ## First Super Administrator
 Set the variable `FIRST_ADMIN_EMAIL` on `admin-api`; on the next start the seed prints one set-up link in the service log (`railway logs --service admin-api`), once. Open it, choose a password, register the authenticator app. Then **delete the variable**.
 

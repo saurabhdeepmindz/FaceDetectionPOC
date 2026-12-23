@@ -25,6 +25,7 @@ from sqlalchemy import create_engine, text
 from libs.common import BaseApiException, Principal, RoleCode, TenantScope
 from libs.database import UnitOfWorkService, create_session_factory
 from libs.policy import DEFAULT_VALUES, PolicyService, PolicyValueDatabaseRepository, PolicyValues
+from libs.policy.models.policy_values_model import GATE_STANDARD
 from libs.tenants import TenantDatabaseRepository, TenantModel
 
 pytestmark = pytest.mark.skipif("FDAPI_PG_APP_URL" not in os.environ, reason="needs the PostgreSQL gate")
@@ -82,8 +83,8 @@ class TestPolicyOnPostgres:
         svc = _service(audit)
         assert run(svc.read(admin))["is_default"] is True
         saved = run(svc.save(admin, GOOD))
-        assert saved["policy"] == GOOD and saved["changed"] and saved["last_change"]["by"] == "u-1"
-        assert run(svc.read(admin))["policy"] == GOOD
+        assert saved["policy"] == {**GOOD, **GATE_STANDARD} and saved["changed"] and saved["last_change"]["by"] == "u-1"
+        assert run(svc.read(admin))["policy"] == {**GOOD, **GATE_STANDARD}  # R133: nine values; a gate limit nobody set shows the standard
         assert run(svc.values_for_checks(t)) == PolicyValues(**GOOD)
         assert run(svc.save(admin, GOOD))["changed"] == []
         assert [d["field"] for d in audit.rows] == ["match_threshold", "min_face_px", "max_head_angle_deg", "liveness_threshold"]
@@ -106,3 +107,18 @@ class TestPolicyOnPostgres:
             run(foreign())
         with owner.begin() as c:
             assert c.execute(text("SELECT updated_by FROM tenant_policy WHERE tenant_id = :t"), {"t": str(a)}).scalar() == "u-1"
+
+    def test_the_five_gate_limits_are_saved_read_back_cleared_and_kept_apart_per_tenant(self, owner):
+        """@tc TC-TEN06-020-P10"""
+        a, b = run(_create(f"PG{MARK}")), run(_create(f"PH{MARK}"))
+        admin = Principal(kind="user", subject_id="u-1", tenant_id=str(a), role=RoleCode.TENANT_ADMIN)
+        svc = _service()
+        run(svc.save(admin, {**GOOD, "max_pitch_deg": 35, "min_face_height_percent": 15}))
+        got = run(svc.values_for_checks(a))
+        assert (got.max_pitch_deg, got.min_face_height_percent, got.max_yaw_deg) == (35, 15, None)
+        assert run(svc.values_for_checks(b)).max_pitch_deg is None  # another tenant keeps the standard
+        run(svc.save(admin, {**GOOD, "max_pitch_deg": None}))
+        assert run(svc.values_for_checks(a)).max_pitch_deg is None
+        with owner.begin() as c:
+            row = c.execute(text("SELECT min_face_height_percent, max_pitch_deg FROM tenant_policy WHERE tenant_id = :t"), {"t": str(a)}).first()
+        assert tuple(row) == (15, None)

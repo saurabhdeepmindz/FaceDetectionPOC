@@ -1650,6 +1650,103 @@
           "A02"
         ]
       }
-    }
+    },
+  {
+    "id": "US-API03-030",
+    "name": "Live-person pass mark floor is a platform setting (0.45)",
+    "type": "BE",
+    "status": "CONFIRMED",
+    "basis": "Mixed",
+    "frd": [
+      "FR-017.12"
+    ],
+    "workflow": "W6, W7, W8",
+    "wf_steps": "follows the live-person step of W6 step 6 and W7 step 4",
+    "screens": [],
+    "pictures": [],
+    "owns": [],
+    "uses": [],
+    "goal": "As an operator I want the lowest live-person pass mark a tenant may hold to be a platform setting, so that it can be tightened or loosened without a code change.",
+    "actor": "Operator (platform owner)",
+    "trigger": "A tenant's real faces score between 0.40 and 0.58 and the owner agrees a lower floor.",
+    "flow": [
+      "The platform reads `FDAPI_POLICY_LIVENESS_FLOOR_PCT` at start (default 45, allowed 30 to 58).",
+      "The parameter catalogue and the policy ranges use the floor as the lowest pass mark a tenant may ask for.",
+      "A tenant may ask for a pass mark from the floor up to 0.95; the default stays 0.58."
+    ],
+    "alt": [
+      "A floor outside 30 to 58: the platform refuses to start.",
+      "A pass mark below the floor: the request is refused."
+    ],
+    "states": "Not applicable: the floor is read at start.",
+    "fields": [
+      [
+        "FDAPI_POLICY_LIVENESS_FLOOR_PCT",
+        "whole number 30 to 58, default 45",
+        "platform setting"
+      ]
+    ],
+    "entities": [
+      "None (platform setting)."
+    ],
+    "rules": [
+      "The floor is not a console value and not a tenant value.",
+      "Lowering a tenant's pass mark below 0.58 is the only change that can raise false accepts: it is held back for the customer until their stranger and fake-photo test and is set per tenant."
+    ],
+    "vals": [
+      [
+        "FDAPI_POLICY_LIVENESS_FLOOR_PCT",
+        "30 to 58",
+        "start refused"
+      ]
+    ],
+    "integ": [
+      "US-PLT05-030 (catalogue range) and US-TEN06-020 (policy view and save) read the floor."
+    ],
+    "algo": [
+      "Read the setting.",
+      "Check 30 to 58.",
+      "Hand the floor to the catalogue and the policy ranges."
+    ],
+    "errors": [
+      [
+        "start refused",
+        "floor outside 30 to 58",
+        "the platform does not start"
+      ]
+    ],
+    "ac": [
+      [
+        "AC-US-API03-030-01",
+        "AC-API-03-21",
+        "Given no setting, when the platform starts, then the floor is 45 hundredths (0.45)."
+      ],
+      [
+        "AC-US-API03-030-02",
+        "AC-API-03-22",
+        "Given `FDAPI_POLICY_LIVENESS_FLOOR_PCT` set by the platform, when it starts, then the floor takes that value."
+      ],
+      [
+        "AC-US-API03-030-03",
+        "AC-API-03-23",
+        "Given a floor outside 30 to 58, when the platform starts, then the setting is refused."
+      ],
+      [
+        "AC-US-API03-030-04",
+        "AC-API-03-24",
+        "Given the catalogue and the policy save, when a pass mark is asked for, then 0.45 is accepted, anything below the floor is refused, the standard stays 0.58 and the highest is 0.95."
+      ]
+    ],
+    "cls": "`config/policy.py` (`PolicySettings.liveness_floor_pct`, `liveness_floor`), catalogue entry `liveness_threshold_pct`, `platform_limits_policy`.",
+    "size": "Low",
+    "owasp": {
+      "AC-API-03-21": [
+        "A04",
+        "A05"
+      ]
+    },
+    "release": "R133",
+    "change_request": "CR-FDAPI-0003"
+  }
   ]
 }

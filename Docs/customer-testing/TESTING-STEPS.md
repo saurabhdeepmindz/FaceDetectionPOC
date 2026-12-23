@@ -1,6 +1,6 @@
 # FaceDetectAPI - testing steps for the tenant
 
-Version 0.4 - 16 December 2026 (steps 30 to 35 added for the new Dashboard panels; the old step 30 is now step 36; steps 1 to 29 are unchanged). For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).
+Version 0.5 - 23 December 2026 (release R133: sections 8 and 9 added, steps 8.1 to 8.8 and 9.1 to 9.6; steps 1 to 36 are unchanged). Version 0.4 of 16 December 2026 added steps 30 to 35 for the Dashboard panels. For the tenant administrator and the technical person who tests. Product: FaceDetectAPI (FDAPI). Customer: ABC (placeholder).
 
 ## 1. What you will do
 You will sign in to the console, make an API key, enrol three people with photos, check them (verify), find them (identify), and see that wrong or poor pictures are refused. About 2 hours (steps 21, 22, 23 and 24 to 35 are optional).
@@ -168,7 +168,7 @@ Not part of this test (they need a gate terminal or the capture agent, or a swit
 **Step 35.** Viewer (optional, needs a second account that we make for you as a Viewer): sign in as the Viewer and open **Dashboard**.  
 *Expected:* The same panels are readable, but there is **no Add person and no Delete** button, and the page says you are a Viewer.
 
-Settings that only the platform owner changes, so they are not tested here: the idle sign-out time (now 60 minutes), the photos per check (one by default; a call with fewer photos than the setting is refused with `INVALID_IMAGE`), and the gate limits you may set for your own groups on **Match Strictness and Policy** (card *Gate limits for each group*; a value outside the allowed range stops the whole save).
+Settings that only the platform owner changes, so they are not tested here: the idle sign-out time (now 60 minutes), the photos per check (one by default; a call with fewer photos than the setting is refused with `INVALID_IMAGE`), and the gate limits you may set for your own groups on **Match Strictness and Policy** (card *Gate limits for each group*; a value outside the allowed range stops the whole save). The nine tenant values of the same page are tested in section 8.
 
 
 ### J. Report
@@ -367,3 +367,84 @@ There are three ways; the first needs no extra call.
 3. **With a challenge.** `POST /v1/sessions/challenge` (add `?flash=true` for a flash sequence) answers a `challenge_id` that you pass as `"challenge_id"` in the body of liveness, verify or identify. If a check is refused with **422 HEAD_TURN_CHALLENGE_REQUIRED**, the answer holds a `challenge_token`; send `POST /v1/faces/challenge-complete` with `{"challenge_token":"...","frames":[2 to 5 new photos taken while the head turns]}` within about 35 seconds. The token works once and the answer is the answer of the check that was refused.
 
 Helper: `python fdapi_test.py liveness a.jpg b.jpg c.jpg`, `python fdapi_test.py challenge`, `python fdapi_test.py complete --token <token> t1.jpg t2.jpg t3.jpg`.
+
+
+## 8. Match Strictness and Policy page: the nine values (release R133)
+
+For the tenant Administrator. The page is **Match Strictness and Policy** in the console. Since 23 December 2026 (release R133) it holds nine values in two groups. Your values are applied after your own test (section 9); see `Docs/releases/R133/CUSTOMER-RELEASE-NOTE-R133.html`.
+
+| Group | Name on the page | Standard | Allowed range | Values prepared for your tenant |
+|---|---|---|---|---|
+| Matching and the live-person check | Match strictness | 0.42 | 0.30 to 0.60 | 0.50 |
+| | Minimum face size (pixels) | 80 | 40 to 300 | 60 |
+| | Largest head angle (degrees) | 25 | 5 to 45 | 35 |
+| | Live-person pass mark | 0.58 | 0.45 to 0.95 | 0.50 |
+| Photo quality limits | Smallest face height (percent of the picture) | 20 | 5 to 60 | 15 |
+| | Largest distance from the centre (percent) | 25 | 10 to 50 | 35 |
+| | Largest head turn left or right (degrees) | 25 | 5 to 45 | 35 |
+| | Largest head nod up or down (degrees) | 20 | 5 to 45 | 35 |
+| | Largest head roll (degrees) | 20 | 5 to 45 | 25 |
+
+The lowest live-person pass mark is 0.45 (before R133 it was 0.58). It is a platform setting that only the platform owner changes.
+
+**Step 8.1.** Sign in as the tenant Administrator and open **Match Strictness and Policy**.  
+*Expected:* two groups, "Matching and the live-person check" (four fields) and "Photo quality limits" (five fields). Each field shows its allowed range. A Viewer sees the page as read-only or is refused.
+
+**Step 8.2.** Before anything is saved, check that the page shows the standard values from the table above (the line "No change has been saved yet. The standard values are in use.").  
+*Expected:* nine values equal to the Standard column.
+
+**Step 8.3.** Press **Fill in the values for photos from phones**.  
+*Expected:* the form fills with the values of the last column (0.50, 60, 35, 0.50, 15, 35, 35, 35, 25). The note says that nothing is sent until you ask for approval. Do not ask yet unless we agreed that you may.
+
+**Step 8.4.** Change one value to a number outside its range (for example Smallest face height 70, or Live-person pass mark 0.40).  
+*Expected:* the page names the field and stops; nothing is sent.
+
+**Step 8.5.** Change one value inside its range, write a reason (3 to 300 characters) and press the button to ask for approval.  
+*Expected:* a request is made and the page says it waits for the platform administrator. The values in use do not change yet.
+
+**Step 8.6.** After the platform administrator approves (or sets) the values, reload the page.  
+*Expected:* the page shows the new values and "Last changed on ... (IST)". The change reaches the device API within about 30 seconds. Who asked, who decided and the old and new values are recorded and listed in **Parameter history**.
+
+**Step 8.7.** Send a photo that was refused before (for example head tilted up by about 30 degrees, or a face that fills about 17 percent of the picture height) once the new values are in use.  
+*Expected:* it passes the photo checks. A blurry photo, a photo with two faces and a face under 60 pixels are still refused.
+
+**Step 8.8.** To go back, ask us for the standard values.  
+*Expected:* the page shows the standard values within about 30 seconds of our approval; people already enrolled stay enrolled.
+
+## 9. Test for strangers and fake photos
+
+Purpose: to show that the lower live-person pass mark (0.50) and the match line (0.50) accept no stranger and no fake photo. We switch these two values on for your tenant after you send us this result. Use only people who agreed to be photographed.
+
+What you need: your key (steps 7 to 9), a group id, about 100 people who are **not enrolled** (strangers), about 50 **fake attempts**, and the helper `fdapi_test.py` (or the Swagger page).
+
+**Strangers (about 100 people not enrolled)**
+
+**Step 9.1.** Take two to five photos of each stranger, one after another, from the same phone. Send them as an identify: `python fdapi_test.py identify --group site-1 s001_a.jpg s001_b.jpg s001_c.jpg`.  
+*Expected:* outcome `not_matched` for every stranger. Write down any person for whom the outcome is `matched` (a wrong accept) with the request_id.
+
+**Step 9.2.** Send the same strangers as a verify against an enrolled person's ID (use one fixed enrolled person, or the next person in the list): `python fdapi_test.py verify --user E-001 --group site-1 s001_a.jpg s001_b.jpg s001_c.jpg`.  
+*Expected:* outcome `not_matched` for every stranger. A look-alike family member is a useful test; write the result.
+
+**Fake photos (about 50 attempts)**
+
+**Step 9.3.** Print a photo of an enrolled person (normal paper, about the size of a face). Hold it in front of the camera and take two to five photos. Make about 25 attempts, with different people, different print sizes and different hands holding it. Send each as a verify for that person: `python fdapi_test.py verify --user E-001 --group site-1 f001_a.jpg f001_b.jpg f001_c.jpg`.  
+*Expected:* every attempt is refused or marked not live (for example `is_live` false, or a refusal that names a spoof reason such as `SPOOF_DETECTED_MULTI_FRAME_PAD`, or a request to turn the head (`HEAD_TURN_CHALLENGE_REQUIRED`) that the fake photo cannot answer). None is `matched`.
+
+**Step 9.4.** Show a photo of an enrolled person on a phone or tablet screen. Take two to five photos of the screen. Make about 25 attempts, with different screens and different brightness. Send each as a verify for that person.  
+*Expected:* every attempt is refused or marked not live. None is `matched`.
+
+**Step 9.5.** Optional, if the live-person capability is switched on for your tenant (prerequisite P9): send three fake photos to the stand-alone call `python fdapi_test.py liveness f001_a.jpg f001_b.jpg f001_c.jpg`.  
+*Expected:* `is_live` is false.
+
+**Step 9.6.** Control: send a few real live photos of enrolled people (for example 20 of those you enrolled) as verify.  
+*Expected:* most pass. This shows the checks are not simply refusing everything.
+
+**Pass criteria**
+
+| What | Pass when |
+|---|---|
+| Strangers (steps 9.1, 9.2) | No stranger is accepted: 0 `matched` in about 100 people. |
+| Printed photos (step 9.3) | None is accepted as live, and none is `matched`. |
+| Phone or screen photos (step 9.4) | None is accepted as live, and none is `matched`. |
+
+Send us the filled checklist (write the counts and any notes for steps 9.1 to 9.6 in the **Notes** column of the rows R133-8.1 to R133-9.6 of the checklist, or in a copy of the pass table above), the count of each kind of attempt and the request_id of any call that was accepted when it should not have been. If any stranger or fake photo is accepted, we do not switch on the lower live-person pass mark and we talk with you first.

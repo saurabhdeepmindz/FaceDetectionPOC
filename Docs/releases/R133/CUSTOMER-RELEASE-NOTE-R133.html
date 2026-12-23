@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release R133, 23 December 2026</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>Release R133, 23 December 2026</h1>
+<p>Status: values prepared; applied to your tenant after your test.</p>
+<p>Release note for your organisation's project and operations team. Product: FaceDetectAPI (FDAPI).</p>
+<h2>1. What you reported</h2>
+<p>Your test of 22 December 2026 used 558 people in three datasets.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enrolled</td>
+<td>387 of 558 (69.4 percent)</td>
+</tr>
+<tr>
+<td>Refused at enrolment</td>
+<td>171 (30.6 percent)</td>
+</tr>
+<tr>
+<td>Right person found, among those enrolled</td>
+<td>328 of 387 (84.8 percent)</td>
+</tr>
+<tr>
+<td>Search photos refused before any search</td>
+<td>56 of the 59 searches that failed</td>
+</tr>
+</tbody>
+</table>
+<p>The reasons for the 171 refused enrolments: head tilt 79, face too far 35, live-face check 26, face off centre 23, duplicate 3, blurry 2, several faces 2, head turned 1.</p>
+<p>You asked us to tune the system for your photos, mainly for head tilt, face distance and position, and the live-face check.</p>
+<h2>2. What we found in your photos</h2>
+<p>We ran your original photos (not the small copies in the workbook) through the same checks the service uses. We reproduced the service's decisions for 168 of the 171 refused enrolments and for all 56 refused searches. This shows that our test matches what the service did.</p>
+<ol>
+<li><strong>Head tilt.</strong> The refused photos tilt 20.1 to 35.2 degrees up or down. The standard limit is 20. Most are ordinary front-facing phone selfies.</li>
+<li><strong>Face size rule.</strong> The refused faces are 95 to 127 pixels tall, so the pixel rule (80) was met. They fill 14.8 to 19.9 percent of the picture height, and the standard asks for 20 percent. The percent rule refused them. The same type of rule refused faces 25 to 39 percent from the centre (standard limit 25 percent).</li>
+<li><strong>Live check.</strong> All 26 refused photos look like real people taking a selfie. Their scores were 0.0 to 0.6 against a pass mark of 0.58. Nineteen of them scored between 0.40 and 0.58.</li>
+</ol>
+<p>The matcher itself was not the problem. Every refused search photo does match the person's own enrolled photo.</p>
+<h2>3. What we changed</h2>
+<ul>
+<li><strong>Five new limits for each tenant.</strong> Smallest face height (percent of the picture), largest distance from the centre, and the largest head turn, head nod and head roll. Until now only four values could be set per tenant, and these five could not.</li>
+<li><strong>A lower floor for the live-person pass mark.</strong> The lowest value your tenant may hold goes from 0.58 to 0.45. The standard value stays 0.58.</li>
+<li><strong>A preset button</strong> on the page Match Strictness and Policy: "Fill in the values for photos from phones". It fills the form with the values in section 4. Nothing is sent until your Administrator asks for approval.</li>
+</ul>
+<p>The standard values for every other tenant do not change. A tenant that saves nothing behaves exactly as before.</p>
+<h2>4. The values for your tenant</h2>
+<p>Names are as shown on the console page Match Strictness and Policy.</p>
+<table>
+<thead>
+<tr>
+<th>Name on the console</th>
+<th>Old standard value</th>
+<th>New value</th>
+<th>Allowed range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Match strictness</td>
+<td>0.42</td>
+<td>0.50</td>
+<td>0.30 to 0.60</td>
+</tr>
+<tr>
+<td>Minimum face size (pixels)</td>
+<td>80</td>
+<td>60</td>
+<td>40 to 300</td>
+</tr>
+<tr>
+<td>Largest head angle (degrees)</td>
+<td>25</td>
+<td>35</td>
+<td>5 to 45</td>
+</tr>
+<tr>
+<td>Live-person pass mark</td>
+<td>0.58</td>
+<td>0.50</td>
+<td>0.45 to 0.95</td>
+</tr>
+<tr>
+<td>Smallest face height (percent of the picture)</td>
+<td>20</td>
+<td>15</td>
+<td>5 to 60</td>
+</tr>
+<tr>
+<td>Largest distance from the centre (percent)</td>
+<td>25</td>
+<td>35</td>
+<td>10 to 50</td>
+</tr>
+<tr>
+<td>Largest head turn left or right (degrees)</td>
+<td>25</td>
+<td>35</td>
+<td>5 to 45</td>
+</tr>
+<tr>
+<td>Largest head nod up or down (degrees)</td>
+<td>20</td>
+<td>35</td>
+<td>5 to 45</td>
+</tr>
+<tr>
+<td>Largest head roll (degrees)</td>
+<td>20</td>
+<td>25</td>
+<td>5 to 45</td>
+</tr>
+</tbody>
+</table>
+<p>A value outside its range is refused and nothing is saved.</p>
+<h2>5. What we measured on your own photos</h2>
+<p>We replayed your 289 original photos with the values above and with the old standard values.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Your run</th>
+<th>With the new values (estimate)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enrolled, of 558</td>
+<td>387 (69.4 percent)</td>
+<td>about 525 to 528 (about 94 percent)</td>
+</tr>
+<tr>
+<td>Right person found, of those enrolled</td>
+<td>328 of 387 (84.8 percent)</td>
+<td>about 374 of 387 (about 96.6 percent)</td>
+</tr>
+<tr>
+<td>Wrong person found</td>
+<td>none seen</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Of the 171 photos refused at enrolment, 141 now pass the photo checks.</li>
+<li>Of the 59 search photos, 49 now pass the photo and live checks. Of these, 46 find the right person, 3 find nobody (the same three real misses as in your run) and none finds the wrong person.</li>
+<li>Different people: we compared 3,306 pairs of different people from your sheet. At match strictness 0.50, no pair reached the line.</li>
+<li>Head tilt, distance and position are no longer the main reasons for refusal. Refusals for these three fall from 79, 35 and 23 to 3, 1 and 2.</li>
+</ul>
+<p>These numbers are an estimate. They come from one site and from 171 enrolment photos and 59 search photos. They compare only the people in your sheet, not strangers. This is why we ask for the test in section 7.</p>
+<h2>6. What stays refused, and why</h2>
+<p>These refusals are deliberate and the new values do not change them.</p>
+<ul>
+<li><strong>Blurry photos.</strong> The face cannot be matched reliably.</li>
+<li><strong>More than one face.</strong> The service cannot tell whose face to use.</li>
+<li><strong>Very small or very far faces.</strong> Below 60 pixels or 15 percent of the picture height, the face has too little detail.</li>
+<li><strong>The strictest live-check cases.</strong> Photos that score under the pass mark still fail. About 17 of your 171 refused photos still fail the live check with the new values.</li>
+<li><strong>Duplicates.</strong> A person who is already enrolled is not enrolled twice (3 in your test).</li>
+</ul>
+<h2>7. What we need from you before the live-person pass mark and match line are switched on</h2>
+<p>The lower live-person pass mark (0.50) and the stricter match line (0.50) are the only changes that need proof on strangers and fake photos. We will apply them to your tenant after you send us the result of this test.</p>
+<ol>
+<li>About <strong>100 people who are not enrolled</strong>. Send each one's photos as a search (identify) and as a check against another person's ID (verify). Nobody should be accepted.</li>
+<li>About <strong>50 fake attempts</strong>: a printed photo of an enrolled person and a photo of a person shown on a phone screen. Send them as normal checks. None should be accepted as a live person.</li>
+</ol>
+<p>The exact steps are in "Test for strangers and fake photos" (section 9) of <code>TESTING-STEPS.md</code> in the customer testing pack. Send us the filled checklist and the request_id of any call that gave an unexpected answer, the same way you sent your report of 22 December 2026.</p>
+<p>Your test passes when no stranger is accepted and no printed or screen photo is accepted as live. If one is accepted, we will not switch the new values on for those two settings. We will talk with you first.</p>
+<h2>8. How the values are applied, and how to go back</h2>
+<p><strong>To apply.</strong> Your Administrator opens Match Strictness and Policy, presses "Fill in the values for photos from phones", changes any value if needed, writes a reason and asks for approval. Our platform administrator approves it. Or, on your request, our platform administrator sets the values for your tenant directly. The new values are in use within about 30 seconds of the approval. Every change is recorded: who asked, who decided, when, the old and the new value.</p>
+<p><strong>To go back.</strong> Ask us for the standard values (the old column in section 4). We set them and they are in use within about 30 seconds. Nothing is lost: people already enrolled stay enrolled.</p>
+<h2>9. What you will see</h2>
+<ul>
+<li>The page Match Strictness and Policy shows nine values in two groups: "Matching and the live-person check" and "Photo quality limits".</li>
+<li>A new button "Fill in the values for photos from phones". It only fills the form.</li>
+<li>After approval, more phone selfies are accepted at enrolment and at search. Refusals for head tilt, distance and position drop sharply.</li>
+<li>The refusal messages and their codes are the same as before. Blurry photos, photos with several faces and very small faces still get their usual refusal.</li>
+<li>The device API (the calls you send) does not change. No new setting is needed in your own systems.</li>
+</ul></main></body></html>

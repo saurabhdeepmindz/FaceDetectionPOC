@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLD change list EPIC-API-04 R133 v0.1 (23 December 2026)</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>LLD change list EPIC-API-04 R133 v0.1 (23 December 2026)</h1>
+<p>Change request CR-FDAPI-0003. Stories US-API04-020. The base design is LLD-EPIC-API-04-presence-gate-v0.1.md; it is not rewritten. This file is the change list for release R133 (sprints S258 and S259) and the code headers of the new files point to it.</p>
+<h3>R133 - US-API04-020</h3>
+<h4>What changed, file by file</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libs/pipeline/policies/gate_profile_policy.py</code></td>
+<td><code>GateProfilePolicy.with_saved</code> takes a third argument, the tenant's limits. Order: platform standard, then the saved face size and single head angle (which can only tighten pitch and roll), then the tenant's own limits, which replace one value each and may loosen it (<code>TENANT_LIMITS</code> maps catalogue key to profile field).</td>
+</tr>
+<tr>
+<td><code>apps/recognition_api/runtime/saved_policy_reader.py</code></td>
+<td><code>gate_profile_for</code> passes the tenant's limits to the profile; the frame-guide limits (<code>FRAME_NAMES</code>) replace the one angle where a tenant limit is set; the group's own limits (R125) are applied last and still win. Values are kept 30 seconds.</td>
+</tr>
+<tr>
+<td><code>apps/admin_api/composition/enrolment_composition.py</code></td>
+<td>the console enrolment reader passes the same limits to the gate, so a photo uploaded in the console is judged like a device photo.</td>
+</tr>
+</tbody>
+</table>
+<h4>Contract change</h4>
+<p>None. The request and reply of enrol, verify, identify and inspect-frame are unchanged; only the numbers behind the gate change.</p>
+<h4>Data change</h4>
+<p>None of its own; reads the five columns added by migration 0039 (see LLD-CHANGES-EPIC-TEN-06-R133).</p>
+<h4>Sequence of a check with the tenant limits</h4>
+<ol>
+<li>A device sends a photo (enrol, verify, identify or inspect-frame) with its key.</li>
+<li>The tenant comes from the key only.</li>
+<li>The reader gives the gate profile the tenant's saved face size, head angle and five limits.</li>
+<li>The profile is built: standard, tenant, group (the group wins).</li>
+<li>The gate runs. A photo that fails answers with the usual refusal code and figures; inspect-frame returns the same figures for the same photo.</li>
+</ol>
+<h4>Tests</h4>
+<p>Test case ids: TC-API04-020-P01, TC-API04-020-P02, TC-API04-020-P03, TC-API04-020-P04, TC-API04-020-P05, TC-API04-020-S01. Results: see <code>Docs/releases/R133/RELEASE.md</code>.</p></main></body></html>

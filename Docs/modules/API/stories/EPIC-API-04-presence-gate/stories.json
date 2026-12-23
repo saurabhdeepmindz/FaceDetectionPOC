@@ -1004,6 +1004,101 @@
    "cls": "`test_inspect_frame.py`, `test_presence_gate_*.py`.",
    "wf_steps": "W8 steps 3, 5",
    "test_pack": true
-  }
+  },
+ {
+  "id": "US-API04-020",
+  "name": "Photo gate and frame guide use the tenant's saved limits",
+  "type": "BE",
+  "status": "CONFIRMED",
+  "basis": "Mixed",
+  "frd": [
+   "FR-021.8",
+   "FR-021.5",
+   "FR-021.6"
+  ],
+  "workflow": "W8 (Guide the person and trigger the check)",
+  "wf_steps": "W8 steps 3, 5",
+  "screens": [],
+  "pictures": [],
+  "owns": [],
+  "uses": [
+   "C-API04-01"
+  ],
+  "goal": "As a device I want the photo gate of enrol, verify and identify, and the frame guide, to use my tenant's saved limits, so that the refusals match what my tenant asked for.",
+  "actor": "Device (terminal or capture agent) of a tenant",
+  "trigger": "A check or an inspect-frame call arrives from a tenant that has saved photo-quality limits.",
+  "flow": [
+   "The saved-policy reader gives the tenant's saved limits to the gate profile (kept 30 seconds).",
+   "The gate profile starts from the platform standard, then applies the tenant's limits, then the calling group's own limits (R125).",
+   "A per-axis tenant limit (yaw, pitch, roll) replaces the single head angle for that axis, and may loosen it.",
+   "The gate runs with the resulting limits; inspect-frame uses the same limits, so its answer agrees with a check on the same photo."
+  ],
+  "alt": [
+   "No saved limit: the gate behaves exactly as in R132.",
+   "A group's own limit still wins over the tenant's limit."
+  ],
+  "states": "Not applicable: no stored state change that the caller sees.",
+  "fields": [
+   [
+    "gate figures and codes",
+    "unchanged (see C-API04-01)",
+    "reply"
+   ]
+  ],
+  "entities": [
+   "`tenant_policy` (read only)"
+  ],
+  "rules": [
+   "Order of limits: platform standard, then tenant, then group.",
+   "The tenant is taken from the key only; limits set by one tenant never reach another.",
+   "The device API request and reply do not change."
+  ],
+  "vals": [],
+  "integ": [
+   "US-TEN06-020 saves the values; US-PLT05-030 holds the catalogue entries."
+  ],
+  "algo": [
+   "Read the saved limits for the tenant.",
+   "Build the profile: standard, tenant, group.",
+   "Run the gate and return the figures and codes as before."
+  ],
+  "errors": [],
+  "ac": [
+   [
+    "SC-API04-020-01",
+    "AC-API-04-18",
+    "Given a tenant that saved a limit for one axis, when a check (enrol, verify or identify) or an inspect-frame call runs the gate, then that limit replaces the platform standard for that axis and the other limits keep the standard."
+   ],
+   [
+    "SC-API04-020-02",
+    "AC-API-04-19",
+    "Given a saved yaw, pitch or roll limit and the single head angle, when the gate profile is built, then the per-axis limit overrides the single head angle and may loosen it."
+   ],
+   [
+    "SC-API04-020-03",
+    "AC-API-04-20",
+    "Given a limit of the calling group, when the tenant also saved a limit for the same axis, then the group's limit still wins."
+   ],
+   [
+    "SC-API04-020-04",
+    "AC-API-04-21",
+    "Given a tenant with no saved limit, when a check runs, then the gate behaves exactly as in release R132."
+   ],
+   [
+    "SC-API04-020-05",
+    "AC-SEC-API-04-12",
+    "Given two tenants, when one saves limits, then the other tenant's checks never use them."
+   ]
+  ],
+  "cls": "`GateProfilePolicy.with_saved`, `SavedPolicyReader`, `enrolment_composition` (console enrolment).",
+  "size": "Medium",
+  "owasp": {
+   "AC-SEC-API-04-12": [
+    "A01"
+   ]
+  },
+  "release": "R133",
+  "change_request": "CR-FDAPI-0003"
+ }
  ]
 }

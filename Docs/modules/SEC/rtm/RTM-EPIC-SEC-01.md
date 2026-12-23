@@ -4,6 +4,8 @@ Built 2026-12-06 by `build_rtm.py` v1.1 (skill maintain-rtm). Do not edit by han
 
 ## Summary
 
+Release R133 (CR-FDAPI-0003) adds 1 row(s) at the end of the matrix; the counts below are as built on 6 December 2026.
+
 **43 rows: 43 Not started.** LLD used: `LLD-EPIC-SEC-01-security-baseline-v0.1.md`.
 
 ## How to read
@@ -57,6 +59,7 @@ One row per FRD requirement and story. Status: Done, Done - no workflow test, In
 | FR-044.5 | Security checks shall include container scanning, dependency audit, an OWASP API Top 10 ch | Black | EPIC-SEC-01 | none (no IA workflow drawn for this module) |  | US-SEC01-027 | BE | AC-SEC01-027-01, AC-SEC01-027-02 | A10 | LLD-EPIC-SEC-01-security-baseline-v0.1.md | v0.1 | ST-SEC01-020-BE-01, ST-SEC01-026-BE-02, ST-SEC01-027-BE-01, ST-SEC01-027-BE-02, ST-SEC01-027-BE-03, ST-SEC01-027-BE-04, ST-SEC01-028-IN-01 | TC-SEC01-027-P01, TC-SEC01-027-S01, TC-SEC01-027-S02 | TC-SEC01-027-S01, TC-SEC01-027-S02 |  |  |  |  |  |  |  | Not started |
 | FR-044.5 | Security checks shall include container scanning, dependency audit, an OWASP API Top 10 ch | Black | EPIC-SEC-01 | none (no IA workflow drawn for this module) |  | US-SEC01-028 | INT | AC-SEC01-028-01, AC-SEC01-028-02 | A01 | LLD-EPIC-SEC-01-security-baseline-v0.1.md | v0.1 | ST-SEC01-001-BE-05, ST-SEC01-001-BE-10, ST-SEC01-003-BE-02, ST-SEC01-003-BE-04, ST-SEC01-006-BE-05, ST-SEC01-017-BE-04, ST-SEC01-023-BE-01, ST-SEC01-028-IN-01, ST-SEC01-028-IN-02, ST-SEC01-028-IN-03, ST-SEC01-028-IN-04, ST-SEC01-028-IN-05 | TC-SEC01-028-P01, TC-SEC01-028-S01, TC-SEC01-028-S02, TC-SEC01-028-S03 | TC-SEC01-028-S01, TC-SEC01-028-S02, TC-SEC01-028-S03 |  |  |  |  |  |  |  | Not started |
 | FR-045.2 | Acceptance testing shall include automated functional tests, a recognition and spoof evalu | Black | EPIC-SEC-01 | none (no IA workflow drawn for this module) |  | US-SEC01-028 | INT | AC-SEC01-028-01, AC-SEC01-028-02 | A01 | LLD-EPIC-SEC-01-security-baseline-v0.1.md | v0.1 | ST-SEC01-001-BE-05, ST-SEC01-001-BE-10, ST-SEC01-003-BE-02, ST-SEC01-003-BE-04, ST-SEC01-006-BE-05, ST-SEC01-017-BE-04, ST-SEC01-023-BE-01, ST-SEC01-028-IN-01, ST-SEC01-028-IN-02, ST-SEC01-028-IN-03, ST-SEC01-028-IN-04, ST-SEC01-028-IN-05 | TC-SEC01-028-P01, TC-SEC01-028-S01, TC-SEC01-028-S02, TC-SEC01-028-S03 | TC-SEC01-028-S01, TC-SEC01-028-S02, TC-SEC01-028-S03 |  |  |  |  |  |  |  | Not started |
+| FR-045.4 | For each release that changes values for a customer, the platform shall give the customer  | Blue | EPIC-SEC-01 |  |  | US-SEC01-030 | INT | AC-SEC01-030-01, AC-SEC01-030-02, AC-SEC01-030-03 |  | LLD-CHANGES-EPIC-SEC-01-R133-v0.1.md | v0.1 | ST-SEC01-030-DOC-01, ST-SEC01-030-DOC-02 | none automated (documents) |  |  |  | R133 | S259 | See Docs/releases/R133/RELEASE.md |  | CR-FDAPI-0003 | Built |
 
 ## Gaps
 
