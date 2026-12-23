@@ -14,8 +14,8 @@ function Screen() {
     <Ask id="CQ-05"><Select label="Applies to" value="Whole tenant" mark={<Mark n={1} open/>} style={{maxWidth: 320}}/></Ask>
     <div style={{height: 12}}/>
     <Panel title="Matching"><Slide label="Match strictness" v="0.62" lo="Looser (platform min 0.50)" hi="Stricter (platform max 0.80)" mark={<Mark n={2}/>}/></Panel>
-    <Panel title={<span>Presence limits <Mark n={3}/></span>}><div style={{display: 'grid', gridTemplateColumns: size === 'mobile' ? '1fr' : '1fr 1fr', gap: 12}}><Field label="Minimum face size (% of frame height)" value="18" mono/><Field label="Largest head turn (degrees)" value="25" mono/></div></Panel>
-    <Panel title="Live-person check"><Slide label="Pass mark" v="0.85" lo="Looser" hi="Stricter" mark={<Mark n={4}/>}/></Panel>
+    <Panel title={<span>Photo limits <Mark n={3}/></span>}><div style={{display: 'grid', gridTemplateColumns: size === 'mobile' ? '1fr' : '1fr 1fr 1fr', gap: 12}}><Field label="Smallest face (pixels)" value="80" mono/><Field label="Largest head angle (degrees)" value="22" mono/><Field label="Smallest face height (% of the picture)" value="20" mono/><Field label="Largest distance from the centre (%)" value="25" mono/><Field label="Largest head turn left or right (degrees)" value="25" mono/><Field label="Largest head nod up or down (degrees)" value="20" mono/><Field label="Largest head roll (degrees)" value="20" mono/></div><div style={{marginTop: 12}}><Btn icon="smartphone">Fill in the values for photos from phones <Mark n={6}/></Btn></div></Panel>
+    <Panel title="Live-person check"><Slide label="Pass mark" v="0.58" lo="Looser" hi="Stricter" mark={<Mark n={4}/>}/></Panel>
     <Note>Every change is recorded with who, when, old and new value. <Mark n={5}/></Note>
   </AppShell>;
 }

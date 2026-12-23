@@ -325,9 +325,10 @@ wf('WF-13', 'Match Strictness and Policy', [['V06', 'Match Strictness and Policy
    'The tenant administrator adjusts how strict face matching is, within limits set by the platform administrator, and sets presence limits and the live-person pass mark for the tenant or one group.',
    [I(1, 'Scope', 'FR-009.2', 'Dropdown', 'Whole tenant or one group.', tone='open', query={'text': 'Whether a different strictness is needed per group - see CQ-05.', 'ref': 'CQ-05'}),
     I(2, 'Match strictness', 'FR-009.1', 'Slider', 'Higher is stricter; allowed range set by the platform administrator.'),
-    I(3, 'Presence limits', 'FR-009.3', 'Inputs', 'Minimum face size and head angle.'),
+    I(3, 'Photo limits', 'FR-021.7', 'Inputs', 'Seven photo limits: smallest face in pixels, largest head angle, smallest face height, largest distance from the centre, and the largest turn, nod and roll. Each has a platform range.'),
     I(4, 'Live-person pass mark', 'FR-009.3', 'Slider', 'How sure the live-person check must be.'),
-    I(5, 'Change record', 'FR-009.4', 'Note', 'Who, when, old and new value is recorded.')],
+    I(5, 'Change record', 'FR-009.4', 'Note', 'Who, when, old and new value is recorded.'),
+    I(6, 'Photo preset', 'FR-021.8', 'Button', 'Fills the form with values for photos taken on phones; nothing is sent until approval is asked.')],
    {'states': ['Value outside allowed range'], 'detail': ['Reset to default'], 'most': 'Whether per-group values are needed.'},
    FIELD + """
 function Slide({label, v, lo, hi, mark}) { return <div style={{margin: '10px 0'}}><div style={{fontSize: 13, color: 'var(--wf-muted)'}}>{label}{mark} <b style={{color: 'var(--wf-ink)', fontFamily: 'var(--wf-font-mono)'}}>{v}</b></div><div style={{position: 'relative', height: 6, background: 'var(--wf-sunken)', margin: '12px 0'}}><i style={{position: 'absolute', left: 0, width: '62%', height: 6, background: 'var(--wf-accent)'}}/><i style={{position: 'absolute', left: '62%', top: -6, width: 16, height: 16, borderRadius: '50%', background: 'var(--wf-primary)'}}/></div><div style={{display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--wf-muted)'}}><span>{lo}</span><span>{hi}</span></div></div>; }
@@ -337,8 +338,8 @@ function Screen() {
     <Ask id="CQ-05"><Select label="Applies to" value="Whole tenant" mark={<Mark n={1} open/>} style={{maxWidth: 320}}/></Ask>
     <div style={{height: 12}}/>
     <Panel title="Matching"><Slide label="Match strictness" v="0.62" lo="Looser (platform min 0.50)" hi="Stricter (platform max 0.80)" mark={<Mark n={2}/>}/></Panel>
-    <Panel title={<span>Presence limits <Mark n={3}/></span>}><div style={{display: 'grid', gridTemplateColumns: size === 'mobile' ? '1fr' : '1fr 1fr', gap: 12}}><Field label="Minimum face size (% of frame height)" value="18" mono/><Field label="Largest head turn (degrees)" value="25" mono/></div></Panel>
-    <Panel title="Live-person check"><Slide label="Pass mark" v="0.85" lo="Looser" hi="Stricter" mark={<Mark n={4}/>}/></Panel>
+    <Panel title={<span>Photo limits <Mark n={3}/></span>}><div style={{display: 'grid', gridTemplateColumns: size === 'mobile' ? '1fr' : '1fr 1fr 1fr', gap: 12}}><Field label="Smallest face (pixels)" value="80" mono/><Field label="Largest head angle (degrees)" value="22" mono/><Field label="Smallest face height (% of the picture)" value="20" mono/><Field label="Largest distance from the centre (%)" value="25" mono/><Field label="Largest head turn left or right (degrees)" value="25" mono/><Field label="Largest head nod up or down (degrees)" value="20" mono/><Field label="Largest head roll (degrees)" value="20" mono/></div><div style={{marginTop: 12}}><Btn icon="smartphone">Fill in the values for photos from phones <Mark n={6}/></Btn></div></Panel>
+    <Panel title="Live-person check"><Slide label="Pass mark" v="0.58" lo="Looser" hi="Stricter" mark={<Mark n={4}/>}/></Panel>
     <Note>Every change is recorded with who, when, old and new value. <Mark n={5}/></Note>
   </AppShell>;
 }
