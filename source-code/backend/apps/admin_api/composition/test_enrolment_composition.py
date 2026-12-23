@@ -14,6 +14,7 @@
 @subtask  ST-TEN03-001-BE-06
 """
 import asyncio
+import base64
 import json
 
 from apps.admin_api.composition.enrolment_composition import MODEL_FILES, EnrolmentComposition
@@ -54,7 +55,7 @@ class TestEnrolmentComposition:
         assert p_prod is None and w_prod is None
 
     def test_create_app_sets_enrolment_pipeline_when_stand_ins_enabled(self):
-        settings = SecuritySettings(environment="development", pipeline_stand_ins=True)
+        settings = SecuritySettings(environment="development", pipeline_stand_ins=True, audit_hmac_key="a" * 40, secret_cipher_key=base64.urlsafe_b64encode(bytes(range(32))).decode())
         app = create_app(settings=settings, factory=_dummy_factory)
         assert isinstance(getattr(app.state, "enrolment_pipeline", None), EnrollmentPipelineService)
 

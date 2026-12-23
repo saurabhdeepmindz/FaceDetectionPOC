@@ -1,4 +1,6 @@
-# Release R133, 23 December 2026
+# Customer Release Notes (CRN) - Release R133, 23 December 2026
+
+Customer Name: XYZ
 
 Status: values prepared; applied to your tenant after your test.
 

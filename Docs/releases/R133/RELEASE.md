@@ -15,19 +15,19 @@ Customer testing of 22 Dec 2026 refused many photos for head tilt, face size and
 ## Test results
 | Check | Result |
 |---|---|
-| Backend full suite | all pass except one known failure: `test_create_app_sets_enrolment_pipeline_when_stand_ins_enabled` (needs cipher and audit keys in the environment; fails the same way on R132) |
+| Backend full suite | all pass. The one earlier failure (`test_create_app_sets_enrolment_pipeline_when_stand_ins_enabled`) was a test fixture missing a valid cipher key; fixed, test now passes |
 | Frontend vitest | 1411 passed |
 | Frontend typecheck, unsafe-html lint, structure check | clean |
 | Backend structure check | 0 violations |
 | Playwright `policy.spec.ts` | 12 passed |
-| PostgreSQL gate (migrations up/down/up, tests/postgres) | 105 passed, 1 failed: `test_recall_and_search_time` (median 5.16 ms against a 5.0 ms limit, recall 1.0; a timing check, not re-run on R132) |
+| PostgreSQL gate (migrations up/down/up, tests/postgres) | 106 passed on the re-run. The earlier timing failure (`test_recall_and_search_time`, 5.16 ms against 5.0 ms) was machine noise and did not repeat; the limit is unchanged |
 | Acceptance replay on the customer's original photos | see `Docs/reports/R133-ACCEPTANCE-REPLAY-2026-12-23.md`: with the preset, 141 of 171 enrolled and 46 of 59 found, 0 wrong person |
 
 ## Open points
 - The preset is not applied to the customer's tenant until they run the stranger and fake-photo test.
-- Wireframe WF-13 still shows four values; MASTER-INDEX and pipeline status not yet updated.
+- Wireframe WF-13 still shows four values; regenerate after review.
 - Generated story, test-case and RTM files were appended to by hand because the generators are not in the repo. Epic .docx files were not rebuilt.
-- Customer release note needs a named contact.
+- Customer release note uses the placeholder "Customer Name: XYZ"; replace it by hand before sending.
 - Tag `R132` is local until pushed.
 
 ## Pending epics

@@ -1,4 +1,4 @@
-# Epics still pending after R129 (R129 = tenant state change help; no epic opened or closed); after R128 (R128 = frame guide uses the checks' limits; no epic opened or closed)
+# Epics still pending after R133 (R133 = tenant photo limits and live-person floor; built on branch, not merged; EPIC-TEN-06 and EPIC-API-04 gained stories, no epic opened or closed; the preset is applied to the customer tenant only after their stranger and fake-photo test); after R129 (R129 = tenant state change help; no epic opened or closed); after R128 (R128 = frame guide uses the checks' limits; no epic opened or closed)
 
 Written 2026-12-08, refreshed after every release (the owner's standing request). Status is by story, read from the release notes R14 to R123 and the story lists of the 25 epics. **Built** = in a closed release and tested; **Partly** = some stories built; **Open** = nothing built.
 
