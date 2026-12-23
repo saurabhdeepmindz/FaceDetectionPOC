@@ -23,6 +23,9 @@ Customer testing of 22 Dec 2026 refused many photos for head tilt, face size and
 | PostgreSQL gate (migrations up/down/up, tests/postgres) | 106 passed on the re-run. The earlier timing failure (`test_recall_and_search_time`, 5.16 ms against 5.0 ms) was machine noise and did not repeat; the limit is unchanged |
 | Acceptance replay on the customer's original photos | see `Docs/reports/R133-ACCEPTANCE-REPLAY-2026-12-23.md`: with the preset, 141 of 171 enrolled and 46 of 59 found, 0 wrong person |
 
+## End-to-end run (23 Dec 2026)
+Cases and results: `Docs/releases/R133/test-results/TESTCASES-R133-E2E-v0.1.md`. On a complete local copy with the customer's photos: 0 of 40 enrolled with the standard values, 28 of 40 with the preset; 23 of 29 enrolled people found as the right person, 0 wrong person, 0 of 30 non-enrolled people accepted. Not run: fake photos, independent strangers, the deployed Railway service end to end.
+
 ## Open points
 - The preset is not applied to the customer's tenant until they run the stranger and fake-photo test.
 - Wireframe WF-13 still shows four values; regenerate after review.

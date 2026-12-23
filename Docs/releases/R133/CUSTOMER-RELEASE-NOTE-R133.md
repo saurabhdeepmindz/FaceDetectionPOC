@@ -2,7 +2,7 @@
 
 Customer Name: XYZ
 
-Status: values prepared; applied to your tenant after your test.
+Status: the new version is live on our platform since 23 December 2026. The values in section 4 are prepared; they are applied to your tenant as described in section 7 and section 8.
 
 Release note for your organisation's project and operations team. Product: FaceDetectAPI (FDAPI).
 
@@ -99,3 +99,39 @@ Your test passes when no stranger is accepted and no printed or screen photo is 
 - After approval, more phone selfies are accepted at enrolment and at search. Refusals for head tilt, distance and position drop sharply.
 - The refusal messages and their codes are the same as before. Blurry photos, photos with several faces and very small faces still get their usual refusal.
 - The device API (the calls you send) does not change. No new setting is needed in your own systems.
+
+## 10. Cautions and risks of what you asked for
+You asked for more tolerance on head tilt, distance and position, and for an easier live-face check. Each of these trades some safety or accuracy for more accepted photos. Please read this section before the values are switched on.
+
+| What was loosened | What you gain | What you risk | What we advise |
+|---|---|---|---|
+| **Head tilt, turn and roll** (nod 20 to 35, turn 25 to 35, roll 20 to 25 degrees) | Ordinary phone selfies are accepted. | A face seen at a large angle gives a weaker record. The same person, later seen straight on, scores lower and may not be found. | Where you can, enrol the straightest photo you have. Treat the photos near the limit as lower quality. |
+| **Face size and position** (height 20 to 15 percent, centre 25 to 35 percent, size 80 to 60 pixels) | Farther and off-centre faces are accepted. | Small faces carry less detail, so matches are less certain and more people are not found. A face near the edge may be partly cut. | Keep 60 pixels and 15 percent as the lowest values. Do not go lower. |
+| **Live-person pass mark** (0.58 to 0.50) | Real people photographed on phones are no longer refused as fakes. | This is the main safety trade-off. The lower the pass mark, the more likely a good fake, such as a printed photo or a face on a phone screen, is accepted as a live person. The check works on one photo and cannot stop every fake. | Switch it on only after your fake-photo test (section 7). Keep 0.58 where a fake would matter most. Use the head-turn or flash step at gates that need more safety. |
+| **Match strictness** (0.42 to 0.50, stricter) | Fewer wrong people accepted. None of 3,306 pairs of different people reached 0.50. | Some real people are no longer found, because their two photos differ in angle or light. In your sheet 3 real people were still missed. | We recommend this value together with the looser photo limits, since the looser limits bring in weaker photos. |
+
+**Stored photos are not live people.** The live-person check is built for a camera that sees a person in front of it. Photos kept on file, or photos of photos, can look like fakes to it, and a lower pass mark also lets real fakes pass more easily. If photos are uploaded from files, the result of the live check is not proof that the person was present.
+
+**The evidence is limited.** The figures come from one site, 171 enrolment photos and 59 search photos, and compare only the people in your sheet. We have not tested strangers outside your sheet, fake photos, or a live camera. Section 7 is the test that closes this gap.
+
+**What to watch after switching on.**
+- the share of people who are not found (in the Dashboard); a rise means the match line is too strict for your photos;
+- search results with a similarity close to the match line, which are the least certain;
+- any report of a person accepted who should not have been. Tell us at once with the request_id, and we will set the standard values back within about 30 seconds.
+
+**How to lower the risk.** Start with one gate or one group; keep the standard values on gates where a wrong acceptance matters most (a group can hold its own stricter limits); review the first two weeks of results with us; and go back to the standard values if anything looks wrong (section 8).
+
+## 11. Test of the new version before release (23 December 2026)
+We ran your photos through a complete copy of the new version: console, approval, device API and database. We used a test tenant, not yours. The service started with the standard values; then the tenant asked for the section 4 values and the platform administrator approved them.
+
+| | With the standard values | With the section 4 values |
+|---|---|---|
+| Enrolment, 40 of your photos (new people) | 0 enrolled (40 refused: head tilt 20, live check 7, off centre 6, too far 5, other 2) | 28 enrolled (12 refused: live check 4, head tilt 2, off centre 2, other 4) |
+| Search, 29 people who are enrolled | 0 found (all refused before the search) | 23 found as the right person; 6 refused (live check 5, several faces 1) |
+| Search, 30 people who are not enrolled | 0 accepted (3 searched, none found; 27 refused) | 0 accepted (26 searched, none found; 4 refused) |
+| Wrong person found | 0 | 0 |
+
+- A value outside its range (head turn 60 against 5 to 45) was refused on the page in words, and the request button stayed off.
+- All nine values were approved, saved and listed in Parameter History with who asked, who decided and the old and new value.
+- With the standard values the service gave the same refusals as in your test of 22 December 2026 (head tilt, too far, off centre, live check).
+- The people "not enrolled" in this test are other people from your sheet, not independent strangers; no fake photos were used. This is why section 7 remains your acceptance test.

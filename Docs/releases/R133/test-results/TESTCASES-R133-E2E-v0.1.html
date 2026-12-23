@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R133 end-to-end test cases and results</title><style>body{font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:#1b2a2f;background:#f6f8f9;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 24px 64px;background:#fff;min-height:100vh}
+h1{font-size:26px;color:#00646b;border-bottom:3px solid #00646b;padding-bottom:8px}h2{font-size:20px;margin-top:32px;color:#00646b}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #cfd8dc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#e6f1f2}code{background:#eef2f3;padding:1px 4px;border-radius:3px;font-size:13px}li{margin:4px 0}
+.go{font-weight:700;color:#1b7a3d}</style></head><body><main><h1>R133 end-to-end test cases and results</h1>
+<p>Version 0.1, 23 December 2026. Release R133 (S258, S259). Run by the project team on a complete copy of the release built from the R133 code: PostgreSQL 16 with migrations to 0039, Redis, admin API, recognition API with the real models, and the console in a browser. A new test tenant was used (not a customer tenant). The photos are the customer's originals of 22 December 2026; they are customer data and are not in the repository. The script is <code>Docs/customer-testing-feedback/analysis/e2e_r133.py</code>.</p>
+<p>Method: the tenant started with the platform standard values. The 40 first-dataset enrolment photos and the 59 search photos were sent through the device API. The tenant Administrator then pressed the preset, asked for approval, a platform administrator approved, and the same photos were sent again after 45 seconds (the check reads saved values within 30 seconds). 29 of the 59 people were enrolled (the stored photo of each); the other 30 were not enrolled and act as strangers.</p>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>Story</th>
+<th>Steps and expected result</th>
+<th>Result on 23 Dec 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TEN06-021-E01</td>
+<td>US-TEN06-021</td>
+<td>Open Match Strictness and Policy as tenant Administrator; press "Fill in the values for photos from phones". The nine fields show 0.50, 60, 35, 0.50, 15, 35, 35, 35, 25 and nothing is sent.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>TC-TEN06-020-E01</td>
+<td>US-TEN06-020</td>
+<td>Type head turn 60 (range 5 to 45). The page says the value is outside the range and "Ask for approval" stays off.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>TC-PLT05-030-E01</td>
+<td>US-PLT05-030</td>
+<td>Ask for approval with a reason; as platform administrator approve all nine. Each shows old and new value. The values are stored in the tenant policy (15, 35, 35, 35, 25, 0.5, 60, 35, 0.5) and the tenant's page shows them. Parameter History lists who asked, who decided, the old and new value, reason and note.</td>
+<td>Passed (9 of 9 approved)</td>
+</tr>
+<tr>
+<td>TC-API04-020-E01</td>
+<td>US-API04-020</td>
+<td>Standard values: the 40 enrolment photos and 29 enrolled people's search photos are refused as in the customer's run (head tilt, too far, off centre, live check).</td>
+<td>Passed: 0 of 40 enrolled; 0 of 29 searches reached the matcher</td>
+</tr>
+<tr>
+<td>TC-API04-020-E02</td>
+<td>US-API04-020</td>
+<td>After approval, the 40 enrolment photos: most are accepted.</td>
+<td>Passed: 28 of 40 enrolled (12 refused: live check 4, tilt 2, off centre 2, other 4)</td>
+</tr>
+<tr>
+<td>TC-API04-020-E03</td>
+<td>US-API04-020</td>
+<td>After approval, search with the 29 enrolled people: the right person is found, no wrong person.</td>
+<td>Passed: 23 found correctly, 0 wrong person, 6 refused (live check 5, several faces 1)</td>
+</tr>
+<tr>
+<td>TC-TEN06-020-E02</td>
+<td>US-TEN06-020</td>
+<td>After approval, search with the 30 people who are not enrolled: nobody is accepted.</td>
+<td>Passed: 0 accepted (26 not matched, 4 refused)</td>
+</tr>
+<tr>
+<td>TC-API03-030-E01</td>
+<td>US-API03-030</td>
+<td>Floor setting <code>FDAPI_POLICY_LIVENESS_FLOOR_PCT</code>: 30, 45 and 58 accepted; 29, 59 and text refused at start; the lowest pass mark follows it (45 gives 0.45; 40 gives 0.40).</td>
+<td>Passed (run by hand against the settings and range code)</td>
+</tr>
+<tr>
+<td>TC-PLT05-030-E02</td>
+<td>US-PLT05-030</td>
+<td>Migration 0039 up, down to 0038 and up again on a database holding a tenant policy row: the row keeps its four values; the five new columns are empty and are dropped by the downgrade.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>TC-SEC01-030-E01</td>
+<td>US-SEC01-030</td>
+<td>The customer release note holds the nine values with old value and range, the measured results, the cautions and risks (section 10) and the end-to-end results (section 11).</td>
+<td>Passed (document review)</td>
+</tr>
+<tr>
+<td>TC-API03-030-E90</td>
+<td>US-API03-030</td>
+<td>Fake photos (printed, on a phone screen) are not accepted as live at pass mark 0.50.</td>
+<td><strong>Not run.</strong> This is the customer's acceptance test (section 7 of the release note). No fake photos were available to us.</td>
+</tr>
+<tr>
+<td>TC-TEN06-020-E90</td>
+<td>US-TEN06-020</td>
+<td>About 100 independent strangers are not accepted at match line 0.50.</td>
+<td><strong>Not run.</strong> The people used here are other people from the customer's own sheet.</td>
+</tr>
+<tr>
+<td>TC-API04-020-E90</td>
+<td>US-API04-020</td>
+<td>The checks read the values on the deployed Railway service.</td>
+<td><strong>Not run.</strong> The Railway services were deployed and answer (console 200, recognition API ready); the end-to-end run was done on the local copy.</td>
+</tr>
+</tbody>
+</table>
+<h2>Findings</h2>
+<ul>
+<li><strong>Live check is the largest remaining refuser.</strong> With the new values 4 of 40 enrolment photos and 5 of 29 search photos still fail the live check, 6 genuine people in the 29 searches were not found for that reason or for several faces.</li>
+<li><strong>No wrong person was found</strong> before or after, and none of the 30 non-enrolled people was accepted.</li>
+<li>The audit "Policy changes" table in the Audit Log Viewer stays empty for changes made through approval; they are listed in Parameter History. The release note and the runbook say so.</li>
+<li>The platform limit of 60 calls a minute for one key applies to a test run; the script waits between calls.</li>
+</ul>
+<h2>Not in scope of this run</h2>
+<p>Real camera or phone use; fake photos; independent strangers; the group limits screen; the value-outside-range refusal for the other eight fields (covered by automated tests TC-TEN06-020-J30 and the unit tests).</p></main></body></html>
