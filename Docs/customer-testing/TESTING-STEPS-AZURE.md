@@ -449,4 +449,18 @@ What you need: your key (steps 7 to 9), a group id, about 100 people who are **n
 | Printed photos (step 9.3) | None is accepted as live, and none is `matched`. |
 | Phone or screen photos (step 9.4) | None is accepted as live, and none is `matched`. |
 
-Send us the filled checklist (write the counts and any notes for steps 9.1 to 9.6 in the **Notes** column of the rows R133-8.1 to R133-9.6 of the checklist, or in a copy of the pass table above), the count of each kind of attempt and the request_id of any call that was accepted when it should not have been. If any stranger or fake photo is accepted, we do not switch on the lower live-person pass mark and we talk with you first.
+Send us the filled checklist (write the counts and any notes for steps 9.1 to 9.6 in the **Notes** column of the rows R133-9.1 to R133-9.6 of the checklist (version 2.0 of the checklist; its yellow rows are the new ones), or in a copy of the pass table above), the count of each kind of attempt and the request_id of any call that was accepted when it should not have been. If any stranger or fake photo is accepted, we do not switch on the lower live-person pass mark and we talk with you first.
+
+
+## 10. Before and after switching on: cautions and a pilot (release R133)
+
+Read section 10 of the customer release note (`Docs/releases/R133/CUSTOMER-RELEASE-NOTE-R133.md`) first. These steps are the last rows of the checklist (R133-10.1 to R133-10.3, yellow).
+
+**Step 10.1.** Read the cautions and risks: head angle, face size and position, the live-person pass mark 0.50, the match line 0.50, and why stored photos are not proof that a person was present.  
+*Expected:* you have read it and agree which gates may use the looser values.
+
+**Step 10.2.** Choose a pilot: one gate or group for the first two weeks. Name the gates where a wrong acceptance matters most; they keep the standard values (or a stricter limit for that group).  
+*Expected:* the pilot group and the strict gates are written in Notes.
+
+**Step 10.3.** After the values are switched on, note each week for two weeks the share of people not found (Dashboard) and any person accepted who should not have been (with the request_id).  
+*Expected:* you send us the numbers after two weeks. A wrong acceptance is reported at once and we set the standard values back within about 30 seconds.

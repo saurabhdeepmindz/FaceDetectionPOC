@@ -2,6 +2,8 @@
 
 Everything a customer needs to test the FDAPI device API on the hosted service, and the record of the test runs. Written for the customer's tester and for the person at Deepmindz who supports them.
 
+**Checklist version 2.0 (23 December 2026, release R133).** Both checklists carry a version number (title row, sheet **Version history** and **Summary**). Version 1.0 was the checklist of release R132. In version 2.0 the new steps (group **L. Photo limits (R133)**, rows R133-8.1 to R133-10.3, 17 rows) have a **yellow background**; test those first. The Summary sheet counts the yellow rows separately.
+
 ## Files
 
 | File | What it is |

@@ -115,6 +115,7 @@ You asked for more tolerance on head tilt, distance and position, and for an eas
 **The evidence is limited.** The figures come from one site, 171 enrolment photos and 59 search photos, and compare only the people in your sheet. We have not tested strangers outside your sheet, fake photos, or a live camera. Section 7 is the test that closes this gap.
 
 **What to watch after switching on.**
+
 - the share of people who are not found (in the Dashboard); a rise means the match line is too strict for your photos;
 - search results with a similarity close to the match line, which are the least certain;
 - any report of a person accepted who should not have been. Tell us at once with the request_id, and we will set the standard values back within about 30 seconds.
