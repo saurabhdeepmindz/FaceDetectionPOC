@@ -34,7 +34,7 @@ export interface TenantDetailRouteProps {
   tenantId: string;
   onBack: () => void;
   onSessionEnded: () => void;
-  service?: Pick<TenantsService, 'getTenant' | 'changeStatus' | 'setLimits' | 'resendInvitation' | 'newInvitationLink'>;
+  service?: Pick<TenantsService, 'getTenant' | 'changeStatus' | 'setLimits' | 'resendInvitation' | 'newInvitationLink'> & Partial<Pick<TenantsService, 'deleteTenant'>>;
   limitsService?: Pick<TenantLimitsService, 'getFeatures' | 'setFeatures' | 'getAllowance'>;
   keepService?: Pick<TenantKeepService, 'setKeepMonths'>;
 }
@@ -65,9 +65,15 @@ export function TenantDetailRoute({ tenantId, onBack, onSessionEnded, service, l
       state={detail.state}
       statusNote={detail.statusNote}
       limitsNote={detail.limitsNote}
+      deleteNote={detail.deleteNote}
       canChange={canChange}
       onStatus={(target, reason, confirm, done) => void detail.changeStatus(target, reason, confirm, done)}
       onLimits={(a, b) => void detail.saveLimits(a, b)}
+      onDelete={(confirm, reason) => {
+        void detail.deleteTenant(confirm, reason).then((ok) => {
+          if (ok) onBack();
+        });
+      }}
       onRetry={detail.retry}
       onBack={onBack}
       extra={

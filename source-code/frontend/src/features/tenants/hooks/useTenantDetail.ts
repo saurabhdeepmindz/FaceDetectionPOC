@@ -29,7 +29,7 @@ export type DetailState =
   | { kind: 'failed' };
 export type Note = { kind: 'busy' } | { kind: 'ok'; text: string } | { kind: 'error'; error: string };
 
-type Service = Pick<TenantsService, 'getTenant' | 'changeStatus' | 'setLimits'>;
+type Service = Pick<TenantsService, 'getTenant' | 'changeStatus' | 'setLimits'> & Partial<Pick<TenantsService, 'deleteTenant'>>;
 
 /**
  * @class useTenantDetail
@@ -43,6 +43,7 @@ export function useTenantDetail(tenantId: string, service: Service = tenantsServ
   const [state, setState] = useState<DetailState>({ kind: 'loading' });
   const [statusNote, setStatusNote] = useState<Note | null>(null);
   const [limitsNote, setLimitsNote] = useState<Note | null>(null);
+  const [deleteNote, setDeleteNote] = useState<Note | null>(null);
   const [attempt, setAttempt] = useState(0);
   const busy = useRef(false);
 
@@ -110,6 +111,30 @@ export function useTenantDetail(tenantId: string, service: Service = tenantsServ
     [service, tenantId],
   );
 
+  const deleteTenant = useCallback(
+    async (confirm: string, reason?: string): Promise<boolean> => {
+      if (busy.current || !service.deleteTenant) return false;
+      busy.current = true;
+      setDeleteNote({ kind: 'busy' });
+      try {
+        const r = await service.deleteTenant(tenantId, confirm, reason);
+        if (r.kind === 'session_ended') {
+          setState({ kind: 'session_ended' });
+          return false;
+        }
+        if (r.kind === 'ok') return true;
+        setDeleteNote({ kind: 'error', error: r.kind });
+        return false;
+      } catch {
+        setDeleteNote({ kind: 'error', error: 'failed' });
+        return false;
+      } finally {
+        busy.current = false;
+      }
+    },
+    [service, tenantId],
+  );
+
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { state, statusNote, limitsNote, changeStatus, saveLimits, retry };
+  return { state, statusNote, limitsNote, deleteNote, changeStatus, saveLimits, deleteTenant, retry };
 }

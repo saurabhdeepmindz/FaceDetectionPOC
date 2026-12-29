@@ -41,7 +41,7 @@ describe('CreateTenantPage', () => {
     const { onSubmit } = setup();
     type(/Company name/, 'Alpha Industries');
     type(/Short code/, 'ALPHA');
-    type(/Primary contact/, 'R. Menon');
+    type(/Primary contact name/, 'R. Menon');
     type(/First administrator, name/, 'Asha Rao');
     type(/First administrator, e-mail/, 'asha@example.com');
     fireEvent.click(screen.getByRole('button', { name: 'Create tenant' }));

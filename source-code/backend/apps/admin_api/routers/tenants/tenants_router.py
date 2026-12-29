@@ -26,6 +26,7 @@ from apps.admin_api.presenters.tenants.tenant_presenter import TenantPresenter
 from apps.admin_api.schemas.tenants.create_tenant_schema import CreateTenantSchema
 from apps.admin_api.schemas.tenants.features_change_schema import FeaturesChangeSchema
 from apps.admin_api.schemas.tenants.tenant_change_schema import (
+    DeleteTenantSchema,
     KeepPeriodSchema,
     LimitsChangeSchema,
     StatusChangeSchema,
@@ -110,6 +111,12 @@ def build_tenants_router(onboarding: OnboardingService, invitations: InvitationS
             """@method tenants_router.change_keep_period  200 `{keep_months}`; 400 outside 1 to 120; 404 unknown; Super Administrator only. For an offboarded tenant the keep date moves with it."""
             months = await lifecycle.set_keep_months(TenantScope.platform_wide(principal.subject_id), str(principal.subject_id), tenant_id, body.keep_months)
             return JSONResponse({"keep_months": months}, headers={"Cache-Control": "no-store"})
+
+        @router.post("/{tenant_id}/delete")
+        async def delete_tenant(tenant_id: uuid.UUID, body: DeleteTenantSchema, principal: Principal = Depends(super_admin)) -> JSONResponse:  # noqa: B008
+            """@method tenants_router.delete_tenant  200 `{deleted, rows_deleted}`; 400 wrong short code; 404 unknown; Super Administrator only."""
+            removed = await lifecycle.delete_tenant(TenantScope.platform_wide(principal.subject_id), str(principal.subject_id), tenant_id, body.confirm, body.reason)
+            return JSONResponse({"deleted": True, "rows_deleted": removed}, headers={"Cache-Control": "no-store"})
 
     if features is not None:
         @router.get("/{tenant_id}/features")

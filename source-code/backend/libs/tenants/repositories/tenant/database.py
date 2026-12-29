@@ -17,7 +17,7 @@
 """
 import uuid
 
-from sqlalchemy import case, func, or_, select, update
+from sqlalchemy import case, delete, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,43 @@ from libs.tenants.repositories.tenant.contract import TenantRepository
 
 M = TenantModel
 ESCAPE = "\\"
+HARD_DELETE = text("SELECT delete_tenant_hard(:tenant)")
+SQLITE_TABLES = text("SELECT name FROM sqlite_master WHERE type='table'")
+SQLITE_USER_DELETES = (
+    ("admin_sessions", text("DELETE FROM admin_sessions WHERE user_id IN (SELECT id FROM admin_users WHERE tenant_id = :t)")),
+    ("invitation_links", text("DELETE FROM invitation_links WHERE user_id IN (SELECT id FROM admin_users WHERE tenant_id = :t)")),
+    ("mfa_factors", text("DELETE FROM mfa_factors WHERE user_id IN (SELECT id FROM admin_users WHERE tenant_id = :t)")),
+    ("password_history", text("DELETE FROM password_history WHERE user_id IN (SELECT id FROM admin_users WHERE tenant_id = :t)")),
+    ("reset_requests", text("DELETE FROM reset_requests WHERE user_id IN (SELECT id FROM admin_users WHERE tenant_id = :t) OR approver_id IN (SELECT id FROM admin_users WHERE tenant_id = :t)")),
+)
+SQLITE_TENANT_DELETES = (
+    ("group_gate_limits", text("DELETE FROM group_gate_limits WHERE tenant_id = :t")),
+    ("report_jobs", text("DELETE FROM report_jobs WHERE tenant_id = :t")),
+    ("report_schedules", text("DELETE FROM report_schedules WHERE tenant_id = :t")),
+    ("deletion_records", text("DELETE FROM deletion_records WHERE tenant_id = :t")),
+    ("upload_job_photos", text("DELETE FROM upload_job_photos WHERE tenant_id = :t")),
+    ("upload_job_rows", text("DELETE FROM upload_job_rows WHERE tenant_id = :t")),
+    ("upload_jobs", text("DELETE FROM upload_jobs WHERE tenant_id = :t")),
+    ("face_templates", text("DELETE FROM face_templates WHERE tenant_id = :t")),
+    ("employees", text("DELETE FROM employees WHERE tenant_id = :t")),
+    ("evaluation_points", text("DELETE FROM evaluation_points WHERE tenant_id = :t")),
+    ("evaluation_results", text("DELETE FROM evaluation_results WHERE tenant_id = :t")),
+    ("evaluation_runs", text("DELETE FROM evaluation_runs WHERE tenant_id = :t")),
+    ("check_log", text("DELETE FROM check_log WHERE tenant_id = :t")),
+    ("usage_daily", text("DELETE FROM usage_daily WHERE tenant_id = :t")),
+    ("usage_monthly", text("DELETE FROM usage_monthly WHERE tenant_id = :t")),
+    ("allowance_warnings", text("DELETE FROM allowance_warnings WHERE tenant_id = :t")),
+    ("devices", text("DELETE FROM devices WHERE tenant_id = :t")),
+    ("api_keys", text("DELETE FROM api_keys WHERE tenant_id = :t")),
+    ("parameter_values", text("DELETE FROM parameter_values WHERE tenant_id = :t")),
+    ("parameter_requests", text("DELETE FROM parameter_requests WHERE tenant_id = :t")),
+    ("tenant_policy", text("DELETE FROM tenant_policy WHERE tenant_id = :t")),
+    ("tenant_limits", text("DELETE FROM tenant_limits WHERE tenant_id = :t")),
+    ("tenant_features", text("DELETE FROM tenant_features WHERE tenant_id = :t")),
+    ("idempotency_keys", text("DELETE FROM idempotency_keys WHERE tenant_id = :t")),
+    ("admin_users", text("DELETE FROM admin_users WHERE tenant_id = :t")),
+    ("sites", text("DELETE FROM sites WHERE tenant_id = :t")),
+)
 
 
 def _like(text: str) -> str:
@@ -92,3 +129,22 @@ class TenantDatabaseRepository(TenantRepository):
             values.update(offboarded_at=func.now(), usage_retain_until=func.now() + func.make_interval(0, keep_months))
         stmt = update(M).where(M.id == tenant_id, M.status == current).values(**values)
         return bool((await self._session.execute(stmt)).rowcount)
+
+    async def hard_delete(self, tenant_id: uuid.UUID) -> int:
+        bind = getattr(self._session, "bind", None) or getattr(getattr(self._session, "sync_session", None), "bind", None)
+        dialect = getattr(getattr(bind, "dialect", None), "name", None)
+        if dialect != "sqlite":
+            return int((await self._session.execute(HARD_DELETE, {"tenant": str(tenant_id)})).scalar_one())
+        if await self.get_by_id(tenant_id) is None:
+            return -1
+        tables = {str(r[0]) for r in (await self._session.execute(SQLITE_TABLES)).all()}
+        total, tid = 0, str(tenant_id)
+        if "admin_users" in tables:
+            for table, stmt in SQLITE_USER_DELETES:
+                if table in tables:
+                    total += int((await self._session.execute(stmt, {"t": tid})).rowcount or 0)
+        for table, stmt in SQLITE_TENANT_DELETES:
+            if table in tables:
+                total += int((await self._session.execute(stmt, {"t": tid})).rowcount or 0)
+        total += int((await self._session.execute(delete(M).where(M.id == tenant_id))).rowcount or 0)
+        return total

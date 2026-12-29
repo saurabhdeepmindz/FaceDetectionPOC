@@ -36,7 +36,7 @@ export interface CreateTenantPageProps {
 
 const T = TENANT_TEXT;
 /** The field grid of the high-fidelity page (inline there too, so no fourth stylesheet is needed). */
-const GRID = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 } as const;
+const GRID = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16, alignItems: 'start' } as const;
 
 function bannerOf(state: CreateTenantState): { title: string; body: string; kind: 'danger' } | null {
   switch (state.kind) {
@@ -114,7 +114,7 @@ export function CreateTenantPage({ state, busy, onSubmit, onCancel }: CreateTena
           <div style={GRID}>
             <Input label={T.labels.name} required value={values.name} error={errors.name} help={T.help.name} onChange={(e) => set('name')(e.target.value)} />
             <Input label={T.labels.shortCode} required value={values.shortCode} error={errors.shortCode} help={T.help.shortCode} onChange={(e) => set('shortCode')(e.target.value)} />
-            <Input label={T.labels.primaryContact} required value={values.primaryContact} error={errors.primaryContact} onChange={(e) => set('primaryContact')(e.target.value)} />
+            <Input label={T.labels.primaryContact} required value={values.primaryContact} error={errors.primaryContact} help={T.help.primaryContact} onChange={(e) => set('primaryContact')(e.target.value)} />
           </div>
         </Card>
         <Card>

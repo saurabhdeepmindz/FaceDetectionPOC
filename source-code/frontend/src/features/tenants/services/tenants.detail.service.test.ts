@@ -66,6 +66,19 @@ describe('TenantsService detail calls', () => {
     expect(await s.getTenant('../x')).toEqual({ kind: 'failed' });
     expect(await s.changeStatus('../x', 'active', 'Paid')).toEqual({ kind: 'failed' });
     expect(await s.setLimits('../x', { requests_per_minute: 1, monthly_allowance: 1 })).toEqual({ kind: 'failed' });
+    expect(await s.deleteTenant('../x', 'ACME')).toEqual({ kind: 'failed' });
     expect(transport).not.toHaveBeenCalled();
+  });
+
+  it('posts short-code confirmation to hard-delete a tenant (TC-PLT01-016-J10)', async () => {
+    const transport = answer(200, { deleted: true, rows_deleted: 4 });
+    expect(await new TenantsService(transport).deleteTenant(ID, 'ACME', 'Test cleanup')).toEqual({ kind: 'ok' });
+    expect(transport).toHaveBeenCalledWith(`/admin/v1/tenants/${ID}/delete`, { method: 'POST', body: { confirm: 'ACME', reason: 'Test cleanup' } });
+    await new TenantsService(transport).deleteTenant(ID, 'ACME');
+    expect(transport).toHaveBeenLastCalledWith(`/admin/v1/tenants/${ID}/delete`, { method: 'POST', body: { confirm: 'ACME' } });
+  });
+
+  it.each([[400, 'invalid'], [401, 'session_ended'], [403, 'forbidden'], [404, 'not_found'], [500, 'failed']])('maps delete status %i to %s (TC-PLT01-016-E10)', async (status, kind) => {
+    expect(await new TenantsService(answer(status, {})).deleteTenant(ID, 'ACME')).toEqual({ kind });
   });
 });

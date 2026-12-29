@@ -29,9 +29,11 @@ export interface TenantDetailPageProps {
   state: DetailState;
   statusNote: Note | null;
   limitsNote: Note | null;
+  deleteNote?: Note | null;
   canChange: boolean;
   onStatus: (target: TenantStatus, reason: string, confirm: string | undefined, done: string) => void;
   onLimits: (requestsPerMinute: number, monthlyAllowance: number) => void;
+  onDelete?: (confirm: string, reason?: string) => void;
   onRetry: () => void;
   onBack: () => void;
   /** More cards of the same tenant (the allowance and the capabilities), shown under the limits. */
@@ -163,6 +165,52 @@ function LimitsCard({ limits, finished, canChange, note, onLimits }: { limits: {
   );
 }
 
+function DeleteCard({ shortCode, note, onDelete }: { shortCode: string; note: Note | null; onDelete: (confirm: string, reason?: string) => void }) {
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [reason, setReason] = useState('');
+  const busy = note?.kind === 'busy';
+  const D = T.remove;
+  const codeOk = typed.trim().toLowerCase() === shortCode.toLowerCase();
+  const close = () => {
+    setAsking(false);
+    setTyped('');
+    setReason('');
+  };
+  return (
+    <div className="card" data-testid="delete-card">
+      <div className="card-body">
+        <h2>{D.title}</h2>
+        <p className="help">{D.note}</p>
+        {!asking ? (
+          <Button variant="danger-outline" disabled={busy} onClick={() => setAsking(true)}>
+            {D.button}
+          </Button>
+        ) : (
+          <div data-testid="delete-dialog" role="group" aria-label={D.confirmButton}>
+            <p className="help" data-testid="delete-question">{D.question}</p>
+            <Input label={`${D.confirmLabel} (${shortCode})`} value={typed} maxLength={16} onChange={(e) => setTyped(e.target.value)} />
+            {typed !== '' && !codeOk ? <p className="help" data-testid="delete-code-mismatch" role="alert">{T.state.codeMismatch(shortCode)}</p> : null}
+            <Input label={D.reasonLabel} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} />
+            <Button
+              variant="danger"
+              busy={busy}
+              disabled={!codeOk}
+              onClick={() => onDelete(typed.trim(), reason.trim() || undefined)}
+            >
+              {D.confirmButton}
+            </Button>{' '}
+            <Button variant="text" disabled={busy} onClick={close}>
+              {D.cancel}
+            </Button>
+          </div>
+        )}
+        <NoteLine note={note} okText="" id="delete-note" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * @class TenantDetailPage
  * @story US-PLT01-004
@@ -171,7 +219,7 @@ function LimitsCard({ limits, finished, canChange, note, onLimits }: { limits: {
  * @owasp A01 A03 AC-SEC-PLT-05-03
  * In plain words: the buttons are a convenience for a super administrator; the server decides each change again. The tenant name is shown as text only.
  */
-export function TenantDetailPage({ state, statusNote, limitsNote, canChange, onStatus, onLimits, onRetry, onBack, extra }: TenantDetailPageProps) {
+export function TenantDetailPage({ state, statusNote, limitsNote, deleteNote = null, canChange, onStatus, onLimits, onDelete, onRetry, onBack, extra }: TenantDetailPageProps) {
   return (
     <section data-testid="tenant-detail">
       <p>
@@ -214,6 +262,7 @@ export function TenantDetailPage({ state, statusNote, limitsNote, canChange, onS
           <StateCard key={`s-${state.tenant.status}`} tenant={state.tenant} canChange={canChange} note={statusNote} onStatus={onStatus} />
           <LimitsCard key={`l-${state.tenant.limits?.requests_per_minute}-${state.tenant.limits?.monthly_allowance}`} limits={state.tenant.limits} finished={state.tenant.status === 'offboarded'} canChange={canChange} note={limitsNote} onLimits={onLimits} />
           {extra}
+          {canChange && onDelete ? <DeleteCard key={`d-${state.tenant.id}`} shortCode={state.tenant.short_code} note={deleteNote} onDelete={onDelete} /> : null}
         </>
       ) : null}
     </section>

@@ -131,3 +131,31 @@ class TenantLifecycleService:
         await self._unit.run(scope, [act])
         await self._audit(actor, str(tenant_id), tenant_id, {"event": "tenant_limits_changed", "requests_per_minute": requests_per_minute, "monthly_allowance": monthly_allowance})
         return {"requests_per_minute": int(requests_per_minute), "monthly_allowance": int(monthly_allowance)}  # type: ignore[call-overload]
+
+    async def delete_tenant(self, scope: TenantScope, actor: str, tenant_id: uuid.UUID, confirm: object = None, reason: object = None) -> int:
+        """Permanently deletes a tenant and all of its child data after verifying its short code; records an audit entry without personal data."""
+        if not isinstance(confirm, str) or not confirm.strip():
+            raise InvalidRequestException([("confirm", "short code does not match")])
+        if reason is not None and not isinstance(reason, str):
+            raise InvalidRequestException([("reason", "invalid")])
+        text = reason.strip() if isinstance(reason, str) else ""
+        if len(text) > REASON_LENGTH[1]:
+            raise InvalidRequestException([("reason", "length")])
+        removed: list[tuple[str, int]] = []
+
+        async def act(session: Any) -> None:
+            repo = self._tenants(session)
+            tenant = await repo.get_by_id(tenant_id)
+            if tenant is None:
+                raise TenantNotFoundException()
+            if confirm.strip().lower() != str(tenant.short_code).lower():
+                raise InvalidRequestException([("confirm", "short code does not match")])
+            count = await repo.hard_delete(tenant_id)
+            if count < 0:
+                raise TenantNotFoundException()
+            removed.append((str(tenant.short_code), count))
+
+        await self._unit.run(scope, [act])
+        short_code, count = removed[0]
+        await self._audit(actor, str(tenant_id), tenant_id, {"event": "tenant_deleted", "short_code": short_code, "reason": text or "Deleted by platform super administrator", "rows_deleted": count})
+        return count

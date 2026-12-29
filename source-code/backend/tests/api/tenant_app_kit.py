@@ -174,6 +174,14 @@ class _Tenants(TenantRepository):
         self.session.pending.append(("tenant", tenant))
         return tenant
 
+    async def hard_delete(self, tid):
+        tenant = await self.get_by_id(tid)
+        if tenant is None:
+            return -1
+        self.kit.factory.committed = [(k, o) for k, o in self.kit.factory.committed if not (k == "tenant" and o.id == tid)]
+        self.kit.limit_rows.pop(tid, None)
+        return 1
+
 
 class _Limits(TenantLimitsRepository):
     def __init__(self, session, kit=None):

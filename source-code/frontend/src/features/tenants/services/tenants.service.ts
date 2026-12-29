@@ -80,6 +80,13 @@ export type CreateResult =
   | { kind: 'failed' };
 export type ResendResult = { kind: 'sent' } | { kind: 'not_sent' } | { kind: 'already_accepted' } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'failed' };
 export type LinkResult = { kind: 'made'; link: string } | { kind: 'already_accepted' } | { kind: 'forbidden' } | { kind: 'session_ended' } | { kind: 'failed' };
+export type DeleteResult =
+  | { kind: 'ok' }
+  | { kind: 'invalid' }
+  | { kind: 'not_found' }
+  | { kind: 'forbidden' }
+  | { kind: 'session_ended' }
+  | { kind: 'failed' };
 export interface ListQuery {
   q?: string;
   status?: TenantStatus;
@@ -237,6 +244,28 @@ export class TenantsService {
     if (answer.status === 403) return { kind: 'forbidden' };
     if (answer.status === 409 && errorOf(answer.body).code === 'ALREADY_ACCEPTED') return { kind: 'already_accepted' };
     return { kind: 'failed' };
+  }
+
+  /** Permanently deletes a tenant and all of its child data after short-code confirmation (Super Administrator only). */
+  async deleteTenant(tenantId: string, confirm: string, reason?: string): Promise<DeleteResult> {
+    if (!ID.test(tenantId)) return { kind: 'failed' };
+    const clean = reason?.trim();
+    const body = clean ? { confirm, reason: clean } : { confirm };
+    const answer = await this.transport(`${TENANTS_PATH}/${tenantId}/delete`, { method: 'POST', body });
+    switch (answer.status) {
+      case 200:
+        return bag(answer.body).deleted === true ? { kind: 'ok' } : { kind: 'failed' };
+      case 400:
+        return { kind: 'invalid' };
+      case 401:
+        return { kind: 'session_ended' };
+      case 403:
+        return { kind: 'forbidden' };
+      case 404:
+        return { kind: 'not_found' };
+      default:
+        return { kind: 'failed' };
+    }
   }
 }
 

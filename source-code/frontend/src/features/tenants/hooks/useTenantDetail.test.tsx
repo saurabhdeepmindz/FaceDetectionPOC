@@ -75,4 +75,19 @@ describe('useTenantDetail', () => {
     await act(async () => b.result.current.changeStatus('suspended', 'Invoice unpaid'));
     expect(b.result.current.statusNote).toEqual({ kind: 'error', error: 'failed' });
   });
+
+  it('deletes a tenant and returns true, or keeps an error note on refusal (TC-PLT01-016-J11)', async () => {
+    const okSvc = make({ deleteTenant: vi.fn(async () => ({ kind: 'ok' })) });
+    const a = renderHook(() => useTenantDetail(ID, okSvc));
+    await waitFor(() => expect(a.result.current.state.kind).toBe('ready'));
+    let deleted = false;
+    await act(async () => { deleted = await a.result.current.deleteTenant('ACME', 'Cleanup'); });
+    expect(deleted).toBe(true);
+    const badSvc = make({ deleteTenant: vi.fn(async () => ({ kind: 'invalid' })) });
+    const b = renderHook(() => useTenantDetail(ID, badSvc));
+    await waitFor(() => expect(b.result.current.state.kind).toBe('ready'));
+    await act(async () => { deleted = await b.result.current.deleteTenant('NOPE'); });
+    expect(deleted).toBe(false);
+    expect(b.result.current.deleteNote).toEqual({ kind: 'error', error: 'invalid' });
+  });
 });

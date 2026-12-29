@@ -49,6 +49,8 @@ class Tenants(TenantRepository):
 
     async def set_keep_months(self, *a): ...
 
+    async def hard_delete(self, *a): ...
+
     async def get_by_short_code_ci(self, code):
         return next((t for t in self.s.tenants if t.short_code.lower() == code.lower()), None)
 

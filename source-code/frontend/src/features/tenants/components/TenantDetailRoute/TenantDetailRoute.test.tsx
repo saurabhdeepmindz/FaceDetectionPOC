@@ -84,4 +84,17 @@ describe('TenantDetailRoute', () => {
     await waitFor(() => expect(screen.getByTestId('limits-failed')).toBeTruthy());
     expect(screen.getByTestId('limits-card')).toBeTruthy();
   });
+
+  it('a super administrator deletes a tenant and returns to the tenant list (TC-PLT01-016-J13)', async () => {
+    act(() => sessionStore.set({ role: 'platform_super_admin' }));
+    const onBack = vi.fn();
+    const deleteTenant = vi.fn(async () => ({ kind: 'ok' as const }));
+    render(<TenantDetailRoute tenantId={ID} onBack={onBack} onSessionEnded={vi.fn()} service={svc({ deleteTenant })} />);
+    await waitFor(() => expect(screen.getByTestId('delete-card')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Delete tenant' }));
+    fireEvent.change(screen.getByLabelText('Type the short code to confirm (ACME)'), { target: { value: 'ACME' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete tenant permanently' }));
+    await waitFor(() => expect(onBack).toHaveBeenCalled());
+    expect(deleteTenant).toHaveBeenCalledWith(ID, 'ACME', undefined);
+  });
 });

@@ -136,4 +136,23 @@ describe('TenantDetailPage', () => {
     render(<TenantDetailPage {...props({ state: { kind: 'ready', tenant: TENANT as never } })} />);
     expect(screen.queryByTestId('kept-until')).toBeNull();
   });
+
+  it('super admin can confirm permanent tenant deletion with short code; support cannot see it (TC-PLT01-016-J12)', () => {
+    const onDelete = vi.fn();
+    const { unmount } = render(<TenantDetailPage {...props({ onDelete })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete tenant' }));
+    const confirm = screen.getByRole('button', { name: 'Delete tenant permanently' }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Type the short code to confirm (ACME)'), { target: { value: 'WRONG' } });
+    expect(screen.getByTestId('delete-code-mismatch')).toBeTruthy();
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Type the short code to confirm (ACME)'), { target: { value: 'acme' } });
+    fireEvent.change(screen.getByLabelText('Reason (optional)'), { target: { value: 'Test cleanup' } });
+    expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
+    expect(onDelete).toHaveBeenCalledWith('acme', 'Test cleanup');
+    unmount();
+    render(<TenantDetailPage {...props({ canChange: false, onDelete })} />);
+    expect(screen.queryByTestId('delete-card')).toBeNull();
+  });
 });

@@ -57,3 +57,7 @@ class TenantRepository(ABC):
     @abstractmethod
     async def update_status(self, tenant_id: uuid.UUID, current: str, target: str, keep_months: int = 12) -> bool:
         """Changes the status only if it still is `current` (one write); False means somebody else changed it first. Going to offboarded also writes the time and the date until which the data is kept (`keep_months` later)."""
+
+    @abstractmethod
+    async def hard_delete(self, tenant_id: uuid.UUID) -> int:
+        """Permanently deletes the tenant and every child record belonging to it (keeping the immutable audit log); returns deleted row count, or -1 if unknown."""

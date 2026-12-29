@@ -227,3 +227,25 @@ class TestLifecycleRoutes:
         tenant = k.seed()
         k.call("POST", f"/{tenant.id}/status", {"reason": "Contract ended", "status": "offboarded", "confirm": "NOPE"})
         assert k.ended == []
+
+    def test_a_super_administrator_hard_deletes_a_tenant_with_short_code_and_audits(self):
+        """@tc TC-PLT01-016-J01"""
+        k = TenantKit()
+        tenant = k.seed()
+        r = k.call("POST", f"/{tenant.id}/delete", {"confirm": "alpha", "reason": "Test tenant cleanup"})
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+        assert r.json() == {"deleted": True, "rows_deleted": 1}
+        assert k.call("GET", f"/{tenant.id}").status_code == 404
+        assert k.audits[-1][3] == {"event": "tenant_deleted", "short_code": "ALPHA", "reason": "Test tenant cleanup", "rows_deleted": 1}
+
+    def test_hard_delete_refuses_wrong_short_code_unknown_tenant_and_other_roles(self):
+        """@tc TC-PLT01-016-S01"""
+        k = TenantKit()
+        tenant = k.seed()
+        for body in ({"confirm": ""}, {"confirm": "NOPE"}, {"confirm": "ALPHA", "reason": "x" * 501}, {"confirm": "ALPHA", "extra": 1}):
+            assert k.call("POST", f"/{tenant.id}/delete", body).status_code == 400
+        for headers in (SUPPORT, TENANT_ADMIN, {}):
+            expected = 401 if not headers else 403
+            assert k.call("POST", f"/{tenant.id}/delete", {"confirm": "ALPHA"}, headers=headers).status_code == expected
+        assert k.call("POST", f"/{uuid.uuid4()}/delete", {"confirm": "ALPHA"}).status_code == 404
+        assert k.call("GET", f"/{tenant.id}").status_code == 200 and not k.audits

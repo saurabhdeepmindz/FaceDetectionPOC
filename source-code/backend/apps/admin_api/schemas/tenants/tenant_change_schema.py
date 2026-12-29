@@ -54,3 +54,15 @@ class KeepPeriodSchema(StrictRequestModel):
     """
 
     keep_months: StrictInt
+
+
+class DeleteTenantSchema(StrictRequestModel):
+    """
+    @class DeleteTenantSchema
+    @story US-PLT01-016
+    @subtask ST-PLT01-016-BE-02
+    In plain words: the tenant short code typed again to confirm permanent deletion, plus an optional reason.
+    """
+
+    confirm: StrictStr
+    reason: StrictStr | None = None

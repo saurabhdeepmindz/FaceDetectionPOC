@@ -41,18 +41,19 @@ export const TENANT_TEXT = {
   deliveryHint: 'Cloud-hosted tenants choose a region; on-premise tenants have none.',
   limitsHint: 'Can be changed later on Tenant Limits and Features.',
   labels: {
-    name: 'Company name', shortCode: 'Short code', primaryContact: 'Primary contact', deliveryType: 'Deployment type', region: 'Region',
+    name: 'Company name', shortCode: 'Short code', primaryContact: 'Primary contact name', deliveryType: 'Deployment type', region: 'Region',
     requestsPerMinute: 'Requests per minute per key', monthlyAllowance: 'Monthly check allowance', adminName: 'First administrator, name', adminEmail: 'First administrator, e-mail',
   },
   help: {
     name: 'The legal or trading name of the customer.',
     shortCode: `Letters and digits, up to ${SHORT_CODE_MAX}. Used in the tenant identifier (FR-001.1).`,
+    primaryContact: 'Full name of the main contact person at the customer.',
     region: 'One region in Phase 1; an on-premise tenant has no region (P-D3).',
     allowance: 'The tenant administrator is warned at 80% (WF-06).',
     adminEmail: 'A one-time invitation (valid 7 days) sets the password and registers the second factor.',
   },
   errors: {
-    name: 'Enter the company name.', shortCode: 'Enter a short code.', shortCodeForm: `Use ${SHORT_CODE_MIN} to ${SHORT_CODE_MAX} letters or digits.`, primaryContact: 'Enter the primary contact.',
+    name: 'Enter the company name.', shortCode: 'Enter a short code.', shortCodeForm: `Use ${SHORT_CODE_MIN} to ${SHORT_CODE_MAX} letters or digits.`, primaryContact: 'Enter the primary contact name.',
     region: 'Choose a region.', rpm: `Enter a whole number from ${RPM_RANGE[0]} to ${RPM_RANGE[1]}.`, allowance: `Enter a whole number from ${ALLOWANCE_RANGE[0]} to 100,000,000.`,
     adminName: 'Enter the administrator name.', adminEmail: 'Enter a valid e-mail address.', deliveryType: 'Choose a deployment type.', plain: 'Remove line breaks and control characters.',
   },
@@ -137,7 +138,7 @@ export const TENANT_DETAIL_TEXT = {
   forbidden: 'Your role may not open this page.',
   retry: 'Try again',
   viewOnly: 'You can read the state and the limits. Changing them is for a super administrator.',
-  facts: { code: 'Code', delivery: 'Delivery', region: 'Region', contact: 'Primary contact', status: 'Status' },
+  facts: { code: 'Code', delivery: 'Delivery', region: 'Region', contact: 'Primary contact name', status: 'Status' },
   state: {
     title: 'State',
     suspend: 'Suspend',
@@ -170,6 +171,16 @@ export const TENANT_DETAIL_TEXT = {
     rpmRange: 'Enter a whole number from 1 to 6000.',
     allowanceRange: 'Enter a whole number from 1 to 100000000.',
     offboarded: 'An offboarded tenant has fixed limits.',
+  },
+  remove: {
+    title: 'Delete tenant',
+    note: 'Permanently delete this tenant and all of its data (users, employees, face templates, API keys, devices, sites and logs). This cannot be undone; the audit log stays and the short code and e-mail addresses can be reused.',
+    button: 'Delete tenant',
+    question: 'Delete this tenant permanently? All tenant data will be erased at once.',
+    reasonLabel: 'Reason (optional)',
+    confirmLabel: 'Type the short code to confirm',
+    confirmButton: 'Delete tenant permanently',
+    cancel: 'Cancel',
   },
   errors: {
     invalid: 'The server did not accept the entry. Check it and try again.',
